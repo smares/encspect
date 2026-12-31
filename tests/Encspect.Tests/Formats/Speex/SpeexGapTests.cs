@@ -74,4 +74,26 @@ public class SpeexGapTests
         Assert.Equal(info.Samples, m.Samples + m.LostSamples + m.WithheldSamples);
         Assert.True(m.WithheldSamples > 0);
     }
+
+    // Without the comment's page, the first audio packet is the stream's second: it is audio that follows a gap, not a comment.
+    [Fact]
+    public void A_lost_comment_page_leaves_the_first_audio_packet_audio_that_follows_a_gap()
+    {
+        byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "ogg", "external-speexenc-nb.spx"));
+        int first = 27 + file[26] + file[27];
+        int second = 27 + file[first + 26];
+        for (int i = 0; i < file[first + 26]; i++)
+        {
+            second += file[first + 27 + i];
+        }
+
+        StreamInfo info = Measure([.. file.AsSpan(0, first), .. file.AsSpan(first + second)], out IReadOnlyList<Finding> findings);
+
+        StreamMeasurements m = info.Measurements!;
+        Assert.Contains(findings, f => f.Code == "speex.comment-missing");
+        Assert.DoesNotContain(findings, f => f.Code.StartsWith("vorbis-comments.", StringComparison.Ordinal) || f.Code is "parse.failed" or "decode.failed");
+        Assert.Equal(info.Samples, m.Samples + m.LostSamples + m.WithheldSamples);
+        Assert.True(m.WithheldByReason.AfterGap > 0);
+        Assert.Equal(m.WithheldSamples, m.WithheldByReason.AfterGap);
+    }
 }

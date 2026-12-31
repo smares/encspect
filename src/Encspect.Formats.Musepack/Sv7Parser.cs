@@ -144,7 +144,7 @@ internal static class Sv7Parser
             var cut = new Node("Musepack SV7", start, end - start) { Kind = NodeKind.Stream, Description = Explain.Sv7Stream, Topic = Topics.Sv7Stream };
             Node header = cut.Add(new Node("Header", start, end - start) { Description = Explain.Header, Topic = Topics.Sv7Stream });
             parent.Add(cut);
-            context.AddFinding(Severity.Warning, "musepack.header-truncated", $"The SV7 header needs {Counts.Of(HeaderBytes, "byte", "bytes")}; the data holds {end - start}.", header);
+            context.AddFinding(Severity.Warning, "musepack.header-truncated", $"The SV7 header needs {Counts.Of(HeaderBytes, "byte", "bytes")}; the data holds {Counts.Number(end - start)}.", header);
             return;
         }
 
@@ -447,7 +447,7 @@ internal static class Sv7Parser
         if (h.LastSamples > FrameSamples)
         {
             state.Findings.AddNow(Severity.Warning, "musepack.last-frame-samples-invalid",
-                $"The header gives {Counts.Of(h.LastSamples, "sample", "samples")} for the last frame, more than a frame's {FrameSamples}; libmpcdec refuses the stream.", Field("Last Frame Samples"));
+                $"The header gives {Counts.Of(h.LastSamples, "sample", "samples")} for the last frame, more than a frame's {Counts.Number(FrameSamples)}; libmpcdec refuses the stream.", Field("Last Frame Samples"));
         }
 
         if (h.Unused != 0)
@@ -472,11 +472,11 @@ internal static class Sv7Parser
         profile.Add(w.Field("Quality", 72, 76, NodeValue.Integer(h.Profile - 5), Explain.Quality));
         header.Add(w.Field("Link", 76, 78, NodeValue.Integer(h.Link), Explain.Link));
         header.Add(w.Field("Sample Rate", 78, 80, NodeValue.Integer(SampleRates[h.RateIndex], "Hz"), Explain.SampleRateIndex));
-        header.Add(w.Field("Max Level", 80, 96, NodeValue.Integer(h.MaxLevel), Explain.MaxLevel));
+        header.Add(w.Field("Max Level", 80, 96, NodeValue.Count(h.MaxLevel), Explain.MaxLevel));
         header.Add(w.Field("Title Gain", 96, 112, NodeValue.Decimal(h.TitleGain / 100.0, 2, "dB", showsSign: true), Explain.Sv7TitleGain, Topics.ReplayGain));
-        header.Add(w.Field("Title Peak", 112, 128, NodeValue.Integer(h.TitlePeak), Explain.Sv7TitlePeak, Topics.ReplayGain));
+        header.Add(w.Field("Title Peak", 112, 128, NodeValue.Count(h.TitlePeak), Explain.Sv7TitlePeak, Topics.ReplayGain));
         header.Add(w.Field("Album Gain", 128, 144, NodeValue.Decimal(h.AlbumGain / 100.0, 2, "dB", showsSign: true), Explain.Sv7AlbumGain, Topics.ReplayGain));
-        header.Add(w.Field("Album Peak", 144, 160, NodeValue.Integer(h.AlbumPeak), Explain.Sv7AlbumPeak, Topics.ReplayGain));
+        header.Add(w.Field("Album Peak", 144, 160, NodeValue.Count(h.AlbumPeak), Explain.Sv7AlbumPeak, Topics.ReplayGain));
         header.Add(w.Field("IsTrueGapless", 160, 161, NodeValue.Boolean(h.Gapless), Explain.TrueGapless, Topics.GaplessPlayback));
         header.Add(w.Field("Last Frame Samples", 161, 172, NodeValue.Integer(h.LastSamples, "samples", "sample"), Explain.LastFrameSamples, Topics.GaplessPlayback));
         header.Add(w.Field("IsFastSeekable", 172, 173, NodeValue.Boolean(h.FastSeek), Explain.FastSeek));
@@ -658,19 +658,19 @@ internal static class Sv7Parser
         if (firstOverrun is { } o)
         {
             state.Findings.AddNow(Severity.Warning, "musepack.band-header-overrun",
-                $"{(overrun == 1 ? "1 frame's" : $"{overrun} frames'")} subband resolutions run past the frame's length, first at 0x{FrameAt(o).Offset:X}: the frame is damaged.", FrameAt(o));
+                $"{(overrun == 1 ? "1 frame's" : $"{Counts.Number(overrun)} frames'")} subband resolutions run past the frame's length, first at 0x{FrameAt(o).Offset:X}: the frame is damaged.", FrameAt(o));
         }
 
         if (firstMismatch is { } m)
         {
             state.Findings.AddNow(Severity.Warning, "musepack.frame-length-mismatch",
-                $"{(mismatch == 1 ? "1 frame's" : $"{mismatch} frames'")} scalefactors and samples take other bits than the frame's length states, or break the syntax, first at 0x{FrameAt(m).Offset:X}: libmpcdec stops decoding at the frame, and the analyzer counts its samples as lost.", FrameAt(m));
+                $"{(mismatch == 1 ? "1 frame's" : $"{Counts.Number(mismatch)} frames'")} scalefactors and samples take other bits than the frame's length states, or break the syntax, first at 0x{FrameAt(m).Offset:X}: libmpcdec stops decoding at the frame, and the analyzer counts its samples as lost.", FrameAt(m));
         }
 
         if (firstBad is { } b)
         {
             state.Findings.AddNow(Severity.Warning, "musepack.resolution-invalid",
-                $"{(bad == 1 ? "1 frame codes" : $"{bad} frames code")} a subband resolution outside -1 to 17, first at 0x{FrameAt(b).Offset:X}, which libmpcdec does not decode as coded samples: the frame is damaged.", FrameAt(b));
+                $"{(bad == 1 ? "1 frame codes" : $"{Counts.Number(bad)} frames code")} a subband resolution outside -1 to 17, first at 0x{FrameAt(b).Offset:X}, which libmpcdec does not decode as coded samples: the frame is damaged.", FrameAt(b));
         }
 
         Frame? last = state.Frames.Count > 0 ? state.Frames[state.Frames.Count - 1] : null;
@@ -698,7 +698,7 @@ internal static class Sv7Parser
         else if (counted < h.Frames)
         {
             state.Findings.AddNow(Severity.Warning, "musepack.frames-missing",
-                $"The header counts {Counts.Of(h.Frames, "frame", "frames")}, but the data holds {counted} whole ones.", header.Children.First(c => c.Name == "Frame Count"));
+                $"The header counts {Counts.Of(h.Frames, "frame", "frames")}, but the data holds {Counts.Number(counted)} whole ones.", header.Children.First(c => c.Name == "Frame Count"));
         }
 
         if (state.ExtraMissing)
@@ -711,7 +711,7 @@ internal static class Sv7Parser
         if (h.Gapless && state.FinalSamples is { } final && final != h.LastSamples)
         {
             state.Findings.AddNow(Severity.Warning, "musepack.last-frame-samples-differ",
-                $"The 11 bits after the last frame give {Counts.Of(final, "sample", "samples")}, the header {h.LastSamples}; with true gapless, libmpcdec takes the bits after the frame, and so does the analyzer.",
+                $"The 11 bits after the last frame give {Counts.Of(final, "sample", "samples")}, the header {Counts.Number(h.LastSamples)}; with true gapless, libmpcdec takes the bits after the frame, and so does the analyzer.",
                 header.Children.First(c => c.Name == "Last Frame Samples"));
         }
 
@@ -765,8 +765,8 @@ internal static class Sv7Parser
             Description = Explain.MidSideUse,
             Topic = Topics.MidSideStereo,
         });
-        use.Add(Cover("Mid/Side", $"{StreamFigures.Counted(state.MidSideBands, "Subband", "subbands")} ({StreamFigures.Share(state.MidSideBands, state.FlaggedBands)})", Explain.MidSideCount));
-        use.Add(Cover("Left/Right", $"{StreamFigures.Counted(state.FlaggedBands - state.MidSideBands, "Subband", "subbands")} ({StreamFigures.Share(state.FlaggedBands - state.MidSideBands, state.FlaggedBands)})", Explain.LeftRightCount));
+        use.Add(Cover("Mid/side stereo", $"{StreamFigures.Counted(state.MidSideBands, "Subband", "subbands")} ({StreamFigures.Share(state.MidSideBands, state.FlaggedBands)})", Explain.MidSideCount));
+        use.Add(Cover("Left/right stereo", $"{StreamFigures.Counted(state.FlaggedBands - state.MidSideBands, "Subband", "subbands")} ({StreamFigures.Share(state.FlaggedBands - state.MidSideBands, state.FlaggedBands)})", Explain.LeftRightCount));
         figures.NoiseNode = statistics.Add(new Node("Noise-Substituted Channels", node.Offset, node.Length, NodeValue.Integer(state.NoiseChannels, "subband channels", "subband channel"))
         {
             Description = Explain.NoiseCount,

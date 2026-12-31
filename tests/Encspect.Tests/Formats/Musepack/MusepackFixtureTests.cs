@@ -44,7 +44,7 @@ public class MusepackFixtureTests
             Node fields = stream.Children.FirstOrDefault(c => c.Name == "Header") ?? stream.Children.First(c => c.Name == "Stream Header");
             foreach (JsonProperty field in header.EnumerateObject())
             {
-                Assert.True(field.Value.GetString() == fields.Children.Single(c => c.Name == field.Name).Value?.ToString(),
+                Assert.True(field.Value.GetString() == Fixtures.Plain(fields.Children.Single(c => c.Name == field.Name).Value?.ToString()),
                     $"Header field {field.Name} is \"{fields.Children.Single(c => c.Name == field.Name).Value}\", expected \"{field.Value.GetString()}\"");
             }
         }
@@ -93,7 +93,7 @@ public class MusepackFixtureTests
         CheckStreamInfos(manifest.GetProperty("stream_infos"), report.Streams);
         if (manifest.TryGetProperty("coded_samples", out JsonElement coded))
         {
-            Assert.Equal(coded.GetInt64(), Descendants(report.Root).Single(n => n.Name == "Coded Samples").Value is { } value ? long.Parse(value.ToString()!.Split(' ')[0], System.Globalization.CultureInfo.InvariantCulture) : -1);
+            Assert.Equal(coded.GetInt64(), Descendants(report.Root).Single(n => n.Name == "Coded Samples").Value is { } value ? long.Parse(Fixtures.Plain(value.ToString()!).Split(' ')[0], System.Globalization.CultureInfo.InvariantCulture) : -1);
         }
 
         CheckFindings(manifest.GetProperty("findings"), report.Findings);
@@ -392,7 +392,7 @@ public class MusepackFixtureTests
 
         // Every audio packet was followed: the header's sample count is far below what they hold.
         Finding held = Assert.Single(report.Findings, f => f.Code == "musepack.audio-packets-extra");
-        Assert.True(int.Parse(System.Text.RegularExpressions.Regex.Match(held.Message, @"holds (\d+)").Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture) > pairs);
+        Assert.True(int.Parse(System.Text.RegularExpressions.Regex.Match(Fixtures.Plain(held.Message)!, @"holds (\d+)").Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture) > pairs);
     }
 
     // A chapter tag cut inside its 24-byte header or inside its items is reported, as the packet cut
@@ -686,7 +686,7 @@ public class MusepackFixtureTests
         {
             string code = item.GetProperty("code").GetString()!;
             string contains = item.GetProperty("contains").GetString()!;
-            Finding? match = remaining.FirstOrDefault(f => f.Code == code && f.Message.Contains(contains, StringComparison.Ordinal));
+            Finding? match = remaining.FirstOrDefault(f => f.Code == code && Fixtures.Plain(f.Message).Contains(Fixtures.Plain(contains), StringComparison.Ordinal));
             Assert.True(match is not null, $"Missing finding {code} containing \"{contains}\". Findings: {string.Join("; ", findings.Select(f => $"{f.Code}: {f.Message}"))}");
             remaining.Remove(match);
         }

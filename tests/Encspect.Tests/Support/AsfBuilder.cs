@@ -233,6 +233,33 @@ internal static class AsfBuilder
     // The packet size every Packet has: 40 bytes of payload.
     public const int SmallPacket = 63;
 
+    // A file of one media object to a packet, the packets of one size: the rest of each is padding (its length in a byte). The objects
+    // are numbered as they stand, so one left out of the list (null) is a gap in the numbers.
+    public static byte[] Padded(byte[] streamProperties, int packetSize, IReadOnlyList<byte[]?> objects)
+    {
+        var packets = new List<byte[]>();
+        for (int i = 0; i < objects.Count; i++)
+        {
+            if (objects[i] is not { } obj)
+            {
+                continue;
+            }
+
+            byte[] p = new byte[packetSize];
+            p[0] = 0x08;
+            p[1] = 0x5D;
+            p[2] = (byte)(packetSize - 24 - obj.Length);
+            p[9] = (byte)(0x80 | 1);
+            p[10] = (byte)i;
+            p[15] = 8;
+            BinaryPrimitives.WriteUInt32LittleEndian(p.AsSpan(16), (uint)obj.Length);
+            obj.CopyTo(p.AsSpan(24));
+            packets.Add(p);
+        }
+
+        return Assemble(streamProperties, packetSize, packets);
+    }
+
     public static byte[] Build(byte[] streamProperties, byte[] mediaObject, int count, int millisecondsEach)
     {
         // One payload: the stream number, the media object number, the offset into it, the length of the replicated

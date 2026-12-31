@@ -15,6 +15,34 @@ public class Mp3ProDamagedStateTests
     private const int Frame = 1152;
     private const int Frames = 80;
 
+    // A header whose checksum fails leaves the next one to start the stream again, also where it is the same header as before: the headers after it must still be read with their own tables.
+    [Fact]
+    public void A_header_accepted_again_after_one_whose_checksum_fails_leaves_the_later_headers_their_own_band_tables()
+    {
+        byte[] source = Load("mpeg-audio/mp3pro/derived-nero-rom-mp3pro-cbr64-stop-band-one-step-down.mp3");
+        Report report = Analyzer.CreateDefault().Analyze("source.mp3", new MemoryStream(source));
+        Node audio = report.Root.Children.Single(n => n.Name == "MPEG Audio");
+        Node[] frames = audio.Children.Where(n => n.Name == "Frame").ToArray();
+        Node[] elements = Descendants(audio).Where(n => n.Name == "SBR Element").ToArray();
+
+        // The stream up to the header of frame 37 twice, the second time with a bit of the first element's CRC flipped, then the whole stream.
+        int cut = (int)frames[37].Offset;
+        int start = (int)frames[0].Offset;
+        byte[] second = source[start..cut];
+        int[] positions = (elements[0].Ranges ?? [new ByteRange(elements[0].Offset, elements[0].Length)]).SelectMany(r => Enumerable.Range((int)r.Offset - start, (int)r.Length)).ToArray();
+        SbrFraming framing = Mp3ProElement.Frame(positions.Take(4).Select(i => second[i]).ToArray(), positions.Length, false);
+        int bit = framing.BodyBit + 1;
+        second[positions[bit >> 3]] ^= (byte)(0x80 >> (bit & 7));
+        byte[] file = [.. source[..cut], .. second, .. source[start..]];
+
+        string[] Ranges(Report of) => Descendants(of.Root).Where(n => n.Name == "Replicated Range").Select(n => n.Value!.ToString()!).ToArray();
+        string[] plain = Ranges(report);
+        // The headers of frames 0, 37 and 75, and the summary.
+        Assert.Equal(4, plain.Length);
+        Assert.NotEqual(plain[0], plain[1]);
+        Assert.Equal([plain[0], plain[0], plain[1], plain[2], plain[3]], Ranges(Analyzer.CreateDefault().Analyze("crafted.mp3", new MemoryStream(file))));
+    }
+
     private static byte[] Load(string path) => File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, path));
 
     private static float[][] Decode(byte[] data, int frames)

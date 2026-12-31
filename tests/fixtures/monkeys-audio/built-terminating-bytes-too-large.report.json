@@ -115,7 +115,7 @@
                   "length": 2
                 },
                 {
-                  "name": "Blocks Per Frame",
+                  "name": "Blocks per Frame",
                   "value": 73728,
                   "unit": "samples",
                   "offset": 56,
@@ -136,7 +136,7 @@
                   "length": 4
                 },
                 {
-                  "name": "Bits Per Sample",
+                  "name": "Bits per Sample",
                   "value": 16,
                   "unit": "bits",
                   "offset": 68,
@@ -263,7 +263,7 @@
                   "length": 43128
                 },
                 {
-                  "name": "Bits Per Sample",
+                  "name": "Bits per Sample",
                   "value": 16,
                   "unit": "bits",
                   "offset": 0,
@@ -556,7 +556,7 @@
       {
         "severity": "Warning",
         "code": "monkeys-audio.data-cut",
-        "message": "The descriptor counts the frame data and terminating data up to 0xA0A878, but the file ends at 0xA892, 10485734 bytes earlier.",
+        "message": "The descriptor counts the frame data and terminating data up to 0xA0A878, but the file ends at 0xA892, 10,485,734 bytes earlier.",
         "offset": 0,
         "length": 43128,
         "path": [
@@ -567,7 +567,7 @@
       {
         "severity": "Warning",
         "code": "monkeys-audio.terminating-data-size",
-        "message": "The descriptor states 10485760 bytes of WAV terminating data, more than the 8 MiB the SDK accepts.",
+        "message": "The descriptor states 10,485,760 bytes of WAV terminating data, more than the 8 MiB the SDK accepts.",
         "offset": 32,
         "length": 4,
         "path": [

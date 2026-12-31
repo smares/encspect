@@ -452,7 +452,7 @@ internal sealed class StreamDecoder : IFrameDecoder, ICorrectionDecoder
         if (_setChannels != _channels)
         {
             _isDigestIncomplete = true;
-            throw new InvalidDataException($"The blocks of the set hold {Counts.Of(_setChannels, "channel", "channels")}, but the stream has {_channels}");
+            throw new InvalidDataException($"The blocks of the set hold {Counts.Of(_setChannels, "channel", "channels")}, but the stream has {Counts.Number(_channels)}");
         }
 
         if (_isSetOversized)
@@ -529,7 +529,7 @@ internal sealed class StreamDecoder : IFrameDecoder, ICorrectionDecoder
         if (_isOversizeSeen)
         {
             _context.AddFinding(Severity.Info, "wavpack.md5-set-too-large",
-                $"The set of blocks at sample {_oversizeIndex} holds more samples over all its channels than the {MaxSetSamples} the decoder keeps at once, so its blocks were decoded one at a time and their CRCs compared, and the MD5 of the audio is not compared.",
+                $"The set of blocks at sample {Counts.Number(_oversizeIndex)} holds more samples over all its channels than the {Counts.Number(MaxSetSamples)} the decoder keeps at once, so its blocks were decoded one at a time and their CRCs compared, and the MD5 of the audio is not compared.",
                 _md5Node);
         }
 

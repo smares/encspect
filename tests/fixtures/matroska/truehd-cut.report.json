@@ -141,7 +141,7 @@
                   "children": [
                     {
                       "name": "TrackEntry",
-                      "value": "audio, A_TRUEHD, 1 channel, 44100 Hz",
+                      "value": "audio, A_TRUEHD, 1 channel, 44,100 Hz",
                       "offset": 114,
                       "length": 38,
                       "children": [
@@ -3407,7 +3407,7 @@
                           "length": 1468
                         },
                         {
-                          "name": "Bits Per Sample",
+                          "name": "Bits per Sample",
                           "value": 24,
                           "unit": "bits",
                           "offset": 167,
@@ -3812,7 +3812,7 @@
                                   "bitLength": 1
                                 },
                                 {
-                                  "name": "8-Channel Presentation In",
+                                  "name": "8-Channel Presentation in",
                                   "value": "a copy of the 2-channel presentation",
                                   "offset": 188,
                                   "length": 1,
@@ -3820,7 +3820,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "6-Channel Presentation In",
+                                  "name": "6-Channel Presentation in",
                                   "value": "a copy of the 2-channel presentation",
                                   "offset": 188,
                                   "length": 1,
@@ -7046,7 +7046,7 @@
                                   "bitLength": 1
                                 },
                                 {
-                                  "name": "8-Channel Presentation In",
+                                  "name": "8-Channel Presentation in",
                                   "value": "a copy of the 2-channel presentation",
                                   "offset": 780,
                                   "length": 1,
@@ -7054,7 +7054,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "6-Channel Presentation In",
+                                  "name": "6-Channel Presentation in",
                                   "value": "a copy of the 2-channel presentation",
                                   "offset": 780,
                                   "length": 1,
@@ -10296,7 +10296,7 @@
                                   "bitLength": 1
                                 },
                                 {
-                                  "name": "8-Channel Presentation In",
+                                  "name": "8-Channel Presentation in",
                                   "value": "a copy of the 2-channel presentation",
                                   "offset": 1352,
                                   "length": 1,
@@ -10304,7 +10304,7 @@
                                   "bitLength": 3
                                 },
                                 {
-                                  "name": "6-Channel Presentation In",
+                                  "name": "6-Channel Presentation in",
                                   "value": "a copy of the 2-channel presentation",
                                   "offset": 1352,
                                   "length": 1,
@@ -12189,7 +12189,7 @@
       {
         "severity": "Warning",
         "code": "matroska.element-truncated",
-        "message": "The Segment states a size of 1597 bytes, but the file ends 8 bytes sooner: the file is cut short.",
+        "message": "The Segment states a size of 1,597 bytes, but the file ends 8 bytes sooner: the file is cut short.",
         "offset": 40,
         "length": 1595,
         "path": [
@@ -12201,7 +12201,7 @@
       {
         "severity": "Warning",
         "code": "matroska.element-truncated",
-        "message": "2 elements state a size that runs past the end of the file, which is cut short: the Cluster at 0x98 states 1485 bytes, 8 bytes more than the file holds.",
+        "message": "2 elements state a size that runs past the end of the file, which is cut short: the Cluster at 0x98 states 1,485 bytes, 8 bytes more than the file holds.",
         "offset": 152,
         "length": 1483,
         "path": [

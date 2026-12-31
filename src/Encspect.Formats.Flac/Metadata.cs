@@ -110,7 +110,7 @@ internal static class Metadata
         if (index != 0)
         {
             s.Findings.Add(Severity.Warning, "flac.streaminfo-misplaced", node, _ =>
-                $"A STREAMINFO block is the metadata block number {index + 1}; the specification puts it first and allows one.");
+                $"A STREAMINFO block is the metadata block number {Counts.Number(index + 1)}; the specification puts it first and allows one.");
         }
         else
         {
@@ -126,11 +126,11 @@ internal static class Metadata
         node.Add(unknown("Maximum Frame Size", 11, 3, info.MaxFrameSize, Explain.MaxFrameSize));
         node.Add(map.Bits("Sample Rate", (4 + 10) * 8, ((4 + 10) * 8) + 20, NodeValue.Integer(info.SampleRate, "Hz"), Explain.StreamInfoSampleRate, Topics.StreamInfo));
         node.Add(map.Bits("Channels", ((4 + 12) * 8) + 4, ((4 + 12) * 8) + 7, NodeValue.Integer(info.Channels, "channels"), Explain.StreamInfoChannels, Topics.StreamInfo));
-        node.Add(map.Bits("Bits Per Sample", ((4 + 12) * 8) + 7, ((4 + 13) * 8) + 4, NodeValue.Integer(info.BitsPerSample, "bits"), Explain.StreamInfoBits, Topics.StreamInfo));
+        node.Add(map.Bits("Bits per Sample", ((4 + 12) * 8) + 7, ((4 + 13) * 8) + 4, NodeValue.Integer(info.BitsPerSample, "bits"), Explain.StreamInfoBits, Topics.StreamInfo));
         node.Add(map.Bits("Total Samples", ((4 + 13) * 8) + 4, (4 + 18) * 8, info.TotalSamples == 0 ? "unknown" : NodeValue.Integer(info.TotalSamples, "samples"),
             info.TotalSamples == 0 ? Explain.TotalSamplesUnknown : Explain.TotalSamples, Topics.StreamInfo));
         bool isZero = StreamInfoBlock.IsMd5Unknown(body);
-        Node md5 = node.Add(map.Bytes("MD5 Signature", 4 + StreamInfoBlock.Md5Offset, StreamInfoBlock.Md5Length, isZero ? "not stored" : Convert.ToHexStringLower(StreamInfoBlock.Md5(body)),
+        Node md5 = node.Add(map.Bytes("MD5 Checksum", 4 + StreamInfoBlock.Md5Offset, StreamInfoBlock.Md5Length, isZero ? "not stored" : Convert.ToHexStringLower(StreamInfoBlock.Md5(body)),
             isZero ? Explain.Md5NotStored : Explain.Md5, Topics.Verification));
         if (index == 0)
         {
@@ -146,16 +146,16 @@ internal static class Metadata
             s.Findings.Add(Severity.Warning, "flac.streaminfo-invalid", node, _ => $"The STREAMINFO block at 0x{offset:X} {text}.", problem);
         if (info.MinBlockSize < 16 || info.MaxBlockSize < 16)
         {
-            Invalid("block size", $"states a block size below 16 samples ({info.MinBlockSize} to {info.MaxBlockSize}), the least the specification allows");
+            Invalid("block size", $"states a block size below 16 samples ({Counts.Number(info.MinBlockSize)} to {Counts.Number(info.MaxBlockSize)}), the least the specification allows");
         }
         else if (info.MinBlockSize > info.MaxBlockSize)
         {
-            Invalid("block sizes", $"states a minimum block size ({info.MinBlockSize}) above the maximum ({info.MaxBlockSize})");
+            Invalid("block sizes", $"states a minimum block size ({Counts.Number(info.MinBlockSize)}) above the maximum ({Counts.Number(info.MaxBlockSize)})");
         }
 
         if (info.MinFrameSize != 0 && info.MaxFrameSize != 0 && info.MinFrameSize > info.MaxFrameSize)
         {
-            Invalid("frame sizes", $"states a minimum frame size ({info.MinFrameSize} bytes) above the maximum ({info.MaxFrameSize} bytes)");
+            Invalid("frame sizes", $"states a minimum frame size ({Counts.Number(info.MinFrameSize)} bytes) above the maximum ({Counts.Number(info.MaxFrameSize)} bytes)");
         }
 
         if (info.SampleRate == 0)
@@ -269,7 +269,7 @@ internal static class Metadata
             if (i < DetailedSeekPoints)
             {
                 pointNode.Add(map.Bytes("Sample Number", start, 8, isPlaceholder ? "placeholder" : NodeValue.Integer((long)Math.Min(sample, long.MaxValue), "samples"), Explain.SeekSampleNumber, Topics.SeekTable));
-                pointNode.Add(map.Bytes("Stream Offset", start + 8, 8, NodeValue.Integer((long)Math.Min(BinaryPrimitives.ReadUInt64BigEndian(point[8..]), long.MaxValue), "bytes"), Explain.SeekOffset, Topics.SeekTable));
+                pointNode.Add(map.Bytes("Stream Offset", start + 8, 8, NodeValue.Offset((long)Math.Min(BinaryPrimitives.ReadUInt64BigEndian(point[8..]), long.MaxValue)), Explain.SeekOffset, Topics.SeekTable));
                 pointNode.Add(map.Bytes("Frame Samples", start + 16, 2, NodeValue.Integer(BinaryPrimitives.ReadUInt16BigEndian(point[16..]), "samples"), Explain.SeekFrameSamples, Topics.SeekTable));
             }
 

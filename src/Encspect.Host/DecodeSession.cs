@@ -126,7 +126,7 @@ internal sealed class DecodeSession : IDecodeSession
         Replace(new StreamMeasurements
         {
             Status = MeasurementStatus.NotPossible,
-            Reason = withheld == 0 ? reason : $"{reason}; all {withheld.ToString(CultureInfo.InvariantCulture)} decoded samples{amount} are withheld ({WithholdReasons.Text(withheldAs)})",
+            Reason = withheld == 0 ? reason : $"{reason}; all {Counts.Number(withheld)} decoded samples{amount} are withheld ({WithholdReasons.Text(withheldAs)})",
             WithheldSamples = withheld,
             WithheldByReason = WithheldCounts.From(byReason),
             LostSamples = lost,
@@ -240,7 +240,10 @@ internal sealed class DecodeSession : IDecodeSession
         }
 
         // The unit's bytes earn the session's coding the allowance of its decoder, before the unit is decoded.
-        run.Allow((long)frame.Bytes.Length + frame.ReleasedBytes + (frame.Correction?.Length ?? 0), _unitsPerByte);
+        if (!frame.HasNoFileBytes)
+        {
+            run.Allow((long)frame.Bytes.Length + frame.ReleasedBytes + (frame.Correction?.Length ?? 0), _unitsPerByte);
+        }
 
         // The span of the units handed over, lost ones included, which the measurer needs to count a lost first or last unit.
         if (frame.Samples > 0 && frame.FirstSample >= 0)
@@ -275,7 +278,7 @@ internal sealed class DecodeSession : IDecodeSession
             int samples = _decoder!.Decode(in frame);
             if (samples < 0)
             {
-                throw new InvalidOperationException($"Decode returned {samples} samples.");
+                throw new InvalidOperationException($"Decode returned {Counts.Number(samples)} samples.");
             }
 
             _decodedSamples += samples;
@@ -330,7 +333,7 @@ internal sealed class DecodeSession : IDecodeSession
         long floor = product > long.MaxValue ? long.MaxValue : (long)product;
         if (_work < floor)
         {
-            throw new InvalidOperationException($"The decoder charged {_work} work units for {_decodedSamples} samples of {Counts.Of(_setup.Channels, "channel", "channels")}, fewer than the {floor} that {DecodeWork.ForSample(_bytesPerSample)} units for each of them make");
+            throw new InvalidOperationException($"The decoder charged {Counts.Number(_work)} work units for {Counts.Number(_decodedSamples)} samples of {Counts.Of(_setup.Channels, "channel", "channels")}, fewer than the {Counts.Number(floor)} that {Counts.Number(DecodeWork.ForSample(_bytesPerSample))} units for each of them make");
         }
     }
 
@@ -355,7 +358,7 @@ internal sealed class DecodeSession : IDecodeSession
         {
             if (tally.Stored < 0 || tally.Checked < 0 || tally.Failed < 0 || tally.Checked > tally.Stored || tally.Failed > tally.Checked)
             {
-                throw new ArgumentException($"The checksum \"{tally.Name}\" declares {tally.Checked} of {tally.Stored} compared and {tally.Failed} failed, which cannot be.", nameof(stored));
+                throw new ArgumentException($"The checksum \"{tally.Name}\" declares {Counts.Number(tally.Checked)} of {Counts.Number(tally.Stored)} compared and {Counts.Number(tally.Failed)} failed, which cannot be.", nameof(stored));
             }
 
             if (tally.Covers == ChecksumCoverage.Header && tally.CoversAllAudio)
@@ -504,7 +507,8 @@ internal sealed class DecodeSession : IDecodeSession
 
             if (record.Status == MeasurementStatus.Incomplete)
             {
-                record = record with { Reason = $"{Counts.Of(_framesNotDecoded, "frame was", "frames were")} not decoded, and the decoder delivered {_sink.Received.ToString(CultureInfo.InvariantCulture)} samples against the {_decodedSamples.ToString(CultureInfo.InvariantCulture)} it counted as decoded" };
+                string delivered = _sink.Received == _decodedSamples ? "" : $", and the decoder delivered {Counts.Number(_sink.Received)} samples against the {Counts.Number(_decodedSamples)} it counted as decoded";
+                record = record with { Reason = $"{Counts.Of(_framesNotDecoded, "frame was", "frames were")} not decoded{delivered}" };
             }
 
             // The record stays in the report, so its share of the memory bound stays reserved until the analysis ends.
@@ -628,7 +632,7 @@ internal sealed class DecodeSession : IDecodeSession
         else if (run.IsOutOfBudget)
         {
             _isEnded = true;
-            Add(Severity.Info, "decode.limit", $"Decoding stopped after {FramesDecoded()}: its work passed the budget of {run.Budget.ToString("N0", CultureInfo.InvariantCulture)} work units{(run.Options.MaxWork is null ? " that the stream's coded bytes allow" : string.Empty)}.", null, 1);
+            Add(Severity.Info, "decode.limit", $"Decoding stopped after {FramesDecoded()}: its work passed the budget of {Counts.Number(run.Budget)} work units{(run.Options.MaxWork is null ? " that the stream's coded bytes allow" : string.Empty)}.", null, 1);
         }
 
         if (_isEnded && _status == DecodeStatus.Decoded)
@@ -639,7 +643,7 @@ internal sealed class DecodeSession : IDecodeSession
         return _isEnded;
     }
 
-    private string FramesDecoded() => $"{_framesDecoded.ToString("N0", CultureInfo.InvariantCulture)} {(_framesDecoded == 1 ? "frame" : "frames")}";
+    private string FramesDecoded() => Counts.Of(_framesDecoded, "frame", "frames");
 
     // Called by the router for a stream whose channels or sample width cannot be decoded.
     public void RefuseSetup()

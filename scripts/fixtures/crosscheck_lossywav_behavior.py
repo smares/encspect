@@ -23,6 +23,8 @@ import subprocess
 import sys
 import tempfile
 
+import mediainfo_tool
+
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 FIXTURES = ROOT / "tests" / "fixtures"
@@ -41,7 +43,7 @@ def analyze(encspect, path):
     result = subprocess.run([*shlex.split(encspect), "--json", "--hide", "frames,measurements", str(path)], capture_output=True, text=True)
     if result.returncode > 1:
         raise SystemExit(f"{path}: encspect failed: {result.stderr[-300:]}")
-    report = json.loads(result.stdout)[0]
+    report = mediainfo_tool.plain(json.loads(result.stdout))[0]
     nodes = list(walk(report["root"]))
     statistics = next((n for n in nodes if n["name"] == "Statistics"), {"children": []})
     wasted = next((n for n in statistics["children"] if n["name"] == "Wasted Bits"), None)

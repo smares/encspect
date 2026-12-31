@@ -230,6 +230,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
     // The channels whose ACELP gain threshold is unknown since a gap (UsacLpd), and the units whose measurements still leave out what such a gain reaches: the frame lags by half its length.
     private readonly bool[] _isThresholdLost;
     private int _gainSpan;
+    private readonly int _gainUnits;
 
     // The units after the one that clears the flags whose output still carries the wrong unit's QMF analysis history and the generator's history of it (the design's "plus the core's 1,024").
     internal const int SbrSettleUnits = 2;
@@ -364,14 +365,28 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
 
         _sbrPlanar = _isSbr ? new float[_outChannels * _outputLines] : _planar;
         // Only stereoConfigIndex 3 runs SBR behind the upmix, whose hybrid filter then delays the output with it.
-        _delayed = new DelayedOutput(SbrReach(setup.SbrRatioIndex, _isHarmonic, _mps.Any(m => m is not null) && setup.Elements.Any(x => x.StereoConfigIndex == 3)));
+        bool isBehindMps = _mps.Any(m => m is not null) && setup.Elements.Any(x => x.StereoConfigIndex == 3);
+        _delayed = new DelayedOutput(SbrReach(setup.SbrRatioIndex, _isHarmonic, isBehindMps));
+        bool isMpsBehindSbr = _isSbr && _hasMps && setup.Elements.Any(x => x.StereoConfigIndex is 1 or 2);
+        _gainUnits = GainUnits(setup.SbrRatioIndex, _isHarmonic, isBehindMps, isMpsBehindSbr, _outputLines);
     }
+
+    private static int HarmonicDelay(int ratioIndex) => ratioIndex == 1 ? 4096 : 2048;
 
     // The delay of eSBR's banks and buffers at the output rate, rounded up (SbrDelayTests): 6 slots of 64 samples behind the analysis at the ratios 2:1 and 8:3, 12 at 4:1; harmonic SBR adds the
     // 32 columns of ESBR_HBE_DELAY_OFFSET (64 at 4:1), and SBR behind MPEG Surround 2-1-2 (stereoConfigIndex 3) the 6 slots of its hybrid filter.
     internal static int SbrReach(int ratioIndex, bool isHarmonic, bool isBehindMps) =>
         ratioIndex == 0 ? 0
-        : (ratioIndex switch { 1 => 1348, 2 => 963, _ => 962 }) + (isHarmonic ? (ratioIndex == 1 ? 4096 : 2048) : 0) + (isBehindMps ? 384 : 0);
+        : (ratioIndex switch { 1 => 1348, 2 => 963, _ => 962 }) + (isHarmonic ? HarmonicDelay(ratioIndex) : 0) + (isBehindMps ? 384 : 0);
+
+    // The units, from the one whose ACELP gain threshold is unknown, that its output reaches: the core lags by half a frame, SBR adds its reach to that, and the harmonic transposer's
+    // windows ring on behind its delay for as long again (43.8 LSB of 16 bits 340 samples into the third unit after the frame's own at 4:1, without that; the reach is where an impulse comes out).
+    // MPEG Surround behind SBR (stereoConfigIndex 1 and 2) takes one unit more, for its decorrelator's ringing (73 LSB without it, 0.5 with it).
+    internal static int GainUnits(int ratioIndex, bool isHarmonic, bool isBehindMps, bool isMpsBehindSbr, int outputLines)
+    {
+        int end = (outputLines / 2) + SbrReach(ratioIndex, isHarmonic, isBehindMps) + (isHarmonic ? HarmonicDelay(ratioIndex) : 0);
+        return 1 + ((end + outputLines - 1) / outputLines) + (isMpsBehindSbr ? 1 : 0);
+    }
 
     // The core channels of each element (a pair of stereoConfigIndex 1 codes one) and its output channels (a pair always makes two); returns the number of output channels.
     internal static int ChannelLayout(IReadOnlyList<(string Kind, int StereoConfigIndex)> elements, int[] coreFirst, int[] coreWidth, int[] outFirst)
@@ -439,7 +454,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             long offset = _firstEsbrOffset;
             _context.AddFinding(Severity.Info, "decode.esbr-not-decoded", _esbrUnits == 1
                 ? $"The access unit at 0x{offset:X} uses {_esbrTool} of eSBR, which is not decoded: its samples are withheld (mode transition) and the unit after it decodes as after a gap."
-                : $"{_esbrUnits} access units use tools of eSBR that are not decoded, first {_esbrTool} in the one at 0x{offset:X}: their samples are withheld (mode transition) and the units after them decode as after a gap.", null, _esbrUnits);
+                : $"{Counts.Number(_esbrUnits)} access units use tools of eSBR that are not decoded, first {_esbrTool} in the one at 0x{offset:X}: their samples are withheld (mode transition) and the units after them decode as after a gap.", null, _esbrUnits);
         }
 
         AddPrerollFinding();
@@ -463,7 +478,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         {
             message = count == 1
                 ? $"The access unit at 0x{_firstPreTaintOffset:X} follows {Cause} (its Previous Core is linear prediction), so the unit depends on state the pre-roll does not rebuild: its samples are withheld (after a gap)."
-                : $"{count} access units follow {Cause}, first the one at 0x{_firstPreTaintOffset:X}: their samples are withheld (after a gap).";
+                : $"{Counts.Number(count)} access units follow {Cause}, first the one at 0x{_firstPreTaintOffset:X}: their samples are withheld (after a gap).";
         }
         else if (count == 1)
         {
@@ -471,11 +486,11 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         }
         else if (_preTaintUnits == 0)
         {
-            message = $"{count} access units where decoding starts follow {Cause}, first the one at 0x{_firstStartPreTaintOffset:X}: {StartUp}.";
+            message = $"{Counts.Number(count)} access units where decoding starts follow {Cause}, first the one at 0x{_firstStartPreTaintOffset:X}: {StartUp}.";
         }
         else
         {
-            message = $"{count} access units follow {Cause}. At the {_startPreTaintUnits} where decoding starts, first the one at 0x{_firstStartPreTaintOffset:X}, {StartUp}; the samples of those after a gap are withheld (after a gap).";
+            message = $"{Counts.Number(count)} access units follow {Cause}. At the {Counts.Number(_startPreTaintUnits)} where decoding starts, first the one at 0x{_firstStartPreTaintOffset:X}, {StartUp}; the samples of those after a gap are withheld (after a gap).";
         }
 
         _context.AddFinding(Severity.Info, "decode.preroll-state-unknown", message, null, count);
@@ -571,6 +586,8 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         _context.CancellationToken.ThrowIfCancellationRequested();
         Charge(record, slots, primes);
         WaitForEnvelopes(record);
+
+        // The envelope and noise floor values that are coded across time start from the unit before: right again, per channel, from the first frame that codes them across frequency.
         bool sbrPending = _sbrPending.Any(static x => x[0] || x[1]);
         if (isUnprimed)
         {
@@ -616,7 +633,6 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             at = end;
         }
 
-        // The envelope and noise floor values that are coded across time start from the unit before: right again, per channel, from the first frame that codes them across frequency.
         if (_isPreTainted)
         {
             if (_preTaintUnits++ == 0)
@@ -800,6 +816,10 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
 
         Array.Clear(_isThresholdLost);
         _gainSpan = 0;
+
+        // A unit whose decoding threw left its taint unread.
+        _isLpdTainted = _isLpdFailTainted = _isStartUpTainted = false;
+        _isUnitGapTainted = _isUnitFailTainted = _isUnitStartTainted = false;
         Array.Clear(_mpsGap);
         Array.Clear(_mpsFail);
 
@@ -1389,11 +1409,11 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         }
     }
 
-    // One channel stream of the linear prediction domain core: its samples (the frame lags by half its length), in full scale.
-    // Whether the samples it delivers depend on a filter that was not known.
     // The taint a pre-roll frame hands to the first unit: a frame of the frequency domain core ends it, however tainted the lagged samples it took were, since they are in its own discarded output.
     internal static bool NextPreTaint(bool isLpd, bool kept, bool isTainted) => isLpd && (kept | isTainted);
 
+    // One channel stream of the linear prediction domain core: its samples (the frame lags by half its length), in full scale.
+    // Whether the samples it delivers depend on a filter that was not known.
     private bool DecodeLpdChannel(int ch, ReadOnlySpan<int> slot)
     {
         UsacLpd lpd = _lpd[ch] ??= new UsacLpd(_lines, _config.SampleRate);
@@ -1437,7 +1457,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
 
         if (lpd.IsGainUnknown)
         {
-            _gainSpan = 2;
+            _gainSpan = _gainUnits;
         }
 
         return lpd.IsTainted;

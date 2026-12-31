@@ -3,7 +3,7 @@
 
     python3 check_wma_lossless_flags.py <analyzer> <folder> [<report.json>]
 
-Runs the analyzer's CLI (--json) on every .wma file of the folder and walks the report's nodes for the subframe fields "Uses Arithmetic Coding" (true) and "LPC Filter" (anything but
+Runs the analyzer's CLI (--json) on every .wma file of the folder and walks the report's nodes for the subframe fields "UsesArithmeticCoding" (true) and "LPC Filter" (anything but
 "none"), and counts the files, streams, subframes and invalid frames. Prints one line per file and a summary; exit status 0 whether or not a flag is found (the answer is the
 output). Standard library only.
 """
@@ -18,9 +18,9 @@ def walk(node, counts):
     name = node.get("name", "")
     value = node.get("value")
     text = value.get("text") if isinstance(value, dict) and "text" in value else value
-    if name == "Is Seekable Subframe" or name == "Uses Arithmetic Coding":
-        counts["subframes"] += name == "Is Seekable Subframe"
-    if name == "Uses Arithmetic Coding" and text in (True, "True", "true", "yes"):
+    if name == "IsSeekableSubframe" or name == "UsesArithmeticCoding":
+        counts["subframes"] += name == "IsSeekableSubframe"
+    if name == "UsesArithmeticCoding" and text in (True, "True", "true", "yes"):
         counts["arithmetic"] += 1
     if name == "LPC Filter" and text not in (None, "none", "None", False):
         counts["lpc"] += 1

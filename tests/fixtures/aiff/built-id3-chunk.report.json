@@ -39,7 +39,7 @@
             },
             {
               "name": "Common Chunk",
-              "value": "PCM, 2 channels, 44100 Hz, 16 bits",
+              "value": "PCM, 2 channels, 44,100 Hz, 16 bits",
               "offset": 12,
               "length": 26,
               "children": [
@@ -203,7 +203,7 @@
                       "length": 216
                     },
                     {
-                      "name": "Bits Per Sample",
+                      "name": "Bits per Sample",
                       "value": 16,
                       "unit": "bits",
                       "offset": 38,
@@ -304,6 +304,7 @@
                         {
                           "name": "Size",
                           "value": 49,
+                          "unit": "bytes",
                           "offset": 268,
                           "length": 4
                         }
@@ -329,6 +330,7 @@
                             {
                               "name": "Size",
                               "value": 14,
+                              "unit": "bytes",
                               "offset": 276,
                               "length": 4
                             },
@@ -412,6 +414,7 @@
                             {
                               "name": "Size",
                               "value": 15,
+                              "unit": "bytes",
                               "offset": 300,
                               "length": 4
                             },

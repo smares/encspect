@@ -1,0 +1,214 @@
+[
+  {
+    "schemaVersion": 1,
+    "tool": {
+      "name": "encspect",
+      "version": "(build)"
+    },
+    "source": "movie-compressed.m4a",
+    "root": {
+      "name": "File",
+      "value": "MP4",
+      "offset": 0,
+      "length": 949,
+      "children": [
+        {
+          "name": "MP4",
+          "value": "cmfc (other brand)",
+          "offset": 0,
+          "length": 949,
+          "children": [
+            {
+              "name": "ftyp",
+              "value": "cmfc (other brand)",
+              "offset": 0,
+              "length": 24,
+              "children": [
+                {
+                  "name": "Size",
+                  "value": 24,
+                  "unit": "bytes",
+                  "offset": 0,
+                  "length": 4
+                },
+                {
+                  "name": "Type",
+                  "value": "ftyp",
+                  "offset": 4,
+                  "length": 4
+                },
+                {
+                  "name": "Major Brand",
+                  "value": "cmfc",
+                  "offset": 8,
+                  "length": 4
+                },
+                {
+                  "name": "Minor Version",
+                  "value": 0,
+                  "offset": 12,
+                  "length": 4
+                },
+                {
+                  "name": "Compatible Brand",
+                  "value": "cmfc",
+                  "offset": 16,
+                  "length": 4
+                },
+                {
+                  "name": "Compatible Brand",
+                  "value": "iso6",
+                  "offset": 20,
+                  "length": 4
+                }
+              ]
+            },
+            {
+              "name": "otyp",
+              "value": "Original File Type",
+              "offset": 24,
+              "length": 36,
+              "children": [
+                {
+                  "name": "Size",
+                  "value": 36,
+                  "unit": "bytes",
+                  "offset": 24,
+                  "length": 4
+                },
+                {
+                  "name": "Type",
+                  "value": "otyp",
+                  "offset": 28,
+                  "length": 4
+                },
+                {
+                  "name": "ftyp",
+                  "value": "M4A (Apple audio)",
+                  "offset": 32,
+                  "length": 28,
+                  "children": [
+                    {
+                      "name": "Size",
+                      "value": 28,
+                      "unit": "bytes",
+                      "offset": 32,
+                      "length": 4
+                    },
+                    {
+                      "name": "Type",
+                      "value": "ftyp",
+                      "offset": 36,
+                      "length": 4
+                    },
+                    {
+                      "name": "Major Brand",
+                      "value": "M4A ",
+                      "offset": 40,
+                      "length": 4
+                    },
+                    {
+                      "name": "Minor Version",
+                      "value": 0,
+                      "offset": 44,
+                      "length": 4
+                    },
+                    {
+                      "name": "Compatible Brand",
+                      "value": "M4A ",
+                      "offset": 48,
+                      "length": 4
+                    },
+                    {
+                      "name": "Compatible Brand",
+                      "value": "mp42",
+                      "offset": 52,
+                      "length": 4
+                    },
+                    {
+                      "name": "Compatible Brand",
+                      "value": "isom",
+                      "offset": 56,
+                      "length": 4
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "!mov",
+              "value": "Compressed Movie",
+              "offset": 60,
+              "length": 298,
+              "children": [
+                {
+                  "name": "Size",
+                  "value": 298,
+                  "unit": "bytes",
+                  "offset": 60,
+                  "length": 4
+                },
+                {
+                  "name": "Type",
+                  "value": "!mov",
+                  "offset": 64,
+                  "length": 4
+                },
+                {
+                  "name": "Compressed Data",
+                  "value": 290,
+                  "unit": "bytes",
+                  "offset": 68,
+                  "length": 290
+                }
+              ]
+            },
+            {
+              "name": "mdat",
+              "value": "Media Data",
+              "offset": 358,
+              "length": 591,
+              "children": [
+                {
+                  "name": "Size",
+                  "value": 591,
+                  "unit": "bytes",
+                  "offset": 358,
+                  "length": 4
+                },
+                {
+                  "name": "Type",
+                  "value": "mdat",
+                  "offset": 362,
+                  "length": 4
+                },
+                {
+                  "name": "Data",
+                  "value": 583,
+                  "unit": "bytes",
+                  "offset": 366,
+                  "length": 583
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "streams": [],
+    "findings": [
+      {
+        "severity": "Info",
+        "code": "mp4.moov-compressed",
+        "message": "The movie is in a compressed movie box (!mov, ISO/IEC 14496-12 8.16.6), which Encspect does not decompress, so its tracks and sample tables are not read.",
+        "offset": 60,
+        "length": 298,
+        "path": [
+          0,
+          2
+        ],
+        "count": 1
+      }
+    ]
+  }
+]

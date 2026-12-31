@@ -39,7 +39,7 @@
             },
             {
               "name": "Format Chunk",
-              "value": "IMA ADPCM, 2 channels, 44100 Hz, 4 bits",
+              "value": "IMA ADPCM, 2 channels, 44,100 Hz, 4 bits",
               "offset": 40,
               "length": 48,
               "children": [
@@ -70,14 +70,14 @@
                   "length": 2
                 },
                 {
-                  "name": "Samples Per Second",
+                  "name": "Samples per Second",
                   "value": 44100,
                   "unit": "Hz",
                   "offset": 68,
                   "length": 4
                 },
                 {
-                  "name": "Average Bytes Per Second",
+                  "name": "Average Bytes per Second",
                   "value": 16000,
                   "unit": "bytes/s",
                   "offset": 72,
@@ -91,7 +91,7 @@
                   "length": 2
                 },
                 {
-                  "name": "Bits Per Sample",
+                  "name": "Bits per Sample",
                   "value": 4,
                   "unit": "bits",
                   "offset": 78,
@@ -105,7 +105,7 @@
                   "length": 2
                 },
                 {
-                  "name": "Samples Per Block",
+                  "name": "Samples per Block",
                   "value": 1017,
                   "unit": "samples",
                   "offset": 82,

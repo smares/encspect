@@ -24,15 +24,15 @@ public class Ac3GraphsTests
         Assert.Equal(
             [
                 ("Summary", "Coding Summary"),
-                ("Stereo Coding", "Blocks With Coupling"),
-                ("Stereo Coding", "Blocks With Rematrixing"),
-                ("Block Switching", "Blocks With Block Switching"),
+                ("Stereo Coding", "Blocks with Coupling"),
+                ("Stereo Coding", "Blocks with Rematrixing"),
+                ("Block Switching", "Blocks with Block Switching"),
                 ("Coded Bandwidth", "Coded Bandwidth"),
                 ("Bit Distribution", "Bitrate"),
                 ("Audio", "Figures"),
             ],
             window.Model.Graphs.Choices.Select(c => (c.Heading, c.Title)));
-        Assert.Equal(["Over Time", "Frames", "Summary", "Frame Map"], window.Model.Graphs.Choices.Single(c => c.Title == "Blocks With Coupling").Forms.Select(f => f.Title));
+        Assert.Equal(["Over Time", "Frames", "Summary", "Frame Map"], window.Model.Graphs.Choices.Single(c => c.Title == "Blocks with Coupling").Forms.Select(f => f.Title));
         window.Close();
     }
 
@@ -48,10 +48,10 @@ public class Ac3GraphsTests
         Assert.All(entries, e => Assert.Equal(TextTrimming.None, e.Text.TextTrimming));
         Assert.All(entries, e => Assert.True(e.Text.Bounds.Right <= window.GraphList.Bounds.Width, $"{e.Choice.Title} reaches past the list."));
         (GraphChoice Choice, Button Button, TextBlock Text) shortOne = entries.Single(e => e.Choice.Title == "Bitrate");
-        (GraphChoice Choice, Button Button, TextBlock Text) longOne = entries.Single(e => e.Choice.Title == "Blocks With Spectral Extension");
+        (GraphChoice Choice, Button Button, TextBlock Text) longOne = entries.Single(e => e.Choice.Title == "Blocks with Spectral Extension");
         Assert.True(longOne.Text.Bounds.Height > shortOne.Text.Bounds.Height * 1.5, "The long name stays on one line.");
         string tip = Assert.IsType<string>(ToolTip.GetTip(longOne.Button));
-        Assert.StartsWith("Blocks With Spectral Extension\n", tip, StringComparison.Ordinal);
+        Assert.StartsWith("Blocks with Spectral Extension\n", tip, StringComparison.Ordinal);
         Assert.Contains(longOne.Choice.Description!, tip, StringComparison.Ordinal);
         window.Close();
     }
@@ -61,7 +61,7 @@ public class Ac3GraphsTests
     {
         DetailWindow window = AacGraphsTests.Open(Fixtures.Ac3("coding-eac3-blocks.eac3"));
 
-        Assert.Contains(("Coded Bandwidth", "Blocks With Spectral Extension"), window.Model.Graphs.Choices.Select(c => (c.Heading, c.Title)));
+        Assert.Contains(("Coded Bandwidth", "Blocks with Spectral Extension"), window.Model.Graphs.Choices.Select(c => (c.Heading, c.Title)));
         window.Close();
     }
 
@@ -70,7 +70,7 @@ public class Ac3GraphsTests
     {
         DetailWindow window = AacGraphsTests.Open(Fixtures.Ac3("external-ffmpeg-mono-96k.ac3"));
 
-        Assert.Equal(["Coding Summary", "Blocks With Block Switching", "Coded Bandwidth", "Bitrate", "Figures"], window.Model.Graphs.Choices.Select(c => c.Title));
+        Assert.Equal(["Coding Summary", "Blocks with Block Switching", "Coded Bandwidth", "Bitrate", "Figures"], window.Model.Graphs.Choices.Select(c => c.Title));
         window.Close();
     }
 
@@ -80,11 +80,11 @@ public class Ac3GraphsTests
     public void A_fixed_layout_shows_a_row_for_each_block_and_a_variable_one_a_single_row()
     {
         DetailWindow window = AacGraphsTests.Open(Fixtures.Ac3("external-ffmpeg-stereo-192k.ac3"));
-        AacGraphsTests.Choose(window, "Blocks With Rematrixing", GraphForm.Frames);
+        AacGraphsTests.Choose(window, "Blocks with Rematrixing", GraphForm.Frames);
         Assert.Equal(6, ((CategoryGraph)window.Graph.Graph!).Rows);
 
         DetailWindow eac3 = AacGraphsTests.Open(Fixtures.Ac3("coding-eac3-dependent.eac3"));
-        AacGraphsTests.Choose(eac3, "Blocks With Rematrixing", GraphForm.Frames);
+        AacGraphsTests.Choose(eac3, "Blocks with Rematrixing", GraphForm.Frames);
         Assert.Equal(1, ((CategoryGraph)eac3.Graph.Graph!).Rows);
         window.Close();
         eac3.Close();
@@ -97,9 +97,9 @@ public class Ac3GraphsTests
     {
         DetailWindow window = AacGraphsTests.Open(Fixtures.Ac3("external-ffmpeg-stereo-192k.ac3"));
 
-        AacGraphsTests.Choose(window, "Blocks With Rematrixing", GraphForm.OverTime);
+        AacGraphsTests.Choose(window, "Blocks with Rematrixing", GraphForm.OverTime);
         Assert.Equal([1, 0], GraphView.LegendEntries(window.Model.Graphs.Graph!).Select(e => e.Category));
-        AacGraphsTests.Choose(window, "Blocks With Rematrixing", GraphForm.Frames);
+        AacGraphsTests.Choose(window, "Blocks with Rematrixing", GraphForm.Frames);
         Assert.Equal([0, 1], GraphView.LegendEntries(window.Model.Graphs.Graph!).Select(e => e.Category));
         window.Close();
     }
@@ -117,13 +117,13 @@ public class Ac3GraphsTests
         DetailWindow stereo = AacGraphsTests.Open(repeated);
         AacGraphsTests.Choose(stereo, "Coding Summary");
         ScreenshotTests.Save(stereo, $"ac3-coding-summary-{variant}.png");
-        AacGraphsTests.Choose(stereo, "Blocks With Rematrixing", GraphForm.OverTime);
+        AacGraphsTests.Choose(stereo, "Blocks with Rematrixing", GraphForm.OverTime);
         ScreenshotTests.Save(stereo, $"ac3-rematrixing-over-time-{variant}.png");
-        AacGraphsTests.Choose(stereo, "Blocks With Rematrixing", GraphForm.Frames);
+        AacGraphsTests.Choose(stereo, "Blocks with Rematrixing", GraphForm.Frames);
         ScreenshotTests.Save(stereo, $"ac3-rematrixing-frames-{variant}.png");
-        AacGraphsTests.Choose(stereo, "Blocks With Rematrixing", GraphForm.Summary);
+        AacGraphsTests.Choose(stereo, "Blocks with Rematrixing", GraphForm.Summary);
         ScreenshotTests.Save(stereo, $"ac3-rematrixing-summary-{variant}.png");
-        AacGraphsTests.Choose(stereo, "Blocks With Coupling", GraphForm.Frames);
+        AacGraphsTests.Choose(stereo, "Blocks with Coupling", GraphForm.Frames);
         ScreenshotTests.Save(stereo, $"ac3-coupling-frames-{variant}.png");
         AacGraphsTests.Choose(stereo, "Coded Bandwidth", GraphForm.OverTime);
         ScreenshotTests.Save(stereo, $"ac3-coded-bandwidth-over-time-{variant}.png");
@@ -132,27 +132,27 @@ public class Ac3GraphsTests
         // Aften's file with a block that switches.
         string aften = folder.Write("aften.ac3", Repeat(File.ReadAllBytes(Fixtures.Ac3("external-aften-stereo-192k-blocksw.ac3")), 20));
         DetailWindow switched = AacGraphsTests.Open(aften);
-        AacGraphsTests.Choose(switched, "Blocks With Block Switching", GraphForm.Frames);
+        AacGraphsTests.Choose(switched, "Blocks with Block Switching", GraphForm.Frames);
         ScreenshotTests.Save(switched, $"ac3-block-switching-frames-{variant}.png");
-        AacGraphsTests.Choose(switched, "Blocks With Block Switching", GraphForm.Summary);
+        AacGraphsTests.Choose(switched, "Blocks with Block Switching", GraphForm.Summary);
         ScreenshotTests.Save(switched, $"ac3-block-switching-summary-{variant}.png");
         switched.Close();
 
         // Hand-built files: coupling that starts and stops, and E-AC-3 blocks of different counts with spectral extension.
         DetailWindow coupling = AacGraphsTests.Open(Fixtures.Ac3("coding-ac3-coupling.ac3"));
-        AacGraphsTests.Choose(coupling, "Blocks With Coupling", GraphForm.Frames);
+        AacGraphsTests.Choose(coupling, "Blocks with Coupling", GraphForm.Frames);
         ScreenshotTests.Save(coupling, $"ac3-hand-built-coupling-frames-{variant}.png");
-        AacGraphsTests.Choose(coupling, "Blocks With Coupling", GraphForm.Summary);
+        AacGraphsTests.Choose(coupling, "Blocks with Coupling", GraphForm.Summary);
         ScreenshotTests.Save(coupling, $"ac3-hand-built-coupling-summary-{variant}.png");
         coupling.Close();
         DetailWindow blocks = AacGraphsTests.Open(Fixtures.Ac3("coding-eac3-blocks.eac3"));
-        AacGraphsTests.Choose(blocks, "Blocks With Spectral Extension", GraphForm.Frames);
+        AacGraphsTests.Choose(blocks, "Blocks with Spectral Extension", GraphForm.Frames);
         ScreenshotTests.Save(blocks, $"ac3-hand-built-eac3-spectral-extension-frames-{variant}.png");
         AacGraphsTests.Choose(blocks, "Coding Summary");
         ScreenshotTests.Save(blocks, $"ac3-hand-built-eac3-coding-summary-{variant}.png");
         blocks.Close();
         DetailWindow dependent = AacGraphsTests.Open(Fixtures.Ac3("coding-eac3-dependent.eac3"));
-        AacGraphsTests.Choose(dependent, "Blocks With Rematrixing", GraphForm.Frames);
+        AacGraphsTests.Choose(dependent, "Blocks with Rematrixing", GraphForm.Frames);
         ScreenshotTests.Save(dependent, $"ac3-hand-built-eac3-dependent-rematrixing-frames-{variant}.png");
         dependent.Close();
 

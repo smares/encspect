@@ -39,7 +39,7 @@
             },
             {
               "name": "Format Chunk",
-              "value": "DTS, 2 channels, 48000 Hz, 16 bits",
+              "value": "DTS, 2 channels, 48,000 Hz, 16 bits",
               "offset": 12,
               "length": 26,
               "children": [
@@ -70,14 +70,14 @@
                   "length": 2
                 },
                 {
-                  "name": "Samples Per Second",
+                  "name": "Samples per Second",
                   "value": 48000,
                   "unit": "Hz",
                   "offset": 24,
                   "length": 4
                 },
                 {
-                  "name": "Average Bytes Per Second",
+                  "name": "Average Bytes per Second",
                   "value": 96000,
                   "unit": "bytes/s",
                   "offset": 28,
@@ -91,7 +91,7 @@
                   "length": 2
                 },
                 {
-                  "name": "Bits Per Sample",
+                  "name": "Bits per Sample",
                   "value": 16,
                   "unit": "bits",
                   "offset": 34,
@@ -359,7 +359,7 @@
                           "length": 24576
                         },
                         {
-                          "name": "Subframes With Block Switching",
+                          "name": "Subframes with Block Switching",
                           "value": 0,
                           "unit": "subframes",
                           "offset": 92,
@@ -426,7 +426,7 @@
                           "length": 24576
                         },
                         {
-                          "name": "Frames With Extension",
+                          "name": "Frames with Extension",
                           "value": 0,
                           "unit": "frames",
                           "offset": 92,
@@ -456,21 +456,21 @@
                           ]
                         },
                         {
-                          "name": "Frames With Dynamic Range Coefficients",
+                          "name": "Frames with Dynamic Range Coefficients",
                           "value": 0,
                           "unit": "frames",
                           "offset": 92,
                           "length": 24576
                         },
                         {
-                          "name": "Frames With Time Stamps",
+                          "name": "Frames with Time Stamps",
                           "value": 0,
                           "unit": "frames",
                           "offset": 92,
                           "length": 24576
                         },
                         {
-                          "name": "Frames With Auxiliary Data",
+                          "name": "Frames with Auxiliary Data",
                           "value": 0,
                           "unit": "frames",
                           "offset": 92,
@@ -527,13 +527,13 @@
                     {
                       "name": "Frame",
                       "kind": "Frame",
-                      "value": "2/0, 1024 bytes",
+                      "value": "2/0, 1,024 bytes",
                       "offset": 92,
                       "length": 1024,
                       "children": [
                         {
                           "name": "Core Substream",
-                          "value": "2/0, 48000 Hz",
+                          "value": "2/0, 48,000 Hz",
                           "offset": 92,
                           "length": 1024,
                           "children": [
@@ -1405,13 +1405,13 @@
                     {
                       "name": "Frame",
                       "kind": "Frame",
-                      "value": "2/0, 1024 bytes",
+                      "value": "2/0, 1,024 bytes",
                       "offset": 1116,
                       "length": 1024,
                       "children": [
                         {
                           "name": "Core Substream",
-                          "value": "2/0, 48000 Hz",
+                          "value": "2/0, 48,000 Hz",
                           "offset": 1116,
                           "length": 1024,
                           "children": [
@@ -2266,13 +2266,13 @@
                     {
                       "name": "Frame",
                       "kind": "Frame",
-                      "value": "2/0, 1024 bytes",
+                      "value": "2/0, 1,024 bytes",
                       "offset": 2140,
                       "length": 1024,
                       "children": [
                         {
                           "name": "Core Substream",
-                          "value": "2/0, 48000 Hz",
+                          "value": "2/0, 48,000 Hz",
                           "offset": 2140,
                           "length": 1024,
                           "children": [
@@ -3101,13 +3101,13 @@
                     {
                       "name": "Frame",
                       "kind": "Frame",
-                      "value": "2/0, 1024 bytes",
+                      "value": "2/0, 1,024 bytes",
                       "offset": 3164,
                       "length": 1024,
                       "children": [
                         {
                           "name": "Core Substream",
-                          "value": "2/0, 48000 Hz",
+                          "value": "2/0, 48,000 Hz",
                           "offset": 3164,
                           "length": 1024,
                           "children": [
@@ -3953,13 +3953,13 @@
                     {
                       "name": "Frame",
                       "kind": "Frame",
-                      "value": "2/0, 1024 bytes",
+                      "value": "2/0, 1,024 bytes",
                       "offset": 4188,
                       "length": 1024,
                       "children": [
                         {
                           "name": "Core Substream",
-                          "value": "2/0, 48000 Hz",
+                          "value": "2/0, 48,000 Hz",
                           "offset": 4188,
                           "length": 1024,
                           "children": [
@@ -4797,13 +4797,13 @@
                     {
                       "name": "Frame",
                       "kind": "Frame",
-                      "value": "2/0, 1024 bytes",
+                      "value": "2/0, 1,024 bytes",
                       "offset": 5212,
                       "length": 1024,
                       "children": [
                         {
                           "name": "Core Substream",
-                          "value": "2/0, 48000 Hz",
+                          "value": "2/0, 48,000 Hz",
                           "offset": 5212,
                           "length": 1024,
                           "children": [
@@ -5624,13 +5624,13 @@
                     {
                       "name": "Frame",
                       "kind": "Frame",
-                      "value": "2/0, 1024 bytes",
+                      "value": "2/0, 1,024 bytes",
                       "offset": 6236,
                       "length": 1024,
                       "children": [
                         {
                           "name": "Core Substream",
-                          "value": "2/0, 48000 Hz",
+                          "value": "2/0, 48,000 Hz",
                           "offset": 6236,
                           "length": 1024,
                           "children": [
@@ -6518,13 +6518,13 @@
                     {
                       "name": "Frame",
                       "kind": "Frame",
-                      "value": "2/0, 1024 bytes",
+                      "value": "2/0, 1,024 bytes",
                       "offset": 7260,
                       "length": 1024,
                       "children": [
                         {
                           "name": "Core Substream",
-                          "value": "2/0, 48000 Hz",
+                          "value": "2/0, 48,000 Hz",
                           "offset": 7260,
                           "length": 1024,
                           "children": [
@@ -7362,13 +7362,13 @@
                     {
                       "name": "Frame",
                       "kind": "Frame",
-                      "value": "2/0, 1024 bytes",
+                      "value": "2/0, 1,024 bytes",
                       "offset": 8284,
                       "length": 1024,
                       "children": [
                         {
                           "name": "Core Substream",
-                          "value": "2/0, 48000 Hz",
+                          "value": "2/0, 48,000 Hz",
                           "offset": 8284,
                           "length": 1024,
                           "children": [
@@ -8223,13 +8223,13 @@
                     {
                       "name": "Frame",
                       "kind": "Frame",
-                      "value": "2/0, 1024 bytes",
+                      "value": "2/0, 1,024 bytes",
                       "offset": 9308,
                       "length": 1024,
                       "children": [
                         {
                           "name": "Core Substream",
-                          "value": "2/0, 48000 Hz",
+                          "value": "2/0, 48,000 Hz",
                           "offset": 9308,
                           "length": 1024,
                           "children": [
@@ -9050,13 +9050,13 @@
                     {
                       "name": "Frame",
                       "kind": "Frame",
-                      "value": "2/0, 1024 bytes",
+                      "value": "2/0, 1,024 bytes",
                       "offset": 10332,
                       "length": 1024,
                       "children": [
                         {
                           "name": "Core Substream",
-                          "value": "2/0, 48000 Hz",
+                          "value": "2/0, 48,000 Hz",
                           "offset": 10332,
                           "length": 1024,
                           "children": [
@@ -9894,13 +9894,13 @@
                     {
                       "name": "Frame",
                       "kind": "Frame",
-                      "value": "2/0, 1024 bytes",
+                      "value": "2/0, 1,024 bytes",
                       "offset": 11356,
                       "length": 1024,
                       "children": [
                         {
                           "name": "Core Substream",
-                          "value": "2/0, 48000 Hz",
+                          "value": "2/0, 48,000 Hz",
                           "offset": 11356,
                           "length": 1024,
                           "children": [
@@ -10729,13 +10729,13 @@
                     {
                       "name": "Frame",
                       "kind": "Frame",
-                      "value": "2/0, 1024 bytes",
+                      "value": "2/0, 1,024 bytes",
                       "offset": 12380,
                       "length": 1024,
                       "children": [
                         {
                           "name": "Core Substream",
-                          "value": "2/0, 48000 Hz",
+                          "value": "2/0, 48,000 Hz",
                           "offset": 12380,
                           "length": 1024,
                           "children": [
@@ -11556,13 +11556,13 @@
                     {
                       "name": "Frame",
                       "kind": "Frame",
-                      "value": "2/0, 1024 bytes",
+                      "value": "2/0, 1,024 bytes",
                       "offset": 13404,
                       "length": 1024,
                       "children": [
                         {
                           "name": "Core Substream",
-                          "value": "2/0, 48000 Hz",
+                          "value": "2/0, 48,000 Hz",
                           "offset": 13404,
                           "length": 1024,
                           "children": [
@@ -12425,13 +12425,13 @@
                     {
                       "name": "Frame",
                       "kind": "Frame",
-                      "value": "2/0, 1024 bytes",
+                      "value": "2/0, 1,024 bytes",
                       "offset": 14428,
                       "length": 1024,
                       "children": [
                         {
                           "name": "Core Substream",
-                          "value": "2/0, 48000 Hz",
+                          "value": "2/0, 48,000 Hz",
                           "offset": 14428,
                           "length": 1024,
                           "children": [
@@ -13252,13 +13252,13 @@
                     {
                       "name": "Frame",
                       "kind": "Frame",
-                      "value": "2/0, 1024 bytes",
+                      "value": "2/0, 1,024 bytes",
                       "offset": 15452,
                       "length": 1024,
                       "children": [
                         {
                           "name": "Core Substream",
-                          "value": "2/0, 48000 Hz",
+                          "value": "2/0, 48,000 Hz",
                           "offset": 15452,
                           "length": 1024,
                           "children": [
@@ -14121,13 +14121,13 @@
                     {
                       "name": "Frame",
                       "kind": "Frame",
-                      "value": "2/0, 1024 bytes",
+                      "value": "2/0, 1,024 bytes",
                       "offset": 16476,
                       "length": 1024,
                       "children": [
                         {
                           "name": "Core Substream",
-                          "value": "2/0, 48000 Hz",
+                          "value": "2/0, 48,000 Hz",
                           "offset": 16476,
                           "length": 1024,
                           "children": [
@@ -14956,13 +14956,13 @@
                     {
                       "name": "Frame",
                       "kind": "Frame",
-                      "value": "2/0, 1024 bytes",
+                      "value": "2/0, 1,024 bytes",
                       "offset": 17500,
                       "length": 1024,
                       "children": [
                         {
                           "name": "Core Substream",
-                          "value": "2/0, 48000 Hz",
+                          "value": "2/0, 48,000 Hz",
                           "offset": 17500,
                           "length": 1024,
                           "children": [
@@ -15808,13 +15808,13 @@
                     {
                       "name": "Frame",
                       "kind": "Frame",
-                      "value": "2/0, 1024 bytes",
+                      "value": "2/0, 1,024 bytes",
                       "offset": 18524,
                       "length": 1024,
                       "children": [
                         {
                           "name": "Core Substream",
-                          "value": "2/0, 48000 Hz",
+                          "value": "2/0, 48,000 Hz",
                           "offset": 18524,
                           "length": 1024,
                           "children": [
@@ -16635,13 +16635,13 @@
                     {
                       "name": "Frame",
                       "kind": "Frame",
-                      "value": "2/0, 1024 bytes",
+                      "value": "2/0, 1,024 bytes",
                       "offset": 19548,
                       "length": 1024,
                       "children": [
                         {
                           "name": "Core Substream",
-                          "value": "2/0, 48000 Hz",
+                          "value": "2/0, 48,000 Hz",
                           "offset": 19548,
                           "length": 1024,
                           "children": [
@@ -17479,13 +17479,13 @@
                     {
                       "name": "Frame",
                       "kind": "Frame",
-                      "value": "2/0, 1024 bytes",
+                      "value": "2/0, 1,024 bytes",
                       "offset": 20572,
                       "length": 1024,
                       "children": [
                         {
                           "name": "Core Substream",
-                          "value": "2/0, 48000 Hz",
+                          "value": "2/0, 48,000 Hz",
                           "offset": 20572,
                           "length": 1024,
                           "children": [
@@ -18373,13 +18373,13 @@
                     {
                       "name": "Frame",
                       "kind": "Frame",
-                      "value": "2/0, 1024 bytes",
+                      "value": "2/0, 1,024 bytes",
                       "offset": 21596,
                       "length": 1024,
                       "children": [
                         {
                           "name": "Core Substream",
-                          "value": "2/0, 48000 Hz",
+                          "value": "2/0, 48,000 Hz",
                           "offset": 21596,
                           "length": 1024,
                           "children": [
@@ -19191,13 +19191,13 @@
                     {
                       "name": "Frame",
                       "kind": "Frame",
-                      "value": "2/0, 1024 bytes",
+                      "value": "2/0, 1,024 bytes",
                       "offset": 22620,
                       "length": 1024,
                       "children": [
                         {
                           "name": "Core Substream",
-                          "value": "2/0, 48000 Hz",
+                          "value": "2/0, 48,000 Hz",
                           "offset": 22620,
                           "length": 1024,
                           "children": [
@@ -20052,13 +20052,13 @@
                     {
                       "name": "Frame",
                       "kind": "Frame",
-                      "value": "2/0, 1024 bytes",
+                      "value": "2/0, 1,024 bytes",
                       "offset": 23644,
                       "length": 1024,
                       "children": [
                         {
                           "name": "Core Substream",
-                          "value": "2/0, 48000 Hz",
+                          "value": "2/0, 48,000 Hz",
                           "offset": 23644,
                           "length": 1024,
                           "children": [
@@ -21154,7 +21154,7 @@
             ]
           },
           {
-            "name": "Subframes With Block Switching",
+            "name": "Subframes with Block Switching",
             "concept": "blockSwitching",
             "valueLabel": "subframe",
             "categories": [

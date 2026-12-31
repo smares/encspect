@@ -160,6 +160,29 @@ public class ComplexityTests
         Assert.DoesNotContain(report.Findings, f => f.Code == "parse.failed");
     }
 
+    // mp3HD data beside runs of four MP3 frames with bytes that are no frames between them, all of another bitrate than the last frame with a number: no run gets
+    // one, and looking for that frame once walked back over all of them (161 s for this test, against 12 s without the walk).
+    // Both times are of a Release build on the development machine under load.
+    [Fact]
+    public void ManyRunsOfMp3FramesThatGetNoNumberBesideMp3HdData()
+    {
+        const int audioFrames = 800_000;
+        byte[] encode = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio", "mp3hd", "external-mp3hd-chord-st48-vbr2.mp3"));
+        int info = 10 + (encode[6] << 21) + (encode[7] << 14) + (encode[8] << 7) + encode[9];
+        int[] kbps = [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320];
+        int audio = info + (144_000 * kbps[encode[info + 2] >> 4] / 48_000) + ((encode[info + 2] >> 1) & 1);
+
+        // A frame of zeros at the bitrate of that index, 48 kHz, without padding.
+        byte[] Zeros(int index) => [encode[audio], encode[audio + 1], (byte)((index << 4) | (encode[audio + 2] & 0x0C)), encode[audio + 3], .. new byte[(144_000 * kbps[index] / 48_000) - 4]];
+
+        byte[] junk = [0x55, 0x55, 0x55];
+        byte[] run = [.. Repeat(Zeros(1), 4), .. junk];
+
+        Report report = Timed([.. encode[..audio], .. Repeat(Zeros(2), 4), .. junk, .. Repeat(run, audioFrames / 4)]);
+
+        Assert.DoesNotContain(report.Findings, f => f.Code == "parse.failed");
+    }
+
     // Packets of 40 bytes that each start a media object of 16 MiB and never finish it: the buffer of an object
     // grows with its fragments, where it was allocated at the size it stated (299 s for 200,000 of them).
     [Fact]
@@ -1166,5 +1189,62 @@ public class ComplexityTests
                 yield return ((b >> bit) & 1) != 0;
             }
         }
+    }
+
+    // Runs of WMA Lossless frames of a few bits each over packets of 8 bytes that continue them: tens of thousands of parts to a run, which each frame's parts
+    // were once searched among from the first (34 s for 964 KB).
+    [Fact]
+    public void LosslessFramesInRunsOfManyPackets()
+    {
+        List<byte[]> packets = LosslessRuns(channels: 8, runs: 4, runBytes: 256_000);
+
+        var watch = Stopwatch.StartNew();
+        CodecContext context = LosslessBuilder.Run(packets, 8, 8);
+        watch.Stop();
+
+        Assert.True(watch.Elapsed < Bound, $"Took {watch.Elapsed.TotalSeconds:F1} s");
+        Assert.DoesNotContain(context.Findings, f => f.Code is "wma.run-too-long" or "wma.frame-invalid");
+    }
+
+    // Packets of 8 bytes whose counts say that they continue the frame of the packet before, until runBytes have gone into the run; the next count then ends the frame
+    // it is in, and a run begins. Every frame says that another follows.
+    private static List<byte[]> LosslessRuns(int channels, int runs, int runBytes)
+    {
+        const int Align = 8;
+        int width = LosslessBuilder.WidthOf(Align);
+        int payload = (Align * 8) - 6 - width;
+        var bits = new LosslessBits();
+        LosslessBuilder.SeekableFrame(bits, channels);
+        bits.PutBit(true);
+        long first = bits.Count;
+        LosslessBuilder.TinyFrame(bits, channels);
+        bits.PutBit(true);
+        long frame = bits.Count - first;
+        while (bits.Count < runs * runBytes * 8L)
+        {
+            LosslessBuilder.TinyFrame(bits, channels);
+            bits.PutBit(true);
+        }
+
+        var packets = new List<byte[]>();
+        long run = 0;
+        for (long position = 0; position < bits.Count; position += payload)
+        {
+            bool isContinued = packets.Count > 0 && run + payload < runBytes * 8L;
+            long count = packets.Count == 0 ? 0 : isContinued ? (1 << width) - 1 : (frame - ((position - first) % frame)) % frame;
+            run = isContinued ? run + payload : payload - count;
+            var packet = new byte[Align];
+            WmaStream.SetBits(packet, 0, 4, (uint)(packets.Count & 15));
+            WmaStream.SetBits(packet, 4, 1, packets.Count == 0 ? 1u : 0);
+            WmaStream.SetBits(packet, 6, width, (uint)count);
+            for (int i = 0; i < payload && position + i < bits.Count; i++)
+            {
+                WmaStream.SetBits(packet, 6 + width + i, 1, bits.Bit(position + i) ? 1u : 0);
+            }
+
+            packets.Add(packet);
+        }
+
+        return packets;
     }
 }

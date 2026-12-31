@@ -196,6 +196,7 @@ The header is 6 + W bits (18 to 24 in the test files); the rest of the packet is
   - All 8 crossing frames of `external-windows-wma10pro-cbr-stereo-44k-128.wma` have trailer bit 0, and frames follow every one of them.
 - **The bits left** at the end of the payload are kept as the saved run, from the bit where reading stopped. The next packet's bits that finish the frame before are added to them and read as one frame. Where the next packet states a count of 0, the saved run is dropped (with the length prefix; without it the saved run is read all the same, see [Frames without the length prefix](#frames-without-the-length-prefix)).
   - After a frame whose trailer bit is 1, the bits left are the start of the frame that crosses into the next packet.
+  - Where no frame that starts in the packet was read, no trailer bit says which of the two they are (the crossing frame's decides nothing, above). Encspect's reports take them for the start of a frame where the length prefix states more than the bits left, or, where the prefix itself crosses, where any bit is set: a run so taken that is then dropped is a lost frame.
   - After a frame whose trailer bit is 0, they are padding: zero in most packets, nonzero in some (see [Observations](#observations-on-the-test-files)). FFmpeg keeps them anyway, and would read them as the start of a frame if the next packet stated bits for one; no test file does.
 - **A frame that crosses packets** is the bits from its start to the end of the first packet's payload and the first count bits of the next packet's payload. The packet header lies between the two pieces.
 - **The buffer limit:** FFmpeg's buffer for a frame holds 32,768 bytes, counted from the byte that holds the frame's first bit. A frame that does not fit, or a saved run that would not, is not read ("Too small input buffer") and counts as a loss. A frame cannot exceed 2^W − 1 bits, that is just under 2 × 2^floor(log2(block alignment)) bytes, so only block alignments of 16,384 bytes and more can reach the limit; no frame of the test files comes near it.
@@ -470,7 +471,7 @@ Read from the source and checked with ffmpeg 6.1.1 on the files above and their 
   - the first packet read states no bits that finish a frame before it (the stream does not start inside a frame; a decoder drops those bits without counting a loss, and no run covers such a stream);
   - at least one frame is read, a stream of one frame states no end trim (no run covers a one-frame stream with one), and no frame but the first has a start trim above 0 and no frame but the last an end trim above 0.
 - **Samples otherwise:** the count of [What FFmpeg outputs](#what-ffmpeg-outputs): (frames read without error × F) − the sum of their trims at the start and the end, and 0 where that is negative, with the first frame output as that section says. The first frame is not subtracted as such; its trim of F does it. This is the count of every stream that fails a condition above; the frames that start in the last packet of a stream without the length prefix, which FFmpeg never reads, are not in it.
-- **Streams that end in an unfinished frame** (`wma.frame-unfinished`: a frame says another follows and no packet finishes one, or the file is cut inside a media object) are counted by the rule, and keep the finding. The records of run 41363084542 hold 18 such streams (15 `cut-open-<k>` variants and 3 public files), and the rule gives the Source Reader's figure for all 18. The decoder DMO gives the same for 17; for `Classical_96_24_6_Q75_2_13.wma` it outputs 48 kHz in two channels and gives half. The five that tell the basis apart, against the frames' count (FFmpeg's basis, which the analyzer gave them earlier):
+- **Streams that end in an unfinished frame** (`wma.frame-unfinished`: a frame starts that no packet finishes, or the file is cut inside a media object) are counted by the rule, and keep the finding. The records of run 41363084542 hold 18 such streams (15 `cut-open-<k>` variants and 3 public files), and the rule gives the Source Reader's figure for all 18. The decoder DMO gives the same for 17; for `Classical_96_24_6_Q75_2_13.wma` it outputs 48 kHz in two channels and gives half. The five that tell the basis apart, against the frames' count (FFmpeg's basis, which the analyzer gave them earlier):
 
   | Input | Windows and the rule | Frames' count |
   | --- | --- | --- |
@@ -559,14 +560,14 @@ Under the container's "Codec Specific Data" node, where it has at least 18 bytes
 
 | Node | Bytes | Value |
 | --- | --- | --- |
-| "Bits Per Sample" | 0–1 | B, unit "bits" |
+| "Bits per Sample" | 0–1 | B, unit "bits" |
 | "Channel Mask" | 2–5 | the mask (hex) |
 | "Unknown 1" | 6–13 | the 8 bytes as a hex number |
 | "Decode Flags" | 14–15 | the flags (hex), with the children below |
 | "Unknown 2" | 16–17 | the 2 bytes (hex) |
 | "Extra Data" | 18 on | where the data is longer: its byte count |
 
-The children of "Decode Flags" are bit fields counted from the least significant bit of byte 14: "Unread Flag" (bit 0), "Frame Length Adjustment" (bits 1–2), "Subframe Count Code" (bits 3–5, log2 M), "Has Length Prefix" (bit 6, a boolean), "Uses Dynamic Range Compression" (bit 7, a boolean) and "Other Flags" (bits 8–15, byte 15). They are added before the stream is checked, also for an encrypted stream or one that fails a check.
+The children of "Decode Flags" are bit fields counted from the least significant bit of byte 14: "Unread Flag" (bit 0), "Frame Length Adjustment" (bits 1–2), "Subframe Count Code" (bits 3–5, log2 M), "HasLengthPrefix" (bit 6, a boolean), "UsesDynamicRangeCompression" (bit 7, a boolean) and "Other Flags" (bits 8–15, byte 15). They are added before the stream is checked, also for an encrypted stream or one that fails a check.
 
 ### Stream
 
@@ -586,7 +587,7 @@ Each media object is a "Packet" node over its first block alignment's bytes (its
 | "Frame Data" | a frame that lies in the packet | "N subframes", or "invalid" |
 | "Frame Start" | a frame that starts here and ends in the next packet, to the packet's end | as above |
 | "Padding" | the bits left after the last frame, where its trailer bit is 0, and the bits left in a packet in which no frame was read | their count |
-| "Unfinished Frame" | the same where the trailer bit is 1 and no frame was read from them | their count |
+| "Unfinished Frame" | the same where they begin a frame (the trailer bit is 1, or, where no frame of the packet was read, as [Frames in packets](#frames-in-packets-with-the-length-prefix) says) and no frame was read from them | their count |
 
 - A short packet whose bytes do not hold the header gets no children; the others stop after "Bits of Previous Frame" where the packet is not read.
 - The frames listed are those that start in the packet: of the frames read while the packet is read, those whose first bit lies in it, and the first frame read with the next packet where it started here.
@@ -600,12 +601,12 @@ Each frame record is a "Frame" node over its bits (the ranges of both packets wh
 | --- | --- | --- |
 | "Frame Length" | the length prefix | the length, unit "bits" |
 | "Tile Header" | the tile header | "N subframes", N the subframes read; with a child "Channel c Subframes" per channel (c from 1), over the same bytes, listing the lengths of the subframes read that hold the channel, comma-separated ("512, 256, 128") |
-| "Has Postprocessing Transform" | its bits | a boolean: the first bit (only where C > 1) |
+| "HasPostprocessingTransform" | its bits | a boolean: the first bit (only where C > 1) |
 | "Dynamic Range Gain" | 8 bits | the gain (only with the flag) |
 | "Trim" | its bits | "none" where the trim bit is 0, else "S samples at the start, E at the end" ("1 sample" for 1; "none at the start" where the start flag is 0, which is not a stated 0 samples; only the start flag is shown, since only it changes the count, so "0 at the end" covers an end trim of 0 and none) |
 | "Subframe" | one per subframe read | below |
 | "Frame Padding" | the bit before the trailer bit | 1, unit "bits" (only for a frame read without error) |
-| "Has More Frames" | the trailer bit | a boolean (only for a frame read without error) |
+| "HasMoreFrames" | the trailer bit | a boolean (only for a frame read without error) |
 
 A frame that fails in its tile header has only "Frame Length" and "Tile Header" ("0 subframes").
 
@@ -616,7 +617,7 @@ A frame that fails in its tile header has only "Frame Length" and "Tile Header" 
 | Node | Value |
 | --- | --- |
 | "Extended Header" | "none", or "n fill bits"; with children "Upper Band Layer Header" and "Upper Band Layer (channel n)", or "Upper Band Layer" ("none" or "not rebuilt"), where the codec data states the known form |
-| "Is Lossless" | whether the subframe is a lossless one; true with no further fields where the form is not read |
+| "IsLossless" | whether the subframe is a lossless one; true with no further fields where the form is not read |
 | "Lossless Head" | the 20 bits that start a lossless subframe, as hexadecimal |
 | "Folded Samples (channel n)" | one channel's samples of a lossless subframe: its Rice parameter and first sample |
 | "Channel Transform" | "N groups" (only where C > 1); a child "Channel Group" per group, over its bits, "channels 1 2, no transform" or "channels 1 2, transform in N bands" (the bands it is on in) |
@@ -629,7 +630,7 @@ A frame that fails in its tile header has only "Frame Length" and "Tile Header" 
 - The scale factor and coefficient nodes come channel by channel (scale factors of channel 1, its coefficients, then channel 2's), although all scale factors precede all coefficients in the bits.
 - K counts the non-zero vector values and every run-level code that sets a coefficient (escapes included); E counts the run-level escape codes (symbol 0 of the selected codebook) only. The escapes of the vector codes (symbol 0 of the vector tables) and the large values they or a single value add are not counted, and neither is any other code.
 - A subframe that fails stops its children where the failure is:
-  - after "Extended Header" for the fill bits, after "Is Lossless" for that bit, after "Channel Transform" for a transform;
+  - after "Extended Header" for the fill bits, after "IsLossless" for that bit, after "Channel Transform" for a transform;
   - after "Vector Coefficients" (the last child) for a vector count above L;
   - for a scale factor run past the last band, with "Quantization Step" and the "Scale Factors (channel c)" nodes of the channels that send coefficients up to and including the failing channel, whose node ends where the run went past; no coefficient node follows.
 - "Channel Group" always says "channels" and then the member numbers, also for one member ("channels 3, no transform") and for none ("channels , no transform"). The group of a rejected `1 1` pair is added too, with "no transform", before the failure.
@@ -655,7 +656,7 @@ The "Statistics" node (value "N frames, D s", N every frame record, D the durati
 | "Minimum Bitrate", "Maximum Bitrate" | those bit counts × rate / F / 1,000, kbps |
 | "Frames Spanning Packets" | frames read in a later packet than the one they start in |
 | "Most Frames in a Packet" | the most frames read while one packet is read (those that end in it) |
-| "Has Length Prefix" | a boolean |
+| "HasLengthPrefix" | a boolean |
 | "Most Subframes in a Frame" | M |
 | "Subframes" | every subframe read, including those of invalid frames |
 | "Subframe Sizes" | the number of sizes used; a child per size, largest first, named "L samples", valued "K subframes (x.x%)" |
@@ -663,7 +664,7 @@ The "Statistics" node (value "N frames, D s", N every frame record, D the durati
 | "Channel Groups" | where C > 1: "K groups with a transform (x.x%)" of all groups |
 | "Bands Transformed" | where a group has a transform: "K bands (x.x%)", the bands the transform is on in over the band counts of those groups |
 | "Frames with a Postprocessing Transform" | where C > 1: the frames read without error whose first bit is 1 |
-| "Frames With Dynamic Range Gain" | with the flag: the frames read without error |
+| "Frames with Dynamic Range Gain" | with the flag: the frames read without error |
 | "Trimmed Frames" | frames read without error with a trim not 0 |
 | "Subframes with an Extended Header", "Subframes with Vector Counts" | counts |
 | "Subframes with an Upper Band Layer" | a share of the subframes, where the codec data states the known form |
@@ -679,7 +680,7 @@ The "Statistics" node (value "N frames, D s", N every frame record, D the durati
 
 - Percentages are rounded to one decimal, halves to even, and printed with one decimal; a share of 0 of 0 is 0.0%. "K" takes the singular for 1 ("1 subframe").
 - **Which totals include invalid frames:**
-  - Frame-level totals count only frames read without error: "Smallest Frame", "Largest Frame", "Minimum Bitrate", "Maximum Bitrate", "Trimmed Samples", "Trimmed Frames", "Frames With Dynamic Range Gain" and "Frames with a Postprocessing Transform". "Samples" and "Duration" follow the frames read without error too. "Frames", "Frames Spanning Packets" and the "Frames" count of the stream's Statistics value count every frame record, invalid ones included.
+  - Frame-level totals count only frames read without error: "Smallest Frame", "Largest Frame", "Minimum Bitrate", "Maximum Bitrate", "Trimmed Samples", "Trimmed Frames", "Frames with Dynamic Range Gain" and "Frames with a Postprocessing Transform". "Samples" and "Duration" follow the frames read without error too. "Frames", "Frames Spanning Packets" and the "Frames" count of the stream's Statistics value count every frame record, invalid ones included.
   - Every subframe-level total includes the subframes that were read of invalid frames, up to the failure: "Subframes", "Subframe Sizes", "Channels per Subframe", "Channel Groups", "Bands Transformed", "Subframes with an Extended Header", "Subframes with Vector Counts", "Coded Channel Subframes", "Scale Factors Sent", "Scale Factors as Differences", "Second Coefficient Codebook", "Smallest Quantization Step", "Largest Quantization Step", "Non-Zero Coefficients", "Escape-Coded Coefficients" and "Damaged Coefficient Codes".
 - **Units and decimals:**
   - "Samples" and "Trimmed Samples" have the unit "samples" ("1 sample"), "Subframe Sizes" the unit "sizes" ("1 size"), the per-size children are named "L samples" ("1 sample" is never reached).
@@ -704,9 +705,10 @@ Every finding of one code is reported once per stream with a count, pointing at 
 | `wma.packet-short` | Warning | a media object shorter than the block alignment | its packet |
 | `wma.packet-long` | Info | a media object longer than the block alignment | its packet |
 | `wma.packet-sequence` | Warning | a sequence number that does not follow | its packet |
+| `wma.frame-dropped` | Warning | with the length prefix, a count of 0 after a packet that ends in the start of a frame, which is dropped | the packet that states the count |
 | `wma.frame-invalid` | Warning | a frame that fails, with the first one's reason | the frame |
 | `wma.lossless-subframe-not-read` | Warning | a lossless subframe in a form that was not determined, or a damaged frame that looks like one | the frame |
-| `wma.frame-unfinished` | Info, once | the last packet read ends with bits left after a frame whose trailer bit is 1 (and not after a loss), or, without the length prefix, a run that ends in a frame it cannot finish or in zero bits after a frame whose trailer bit is 1 (see [Frames without the length prefix](#frames-without-the-length-prefix)), and at least one frame was read without error | the "Frames" node |
+| `wma.frame-unfinished` | Info, once | the last packet read ends with bits left that begin a frame: after a frame whose trailer bit is 1, or, where no frame of the packet was read, by the length prefix or any bit set (see [Frames in packets](#frames-in-packets-with-the-length-prefix)) (and not after a loss), or, without the length prefix, a run that ends in a frame it cannot finish or in zero bits after a frame whose trailer bit is 1 (see [Frames without the length prefix](#frames-without-the-length-prefix)), and at least one frame was read without error | the "Frames" node |
 | `wma.records-limit` | Info, once | more than 262,144 media objects; the rest are counted and not read | the container's node for the stream |
 
 The reasons of `wma.frame-invalid` and `wma.lossless-subframe-not-read`, and of the "invalid: …" and "not read: …" values:
@@ -730,7 +732,7 @@ The reasons of `wma.frame-invalid` and `wma.lossless-subframe-not-read`, and of 
 
 The texts are Encspect's own prose, so they are quoted here; `{...}` is a figure, written as plain digits without separators. Whoever may not read the removed reader needs them for goldens that stay as they are.
 
-- **Collection:** `wma.packet-short`, `wma.packet-long`, `wma.packet-sequence`, `wma.frame-invalid` and `wma.lossless-subframe-not-read` are reported once per stream, at the first case, with the number of cases as the finding's count; the message has the singular form for one case and the plural form for more, with the first case's figures. The others are reported once, immediately, and end with a period. Immediate findings come first, then the collected ones in the order of their first case.
+- **Collection:** `wma.packet-short`, `wma.packet-long`, `wma.packet-sequence`, `wma.frame-dropped`, `wma.frame-invalid` and `wma.lossless-subframe-not-read` are reported once per stream, at the first case, with the number of cases as the finding's count; the message has the singular form for one case and the plural form for more, with the first case's figures. The others are reported once, immediately, and end with a period. Immediate findings come first, then the collected ones in the order of their first case.
 - **Function names:** no current text names an FFmpeg function. `wma.packet-short` cites the file `wmaprodec.c` and the others say "FFmpeg's decoder" or "a decoder"; they are kept as they are, and the implementer changes no golden's message for this reason. Were a text to name a function, the implementer would drop the name, keep the file name and update the messages of the affected goldens only.
 - **Counts of things:** "{n bytes}", "{n bits}", "{n channels}" and the like follow the singular rule ("1 byte").
 - **Nodes:** `wma.codec-data-size` and `wma.format-unsupported` point to the container's "Codec Specific Data" node; `wma.payload-not-analyzed`, `wma.no-format` and `wma.records-limit` to the container's node for the stream; the packet findings to the "Packet" node of the first case; `wma.frame-invalid` to its "Frame" node; `wma.frame-unfinished` to the "Frames" node.
@@ -744,7 +746,7 @@ Findings of the stream (Info unless stated):
 | `wma.no-format` | The container states no WAVEFORMATEX for the stream, so its Windows Media Audio is not analyzed. |
 | `wma.codec-data-size` (Warning) | The codec-specific data of Windows Media Audio Professional is {n bytes}; FFmpeg's decoder needs 18 and refuses fewer. |
 | `wma.format-unsupported` (Warning) | The stream is not analyzed: {reason}. |
-| `wma.frame-unfinished` | The last packet ends with {n bits} after a frame whose trailer bit says another frame follows, and no packet follows to finish one; a decoder drops them. ({n} is the bits left after that frame in the last packet read; without the length prefix, the bits from where the frame the run cannot finish begins, or the zero bits after the last frame.) |
+| `wma.frame-unfinished` | The last packet ends with {n bits} that begin a frame, and no packet follows to finish it; a decoder drops them. ({n} is the bits left in the last packet read after the last frame read from it, or after the frame that crosses into it; without the length prefix, the bits from where the frame the run cannot finish begins, or the zero bits after the last frame.) |
 | `wma.records-limit` | The stream has more than 262144 media objects; the {n} after them are not read, so the statistics and the series cover the first 262144. |
 
 Reasons of `wma.format-unsupported` (the check of [Derived values and checks](#derived-values-and-checks) they belong to; ten checks, twelve texts):
@@ -771,6 +773,7 @@ Packets and frames (one case / n cases; {A} is the block alignment; "0x{…}" is
 | `wma.packet-short` (Warning) | A media object holds fewer bytes than the block alignment of {A}, which a decoder rejects (wmaprodec.c); the first is at 0x{offset of the packet's first byte}. | {n} media objects hold fewer bytes than the block alignment of {A}, which a decoder rejects (wmaprodec.c); the first is at 0x{offset of the first packet's first byte}. |
 | `wma.packet-long` (Info) | A media object holds more bytes than the block alignment of {A}; a decoder reads them as further packets of {A} bytes, which this parser does not. | {n} media objects hold more bytes than the block alignment of {A}; a decoder reads them as further packets of {A} bytes, which this parser does not. |
 | `wma.packet-sequence` (Warning) | A packet's sequence number does not follow the packet before ({s} for {expected}); a decoder takes packets to be lost and drops the frame that crosses into it. | {n} packets' sequence numbers do not follow the packet before (the first is {s} for {expected}); a decoder takes packets to be lost and drops the frame that crosses into it. |
+| `wma.frame-dropped` (Warning) | A packet states that none of its bits finish the frame before, but the packet before ends in the start of a frame; a decoder drops that frame. | {n} packets state that none of their bits finish the frame before, but the packets before them end in the start of a frame; a decoder drops these frames. |
 | `wma.frame-invalid` (Warning) | A frame is invalid: {reason}; a decoder drops it and the frame that crosses into the next packet. The first is at 0x{offset of the byte that holds the frame's first bit}. | {n} frames are invalid: {reason of the first}; a decoder drops it and the frame that crosses into the next packet. The first is at 0x{offset}. |
 | `wma.lossless-subframe-not-read` (Warning) | A frame has a lossless subframe in a form that Encspect does not read (other than 16-bit stereo without an extended header, or with another head), or the frame is damaged; Encspect drops it and the frame that crosses into the next packet. It is at 0x{offset}. | {n} frames have a lossless subframe in a form that Encspect does not read (other than 16-bit stereo without an extended header, or with another head), or are damaged; Encspect drops each and the frame that crosses into the next packet. The first is at 0x{offset}. |
 
@@ -854,7 +857,7 @@ Frame 1 of `external-windows-wma10pro-cbr-stereo-44k-128.wma` (44.1 kHz, B = 16,
 | 47–48 | channel 1: scale factor step (its first subframe, so no flag bit) | `01` | 2 | "Scale Factors (channel 1)" = a new set, step 2 |
 | 49 … | 26 scale factor codes of channel 1, then channel 2's step and codes, then each channel's coefficient codes | | | |
 | 2,339 | the skipped bit | `1` | | "Frame Padding" = 1 |
-| 2,340 | trailer bit | `1` | another frame follows | "Has More Frames" = true |
+| 2,340 | trailer bit | `1` | another frame follows | "HasMoreFrames" = true |
 
 The length check holds: 2,339 bits are read up to the end of the subframe, and 2,339 + 2 = 2,341. Frame 2 starts at bit 7,015 of the packet.
 

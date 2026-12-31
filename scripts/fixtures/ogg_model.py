@@ -294,7 +294,7 @@ def speex_header_fields(header):
         "Sample Rate": f"{rate} Hz", "Mode": MODE_NAMES[mode] if 0 <= mode <= 2 else f"{mode} (undefined)",
         "Mode Bitstream Version": str(bitstream), "Channels": str(channels),
         "Bitrate": "-1 (not given)" if bitrate == -1 else f"{bitrate} bps", "Frame Size": plural(frame_size, "sample", "samples"),
-        "IsVbr": ("true" if vbr == 1 else "false") if vbr in (0, 1) else str(vbr), "Frames Per Packet": str(nframes),
+        "IsVbr": ("true" if vbr == 1 else "false") if vbr in (0, 1) else str(vbr), "Frames per Packet": str(nframes),
         "Extra Headers": str(extra), "Reserved 1": str(reserved1), "Reserved 2": str(reserved2),
     }
 

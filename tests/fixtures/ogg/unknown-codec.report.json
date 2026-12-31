@@ -138,7 +138,7 @@
                 },
                 {
                   "name": "Speex Header",
-                  "value": "Narrowband, 8000 Hz",
+                  "value": "Narrowband, 8,000 Hz",
                   "offset": 98,
                   "length": 80,
                   "children": [
@@ -212,7 +212,7 @@
                       "length": 4
                     },
                     {
-                      "name": "Frames Per Packet",
+                      "name": "Frames per Packet",
                       "value": 1,
                       "offset": 162,
                       "length": 4
@@ -1975,7 +1975,7 @@
                 {
                   "name": "Page",
                   "kind": "Frame",
-                  "value": "serial 0x5EED0000, sequence 2, granule 1560, end of stream",
+                  "value": "serial 0x5EED0000, sequence 2, granule 1,560, end of stream",
                   "offset": 383,
                   "length": 187,
                   "children": [

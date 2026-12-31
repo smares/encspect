@@ -355,7 +355,7 @@ public class Mp3ProSpanTests
 
         // After a gap: below the replicated range the difference is round-off; in the replicated range the energy of each band agrees.
         Node rangeNode = probe.Root.Children.Single(n => n.Name == "MPEG Audio").Children.Single(n => n.Name == "SBR Elements").Children.SelectMany(e => e.Children).First(n => n.Name == "Replicated Range");
-        Match range = Regex.Match(rangeNode.Value?.ToString() ?? string.Empty, @"(\d+) to (\d+)");
+        Match range = Regex.Match(Fixtures.Plain(rangeNode.Value?.ToString()) ?? string.Empty, @"(\d+) to (\d+)");
         double first = double.Parse(range.Groups[1].Value);
         double last = double.Parse(range.Groups[2].Value);
         double[] edges = Enumerable.Range(0, 5).Select(i => first + ((last - first) * i / 4)).ToArray();

@@ -1,0 +1,205 @@
+{
+ "description": "A track of two sample descriptions, the second with a data reference to another file: the first chunk's 10 samples are read, the second chunk's are not.",
+ "length": 1394,
+ "format": "MP4",
+ "boxes": [
+  [
+   "ftyp",
+   0,
+   28
+  ],
+  [
+   "moov",
+   28,
+   775
+  ],
+  [
+   "moov/mvhd",
+   36,
+   108
+  ],
+  [
+   "moov/trak",
+   144,
+   659
+  ],
+  [
+   "moov/trak/tkhd",
+   152,
+   92
+  ],
+  [
+   "moov/trak/mdia",
+   244,
+   559
+  ],
+  [
+   "moov/trak/mdia/mdhd",
+   252,
+   32
+  ],
+  [
+   "moov/trak/mdia/hdlr",
+   284,
+   45
+  ],
+  [
+   "moov/trak/mdia/minf",
+   329,
+   474
+  ],
+  [
+   "moov/trak/mdia/minf/smhd",
+   337,
+   16
+  ],
+  [
+   "moov/trak/mdia/minf/dinf",
+   353,
+   58
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref",
+   361,
+   50
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref/url ",
+   377,
+   12
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref/url ",
+   389,
+   22
+  ],
+  [
+   "moov/trak/mdia/minf/stbl",
+   411,
+   392
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd",
+   419,
+   196
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a",
+   435,
+   90
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a/esds",
+   471,
+   54
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a",
+   525,
+   90
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a/esds",
+   561,
+   54
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stts",
+   615,
+   24
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsc",
+   639,
+   40
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsz",
+   679,
+   100
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stco",
+   779,
+   24
+  ],
+  [
+   "mdat",
+   803,
+   591
+  ]
+ ],
+ "streams": [
+  {
+   "codec": "AAC LC",
+   "sample_rate": 44100,
+   "channels": 2,
+   "channel_mode": "Stereo",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 10240,
+   "is_vbr": true
+  }
+ ],
+ "units": [
+  [
+   811,
+   6
+  ],
+  [
+   817,
+   45
+  ],
+  [
+   862,
+   42
+  ],
+  [
+   904,
+   39
+  ],
+  [
+   943,
+   36
+  ],
+  [
+   979,
+   33
+  ],
+  [
+   1012,
+   30
+  ],
+  [
+   1042,
+   27
+  ],
+  [
+   1069,
+   24
+  ],
+  [
+   1093,
+   20
+  ]
+ ],
+ "fields": {},
+ "findings": [
+  [
+   "mp4.samples-elsewhere",
+   "10 samples of track 1"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": false,
+  "mp4box": false,
+  "faad": null,
+  "skip": {
+   "all": "a damaged or oddly built file, which tools read in their own ways",
+   "mediainfo": "MediaInfo takes the sample tables' offsets as this file's, whatever the data reference names."
+  },
+  "mediainfo": false
+ }
+}

@@ -39,7 +39,7 @@
             },
             {
               "name": "Format Chunk",
-              "value": "PCM, 2 channels, 44100 Hz, 16 bits",
+              "value": "PCM, 2 channels, 44,100 Hz, 16 bits",
               "offset": 12,
               "length": 24,
               "children": [
@@ -70,14 +70,14 @@
                   "length": 2
                 },
                 {
-                  "name": "Samples Per Second",
+                  "name": "Samples per Second",
                   "value": 44100,
                   "unit": "Hz",
                   "offset": 24,
                   "length": 4
                 },
                 {
-                  "name": "Average Bytes Per Second",
+                  "name": "Average Bytes per Second",
                   "value": 176400,
                   "unit": "bytes/s",
                   "offset": 28,
@@ -91,7 +91,7 @@
                   "length": 2
                 },
                 {
-                  "name": "Bits Per Sample",
+                  "name": "Bits per Sample",
                   "value": 16,
                   "unit": "bits",
                   "offset": 34,
@@ -221,7 +221,7 @@
                           "length": 3456
                         },
                         {
-                          "name": "Subframes With Block Switching",
+                          "name": "Subframes with Block Switching",
                           "value": 0,
                           "unit": "subframes",
                           "offset": 44,
@@ -288,7 +288,7 @@
                           "length": 3456
                         },
                         {
-                          "name": "Frames With Extension",
+                          "name": "Frames with Extension",
                           "value": 0,
                           "unit": "frames",
                           "offset": 44,
@@ -318,21 +318,21 @@
                           ]
                         },
                         {
-                          "name": "Frames With Dynamic Range Coefficients",
+                          "name": "Frames with Dynamic Range Coefficients",
                           "value": 0,
                           "unit": "frames",
                           "offset": 44,
                           "length": 3456
                         },
                         {
-                          "name": "Frames With Time Stamps",
+                          "name": "Frames with Time Stamps",
                           "value": 0,
                           "unit": "frames",
                           "offset": 44,
                           "length": 3456
                         },
                         {
-                          "name": "Frames With Auxiliary Data",
+                          "name": "Frames with Auxiliary Data",
                           "value": 0,
                           "unit": "frames",
                           "offset": 44,
@@ -395,7 +395,7 @@
                       "children": [
                         {
                           "name": "Core Substream",
-                          "value": "2/0, 48000 Hz",
+                          "value": "2/0, 48,000 Hz",
                           "offset": 44,
                           "length": 576,
                           "children": [
@@ -1044,7 +1044,7 @@
                       "children": [
                         {
                           "name": "Core Substream",
-                          "value": "2/0, 48000 Hz",
+                          "value": "2/0, 48,000 Hz",
                           "offset": 620,
                           "length": 576,
                           "children": [
@@ -1693,7 +1693,7 @@
                       "children": [
                         {
                           "name": "Core Substream",
-                          "value": "2/0, 48000 Hz",
+                          "value": "2/0, 48,000 Hz",
                           "offset": 1196,
                           "length": 576,
                           "children": [
@@ -2342,7 +2342,7 @@
                       "children": [
                         {
                           "name": "Core Substream",
-                          "value": "2/0, 48000 Hz",
+                          "value": "2/0, 48,000 Hz",
                           "offset": 1772,
                           "length": 576,
                           "children": [
@@ -2991,7 +2991,7 @@
                       "children": [
                         {
                           "name": "Core Substream",
-                          "value": "2/0, 48000 Hz",
+                          "value": "2/0, 48,000 Hz",
                           "offset": 2348,
                           "length": 576,
                           "children": [
@@ -3640,7 +3640,7 @@
                       "children": [
                         {
                           "name": "Core Substream",
-                          "value": "2/0, 48000 Hz",
+                          "value": "2/0, 48,000 Hz",
                           "offset": 2924,
                           "length": 576,
                           "children": [
@@ -4406,7 +4406,7 @@
             ]
           },
           {
-            "name": "Subframes With Block Switching",
+            "name": "Subframes with Block Switching",
             "concept": "blockSwitching",
             "valueLabel": "subframe",
             "categories": [
@@ -4444,7 +4444,7 @@
       {
         "severity": "Info",
         "code": "wav.dts-in-pcm",
-        "message": "The samples of the 16-bit stereo PCM data at 44100 Hz hold a DTS stream, as on a DTS music CD; the fmt chunk describes the carrier, and the stream is read as DTS.",
+        "message": "The samples of the 16-bit stereo PCM data at 44,100 Hz hold a DTS stream, as on a DTS music CD; the fmt chunk describes the carrier, and the stream is read as DTS.",
         "offset": 36,
         "length": 3464,
         "path": [

@@ -176,7 +176,7 @@ internal sealed class Mp3HdReader(TagPayload payload, ParseContext context)
 
         if (width is < 1 or > MaxSizeWidth)
         {
-            context.AddFinding(Severity.Warning, "mp3hd.header-invalid", $"The mp3HD header gives its integers a width of {width} bytes, which the format does not have (1 to {MaxSizeWidth}).", fields[^1]);
+            context.AddFinding(Severity.Warning, "mp3hd.header-invalid", $"The mp3HD header gives its integers a width of {Counts.Number(width)} bytes, which the format does not have (1 to {MaxSizeWidth}).", fields[^1]);
             return false;
         }
 
@@ -227,8 +227,8 @@ internal sealed class Mp3HdReader(TagPayload payload, ParseContext context)
             int extra = ((offset[1] & 0x0F) << 7) | (offset[2] >> 1);
             _data.StartOffset = (frames * 1152L) + extra;
             Node node = NewNode("Start Offset", _position, 3, NodeValue.Integer(_data.StartOffset, "samples"), ExplainMp3Hd.StartOffset);
-            node.Add(NewNode("Frames", _position, 2, NodeValue.Integer(frames), ExplainMp3Hd.StartFrames));
-            node.Add(NewNode("Samples", _position + 1, 2, NodeValue.Integer(extra), ExplainMp3Hd.StartSamples));
+            node.Add(NewNode("Frames", _position, 2, NodeValue.Count(frames), ExplainMp3Hd.StartFrames));
+            node.Add(NewNode("Samples", _position + 1, 2, NodeValue.Count(extra), ExplainMp3Hd.StartSamples));
             fields.Add(node);
             _position += 3;
         }
@@ -443,14 +443,14 @@ internal sealed class Mp3HdReader(TagPayload payload, ParseContext context)
 
         int losslessWidth = (head[0] & 3) + 1;
         int mp3Width = ((head[0] >> 2) & 3) + 1;
-        if (losslessWidth == 1 || (head[1] & 0x80) != 0)
+        if (losslessWidth == 1)
         {
-            string why = losslessWidth == 1 ? "gives its lossless entries a width of 1 byte, which the format does not have" : "gives a number of entries with its top bit set";
-            context.AddFinding(Severity.Warning, "mp3hd.header-invalid", $"The frame access table {why}, so it is not read.", layer);
+            context.AddFinding(Severity.Warning, "mp3hd.header-invalid", "The frame access table gives its lossless entries a width of 1 byte, which the format does not have, so it is not read.", layer);
             return false;
         }
 
-        int count = (head[1] << 8) | head[2];
+        // The top bit is no part of the count: with it set the table is not used, but its length still says where the frames start.
+        int count = ((head[1] & 0x7F) << 8) | head[2];
         long perEntry = ((long)((head[3] << 8) | head[4]) << 15) | (uint)(((head[5] << 8) | head[6]) & 0x7FFF);
         int entryBytes = losslessWidth + (mp3Width > 1 ? mp3Width : 0);
         long tableLength = head.Length + ((long)count * entryBytes);
@@ -463,6 +463,13 @@ internal sealed class Mp3HdReader(TagPayload payload, ParseContext context)
         var bytes = new byte[tableLength - head.Length];
         payload.Read(start + head.Length, bytes);
         int mp3Bytes = mp3Width > 1 ? count * mp3Width : 0;
+        if ((head[1] & 0x80) != 0)
+        {
+            context.AddFinding(Severity.Warning, "mp3hd.header-invalid", "The frame access table gives a number of entries with its top bit set, so the table is not used.", layer);
+            _position = start + tableLength;
+            return true;
+        }
+
         if (!TryEntries(bytes.AsSpan(0, mp3Bytes), mp3Width > 1 ? mp3Width : 1, out long[] mp3Entries)
             || !TryEntries(bytes.AsSpan(mp3Bytes), losslessWidth, out long[] losslessEntries))
         {
@@ -474,8 +481,8 @@ internal sealed class Mp3HdReader(TagPayload payload, ParseContext context)
         Node table = layer.Add(NewNode("Frame Access Table", start, tableLength,
             string.Create(CultureInfo.InvariantCulture, $"{Counts.Of(count, "entry", "entries")} of {Counts.Of(perEntry, "frame", "frames")} each"), ExplainMp3Hd.Table));
         table.Add(NewNode("Entry Widths", start, 1, $"lossless {Counts.Of(losslessWidth, "byte", "bytes")}, {(mp3Width > 1 ? $"MP3 {Counts.Of(mp3Width, "byte", "bytes")}" : "no MP3 entries")}", ExplainMp3Hd.EntryWidths));
-        table.Add(NewNode("Entry Count", start + 1, 2, NodeValue.Integer(count), ExplainMp3Hd.EntryCount));
-        table.Add(NewNode("Frames per Entry", start + 3, 4, NodeValue.Integer(perEntry), ExplainMp3Hd.FramesPerEntry));
+        table.Add(NewNode("Entry Count", start + 1, 2, NodeValue.Count(count), ExplainMp3Hd.EntryCount));
+        table.Add(NewNode("Frames per Entry", start + 3, 4, NodeValue.Count(perEntry), ExplainMp3Hd.FramesPerEntry));
         if (mp3Bytes > 0)
         {
             table.Add(NewNode("MP3 Entries", start + head.Length, mp3Bytes, NodeValue.Integer(mp3Bytes, "bytes"), ExplainMp3Hd.Mp3Entries));

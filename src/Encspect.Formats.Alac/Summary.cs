@@ -80,7 +80,7 @@ internal static class Summary
             long listed = s.Listed;
             Node at = s.Stream;
             s.Findings.Add(Severity.Warning, "alac.entries-limit", at, _ =>
-                $"The container holds {Counts.Of(listed, "frame", "frames")}, more than the {Records.MaxEntries} the report keeps; the rest are read and counted, but they have no nodes, and the graphs and the bitrate figures cover the frames before them.");
+                $"The container holds {Counts.Of(listed, "frame", "frames")}, more than the {Counts.Number(Records.MaxEntries)} the report keeps; the rest are read and counted, but they have no nodes, and the graphs and the bitrate figures cover the frames before them.");
         }
     }
 
@@ -107,7 +107,7 @@ internal static class Summary
         {
             uint length = c.FrameLength;
             s.Findings.AddNow(Severity.Warning, "alac.frame-length-invalid",
-                $"The cookie states a frame length of {length}, which is 0 or more than the {AlacCookie.MaxFrameLength} samples per channel a decoder is designed for.", Field(cookie, "Specific Config", "Frame Length"));
+                $"The cookie states a frame length of {Counts.Number(length)}, which is 0 or more than the {Counts.Number(AlacCookie.MaxFrameLength)} samples per channel a decoder is designed for.", Field(cookie, "Specific Config", "Frame Length"));
         }
 
         if (c.SampleRate == 0)
@@ -219,7 +219,7 @@ internal static class Summary
             statistics.Add(cover("Duration", NodeValue.Decimal(duration, 3, "s"), Explain.StatDuration, null));
             statistics.Add(cover("Sample Rate", NodeValue.Integer(rate, "Hz"), Explain.StatRate, null));
             statistics.Add(cover("Channels", NodeValue.Integer(channels, "channels", "channel"), Explain.StatChannels, null));
-            statistics.Add(cover("Bits Per Sample", NodeValue.Integer(cookie.BitDepth, "bits", "bit"), Explain.StatBits, null));
+            statistics.Add(cover("Bits per Sample", NodeValue.Integer(cookie.BitDepth, "bits", "bit"), Explain.StatBits, null));
             statistics.Add(cover("Frame Length", NodeValue.Integer(cookie.FrameLength, "samples", "sample"), Explain.StatFrameLength, Topics.Alac));
         }
 

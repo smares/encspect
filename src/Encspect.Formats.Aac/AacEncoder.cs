@@ -113,14 +113,14 @@ internal static partial class AacEncoder
             encoder = cover("Encoder", $"FFmpeg ({signature.Text})", Explain.Encoder);
             encoder.Add(cover("Confidence", "High", Explain.Confidence));
             encoder.Add(cover("Evidence",
-                $"A fill element of access unit {signature.Index + 1} at 0x{signature.Unit.Offset:X} holds \"{signature.Text}\", which ffmpeg's AAC encoder writes", Explain.Evidence));
+                $"A fill element of access unit {Counts.Number(signature.Index + 1)} at 0x{signature.Unit.Offset:X} holds \"{signature.Text}\", which ffmpeg's AAC encoder writes", Explain.Evidence));
         }
         else if (signature is not null && FaacVersion().Match(signature.Text) is { Success: true } faac)
         {
             encoder = cover("Encoder", $"FAAC {faac.Groups[1].Value}", Explain.Encoder);
             encoder.Add(cover("Confidence", "High", Explain.Confidence));
             encoder.Add(cover("Evidence",
-                $"A fill element of access unit {signature.Index + 1} at 0x{signature.Unit.Offset:X} holds \"{signature.Text}\", which libfaac writes", Explain.Evidence));
+                $"A fill element of access unit {Counts.Number(signature.Index + 1)} at 0x{signature.Unit.Offset:X} holds \"{signature.Text}\", which libfaac writes", Explain.Evidence));
         }
         else if (usac is not null && IsExhaleLayout(usac))
         {
@@ -151,7 +151,7 @@ internal static partial class AacEncoder
             SbrHeader header = tally.FirstHeader!;
             string period = header.FrequencyScale == 0 ? string.Empty : $", none off FAAC's {FaacSbr.HeaderPeriod}-access-unit header period";
             encoder.Add(cover("Evidence",
-                $"The {tally.SbrHeaders} SBR headers and {tally.SbrPayloads} SBR payloads have the layout FAAC 2.x writes: headers that send bs_header_extra_1 and not bs_header_extra_2, with start frequency 15, crossover band 0, bs_noise_bands 0 (one noise floor band) and stop frequency {header.StopFrequency}{period}, "
+                $"The {Counts.Number(tally.SbrHeaders)} SBR headers and {Counts.Number(tally.SbrPayloads)} SBR payloads have the layout FAAC 2.x writes: headers that send bs_header_extra_1 and not bs_header_extra_2, with start frequency 15, crossover band 0, bs_noise_bands 0 (one noise floor band) and stop frequency {header.StopFrequency}{period}, "
                 + "and data that codes every envelope and noise floor across frequency, with no coupling, sinusoids or extended data",
                 Explain.Evidence));
             versionless = true;

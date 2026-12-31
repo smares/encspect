@@ -518,7 +518,7 @@ internal static partial class CodingStatistics
         return quotient;
     }
 
-    private static string Number(long value) => value.ToString(CultureInfo.InvariantCulture);
+    private static string Number(long value) => Counts.Number(value);
 
     private static string Count(long value, string unit) => $"{Number(value)} {unit}{(value == 1 ? string.Empty : "s")}";
 }

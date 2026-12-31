@@ -191,13 +191,13 @@
                   "length": 14277,
                   "children": [
                     {
-                      "name": "Mid/Side",
+                      "name": "Mid/side stereo",
                       "value": "357 subbands (66.1%)",
                       "offset": 0,
                       "length": 14277
                     },
                     {
-                      "name": "Left/Right",
+                      "name": "Left/right stereo",
                       "value": "183 subbands (33.9%)",
                       "offset": 0,
                       "length": 14277
@@ -368,7 +368,7 @@
             {
               "name": "Audio Packet",
               "kind": "Frame",
-              "value": "64 frames, 14238 bytes",
+              "value": "64 frames, 14,238 bytes",
               "offset": 36,
               "length": 14238,
               "children": [
@@ -559,7 +559,7 @@
       {
         "severity": "Warning",
         "code": "musepack.audio-packets-missing",
-        "message": "The stream header's 9223372036854774808 samples need 8006399337547548 frames in 125099989649181 audio packets; the stream holds 1, so decoders end early.",
+        "message": "The stream header's 9,223,372,036,854,774,808 samples need 8,006,399,337,547,548 frames in 125,099,989,649,181 audio packets; the stream holds 1, so decoders end early.",
         "offset": 0,
         "length": 4,
         "path": [

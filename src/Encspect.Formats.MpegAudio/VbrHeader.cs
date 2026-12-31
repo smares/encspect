@@ -673,13 +673,13 @@ internal sealed class VbrHeader
         position += 4;
         if (FrameCount is { } frames)
         {
-            node.Add(Field("Frame Count", position, 4, NodeValue.Integer(frames), Explain.FrameCount));
+            node.Add(Field("Frame Count", position, 4, NodeValue.Count(frames), Explain.FrameCount));
         }
 
         position += (flags & 1) != 0 ? 4 : 0;
         if (ByteCount is { } bytes)
         {
-            node.Add(Field("Byte Count", position, 4, NodeValue.Integer(bytes), Explain.ByteCount));
+            node.Add(Field("Byte Count", position, 4, NodeValue.Count(bytes), Explain.ByteCount));
         }
 
         if (TocOffset >= 0)
@@ -972,14 +972,14 @@ internal sealed class VbrHeader
         int entrySize = UInt16At(p + 18);
         int scale = UInt16At(p + 16);
         node.Add(Field("Version", 0, 2, NodeValue.Integer(UInt16At(p)), Explain.VbriVersion));
-        node.Add(Field("Delay", 2, 2, NodeValue.Integer(UInt16At(p + 2)), Explain.VbriDelay));
+        node.Add(Field("Delay", 2, 2, NodeValue.Count(UInt16At(p + 2)), Explain.VbriDelay));
         node.Add(Field("Quality", 4, 2, NodeValue.Integer(UInt16At(p + 4)), Explain.VbriQuality));
-        node.Add(Field("Byte Count", 6, 4, NodeValue.Integer(ByteCount!.Value), Explain.ByteCount));
-        node.Add(Field("Frame Count", 10, 4, NodeValue.Integer(FrameCount.Value), Explain.FrameCount));
-        node.Add(Field("TOC Entries", 14, 2, NodeValue.Integer(UInt16At(p + 14)), Explain.VbriTocEntries));
+        node.Add(Field("Byte Count", 6, 4, NodeValue.Count(ByteCount!.Value), Explain.ByteCount));
+        node.Add(Field("Frame Count", 10, 4, NodeValue.Count(FrameCount.Value), Explain.FrameCount));
+        node.Add(Field("TOC Entries", 14, 2, NodeValue.Count(UInt16At(p + 14)), Explain.VbriTocEntries));
         node.Add(Field("TOC Scale", 16, 2, NodeValue.Integer(scale), Explain.VbriTocScale));
         node.Add(Field("TOC Entry Size", 18, 2, NodeValue.Integer(entrySize, "bytes"), Explain.VbriEntrySize));
-        node.Add(Field("Frames Per TOC Entry", 20, 2, NodeValue.Integer(UInt16At(p + 20)), Explain.VbriFramesPerEntry));
+        node.Add(Field("Frames per TOC Entry", 20, 2, NodeValue.Count(UInt16At(p + 20)), Explain.VbriFramesPerEntry));
         int count = entrySize is >= 1 and <= 4 ? TocLength / entrySize : 0;
         Node toc = node.Add(new Node("TOC", frameOffset + TocOffset, TocLength, NodeValue.Integer(count, "entries")) { Description = Explain.VbriToc });
         for (int i = 0; i < count; i++)
@@ -1000,5 +1000,5 @@ internal sealed class VbrHeader
             new(name, frameOffset + p + offset, length, value) { Description = description };
     }
 
-    private static string Number(long value) => value.ToString(CultureInfo.InvariantCulture);
+    private static string Number(long value) => Counts.Number(value);
 }

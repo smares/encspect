@@ -609,7 +609,7 @@
                           "length": 2
                         },
                         {
-                          "name": "Average Time Per Frame",
+                          "name": "Average Time per Frame",
                           "value": 125.8461,
                           "unit": "ms",
                           "offset": 4395,
@@ -1010,14 +1010,14 @@
                           "length": 2
                         },
                         {
-                          "name": "Samples Per Second",
+                          "name": "Samples per Second",
                           "value": 22050,
                           "unit": "Hz",
                           "offset": 4875,
                           "length": 4
                         },
                         {
-                          "name": "Average Bytes Per Second",
+                          "name": "Average Bytes per Second",
                           "value": 2003,
                           "unit": "bytes/s",
                           "offset": 4879,
@@ -1031,7 +1031,7 @@
                           "length": 2
                         },
                         {
-                          "name": "Bits Per Sample",
+                          "name": "Bits per Sample",
                           "value": 16,
                           "unit": "bits",
                           "offset": 4885,
@@ -1052,7 +1052,7 @@
                           "length": 10,
                           "children": [
                             {
-                              "name": "Samples Per Block",
+                              "name": "Samples per Block",
                               "value": 17408,
                               "unit": "samples",
                               "offset": 4889,
@@ -1065,7 +1065,7 @@
                               "length": 2,
                               "children": [
                                 {
-                                  "name": "Uses Exponent VLC",
+                                  "name": "UsesExponentVlc",
                                   "value": true,
                                   "offset": 4893,
                                   "length": 1,
@@ -1074,7 +1074,7 @@
                                   "bitOrder": "leastSignificantFirst"
                                 },
                                 {
-                                  "name": "Uses Bit Reservoir",
+                                  "name": "UsesBitReservoir",
                                   "value": true,
                                   "offset": 4893,
                                   "length": 1,
@@ -1083,7 +1083,7 @@
                                   "bitOrder": "leastSignificantFirst"
                                 },
                                 {
-                                  "name": "Uses Variable Block Length",
+                                  "name": "UsesVariableBlockLength",
                                   "value": true,
                                   "offset": 4893,
                                   "length": 1,
@@ -1196,7 +1196,7 @@
                     },
                     {
                       "name": "Bitrate Record",
-                      "value": "stream 1: 16728 bps",
+                      "value": "stream 1: 16,728 bps",
                       "offset": 4933,
                       "length": 6,
                       "children": [
@@ -5152,7 +5152,7 @@
                         },
                         {
                           "name": "Evidence",
-                          "value": "The codec data states 17408 samples per block (17 frames) with the bit reservoir and variable block lengths, as the encoders of the Windows Media Format SDK and of Media Foundation write them",
+                          "value": "The codec data states 17,408 samples per block (17 frames) with the bit reservoir and variable block lengths, as the encoders of the Windows Media Format SDK and of Media Foundation write them",
                           "offset": 4939,
                           "length": 8916
                         }
@@ -5319,7 +5319,7 @@
                           ]
                         },
                         {
-                          "name": "Uses Bit Reservoir",
+                          "name": "UsesBitReservoir",
                           "value": true,
                           "offset": 4939,
                           "length": 8916
@@ -5370,13 +5370,13 @@
                           "length": 8916
                         },
                         {
-                          "name": "Uses Variable Block Length",
+                          "name": "UsesVariableBlockLength",
                           "value": true,
                           "offset": 4939,
                           "length": 8916
                         },
                         {
-                          "name": "Uses Noise Substitution",
+                          "name": "UsesNoiseSubstitution",
                           "value": true,
                           "offset": 4939,
                           "length": 8916
@@ -5395,7 +5395,7 @@
                           "length": 8916,
                           "children": [
                             {
-                              "name": "1024 samples",
+                              "name": "1,024 samples",
                               "value": "50 blocks (52.6%)",
                               "offset": 4939,
                               "length": 8916
@@ -6602,7 +6602,7 @@
                           "children": [
                             {
                               "name": "Block",
-                              "value": "1024 samples",
+                              "value": "1,024 samples",
                               "offset": 5018,
                               "length": 11,
                               "children": [
@@ -6689,7 +6689,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "4 blocks, 1479 bits",
+                          "value": "4 blocks, 1,479 bits",
                           "offset": 5028,
                           "length": 186,
                           "children": [
@@ -7091,7 +7091,7 @@
                           "children": [
                             {
                               "name": "Block",
-                              "value": "1024 samples",
+                              "value": "1,024 samples",
                               "offset": 5263,
                               "length": 45,
                               "children": [
@@ -7166,7 +7166,7 @@
                           "children": [
                             {
                               "name": "Block",
-                              "value": "1024 samples",
+                              "value": "1,024 samples",
                               "offset": 5307,
                               "length": 45,
                               "children": [
@@ -7241,7 +7241,7 @@
                           "children": [
                             {
                               "name": "Block",
-                              "value": "1024 samples",
+                              "value": "1,024 samples",
                               "offset": 5351,
                               "length": 45,
                               "children": [
@@ -7316,7 +7316,7 @@
                           "children": [
                             {
                               "name": "Block",
-                              "value": "1024 samples",
+                              "value": "1,024 samples",
                               "offset": 5395,
                               "length": 47,
                               "children": [
@@ -7391,7 +7391,7 @@
                           "children": [
                             {
                               "name": "Block",
-                              "value": "1024 samples",
+                              "value": "1,024 samples",
                               "offset": 5441,
                               "length": 99,
                               "children": [
@@ -7466,7 +7466,7 @@
                           "children": [
                             {
                               "name": "Block",
-                              "value": "1024 samples",
+                              "value": "1,024 samples",
                               "offset": 5700,
                               "length": 46,
                               "children": [
@@ -7559,7 +7559,7 @@
                           "children": [
                             {
                               "name": "Block",
-                              "value": "1024 samples",
+                              "value": "1,024 samples",
                               "offset": 5745,
                               "length": 99,
                               "children": [
@@ -7628,7 +7628,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "3 blocks, 3995 bits",
+                          "value": "3 blocks, 3,995 bits",
                           "offset": 5843,
                           "length": 501,
                           "children": [
@@ -8016,7 +8016,7 @@
                           "children": [
                             {
                               "name": "Block",
-                              "value": "1024 samples",
+                              "value": "1,024 samples",
                               "offset": 6473,
                               "length": 48,
                               "children": [
@@ -8109,7 +8109,7 @@
                           "children": [
                             {
                               "name": "Block",
-                              "value": "1024 samples",
+                              "value": "1,024 samples",
                               "offset": 6520,
                               "length": 79,
                               "children": [
@@ -8184,7 +8184,7 @@
                           "children": [
                             {
                               "name": "Block",
-                              "value": "1024 samples",
+                              "value": "1,024 samples",
                               "offset": 6598,
                               "length": 50,
                               "children": [
@@ -8259,7 +8259,7 @@
                           "children": [
                             {
                               "name": "Block",
-                              "value": "1024 samples",
+                              "value": "1,024 samples",
                               "offset": 6647,
                               "length": 47,
                               "children": [
@@ -8334,7 +8334,7 @@
                           "children": [
                             {
                               "name": "Block",
-                              "value": "1024 samples",
+                              "value": "1,024 samples",
                               "offset": 6693,
                               "length": 59,
                               "children": [
@@ -8409,7 +8409,7 @@
                           "children": [
                             {
                               "name": "Block",
-                              "value": "1024 samples",
+                              "value": "1,024 samples",
                               "offset": 6751,
                               "length": 81,
                               "children": [
@@ -8478,7 +8478,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "3 blocks, 2978 bits",
+                          "value": "3 blocks, 2,978 bits",
                           "offset": 6832,
                           "length": 406,
                           "ranges": [
@@ -8720,7 +8720,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "3 blocks, 3773 bits",
+                          "value": "3 blocks, 3,773 bits",
                           "offset": 7237,
                           "length": 473,
                           "children": [
@@ -8960,7 +8960,7 @@
                           "children": [
                             {
                               "name": "Block",
-                              "value": "1024 samples",
+                              "value": "1,024 samples",
                               "offset": 7709,
                               "length": 79,
                               "ranges": [
@@ -9053,7 +9053,7 @@
                           "children": [
                             {
                               "name": "Block",
-                              "value": "1024 samples",
+                              "value": "1,024 samples",
                               "offset": 7787,
                               "length": 47,
                               "children": [
@@ -9146,7 +9146,7 @@
                           "children": [
                             {
                               "name": "Block",
-                              "value": "1024 samples",
+                              "value": "1,024 samples",
                               "offset": 7833,
                               "length": 47,
                               "children": [
@@ -9221,7 +9221,7 @@
                           "children": [
                             {
                               "name": "Block",
-                              "value": "1024 samples",
+                              "value": "1,024 samples",
                               "offset": 7879,
                               "length": 46,
                               "children": [
@@ -9296,7 +9296,7 @@
                           "children": [
                             {
                               "name": "Block",
-                              "value": "1024 samples",
+                              "value": "1,024 samples",
                               "offset": 7924,
                               "length": 82,
                               "children": [
@@ -9371,7 +9371,7 @@
                           "children": [
                             {
                               "name": "Block",
-                              "value": "1024 samples",
+                              "value": "1,024 samples",
                               "offset": 8005,
                               "length": 47,
                               "children": [
@@ -9446,7 +9446,7 @@
                           "children": [
                             {
                               "name": "Block",
-                              "value": "1024 samples",
+                              "value": "1,024 samples",
                               "offset": 8051,
                               "length": 36,
                               "children": [
@@ -9515,7 +9515,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "3 blocks, 2435 bits",
+                          "value": "3 blocks, 2,435 bits",
                           "offset": 8086,
                           "length": 305,
                           "children": [
@@ -9729,7 +9729,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "3 blocks, 2035 bits",
+                          "value": "3 blocks, 2,035 bits",
                           "offset": 8390,
                           "length": 289,
                           "ranges": [
@@ -9969,7 +9969,7 @@
                           "children": [
                             {
                               "name": "Block",
-                              "value": "1024 samples",
+                              "value": "1,024 samples",
                               "offset": 8678,
                               "length": 50,
                               "children": [
@@ -10062,7 +10062,7 @@
                           "children": [
                             {
                               "name": "Block",
-                              "value": "1024 samples",
+                              "value": "1,024 samples",
                               "offset": 8727,
                               "length": 83,
                               "children": [
@@ -10137,7 +10137,7 @@
                           "children": [
                             {
                               "name": "Block",
-                              "value": "1024 samples",
+                              "value": "1,024 samples",
                               "offset": 8810,
                               "length": 45,
                               "children": [
@@ -10212,7 +10212,7 @@
                           "children": [
                             {
                               "name": "Block",
-                              "value": "1024 samples",
+                              "value": "1,024 samples",
                               "offset": 8854,
                               "length": 48,
                               "children": [
@@ -10287,7 +10287,7 @@
                           "children": [
                             {
                               "name": "Block",
-                              "value": "1024 samples",
+                              "value": "1,024 samples",
                               "offset": 8901,
                               "length": 88,
                               "children": [
@@ -10362,7 +10362,7 @@
                           "children": [
                             {
                               "name": "Block",
-                              "value": "1024 samples",
+                              "value": "1,024 samples",
                               "offset": 8988,
                               "length": 48,
                               "children": [
@@ -10447,7 +10447,7 @@
                           "children": [
                             {
                               "name": "Block",
-                              "value": "1024 samples",
+                              "value": "1,024 samples",
                               "offset": 9035,
                               "length": 80,
                               "ranges": [
@@ -10534,7 +10534,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "3 blocks, 3317 bits",
+                          "value": "3 blocks, 3,317 bits",
                           "offset": 9114,
                           "length": 416,
                           "children": [
@@ -10775,7 +10775,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "2 blocks, 2564 bits",
+                          "value": "2 blocks, 2,564 bits",
                           "offset": 9529,
                           "length": 355,
                           "ranges": [
@@ -10949,7 +10949,7 @@
                           "children": [
                             {
                               "name": "Block",
-                              "value": "1024 samples",
+                              "value": "1,024 samples",
                               "offset": 9883,
                               "length": 47,
                               "children": [
@@ -11042,7 +11042,7 @@
                           "children": [
                             {
                               "name": "Block",
-                              "value": "1024 samples",
+                              "value": "1,024 samples",
                               "offset": 9929,
                               "length": 46,
                               "children": [
@@ -11117,7 +11117,7 @@
                           "children": [
                             {
                               "name": "Block",
-                              "value": "1024 samples",
+                              "value": "1,024 samples",
                               "offset": 9974,
                               "length": 47,
                               "children": [
@@ -11192,7 +11192,7 @@
                           "children": [
                             {
                               "name": "Block",
-                              "value": "1024 samples",
+                              "value": "1,024 samples",
                               "offset": 10020,
                               "length": 47,
                               "children": [
@@ -11267,7 +11267,7 @@
                           "children": [
                             {
                               "name": "Block",
-                              "value": "1024 samples",
+                              "value": "1,024 samples",
                               "offset": 10066,
                               "length": 48,
                               "children": [
@@ -11342,7 +11342,7 @@
                           "children": [
                             {
                               "name": "Block",
-                              "value": "1024 samples",
+                              "value": "1,024 samples",
                               "offset": 10113,
                               "length": 46,
                               "children": [
@@ -11417,7 +11417,7 @@
                           "children": [
                             {
                               "name": "Block",
-                              "value": "1024 samples",
+                              "value": "1,024 samples",
                               "offset": 10159,
                               "length": 94,
                               "children": [
@@ -11486,7 +11486,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "4 blocks, 3466 bits",
+                          "value": "4 blocks, 3,466 bits",
                           "offset": 10252,
                           "length": 468,
                           "ranges": [
@@ -11966,7 +11966,7 @@
                           "children": [
                             {
                               "name": "Block",
-                              "value": "1024 samples",
+                              "value": "1,024 samples",
                               "offset": 10801,
                               "length": 46,
                               "children": [
@@ -12041,7 +12041,7 @@
                           "children": [
                             {
                               "name": "Block",
-                              "value": "1024 samples",
+                              "value": "1,024 samples",
                               "offset": 10846,
                               "length": 46,
                               "children": [
@@ -12116,7 +12116,7 @@
                           "children": [
                             {
                               "name": "Block",
-                              "value": "1024 samples",
+                              "value": "1,024 samples",
                               "offset": 10891,
                               "length": 46,
                               "children": [
@@ -12191,7 +12191,7 @@
                           "children": [
                             {
                               "name": "Block",
-                              "value": "1024 samples",
+                              "value": "1,024 samples",
                               "offset": 10936,
                               "length": 55,
                               "children": [
@@ -12266,7 +12266,7 @@
                           "children": [
                             {
                               "name": "Block",
-                              "value": "1024 samples",
+                              "value": "1,024 samples",
                               "offset": 10990,
                               "length": 47,
                               "children": [
@@ -12341,7 +12341,7 @@
                           "children": [
                             {
                               "name": "Block",
-                              "value": "1024 samples",
+                              "value": "1,024 samples",
                               "offset": 11036,
                               "length": 47,
                               "children": [
@@ -12426,7 +12426,7 @@
                           "children": [
                             {
                               "name": "Block",
-                              "value": "1024 samples",
+                              "value": "1,024 samples",
                               "offset": 11082,
                               "length": 121,
                               "ranges": [
@@ -12513,7 +12513,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "3 blocks, 4362 bits",
+                          "value": "3 blocks, 4,362 bits",
                           "offset": 11203,
                           "length": 546,
                           "children": [
@@ -12919,7 +12919,7 @@
                           "children": [
                             {
                               "name": "Block",
-                              "value": "1024 samples",
+                              "value": "1,024 samples",
                               "offset": 11851,
                               "length": 62,
                               "children": [
@@ -13012,7 +13012,7 @@
                           "children": [
                             {
                               "name": "Block",
-                              "value": "1024 samples",
+                              "value": "1,024 samples",
                               "offset": 11912,
                               "length": 47,
                               "children": [
@@ -13087,7 +13087,7 @@
                           "children": [
                             {
                               "name": "Block",
-                              "value": "1024 samples",
+                              "value": "1,024 samples",
                               "offset": 11958,
                               "length": 48,
                               "children": [
@@ -13160,7 +13160,7 @@
                           "children": [
                             {
                               "name": "Block",
-                              "value": "1024 samples",
+                              "value": "1,024 samples",
                               "offset": 12005,
                               "length": 48,
                               "children": [
@@ -13235,7 +13235,7 @@
                           "children": [
                             {
                               "name": "Block",
-                              "value": "1024 samples",
+                              "value": "1,024 samples",
                               "offset": 12052,
                               "length": 48,
                               "children": [
@@ -13310,7 +13310,7 @@
                           "children": [
                             {
                               "name": "Block",
-                              "value": "1024 samples",
+                              "value": "1,024 samples",
                               "offset": 12099,
                               "length": 45,
                               "children": [
@@ -13379,7 +13379,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "3 blocks, 1890 bits",
+                          "value": "3 blocks, 1,890 bits",
                           "offset": 12143,
                           "length": 237,
                           "children": [
@@ -13594,7 +13594,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "3 blocks, 2821 bits",
+                          "value": "3 blocks, 2,821 bits",
                           "offset": 12379,
                           "length": 387,
                           "ranges": [
@@ -13834,7 +13834,7 @@
                           "children": [
                             {
                               "name": "Block",
-                              "value": "1024 samples",
+                              "value": "1,024 samples",
                               "offset": 12765,
                               "length": 46,
                               "children": [
@@ -13921,13 +13921,13 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 block, 2468 bits",
+                          "value": "1 block, 2,468 bits",
                           "offset": 12810,
                           "length": 310,
                           "children": [
                             {
                               "name": "Block",
-                              "value": "1024 samples",
+                              "value": "1,024 samples",
                               "offset": 12810,
                               "length": 310,
                               "children": [
@@ -15057,7 +15057,7 @@
             "valueLabel": "block",
             "categories": [
               {
-                "name": "1024 samples",
+                "name": "1,024 samples",
                 "count": 50
               },
               {
@@ -15727,7 +15727,7 @@
       {
         "severity": "Info",
         "code": "wma.reservoir-at-end",
-        "message": "The bytes after the last frame the superframes finish hold the frame they announce last, whole, in 2067 bits, and then 3520 bits that no frame uses; the frame is counted in the samples.",
+        "message": "The bytes after the last frame the superframes finish hold the frame they announce last, whole, in 2,067 bits, and then 3,520 bits that no frame uses; the frame is counted in the samples.",
         "offset": 4939,
         "length": 8916,
         "path": [
@@ -15741,7 +15741,7 @@
       {
         "severity": "Info",
         "code": "wma.frame-stuffing",
-        "message": "A frame that began in the superframe before is followed by zero bits up to the bit offset the superframe states, which a decoder skips; the first has 1018 (in the superframe at 0x1642).",
+        "message": "A frame that began in the superframe before is followed by zero bits up to the bit offset the superframe states, which a decoder skips; the first has 1,018 (in the superframe at 0x1642).",
         "offset": 5441,
         "length": 99,
         "path": [

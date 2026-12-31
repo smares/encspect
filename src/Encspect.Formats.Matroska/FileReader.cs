@@ -41,6 +41,9 @@ internal sealed partial class FileReader(ParseContext context)
     private SegmentState? _segment;
     private DocumentInfo _document = new();
     private int _nodes;
+
+    // The data a CRC-32 element that does not match covers: what a CodecPrivate that lies there says is in doubt.
+    private readonly List<(long Start, long End)> _failedCrc = [];
     private bool _budgetReported;
     private long _records;
     private bool _recordsReported;
@@ -132,7 +135,7 @@ internal sealed partial class FileReader(ParseContext context)
 
     private static string ElementName(ulong id) => Schema.Find(id)?.Name ?? $"the unknown element {Ebml.IdText(id)}";
 
-    private static string Bytes(long count) => count == 1 ? "1 byte" : $"{count.ToString(CultureInfo.InvariantCulture)} bytes";
+    private static string Bytes(long count) => count == 1 ? "1 byte" : $"{Counts.Number(count)} bytes";
 
     private Node AddUnparsed(Node parent, long start, long end, HeaderProblem problem, string? where)
     {

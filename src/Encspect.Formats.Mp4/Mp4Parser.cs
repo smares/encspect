@@ -16,7 +16,7 @@ public sealed partial class Mp4Parser : IFormatParser
     // type the parser does not know at all. Any other box ends it, so a trailing tag is never taken for a box and a known box out of place is not read as one.
     private static readonly HashSet<string> TopLevel =
     [
-        "ftyp", "styp", "moov", "mdat", "free", "skip", "wide", "pnot", "uuid", "moof", "mfra", "sidx", "ssix", "prft", "emsg", "pdin", "meta", "junk",
+        "ftyp", "styp", "moov", "mdat", "imda", "!mov", "!mof", "!six", "!ssx", "otyp", "free", "skip", "wide", "pnot", "uuid", "moof", "mfra", "sidx", "ssix", "prft", "emsg", "pdin", "meta", "junk",
     ];
 
     // A top-level box of a type the parser does not know at all (Explain.Box has no description of it) is skipped by its size, as ISO/IEC 14496-12 4.2 has a reader do. It counts
@@ -352,11 +352,11 @@ public sealed partial class Mp4Parser : IFormatParser
             {
                 if (topLevel && header.End > reader.End)
                 {
-                    state.Findings.AddNow(Severity.Warning, "mp4.truncated", $"The {header.Type} box at 0x{position:X} declares {Counts.Of(header.Size, "byte", "bytes")}, but the file ends after {reader.End - position}.", node);
+                    state.Findings.AddNow(Severity.Warning, "mp4.truncated", $"The {header.Type} box at 0x{position:X} declares {Counts.Of(header.Size, "byte", "bytes")}, but the file ends after {Counts.Number(reader.End - position)}.", node);
                 }
                 else
                 {
-                    state.Findings.AddNow(Severity.Warning, "mp4.box-overruns-parent", $"The {header.Type} box at 0x{position:X} declares {Counts.Of(header.Size, "byte", "bytes")}, {header.End - end} more than its parent {parent.Name} holds.", node);
+                    state.Findings.AddNow(Severity.Warning, "mp4.box-overruns-parent", $"The {header.Type} box at 0x{position:X} declares {Counts.Of(header.Size, "byte", "bytes")}, {Counts.Number(header.End - end)} more than its parent {parent.Name} holds.", node);
                 }
             }
 
@@ -486,7 +486,7 @@ public sealed partial class Mp4Parser : IFormatParser
         {
             state.Findings.IsNodeLimitReported = true;
             state.Findings.AddNow(Severity.Warning, "mp4.node-limit",
-                $"The tree holds more than {MaxNodes} nodes; the boxes from the {header.Type} box at 0x{header.Offset:X} on are read for the tracks, samples and protection they describe, but are not shown as nodes, and the checks of their children are not made.", note);
+                $"The tree holds more than {Counts.Number(MaxNodes)} nodes; the boxes from the {header.Type} box at 0x{header.Offset:X} on are read for the tracks, samples and protection they describe, but are not shown as nodes, and the checks of their children are not made.", note);
         }
 
         return note;
@@ -548,7 +548,7 @@ public sealed partial class Mp4Parser : IFormatParser
         catch (EndOfStreamException)
         {
             state.Findings.Add(Severity.Warning, "mp4.box-fields-truncated", node, count =>
-                $"{(count == 1 ? $"The {header.Type} box at 0x{header.Offset:X} ends" : $"{count} boxes end")} inside a field{(count == 1 ? string.Empty : $", first the {header.Type} box at 0x{header.Offset:X}")}.");
+                $"{(count == 1 ? $"The {header.Type} box at 0x{header.Offset:X} ends" : $"{Counts.Number(count)} boxes end")} inside a field{(count == 1 ? string.Empty : $", first the {header.Type} box at 0x{header.Offset:X}")}.");
         }
 
         return node;
@@ -558,7 +558,7 @@ public sealed partial class Mp4Parser : IFormatParser
     {
         switch (header.Type)
         {
-            case "moov" or "trak" or "mdia" or "minf" or "gmhd" or "stbl" or "dinf" or "edts" or "mvex" or "moof" or "traf" or "mfra" or "sinf" or "schi" or "tref" or "wave" or "udta" or "ludt":
+            case "otyp" or "moov" or "trak" or "mdia" or "minf" or "gmhd" or "stbl" or "dinf" or "edts" or "mvex" or "moof" or "traf" or "mfra" or "sinf" or "schi" or "tref" or "wave" or "udta" or "ludt":
                 Container(state, node, header, f, depth);
                 break;
             case "ftyp" or "styp":
@@ -658,6 +658,18 @@ public sealed partial class Mp4Parser : IFormatParser
             state.Fragments++;
         }
 
+        if (header.Type == "ludt")
+        {
+            state.LoudnessBoxes.Clear();
+        }
+
+        bool outerMediaInformation = state.IsInMediaInformation;
+        state.IsInMediaInformation |= header.Type == "minf";
+        if (header.Type == "schi" && state.InSinf && state.CurrentEntry?.Protection?.Boxes is [.., { } withData])
+        {
+            withData.HasSchemeInformation = true;
+        }
+
         bool outerSinf = state.InSinf;
         if (header.Type == "sinf")
         {
@@ -665,6 +677,7 @@ public sealed partial class Mp4Parser : IFormatParser
             {
                 state.InSinf = true;
                 protectedEntry.Protection ??= new EntryProtection(node);
+                protectedEntry.Protection.Boxes.Add(new SchemeBoxes(node));
             }
             else
             {
@@ -675,6 +688,7 @@ public sealed partial class Mp4Parser : IFormatParser
 
         ReadChildren(state, node, f.Position, header.End, depth + 1);
         state.InSinf = outerSinf;
+        state.IsInMediaInformation = outerMediaInformation;
         if (!state.Findings.IsDetaching)
         {
             CheckChildren(state, node, header.Type);
@@ -701,7 +715,29 @@ public sealed partial class Mp4Parser : IFormatParser
         }
     }
 
-    // ISO/IEC 14496-12 4.3 (ftyp): the major brand, its version and the compatible brands.
+    // The first box before an offset whose size is not fixed; QuickTime's pnot box of 20 bytes is of a fixed size, as a signature is.
+    private static string? VariableBoxBefore(State state, long offset)
+    {
+        for (long at = state.Reader.Start; at < offset;)
+        {
+            state.Context.CancellationToken.ThrowIfCancellationRequested();
+            if (ReadHeader(state.Reader, at, state.Reader.End) is not { } header || header.End <= at)
+            {
+                break;
+            }
+
+            if (header is not { Type: "pnot", Size: 20 })
+            {
+                return header.Type;
+            }
+
+            at = header.End;
+        }
+
+        return null;
+    }
+
+    // ISO/IEC 14496-12 5.2 (ftyp): the major brand, its version and the compatible brands.
     private static void FileType(State state, Node node, BoxHeader header, BoxFields f)
     {
         string major = f.FourCc(node, "Major Brand", Explain.MajorBrand);
@@ -712,7 +748,8 @@ public sealed partial class Mp4Parser : IFormatParser
             brands.Add(f.FourCc(node, "Compatible Brand", Explain.CompatibleBrand));
         }
 
-        if (header.Type == "ftyp")
+        // The ftyp box inside an otyp box is that of the file before its compression (8.16.5), not the file's.
+        if (header.Type == "ftyp" && state.ParentType != "otyp")
         {
             if (state.MajorBrand is not null)
             {
@@ -720,9 +757,10 @@ public sealed partial class Mp4Parser : IFormatParser
                 return;
             }
 
-            if (header.Offset != state.Reader.Start)
+            if (VariableBoxBefore(state, header.Offset) is { } before)
             {
-                state.Findings.AddNow(Severity.Warning, "mp4.ftyp-not-first", $"The ftyp box at 0x{header.Offset:X} is not the first box, as ISO/IEC 14496-12 4.3 requires.", node);
+                state.Findings.AddNow(Severity.Warning, "mp4.ftyp-not-first",
+                    $"The ftyp box at 0x{header.Offset:X} comes after the {before} box, where ISO/IEC 14496-12 5.2.1 and 7.3.4 have it before any box of variable size; only a box of fixed size, such as a file signature, may precede it.", node);
             }
 
             state.MajorBrand = major;
@@ -756,7 +794,7 @@ public sealed partial class Mp4Parser : IFormatParser
             if (!node.Children.Any(c => c.Name == child))
             {
                 state.Findings.Add(Severity.Warning, $"mp4.missing-{child}", node, count =>
-                    $"{(count == 1 ? $"The {type} box at 0x{node.Offset:X} has" : $"{count} {type} boxes have")} no {child} box, which ISO/IEC 14496-12 requires{(count == 1 ? string.Empty : $"; the first is at 0x{node.Offset:X}")}.");
+                    $"{(count == 1 ? $"The {type} box at 0x{node.Offset:X} has" : $"{Counts.Number(count)} {type} boxes have")} no {child} box, which ISO/IEC 14496-12 requires{(count == 1 ? string.Empty : $"; the first is at 0x{node.Offset:X}")}.");
             }
         }
 
@@ -798,11 +836,20 @@ public sealed partial class Mp4Parser : IFormatParser
     // Layout findings once every box is read.
     private static void Check(State state, Node file)
     {
-        if (state.Moov is null)
+        if (state.Moov is null && state.CompressedMovie is { } compressed)
+        {
+            state.Findings.AddNow(Severity.Info, "mp4.moov-compressed", "The movie is in a compressed movie box (!mov, ISO/IEC 14496-12 8.16.6), which Encspect does not decompress, so its tracks and sample tables are not read.", compressed);
+        }
+        else if (state.Moov is not null && state.CompressedMovie is { } second)
+        {
+            state.Findings.AddNow(Severity.Warning, "mp4.moov-and-compressed", "The file has both a moov box and a compressed movie box (!mov), where ISO/IEC 14496-12 8.16.6.1 allows only one; the moov box is read.", second);
+        }
+
+        if (state.Moov is null && state.CompressedMovie is null)
         {
             state.Findings.AddNow(Severity.Warning, "mp4.moov-missing", "The file has no moov box, so it has no tracks and no sample tables.", file);
         }
-        else if (state.FirstMdat is { } mdat && mdat < state.Moov && state.Fragments == 0)
+        else if (state.Moov is not null && state.FirstMdat is { } mdat && mdat < state.Moov && state.Fragments == 0)
         {
             state.Findings.AddNow(Severity.Info, "mp4.moov-after-mdat",
                 "The moov box follows the mdat box, so a player must read to the end of the file before it can play it (not optimized for streaming, no fast start).", state.MoovNode!);

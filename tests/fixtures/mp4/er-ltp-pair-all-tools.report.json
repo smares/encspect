@@ -363,7 +363,7 @@
                             },
                             {
                               "name": "Duration",
-                              "value": "10240 (0.320 s)",
+                              "value": "10,240 (0.320 s)",
                               "offset": 276,
                               "length": 4
                             },
@@ -997,7 +997,7 @@
                                 },
                                 {
                                   "name": "stts",
-                                  "value": "10 samples, 10240 (0.320 s)",
+                                  "value": "10 samples, 10,240 (0.320 s)",
                                   "offset": 501,
                                   "length": 24,
                                   "children": [
@@ -1034,7 +1034,7 @@
                                     },
                                     {
                                       "name": "Entry",
-                                      "value": "10 × 1024",
+                                      "value": "10 × 1,024",
                                       "offset": 517,
                                       "length": 8,
                                       "children": [
@@ -1104,7 +1104,7 @@
                                           "length": 4
                                         },
                                         {
-                                          "name": "Samples Per Chunk",
+                                          "name": "Samples per Chunk",
                                           "value": 10,
                                           "offset": 545,
                                           "length": 4
@@ -3818,7 +3818,7 @@
                                     {
                                       "name": "Reordered Spectral Data Header",
                                       "kind": "SideInfo",
-                                      "value": "1361 bits, longest codeword 18 bits",
+                                      "value": "1,361 bits, longest codeword 18 bits",
                                       "offset": 1402,
                                       "length": 4,
                                       "bitOffset": 7,
@@ -4357,7 +4357,7 @@
                                     {
                                       "name": "Reordered Spectral Data Header",
                                       "kind": "SideInfo",
-                                      "value": "1359 bits, longest codeword 18 bits",
+                                      "value": "1,359 bits, longest codeword 18 bits",
                                       "offset": 1749,
                                       "length": 3,
                                       "bitOffset": 2,
@@ -7652,7 +7652,7 @@
                                     {
                                       "name": "Reordered Spectral Data Header",
                                       "kind": "SideInfo",
-                                      "value": "1368 bits, longest codeword 18 bits",
+                                      "value": "1,368 bits, longest codeword 18 bits",
                                       "offset": 3286,
                                       "length": 3,
                                       "bitOffset": 3,
@@ -8187,7 +8187,7 @@
                                     {
                                       "name": "Reordered Spectral Data Header",
                                       "kind": "SideInfo",
-                                      "value": "1360 bits, longest codeword 18 bits",
+                                      "value": "1,360 bits, longest codeword 18 bits",
                                       "offset": 3633,
                                       "length": 3,
                                       "bitOffset": 2,

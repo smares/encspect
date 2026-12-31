@@ -71,6 +71,7 @@
                 {
                   "name": "Size",
                   "value": 186,
+                  "unit": "bytes",
                   "offset": 6,
                   "length": 4
                 }
@@ -96,6 +97,7 @@
                     {
                       "name": "Size",
                       "value": 30,
+                      "unit": "bytes",
                       "offset": 14,
                       "length": 4
                     },
@@ -197,6 +199,7 @@
                     {
                       "name": "Size",
                       "value": 26,
+                      "unit": "bytes",
                       "offset": 54,
                       "length": 4
                     },
@@ -298,6 +301,7 @@
                     {
                       "name": "Size",
                       "value": 32,
+                      "unit": "bytes",
                       "offset": 90,
                       "length": 4
                     },
@@ -399,6 +403,7 @@
                     {
                       "name": "Size",
                       "value": 42,
+                      "unit": "bytes",
                       "offset": 132,
                       "length": 4
                     },
@@ -820,7 +825,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "MPEG-1 Layer III, 128 kbps, 44100 Hz, Mono",
+              "value": "MPEG-1 Layer III, 128 kbps, 44,100 Hz, Mono",
               "offset": 196,
               "length": 417,
               "children": [
@@ -1213,7 +1218,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "MPEG-1 Layer III, 128 kbps, 44100 Hz, Mono",
+              "value": "MPEG-1 Layer III, 128 kbps, 44,100 Hz, Mono",
               "offset": 613,
               "length": 417,
               "children": [
@@ -1606,7 +1611,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "MPEG-1 Layer III, 128 kbps, 44100 Hz, Mono",
+              "value": "MPEG-1 Layer III, 128 kbps, 44,100 Hz, Mono",
               "offset": 1030,
               "length": 417,
               "children": [
@@ -1999,7 +2004,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "MPEG-1 Layer III, 128 kbps, 44100 Hz, Mono",
+              "value": "MPEG-1 Layer III, 128 kbps, 44,100 Hz, Mono",
               "offset": 1447,
               "length": 417,
               "children": [
@@ -2418,6 +2423,7 @@
                 {
                   "name": "Tag Size",
                   "value": 174,
+                  "unit": "bytes",
                   "offset": 1876,
                   "length": 4
                 },
@@ -2482,6 +2488,7 @@
                     {
                       "name": "Size",
                       "value": 1,
+                      "unit": "bytes",
                       "offset": 1896,
                       "length": 4
                     },
@@ -2528,6 +2535,7 @@
                     {
                       "name": "Size",
                       "value": 5,
+                      "unit": "bytes",
                       "offset": 1927,
                       "length": 4
                     },
@@ -2574,6 +2582,7 @@
                     {
                       "name": "Size",
                       "value": 8,
+                      "unit": "bytes",
                       "offset": 1962,
                       "length": 4
                     },
@@ -2620,6 +2629,7 @@
                     {
                       "name": "Size",
                       "value": 8,
+                      "unit": "bytes",
                       "offset": 2000,
                       "length": 4
                     },
@@ -2679,6 +2689,7 @@
                 {
                   "name": "Tag Size",
                   "value": 174,
+                  "unit": "bytes",
                   "offset": 2050,
                   "length": 4
                 },

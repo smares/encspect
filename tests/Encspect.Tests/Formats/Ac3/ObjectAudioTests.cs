@@ -8,7 +8,7 @@ namespace Encspect.Tests.Formats.Ac3;
 // reports. The hand-built fixtures come from make_ac3_fixtures.py (build_object_audio).
 public class ObjectAudioTests
 {
-    private static string? Value(Report report, string path) => Fixtures.Resolve(report.Root, path).FirstOrDefault()?.Value?.ToString();
+    private static string? Value(Report report, string path) => Fixtures.Plain(Fixtures.Resolve(report.Root, path).FirstOrDefault()?.Value?.ToString());
 
     private static Report Analyze(string fixture) => Fixtures.AnalyzeMpeg($"ac3/{fixture}");
 
@@ -56,7 +56,7 @@ public class ObjectAudioTests
         var writer = new StringWriter();
         ReportCsvWriter.Write([Analyze("joc-atmos.eac3"), Fixtures.AnalyzeMpeg("ac3/substreams.eac3")], writer);
         string[] lines = writer.ToString().Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
-        Assert.EndsWith(",Has Object Audio,JOC Object Count,Is Protected,Protection Scheme,DRM Systems,Is Verified,Spectral Cutoff (Hz),Spectral Bandwidth (Hz),Nyquist Edge Rate (Hz),Spectral Slope (dB/kHz),Partial Cutoff (Hz),Side Cutoff (Hz),Inter-Channel Coherence From (Hz),Replicated Bands From (Hz),Spectral Holes (%),Stated Levels,Stated Track Gain (dB),Stated Album Gain (dB),Stated Gain Reference,Stated Peak (dBFS),Stated Maximum True Peak Level (dBTP),Stated Integrated Loudness (LUFS),Stated Loudness Range (LU),Stated Dialogue Level (dBFS),Sample Peak (dBFS),Maximum True Peak Level (dBTP),Clipping Runs,Integrated Loudness (LUFS),Loudness Range (LU),Digital Silence Stretches,Changes of Low Bits Unused,Grid of the Changes (samples)", lines[0], StringComparison.Ordinal);
+        Assert.EndsWith(",HasObjectAudio,JOC Object Count,IsProtected,Protection Scheme,DRM Systems,IsVerified,Spectral Cutoff (Hz),Spectral Bandwidth (Hz),Nyquist Edge Rate (Hz),Spectral Slope (dB/kHz),Partial Cutoff (Hz),Side Cutoff (Hz),Inter-Channel Coherence from (Hz),Replicated Bands from (Hz),Spectral Holes (%),Stated Levels,Stated Track Gain (dB),Stated Album Gain (dB),Stated Gain Reference,Stated Peak (dBFS),Stated Maximum True Peak Level (dBTP),Stated Integrated Loudness (LUFS),Stated Loudness Range (LU),Stated Dialogue Level (dBFS),Sample Peak (dBFS),Maximum True Peak Level (dBTP),Clipping Runs,Integrated Loudness (LUFS),Loudness Range (LU),Digital Silence Stretches,Changes of Low Bits Unused,Grid of the Changes (samples)", lines[0], StringComparison.Ordinal);
         Assert.EndsWith(",true,15,false,,,,,,,,,,,,,1,,,,,,,,-27.00,,,,,,,,", lines[1], StringComparison.Ordinal);
         Assert.EndsWith(",false,,false,,,,,,,,,,,,,1,,,,,,,,-27.00,,,,,,,,", lines[2], StringComparison.Ordinal);
     }
@@ -172,14 +172,14 @@ public class ObjectAudioTests
         Report report = Analyze("joc-atmos.eac3");
         const string statistics = "AC-3/Statistics";
         Assert.Equal("4 containers", Value(report, statistics + "/EMDF Containers"));
-        Assert.Equal("4 frames", Value(report, statistics + "/Frames With Object Audio"));
-        Assert.Equal("4 frames", Value(report, statistics + "/Frames With Extension Type A"));
+        Assert.Equal("4 frames", Value(report, statistics + "/Frames with Object Audio"));
+        Assert.Equal("4 frames", Value(report, statistics + "/Frames with Extension Type A"));
         Assert.Equal("15 objects", Value(report, statistics + "/JOC Object Count"));
         Assert.Equal("16", Value(report, statistics + "/Complexity Index Type A"));
 
         Report mismatch = Analyze("joc-flag-mismatch.eac3");
-        Assert.Equal("3 frames", Value(mismatch, statistics + "/Frames With Object Audio"));
-        Assert.Equal("3 frames", Value(mismatch, statistics + "/Frames With Extension Type A"));
+        Assert.Equal("3 frames", Value(mismatch, statistics + "/Frames with Object Audio"));
+        Assert.Equal("3 frames", Value(mismatch, statistics + "/Frames with Extension Type A"));
         Assert.Null(Value(Fixtures.AnalyzeMpeg("ac3/substreams.eac3"), statistics + "/EMDF Containers"));
     }
 
@@ -242,8 +242,8 @@ public class ObjectAudioTests
     {
         Report both = Analyze("joc-flag-both.eac3");
         Assert.Empty(both.Findings);
-        Assert.Equal("8 frames", Value(both, "AC-3/Statistics/Frames With Extension Type A"));
-        Assert.Equal("4 frames", Value(both, "AC-3/Statistics/Frames With Object Audio"));
+        Assert.Equal("8 frames", Value(both, "AC-3/Statistics/Frames with Extension Type A"));
+        Assert.Equal("4 frames", Value(both, "AC-3/Statistics/Frames with Object Audio"));
         Assert.Empty(Analyze("joc-after-blocks.eac3").Findings);
     }
 
@@ -254,7 +254,7 @@ public class ObjectAudioTests
         Assert.Empty(report.Findings);
         Node statistics = Assert.Single(report.Streams).Nodes[0].Children.Single(c => c.Name == "Statistics");
         Assert.Equal("4 containers", statistics.Children.Single(c => c.Name == "EMDF Containers").Value?.ToString());
-        Assert.Equal("4 frames", statistics.Children.Single(c => c.Name == "Frames With Object Audio").Value?.ToString());
+        Assert.Equal("4 frames", statistics.Children.Single(c => c.Name == "Frames with Object Audio").Value?.ToString());
         Assert.Equal(4, Assert.Single(report.Streams).JocObjectCount);
     }
 
@@ -274,7 +274,7 @@ public class ObjectAudioTests
         StreamInfo stream = Assert.Single(report.Streams);
         Assert.True(stream.HasObjectAudio);
         Assert.Equal(4, stream.JocObjectCount);
-        Assert.Equal("3 frames", Value(report, "AC-3/Statistics/Frames With Object Audio"));
+        Assert.Equal("3 frames", Value(report, "AC-3/Statistics/Frames with Object Audio"));
     }
 
     [Fact]

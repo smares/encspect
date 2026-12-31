@@ -237,7 +237,7 @@
                   "children": [
                     {
                       "name": "TrackEntry",
-                      "value": "audio, A_OPUS, 2 channels, 48000 Hz",
+                      "value": "audio, A_OPUS, 2 channels, 48,000 Hz",
                       "offset": 4269,
                       "length": 87,
                       "children": [
@@ -7532,7 +7532,7 @@
       {
         "severity": "Info",
         "code": "matroska.webm-timestamp-scale",
-        "message": "The TimestampScale is 20832 ns, where the WebM Container Guidelines set 1,000,000 (a tick of a millisecond).",
+        "message": "The TimestampScale is 20,832 ns, where the WebM Container Guidelines set 1,000,000 (a tick of a millisecond).",
         "offset": 36,
         "length": 33984,
         "path": [

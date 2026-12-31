@@ -65,6 +65,7 @@
                 {
                   "name": "Size",
                   "value": 79,
+                  "unit": "bytes",
                   "offset": 6,
                   "length": 4
                 }
@@ -90,6 +91,7 @@
                     {
                       "name": "Size",
                       "value": 14,
+                      "unit": "bytes",
                       "offset": 14,
                       "length": 4
                     },
@@ -173,6 +175,7 @@
                     {
                       "name": "Size",
                       "value": 15,
+                      "unit": "bytes",
                       "offset": 38,
                       "length": 4
                     },
@@ -256,6 +259,7 @@
                     {
                       "name": "Size",
                       "value": 20,
+                      "unit": "bytes",
                       "offset": 63,
                       "length": 4
                     },
@@ -380,7 +384,7 @@
             },
             {
               "name": "Format Chunk",
-              "value": "PCM, 2 channels, 44100 Hz, 16 bits",
+              "value": "PCM, 2 channels, 44,100 Hz, 16 bits",
               "offset": 101,
               "length": 24,
               "children": [
@@ -411,14 +415,14 @@
                   "length": 2
                 },
                 {
-                  "name": "Samples Per Second",
+                  "name": "Samples per Second",
                   "value": 44100,
                   "unit": "Hz",
                   "offset": 113,
                   "length": 4
                 },
                 {
-                  "name": "Average Bytes Per Second",
+                  "name": "Average Bytes per Second",
                   "value": 176400,
                   "unit": "bytes/s",
                   "offset": 117,
@@ -432,7 +436,7 @@
                   "length": 2
                 },
                 {
-                  "name": "Bits Per Sample",
+                  "name": "Bits per Sample",
                   "value": 16,
                   "unit": "bits",
                   "offset": 123,
@@ -508,7 +512,7 @@
                       "length": 208
                     },
                     {
-                      "name": "Bits Per Sample",
+                      "name": "Bits per Sample",
                       "value": 16,
                       "unit": "bits",
                       "offset": 125,

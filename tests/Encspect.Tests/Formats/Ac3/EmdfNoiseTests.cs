@@ -29,7 +29,7 @@ public class EmdfNoiseTests
         Assert.Null(stream.JocObjectCount);
         Assert.Empty(report.Findings);
         Node statistics = stream.Nodes[0].Children.Single(c => c.Name == "Statistics");
-        Assert.DoesNotContain(statistics.Children, c => c.Name is "EMDF Containers" or "Frames With Object Audio");
+        Assert.DoesNotContain(statistics.Children, c => c.Name is "EMDF Containers" or "Frames with Object Audio");
     }
 
     private static byte[] Noise(string path, Random random, int count)

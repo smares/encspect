@@ -1,7 +1,7 @@
 using System.Globalization;
 using Encspect.Core;
-using Encspect.Formats.MpegAudio.Surround;
 using Encspect.Formats.MpegAudio.Mp3Pro;
+using Encspect.Formats.MpegAudio.Surround;
 
 namespace Encspect.Formats.MpegAudio;
 
@@ -131,8 +131,8 @@ public sealed partial class MpegAudioParser
         long start = Math.Min(region.AudioStart, cutStart);
         long length = Math.Max(region.AudioEnd, cutEnd) - start;
         Node node = new("Statistics", start, length, $"{FramesText(audio)}, {DurationText(ticks + lostTicks)}") { Kind = NodeKind.Statistics, Description = Explain.Statistics };
-        Add("Frames", NodeValue.Integer(audio), Explain.StatFrames);
-        Add("Samples", NodeValue.Integer(samples), Explain.StatSamples);
+        Add("Frames", NodeValue.Count(audio), Explain.StatFrames);
+        Add("Samples", NodeValue.Count(samples), Explain.StatSamples);
         if (lost > 0)
         {
             // The Statistics node reaches over the cut frames' bytes, so this one covers the units it counts.
@@ -262,14 +262,14 @@ public sealed partial class MpegAudioParser
                 : node.Add(new Node("VBR Header", from, span, scope) { Description = Explain.HeaderCounts, Topic = Topics.XingHeader });
             if (header.FrameCount is { } claimedFrames)
             {
-                counts!.Add("Claimed Frames", from, span, NodeValue.Integer(claimedFrames), Explain.ClaimedFrames);
-                counts.Add("Counted Frames", from, span, NodeValue.Integer(covered.Frames), Explain.CountedFrames);
+                counts!.Add("Claimed Frames", from, span, NodeValue.Count(claimedFrames), Explain.ClaimedFrames);
+                counts.Add("Counted Frames", from, span, NodeValue.Count(covered.Frames), Explain.CountedFrames);
             }
 
             if (header.ByteCount is { } claimedBytes)
             {
-                counts!.Add("Claimed Bytes", from, span, NodeValue.Integer(claimedBytes), Explain.ClaimedBytes);
-                counts.Add("Counted Bytes", from, span, NodeValue.Integer(frame.Length + covered.Bytes), Explain.CountedBytes);
+                counts!.Add("Claimed Bytes", from, span, NodeValue.Count(claimedBytes), Explain.ClaimedBytes);
+                counts.Add("Counted Bytes", from, span, NodeValue.Count(frame.Length + covered.Bytes), Explain.CountedBytes);
             }
 
             if (header.HasLameTag && (!header.HasVbrx || header.IsVbrxBlockValid))
@@ -294,7 +294,7 @@ public sealed partial class MpegAudioParser
                 long count = isExact && factor == 2 ? (long)header.VbrxSamples : (covered.Samples - header.EncoderDelay - header.EncoderPadding) * factor;
                 if (count >= 0)
                 {
-                    gapless.Add("Sample Count", from, span, NodeValue.Integer(count), countText);
+                    gapless.Add("Sample Count", from, span, NodeValue.Count(count), countText);
                     gapless.Add("Duration", from, span, Duration(count * (Clock / (frame.Parsed.SampleRate * factor))), Explain.GaplessDuration);
                 }
 
@@ -349,14 +349,14 @@ public sealed partial class MpegAudioParser
                 int delay = header.EncoderDelay;
                 int padding = header.EncoderPadding;
                 findings.Add(Severity.Warning, "mpeg-audio.vbrx-sample-count-mismatch", node, count =>
-                    $"The VBRX header of {Frames(count)} gives {stored.ToString(CultureInfo.InvariantCulture)} source samples, a delay of {Number(delay)} and a padding of {Number(padding)}, which do not add up to the {Number(samples)} samples of the frames after it (half the source samples, rounded up, plus delay and padding), so its sample count is not used; the first at {state.Findings.At(position)}.");
+                    $"The VBRX header of {Frames(count)} gives {Counts.Number(stored)} source samples, a delay of {Number(delay)} and a padding of {Number(padding)}, which do not add up to the {Number(samples)} samples of the frames after it (half the source samples, rounded up, plus delay and padding), so its sample count is not used; the first at {state.Findings.At(position)}.");
             }
             else if (header.EncoderDelay != 1057 || header.EncoderPadding < 529)
             {
                 int delay = header.EncoderDelay;
                 int padding = header.EncoderPadding;
                 findings.Add(Severity.Info, "mpeg-audio.vbrx-gapless-unusual", node, count =>
-                    $"The VBRX header of {Frames(count)} gives a delay of {Number(delay)} and a padding of {Number(padding)}, where its specification documents a delay of 1057 and a padding of at least 529; the values are used as stored. The first at {state.Findings.At(position)}.");
+                    $"The VBRX header of {Frames(count)} gives a delay of {Number(delay)} and a padding of {Number(padding)}, where its specification documents a delay of 1,057 and a padding of at least 529; the values are used as stored. The first at {state.Findings.At(position)}.");
             }
         }
 
@@ -502,5 +502,5 @@ public sealed partial class MpegAudioParser
 
     private static string FramesText(int count) => count == 1 ? "1 frame" : $"{Number(count)} frames";
 
-    private static string Number(long value) => value.ToString(CultureInfo.InvariantCulture);
+    private static string Number(long value) => Counts.Number(value);
 }

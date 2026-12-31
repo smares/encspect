@@ -115,7 +115,7 @@
                   "length": 2
                 },
                 {
-                  "name": "Blocks Per Frame",
+                  "name": "Blocks per Frame",
                   "value": 73728,
                   "unit": "samples",
                   "offset": 56,
@@ -136,7 +136,7 @@
                   "length": 4
                 },
                 {
-                  "name": "Bits Per Sample",
+                  "name": "Bits per Sample",
                   "value": 16,
                   "unit": "bits",
                   "offset": 68,
@@ -190,7 +190,7 @@
             },
             {
               "name": "WAV Header Data",
-              "value": "136180 bytes, a RIFF WAVE header",
+              "value": "136,180 bytes, a RIFF WAVE header",
               "offset": 88,
               "length": 136180,
               "children": [
@@ -277,7 +277,7 @@
                   "length": 136268
                 },
                 {
-                  "name": "Bits Per Sample",
+                  "name": "Bits per Sample",
                   "value": 16,
                   "unit": "bits",
                   "offset": 0,
@@ -389,7 +389,7 @@
       {
         "severity": "Warning",
         "code": "monkeys-audio.data-cut",
-        "message": "The descriptor counts the frame data and terminating data up to 0x921420, but the file ends at 0x2144C, 9437140 bytes earlier.",
+        "message": "The descriptor counts the frame data and terminating data up to 0x921420, but the file ends at 0x2144C, 9,437,140 bytes earlier.",
         "offset": 0,
         "length": 136268,
         "path": [
@@ -400,7 +400,7 @@
       {
         "severity": "Warning",
         "code": "monkeys-audio.header-data-size",
-        "message": "The descriptor states 9437184 bytes of WAV header data, more than the 8 MiB the SDK accepts, which refuses such a file.",
+        "message": "The descriptor states 9,437,184 bytes of WAV header data, more than the 8 MiB the SDK accepts, which refuses such a file.",
         "offset": 20,
         "length": 4,
         "path": [

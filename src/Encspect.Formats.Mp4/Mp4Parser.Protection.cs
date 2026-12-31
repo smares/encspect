@@ -2,8 +2,8 @@ using Encspect.Core;
 
 namespace Encspect.Formats.Mp4;
 
-// Protected tracks: the sample entries enca and encv (ISO/IEC 14496-12 8.12.1) whose sinf box names the
-// original format (frma, 8.12.2), the scheme (schm, 8.12.5) and the scheme's data (schi, 8.12.6), which
+// Protected tracks: the sample entries enca and encv (ISO/IEC 14496-12 13.4.2) whose sinf box names the
+// original format (frma, 13.4.3), the scheme (schm, 13.4.6) and the scheme's data (schi, 13.4.7), which
 // for Common Encryption (ISO/IEC 23001-7) is the track encryption box tenc; the pssh boxes that name the
 // DRM systems; senc, saiz and saio, which carry the samples' initialization vectors; and the entries of
 // iTunes protection (drms, drmi) and Audible (aavd, with an adrm box), whose boxes are read as far as a
@@ -50,7 +50,7 @@ public sealed partial class Mp4Parser
 
     private static bool IsProtectedEntry(string format) => format is "enca" or "encv" or "encs" or "enct" or "encm" or "encf" or "encu" or "encp" or "enc3" or "drms" or "drmi" or "aavd";
 
-    // ISO/IEC 14496-12 8.12.2.
+    // ISO/IEC 14496-12 13.4.3.
     private static void OriginalFormat(State state, Node node, BoxFields f)
     {
         node.Value = f.FourCc(node, "Format", Explain.OriginalFormat);
@@ -61,7 +61,7 @@ public sealed partial class Mp4Parser
         }
     }
 
-    // 8.12.5: scheme_type, scheme_version and, with flag 1, a URI.
+    // 13.4.6: scheme_type, scheme_version and, with flag 1, a URI.
     private static void SchemeType(State state, Node node, BoxFields f)
     {
         uint flags = FullBox(node, f).Flags;
@@ -82,6 +82,10 @@ public sealed partial class Mp4Parser
         if (state.InSinf && state.CurrentEntry is { Protection: { } protection })
         {
             protection.SchemeType ??= type;
+            if (protection.Boxes is [.., { } box])
+            {
+                box.SchemeType ??= type;
+            }
             protection.SchemeTypes.Add(type);
             protection.SchemeNode ??= node;
         }
@@ -107,7 +111,7 @@ public sealed partial class Mp4Parser
 
         int isProtected = f.U8(node, "Default IsProtected", Explain.DefaultIsProtected);
         node.Children[^1].Value = isProtected <= 1 ? NodeValue.Boolean(isProtected == 1) : NodeValue.Integer(isProtected);
-        int ivSize = f.U8(node, "Default Per Sample IV Size", Explain.DefaultIvSize, unit: "bytes");
+        int ivSize = f.U8(node, "Default per Sample IV Size", Explain.DefaultIvSize, unit: "bytes");
         long kidAt = f.Position;
         byte[] kid = f.TakeBytes(16);
         node.Add(new Node("Default KID", kidAt, 16, ProtectionSystems.Text(ProtectionSystems.FromBytes(kid))) { Description = Explain.DefaultKid });
@@ -129,7 +133,7 @@ public sealed partial class Mp4Parser
 
         if (constant is not null && constantSize is { } declared && constant.Length < declared)
         {
-            state.Findings.AddNow(Severity.Warning, "mp4.tenc-constant-iv", $"The tenc box at 0x{node.Offset:X} declares a constant initialization vector of {Counts.Of(declared, "byte", "bytes")}, but holds {constant.Length}.", node);
+            state.Findings.AddNow(Severity.Warning, "mp4.tenc-constant-iv", $"The tenc box at 0x{node.Offset:X} declares a constant initialization vector of {Counts.Of(declared, "byte", "bytes")}, but holds {Counts.Number(constant.Length)}.", node);
         }
 
         if (!IsInitializationVectorSize(ivSize))
@@ -172,11 +176,11 @@ public sealed partial class Mp4Parser
         {
             if (version == 1)
             {
-                uint count = f.U32(node, "KID Count", Explain.PsshKidCount);
+                uint count = f.Count32(node, "KID Count", Explain.PsshKidCount);
                 long room = f.Remaining / 16;
                 if (count > room)
                 {
-                    state.Findings.AddNow(Severity.Warning, "mp4.pssh-kids-exceed-box", $"The pssh box at 0x{node.Offset:X} declares {count} key IDs, but holds room for {room}.", node);
+                    state.Findings.AddNow(Severity.Warning, "mp4.pssh-kids-exceed-box", $"The pssh box at 0x{node.Offset:X} declares {Counts.Number(count)} key IDs, but holds room for {Counts.Number(room)}.", node);
                 }
 
                 long kidsStart = f.Position;
@@ -194,7 +198,7 @@ public sealed partial class Mp4Parser
             uint size = f.U32(node, "Data Size", Explain.PsshDataSize, unit: "bytes");
             if (size > f.Remaining)
             {
-                state.Findings.AddNow(Severity.Warning, "mp4.pssh-data-exceeds-box", $"The pssh box at 0x{node.Offset:X} declares {Counts.Of(size, "byte", "bytes")} of data, but holds {f.Remaining}.", node);
+                state.Findings.AddNow(Severity.Warning, "mp4.pssh-data-exceeds-box", $"The pssh box at 0x{node.Offset:X} declares {Counts.Of(size, "byte", "bytes")} of data, but holds {Counts.Number(f.Remaining)}.", node);
             }
 
             long data = Math.Min(size, f.Remaining);
@@ -223,7 +227,7 @@ public sealed partial class Mp4Parser
         MarkProtecting(state);
         uint flags = FullBox(node, f).Flags;
         node.Add(Node.FromBits("UsesSubsampleEncryption", node.Children[^1].Offset + 2, 6, 7, NodeValue.Boolean((flags & 2) != 0), description: Explain.UsesSubsampleEncryption));
-        uint count = f.U32(node, "Sample Count", Explain.SencSampleCount);
+        uint count = f.Count32(node, "Sample Count", Explain.SencSampleCount);
         node.Value = NodeValue.Integer(count, "samples", "sample");
         if (f.Remaining > 0)
         {
@@ -278,22 +282,34 @@ public sealed partial class Mp4Parser
     // ISO/IEC 14496-12 8.7.8: the size of each sample's auxiliary information, here the encryption data of senc's layout.
     private static void SampleAuxiliaryInformationSizes(State state, Node node, BoxFields f)
     {
-        uint flags = FullBoxOrMarkProtecting(state, node, f).Flags;
+        (int version, uint flags) = FullBoxOrMarkProtecting(state, node, f);
         MarkIfEncryptionInformation(state, node, f, flags);
+        if (version > 2)
+        {
+            if (f.Remaining > 0)
+            {
+                node.Add(new Node("Data", f.Position, f.Remaining, NodeValue.Integer(f.Remaining, "bytes")) { Description = Explain.UnreadData });
+            }
 
-        int fixedSize = f.U8(node, "Default Sample Info Size", Explain.DefaultSampleInfoSize, unit: "bytes");
-        uint count = f.U32(node, "Sample Count", Explain.SaizSampleCount);
+            return;
+        }
+
+        // The sizes are 8 bits in version 0, 16 in version 1 and 32 in version 2 (8.7.8.2).
+        int width = 1 << version;
+        long fixedSize = (long)f.Field(node, "Default Sample Info Size", width, Explain.DefaultSampleInfoSize, v => NodeValue.Integer((long)v, "bytes"));
+        uint count = f.Count32(node, "Sample Count", Explain.SaizSampleCount);
         node.Value = NodeValue.Integer(count, "samples", "sample");
         if (fixedSize == 0)
         {
-            if (count > f.Remaining)
+            long room = f.Remaining / width;
+            if (count > room)
             {
-                state.Findings.AddNow(Severity.Warning, "mp4.entries-exceed-box", $"The saiz box at 0x{node.Offset:X} declares {Counts.Of(count, "sample", "samples")}, but holds room for {Counts.Of(f.Remaining, "size", "sizes")}.", node);
+                state.Findings.AddNow(Severity.Warning, "mp4.entries-exceed-box", $"The saiz box at 0x{node.Offset:X} declares {Counts.Of(count, "sample", "samples")}, but holds room for {Counts.Of(room, "size", "sizes")}.", node);
             }
 
             if (f.Remaining > 0)
             {
-                f.Bytes(node, "Sample Info Sizes", Math.Min(f.Remaining, count), Explain.SaizSizes);
+                f.Bytes(node, "Sample Info Sizes", Math.Min(f.Remaining, (long)count * width), Explain.SaizSizes);
             }
         }
     }
@@ -304,13 +320,13 @@ public sealed partial class Mp4Parser
         (int version, uint flags) = FullBoxOrMarkProtecting(state, node, f);
         MarkIfEncryptionInformation(state, node, f, flags);
 
-        uint count = f.U32(node, "Entries", Explain.SaioEntries);
+        uint count = f.Count32(node, "Entries", Explain.SaioEntries);
         node.Value = NodeValue.Integer(count, "entries", "entry");
-        int width = version == 1 ? 8 : 4;
+        int width = version == 0 ? 4 : 8;  // 8.7.9.2: 32-bit offsets in version 0 only.
         long room = f.Remaining / width;
         if (count > room)
         {
-            state.Findings.AddNow(Severity.Warning, "mp4.entries-exceed-box", $"The saio box at 0x{node.Offset:X} declares {Counts.Of(count, "offset", "offsets")}, but holds room for {room}.", node);
+            state.Findings.AddNow(Severity.Warning, "mp4.entries-exceed-box", $"The saio box at 0x{node.Offset:X} declares {Counts.Of(count, "offset", "offsets")}, but holds room for {Counts.Number(room)}.", node);
         }
 
         long start = f.Position;
@@ -438,18 +454,38 @@ public sealed partial class Mp4Parser
 
             if (protection.OriginalFormat is null)
             {
-                state.Findings.AddNow(Severity.Warning, "mp4.protected-entry-no-frma", $"The sinf box of the {entry.Format} sample entry at 0x{entry.Node.Offset:X} has no frma box, so the original format is not stated (ISO/IEC 14496-12 8.12.1).", protection.SinfNode ?? entry.Node);
+                state.Findings.AddNow(Severity.Warning, "mp4.protected-entry-no-frma", $"The sinf box of the {entry.Format} sample entry at 0x{entry.Node.Offset:X} has no frma box, so the original format is not stated (ISO/IEC 14496-12 13.4.2).", protection.SinfNode ?? entry.Node);
             }
 
-            if (protection.SchemeType is null)
-            {
-                state.Findings.AddNow(Severity.Warning, "mp4.protected-entry-no-schm", $"The sinf box of the {entry.Format} sample entry at 0x{entry.Node.Offset:X} has no schm box, so the scheme is not stated (ISO/IEC 14496-12 8.12.1).", protection.SinfNode ?? entry.Node);
-            }
-            else if (ProtectsByCommonEncryption(protection.SchemeType) && protection.Encryption is null)
+            CheckSchemeBoxes(state, entry, protection);
+            if (protection.SchemeType is { } scheme && ProtectsByCommonEncryption(scheme) && protection.Encryption is null)
             {
                 state.Findings.AddNow(Severity.Warning, "mp4.protected-entry-no-tenc",
-                    $"The {protection.SchemeType} scheme of the sample entry at 0x{entry.Node.Offset:X} has no tenc box, so its samples' default encryption is not stated (ISO/IEC 23001-7).", protection.SchemeNode ?? entry.Node);
+                    $"The {scheme} scheme of the sample entry at 0x{entry.Node.Offset:X} has no tenc box, so its samples' default encryption is not stated (ISO/IEC 23001-7).", protection.SchemeNode ?? entry.Node);
             }
+        }
+    }
+
+    // schm and schi go together in each sinf box; each kind of fault is reported once for an entry, at the first box that has it.
+    private static void CheckSchemeBoxes(State state, SampleEntry entry, EntryProtection protection)
+    {
+        string sinf = $"The sinf box of the {entry.Format} sample entry at 0x{entry.Node.Offset:X}";
+        if (protection.Boxes.FirstOrDefault(b => b.SchemeType is null && !b.HasSchemeInformation) is { } neither)
+        {
+            // 13.4.2.1 and 13.4.6.1: both may be absent where MPEG-4 Systems' own protection signaling is used.
+            state.Findings.AddNow(Severity.Info, "mp4.protected-entry-no-schm",
+                $"{sinf} has no schm and no schi box, so the scheme is not stated; ISO/IEC 14496-12 13.4.2.1 allows this where MPEG-4 Systems' own protection signaling is used.", neither.SinfNode);
+        }
+
+        if (protection.Boxes.FirstOrDefault(b => b.SchemeType is null && b.HasSchemeInformation) is { } noScheme)
+        {
+            state.Findings.AddNow(Severity.Warning, "mp4.protected-entry-no-schm", $"{sinf} has no schm box, so the scheme is not stated (ISO/IEC 14496-12 13.4.2).", noScheme.SinfNode);
+        }
+
+        // Common Encryption's schi box holds tenc, so its absence is said as a missing tenc box.
+        if (protection.Boxes.FirstOrDefault(b => b.SchemeType is { } type && !ProtectsByCommonEncryption(type) && !b.HasSchemeInformation) is { } noData)
+        {
+            state.Findings.AddNow(Severity.Warning, "mp4.protected-entry-no-schi", $"{sinf} has a schm box and no schi box, so the scheme's data is missing (ISO/IEC 14496-12 13.4.2).", noData.SinfNode);
         }
     }
 
@@ -496,6 +532,13 @@ public sealed partial class Mp4Parser
         track.UsedDescriptions = indexes;
 
         List<SampleEntry> used = [.. indexes.Where(d => d >= 1 && d <= track.Entries.Count).Select(d => track.Entries[(int)d - 1])];
+        // Where a used description's samples are not in this file, the track is read by the first one that has samples here.
+        if (used.Any(e => PlaceOf(track, e) != DataPlace.ThisFile))
+        {
+            HashSet<uint> here = DescriptionsInThisFile(track);
+            used = [.. used.OrderBy(e => here.Contains((uint)track.Entries.IndexOf(e) + 1) ? 0 : 1)];
+        }
+
         // A description that points to no entry, or a track fragment that does not say whose it is, may be any entry.
         bool isUnresolved = indexes.Any(d => d < 1 || d > track.Entries.Count) || state.IsFragmentHeaderMissing;
         List<SampleEntry> protectedEntries = [.. used.Where(IsProtectedEntry)];
@@ -515,6 +558,27 @@ public sealed partial class Mp4Parser
         bool isEncrypted = isUnresolved || protectedEntries.Any(e => !IsClearByKeyInformation(e)) || track.HasProtectingEvidence || state.DoesEveryTrackHaveProtectingEvidence
             || state.ProtectedTracks.Contains(track.Id ?? 0);
         return (chosen, true, isEncrypted);
+    }
+
+    // The sample descriptions with samples in this file: those of chunks whose data reference names it, and those of the fragment samples kept, which all lie in it.
+    private static HashSet<uint> DescriptionsInThisFile(Track track)
+    {
+        var here = new HashSet<uint>();
+        foreach ((uint firstChunk, uint samples, uint description) in track.SampleToChunk ?? [])
+        {
+            if (samples > 0 && firstChunk <= (track.ChunkOffsets?.Length ?? 0) && description >= 1 && description <= track.Entries.Count
+                && PlaceOf(track, track.Entries[(int)description - 1]) == DataPlace.ThisFile)
+            {
+                here.Add(description);
+            }
+        }
+
+        for (int i = 0; i < track.FragmentSamples.Count; i++)
+        {
+            here.Add(track.FragmentSamples[i].Description);
+        }
+
+        return here;
     }
 
     // Something that says samples are protected, wherever it lies. In a track fragment it is the fragment's, which goes to its track once

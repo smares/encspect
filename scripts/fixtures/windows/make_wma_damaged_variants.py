@@ -168,7 +168,7 @@ VARIANTS = [
     ("derived-windows-wma10pro-32k-object-lost", PRO_LOW_RATE, lambda raw: lose_packet(raw, 3),
      "external-windows-wma10pro-cbr-32k-sangle.wma without the packet of its fourth media object: in the 32 kbit/s mode the frames after the gap wait for the next superframe header."),
     ("derived-windows-wma10pro-32k-cut-end", PRO_LOW_RATE_DRUMS, lambda raw: cut_after(raw, 2),
-     "external-windows-wma10pro-cbr-32k-vdrums.wma cut after its second packet: only the headers' counts and sizes show that audio is missing."),
+     "external-windows-wma10pro-cbr-32k-vdrums.wma cut after its second packet: the headers' counts and sizes show that audio is missing, and the last packet ends in a frame it does not finish."),
     ("derived-windows-wma10pro-stereo-44k-128-object-short", PRO, lambda raw: shorten_object(raw, 7, 1000),
      "external-windows-wma10pro-cbr-stereo-44k-128.wma with the last 1,000 bytes of its eighth media object made padding: the next object cuts it off."),
     ("derived-windows-wma10pro-stereo-44k-128-sequence-changed", PRO, lambda raw: set_sequence(raw, 7, 5),

@@ -78,7 +78,7 @@ public sealed record StreamInfo
     // The "Lost Samples" statistic's value: the count, with its time and share of the coded samples as its note.
     public static NodeValue LostSamplesValue(long lost, long codedSamples, long rate, string? unit = "samples")
     {
-        NodeValue value = NodeValue.Integer(lost, unit);
+        NodeValue value = unit is null ? NodeValue.Count(lost) : NodeValue.Integer(lost, unit);
         return Amount(lost, codedSamples, rate) is { } amount ? value.WithNote(amount) : value;
     }
 

@@ -64,6 +64,7 @@
                 {
                   "name": "Size",
                   "value": 31,
+                  "unit": "bytes",
                   "offset": 6,
                   "length": 4
                 }
@@ -77,6 +78,7 @@
                 {
                   "name": "Size",
                   "value": 6,
+                  "unit": "bytes",
                   "offset": 10,
                   "length": 4
                 },
@@ -97,6 +99,7 @@
                 {
                   "name": "Padding Size",
                   "value": 16,
+                  "unit": "bytes",
                   "offset": 16,
                   "length": 4
                 }
@@ -122,6 +125,7 @@
                     {
                       "name": "Size",
                       "value": 7,
+                      "unit": "bytes",
                       "offset": 24,
                       "length": 4
                     },

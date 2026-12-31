@@ -19,9 +19,9 @@ The GUI (`src/Encspect.Gui`) uses Avalonia from NuGet, at the exact versions in 
 
 | Package | Version | What | License |
 |---|---|---|---|
-| Avalonia, Avalonia.Desktop, Avalonia.Themes.Fluent2 | 12.2.1 | The UI framework, its desktop platforms and the Fluent 2 theme | MIT |
-| Avalonia.Wayland, NWayland | 12.2.1, 0.11.0 | The experimental native Wayland backend, opt-in, and its protocol bindings (managed code only) | MIT |
-| Avalonia.Native, Avalonia.Win32, Avalonia.X11, Avalonia.FreeDesktop, Avalonia.FreeDesktop.AtSpi, Avalonia.Skia, Avalonia.HarfBuzz, Avalonia.Remote.Protocol | 12.2.1 | Platform backends, drawing and text shaping (pulled in by Avalonia.Desktop) | MIT |
+| Avalonia, Avalonia.Desktop, Avalonia.Themes.Fluent2 | 12.2.2 | The UI framework, its desktop platforms and the Fluent 2 theme | MIT |
+| Avalonia.Wayland, NWayland | 12.2.2, 0.11.0 | The experimental native Wayland backend, opt-in, and its protocol bindings (managed code only) | MIT |
+| Avalonia.Native, Avalonia.Win32, Avalonia.X11, Avalonia.FreeDesktop, Avalonia.FreeDesktop.AtSpi, Avalonia.Skia, Avalonia.HarfBuzz, Avalonia.Remote.Protocol | 12.2.2 | Platform backends, drawing and text shaping (pulled in by Avalonia.Desktop) | MIT |
 | Avalonia.BuildServices | 12.0.0 | Avalonia's build-time usage telemetry; it runs during builds only, not in the app, and `AVALONIA_TELEMETRY_OPTOUT=1` turns it off | MIT |
 | Avalonia.Angle.Windows.Natives | 2.1.27548.20260419 | ANGLE, OpenGL on Direct3D for Windows | BSD 3-Clause |
 | SkiaSharp and SkiaSharp.NativeAssets.* | 3.119.4 | Skia, the 2D graphics library | MIT (Skia itself BSD 3-Clause) |
@@ -29,4 +29,4 @@ The GUI (`src/Encspect.Gui`) uses Avalonia from NuGet, at the exact versions in 
 | MicroCom.Runtime | 0.11.7 | COM-style interop for the macOS backend | MIT |
 | Tmds.DBus.Protocol | 0.94.1 | D-Bus for the Linux backend | MIT |
 
-The GUI tests (`tests/Encspect.Gui.Tests`) add Avalonia.Headless.XUnit, Avalonia.Headless and Avalonia.Fonts.Inter 12.2.1 (MIT), and xUnit v3 3.2.2 with its packages (Apache 2.0), which the headless test support requires; the other tests stay on xUnit 2. None of these ship with the GUI.
+The GUI tests (`tests/Encspect.Gui.Tests`) add Avalonia.Headless.XUnit, Avalonia.Headless and Avalonia.Fonts.Inter 12.2.2 (MIT), and xUnit v3 3.2.2 with its packages (Apache 2.0), which the headless test support requires; the other tests stay on xUnit 2. None of these ship with the GUI.

@@ -334,7 +334,7 @@
                     },
                     {
                       "name": "Packet Sizes",
-                      "value": "0 to 2554 bytes, 200.7 on average",
+                      "value": "0 to 2,554 bytes, 200.7 on average",
                       "offset": 192,
                       "length": 4215
                     },
@@ -610,7 +610,7 @@
                     {
                       "name": "Packet",
                       "kind": "Frame",
-                      "value": "1301 bytes, CELT-only, fullband, 20 ms, mono, invalid",
+                      "value": "1,301 bytes, CELT-only, fullband, 20 ms, mono, invalid",
                       "offset": 234,
                       "length": 1301,
                       "children": [
@@ -1410,7 +1410,7 @@
                     {
                       "name": "Packet",
                       "kind": "Frame",
-                      "value": "2554 bytes, CELT-only, fullband, 20 ms, mono, invalid",
+                      "value": "2,554 bytes, CELT-only, fullband, 20 ms, mono, invalid",
                       "offset": 1757,
                       "length": 2554,
                       "children": [
@@ -3090,7 +3090,7 @@
                 {
                   "name": "Page",
                   "kind": "Frame",
-                  "value": "serial 0x0F0F0301, sequence 2, granule 24960, end of stream",
+                  "value": "serial 0x0F0F0301, sequence 2, granule 24,960, end of stream",
                   "offset": 129,
                   "length": 4278,
                   "children": [
@@ -3457,7 +3457,7 @@
                     },
                     {
                       "name": "Packet Data",
-                      "value": "1301 bytes, packet 5",
+                      "value": "1,301 bytes, packet 5",
                       "offset": 234,
                       "length": 1301
                     },
@@ -3541,7 +3541,7 @@
                     },
                     {
                       "name": "Packet Data",
-                      "value": "2554 bytes, packet 19",
+                      "value": "2,554 bytes, packet 19",
                       "offset": 1757,
                       "length": 2554
                     },
@@ -3794,7 +3794,7 @@
                 {
                   "name": "Page",
                   "kind": "Frame",
-                  "value": "serial 0x0F0F0302, sequence 2, granule 5760, end of stream",
+                  "value": "serial 0x0F0F0302, sequence 2, granule 5,760, end of stream",
                   "offset": 4541,
                   "length": 320,
                   "children": [
@@ -5043,7 +5043,7 @@
       {
         "severity": "Warning",
         "code": "opus.packet-r2",
-        "message": "2 packets break rule R2 of RFC 6716, section 3.4: in the first, at 0xEA, its frame of 1300 bytes is longer than the 1275 bytes a frame may take; decoders refuse such a packet.",
+        "message": "2 packets break rule R2 of RFC 6716, section 3.4: in the first, at 0xEA, its frame of 1,300 bytes is longer than the 1,275 bytes a frame may take; decoders refuse such a packet.",
         "offset": 234,
         "length": 1301,
         "path": [

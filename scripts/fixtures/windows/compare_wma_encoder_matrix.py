@@ -16,9 +16,9 @@ import subprocess
 import sys
 
 CENSUS = {
-    "Uses Arithmetic Coding", "Has Recursive Filter", "Has Multichannel Filter", "LPC Filter", "Is Raw PCM Subframe", "Uses Mid/Side Stereo", "Recursive Filter Parameters",
-    "Cascaded Filters", "Zero Low Bits", "Extended Header", "Has Postprocessing Transform", "Vector Coefficients", "Coefficients Sent", "Channel Group", "Dynamic Range Gain", "Trim",
-    "Uses Noise Substitution", "Exponents Sent", "Is Seekable Subframe", "Is Spliced",
+    "UsesArithmeticCoding", "HasRecursiveFilter", "HasMultichannelFilter", "LPC Filter", "IsRawPcmSubframe", "UsesMidSideStereo", "Recursive Filter Parameters",
+    "Cascaded Filters", "Zero Low Bits", "Extended Header", "HasPostprocessingTransform", "Vector Coefficients", "Coefficients Sent", "Channel Group", "Dynamic Range Gain", "Trim",
+    "UsesNoiseSubstitution", "Exponents Sent", "IsSeekableSubframe", "IsSpliced",
 }
 SKIP = {"Object ID", "Object Size", "File ID", "Creation Date", "Send Time", "Play Duration"}
 

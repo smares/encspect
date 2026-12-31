@@ -74,7 +74,7 @@ public sealed class ApeTagParser : ITagParser
 
         if (header.HasFooter && header.Size < BlockSize)
         {
-            return TagProbe.Reject(start, $"the tag size {header.Size} is smaller than the 32-byte footer the header announces");
+            return TagProbe.Reject(start, $"the tag size {Counts.Number(header.Size)} is smaller than the 32-byte footer the header announces");
         }
 
         long itemsStart = start + BlockSize;
@@ -130,14 +130,14 @@ public sealed class ApeTagParser : ITagParser
 
         if (footer.Size < BlockSize)
         {
-            return TagProbe.Reject(footerStart, $"the tag size {footer.Size} is smaller than the 32-byte footer");
+            return TagProbe.Reject(footerStart, $"the tag size {Counts.Number(footer.Size)} is smaller than the 32-byte footer");
         }
 
         // The size covers the items and the footer, not the header.
         long itemsStart = end - footer.Size;
         if (itemsStart < reader.Start)
         {
-            return TagProbe.Reject(footerStart, $"the tag size {footer.Size} exceeds the {Counts.Of(end - reader.Start, "byte", "bytes")} up to the end of the footer");
+            return TagProbe.Reject(footerStart, $"the tag size {Counts.Number(footer.Size)} exceeds the {Counts.Of(end - reader.Start, "byte", "bytes")} up to the end of the footer");
         }
 
         var builder = new Builder(reader, footer, "footer", footerStart);
@@ -246,8 +246,6 @@ public sealed class ApeTagParser : ITagParser
         private static string Examples(int count, List<string> names) =>
             count > 1 && names.Count > 1 ? $" Others: {string.Join(", ", names.Skip(1).Select(n => $"\"{n}\""))}." : string.Empty;
 
-        private static string Grouped(int number) => number.ToString("N0", System.Globalization.CultureInfo.InvariantCulture);
-
         private sealed class Aggregate(string code, Severity severity, Node node, Func<int, string, string> message)
         {
             public string Code => code;
@@ -266,8 +264,8 @@ public sealed class ApeTagParser : ITagParser
         public void Compare(Block other, string otherName, long otherOffset, bool expectHeader)
         {
             string? mismatch = other.Version != anchor.Version ? $"version {other.Version} vs {anchor.Version}"
-                : other.Size != anchor.Size ? $"tag size {other.Size} vs {anchor.Size}"
-                : other.ItemCount != anchor.ItemCount ? $"item count {other.ItemCount} vs {anchor.ItemCount}"
+                : other.Size != anchor.Size ? $"tag size {Counts.Number(other.Size)} vs {Counts.Number(anchor.Size)}"
+                : other.ItemCount != anchor.ItemCount ? $"item count {Counts.Number(other.ItemCount)} vs {Counts.Number(anchor.ItemCount)}"
                 : other.IsHeader != expectHeader ? $"the is-header flag is {(other.IsHeader ? "set" : "not set")}"
                 // "Header and Footer are different in 1 bit in the Tags Flags to distinguish between them."
                 : other.HasHeader != anchor.HasHeader ? $"the has-header flag is {(other.HasHeader ? "set" : "not set")}"
@@ -298,15 +296,15 @@ public sealed class ApeTagParser : ITagParser
             if (notListed > 0)
             {
                 Report(Severity.Info, "ape.items-limited", () => _itemsRef, (count, _) => count == 1
-                    ? $"1 item is checked and counted but not listed: the first {Grouped(MaxItemNodes)} items are listed and the others only while their bytes fit in {MaxKeptBytes >> 20} MiB (text values of up to {Grouped(MaxKeptValueBytes)} bytes), and duplicate keys among items that are not listed are not looked for."
-                    : $"{count} items are checked and counted but not listed: the first {Grouped(MaxItemNodes)} items are listed and the others only while their bytes fit in {MaxKeptBytes >> 20} MiB (text values of up to {Grouped(MaxKeptValueBytes)} bytes), and duplicate keys among items that are not listed are not looked for.");
+                    ? $"1 item is checked and counted but not listed: the first {Counts.Number(MaxItemNodes)} items are listed and the others only while their bytes fit in {MaxKeptBytes >> 20} MiB (text values of up to {Counts.Number(MaxKeptValueBytes)} bytes), and duplicate keys among items that are not listed are not looked for."
+                    : $"{Counts.Number(count)} items are checked and counted but not listed: the first {Counts.Number(MaxItemNodes)} items are listed and the others only while their bytes fit in {MaxKeptBytes >> 20} MiB (text values of up to {Counts.Number(MaxKeptValueBytes)} bytes), and duplicate keys among items that are not listed are not looked for.");
                 _aggregated["ape.items-limited"].Count = (int)Math.Min(int.MaxValue, notListed);
             }
 
             tag.Add(ItemsNode(itemsStart));
             if (itemProblem is null)
             {
-                Evidence.Add(new Evidence($"{anchor.ItemCount} {(anchor.ItemCount == 1 ? "item ends" : "items end")} exactly where the size says", itemsStart, itemsEnd - itemsStart));
+                Evidence.Add(new Evidence($"{Counts.Number(anchor.ItemCount)} {(anchor.ItemCount == 1 ? "item ends" : "items end")} exactly where the size says", itemsStart, itemsEnd - itemsStart));
             }
             else
             {
@@ -397,7 +395,7 @@ public sealed class ApeTagParser : ITagParser
 
                 if (end - pos < MinItemSize)
                 {
-                    return $"Item {index} of {anchor.ItemCount} starts {Counts.Of(end - pos, "byte", "bytes")} before the end of the items, too few for an item.";
+                    return $"Item {Counts.Number(index)} of {Counts.Number(anchor.ItemCount)} starts {Counts.Of(end - pos, "byte", "bytes")} before the end of the items, too few for an item.";
                 }
 
                 byte[] fixedPart = reader.ReadBytesAt(pos, 8);
@@ -409,20 +407,20 @@ public sealed class ApeTagParser : ITagParser
                 int keyLength = Array.IndexOf(keyBytes, (byte)0);
                 if (keyLength < 0)
                 {
-                    return $"Item {index} has no key terminator.";
+                    return $"Item {Counts.Number(index)} has no key terminator.";
                 }
 
                 // Keys are 2 to 255 characters from 0x20 to 0x7E.
                 if (keyLength is < 2 or > 255 || keyBytes.AsSpan(0, keyLength).ContainsAnyExceptInRange((byte)0x20, (byte)0x7E))
                 {
-                    return $"Item {index} has an invalid key.";
+                    return $"Item {Counts.Number(index)} has an invalid key.";
                 }
 
                 string key = Encoding.ASCII.GetString(keyBytes, 0, keyLength);
                 long valueStart = pos + 8 + keyLength + 1;
                 if (valueSize > end - valueStart)
                 {
-                    return $"The {valueSize}-byte value of item \"{key}\" runs past the end of the items.";
+                    return $"The {Counts.Number(valueSize)}-byte value of item \"{key}\" runs past the end of the items.";
                 }
 
                 long itemEnd = valueStart + valueSize;
@@ -481,13 +479,13 @@ public sealed class ApeTagParser : ITagParser
                 {
                     Report(Severity.Warning, "ape.v1-flags", flagsOrItem, (count, examples) => count == 1
                         ? $"Item \"{key}\" sets flags 0x{flags:X8}; APEv1 writers must leave them zero, so readers that apply the APEv2 flags misread the item."
-                        : $"{count} items set flags; APEv1 writers must leave them zero, so readers that apply the APEv2 flags misread them. The first is \"{key}\" with 0x{flags:X8}.{examples}", key);
+                        : $"{Counts.Number(count)} items set flags; APEv1 writers must leave them zero, so readers that apply the APEv2 flags misread them. The first is \"{key}\" with 0x{flags:X8}.{examples}", key);
                 }
                 else if (!IsV1 && (flags & UndefinedItemFlags) != 0)
                 {
                     Report(Severity.Warning, "ape.item-flags-unknown", flagsOrItem, (count, examples) => count == 1
                         ? $"Item \"{key}\" sets undefined flag bits 0x{flags & UndefinedItemFlags:X8}."
-                        : $"{count} items set undefined flag bits. The first is \"{key}\" with 0x{flags & UndefinedItemFlags:X8}.{examples}", key);
+                        : $"{Counts.Number(count)} items set undefined flag bits. The first is \"{key}\" with 0x{flags & UndefinedItemFlags:X8}.{examples}", key);
                 }
 
                 // Duplicates are looked for among the listed items' keys, so the set stays bounded.
@@ -495,7 +493,7 @@ public sealed class ApeTagParser : ITagParser
                 {
                     Report(Severity.Warning, "ape.duplicate-key", itemNode, (count, examples) => count == 1
                         ? $"The key \"{key}\" appears more than once; keys are case-insensitive and must be unique."
-                        : $"{count} items repeat a key; keys are case-insensitive and must be unique. The first is \"{key}\".{examples}", key);
+                        : $"{Counts.Number(count)} items repeat a key; keys are case-insensitive and must be unique. The first is \"{key}\".{examples}", key);
                 }
 
                 // "APE Tags Item Key are case sensitive", so "Tag" is allowed and only "TAG" is not.
@@ -503,14 +501,14 @@ public sealed class ApeTagParser : ITagParser
                 {
                     Report(Severity.Warning, "ape.key-forbidden", itemNode, (count, examples) => count == 1
                         ? $"The key \"{key}\" is not allowed by the APEv2 specification."
-                        : $"{count} items have a key the APEv2 specification does not allow. The first is \"{key}\".{examples}", key);
+                        : $"{Counts.Number(count)} items have a key the APEv2 specification does not allow. The first is \"{key}\".{examples}", key);
                 }
 
                 if (type == 3)
                 {
                     Report(Severity.Warning, "ape.item-type-reserved", itemNode, (count, examples) => count == 1
                         ? $"Item \"{key}\" uses the reserved item type 3."
-                        : $"{count} items use the reserved item type 3. The first is \"{key}\".{examples}", key);
+                        : $"{Counts.Number(count)} items use the reserved item type 3. The first is \"{key}\".{examples}", key);
                 }
 
                 // "APE tag items should be sorted ascending by size ... This is not a must, but
@@ -527,7 +525,7 @@ public sealed class ApeTagParser : ITagParser
                 _read++;
             }
 
-            return pos == end ? null : $"The {anchorName} lists {anchor.ItemCount} item(s), which end at 0x{pos:X}, {Counts.Of(end - pos, "byte", "bytes")} before the end of the items.";
+            return pos == end ? null : $"The {anchorName} lists {Counts.Number(anchor.ItemCount)} item(s), which end at 0x{pos:X}, {Counts.Of(end - pos, "byte", "bytes")} before the end of the items.";
         }
 
         // The record of an item past the first MaxItemNodes, with the bytes it is built from in the store: the fixed part, the key and
@@ -568,7 +566,7 @@ public sealed class ApeTagParser : ITagParser
         {
             long valueStart = pos + 8 + keyLength + 1;
             var item = new Node(key, pos, valueStart + valueSize - pos) { Description = Explain.Item(key), Topic = Explain.ItemTopic(key) };
-            item.Add("Size", pos, 4, NodeValue.Integer(valueSize), Explain.ItemSize);
+            item.Add("Size", pos, 4, NodeValue.Integer(valueSize, "bytes", "byte"), Explain.ItemSize);
             int type = isV1 ? 0 : (int)((flags >> 1) & 0x03);
             Node flagsNode = item.Add("Flags", pos + 4, 4, NodeValue.Hex(flags, 8), Explain.ItemFlags);
             flagsNode.Add("IsReadOnly", pos + 4, 4, NodeValue.Boolean(!isV1 && (flags & 1) != 0), Explain.ItemReadOnly);
@@ -650,14 +648,14 @@ public sealed class ApeTagParser : ITagParser
                     bool utf8 = Utf8.IsValid(data);
                     Report(Severity.Warning, "ape.v1-not-ascii", itemNode, (count, examples) => count == 1
                         ? $"The APEv1 value of item \"{key}\" is not ASCII; it is read as {(utf8 ? "UTF-8" : "ISO-8859-1")}."
-                        : $"{count} APEv1 values are not ASCII; they are read as {(utf8 ? "UTF-8" : "ISO-8859-1")}. The first is item \"{key}\".{examples}", key, utf8 ? "utf8" : "latin1");
+                        : $"{Counts.Number(count)} APEv1 values are not ASCII; they are read as {(utf8 ? "UTF-8" : "ISO-8859-1")}. The first is item \"{key}\".{examples}", key, utf8 ? "utf8" : "latin1");
                 }
 
                 if (Array.IndexOf(data, (byte)0) >= 0)
                 {
                     Report(Severity.Warning, "ape.v1-zero-byte", () => ValueOf(itemNode()), (count, examples) => count == 1
                         ? $"The APEv1 value of item \"{key}\" contains a $00 byte; APEv1 has no value lists, so it is kept as one value."
-                        : $"{count} APEv1 values contain a $00 byte; APEv1 has no value lists, so each is kept as one value. The first is item \"{key}\".{examples}", key);
+                        : $"{Counts.Number(count)} APEv1 values contain a $00 byte; APEv1 has no value lists, so each is kept as one value. The first is item \"{key}\".{examples}", key);
                 }
 
                 return;
@@ -668,7 +666,7 @@ public sealed class ApeTagParser : ITagParser
             {
                 Report(Severity.Warning, "ape.text-not-utf8", itemNode, (count, examples) => count == 1
                     ? $"Item \"{key}\" holds text that is not valid UTF-8, which APEv2 requires; the invalid bytes are shown as U+FFFD."
-                    : $"{count} items hold text that is not valid UTF-8, which APEv2 requires; the invalid bytes are shown as U+FFFD. The first is \"{key}\".{examples}", key);
+                    : $"{Counts.Number(count)} items hold text that is not valid UTF-8, which APEv2 requires; the invalid bytes are shown as U+FFFD. The first is \"{key}\".{examples}", key);
             }
         }
 
@@ -679,8 +677,8 @@ public sealed class ApeTagParser : ITagParser
             Node node = tag.Add(name, offset, BlockSize, null, name == "Header" ? Explain.Header : Explain.Footer);
             node.Add("Preamble", offset, 8, "APETAGEX", Explain.Preamble);
             node.Add("Version", offset + 8, 4, NodeValue.Integer(block.Version), Explain.Version);
-            node.Add("Tag Size", offset + 12, 4, NodeValue.Integer(block.Size), Explain.TagSize);
-            node.Add("Item Count", offset + 16, 4, NodeValue.Integer(block.ItemCount), Explain.ItemCount);
+            node.Add("Tag Size", offset + 12, 4, NodeValue.Integer(block.Size, "bytes", "byte"), Explain.TagSize);
+            node.Add("Item Count", offset + 16, 4, NodeValue.Count(block.ItemCount), Explain.ItemCount);
 
             Node flags = node.Add("Flags", offset + 20, 4, NodeValue.Hex(block.Flags, 8), Explain.Flags);
             if (block.Version == 2000)

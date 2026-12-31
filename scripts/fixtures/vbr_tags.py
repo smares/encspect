@@ -293,7 +293,7 @@ def report_fields(tag, toc_entries=(0, 1, 50, 99)):
             "VBRI/TOC Entries": str(tag["toc_entries"]),
             "VBRI/TOC Scale": str(tag["toc_scale"]),
             "VBRI/TOC Entry Size": bytes_text(tag['entry_size']),
-            "VBRI/Frames Per TOC Entry": str(tag["frames_per_entry"]),
+            "VBRI/Frames per TOC Entry": str(tag["frames_per_entry"]),
             "VBRI/TOC": f"{len(tag['toc'])} entries",
         })
         for i in sorted({0, len(tag["toc"]) - 1}):

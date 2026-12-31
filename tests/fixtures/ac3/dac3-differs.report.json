@@ -363,7 +363,7 @@
                             },
                             {
                               "name": "Duration",
-                              "value": "9216 (0.192 s)",
+                              "value": "9,216 (0.192 s)",
                               "offset": 276,
                               "length": 4
                             },
@@ -813,7 +813,7 @@
                                 },
                                 {
                                   "name": "stts",
-                                  "value": "6 samples, 9216 (0.192 s)",
+                                  "value": "6 samples, 9,216 (0.192 s)",
                                   "offset": 460,
                                   "length": 24,
                                   "children": [
@@ -850,7 +850,7 @@
                                     },
                                     {
                                       "name": "Entry",
-                                      "value": "6 × 1536",
+                                      "value": "6 × 1,536",
                                       "offset": 476,
                                       "length": 8,
                                       "children": [
@@ -920,7 +920,7 @@
                                           "length": 4
                                         },
                                         {
-                                          "name": "Samples Per Chunk",
+                                          "name": "Samples per Chunk",
                                           "value": 6,
                                           "offset": 504,
                                           "length": 4
@@ -1245,7 +1245,7 @@
                               "length": 4608
                             },
                             {
-                              "name": "Frames With Compression Gain",
+                              "name": "Frames with Compression Gain",
                               "value": 0,
                               "unit": "frames",
                               "offset": 584,
@@ -1273,28 +1273,28 @@
                               "length": 4608
                             },
                             {
-                              "name": "Blocks With Block Switching",
+                              "name": "Blocks with Block Switching",
                               "value": 0,
                               "unit": "blocks",
                               "offset": 584,
                               "length": 4608
                             },
                             {
-                              "name": "Blocks With Dynamic Range Gain",
+                              "name": "Blocks with Dynamic Range Gain",
                               "value": 0,
                               "unit": "blocks",
                               "offset": 584,
                               "length": 4608
                             },
                             {
-                              "name": "Blocks With Coupling",
+                              "name": "Blocks with Coupling",
                               "value": 0,
                               "unit": "blocks",
                               "offset": 584,
                               "length": 4608
                             },
                             {
-                              "name": "Blocks With Rematrixing",
+                              "name": "Blocks with Rematrixing",
                               "value": 0,
                               "unit": "blocks",
                               "offset": 584,
@@ -1307,7 +1307,7 @@
                               "length": 4608
                             },
                             {
-                              "name": "Blocks With Delta Bit Allocation",
+                              "name": "Blocks with Delta Bit Allocation",
                               "value": 0,
                               "unit": "blocks",
                               "offset": 584,
@@ -8540,7 +8540,7 @@
         ],
         "categorySeries": [
           {
-            "name": "Blocks With Block Switching",
+            "name": "Blocks with Block Switching",
             "concept": "blockSwitching",
             "valueLabel": "block",
             "valuesPerUnit": 6,
@@ -8567,7 +8567,7 @@
             ]
           },
           {
-            "name": "Blocks With Coupling",
+            "name": "Blocks with Coupling",
             "concept": "stereoCoding",
             "valueLabel": "block",
             "valuesPerUnit": 6,
@@ -8594,7 +8594,7 @@
             ]
           },
           {
-            "name": "Blocks With Rematrixing",
+            "name": "Blocks with Rematrixing",
             "concept": "stereoCoding",
             "valueLabel": "block",
             "valuesPerUnit": 6,

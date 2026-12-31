@@ -67,7 +67,7 @@ internal sealed class ProNodes(StreamData data, ProParameters parameters)
                 case Tag.Postprocessing:
                     long postBits = trace.Get();
                     bool first = trace.Get() != 0;
-                    children.Add(At("Has Postprocessing Transform", cursor, postBits, NodeValue.Boolean(first), ProExplain.PostprocessingTransform));
+                    children.Add(At("HasPostprocessingTransform", cursor, postBits, NodeValue.Boolean(first), ProExplain.PostprocessingTransform));
                     cursor += postBits;
                     break;
                 case Tag.DynamicRange:
@@ -80,7 +80,7 @@ internal sealed class ProNodes(StreamData data, ProParameters parameters)
                     long trimStart = trace.Get();
                     long trimEnd = trace.Get();
                     bool hasStartTrim = trace.Get() != 0;
-                    string trimText = hasTrim ? $"{(hasStartTrim ? Counts.Of(trimStart, "sample", "samples") + " at the start" : "none at the start")}, {trimEnd} at the end" : "none";
+                    string trimText = hasTrim ? $"{(hasStartTrim ? Counts.Of(trimStart, "sample", "samples") + " at the start" : "none at the start")}, {Counts.Number(trimEnd)} at the end" : "none";
                     children.Add(At("Trim", cursor, trimBits, NodeValue.Text(trimText), ProExplain.Trim));
                     cursor += trimBits;
                     break;
@@ -97,7 +97,7 @@ internal sealed class ProNodes(StreamData data, ProParameters parameters)
                     cursor += padding;
                     break;
                 case Tag.Trailer:
-                    children.Add(At("Has More Frames", cursor, 1, NodeValue.Boolean(trace.Get() != 0), ProExplain.MoreFrames));
+                    children.Add(At("HasMoreFrames", cursor, 1, NodeValue.Boolean(trace.Get() != 0), ProExplain.MoreFrames));
                     cursor += 1;
                     break;
                 default:
@@ -159,7 +159,7 @@ internal sealed class ProNodes(StreamData data, ProParameters parameters)
             }
         }
 
-        string text = $"{length} samples at {sub.Start}, {(channels.Count == 1 ? "channel" : "channels")} {string.Join(' ', channels)}{failure}";
+        string text = $"{Counts.Number(length)} samples at {Counts.Number(sub.Start)}, {(channels.Count == 1 ? "channel" : "channels")} {string.Join(' ', channels)}{failure}";
         Node node = BitNodes.Make(_table, parts, sub.From, sub.To, "Subframe", NodeValue.Text(text), ProExplain.Subframe, Topics.WmaSubframes, NodeKind.Detail, false);
         foreach (Node child in sub.Nodes)
         {
@@ -212,7 +212,7 @@ internal sealed class ProNodes(StreamData data, ProParameters parameters)
                 }
             }
 
-            string text = $"{Counts.Of(bands, "band", "bands")} from {from} Hz to {to} Hz: {string.Join(", ", names)}";
+            string text = $"{Counts.Of(bands, "band", "bands")} from {Counts.Number(from)} Hz to {Counts.Number(to)} Hz: {string.Join(", ", names)}";
             extended.Add(place($"Upper Band Layer (channel {member + 1})", at, bits, NodeValue.Text(text), ProExplain.LayerChannel, Topics.WmaUpperBand));
             at += bits;
         }
@@ -274,7 +274,7 @@ internal sealed class ProNodes(StreamData data, ProParameters parameters)
                 }
             }
 
-            extended.Add(place("Coding-Domain Extension", at, bits, NodeValue.Text($"{Counts.Of(bands, "band", "bands")} from {from} Hz to {to} Hz: {string.Join(", ", names)}"), ProExplain.CodingExtension, Topics.WmaUpperBand));
+            extended.Add(place("Coding-Domain Extension", at, bits, NodeValue.Text($"{Counts.Of(bands, "band", "bands")} from {Counts.Number(from)} Hz to {Counts.Number(to)} Hz: {string.Join(", ", names)}"), ProExplain.CodingExtension, Topics.WmaUpperBand));
         }
         else if (bits > 0)
         {
@@ -291,7 +291,7 @@ internal sealed class ProNodes(StreamData data, ProParameters parameters)
             long noise = trace.Get();
             long from = trace.Get();
             long to = trace.Get();
-            string text = $"{covered} of {Counts.Of(region, "tile", "tiles")}, from line {line} ({from} Hz to {to} Hz), copies: {6 - noise}, noise: {noise}";
+            string text = $"{Counts.Number(covered)} of {Counts.Of(region, "tile", "tiles")}, from line {line} ({Counts.Number(from)} Hz to {Counts.Number(to)} Hz), copies: {6 - noise}, noise: {noise}";
             extended.Add(place("Upper Band Layer", at, bits, NodeValue.Text(text), ProExplain.UpperBandPart, Topics.WmaUpperBand));
         }
     }
@@ -334,7 +334,7 @@ internal sealed class ProNodes(StreamData data, ProParameters parameters)
                     cursor += bits;
                     break;
                 case Tag.LosslessBit:
-                    nodes.Add(N("Is Lossless", cursor, 1, NodeValue.Boolean(trace.Get() != 0), ProExplain.LosslessBit, Topics.WmaSubframes));
+                    nodes.Add(N("IsLossless", cursor, 1, NodeValue.Boolean(trace.Get() != 0), ProExplain.LosslessBit, Topics.WmaSubframes));
                     cursor += 1;
                     break;
                 case Tag.LosslessHead:
@@ -347,7 +347,7 @@ internal sealed class ProNodes(StreamData data, ProParameters parameters)
                     long sampleBits = trace.Get();
                     long rice = trace.Get();
                     long firstSample = trace.GetSigned();
-                    nodes.Add(N($"Folded Samples (channel {members[lossless] + 1})", cursor, sampleBits, NodeValue.Text($"Rice parameter {rice}, first sample {firstSample}"), ProExplain.LosslessSamples, Topics.WmaSubframes));
+                    nodes.Add(N($"Folded Samples (channel {members[lossless] + 1})", cursor, sampleBits, NodeValue.Text($"Rice parameter {rice}, first sample {Counts.Number(firstSample)}"), ProExplain.LosslessSamples, Topics.WmaSubframes));
                     cursor += sampleBits;
                     break;
                 case Tag.ChannelTransform:
@@ -438,7 +438,7 @@ internal sealed class ProNodes(StreamData data, ProParameters parameters)
                     long escapes = trace.Get();
                     long codebook = trace.Get();
                     bool isDamaged = trace.Get() != 0;
-                    string codeText = $"{nonZero} non-zero, {Counts.Of(escapes, "escape", "escapes")}, codebook {codebook}{(isDamaged ? ", damaged" : string.Empty)}";
+                    string codeText = $"{Counts.Number(nonZero)} non-zero, {Counts.Of(escapes, "escape", "escapes")}, codebook {codebook}{(isDamaged ? ", damaged" : string.Empty)}";
                     coefficients[owner] = N($"Coefficients (channel {members[owner] + 1})", cursor, codeBits, NodeValue.Text(codeText), ProExplain.Coefficients, Topics.WmaCoefficients);
                     cursor += codeBits;
                     break;

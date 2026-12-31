@@ -79,7 +79,7 @@
                 },
                 {
                   "name": "Speex Header",
-                  "value": "Wideband, 16000 Hz",
+                  "value": "Wideband, 16,000 Hz",
                   "offset": 28,
                   "length": 80,
                   "children": [
@@ -153,7 +153,7 @@
                       "length": 4
                     },
                     {
-                      "name": "Frames Per Packet",
+                      "name": "Frames per Packet",
                       "value": 1,
                       "offset": 92,
                       "length": 4
@@ -2951,7 +2951,7 @@
                 {
                   "name": "Page",
                   "kind": "Frame",
-                  "value": "serial 0x0000C07A, sequence 2, granule 3057",
+                  "value": "serial 0x0000C07A, sequence 2, granule 3,057",
                   "offset": 168,
                   "length": 557,
                   "children": [
@@ -3181,7 +3181,7 @@
                 {
                   "name": "Page",
                   "kind": "Frame",
-                  "value": "serial 0x0000C07A, sequence 3, granule 6257",
+                  "value": "serial 0x0000C07A, sequence 3, granule 6,257",
                   "offset": 725,
                   "length": 557,
                   "children": [
@@ -3411,7 +3411,7 @@
                 {
                   "name": "Page",
                   "kind": "Frame",
-                  "value": "serial 0x0000C07A, sequence 4, granule 9457, end of stream, cut short",
+                  "value": "serial 0x0000C07A, sequence 4, granule 9,457, end of stream, cut short",
                   "offset": 1282,
                   "length": 137,
                   "children": [

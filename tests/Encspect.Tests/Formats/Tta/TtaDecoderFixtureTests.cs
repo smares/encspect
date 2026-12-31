@@ -103,7 +103,7 @@ public class TtaDecoderFixtureTests
         // Four of the six values at each end of the range in each channel are beyond it; the first is at sample 1001 of channel 1.
         Finding finding = Assert.Single(report.Findings, f => f.Code == "tta.sample-out-of-range");
         Assert.Equal(8, finding.Count);
-        Assert.Contains($"outside the {bits} bits per sample that the header states; the first is at sample position 1001 of channel 1, in the frame", finding.Message, StringComparison.Ordinal);
+        Assert.Contains($"outside the {bits} bits per sample that the header states; the first is at sample position 1,001 of channel 1, in the frame", finding.Message, StringComparison.Ordinal);
         Assert.NotNull(finding.Path);
         Assert.Equal(Fixtures.LoadMpegManifest(name).GetProperty("decoded_pcm_md5").GetString(), sink.Hash());
     }

@@ -33,7 +33,7 @@ public class OpusModeSwitchTests
         }
 
         Assert.Equal(runs, string.Join(", ", actual.Select(r => $"{r.Mode} {r.Count}")));
-        Assert.Equal(redundant == 0 ? null : redundant.ToString(), Find(report.Root, "Frames With Redundancy")?.Value?.ToString());
+        Assert.Equal(redundant == 0 ? null : redundant.ToString(), Find(report.Root, "Frames with Redundancy")?.Value?.ToString());
         Assert.Empty(report.Findings);
     }
 

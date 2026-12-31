@@ -107,7 +107,7 @@ internal static partial class Summary
 
         if (s.AudioBlocks == 0)
         {
-            s.Findings.Add(Severity.Warning, "wavpack.no-audio", stream, _ => $"{(s.Blocks == 1 ? "The only block counts no sample" : $"None of the {s.Blocks} blocks counts a sample")}, so the file holds no audio.");
+            s.Findings.Add(Severity.Warning, "wavpack.no-audio", stream, _ => $"{(s.Blocks == 1 ? "The only block counts no sample" : $"None of the {Counts.Number(s.Blocks)} blocks counts a sample")}, so the file holds no audio.");
             return;
         }
 
@@ -139,7 +139,7 @@ internal static partial class Summary
         {
             long first = s.FirstIndex;
             s.Findings.Add(Severity.Info, "wavpack.first-block-index", () => Nodes.HeaderField(s.Records, s.FirstAudio, "Block Index"), _ =>
-                $"The first audio block begins at sample {first} instead of 0, as in a part cut from a longer stream; libwavpack takes the length from the last block then.");
+                $"The first audio block begins at sample {Counts.Number(first)} instead of 0, as in a part cut from a longer stream; libwavpack takes the length from the last block then.");
         }
 
         if (s.DeclaredTotal is { } declared)
@@ -147,7 +147,7 @@ internal static partial class Summary
             if (declared != counted)
             {
                 s.Findings.Add(Severity.Warning, "wavpack.total-samples-mismatch", () => Nodes.HeaderField(s.Records, s.DeclaredEntry, "Total Samples"), _ =>
-                    $"The first block says the file holds {Counts.Of(declared, "sample", "samples")}, but its audio blocks hold {counted}.");
+                    $"The first block says the file holds {Counts.Of(declared, "sample", "samples")}, but its audio blocks hold {Counts.Number(counted)}.");
             }
         }
         else if (s.FirstIndex <= 0)
@@ -308,7 +308,7 @@ internal static partial class Summary
 
         if (bits is { } sampleBits)
         {
-            statistics.Add(Cover3("Bits Per Sample", NodeValue.Integer(sampleBits, "bits", "bit"), isDsd ? Explain.StatBitsDsd : Explain.StatBits));
+            statistics.Add(Cover3("Bits per Sample", NodeValue.Integer(sampleBits, "bits", "bit"), isDsd ? Explain.StatBitsDsd : Explain.StatBits));
         }
 
         statistics.Add(cover("IsLossless", NodeValue.Boolean(isLossless), Explain.StatIsLossless, Topics.Hybrid));
@@ -457,5 +457,5 @@ internal static partial class Summary
 
     internal static readonly WastedBitsWording Wording = new("block", "blocks", Explain.StatWastedBits, Explain.StatWastedBitsCount, Explain.StatWastedBitsChanges, Explain.StatWastedBitsSilent, "blocks at the same place of consecutive block sets");
 
-    public static string Number(long value) => value.ToString(CultureInfo.InvariantCulture);
+    public static string Number(long value) => Counts.Number(value);
 }

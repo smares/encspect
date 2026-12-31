@@ -1,6 +1,6 @@
 # Stated gain and loudness: the design of the 0.6 plan item
 
-Status: decided by the lead on 2026-12-23 ([Decisions](#decisions)); pull requests 1 (the DTS series), 2 (the record and the writers) and 3 (tags) are built, the others are not. It designs "Stated gain and loudness" of [plan.md](../plan.md#06-stated-loudness-and-the-mp3-extensions), whose scope is in [planned.md](../formats/planned.md#stated-gain-and-loudness), and takes over what [drc-loudness.md](drc-loudness.md#the-line-to-06-and-to-measurements) left to 0.6. As of origin/main `8416de6a4`.
+Status: decided by the lead on 2026-12-23 ([Decisions](#decisions)); all its pull requests are built (#577, #585, #591, #592, #598, #600, #602). It designs "Stated gain and loudness" of [plan.md](../plan.md#06-stated-loudness-and-the-mp3-extensions), whose scope is in [planned.md](../formats/planned.md#stated-gain-and-loudness), and takes over what [drc-loudness.md](drc-loudness.md#the-line-to-06-and-to-measurements) left to 0.6.
 
 ## In short
 
@@ -9,7 +9,7 @@ Status: decided by the lead on 2026-12-23 ([Decisions](#decisions)); pull reques
 - **Tags reach the stream as claims,** the way encoder claims and gapless claims do: a tag parser puts them on its `TagProbe`, the host attaches them. No parser references another.
 - **Gains that change with the signal** (dynrng, compr, RANGE, nuDRCCode, uniDrcGain) stay series and never become entries.
 - **New to read:** `R128_TRACK_GAIN` and `R128_ALBUM_GAIN`, RVA2 and RVAD, the iTunNORM words, MP4's `ludt`, E-AC-3's EMDF payloads 1 and 4; the "DRC Gain" series for DTS's extension substream.
-- **Two weak spots:** no public source defines iTunNORM, so its gain is not stated in dB until a check confirms it ([decision 5](#decisions)); ISO/IEC 14496-12, which defines `ludt`, was not at hand ([what cannot be verified](#what-cannot-be-verified)).
+- **Two weak spots:** no public source defines iTunNORM, so its gain is not stated in dB until a check confirms it ([decision 5](#decisions)); ISO/IEC 14496-12:2026 12.2.7, which defines `ludt`, was read later ([what cannot be verified](#what-cannot-be-verified)).
 - **Six pull requests,** the DTS series on its own and free to go first.
 - **The core's Rev2 auxiliary data chunk** (ETSI TS 102 114 5.8.3) was added with pull request 1: its dynamic range values replace RANGE in the "DRC Gain" series, and its DIALNORM_rev2aux replaces DIALNORM in the "Dialogue Normalization" statistic ([dts.md](../formats/dts.md)).
 
@@ -131,7 +131,7 @@ public sealed record LevelReference(int Level, string Unit);  // hundredths: -23
 | DTS extension substream, nuDRCCode | the same, 7.5.3.3 | -32 + (code + 1) · 0.25 dB | none | none | yes, "Dynamic Range Code" | "DRC Gain" series |
 | AAC, prog_ref_level | ISO/IEC 14496-3:2019 4.5.2.7 | 7 bits, 0.25 dB steps below full scale | full scale | none | yes, "Program Reference Level" | entry |
 | USAC and AAC, loudnessInfoSet | ISO/IEC 23003-4:2025 6.1.2.5, Tables A.47 to A.53 | peaks 20 - u/32 dB; loudness -57.75 + u/4; range by Table A.53 | absolute | track or album list | yes, "Loudness (Stated)" and its nodes | entries |
-| MP4, `ludt` with `tlou` and `alou` | 23003-4 Table I.3 (the boxes); mp4ff (their layout) | the same codes | absolute | `tlou`: Track, `alou`: Album | no, an unread box | box, nodes, entries |
+| MP4, `ludt` with `tlou` and `alou` | 14496-12 12.2.7 (the layout); 23003-4 Table I.3 (the boxes) | the same codes | absolute | `tlou`: Track, `alou`: Album | no, an unread box | box, nodes, entries |
 | Opus, output gain | RFC 7845 5.1 | Q7.8 dB | none | none | yes, "Output Gain" | entry `Gain`, `IsApplied` |
 | TrueHD, the channel meaning's dialogue normalization | Dolby TrueHD (MLP), High-level bitstream description, 7 February 2018, sections 3.3, 4.3 and 4.4 | code 1 to 63 (2-channel) or 1 to 31, read as LKFS; 0 reserved, read as -31 | absolute | the presentation | yes, per presentation | entries `DialogueLevel` in LUFS |
 | WMA Professional, dynamic range gain | none public | raw integer | - | - | yes, raw | nothing now, see [below](#wma-professional-later) |
@@ -169,7 +169,7 @@ public sealed record LevelReference(int Level, string Unit);  // hundredths: -23
 ### `ludt`
 
 - **Where:** in a track's `udta` (Apple's `afconvert` with Sound Check writes it there). A `ludt` in `moov/udta` is read the same way and is file-level.
-- **`tlou` and `alou`** are full boxes. From version 1 a byte gives the loudness info type (2 bits) and the number of entries (6 bits), and each entry starts with its EQ set ID; version 0 has one entry and neither byte.
+- **`tlou` and `alou`** are full boxes. Version 0 has one entry. Version 1 has 2 reserved bits and the number of entries (6 bits); version 2 the loudness info type (2 bits) and the number, then for types 1 to 3 a group or group preset ID. From version 1 each entry starts with its EQ set ID (14496-12:2026 12.2.7.2).
 - **Each entry:** 3 reserved bits, downmix ID (7 bits), DRC set ID (6), sample peak (12), true peak (12), the true peak's measurement system and reliability (4 each), a count, and per measurement its method and value (8 each), system and reliability (4 each).
 - **Check here:** the syntax, taken from mp4ff v0.47.0 (MIT, `mp4/lou.go`), reads the `tlou` of Apple's file to its last byte: program loudness -11.00 LUFS (ITU-R BS.1770, "measured and accurate"), maximum momentary loudness -9.75 LUFS, true peak -2.03 dBTP.
 - **Node names** follow the loudnessInfo nodes of USAC and AAC, field by field.
@@ -181,7 +181,7 @@ public sealed record LevelReference(int Level, string Unit);  // hundredths: -23
 - **The value of a frame** is the lowest gain it states, over the core's RANGE and the coefficients of every active asset ([decision 7](#decisions)). This is the rule of [drc-loudness.md](drc-loudness.md#decisions) (decision 3), and a stream without a core gets its series from it.
 - **Revision 2 codes** (7.5.3.4) replace an asset's nuDRCCode, as that clause says; they are read today as nodes, and the lowest of them is the asset's value.
 - **Left out:** nuDRC2ChDmixCode, which applies to the embedded stereo downmix only, and the codes for mixing.
-- **Statistic:** "Frames With Dynamic Range Coefficients" counts a frame with either source, and its description says so.
+- **Statistic:** "Frames with Dynamic Range Coefficients" counts a frame with either source, and its description says so.
 - **Survey:** the row "DRC Gain over time, DTS" of [coding-graphs.md](coding-graphs.md) is extended with the substream in the same change.
 
 ### WMA Professional, later
@@ -267,10 +267,10 @@ One group, placed right before `Sample Peak (dBFS)` and the measured columns aft
 | `id3v2.rva2-invalid` | Warning | a channel's data or peak that ends after the frame, or a frame without a terminated identification string | ID3v2.4.0 frames 4.11 |
 | `id3v2.rvad-invalid` | Warning | 0 bits for the volume description, or fields that end after the frame | ID3v2.3.0 4.12 |
 | `id3v2.itunnorm-invalid`, `mp4.itunnorm-invalid` | Info | not ten hexadecimal words | the form in Encspect's test files; no specification |
-| `mp4.loudness-box-truncated` | Warning | a `tlou` or `alou` whose entries end after the box | mp4ff's layout |
+| `mp4.loudness-box-truncated` | Warning | a `tlou` or `alou` whose entries end after the box | 14496-12 12.2.7 |
 | `mp4.loudness-box-extra-data` | Info | bytes after the last entry | the same |
 | `mp4.loudness-reserved` | Warning | reserved bits that are not 0, a measurement system above 6, room type above 2 or mixing level above 31, a reserved method or reliability | 23003-4 Tables A.49 to A.52 |
-| `mp4.loudness-box-unread` | Info | a version above 1 or a loudness info type other than 0; not read | the syntax read is that of versions 0 and 1, type 0 |
+| `mp4.loudness-box-unread` | Info | a version above 2; not read | the syntax of 14496-12 12.2.7.2 has versions 0 to 2 |
 | `mp4.replaygain-invalid` | Info | as `ape.replaygain-invalid` | ReplayGain 2.0 specification |
 | `matroska.replaygain-invalid`, `asf.replaygain-invalid` | Info | as `ape.replaygain-invalid` | ReplayGain 2.0 specification |
 | `matroska.loudness-invalid` | Info | an `EBU_R128_*` SimpleTag without a TagBinary of 4 or 8 bytes holding a finite number below 1,000,000 in magnitude; an empty TagString or TagBinary states that no value applies and is no finding | draft-ietf-cellar-tags-25, section 4.10; RFC 9559 section 24.2 |
@@ -432,7 +432,7 @@ Monkey's Audio's old "Peak Level" field and WAV's `levl` and `dbmd` chunks are n
 ## What cannot be verified
 
 - **iTunNORM:** its meaning, apart from the peak words, and the level its gain aims at. Apple publishes neither.
-- **ISO/IEC 14496-12:** the text was not at hand. The layout of `ludt`, `tlou` and `alou` rests on mp4ff (MIT), on the clause number 23003-4 cites and on Apple's three files, which all hold one `tlou` of version 1 and no `alou`. Version 0 and several entries are unchecked against any real file. 23003-4 Table I.3 names the boxes and their versions 0 and 1 and refers them to 14496-12 12.2.7, which was not read, so where a `ludt` may sit (a track's or the movie's user data) rests on no source read here: the public texts say what Apple's files do and how the analyzer reads them. Buying or borrowing the standard settles it.
+- **ISO/IEC 14496-12:** the text was not at hand when this was written. 14496-12:2026 12.2.7 has since been read: the box's layout (versions 0, 1 and 2), its place in the user data of the track and the limit of one `tlou` and one `alou` of version 1 or later are those [the MP4 parser](../formats/mp4.md) follows. Version 0 and several entries are unchecked against any real file (Apple's three files hold one `tlou` of version 1 and no `alou`).
 - **Which ReplayGain version** a tag followed, and whether its peak is a sample peak or a true peak.
 - **The unit of RVAD,** and the full scale of RVA2's peak.
 - **The reference of DTS's dialogue normalization:** the clauses give the gain and no level it aims at.

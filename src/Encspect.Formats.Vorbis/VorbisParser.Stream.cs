@@ -212,6 +212,10 @@ public sealed partial class VorbisParser
             return used.Any(mapping => mapping.CouplingMagnitude.Length > 0);
         }
 
+        // The setup header fails its container's check: every audio packet is decoded with what may be wrong, so each counts as failing. (The identification header cannot:
+        // it is alone on its stream's first page, and a stream whose first page fails is not identified.)
+        private bool _isSetupFailed;
+
         private bool HasTime => _identification is { HasTime: true } && _setup is { HasModes: true };
 
         private long Rate => _identification?.Rate ?? 0;
@@ -269,7 +273,7 @@ public sealed partial class VorbisParser
             if (packet.EndPosition is { } position && position != 0 && packet.EndPositionField is { } field)
             {
                 _findings.Add(Severity.Warning, "vorbis.header-granule", field, _ =>
-                    $"The page that ends the {header} header has the granule position {position}, where pages of headers have 0 (Vorbis I specification, section A.2).");
+                    $"The page that ends the {header} header has the granule position {Counts.Number(position)}, where pages of headers have 0 (Vorbis I specification, section A.2).");
             }
         }
 
@@ -331,13 +335,13 @@ public sealed partial class VorbisParser
             if (id.Rate == 0 || id.Rate > int.MaxValue)
             {
                 _findings.Add(Severity.Warning, "vorbis.rate-invalid", Field("Sample Rate"), _ =>
-                    $"The identification header gives a sample rate of {id.Rate} Hz, which decoders refuse, so the stream has no duration.");
+                    $"The identification header gives a sample rate of {Counts.Number(id.Rate)} Hz, which decoders refuse, so the stream has no duration.");
             }
 
             if (!id.AreBlocksizesValid)
             {
                 _findings.Add(Severity.Warning, "vorbis.blocksize-invalid", Field(id.Blocksize0Exponent is >= 6 and <= 13 ? "Blocksize 1" : "Blocksize 0"), _ =>
-                    $"The identification header gives the block sizes {1L << id.Blocksize0Exponent} and {1L << id.Blocksize1Exponent}; the Vorbis I specification allows 64 to 8192 with the first not larger than the second (section 4.2.2), so decoders refuse the stream and its audio packets are only counted.");
+                    $"The identification header gives the block sizes {Counts.Number(1L << id.Blocksize0Exponent)} and {Counts.Number(1L << id.Blocksize1Exponent)}; the Vorbis I specification allows 64 to 8,192 with the first not larger than the second (section 4.2.2), so decoders refuse the stream and its audio packets are only counted.");
             }
 
             if (!id.HasFraming)
@@ -488,11 +492,12 @@ public sealed partial class VorbisParser
         private void AddSetup(MappedBytes packet)
         {
             _hasSetup = true;
+            _isSetupFailed = packet.FailsChecksum;
             _setup = SetupDecoder.Decode(packet, _identification?.Channels ?? 0, context.CancellationToken);
             _parent.Add(_setup.Node);
             foreach (Problem problem in _setup.Problems)
             {
-                _findings.Add(problem.Severity, problem.Code, problem.Node, count => count == 1 ? problem.Message : $"{problem.Message} ({count} such problems in the setup header.)");
+                _findings.Add(problem.Severity, problem.Code, problem.Node, count => count == 1 ? problem.Message : $"{problem.Message} ({Counts.Number(count)} such problems in the setup header.)");
             }
 
             // Section A.2: the setup header ends its page, so the first audio packet starts a new one.
@@ -803,7 +808,7 @@ public sealed partial class VorbisParser
                 Int128 expected = Expected();
                 Node field = packet.EndPositionField ?? _parent;
                 _findings.Add(Severity.Warning, "vorbis.granule-inconsistent", field, count =>
-                    $"{Count(count, "granule position does", "granule positions do")} not match the samples the packets before {(count == 1 ? "it" : "them")} return: the first, at 0x{field.Offset:X}, is {position} where the packets give {expected}. Only the last page may end the stream early (section A.2). Each later page is compared with the count continued from the position before it.");
+                    $"{Count(count, "granule position does", "granule positions do")} not match the samples the packets before {(count == 1 ? "it" : "them")} return: the first, at 0x{field.Offset:X}, is {Counts.Number(position)} where the packets give {expected.ToString("N0", System.Globalization.CultureInfo.InvariantCulture)}. Only the last page may end the stream early (section A.2). Each later page is compared with the count continued from the position before it.");
             }
 
             if (isEnd)
@@ -960,7 +965,7 @@ public sealed partial class VorbisParser
             if (_firstPositionPacket != 1 && report)
             {
                 _findings.Add(Severity.Warning, "vorbis.start-page-layout", field, _ =>
-                    $"The first audio page with a granule position ends after audio packet {_firstPositionPacket + 1}, where a stream that does not start at sample 0 ends it after the second (section A.2); decoders may report wrong positions at the start.");
+                    $"The first audio page with a granule position ends after audio packet {Counts.Number(_firstPositionPacket + 1)}, where a stream that does not start at sample 0 ends it after the second (section A.2); decoders may report wrong positions at the start.");
             }
 
             if (offset > 0)
@@ -988,7 +993,7 @@ public sealed partial class VorbisParser
             if (-discarded > limit && report)
             {
                 _findings.Add(Severity.Warning, "vorbis.start-trimming-large", field, _ =>
-                    $"The first granule position discards {Samples(-discarded)} at the start, more than the {limit} the first two audio packets return, which the Vorbis I specification allows at most (section A.2); the packet that carries the position returns {_firstPositionReturned}, and the start trimming is taken as {trim}.");
+                    $"The first granule position discards {Samples(-discarded)} at the start, more than the {Counts.Number(limit)} the first two audio packets return, which the Vorbis I specification allows at most (section A.2); the packet that carries the position returns {Counts.Number(_firstPositionReturned)}, and the start trimming is taken as {Counts.Number(trim)}.");
             }
 
             return trim;
@@ -1046,13 +1051,13 @@ public sealed partial class VorbisParser
             if (_beyondPackets is { } beyond)
             {
                 _findings.Add(Severity.Warning, "vorbis.granule-beyond-packets", beyond.Field, _ =>
-                    $"The last granule position, {beyond.Position} at 0x{beyond.Field.Offset:X}, is {Samples(beyond.Trim)} beyond the count continued from the granule position before it; the packets end before it, so nothing is trimmed.");
+                    $"The last granule position, {Counts.Number(beyond.Position)} at 0x{beyond.Field.Offset:X}, is {Samples(beyond.Trim)} beyond the count continued from the granule position before it; the packets end before it, so nothing is trimmed.");
             }
 
             if (_largeTrim is { } large)
             {
                 _findings.Add(Severity.Warning, "vorbis.end-trimming-large", large.Field, _ =>
-                    $"The last granule position, {large.Position} at 0x{large.Field.Offset:X}, trims {Samples(large.Trim)} from the end, more than the {large.Limit} the last audio packet returns, which the Vorbis I specification allows at most (section A.2); the end trimming is taken as {large.Limit}.");
+                    $"The last granule position, {Counts.Number(large.Position)} at 0x{large.Field.Offset:X}, trims {Samples(large.Trim)} from the end, more than the {Counts.Number(large.Limit)} the last audio packet returns, which the Vorbis I specification allows at most (section A.2); the end trimming is taken as {Counts.Number(large.Limit)}.");
             }
 
             return _endTrim;

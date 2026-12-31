@@ -217,7 +217,7 @@ public sealed partial class VorbisParser
 
             Node Add(string name, NodeValue value, string description, string? topic = null) => node.Add(name, start, length, value, description, topic);
 
-            Add("Packets", NodeValue.Integer(_packets - _cutPackets.Count), Explain.Packets);
+            Add("Packets", NodeValue.Count(_packets - _cutPackets.Count), Explain.Packets);
             if (blocks > 0)
             {
                 Node blockSizes = Add("Block Sizes", NodeValue.Integer(blocks, "packets", "packet"), Explain.BlockSizes, Topics.VorbisBlocks);
@@ -280,7 +280,7 @@ public sealed partial class VorbisParser
                 {
                     double average = _blockBytes[kind] / (double)count;
                     sizes.Add(kind == 1 ? "Long Blocks" : "Short Blocks", start, length,
-                        $"{_smallest[kind]} to {_largest[kind]} bytes, {DecimalRounding.Round(average, 1).ToString("F1", CultureInfo.InvariantCulture)} on average", Explain.PacketSizesPerBlock);
+                        $"{Counts.Number(_smallest[kind])} to {Counts.Number(_largest[kind])} bytes, {Counts.Number(DecimalRounding.Round(average, 1), 1)} on average", Explain.PacketSizesPerBlock);
                 }
             }
 

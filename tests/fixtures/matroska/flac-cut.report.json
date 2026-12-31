@@ -115,7 +115,7 @@
                   "children": [
                     {
                       "name": "TrackEntry",
-                      "value": "audio, A_FLAC, 1 channel, 44100 Hz",
+                      "value": "audio, A_FLAC, 1 channel, 44,100 Hz",
                       "offset": 114,
                       "length": 81,
                       "children": [
@@ -680,7 +680,7 @@
                       "bitLength": 3
                     },
                     {
-                      "name": "Bits Per Sample",
+                      "name": "Bits per Sample",
                       "value": 16,
                       "unit": "bits",
                       "offset": 158,
@@ -698,7 +698,7 @@
                       "bitLength": 36
                     },
                     {
-                      "name": "MD5 Signature",
+                      "name": "MD5 Checksum",
                       "value": "1eecbf87931d1cee7568d65bf6dc0fc6",
                       "offset": 164,
                       "length": 16
@@ -786,7 +786,7 @@
                       "length": 6779
                     },
                     {
-                      "name": "Bits Per Sample",
+                      "name": "Bits per Sample",
                       "value": 16,
                       "unit": "bits",
                       "offset": 142,
@@ -865,7 +865,7 @@
                       "length": 6779
                     },
                     {
-                      "name": "Subframes With Wasted Bits",
+                      "name": "Subframes with Wasted Bits",
                       "value": "0 subframes (0.0%)",
                       "offset": 142,
                       "length": 6779
@@ -886,7 +886,7 @@
                       ]
                     },
                     {
-                      "name": "Rice With 5-Bit Parameters",
+                      "name": "Rice with 5-Bit Parameters",
                       "value": "0 subframes (0.0%)",
                       "offset": 142,
                       "length": 6779
@@ -913,7 +913,7 @@
                       "length": 6779
                     },
                     {
-                      "name": "MD5 Signature",
+                      "name": "MD5 Checksum",
                       "value": "1eecbf87931d1cee7568d65bf6dc0fc6",
                       "offset": 142,
                       "length": 6779
@@ -2434,7 +2434,7 @@
             ]
           },
           {
-            "name": "Rice With 5-Bit Parameters",
+            "name": "Rice with 5-Bit Parameters",
             "valueLabel": "subframe",
             "categories": [
               {
@@ -2462,7 +2462,7 @@
             ]
           },
           {
-            "name": "Subframes With Wasted Bits",
+            "name": "Subframes with Wasted Bits",
             "valueLabel": "subframe",
             "categories": [
               {
@@ -2496,7 +2496,7 @@
       {
         "severity": "Warning",
         "code": "matroska.element-truncated",
-        "message": "The Segment states a size of 6900 bytes, but the file ends 25 bytes sooner: the file is cut short.",
+        "message": "The Segment states a size of 6,900 bytes, but the file ends 25 bytes sooner: the file is cut short.",
         "offset": 40,
         "length": 6881,
         "path": [
@@ -2508,7 +2508,7 @@
       {
         "severity": "Warning",
         "code": "flac.total-samples-mismatch",
-        "message": "STREAMINFO says the stream holds 44100 samples, but its frames hold 23040, 21060 fewer.",
+        "message": "STREAMINFO says the stream holds 44,100 samples, but its frames hold 23,040, 21,060 fewer.",
         "offset": 138,
         "length": 6783,
         "path": [
@@ -2520,7 +2520,7 @@
       {
         "severity": "Warning",
         "code": "matroska.element-truncated",
-        "message": "2 elements state a size that runs past the end of the file, which is cut short: the Cluster at 0xC3 states 6745 bytes, 25 bytes more than the file holds.",
+        "message": "2 elements state a size that runs past the end of the file, which is cut short: the Cluster at 0xC3 states 6,745 bytes, 25 bytes more than the file holds.",
         "offset": 195,
         "length": 6726,
         "path": [
@@ -2533,7 +2533,7 @@
       {
         "severity": "Warning",
         "code": "flac.frame-cut",
-        "message": "The data ends inside the frame at 0x15E6, after 1315 bytes of its 4608 samples.",
+        "message": "The data ends inside the frame at 0x15E6, after 1,315 bytes of its 4,608 samples.",
         "offset": 5606,
         "length": 1315,
         "path": [

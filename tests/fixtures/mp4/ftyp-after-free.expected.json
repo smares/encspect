@@ -1,0 +1,233 @@
+{
+ "description": "A free box, whose size is not fixed, before ftyp.",
+ "length": 1286,
+ "format": "MP4",
+ "boxes": [
+  [
+   "free",
+   0,
+   16
+  ],
+  [
+   "ftyp",
+   16,
+   28
+  ],
+  [
+   "moov",
+   44,
+   651
+  ],
+  [
+   "moov/mvhd",
+   52,
+   108
+  ],
+  [
+   "moov/trak",
+   160,
+   535
+  ],
+  [
+   "moov/trak/tkhd",
+   168,
+   92
+  ],
+  [
+   "moov/trak/mdia",
+   260,
+   435
+  ],
+  [
+   "moov/trak/mdia/mdhd",
+   268,
+   32
+  ],
+  [
+   "moov/trak/mdia/hdlr",
+   300,
+   45
+  ],
+  [
+   "moov/trak/mdia/minf",
+   345,
+   350
+  ],
+  [
+   "moov/trak/mdia/minf/smhd",
+   353,
+   16
+  ],
+  [
+   "moov/trak/mdia/minf/dinf",
+   369,
+   36
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref",
+   377,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref/url ",
+   393,
+   12
+  ],
+  [
+   "moov/trak/mdia/minf/stbl",
+   405,
+   290
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd",
+   413,
+   106
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a",
+   429,
+   90
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a/esds",
+   465,
+   54
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stts",
+   519,
+   24
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsc",
+   543,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsz",
+   571,
+   100
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stco",
+   671,
+   24
+  ],
+  [
+   "mdat",
+   695,
+   591
+  ]
+ ],
+ "streams": [
+  {
+   "codec": "AAC LC",
+   "sample_rate": 44100,
+   "channels": 2,
+   "channel_mode": "Stereo",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 20480,
+   "is_vbr": true
+  }
+ ],
+ "units": [
+  [
+   703,
+   6
+  ],
+  [
+   709,
+   45
+  ],
+  [
+   754,
+   42
+  ],
+  [
+   796,
+   39
+  ],
+  [
+   835,
+   36
+  ],
+  [
+   871,
+   33
+  ],
+  [
+   904,
+   30
+  ],
+  [
+   934,
+   27
+  ],
+  [
+   961,
+   24
+  ],
+  [
+   985,
+   20
+  ],
+  [
+   1005,
+   17
+  ],
+  [
+   1022,
+   14
+  ],
+  [
+   1036,
+   11
+  ],
+  [
+   1047,
+   8
+  ],
+  [
+   1055,
+   46
+  ],
+  [
+   1101,
+   43
+  ],
+  [
+   1144,
+   40
+  ],
+  [
+   1184,
+   37
+  ],
+  [
+   1221,
+   34
+  ],
+  [
+   1255,
+   31
+  ]
+ ],
+ "fields": {},
+ "findings": [
+  [
+   "mp4.ftyp-not-first",
+   "free box"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": false,
+  "mp4box": false,
+  "faad": null,
+  "skip": {
+   "all": "a damaged or oddly built file, which tools read in their own ways"
+  }
+ }
+}

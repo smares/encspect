@@ -363,7 +363,7 @@
                             },
                             {
                               "name": "Duration",
-                              "value": "20480 (0.464 s)",
+                              "value": "20,480 (0.464 s)",
                               "offset": 276,
                               "length": 4
                             },
@@ -991,7 +991,7 @@
                                 },
                                 {
                                   "name": "stts",
-                                  "value": "21 samples, 21504 (0.488 s)",
+                                  "value": "21 samples, 21,504 (0.488 s)",
                                   "offset": 503,
                                   "length": 24,
                                   "children": [
@@ -1028,7 +1028,7 @@
                                     },
                                     {
                                       "name": "Entry",
-                                      "value": "21 × 1024",
+                                      "value": "21 × 1,024",
                                       "offset": 519,
                                       "length": 8,
                                       "children": [
@@ -1098,7 +1098,7 @@
                                           "length": 4
                                         },
                                         {
-                                          "name": "Samples Per Chunk",
+                                          "name": "Samples per Chunk",
                                           "value": 10,
                                           "offset": 547,
                                           "length": 4
@@ -8729,7 +8729,7 @@
       {
         "severity": "Warning",
         "code": "mp4.duration-mismatch",
-        "message": "The mdhd box of track 1 gives a duration of 20480 (0.464 s), but its samples' durations in stts add up to 21504 (0.488 s).",
+        "message": "The mdhd box of track 1 gives a duration of 20,480 (0.464 s), but its samples' durations in stts add up to 21,504 (0.488 s).",
         "offset": 252,
         "length": 32,
         "path": [

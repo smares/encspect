@@ -338,7 +338,7 @@ internal sealed partial class FrameDecoder : IFrameDecoder
         }
         else if (_mpsAligned > 0)
         {
-            _context.AddFinding(Severity.Info, "decode.mps-not-applied", $"{_mpsAligned} access units state a time alignment of their MPEG Surround data (ldsacTimeAlign), which Encspect does not apply: they keep the matrices of the unit before and are left out.");
+            _context.AddFinding(Severity.Info, "decode.mps-not-applied", $"{Counts.Number(_mpsAligned)} access units state a time alignment of their MPEG Surround data (ldsacTimeAlign), which Encspect does not apply: they keep the matrices of the unit before and are left out.");
         }
 
         return [];
@@ -428,8 +428,6 @@ internal sealed partial class FrameDecoder : IFrameDecoder
             failDepends |= _fail.Depends(ch, _usedGroups[ch], _ltpLag[ch], position);
         }
 
-        // An independently switched element's filter bank state is lost with the targets' after a gap, and its half of the first block's output is wrong.
-        gapDepends |= follows && _hasIndependentCoupling;
         for (int ch = 0; ch < _channels; ch++)
         {
             Dequantize(ch, record.Slice(ch * BlockRecord.Stride, BlockRecord.Stride));
@@ -754,11 +752,12 @@ internal sealed partial class FrameDecoder : IFrameDecoder
                 _psAwait |= _isPs && !_hadPs;
             }
 
-            bool isDoubtful = false;
+            bool isFailDoubted = (record[BlockRecord.BlockFlags] & BlockRecord.BlockFailDoubted) != 0;
+            bool isDoubtful = isFailDoubted && kind != BlockRecord.KindLfe;
             if (kind != BlockRecord.KindLfe)
             {
                 ReadOnlySpan<int> header = !slot.IsEmpty && slot[SbrRecord.Valid] == 1 ? slot[SbrRecord.AmpRes..(SbrRecord.SmoothingMode + 1)] : default;
-                isDoubtful = _sbrHeader[ch].Read(header, !slot.IsEmpty && slot[SbrRecord.HasHeader] != 0, failsChecksum);
+                isDoubtful |= _sbrHeader[ch].Read(header, !slot.IsEmpty && slot[SbrRecord.HasHeader] != 0, failsChecksum);
             }
 
             // An element that had no SBR data before a gap, which need not exist then, is one whose chirp factors before are not known.
@@ -880,6 +879,9 @@ internal sealed partial class FrameDecoder : IFrameDecoder
                     _failSettle = Math.Max(_failSettle, 2);
                 }
 
+                // Parameters read with modes that may not be the stream's are not those the next frames add to.
+                _failPs |= isFailDoubted && _hadPs;
+
                 ps.Process(element.Real(0), element.Imaginary(0), element.LookAheadReal(0), element.LookAheadImaginary(0), data, element.K2);
                 element.Synthesize(0, ps.LeftRe, ps.LeftIm, _sbrPlanar.AsSpan(0, _sbrLines));
                 element.SynthesizeSecond(ps.RightRe, ps.RightIm, _sbrPlanar.AsSpan(_sbrLines, _sbrLines));
@@ -907,7 +909,7 @@ internal sealed partial class FrameDecoder : IFrameDecoder
         if (slots != _channels)
         {
             _lostBefore = true;
-            throw new InvalidDataException($"the block holds {slots} channel {(slots == 1 ? "stream" : "streams")}, the stream {_channels}");
+            throw new InvalidDataException($"the block holds {Counts.Number(slots)} channel {(slots == 1 ? "stream" : "streams")}, the stream {_channels}");
         }
 
         for (int ch = 0; ch < _channels; ch++)
@@ -1814,11 +1816,9 @@ internal sealed partial class FrameDecoder : IFrameDecoder
         }
     }
 
-    // The filter bank (4.6.11): the inverse MDCT of the window or windows, the window shape of the sequence, and the overlap-add with the previous window's second half, into the
-    // channel's samples; the second half of this window's output is kept.
-    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     // The inverse MDCT of ER AAC ELD (4.6.20.2): the DCT-IV of the lines extended to 4 frames of samples, x[n] = -(1/N) * sum spec[k] cos(2 pi/N (n + n0)(k + 1/2)) with N = 2 lines and
     // n0 = (-N/2 + 1)/2, windowed by w_LD of four frames, and each frame's output is the sum of the first frame of its own window and the later frames of the three before.
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private void SynthesizeEld(int ch, Span<float> output, float[] overlap, bool silent)
     {
         int lines = _lines;
@@ -1856,6 +1856,9 @@ internal sealed partial class FrameDecoder : IFrameDecoder
         block.Slice(lines, 3 * lines).CopyTo(overlap);
     }
 
+    // The filter bank (4.6.11): the inverse MDCT of the window or windows, the window shape of the sequence, and the overlap-add with the previous window's second half, into the
+    // channel's samples; the second half of this window's output is kept.
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private void Synthesize(int ch, ReadOnlySpan<int> slot)
     {
         Span<float> output = _planar.AsSpan(ch * _lines, _lines);

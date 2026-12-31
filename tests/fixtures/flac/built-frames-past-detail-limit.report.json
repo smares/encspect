@@ -107,7 +107,7 @@
                   "bitLength": 3
                 },
                 {
-                  "name": "Bits Per Sample",
+                  "name": "Bits per Sample",
                   "value": 16,
                   "unit": "bits",
                   "offset": 20,
@@ -125,7 +125,7 @@
                   "bitLength": 36
                 },
                 {
-                  "name": "MD5 Signature",
+                  "name": "MD5 Checksum",
                   "value": "0569e1cce347c4ce36dc37fcaba56991",
                   "offset": 26,
                   "length": 16
@@ -194,7 +194,7 @@
                   "length": 161060
                 },
                 {
-                  "name": "Bits Per Sample",
+                  "name": "Bits per Sample",
                   "value": 16,
                   "unit": "bits",
                   "offset": 0,
@@ -241,7 +241,7 @@
                     },
                     {
                       "name": "Fixed Predictor",
-                      "value": "4200 subframes (100.0%)",
+                      "value": "4,200 subframes (100.0%)",
                       "offset": 0,
                       "length": 161060
                     },
@@ -262,20 +262,20 @@
                   "children": [
                     {
                       "name": "Order 1",
-                      "value": "2100 subframes (50.0%)",
+                      "value": "2,100 subframes (50.0%)",
                       "offset": 0,
                       "length": 161060
                     },
                     {
                       "name": "Order 2",
-                      "value": "2100 subframes (50.0%)",
+                      "value": "2,100 subframes (50.0%)",
                       "offset": 0,
                       "length": 161060
                     }
                   ]
                 },
                 {
-                  "name": "Subframes With Wasted Bits",
+                  "name": "Subframes with Wasted Bits",
                   "value": "0 subframes (0.0%)",
                   "offset": 0,
                   "length": 161060
@@ -289,14 +289,14 @@
                   "children": [
                     {
                       "name": "Order 0",
-                      "value": "4200 subframes (100.0%)",
+                      "value": "4,200 subframes (100.0%)",
                       "offset": 0,
                       "length": 161060
                     }
                   ]
                 },
                 {
-                  "name": "Rice With 5-Bit Parameters",
+                  "name": "Rice with 5-Bit Parameters",
                   "value": "0 subframes (0.0%)",
                   "offset": 0,
                   "length": 161060
@@ -323,7 +323,7 @@
                   "length": 161060
                 },
                 {
-                  "name": "MD5 Signature",
+                  "name": "MD5 Checksum",
                   "value": "0569e1cce347c4ce36dc37fcaba56991",
                   "offset": 0,
                   "length": 161060
@@ -388,13 +388,13 @@
                     },
                     {
                       "name": "128 to 159 kbps",
-                      "value": "2107 frames (50.2%)",
+                      "value": "2,107 frames (50.2%)",
                       "offset": 0,
                       "length": 161060
                     },
                     {
                       "name": "160 to 191 kbps",
-                      "value": "1677 frames (39.9%)",
+                      "value": "1,677 frames (39.9%)",
                       "offset": 0,
                       "length": 161060
                     }
@@ -42741,7 +42741,7 @@
             ]
           },
           {
-            "name": "Rice With 5-Bit Parameters",
+            "name": "Rice with 5-Bit Parameters",
             "valueLabel": "subframe",
             "categories": [
               {
@@ -42769,7 +42769,7 @@
             ]
           },
           {
-            "name": "Subframes With Wasted Bits",
+            "name": "Subframes with Wasted Bits",
             "valueLabel": "subframe",
             "categories": [
               {

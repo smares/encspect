@@ -151,7 +151,7 @@ internal sealed partial class FileReader
             case 0x3EB923 when leaf.Length != 16:
             case 0x4444 when leaf.Length != 16:
                 _findings.Add(Severity.Warning, "matroska.uid-length", node, count =>
-                    $"{(count == 1 ? "A UUID element of the Info holds" : $"{count} UUID elements of the Info hold")} other than the 128 bits RFC 9559 gives it (sections 5.1.2.1 to 5.1.2.7); the first, the {definition.Name} at 0x{header.Offset:X}, holds {Bytes(leaf.Length)}.");
+                    $"{(count == 1 ? "A UUID element of the Info holds" : $"{Counts.Number(count)} UUID elements of the Info hold")} other than the 128 bits RFC 9559 gives it (sections 5.1.2.1 to 5.1.2.7); the first, the {definition.Name} at 0x{header.Offset:X}, holds {Bytes(leaf.Length)}.");
                 break;
             case 0x53AB:
                 _seekId = leaf.Bytes is { Length: >= 1 and <= 4 } id ? Ebml.Unsigned(id) : null;
@@ -287,7 +287,7 @@ internal sealed partial class FileReader
             if (!segment.TracksByNumber.TryAdd(number, track))
             {
                 _findings.Add(Severity.Warning, "matroska.track-number-duplicate", track.Node, count =>
-                    $"{(count == 1 ? "Two tracks have" : $"{count} tracks repeat")} a TrackNumber another track has, so the blocks that name it cannot be told apart (RFC 9559, section 5.1.4.1.1); the first repeated number is {number}.");
+                    $"{(count == 1 ? "Two tracks have" : $"{Counts.Number(count)} tracks repeat")} a TrackNumber another track has, so the blocks that name it cannot be told apart (RFC 9559, section 5.1.4.1.1); the first repeated number is {number}.");
             }
         }
     }
@@ -304,12 +304,12 @@ internal sealed partial class FileReader
         {
             if (track.Channels is { } channels)
             {
-                parts.Add(channels == 1 ? "1 channel" : $"{channels} channels");
+                parts.Add(channels == 1 ? "1 channel" : $"{Counts.Number(channels)} channels");
             }
 
             if (track.SamplingFrequency is { } rate)
             {
-                parts.Add($"{rate.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture)} Hz");
+                parts.Add($"{rate.ToString("#,0.###", System.Globalization.CultureInfo.InvariantCulture)} Hz");
             }
         }
         else if (track.PixelWidth is { } width && track.PixelHeight is { } height)

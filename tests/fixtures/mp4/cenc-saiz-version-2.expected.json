@@ -1,0 +1,320 @@
+{
+ "description": "AAC LC in an enca entry: tenc does not protect, and a saiz box of version 2 gives the size of each of the 30 samples' initialization vectors in 32 bits. The 30 samples are pseudo-random bytes and are not read as AAC.",
+ "length": 11562,
+ "format": "MP4",
+ "boxes": [
+  [
+   "ftyp",
+   0,
+   28
+  ],
+  [
+   "moov",
+   28,
+   1191
+  ],
+  [
+   "moov/mvhd",
+   36,
+   108
+  ],
+  [
+   "moov/trak",
+   144,
+   1075
+  ],
+  [
+   "moov/trak/tkhd",
+   152,
+   92
+  ],
+  [
+   "moov/trak/mdia",
+   244,
+   975
+  ],
+  [
+   "moov/trak/mdia/mdhd",
+   252,
+   32
+  ],
+  [
+   "moov/trak/mdia/hdlr",
+   284,
+   45
+  ],
+  [
+   "moov/trak/mdia/minf",
+   329,
+   890
+  ],
+  [
+   "moov/trak/mdia/minf/smhd",
+   337,
+   16
+  ],
+  [
+   "moov/trak/mdia/minf/dinf",
+   353,
+   36
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref",
+   361,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref/url ",
+   377,
+   12
+  ],
+  [
+   "moov/trak/mdia/minf/stbl",
+   389,
+   830
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd",
+   397,
+   186
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/enca",
+   413,
+   170
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/enca/esds",
+   449,
+   54
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/enca/sinf",
+   503,
+   80
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/enca/sinf/frma",
+   511,
+   12
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/enca/sinf/schm",
+   523,
+   20
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/enca/sinf/schi",
+   543,
+   40
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/enca/sinf/schi/tenc",
+   551,
+   32
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stts",
+   583,
+   24
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsc",
+   607,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsz",
+   635,
+   140
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stco",
+   775,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/senc",
+   803,
+   256
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/saiz",
+   1059,
+   140
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/saio",
+   1199,
+   20
+  ],
+  [
+   "mdat",
+   1219,
+   10343
+  ]
+ ],
+ "streams": [
+  {
+   "codec": "AAC LC",
+   "sample_rate": 44100,
+   "channels": 2,
+   "channel_mode": "Stereo",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 30720,
+   "is_vbr": true,
+   "protection": {
+    "scheme": "Common Encryption, AES-CTR (cenc)",
+    "is_encrypted": true,
+    "systems": []
+   }
+  }
+ ],
+ "units": [],
+ "samples": [
+  [
+   1227,
+   300
+  ],
+  [
+   1527,
+   337
+  ],
+  [
+   1864,
+   374
+  ],
+  [
+   2238,
+   321
+  ],
+  [
+   2559,
+   358
+  ],
+  [
+   2917,
+   305
+  ],
+  [
+   3222,
+   342
+  ],
+  [
+   3564,
+   379
+  ],
+  [
+   3943,
+   326
+  ],
+  [
+   4269,
+   363
+  ],
+  [
+   4632,
+   310
+  ],
+  [
+   4942,
+   347
+  ],
+  [
+   5289,
+   384
+  ],
+  [
+   5673,
+   331
+  ],
+  [
+   6004,
+   368
+  ],
+  [
+   6372,
+   315
+  ],
+  [
+   6687,
+   352
+  ],
+  [
+   7039,
+   389
+  ],
+  [
+   7428,
+   336
+  ],
+  [
+   7764,
+   373
+  ],
+  [
+   8137,
+   320
+  ],
+  [
+   8457,
+   357
+  ],
+  [
+   8814,
+   304
+  ],
+  [
+   9118,
+   341
+  ],
+  [
+   9459,
+   378
+  ],
+  [
+   9837,
+   325
+  ],
+  [
+   10162,
+   362
+  ],
+  [
+   10524,
+   309
+  ],
+  [
+   10833,
+   346
+  ],
+  [
+   11179,
+   383
+  ]
+ ],
+ "fields": {},
+ "findings": [
+  [
+   "mp4.samples-encrypted",
+   "are encrypted"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": false,
+  "mp4box": true,
+  "faad": null,
+  "encryption": {
+   "ffprobe": null,
+   "mediainfo": "Encrypted"
+  },
+  "skip": {
+   "faad": "faad2 rejects the encrypted sample entry.",
+   "faad_trace": "faad2 rejects the encrypted sample entry.",
+   "ffprobe": "ffmpeg reads the samples of these files as clear AAC where it does not find them encrypted."
+  }
+ }
+}

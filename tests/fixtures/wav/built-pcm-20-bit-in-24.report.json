@@ -39,7 +39,7 @@
             },
             {
               "name": "Format Chunk",
-              "value": "PCM, 2 channels, 48000 Hz, 20 bits",
+              "value": "PCM, 2 channels, 48,000 Hz, 20 bits",
               "offset": 12,
               "length": 48,
               "children": [
@@ -70,14 +70,14 @@
                   "length": 2
                 },
                 {
-                  "name": "Samples Per Second",
+                  "name": "Samples per Second",
                   "value": 48000,
                   "unit": "Hz",
                   "offset": 24,
                   "length": 4
                 },
                 {
-                  "name": "Average Bytes Per Second",
+                  "name": "Average Bytes per Second",
                   "value": 288000,
                   "unit": "bytes/s",
                   "offset": 28,
@@ -91,7 +91,7 @@
                   "length": 2
                 },
                 {
-                  "name": "Bits Per Sample",
+                  "name": "Bits per Sample",
                   "value": 24,
                   "unit": "bits",
                   "offset": 34,
@@ -105,7 +105,7 @@
                   "length": 2
                 },
                 {
-                  "name": "Valid Bits Per Sample",
+                  "name": "Valid Bits per Sample",
                   "value": 20,
                   "unit": "bits",
                   "offset": 38,
@@ -201,14 +201,14 @@
                       "length": 308
                     },
                     {
-                      "name": "Bits Per Sample",
+                      "name": "Bits per Sample",
                       "value": 20,
                       "unit": "bits",
                       "offset": 60,
                       "length": 308
                     },
                     {
-                      "name": "Container Bits Per Sample",
+                      "name": "Container Bits per Sample",
                       "value": 24,
                       "unit": "bits",
                       "offset": 60,

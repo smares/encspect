@@ -149,7 +149,7 @@ public sealed partial class MpegAudioParser
         if (field != header.SampleRate / 1000 && state.Build.RateFieldNode is { } node)
         {
             state.Findings.AddNow(Severity.Warning, "dcc-studio.rate-mismatch",
-                $"The file states a sampling rate of {field.ToString(CultureInfo.InvariantCulture)} kHz at its start, but its frames are at {header.SampleRate.ToString(CultureInfo.InvariantCulture)} Hz.", node);
+                $"The file states a sampling rate of {field.ToString(CultureInfo.InvariantCulture)} kHz at its start, but its frames are at {Counts.Number(header.SampleRate)} Hz.", node);
         }
     }
 
@@ -173,26 +173,23 @@ public sealed partial class MpegAudioParser
                 // A record that lost bytes ends where the next one starts.
                 if (recordEnd < end && !IsRecordAt(blocks, recordEnd, end, header))
                 {
-                    // As in ParseSegment: what shows the damage of a frame without a CRC-16.
-                    isInDoubt = !header.IsProtected && FindRecord(blocks, recordEnd, end, end, header, isStrict: false) >= 0;
+                    // As in ParseSegment: what shows the damage of a frame without a CRC-16, as every record is.
+                    isInDoubt = FindRecord(blocks, recordEnd, end, end, header, isStrict: false) >= 0;
                     if (FindRecord(blocks, position + 4, recordEnd, end, header, isStrict: true) is var cut and >= 0)
                     {
                         limit = cut;
                     }
                 }
 
-                if (!header.IsProtected)
+                if (oddMode == 0 && build.RecordStream is { } before && before.IsMono != header.IsMono)
                 {
-                    if (oddMode == 0 && build.RecordStream is { } before && before.IsMono != header.IsMono)
-                    {
-                        oddMode = OddModeRun(blocks, position, header, before.IsMono, end, (p, of) => p + RecordBytes(of));
-                    }
+                    oddMode = OddModeRun(blocks, position, header, before.IsMono, end, (p, of) => p + RecordBytes(of));
+                }
 
-                    if (oddMode > 0)
-                    {
-                        oddMode--;
-                        isInDoubt = true;
-                    }
+                if (oddMode > 0)
+                {
+                    oddMode--;
+                    isInDoubt = true;
                 }
 
                 // Which bytes a record shorter than its length has lost, its frame's or its filling's, cannot be told, so the frame is read as cut: before
@@ -235,7 +232,7 @@ public sealed partial class MpegAudioParser
                         long held = limit - position;
                         long size = recordEnd - position;
                         findings.Add(Severity.Warning, "dcc-studio.record-short", FindingNode(frame), count =>
-                            $"{Counts.Of(count, "record", "records")} {Counts.Agree(count, "is", "are")} shorter than a record: bytes of the frame or of its filling are missing, so the frame is read as cut and its audio is lost. The first at {findings.At(at)} has {held} of {size} bytes.");
+                            $"{Counts.Of(count, "record", "records")} {Counts.Agree(count, "is", "are")} shorter than a record: bytes of the frame or of its filling are missing, so the frame is read as cut and its audio is lost. The first at {findings.At(at)} has {Counts.Number(held)} of {Counts.Number(size)} bytes.");
                     }
                 }
 

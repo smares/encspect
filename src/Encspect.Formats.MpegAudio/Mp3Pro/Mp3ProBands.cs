@@ -91,7 +91,7 @@ internal sealed class Mp3ProBands
         int limit = outputRate <= 32000 ? 48 : outputRate == 44100 ? 36 : 33;
         if (k2 - k0 < 1 || k2 - k0 > limit)
         {
-            error = $"the replicated range of {k2 - k0} bands (from band {k0} to band {k2}) is outside 1 to {limit}";
+            error = $"the replicated range of {Counts.Number(k2 - k0)} bands (from band {k0} to band {k2}) is outside 1 to {limit}";
             return null;
         }
 
@@ -105,7 +105,7 @@ internal sealed class Mp3ProBands
         int crossover = header.CrossoverBand;
         if (crossover >= master.Length - 1)
         {
-            error = $"the crossover band {crossover} is at or past the top of the master table, which has {master.Length - 1} bands";
+            error = $"the crossover band {crossover} is at or past the top of the master table, which has {Counts.Number(master.Length - 1)} bands";
             return null;
         }
 
@@ -121,7 +121,7 @@ internal sealed class Mp3ProBands
         int lowBands = (highBands + 1) / 2;
         if (lowBands < 1 || lowBands > MaxLowBands)
         {
-            error = $"the low resolution table has {lowBands} bands, outside 1 to {MaxLowBands}";
+            error = $"the low resolution table has {Counts.Number(lowBands)} bands, outside 1 to {MaxLowBands}";
             return null;
         }
 

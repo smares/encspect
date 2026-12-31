@@ -122,7 +122,7 @@ internal static partial class Sbr
 
         if (row < 0)
         {
-            return (null, string.Create(CultureInfo.InvariantCulture, $"SBR has no frequency tables for an output rate of {rate} Hz"));
+            return (null, string.Create(CultureInfo.InvariantCulture, $"SBR has no frequency tables for an output rate of {Counts.Number(rate)} Hz"));
         }
 
         int baseFrequency = mapped < 32000 ? 3000 : mapped < 64000 ? 4000 : 5000;
@@ -150,7 +150,7 @@ internal static partial class Sbr
         int limit = esbr ? (fourToOne ? 56 : rate == 44100 ? 35 : rate >= 48000 ? 32 : 48) : rate <= 32000 ? 48 : rate == 44100 ? 35 : 32;
         if (k2 - k0 > limit)
         {
-            return (null, string.Create(CultureInfo.InvariantCulture, $"the SBR range spans {k2 - k0} QMF bands, more than the {limit} allowed at {rate} Hz"));
+            return (null, string.Create(CultureInfo.InvariantCulture, $"the SBR range spans {k2 - k0} QMF bands, more than the {limit} allowed at {Counts.Number(rate)} Hz"));
         }
 
         if (k0 >= k2)

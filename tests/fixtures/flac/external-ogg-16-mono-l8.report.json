@@ -204,7 +204,7 @@
                       "bitLength": 3
                     },
                     {
-                      "name": "Bits Per Sample",
+                      "name": "Bits per Sample",
                       "value": 16,
                       "unit": "bits",
                       "offset": 57,
@@ -222,7 +222,7 @@
                       "bitLength": 36
                     },
                     {
-                      "name": "MD5 Signature",
+                      "name": "MD5 Checksum",
                       "value": "08d32fe04629a557c97afef96d0867df",
                       "offset": 63,
                       "length": 16
@@ -423,7 +423,7 @@
                       "length": 28830
                     },
                     {
-                      "name": "Bits Per Sample",
+                      "name": "Bits per Sample",
                       "value": 16,
                       "unit": "bits",
                       "offset": 28,
@@ -517,7 +517,7 @@
                       "length": 28830
                     },
                     {
-                      "name": "Subframes With Wasted Bits",
+                      "name": "Subframes with Wasted Bits",
                       "value": "0 subframes (0.0%)",
                       "offset": 28,
                       "length": 28830
@@ -550,7 +550,7 @@
                       ]
                     },
                     {
-                      "name": "Rice With 5-Bit Parameters",
+                      "name": "Rice with 5-Bit Parameters",
                       "value": "0 subframes (0.0%)",
                       "offset": 28,
                       "length": 28830
@@ -577,7 +577,7 @@
                       "length": 28830
                     },
                     {
-                      "name": "MD5 Signature",
+                      "name": "MD5 Checksum",
                       "value": "08d32fe04629a557c97afef96d0867df",
                       "offset": 28,
                       "length": 28830
@@ -3284,7 +3284,7 @@
                     },
                     {
                       "name": "Packet Data",
-                      "value": "8196 bytes, packet 2",
+                      "value": "8,196 bytes, packet 2",
                       "offset": 211,
                       "length": 8196
                     }
@@ -3293,7 +3293,7 @@
                 {
                   "name": "Page",
                   "kind": "Frame",
-                  "value": "serial 0x2FF27B4F, sequence 3, granule 16384",
+                  "value": "serial 0x2FF27B4F, sequence 3, granule 16,384",
                   "offset": 8407,
                   "length": 7005,
                   "children": [
@@ -3600,25 +3600,25 @@
                     },
                     {
                       "name": "Packet Data",
-                      "value": "1568 bytes, packet 3",
+                      "value": "1,568 bytes, packet 3",
                       "offset": 8464,
                       "length": 1568
                     },
                     {
                       "name": "Packet Data",
-                      "value": "1553 bytes, packet 4",
+                      "value": "1,553 bytes, packet 4",
                       "offset": 10032,
                       "length": 1553
                     },
                     {
                       "name": "Packet Data",
-                      "value": "1437 bytes, packet 5",
+                      "value": "1,437 bytes, packet 5",
                       "offset": 11585,
                       "length": 1437
                     },
                     {
                       "name": "Packet Data",
-                      "value": "2390 bytes, packet 6",
+                      "value": "2,390 bytes, packet 6",
                       "offset": 13022,
                       "length": 2390
                     }
@@ -3627,7 +3627,7 @@
                 {
                   "name": "Page",
                   "kind": "Frame",
-                  "value": "serial 0x2FF27B4F, sequence 4, granule 24000, end of stream",
+                  "value": "serial 0x2FF27B4F, sequence 4, granule 24,000, end of stream",
                   "offset": 15412,
                   "length": 13446,
                   "children": [
@@ -4102,13 +4102,13 @@
                     },
                     {
                       "name": "Packet Data",
-                      "value": "7176 bytes, packet 7",
+                      "value": "7,176 bytes, packet 7",
                       "offset": 15493,
                       "length": 7176
                     },
                     {
                       "name": "Packet Data",
-                      "value": "6189 bytes, packet 8",
+                      "value": "6,189 bytes, packet 8",
                       "offset": 22669,
                       "length": 6189
                     }
@@ -4523,7 +4523,7 @@
             ]
           },
           {
-            "name": "Rice With 5-Bit Parameters",
+            "name": "Rice with 5-Bit Parameters",
             "valueLabel": "subframe",
             "categories": [
               {
@@ -4551,7 +4551,7 @@
             ]
           },
           {
-            "name": "Subframes With Wasted Bits",
+            "name": "Subframes with Wasted Bits",
             "valueLabel": "subframe",
             "categories": [
               {

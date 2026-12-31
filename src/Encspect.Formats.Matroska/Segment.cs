@@ -158,7 +158,7 @@ internal sealed partial class FileReader
     }
 
     private static NodeValue SegmentValue(SegmentState segment) =>
-        $"{(segment.Tracks.Count == 1 ? "1 track" : $"{segment.Tracks.Count} tracks")}, {(segment.ClusterCount == 1 ? "1 cluster" : $"{segment.ClusterCount} clusters")}";
+        $"{(segment.Tracks.Count == 1 ? "1 track" : $"{Counts.Number(segment.Tracks.Count)} tracks")}, {(segment.ClusterCount == 1 ? "1 cluster" : $"{Counts.Number(segment.ClusterCount)} clusters")}";
 
     // The node budget ran out at position: the elements from there on are not read, but for the Clusters of a Segment. anchor is the Unparsed Data
     // node that covers position, made when the run it starts ends.

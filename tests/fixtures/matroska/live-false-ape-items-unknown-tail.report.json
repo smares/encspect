@@ -108,7 +108,7 @@
                   "children": [
                     {
                       "name": "TrackEntry",
-                      "value": "audio, A_PCM/INT/LIT, 1 channel, 8000 Hz",
+                      "value": "audio, A_PCM/INT/LIT, 1 channel, 8,000 Hz",
                       "offset": 102,
                       "length": 47,
                       "children": [
@@ -574,7 +574,7 @@
                     },
                     {
                       "name": "Unknown Element",
-                      "value": "ID 0x4321, 32510 bytes",
+                      "value": "ID 0x4321, 32,510 bytes",
                       "offset": 1193,
                       "length": 32515
                     }
@@ -637,7 +637,7 @@
                       "length": 1028
                     },
                     {
-                      "name": "Bits Per Sample",
+                      "name": "Bits per Sample",
                       "value": 16,
                       "unit": "bits",
                       "offset": 165,

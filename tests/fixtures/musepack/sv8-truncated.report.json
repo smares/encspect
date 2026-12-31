@@ -223,13 +223,13 @@
                   "length": 8688,
                   "children": [
                     {
-                      "name": "Mid/Side",
+                      "name": "Mid/side stereo",
                       "value": "53 subbands (34.9%)",
                       "offset": 0,
                       "length": 8688
                     },
                     {
-                      "name": "Left/Right",
+                      "name": "Left/right stereo",
                       "value": "99 subbands (65.1%)",
                       "offset": 0,
                       "length": 8688
@@ -522,7 +522,7 @@
             {
               "name": "Audio Packet",
               "kind": "Frame",
-              "value": "4 frames, 1587 bytes",
+              "value": "4 frames, 1,587 bytes",
               "offset": 45,
               "length": 1587,
               "children": [
@@ -783,7 +783,7 @@
             {
               "name": "Audio Packet",
               "kind": "Frame",
-              "value": "4 frames, 1096 bytes",
+              "value": "4 frames, 1,096 bytes",
               "offset": 7592,
               "length": 1096,
               "children": [
@@ -1016,7 +1016,7 @@
       {
         "severity": "Warning",
         "code": "musepack.packet-truncated",
-        "message": "The audio packet at 0x1DA8 declares 2321 bytes; the data holds 1096: the stream is cut short.",
+        "message": "The audio packet at 0x1DA8 declares 2,321 bytes; the data holds 1,096: the stream is cut short.",
         "offset": 7592,
         "length": 1096,
         "path": [

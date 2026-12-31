@@ -23,7 +23,7 @@ For every manifest in tests/fixtures/flac (make_external_flac_fixtures.py, make_
 
 - `flac -a` also lists each subframe of every frame (type, order, wasted bits, partition order). For a fixture `flac -t` accepts, the manifest's
   subframes of every frame (type, order, wasted bits and, for a residual, the partition order), which the series "Subframe Types", "Fixed Predictor
-  Orders", "Subframes With Wasted Bits" and "Partition Orders" and the predictor order are counted from, must equal flac's.
+  Orders", "Subframes with Wasted Bits" and "Partition Orders" and the predictor order are counted from, must equal flac's.
 
 Every skipped check prints its reason. Disagreements fail the run (exit status 1).
 

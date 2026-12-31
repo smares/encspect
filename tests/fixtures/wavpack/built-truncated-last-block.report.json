@@ -107,7 +107,7 @@
                   "length": 46650
                 },
                 {
-                  "name": "Bits Per Sample",
+                  "name": "Bits per Sample",
                   "value": 16,
                   "unit": "bits",
                   "offset": 0,
@@ -261,7 +261,7 @@
                       "length": 46650
                     },
                     {
-                      "name": "1184 to 1215 kbps",
+                      "name": "1,184 to 1,215 kbps",
                       "value": "1 block set (33.3%)",
                       "offset": 0,
                       "length": 46650
@@ -368,7 +368,7 @@
                       "length": 4,
                       "children": [
                         {
-                          "name": "Bytes Per Sample",
+                          "name": "Bytes per Sample",
                           "value": 2,
                           "unit": "bytes",
                           "offset": 24,
@@ -787,7 +787,7 @@
                               "length": 2
                             },
                             {
-                              "name": "Bits Per Sample",
+                              "name": "Bits per Sample",
                               "value": 16,
                               "unit": "bits",
                               "offset": 74,
@@ -1934,7 +1934,7 @@
                       "length": 4,
                       "children": [
                         {
-                          "name": "Bytes Per Sample",
+                          "name": "Bytes per Sample",
                           "value": 2,
                           "unit": "bytes",
                           "offset": 13522,
@@ -2987,7 +2987,7 @@
                       "length": 4,
                       "children": [
                         {
-                          "name": "Bytes Per Sample",
+                          "name": "Bytes per Sample",
                           "value": 2,
                           "unit": "bytes",
                           "offset": 24616,
@@ -4070,7 +4070,7 @@
       {
         "severity": "Warning",
         "code": "wavpack.block-truncated",
-        "message": "The block at 0x6010 states 23058 bytes, but the data ends after 22058 of them.",
+        "message": "The block at 0x6010 states 23,058 bytes, but the data ends after 22,058 of them.",
         "offset": 24592,
         "length": 22058,
         "path": [

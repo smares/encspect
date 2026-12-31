@@ -64,7 +64,7 @@ internal sealed class FindingCollector
         {
             if (skipped > 0)
             {
-                context.AddFinding(last.Severity, code, $"{(skipped == 1 ? "1 more finding of this kind is" : $"{skipped} more findings of this kind are")} not listed; the first {MaxListed} are above.", last.Node, skipped);
+                context.AddFinding(last.Severity, code, $"{(skipped == 1 ? "1 more finding of this kind is" : $"{Counts.Number(skipped)} more findings of this kind are")} not listed; the first {Counts.Number(MaxListed)} are above.", last.Node, skipped);
             }
         }
 
@@ -81,5 +81,5 @@ internal sealed class FindingCollector
         _order.Clear();
     }
 
-    public static string Times(int count) => count == 1 ? "once" : $"{count} times";
+    public static string Times(int count) => count == 1 ? "once" : $"{Counts.Number(count)} times";
 }

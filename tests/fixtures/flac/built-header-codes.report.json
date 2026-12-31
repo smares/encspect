@@ -107,7 +107,7 @@
                   "bitLength": 3
                 },
                 {
-                  "name": "Bits Per Sample",
+                  "name": "Bits per Sample",
                   "value": 12,
                   "unit": "bits",
                   "offset": 20,
@@ -125,7 +125,7 @@
                   "bitLength": 36
                 },
                 {
-                  "name": "MD5 Signature",
+                  "name": "MD5 Checksum",
                   "value": "6883cee779a70d91d486b4d9ad5a3167",
                   "offset": 26,
                   "length": 16
@@ -194,7 +194,7 @@
                   "length": 1325
                 },
                 {
-                  "name": "Bits Per Sample",
+                  "name": "Bits per Sample",
                   "value": 12,
                   "unit": "bits",
                   "offset": 0,
@@ -269,7 +269,7 @@
                   ]
                 },
                 {
-                  "name": "Subframes With Wasted Bits",
+                  "name": "Subframes with Wasted Bits",
                   "value": "0 subframes (0.0%)",
                   "offset": 0,
                   "length": 1325
@@ -290,7 +290,7 @@
                   ]
                 },
                 {
-                  "name": "Rice With 5-Bit Parameters",
+                  "name": "Rice with 5-Bit Parameters",
                   "value": "0 subframes (0.0%)",
                   "offset": 0,
                   "length": 1325
@@ -317,7 +317,7 @@
                   "length": 1325
                 },
                 {
-                  "name": "MD5 Signature",
+                  "name": "MD5 Checksum",
                   "value": "6883cee779a70d91d486b4d9ad5a3167",
                   "offset": 0,
                   "length": 1325
@@ -1852,7 +1852,7 @@
             ]
           },
           {
-            "name": "Rice With 5-Bit Parameters",
+            "name": "Rice with 5-Bit Parameters",
             "valueLabel": "subframe",
             "categories": [
               {
@@ -1880,7 +1880,7 @@
             ]
           },
           {
-            "name": "Subframes With Wasted Bits",
+            "name": "Subframes with Wasted Bits",
             "valueLabel": "subframe",
             "categories": [
               {
@@ -1914,7 +1914,7 @@
       {
         "severity": "Warning",
         "code": "flac.frame-differs-from-streaminfo",
-        "message": "The frame at 0x286 has the sample rate 44000 Hz, but STREAMINFO says otherwise; 1 more frame differs in the same way.",
+        "message": "The frame at 0x286 has the sample rate 44,000 Hz, but STREAMINFO says otherwise; 1 more frame differs in the same way.",
         "offset": 646,
         "length": 330,
         "path": [

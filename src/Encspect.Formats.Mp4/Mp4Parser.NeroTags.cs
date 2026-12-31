@@ -116,7 +116,7 @@ public sealed partial class Mp4Parser
 
     private static void NeroFieldList(State state, Node node, BoxHeader header, BoxFields f)
     {
-        uint count = f.U32(node, "Entries", Explain.NeroFieldCount);
+        uint count = f.Count32(node, "Entries", Explain.NeroFieldCount);
         node.Value = NodeValue.Integer(count, "fields", "field");
         int read = 0;
         for (; read < count && f.Remaining > 0; read++)
@@ -165,7 +165,7 @@ public sealed partial class Mp4Parser
             if (!fits)
             {
                 state.Findings.AddNow(Severity.Warning, "mp4.nero-field-size-invalid",
-                    $"The field {key} at 0x{at:X} of Nero's tags box states {Counts.Of(length, "byte", "bytes")}, but {valueLength} {Counts.Agree(valueLength, "follows", "follow")} in its list; the value is cut there.", field);
+                    $"The field {key} at 0x{at:X} of Nero's tags box states {Counts.Of(length, "byte", "bytes")}, but {Counts.Number(valueLength)} {Counts.Agree(valueLength, "follows", "follow")} in its list; the value is cut there.", field);
                 return;
             }
         }
@@ -174,7 +174,7 @@ public sealed partial class Mp4Parser
         {
             Node rest = f.Remaining > 0 ? node.Add(new Node("Unused Bytes", f.Position, f.Remaining, NodeValue.Integer(f.Remaining, "bytes")) { Description = Explain.UnusedBytes }) : node;
             state.Findings.AddNow(Severity.Warning, "mp4.nero-field-count-invalid",
-                $"The field list at 0x{header.Offset:X} of Nero's tags box states {Counts.Of(count, "field", "fields")}, but {(read < count ? $"holds {read}" : $"{Counts.Of(f.Remaining, "byte", "bytes")} follow the {read}")}.", rest);
+                $"The field list at 0x{header.Offset:X} of Nero's tags box states {Counts.Of(count, "field", "fields")}, but {(read < count ? $"holds {Counts.Number(read)}" : $"{Counts.Of(f.Remaining, "byte", "bytes")} follow the {Counts.Number(read)}")}.", rest);
             f.Skip(f.Remaining);
         }
     }
@@ -205,7 +205,7 @@ public sealed partial class Mp4Parser
             // The cut cover keeps its slot (length -1), so that later covers meet their own iTunes images; it is not compared.
             state.NeroCovers.Add((at, -1, image));
             state.Findings.AddNow(Severity.Warning, "mp4.nero-field-size-invalid",
-                $"The cover at 0x{node.Offset:X} of Nero's tags box states an image of {Counts.Of(length, "byte", "bytes")}, but {available} {Counts.Agree(available, "follows", "follow")} in its box; the image is cut there.", image);
+                $"The cover at 0x{node.Offset:X} of Nero's tags box states an image of {Counts.Of(length, "byte", "bytes")}, but {Counts.Number(available)} {Counts.Agree(available, "follows", "follow")} in its box; the image is cut there.", image);
         }
         else
         {
@@ -229,14 +229,14 @@ public sealed partial class Mp4Parser
                 {
                     string chapter = state.ChapterTitles[segment].Title;
                     state.Findings.Add(Severity.Warning, "mp4.nero-chapter-differs", field.Node, times =>
-                        $"{(times == 1 ? $"The title of segment {segment} in Nero's tags box, \"{Shorten(field.Text)}\", differs from that of chapter {segment + 1} in the chpl box, \"{Shorten(chapter)}\"" : $"{times} chapter titles in Nero's tags box differ from those of the chpl box, first segment {segment}")}.");
+                        $"{(times == 1 ? $"The title of segment {segment} in Nero's tags box, \"{Shorten(field.Text)}\", differs from that of chapter {segment + 1} in the chpl box, \"{Shorten(chapter)}\"" : $"{Counts.Number(times)} chapter titles in Nero's tags box differ from those of the chpl box, first segment {segment}")}.");
                 }
             }
             // Nero Burning ROM writes composer as a freeform item, not as ©wrt, so the item of the same name is the fallback.
             else if ((state.ItunesText.TryGetValue(ItunesKeyOf(field.Key), out string? item) || state.ItunesText.TryGetValue(field.Key, out item)) && item != field.Text.TrimEnd('\0'))
             {
                 state.Findings.Add(Severity.Warning, "mp4.nero-field-differs", field.Node, times =>
-                    $"{(times == 1 ? $"The field {field.Key} of Nero's tags box, \"{Shorten(field.Text)}\", differs from the iTunes metadata beside it, \"{Shorten(item)}\"" : $"{times} fields of Nero's tags box differ from the iTunes metadata, first {field.Key}")}.");
+                    $"{(times == 1 ? $"The field {field.Key} of Nero's tags box, \"{Shorten(field.Text)}\", differs from the iTunes metadata beside it, \"{Shorten(item)}\"" : $"{Counts.Number(times)} fields of Nero's tags box differ from the iTunes metadata, first {field.Key}")}.");
             }
         }
 
@@ -253,7 +253,7 @@ public sealed partial class Mp4Parser
             if (nero.Length != itunes.Length || !SameBytes(state, nero.Offset, itunes.Offset, nero.Length))
             {
                 state.Findings.Add(Severity.Warning, "mp4.nero-cover-differs", nero.Node, times =>
-                    $"{(times == 1 ? $"The cover image of Nero's tags box ({Counts.Of(nero.Length, "byte", "bytes")}) differs from the iTunes metadata's ({Counts.Of(itunes.Length, "byte", "bytes")})" : $"{times} cover images of Nero's tags box differ from the iTunes metadata's")}.");
+                    $"{(times == 1 ? $"The cover image of Nero's tags box ({Counts.Of(nero.Length, "byte", "bytes")}) differs from the iTunes metadata's ({Counts.Of(itunes.Length, "byte", "bytes")})" : $"{Counts.Number(times)} cover images of Nero's tags box differ from the iTunes metadata's")}.");
             }
         }
     }

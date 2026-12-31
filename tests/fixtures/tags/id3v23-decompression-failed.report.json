@@ -64,6 +64,7 @@
                 {
                   "name": "Size",
                   "value": 61,
+                  "unit": "bytes",
                   "offset": 6,
                   "length": 4
                 }
@@ -88,6 +89,7 @@
                     {
                       "name": "Size",
                       "value": 17,
+                      "unit": "bytes",
                       "offset": 14,
                       "length": 4
                     },
@@ -138,6 +140,7 @@
                     {
                       "name": "Decompressed Size",
                       "value": 6,
+                      "unit": "bytes",
                       "offset": 20,
                       "length": 4
                     }
@@ -171,6 +174,7 @@
                     {
                       "name": "Size",
                       "value": 16,
+                      "unit": "bytes",
                       "offset": 41,
                       "length": 4
                     },
@@ -221,6 +225,7 @@
                     {
                       "name": "Decompressed Size",
                       "value": 141,
+                      "unit": "bytes",
                       "offset": 47,
                       "length": 4
                     }

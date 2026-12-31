@@ -77,13 +77,13 @@ public sealed partial class AsfParser
             else if (state.FileSize != (ulong)state.Reader.Length)
             {
                 findings.AddNow(Severity.Warning, "asf.file-size",
-                    $"The File Properties Object gives the file size as {Counts.Of(state.FileSize, "byte", "bytes")}, but the file holds {state.Reader.Length}.", state.FileSizeNode!);
+                    $"The File Properties Object gives the file size as {Counts.Of(state.FileSize, "byte", "bytes")}, but the file holds {Counts.Number(state.Reader.Length)}.", state.FileSizeNode!);
             }
 
             if (state.MinPacketSize != state.MaxPacketSize)
             {
                 findings.AddNow(Severity.Warning, "asf.packet-size",
-                    $"The File Properties Object gives different minimum ({state.MinPacketSize}) and maximum ({state.MaxPacketSize}) packet sizes; the specification makes them equal, and fixed-size packets are required (sections 3.2 and 8.2.13).", state.PacketSizeNode!);
+                    $"The File Properties Object gives different minimum ({Counts.Number(state.MinPacketSize)}) and maximum ({Counts.Number(state.MaxPacketSize)}) packet sizes; the specification makes them equal, and fixed-size packets are required (sections 3.2 and 8.2.13).", state.PacketSizeNode!);
             }
             else if (state.MaxPacketSize > 65535)
             {
@@ -277,13 +277,13 @@ public sealed partial class AsfParser
             if (stream.SampleRate != 0 && format.SamplesPerSecond != 0 && stream.SampleRate != format.SamplesPerSecond && stream.CoreSampleRate != format.SamplesPerSecond)
             {
                 state.Findings.AddNow(Severity.Warning, "asf.sample-rate-differs",
-                    $"Stream {entry.Number} states a sampling rate of {format.SamplesPerSecond} Hz in its WAVEFORMATEX, but its {stream.Codec} frames are coded at {stream.SampleRate} Hz.", anchor);
+                    $"Stream {entry.Number} states a sampling rate of {Counts.Number(format.SamplesPerSecond)} Hz in its WAVEFORMATEX, but its {stream.Codec} frames are coded at {Counts.Number(stream.SampleRate)} Hz.", anchor);
             }
 
             if (stream.Channels != 0 && format.Channels != 0 && stream.Channels != format.Channels && stream.CoreChannels != format.Channels)
             {
                 state.Findings.AddNow(Severity.Warning, "asf.channels-differ",
-                    $"Stream {entry.Number} states {Counts.Of(format.Channels, "channel", "channels")} in its WAVEFORMATEX, but its {stream.Codec} frames hold {stream.Channels}.", anchor);
+                    $"Stream {entry.Number} states {Counts.Of(format.Channels, "channel", "channels")} in its WAVEFORMATEX, but its {stream.Codec} frames hold {Counts.Number(stream.Channels)}.", anchor);
             }
         }
     }

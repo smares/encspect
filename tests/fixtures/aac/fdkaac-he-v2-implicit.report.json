@@ -750,7 +750,7 @@
                                 },
                                 {
                                   "name": "SBR Data Rate",
-                                  "value": "2311 bit/s (7.2% of the stream's bits)",
+                                  "value": "2,311 bit/s (7.2% of the stream's bits)",
                                   "offset": 48,
                                   "length": 6688
                                 },
@@ -862,13 +862,13 @@
                                 },
                                 {
                                   "name": "Start Frequency",
-                                  "value": "10 (QMF band 19, about 6546 Hz)",
+                                  "value": "10 (QMF band 19, about 6,546 Hz)",
                                   "offset": 48,
                                   "length": 6688
                                 },
                                 {
                                   "name": "Stop Frequency",
-                                  "value": "9 (QMF band 47, about 16193 Hz)",
+                                  "value": "9 (QMF band 47, about 16,193 Hz)",
                                   "offset": 48,
                                   "length": 6688
                                 },
@@ -886,7 +886,7 @@
                                 },
                                 {
                                   "name": "Replicated Range",
-                                  "value": "6546 to 16192 Hz",
+                                  "value": "6,546 to 16,192 Hz",
                                   "offset": 48,
                                   "length": 6688,
                                   "children": [
@@ -950,13 +950,13 @@
                             },
                             {
                               "name": "Fill Elements",
-                              "value": "74 elements, 2270 bytes",
+                              "value": "74 elements, 2,270 bytes",
                               "offset": 48,
                               "length": 6688,
                               "children": [
                                 {
                                   "name": "EXT_FILL_DATA",
-                                  "value": "33 payloads, 1787 bytes",
+                                  "value": "33 payloads, 1,787 bytes",
                                   "offset": 48,
                                   "length": 6688
                                 },
@@ -15713,7 +15713,7 @@
                     },
                     {
                       "name": "Duration",
-                      "value": "36864 (1.672 s)",
+                      "value": "36,864 (1.672 s)",
                       "offset": 6768,
                       "length": 4
                     },
@@ -15822,7 +15822,7 @@
                         },
                         {
                           "name": "Duration",
-                          "value": "36864 (1.672 s)",
+                          "value": "36,864 (1.672 s)",
                           "offset": 6888,
                           "length": 4
                         },
@@ -15936,7 +15936,7 @@
                             },
                             {
                               "name": "Duration",
-                              "value": "36864 (1.672 s)",
+                              "value": "36,864 (1.672 s)",
                               "offset": 6984,
                               "length": 4
                             },
@@ -16531,7 +16531,7 @@
                                 },
                                 {
                                   "name": "stts",
-                                  "value": "36 samples, 36864 (1.672 s)",
+                                  "value": "36 samples, 36,864 (1.672 s)",
                                   "offset": 7196,
                                   "length": 24,
                                   "children": [
@@ -16568,7 +16568,7 @@
                                     },
                                     {
                                       "name": "Entry",
-                                      "value": "36 × 1024",
+                                      "value": "36 × 1,024",
                                       "offset": 7212,
                                       "length": 8,
                                       "children": [
@@ -16638,7 +16638,7 @@
                                           "length": 4
                                         },
                                         {
-                                          "name": "Samples Per Chunk",
+                                          "name": "Samples per Chunk",
                                           "value": 10,
                                           "offset": 7240,
                                           "length": 4
@@ -16664,7 +16664,7 @@
                                           "length": 4
                                         },
                                         {
-                                          "name": "Samples Per Chunk",
+                                          "name": "Samples per Chunk",
                                           "value": 6,
                                           "offset": 7252,
                                           "length": 4
@@ -18878,7 +18878,7 @@
       {
         "severity": "Info",
         "code": "aac.implicit-sbr",
-        "message": "The AudioSpecificConfig signals no SBR, but 36 of 36 raw data blocks hold SBR data, and 36 carry the parametric stereo extension: the stream is HE-AAC v2, signaled only implicitly, with an output rate of 44100 Hz. Decoders without SBR play the AAC LC core at 22050 Hz.",
+        "message": "The AudioSpecificConfig signals no SBR, but 36 of 36 raw data blocks hold SBR data, and 36 carry the parametric stereo extension: the stream is HE-AAC v2, signaled only implicitly, with an output rate of 44,100 Hz. Decoders without SBR play the AAC LC core at 22,050 Hz.",
         "offset": 7188,
         "length": 2,
         "path": [

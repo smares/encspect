@@ -115,7 +115,7 @@
                   "children": [
                     {
                       "name": "TrackEntry",
-                      "value": "audio, A_FLAC, 1 channel, 44100 Hz",
+                      "value": "audio, A_FLAC, 1 channel, 44,100 Hz",
                       "offset": 114,
                       "length": 89,
                       "children": [
@@ -609,7 +609,7 @@
                       "bitLength": 3
                     },
                     {
-                      "name": "Bits Per Sample",
+                      "name": "Bits per Sample",
                       "value": 16,
                       "unit": "bits",
                       "offset": 158,
@@ -627,7 +627,7 @@
                       "bitLength": 36
                     },
                     {
-                      "name": "MD5 Signature",
+                      "name": "MD5 Checksum",
                       "value": "1eecbf87931d1cee7568d65bf6dc0fc6",
                       "offset": 164,
                       "length": 16
@@ -708,7 +708,7 @@
                       "length": 5465
                     },
                     {
-                      "name": "Bits Per Sample",
+                      "name": "Bits per Sample",
                       "value": 16,
                       "unit": "bits",
                       "offset": 142,
@@ -787,7 +787,7 @@
                       "length": 5465
                     },
                     {
-                      "name": "Subframes With Wasted Bits",
+                      "name": "Subframes with Wasted Bits",
                       "value": "0 subframes (0.0%)",
                       "offset": 142,
                       "length": 5465
@@ -808,7 +808,7 @@
                       ]
                     },
                     {
-                      "name": "Rice With 5-Bit Parameters",
+                      "name": "Rice with 5-Bit Parameters",
                       "value": "0 subframes (0.0%)",
                       "offset": 142,
                       "length": 5465
@@ -835,7 +835,7 @@
                       "length": 5465
                     },
                     {
-                      "name": "MD5 Signature",
+                      "name": "MD5 Checksum",
                       "value": "1eecbf87931d1cee7568d65bf6dc0fc6",
                       "offset": 142,
                       "length": 5465
@@ -2260,7 +2260,7 @@
             ]
           },
           {
-            "name": "Rice With 5-Bit Parameters",
+            "name": "Rice with 5-Bit Parameters",
             "valueLabel": "subframe",
             "categories": [
               {
@@ -2288,7 +2288,7 @@
             ]
           },
           {
-            "name": "Subframes With Wasted Bits",
+            "name": "Subframes with Wasted Bits",
             "valueLabel": "subframe",
             "categories": [
               {
@@ -2322,7 +2322,7 @@
       {
         "severity": "Warning",
         "code": "flac.total-samples-mismatch",
-        "message": "STREAMINFO says the stream holds 44100 samples, but its frames hold 18432, 25668 fewer.",
+        "message": "STREAMINFO says the stream holds 44,100 samples, but its frames hold 18,432, 25,668 fewer.",
         "offset": 138,
         "length": 5469,
         "path": [

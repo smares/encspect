@@ -120,7 +120,7 @@ internal static partial class Legacy
 
         if (bits > 0)
         {
-            statistics.Add(Cover("Bits Per Sample", NodeValue.Integer(bits, "bits", "bit"), LegacyExplain.StatBits, null));
+            statistics.Add(Cover("Bits per Sample", NodeValue.Integer(bits, "bits", "bit"), LegacyExplain.StatBits, null));
         }
 
         statistics.Add(Cover("IsLossless", NodeValue.Boolean(h.Bits == 0), LegacyExplain.StatIsLossless, Topics.Hybrid));

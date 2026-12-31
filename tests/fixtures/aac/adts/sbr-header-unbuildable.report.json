@@ -459,7 +459,7 @@
                     },
                     {
                       "name": "SBR Data Rate",
-                      "value": "1335 bit/s (17.1% of the stream's bits)",
+                      "value": "1,335 bit/s (17.1% of the stream's bits)",
                       "offset": 0,
                       "length": 543
                     },
@@ -4161,7 +4161,7 @@
       {
         "severity": "Info",
         "code": "aac.implicit-sbr",
-        "message": "ADTS cannot signal SBR or PS explicitly, but 6 of 6 raw data blocks hold SBR data: the stream is HE-AAC, signaled only implicitly, with an output rate of 22050 Hz. Decoders without SBR play the AAC LC core at 11025 Hz.",
+        "message": "ADTS cannot signal SBR or PS explicitly, but 6 of 6 raw data blocks hold SBR data: the stream is HE-AAC, signaled only implicitly, with an output rate of 22,050 Hz. Decoders without SBR play the AAC LC core at 11,025 Hz.",
         "offset": 0,
         "length": 93,
         "path": [

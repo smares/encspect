@@ -79,7 +79,7 @@
                 },
                 {
                   "name": "Speex Header",
-                  "value": "Narrowband, 8000 Hz",
+                  "value": "Narrowband, 8,000 Hz",
                   "offset": 28,
                   "length": 80,
                   "children": [
@@ -153,7 +153,7 @@
                       "length": 4
                     },
                     {
-                      "name": "Frames Per Packet",
+                      "name": "Frames per Packet",
                       "value": 1,
                       "offset": 92,
                       "length": 4
@@ -3373,7 +3373,7 @@
                 {
                   "name": "Page",
                   "kind": "Frame",
-                  "value": "serial 0x55555555, sequence 2, granule 1560",
+                  "value": "serial 0x55555555, sequence 2, granule 1,560",
                   "offset": 168,
                   "length": 317,
                   "children": [
@@ -3603,7 +3603,7 @@
                 {
                   "name": "Page",
                   "kind": "Frame",
-                  "value": "serial 0x55555555, sequence 3, granule 3160",
+                  "value": "serial 0x55555555, sequence 3, granule 3,160",
                   "offset": 485,
                   "length": 317,
                   "children": [
@@ -3833,7 +3833,7 @@
                 {
                   "name": "Page",
                   "kind": "Frame",
-                  "value": "serial 0x55555555, sequence 4, granule 4760",
+                  "value": "serial 0x55555555, sequence 4, granule 4,760",
                   "offset": 802,
                   "length": 317,
                   "children": [
@@ -4063,7 +4063,7 @@
                 {
                   "name": "Page",
                   "kind": "Frame",
-                  "value": "serial 0x55555555, sequence 5, granule 6360, end of stream",
+                  "value": "serial 0x55555555, sequence 5, granule 6,360, end of stream",
                   "offset": 1119,
                   "length": 317,
                   "children": [
@@ -4300,7 +4300,7 @@
                 {
                   "name": "Page",
                   "kind": "Frame",
-                  "value": "serial 0x55555555, sequence 3, granule 1560",
+                  "value": "serial 0x55555555, sequence 3, granule 1,560",
                   "offset": 1826,
                   "length": 222,
                   "children": [
@@ -4465,7 +4465,7 @@
                 {
                   "name": "Page",
                   "kind": "Frame",
-                  "value": "serial 0x55555555, sequence 4, granule 2360",
+                  "value": "serial 0x55555555, sequence 4, granule 2,360",
                   "offset": 2048,
                   "length": 222,
                   "children": [
@@ -4630,7 +4630,7 @@
                 {
                   "name": "Page",
                   "kind": "Frame",
-                  "value": "serial 0x55555555, sequence 5, granule 3160",
+                  "value": "serial 0x55555555, sequence 5, granule 3,160",
                   "offset": 2270,
                   "length": 222,
                   "children": [
@@ -4795,7 +4795,7 @@
                 {
                   "name": "Page",
                   "kind": "Frame",
-                  "value": "serial 0x55555555, sequence 6, granule 3960",
+                  "value": "serial 0x55555555, sequence 6, granule 3,960",
                   "offset": 2492,
                   "length": 222,
                   "children": [
@@ -4960,7 +4960,7 @@
                 {
                   "name": "Page",
                   "kind": "Frame",
-                  "value": "serial 0x55555555, sequence 7, granule 4760, end of stream",
+                  "value": "serial 0x55555555, sequence 7, granule 4,760, end of stream",
                   "offset": 2714,
                   "length": 222,
                   "children": [

@@ -23,7 +23,7 @@ public sealed partial class OggParser
             return "header cut short";
         }
 
-        string text = $"serial 0x{page.Serial:X8}, sequence {page.Sequence}, granule {page.Granule}";
+        string text = $"serial 0x{page.Serial:X8}, sequence {page.Sequence}, granule {Counts.Number(page.Granule)}";
         if ((page.Flags & Pages.Beginning) != 0)
         {
             text += ", beginning of stream";
@@ -77,7 +77,7 @@ public sealed partial class OggParser
         }
 
         fields.Add(flags);
-        fields.Add(new Node("Granule Position", offset + 6, 8, NodeValue.Integer(page.Granule))
+        fields.Add(new Node("Granule Position", offset + 6, 8, NodeValue.Count(page.Granule))
         {
             Description = page.Granule == -1 ? Explain.GranuleNone : Explain.GranulePosition,
             Topic = Topics.GranulePosition,
@@ -145,10 +145,10 @@ public sealed partial class OggParser
             {
                 RunKind.Orphan => "the rest of a packet whose start is missing",
                 RunKind.TooLarge => "part of a packet too large to read",
-                _ when run.Continues && run.Ends => $"the end of packet {run.Packet}",
-                _ when run.Continues => $"more of packet {run.Packet}, which continues on the next page",
-                _ when run.Ends => $"packet {run.Packet}",
-                _ => $"the start of packet {run.Packet}, which continues on the next page",
+                _ when run.Continues && run.Ends => $"the end of packet {Counts.Number(run.Packet)}",
+                _ when run.Continues => $"more of packet {Counts.Number(run.Packet)}, which continues on the next page",
+                _ when run.Ends => $"packet {Counts.Number(run.Packet)}",
+                _ => $"the start of packet {Counts.Number(run.Packet)}, which continues on the next page",
             };
             string description = run.Kind switch
             {

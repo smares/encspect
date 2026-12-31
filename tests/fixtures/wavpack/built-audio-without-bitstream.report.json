@@ -107,7 +107,7 @@
                   "length": 24676
                 },
                 {
-                  "name": "Bits Per Sample",
+                  "name": "Bits per Sample",
                   "value": 16,
                   "unit": "bits",
                   "offset": 0,
@@ -368,7 +368,7 @@
                       "length": 4,
                       "children": [
                         {
-                          "name": "Bytes Per Sample",
+                          "name": "Bytes per Sample",
                           "value": 2,
                           "unit": "bytes",
                           "offset": 24,
@@ -787,7 +787,7 @@
                               "length": 2
                             },
                             {
-                              "name": "Bits Per Sample",
+                              "name": "Bits per Sample",
                               "value": 16,
                               "unit": "bits",
                               "offset": 74,
@@ -1934,7 +1934,7 @@
                       "length": 4,
                       "children": [
                         {
-                          "name": "Bytes Per Sample",
+                          "name": "Bytes per Sample",
                           "value": 2,
                           "unit": "bytes",
                           "offset": 13522,
@@ -2987,7 +2987,7 @@
                       "length": 4,
                       "children": [
                         {
-                          "name": "Bytes Per Sample",
+                          "name": "Bytes per Sample",
                           "value": 2,
                           "unit": "bytes",
                           "offset": 24616,
@@ -4081,7 +4081,7 @@
       {
         "severity": "Warning",
         "code": "wavpack.audio-without-bitstream",
-        "message": "The block at 0x6010 counts 6488 samples, but holds no bitstream; it cannot be decoded.",
+        "message": "The block at 0x6010 counts 6,488 samples, but holds no bitstream; it cannot be decoded.",
         "offset": 24592,
         "length": 84,
         "path": [

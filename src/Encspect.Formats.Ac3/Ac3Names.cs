@@ -278,7 +278,7 @@ internal static class Ac3Names
     // 5.4.2.27 and 5.4.2.28.
     public static string TimeCode1(int value) => $"{value >> 9:D2}:{(value >> 3) & 0x3F:D2}:{(value & 7) * 8:D2}";
 
-    public static string TimeCode2(int value) => $"+{value >> 11} s, frame {(value >> 6) & 0x1F}, {value & 0x3F}/64";
+    public static string TimeCode2(int value) => $"+{value >> 11} s, frame {Counts.Number((value >> 6) & 0x1F)}, {value & 0x3F}/64";
 
     // ETSI TS 102 366 Table H.2.3 for 1 to 7, ETSI TS 103 420 Table 55 for 11 and 14.
     public const int LoudnessId = 1;

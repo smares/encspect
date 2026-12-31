@@ -34,7 +34,7 @@ internal static class BlockRoute
         if (format.Tag == FormatTags.ImaAdpcm && format.Bits != 4)
         {
             int width = format.Bits;
-            return Refused(format.Tag, channels, rate, align, $"The coding is IMA ADPCM of {width} bits a sample, where the decoder takes 4");
+            return Refused(format.Tag, channels, rate, align, $"The coding is IMA ADPCM of {Counts.Number(width)} bits a sample, where the decoder takes 4");
         }
 
         switch (format.Tag)

@@ -78,7 +78,7 @@ public sealed class OutOfRangeSamples(OutOfRangeRule rule = OutOfRangeRule.LowBi
         if (_count++ == 0)
         {
             _first = unit ?? UnitNode(frame);
-            _where = $"at sample position {position} of channel {channel + 1}";
+            _where = $"at sample position {Counts.Number(position)} of channel {channel + 1}";
         }
     }
 
@@ -91,15 +91,15 @@ public sealed class OutOfRangeSamples(OutOfRangeRule rule = OutOfRangeRule.LowBi
         }
 
         context.AddFinding(Severity.Warning, code,
-            $"{Counts.Of(_count, "decoded sample", "decoded samples")} outside the {bits} bits per sample that {statedBy}; the first is {_where}, in the {unit} this finding points to. {Written(bits)}",
+            $"{Counts.Of(_count, "decoded sample", "decoded samples")} outside the {Counts.Number(bits)} bits per sample that {statedBy}; the first is {_where}, in the {unit} this finding points to. {Written(bits)}",
             _first, (int)Math.Min(_count, int.MaxValue));
     }
 
     private string Written(int bits) => rule switch
     {
-        OutOfRangeRule.Clamp => $"The decoder limits them to the range of {bits} bits, as Microsoft's decoder does.",
+        OutOfRangeRule.Clamp => $"The decoder limits them to the range of {Counts.Number(bits)} bits, as Microsoft's decoder does.",
         OutOfRangeRule.KeepSign24 => "The decoder writes them as the Monkey's Audio SDK does, which is what the frame CRC covers: their low 24 bits, with bit 23 set where the value is negative.",
-        _ => $"The decoder writes their low {bits} bits, sign-extended.",
+        _ => $"The decoder writes their low {Counts.Number(bits)} bits, sign-extended.",
     };
 
     // Equal in name, offset and length to the parser's node of the unit.

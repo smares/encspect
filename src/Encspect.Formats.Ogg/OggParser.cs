@@ -174,7 +174,7 @@ public sealed partial class OggParser : IFormatParser
                     long cut = Pages.FindChain(window, position + header.HeaderLength, next, end, region.Resync, cancellationToken);
                     if (cut >= 0)
                     {
-                        AddPage(region, window, header, 0, (int)(cut - position), PageStatus.Truncated, runs);
+                        AddPage(region, window, header, 0, (int)(cut - position), PageStatus.Truncated | PageStatus.CutByPage, runs);
                         position = cut;
                         inSync = true;
                         continue;
@@ -197,7 +197,8 @@ public sealed partial class OggParser : IFormatParser
                 long stop = cut >= 0 ? cut : end;
                 if (stop - position >= PageHeader.FixedLength)
                 {
-                    AddPage(region, window, header, 0, (int)Math.Min(stop - position, PageHeader.MaxLength), PageStatus.Truncated, runs);
+                    PageStatus status = cut >= 0 ? PageStatus.Truncated | PageStatus.CutByPage : PageStatus.Truncated;
+                    AddPage(region, window, header, 0, (int)Math.Min(stop - position, PageHeader.MaxLength), status, runs);
                 }
                 else
                 {
@@ -230,7 +231,7 @@ public sealed partial class OggParser : IFormatParser
         region.Findings.Add(-1, Severity.Warning, "ogg.junk", new Node("Gap", start, end - start), count =>
             count == 1
                 ? $"{Bytes(end - start)} at 0x{start:X} {Counts.Agree(end - start, "is", "are")} not an Ogg page; readers skip them to the next page."
-                : $"{count} stretches of bytes, {Bytes(region.GapBytes)} in all, are not Ogg pages; readers skip them to the next page. The first at 0x{start:X}.");
+                : $"{Counts.Number(count)} stretches of bytes, {Bytes(region.GapBytes)} in all, are not Ogg pages; readers skip them to the next page. The first at 0x{start:X}.");
     }
 
     // Fewer than 27 bytes after a capture pattern at the end of the data: too few for the fields of a
@@ -339,7 +340,7 @@ public sealed partial class OggParser : IFormatParser
         int limit = region.MaxStreams;
         long size = region.End - region.Start;
         region.Findings.Add(-1, Severity.Info, "ogg.too-many-streams", HeaderTypeField(offset), count =>
-            $"{CountPages(count)} of logical streams past the analyzer's limit of {limit} streams for {Bytes(size)} of data {(count == 1 ? "is" : "are")} not followed, the first at 0x{offset:X}; the limit bounds what a file of many tiny streams can cost and grows with the data.");
+            $"{CountPages(count)} of logical streams past the analyzer's limit of {Counts.Number(limit)} streams for {Bytes(size)} of data {(count == 1 ? "is" : "are")} not followed, the first at 0x{offset:X}; the limit bounds what a file of many tiny streams can cost and grows with the data.");
     }
 
     // Which logical stream a page belongs to. Beginning-of-stream pages start streams; one that
@@ -531,8 +532,8 @@ public sealed partial class OggParser : IFormatParser
             {
                 region.Findings.Add(stream.Index, Severity.Warning, "ogg.sequence-gap", SequenceField(offset), count =>
                     count == 1
-                        ? $"The page sequence of the logical stream 0x{stream.Serial:X8} jumps from {last} to {sequence} at 0x{offset:X}, so {missing} {(missing == 1 ? "page is" : "pages are")} missing."
-                        : $"The page sequence of the logical stream 0x{stream.Serial:X8} has {count} gaps, so pages are missing; the first at 0x{offset:X}, from {last} to {sequence}.");
+                        ? $"The page sequence of the logical stream 0x{stream.Serial:X8} jumps from {last} to {sequence} at 0x{offset:X}, so {Counts.Number(missing)} {(missing == 1 ? "page is" : "pages are")} missing."
+                        : $"The page sequence of the logical stream 0x{stream.Serial:X8} has {Counts.Number(count)} gaps, so pages are missing; the first at 0x{offset:X}, from {last} to {sequence}.");
             }
             else
             {
@@ -559,7 +560,7 @@ public sealed partial class OggParser : IFormatParser
             long offset = header.Offset;
             long granule = header.Granule;
             region.Findings.Add(stream.Index, Severity.Warning, "ogg.granule-backwards", GranuleField(offset), count =>
-                $"The granule position of the logical stream 0x{stream.Serial:X8} goes back {Times(count)}, the first time at 0x{offset:X} from {last} to {granule}; players that seek or show the time by it get lost.");
+                $"The granule position of the logical stream 0x{stream.Serial:X8} goes back {Times(count)}, the first time at 0x{offset:X} from {Counts.Number(last)} to {Counts.Number(granule)}; players that seek or show the time by it get lost.");
         }
 
         stream.LastGranule = header.Granule;
@@ -639,7 +640,7 @@ public sealed partial class OggParser : IFormatParser
         {
             long granule = header.Granule;
             region.Findings.Add(stream.Index, Severity.Warning, "ogg.granule-without-packet", GranuleField(offset), count =>
-                $"{CountPages(count)} of the logical stream 0x{stream.Serial:X8} {(count == 1 ? "completes" : "complete")} no packet but {(count == 1 ? "has" : "have")} a granule position ({granule} at 0x{offset:X}, the first) instead of -1, which RFC 3533 requires there.");
+                $"{CountPages(count)} of the logical stream 0x{stream.Serial:X8} {(count == 1 ? "completes" : "complete")} no packet but {(count == 1 ? "has" : "have")} a granule position ({Counts.Number(granule)} at 0x{offset:X}, the first) instead of -1, which RFC 3533 requires there.");
         }
 
         if (header.IsEnd && outcome.EndsInsidePacket)
@@ -708,11 +709,11 @@ public sealed partial class OggParser : IFormatParser
 
     private static Node HeaderTypeField(long page) => new("Header Type", page + 5, 1);
 
-    private static string Bytes(long count) => count == 1 ? "1 byte" : $"{count} bytes";
+    private static string Bytes(long count) => count == 1 ? "1 byte" : $"{Counts.Number(count)} bytes";
 
-    private static string CountPages(int count) => count == 1 ? "1 page" : $"{count} pages";
+    private static string CountPages(int count) => count == 1 ? "1 page" : $"{Counts.Number(count)} pages";
 
-    private static string CountPackets(int count) => count == 1 ? "1 packet" : $"{count} packets";
+    private static string CountPackets(int count) => count == 1 ? "1 packet" : $"{Counts.Number(count)} packets";
 
-    private static string Times(int count) => count == 1 ? "once" : $"{count} times";
+    private static string Times(int count) => count == 1 ? "once" : $"{Counts.Number(count)} times";
 }

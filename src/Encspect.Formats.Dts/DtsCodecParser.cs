@@ -82,7 +82,7 @@ public sealed class DtsCodecParser : ICodecParser
                 long offset = position;
                 long rest = source.End - position;
                 analysis.Findings.Add(Severity.Warning, "dts.sample-not-frame", () => new Node("Gap", offset, rest), count =>
-                    $"{(count == 1 ? "A sample holds" : $"{count} samples hold")} bytes that are no core frame or extension substream where one should start, first at {analysis.At(offset)}.");
+                    $"{(count == 1 ? "A sample holds" : $"{Counts.Number(count)} samples hold")} bytes that are no core frame or extension substream where one should start, first at {analysis.At(offset)}.");
                 if (inPieces is not null)
                 {
                     IReadOnlyList<ByteRange> gapPieces = packet.FileRanges((int)(offset - start), packet.Length);
@@ -156,19 +156,19 @@ public sealed class DtsCodecParser : ICodecParser
             int rate = Read("Sampling Frequency", 32, Explain.DdtsSamplingFrequency, v => NodeValue.Integer(v, "Hz"));
             if (observed.HighestRate > 0 && rate != observed.HighestRate)
             {
-                Differs("DTSSamplingFrequency", $"{rate} Hz", $"{observed.HighestRate} Hz as the highest rate");
+                Differs("DTSSamplingFrequency", $"{Counts.Number(rate)} Hz", $"{Counts.Number(observed.HighestRate)} Hz as the highest rate");
             }
 
             int maxBitrate = Read("Maximum Bitrate", 32, Explain.DdtsMaxBitrate, v => NodeValue.Integer(v, "bit/s"));
             int avgBitrate = Read("Average Bitrate", 32, Explain.DdtsAvgBitrate, v => NodeValue.Integer(v, "bit/s"));
             if (maxBitrate != 0 && observed.PeakBitrate > maxBitrate * 1.001)
             {
-                Differs("maxBitrate", $"{maxBitrate} bit/s", $"a unit at {observed.PeakBitrate:F0} bit/s");
+                Differs("maxBitrate", $"{Counts.Number(maxBitrate)} bit/s", $"a unit at {Counts.Number(observed.PeakBitrate, 0)} bit/s");
             }
 
             if (avgBitrate != 0 && observed.AverageBitrate > 0 && Math.Abs(observed.AverageBitrate - avgBitrate) > Math.Max(1000, avgBitrate * 0.02))
             {
-                Differs("avgBitrate", $"{avgBitrate} bit/s", $"an average of {observed.AverageBitrate:F0} bit/s");
+                Differs("avgBitrate", $"{Counts.Number(avgBitrate)} bit/s", $"an average of {Counts.Number(observed.AverageBitrate, 0)} bit/s");
             }
 
             Read("PCM Sample Depth", 8, Explain.DdtsDepth, v => NodeValue.Integer(v, "bits"));

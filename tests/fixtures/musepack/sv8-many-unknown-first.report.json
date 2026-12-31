@@ -184,13 +184,13 @@
                   "length": 26571,
                   "children": [
                     {
-                      "name": "Mid/Side",
+                      "name": "Mid/side stereo",
                       "value": "357 subbands (66.1%)",
                       "offset": 0,
                       "length": 26571
                     },
                     {
-                      "name": "Left/Right",
+                      "name": "Left/right stereo",
                       "value": "183 subbands (33.9%)",
                       "offset": 0,
                       "length": 26571
@@ -86383,7 +86383,7 @@
             {
               "name": "Audio Packet",
               "kind": "Frame",
-              "value": "58 frames, 14238 bytes",
+              "value": "58 frames, 14,238 bytes",
               "offset": 12330,
               "length": 14238,
               "children": [
@@ -86573,7 +86573,7 @@
       {
         "severity": "Info",
         "code": "musepack.key-unknown",
-        "message": "4100 packets have keys the SV8 specification does not reserve, first XX at 0x4; libmpcdec and ffmpeg skip packets they do not know.",
+        "message": "4,100 packets have keys the SV8 specification does not reserve, first XX at 0x4; libmpcdec and ffmpeg skip packets they do not know.",
         "offset": 4,
         "length": 3,
         "path": [

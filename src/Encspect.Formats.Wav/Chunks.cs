@@ -60,7 +60,7 @@ internal sealed record ChunkSpec(string? Name, string Description, string? Topic
         ["ICRD"] = "Creation Date",
         ["ICRP"] = "Cropped",
         ["IDIM"] = "Dimensions",
-        ["IDPI"] = "Dots Per Inch",
+        ["IDPI"] = "Dots per Inch",
         ["IENG"] = "Engineer",
         ["IGNR"] = "Genre",
         ["IKEY"] = "Keywords",
@@ -241,7 +241,7 @@ internal static class Chunks
             ulong size = ((ulong)high << 32) | low;
             bool isId = Walker.IsFourCc(idBytes);
             string id = System.Text.Encoding.Latin1.GetString(idBytes);
-            entries!.Add(new Node($"Entry {i}", at, 12, $"{Fields.Clean(id)}, {size.ToString(CultureInfo.InvariantCulture)} bytes") { Description = Explain.Ds64Entry, Topic = topic });
+            entries!.Add(new Node($"Entry {i}", at, 12, $"{Fields.Clean(id)}, {Counts.Number(size)} bytes") { Description = Explain.Ds64Entry, Topic = topic });
             if (isId)
             {
                 table.TryAdd(id, size);
@@ -256,7 +256,7 @@ internal static class Chunks
             uint stated = count;
             long held = fit;
             s.Findings.Add(Severity.Warning, "wav.ds64-table-length", target, _ =>
-                $"The ds64 chunk states {Counts.Of(stated, "table entry", "table entries")}, but its data holds room for {held}.");
+                $"The ds64 chunk states {Counts.Of(stated, "table entry", "table entries")}, but its data holds room for {Counts.Number(held)}.");
         }
 
         if (f.Remaining > 0)
@@ -301,7 +301,7 @@ internal static class Chunks
             int reservedBytes = version switch { 0 => 254, 1 => 190, _ => 180 };
             int stated = version;
             s.Findings.Add(Severity.Info, "wav.bext-reserved-not-zero", used, _ =>
-                $"The {reservedBytes} bytes of a version {stated} bext chunk that are reserved for extension should be zero (EBU Tech 3285, section 1.1 and the Reserved field), but not all are.");
+                $"The {Counts.Number(reservedBytes)} bytes of a version {stated} bext chunk that are reserved for extension should be zero (EBU Tech 3285, section 1.1 and the Reserved field), but not all are.");
         }
 
         if (version > 2)
@@ -357,7 +357,7 @@ internal static class Chunks
         }
         else if (isRange ? raw is < 0 or > 9999 : raw is < -9999 or > 9999)
         {
-            value = NodeValue.Text($"{raw} (out of range, ignored)");
+            value = NodeValue.Text($"{Counts.Number(raw)} (out of range, ignored)");
             isOutOfRange = true;
         }
         else
@@ -371,7 +371,7 @@ internal static class Chunks
             int stated = raw;
             s.Findings.Add(Severity.Warning, "wav.bext-loudness-out-of-range", field, count => count == 1
                 ? $"The {name} of the bext chunk is {stated}, outside its valid range and not 0x7FFF, the value for not used (EBU Tech 3285, section 2.4), so it is ignored."
-                : $"{count} loudness values of the bext chunk are outside their valid range and not 0x7FFF, the value for not used (EBU Tech 3285, section 2.4), the first the {name} of {stated}; they are ignored.");
+                : $"{Counts.Number(count)} loudness values of the bext chunk are outside their valid range and not 0x7FFF, the value for not used (EBU Tech 3285, section 2.4), the first the {name} of {Counts.Number(stated)}; they are ignored.");
         }
         else if (version >= 2 && raw != 0x7FFF)
         {
@@ -430,8 +430,8 @@ internal static class Chunks
                 cue.Add("Name", at, 4, NodeValue.Integer(name), Explain.CueName, Topics.CuePoints);
                 cue.Add("Position", at + 4, 4, NodeValue.Integer(position, "samples"), Explain.CuePosition, Topics.CuePoints);
                 cue.Add("Chunk ID", at + 8, 4, fccChunk, Explain.CueChunkId, Topics.CuePoints);
-                cue.Add("Chunk Start", at + 12, 4, NodeValue.Integer(chunkStart, "bytes", "byte"), Explain.CueChunkStart, Topics.CuePoints);
-                cue.Add("Block Start", at + 16, 4, NodeValue.Integer(blockStart, "bytes", "byte"), Explain.CueBlockStart, Topics.CuePoints);
+                cue.Add("Chunk Start", at + 12, 4, NodeValue.Offset(chunkStart), Explain.CueChunkStart, Topics.CuePoints);
+                cue.Add("Block Start", at + 16, 4, NodeValue.Offset(blockStart), Explain.CueBlockStart, Topics.CuePoints);
                 cue.Add("Sample Offset", at + 20, 4, NodeValue.Integer(sampleOffset, "samples"), Explain.CueSampleOffset, Topics.CuePoints);
                 table!.Add(cue);
             }
@@ -443,7 +443,7 @@ internal static class Chunks
             uint stated = count;
             long held = fit;
             s.Findings.Add(Severity.Warning, "wav.cue-count-mismatch", target, _ =>
-                $"The cue chunk states {Counts.Of(stated, "cue point", "cue points")}, but its data holds room for {held}.");
+                $"The cue chunk states {Counts.Of(stated, "cue point", "cue points")}, but its data holds room for {Counts.Number(held)}.");
         }
 
         if (isDuplicate)
@@ -484,7 +484,7 @@ internal static class Chunks
             uint stated = count;
             long held = fit;
             s.Findings.Add(Severity.Warning, "wav.playlist-count-mismatch", target, _ =>
-                $"The playlist chunk states {Counts.Of(stated, "segment", "segments")}, but its data holds room for {held}.");
+                $"The playlist chunk states {Counts.Of(stated, "segment", "segments")}, but its data holds room for {Counts.Number(held)}.");
         }
 
         if (f.Remaining > 0)
@@ -718,7 +718,7 @@ internal static class Chunks
         if (count >= 2)
         {
             s.Findings.Add(Severity.Warning, "wav.xml-chunk-repeated", chunk, n =>
-                $"The file holds {n + 1} {id} chunks, but ITU-R BS.2088 section 9 allows no more than one of each XML chunk.", id);
+                $"The file holds {Counts.Number(n + 1)} {id} chunks, but ITU-R BS.2088 section 9 allows no more than one of each XML chunk.", id);
         }
     }
 

@@ -136,7 +136,7 @@ def common_encryption():
         "and a system ID the registry does not list. The 30 samples are pseudo-random bytes, so the stream is described from the sample entry alone.",
         encrypted_aac_entry(*cenc_sinf()), extra_moov=[widevine, playready, unknown], scheme_name=SCHEMES[b"cenc"], systems=[WIDEVINE, PLAYREADY, UNKNOWN],
         fields={schm_path + "/Scheme Type": "cenc", schm_path + "/Scheme Version": "65536", SINF + "/frma/Format": "mp4a", TENC: "protected by default",
-                TENC + "/Default IsProtected": "true", TENC + "/Default Per Sample IV Size": "8 bytes", TENC + "/Default KID": KID_TEXT,
+                TENC + "/Default IsProtected": "true", TENC + "/Default per Sample IV Size": "8 bytes", TENC + "/Default KID": KID_TEXT,
                 "MP4/moov/pssh": "Widevine Content Protection", "MP4/moov/pssh/System ID": f"{WIDEVINE} (Widevine Content Protection)",
                 "MP4/moov/pssh/Data Size": "18 bytes", "MP4/moov/pssh[1]": "Microsoft PlayReady", "MP4/moov/pssh[1]/KID Count": "2",
                 "MP4/moov/pssh[1]/KID": KID_TEXT, "MP4/moov/pssh[2]": UNKNOWN, "MP4/moov/pssh[2]/System ID": UNKNOWN,
@@ -155,9 +155,9 @@ def common_encryption():
         if options.get("version") == 1:
             fields.update({TENC + "/Default Crypt Byte Block": "1 block", TENC + "/Default Skip Byte Block": "9 blocks"})
         if "constant_iv" in options:
-            fields.update({TENC + "/Default Per Sample IV Size": "0 bytes", TENC + "/Default Constant IV Size": "16 bytes", TENC + "/Default Constant IV": CONSTANT_IV.hex()})
+            fields.update({TENC + "/Default per Sample IV Size": "0 bytes", TENC + "/Default Constant IV Size": "16 bytes", TENC + "/Default Constant IV": CONSTANT_IV.hex()})
         else:
-            fields[TENC + "/Default Per Sample IV Size"] = f"{options.get('iv_size', 8)} bytes"
+            fields[TENC + "/Default per Sample IV Size"] = f"{options.get('iv_size', 8)} bytes"
         out.append(encrypted(tag, f"AAC LC protected with {scheme.decode()}, {text}", encrypted_aac_entry(*cenc_sinf(scheme, **options)), scheme_name=SCHEMES[scheme],
                              fields=fields, crosscheck={"ffprobe": True, "mp4box": True, "faad": None, "encryption": {"ffprobe": True, "mediainfo": "Encrypted"},
                                                         "skip": {"faad": "faad2 reads clear AAC only and rejects the encrypted sample entry."}}))
@@ -318,8 +318,10 @@ def encrypted_groups():
          dict(extra_stbl=[sgpd_seig([yes], version=2, default=1), sbgp_seig([(n, 1)])]), [SAMPLES_ENCRYPTED]),
         ("cenc-sgpd-v2-default-length", "tenc protects, and a sample group description box of version 2 with a default length of 20 (no entry lengths) has a description that does not", protecting,
          dict(extra_stbl=[sgpd_seig([no], version=2, default_length=20), sbgp_seig([(n, 1)])]), [SAMPLES_ENCRYPTED]),
-        ("cenc-sgpd-unknown-version", "tenc protects, and the sample group description box is of version 3, which ISO/IEC 14496-12 does not define", protecting,
-         dict(extra_stbl=[fullbox("sgpd", 3, 0, b"seig" + u32(0) + u32(1) + no), sbgp_seig([(n, 1)])]), [SAMPLES_ENCRYPTED, ["mp4.sgpd-version", "version 3"]]),
+        ("cenc-sgpd-unknown-version", "tenc protects, and the sample group description box is of version 4, which ISO/IEC 14496-12 does not define", protecting,
+         dict(extra_stbl=[fullbox("sgpd", 4, 0, b"seig" + u32(0) + u32(1) + no), sbgp_seig([(n, 1)])]), [SAMPLES_ENCRYPTED, ["mp4.sgpd-version", "version 4"]]),
+        ("cenc-sgpd-version-3", "tenc does not protect, and a sample group description box of version 3 (an essential group, laid out as version 2) has a protecting description", clear,
+         dict(extra_stbl=[sgpd_seig([yes], version=3, default=1), sbgp_seig([(n, 1)])]), [SAMPLES_ENCRYPTED]),
         ("cenc-groups-in-edts", "tenc protects, and the sample groups that put every sample in a clear description lie in an edts box", protecting,
          dict(before_mdia=[box("edts", b"", sgpd_seig([no]), sbgp_seig([(n, 1)]))]), two),
         ("cenc-sbgp-in-udta", "tenc protects, and the sample-to-group box lies in a udta box of the track", protecting,
@@ -332,6 +334,10 @@ def encrypted_groups():
          dict(extra_stbl=[sgpd_seig([yes]), sbgp_seig([(n, 1)])], before_mdia=[box("edts", b"", sgpd_seig([no]))]), one),
         ("cenc-senc-tenc-clear", "tenc does not protect, and a senc box with its saiz and saio boxes gives the samples initialization vectors", clear,
          dict(extra_stbl=[senc(n, ivs(n)), saiz(8, n), saio([0])]), [SAMPLES_ENCRYPTED]),
+        ("cenc-saiz-version-1", "tenc does not protect, and a saiz box of version 1 gives the samples initialization vectors of 8 bytes by a default size of 16 bits", clear,
+         dict(extra_stbl=[senc(n, ivs(n)), saiz(8, n, version=1), saio([0])]), [SAMPLES_ENCRYPTED]),
+        ("cenc-saiz-version-2", "tenc does not protect, and a saiz box of version 2 gives the size of each of the 30 samples' initialization vectors in 32 bits", clear,
+         dict(extra_stbl=[senc(n, ivs(n)), saiz(0, n, u32(8) * n, version=2), saio([0])]), [SAMPLES_ENCRYPTED]),
         ("cenc-two-tenc", "the sinf box holds two tenc boxes, the first of which does not protect and the second of which does", encrypted_aac_entry(schm(b"cenc"), schi(tenc(is_protected=0, iv_size=0), tenc(is_protected=1))), {}, [SAMPLES_ENCRYPTED]),
         ("cenc-two-sinf", "the entry holds two sinf boxes, the first of which says that no sample is protected", mp4a(2, 44100, esds(0x40, LC, 0, 0), sinf(frma(b"mp4a"), *cenc_sinf(is_protected=0, iv_size=0)),
                                                                                                                       sinf(frma(b"mp4a"), *cenc_sinf()), format=b"enca"), {}, [SAMPLES_ENCRYPTED]),
@@ -341,8 +347,9 @@ def encrypted_groups():
         track_options = {k: options[k] for k in ("before_mdia", "after_mdia") if k in options}
         out.append(encrypted(name, f"AAC LC in an enca entry: {text}. The 30 samples are pseudo-random bytes and are not read as AAC.", entry, extra_stbl=options.get("extra_stbl", ()),
                              findings=findings, scheme_name=SCHEMES[b"cenc"], track_options=track_options,
-                             crosscheck={"ffprobe": False, "mp4box": name != "cenc-two-tenc", "faad": None, "encryption": {"ffprobe": None, "mediainfo": "Encrypted"},
-                                         "skip": {**({"mp4box": "MP4Box lists only the first tenc box of a schi box."} if name == "cenc-two-tenc" else {}), "faad": "faad2 rejects the encrypted sample entry.", "faad_trace": "faad2 rejects the encrypted sample entry.",
+                             crosscheck={"ffprobe": False, "mp4box": name not in ("cenc-two-tenc", "cenc-saiz-version-1"), "faad": None, "encryption": {"ffprobe": None, "mediainfo": "Encrypted"},
+                                         "skip": {**({"mp4box": "MP4Box lists only the first tenc box of a schi box."} if name == "cenc-two-tenc" else {}),
+                                                  **({"mp4box": "MP4Box 2.2.1 cannot read a file with a saiz box of version 1."} if name == "cenc-saiz-version-1" else {}), "faad": "faad2 rejects the encrypted sample entry.", "faad_trace": "faad2 rejects the encrypted sample entry.",
                                                   "ffprobe": "ffmpeg reads the samples of these files as clear AAC where it does not find them encrypted."}}))
     return out
 
@@ -684,6 +691,25 @@ def corrupt():
     variant("sinf-no-schm", "A sinf box with frma and a schi box holding tenc, but no schm box: the scheme is not stated; the samples are taken as encrypted.",
             mp4a(2, 44100, esds(0x40, LC, 0, 0), sinf(frma(b"mp4a"), schi(tenc())), format=b"enca"), [["mp4.protected-entry-no-schm", "has no schm box"], SAMPLES_ENCRYPTED],
             scheme="Protection scheme not stated")
+    variant("sinf-no-schm-no-schi", "A sinf box with frma and neither schm nor schi, which the standard allows where MPEG-4 Systems' own protection signaling is used: the scheme is not stated; the samples are taken as encrypted.",
+            mp4a(2, 44100, esds(0x40, LC, 0, 0), sinf(frma(b"mp4a")), format=b"enca"), [["mp4.protected-entry-no-schm", "no schm and no schi box"], SAMPLES_ENCRYPTED], scheme="Protection scheme not stated")
+    variant("sinf-schm-no-schi", "A sinf box with frma and a schm box of the scheme itun but no schi box, one without the other.",
+            mp4a(2, 44100, esds(0x40, LC, 0, 0), sinf(frma(b"mp4a"), schm(b"itun")), format=b"enca"), [["mp4.protected-entry-no-schi", "has a schm box and no schi box"], SAMPLES_ENCRYPTED],
+            scheme="Protection scheme itun")
+    variant("sinf-split", "Two sinf boxes, one with schm and no schi box and one with schi and no schm box: ISO/IEC 14496-12 13.4.2.1 asks both of each box.",
+            mp4a(2, 44100, esds(0x40, LC, 0, 0), sinf(frma(b"mp4a"), schm(b"itun")), sinf(frma(b"mp4a"), schi(tenc())), format=b"enca"),
+            [["mp4.protected-entry-no-schi", "has a schm box and no schi box"], ["mp4.protected-entry-no-schm", "has no schm box"], SAMPLES_ENCRYPTED], scheme="Protection scheme itun")
+    # Every sample in another file, by two data references.
+    first_entry = base(*cenc_sinf())
+    other_entry = base(*cenc_sinf())
+    other_entry.payload = other_entry.payload[:6] + u16(2) + other_entry.payload[8:]
+    urls = [fullbox("url ", 0, 0, b"a.bin\0"), fullbox("url ", 0, 0, b"b.bin\0")]
+    track = Track(1, ciphertext(20), 44100, 2, first_entry, more_entries=[other_entry], stsc_box=stsc([(1, 10, 1), (2, 10, 2)]), data_entries=urls)
+    data, records, offsets = movie([track])
+    out.append(("cenc-samples-elsewhere", data, manifest("A cenc track whose two sample descriptions use data references to two other files: no sample is read, and both references and the encryption are named.",
+                data, records, [], [], {}, [["mp4.samples-elsewhere", "data reference 2"], SAMPLES_ENCRYPTED],
+                crosscheck=dict(skip_all, mediainfo=False, skip={**skip_all["skip"], "mediainfo": "MediaInfo lists the track, whose samples are not in this file."}))))
+
     variant("cenc-no-tenc", "A cenc sinf box without tenc: the track's default encryption is not stated, so its samples are taken as encrypted.",
             base(schm(b"cenc")), [["mp4.protected-entry-no-tenc", "has no tenc box"], SAMPLES_ENCRYPTED])
     variant("tenc-iv-size", "A tenc box with a per-sample IV size of 3 bytes, where 0, 8 and 16 are valid.", base(schm(b"cenc"), schi(tenc(iv_size=3))),

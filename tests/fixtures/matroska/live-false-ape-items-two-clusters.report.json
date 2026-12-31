@@ -108,7 +108,7 @@
                   "children": [
                     {
                       "name": "TrackEntry",
-                      "value": "audio, A_PCM/INT/LIT, 1 channel, 8000 Hz",
+                      "value": "audio, A_PCM/INT/LIT, 1 channel, 8,000 Hz",
                       "offset": 102,
                       "length": 47,
                       "children": [
@@ -1116,7 +1116,7 @@
                       "length": 33543
                     },
                     {
-                      "name": "Bits Per Sample",
+                      "name": "Bits per Sample",
                       "value": 16,
                       "unit": "bits",
                       "offset": 165,
@@ -1246,7 +1246,7 @@
       {
         "severity": "Warning",
         "code": "pcm.partial-sample-frame",
-        "message": "The stream's 33463 bytes are not a whole number of sample frames of 2 bytes; 1 byte is left over.",
+        "message": "The stream's 33,463 bytes are not a whole number of sample frames of 2 bytes; 1 byte is left over.",
         "offset": 165,
         "length": 33543,
         "path": [

@@ -16,7 +16,7 @@ The order follows three rules: what is missing in the formats already read comes
 ### mp3HD
 
 - **What:** Fraunhofer's lossless extension of MP3: an ordinary MP3 stream plus a lossless residual in its ID3v2 tag.
-- **Status:** the tag's data are sized, their header, table and lossless frames read and the frames' checks compared with the MP3 frames ([mpeg-audio.md](mpeg-audio.md#mp3hd)); the decoder is designed, in four steps, of which the first two are built ([mp3hd.md](../design/mp3hd.md#10-steps)).
+- **Status:** the tag's data are sized, their header, table and lossless frames read and the frames' checks compared with the MP3 frames ([mpeg-audio.md](mpeg-audio.md#mp3hd)); the decoder is built, in the four steps of the design ([mp3hd.md](../design/mp3hd.md#10-steps)).
 - **Scope:** decoding the lossless data with the MP3 frames to the original samples.
 - **Fixtures:** encodes of the project's own signals with Fraunhofer's mp3HD tools 1.5.0 (Linux), in `tests/fixtures/mpeg-audio/mp3hd`, and hand-built tags.
 
@@ -42,7 +42,8 @@ The order follows three rules: what is missing in the formats already read comes
 
 - **What:** the TrueHD stream that HDMI captures and FFmpeg's spdif muxer write as MAT bursts (data type 22): the MAT frames are unpacked and their access units handed to the TrueHD parser as file ranges, the pieces a MAT code cuts joined again.
 - **Needs:** the walk of the multichannel high-bit-rate carriers that hold MAT bursts; the burst walker reads 16-bit stereo carriers only ([wav.md](wav.md)).
-- **Sources:** no public description of the MAT frame is known; FFmpeg's spdif muxer (LGPL) is the only detailed source, so the clean-room split applies. The second way of checking is the TrueHD stream itself: its access units carry their own checksums. Fixtures come from FFmpeg's spdif muxer, run as a program.
+- **The bursts:** IEC 61937-9:2017 (Tables 4 to 9) gives a MAT burst's fields, its repetition period and its longest payload. The period is 15,360 IEC 60958 frames when bit 12 of Pc is 0, the only one Encspect knows today. When the bit is 1, bits 8 to 11 name the period of a stream aligned with video frames (4,096 to 16,016 frames, two of the rates with a sequence of five bursts of two lengths).
+- **Sources:** IEC 61937-9 doesn't describe the inside of a MAT frame, and no public description of it is known; FFmpeg's spdif muxer (LGPL) is the only detailed source, so the clean-room split applies to that part. The second way of checking is the TrueHD stream itself: its access units carry their own checksums. Fixtures come from FFmpeg's spdif muxer, run as a program.
 - **Moved here** from "not planned" by the lead on 2026-11-17: the TrueHD parser and decoder now exist, and the packet routes read payloads as file ranges with their byte pairs swapped back.
 
 ## In 0.8
@@ -119,6 +120,8 @@ In this order.
 - **Decoder:** a follow-up after the parser, with a design of its own (the lead, 2026-11-16); the specification is not free.
 - **Conformance:** ISO/IEC 23008-9:2023's bitstreams are free on ISO's maintenance portal (`MPEG-H_3D_audio_conformanceData.zip`, 1.7 GB: 161 MHAS streams, 113 MB, each with its reference output as WAV, and `ConformanceTables.xlsx`), for the parser's tests and the decoder's PCM check.
 - **Fraunhofer's decoder:** `mpeghdec` (github.com/Fraunhofer-IIS/mpeghdec) is under the Software License for The Fraunhofer FDK MPEG-H Software, which grants no patent license and allows use only for purposes that patent licenses authorize (checked 2026-12-07). As with FDK AAC, its code is not read or followed; built from source, it can serve as a black-box reference decoder for the PCM check, next to the conformance references.
+- **Ittiam's decoder:** `libmpegh` (github.com/ittiam-systems/libmpegh) decodes the Low Complexity profile. Its `LICENSE` has the terms of the BSD 3-Clause Clear License; its `LICENSE2` adds that the software may be used only for purposes that patent licenses authorize (checked 2026-12-30). It serves as a second black-box decoder; whether its code may be read is decided with the decoder's design.
+- **Which of the two is the first reference:** probably `mpeghdec`. A user report on HydrogenAudio calls a player's decoder built on it faster than one built on Ittiam's, with floating-point output without a limiter and support for `mha1`; not checked here. Both are measured against the conformance references first.
 
 ### Formats without a specification
 

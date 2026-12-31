@@ -107,7 +107,7 @@
                   "bitLength": 3
                 },
                 {
-                  "name": "Bits Per Sample",
+                  "name": "Bits per Sample",
                   "value": 16,
                   "unit": "bits",
                   "offset": 20,
@@ -125,7 +125,7 @@
                   "bitLength": 36
                 },
                 {
-                  "name": "MD5 Signature",
+                  "name": "MD5 Checksum",
                   "value": "709bd22edf565da04de6aec16783d03e",
                   "offset": 26,
                   "length": 16
@@ -46236,7 +46236,7 @@
                   "length": 5227
                 },
                 {
-                  "name": "Bits Per Sample",
+                  "name": "Bits per Sample",
                   "value": 16,
                   "unit": "bits",
                   "offset": 0,
@@ -46311,7 +46311,7 @@
                   ]
                 },
                 {
-                  "name": "Subframes With Wasted Bits",
+                  "name": "Subframes with Wasted Bits",
                   "value": "0 subframes (0.0%)",
                   "offset": 0,
                   "length": 5227
@@ -46332,7 +46332,7 @@
                   ]
                 },
                 {
-                  "name": "Rice With 5-Bit Parameters",
+                  "name": "Rice with 5-Bit Parameters",
                   "value": "0 subframes (0.0%)",
                   "offset": 0,
                   "length": 5227
@@ -46359,7 +46359,7 @@
                   "length": 5227
                 },
                 {
-                  "name": "MD5 Signature",
+                  "name": "MD5 Checksum",
                   "value": "709bd22edf565da04de6aec16783d03e",
                   "offset": 0,
                   "length": 5227
@@ -47185,7 +47185,7 @@
             ]
           },
           {
-            "name": "Rice With 5-Bit Parameters",
+            "name": "Rice with 5-Bit Parameters",
             "valueLabel": "subframe",
             "categories": [
               {
@@ -47213,7 +47213,7 @@
             ]
           },
           {
-            "name": "Subframes With Wasted Bits",
+            "name": "Subframes with Wasted Bits",
             "valueLabel": "subframe",
             "categories": [
               {
@@ -47247,7 +47247,7 @@
       {
         "severity": "Info",
         "code": "flac.metadata-blocks-not-listed",
-        "message": "The report lists the first 1024 metadata blocks; 77 more are read but not listed.",
+        "message": "The report lists the first 1,024 metadata blocks; 77 more are read but not listed.",
         "offset": 0,
         "length": 5227,
         "path": [

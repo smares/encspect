@@ -380,7 +380,7 @@ internal sealed partial class UnitSyntax
             // than the entries the sets' own bands give; it is the bound that decides whether the index is read.
             int endOfIndex = Math.Min(_limit, endBit);
             _tree?.Field("Navigation Index", _pos, endOfIndex, NodeValue.Integer(bound, "entries", "entry"), Explain.XllNavigation, Topics.Lossless);
-            Report(Issue.LosslessInconsistent, "Navigation Index", _pos, endOfIndex, $"the navigation index would have {bound} entries (the most bands, times the segments, times the channel sets), more than the {MaxNavigationEntries} that FFmpeg reads");
+            Report(Issue.LosslessInconsistent, "Navigation Index", _pos, endOfIndex, $"the navigation index would have {Counts.Number(bound)} entries (the most bands, times the segments, times the channel sets), more than the {Counts.Number(MaxNavigationEntries)} that FFmpeg reads");
             return;
         }
 

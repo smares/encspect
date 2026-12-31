@@ -45,6 +45,9 @@ internal sealed class SubbandFeed
 
     public MsbBits Bits { get; } = new();
 
+    // Where the state is put while a packet is walked ahead of its decoding.
+    public SubbandState Saved { get; } = new();
+
     public byte[] Buffer { get; } = new byte[PacketWindowBytes + Slack];
 
     // The coding of each frame of the audio packet being walked (0 left/right, 1 mid/side), for the stereo coding series.
@@ -74,7 +77,7 @@ internal sealed class SubbandFeed
     }
 
     // Hands a frame to the decoder: walked from the values the state holds, or unreadable. node names the frame in a finding the host builds for it.
-    public void Feed(long firstSample, WalkFacts facts, bool isUnreadable, long fileStart, long fileEnd, string name = "Frame", int frames = 1)
+    public void Feed(long firstSample, WalkFacts facts, bool isUnreadable, long fileStart, long fileEnd, string name = "Frame", int frames = 1, bool isInDoubt = false)
     {
         int samples = frames * Sv7Parser.FrameSamples;
         if (_session is not { IsDecoding: true } session)
@@ -101,7 +104,7 @@ internal sealed class SubbandFeed
 
         LentLayout.Store(State, 0, lent.Channel(0));
         LentLayout.Store(State, 1, lent.Channel(1));
-        session.Decode(new CodedFrame(bytes, name, firstSample, samples) { IsWalked = true, FollowsGap = PendingGap });
+        session.Decode(new CodedFrame(bytes, name, firstSample, samples) { IsWalked = true, FollowsGap = PendingGap, IsInDoubt = isInDoubt });
         PendingGap = false;
     }
 

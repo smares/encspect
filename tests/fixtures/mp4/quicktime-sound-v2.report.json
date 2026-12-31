@@ -351,7 +351,7 @@
                             },
                             {
                               "name": "Duration",
-                              "value": "20480 (0.464 s)",
+                              "value": "20,480 (0.464 s)",
                               "offset": 268,
                               "length": 4
                             },
@@ -742,7 +742,7 @@
                                           "length": 4
                                         },
                                         {
-                                          "name": "Bits Per Channel",
+                                          "name": "Bits per Channel",
                                           "value": 0,
                                           "offset": 461,
                                           "length": 4
@@ -754,13 +754,13 @@
                                           "length": 4
                                         },
                                         {
-                                          "name": "Bytes Per Audio Packet",
+                                          "name": "Bytes per Audio Packet",
                                           "value": 0,
                                           "offset": 469,
                                           "length": 4
                                         },
                                         {
-                                          "name": "Frames Per Audio Packet",
+                                          "name": "Frames per Audio Packet",
                                           "value": 1024,
                                           "offset": 473,
                                           "length": 4
@@ -1097,7 +1097,7 @@
                                 },
                                 {
                                   "name": "stts",
-                                  "value": "20 samples, 20480 (0.464 s)",
+                                  "value": "20 samples, 20,480 (0.464 s)",
                                   "offset": 559,
                                   "length": 24,
                                   "children": [
@@ -1134,7 +1134,7 @@
                                     },
                                     {
                                       "name": "Entry",
-                                      "value": "20 × 1024",
+                                      "value": "20 × 1,024",
                                       "offset": 575,
                                       "length": 8,
                                       "children": [
@@ -1204,7 +1204,7 @@
                                           "length": 4
                                         },
                                         {
-                                          "name": "Samples Per Chunk",
+                                          "name": "Samples per Chunk",
                                           "value": 10,
                                           "offset": 603,
                                           "length": 4

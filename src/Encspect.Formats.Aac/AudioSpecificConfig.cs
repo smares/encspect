@@ -147,7 +147,7 @@ internal static class AudioSpecificConfig
         if (state.Sbr == true && type != 39 && state.ExtensionSampleRate is { } extensionRate && extensionRate > 0 && state.SampleRate > 0 && extensionRate < state.SampleRate)
         {
             report(Severity.Warning, "aac.sbr-extension-rate-below-core",
-                $"The extension sample rate of {extensionRate} Hz is below the core's {state.SampleRate} Hz, which SBR does not define (ISO/IEC 14496-3 1.6.5 gives the core rate or twice it); the stream is read as AAC at the core rate with no band replication.", node);
+                $"The extension sample rate of {Counts.Number(extensionRate)} Hz is below the core's {Counts.Number(state.SampleRate.GetValueOrDefault())} Hz, which SBR does not define (ISO/IEC 14496-3 1.6.5 gives the core rate or twice it); the stream is read as AAC at the core rate with no band replication.", node);
             state.Sbr = false;
             state.Ps = false;
             state.ExtensionSampleRate = null;
@@ -252,7 +252,7 @@ internal static class AudioSpecificConfig
         else if (rate < ImplausibleRate)
         {
             report(Severity.Warning, "aac.implausible-sample-rate",
-                $"The explicit sampling frequency is {rate} Hz, far below the lowest rate AAC defines (7,350 Hz).", field);
+                $"The explicit sampling frequency is {Counts.Number(rate)} Hz, far below the lowest rate AAC defines (7,350 Hz).", field);
         }
     }
 
@@ -459,7 +459,7 @@ internal static class AudioSpecificConfig
         if (Fits(16))
         {
             int rate = 0;
-            long index = f.Read(node, "Sampling Frequency Index", 4, Explain.LdMpsSamplingIndex, v => AacTables.SampleRate((int)v) is { } r ? $"{v} ({r} Hz)" : v == 15 ? "15 (explicit)" : $"{v} (reserved)");
+            long index = f.Read(node, "Sampling Frequency Index", 4, Explain.LdMpsSamplingIndex, v => AacTables.SampleRate((int)v) is { } r ? $"{v} ({Counts.Number(r)} Hz)" : v == 15 ? "15 (explicit)" : $"{v} (reserved)");
             if (index == 15)
             {
                 rate = Fits(24) ? (int)f.Read(node, "Sampling Frequency", 24, Explain.LdMpsSamplingFrequency, v => NodeValue.Integer(v, "Hz")) : 0;
@@ -595,10 +595,10 @@ internal static class AudioSpecificConfig
             long frameIndex = f.Read(usac, "Core SBR Frame Length Index", 3, Explain.CoreSbrFrameLengthIndex, topic: Topics.Sbr, describe: v => v switch
             {
                 0 => "0 (768 samples, no SBR)",
-                1 => "1 (1024 samples, no SBR)",
-                2 => "2 (768 core samples, 8:3 SBR, 2048 output samples)",
-                3 => "3 (1024 core samples, 2:1 SBR, 2048 output samples)",
-                4 => "4 (1024 core samples, 4:1 SBR, 4096 output samples)",
+                1 => "1 (1,024 samples, no SBR)",
+                2 => "2 (768 core samples, 8:3 SBR, 2,048 output samples)",
+                3 => "3 (1,024 core samples, 2:1 SBR, 2,048 output samples)",
+                4 => "4 (1,024 core samples, 4:1 SBR, 4,096 output samples)",
                 _ => $"{v} (reserved)",
             });
             (int core, int output, int sbrRatio) = frameIndex switch
@@ -726,7 +726,7 @@ internal static class AudioSpecificConfig
                         if (length > 0)
                         {
                             report(Severity.Warning, "aac.usac-extension-config-length",
-                                $"An extension element of type {extensionType} declares {length} configuration bytes, but ISO/IEC 23003-3 reads no configuration for this type; the next fields are read where the element ends, as ffmpeg and libxaac read them, while fdk-aac skips the bytes.", node);
+                                $"An extension element of type {extensionType} declares {Counts.Number(length)} configuration bytes, but ISO/IEC 23003-3 reads no configuration for this type; the next fields are read where the element ends, as ffmpeg and libxaac read them, while fdk-aac skips the bytes.", node);
                         }
                     }
                     else if (extensionType == 4 && length > 0)
@@ -803,7 +803,7 @@ internal static class AudioSpecificConfig
                         if (length != 2)
                         {
                             defer(Severity.Warning, "aac.usac-stream-id-length",
-                                $"A stream ID extension declares a length of {length} {(length == 1 ? "byte" : "bytes")}, where ISO/IEC 23003-3 6.1.15.2 sets 2; {(length < 2 ? "it holds no identifier" : "the identifier is read from the first 2")}.", lengthNode);
+                                $"A stream ID extension declares a length of {Counts.Number(length)} {(length == 1 ? "byte" : "bytes")}, where ISO/IEC 23003-3 6.1.15.2 sets 2; {(length < 2 ? "it holds no identifier" : "the identifier is read from the first 2")}.", lengthNode);
                         }
 
                         if (++streamIds == 2)
@@ -819,7 +819,7 @@ internal static class AudioSpecificConfig
                 usac.Add(f.Span("UsacConfigExtension", extensionStart, NodeValue.Integer(count, "extensions"), Explain.UsacConfigExtension, extensions));
             }
 
-            Node config = node.Add(f.Span("UsacConfig", usacStart, $"{rate} Hz, {Counts.Of(output, "sample", "samples")} per frame", Explain.UsacConfig, usac, Topics.Usac));
+            Node config = node.Add(f.Span("UsacConfig", usacStart, $"{Counts.Number(rate)} Hz, {Counts.Of(output, "sample", "samples")} per frame", Explain.UsacConfig, usac, Topics.Usac));
             foreach ((Severity severity, string code, string message, Node at) in deferred)
             {
                 report(severity, code, message, at);

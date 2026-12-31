@@ -60,7 +60,7 @@ internal sealed record AacConfig
 
     public bool IsLowDelaySbrDualRate { get; init; }
 
-    // ER AAC ELD: the configuration of low-delay MPEG Surround (ELDEXT_LDSAC), which Encspect reads and does not apply.
+    // ER AAC ELD: the configuration of low-delay MPEG Surround (ELDEXT_LDSAC).
     public LdMpsConfig? LdMps { get; init; }
 
     // USAC (object type 42): the output rate and samples per access unit, which UsacConfig gives.

@@ -150,7 +150,7 @@ internal readonly struct SyncFrame(ulong raw)
         string mode = Ac3Names.CodingModeShort(Acmod) + (Lfeon ? " + LFE" : string.Empty);
         if (!IsEac3)
         {
-            return $"{Codec}, {NominalBitrate} kbps, {mode}";
+            return $"{Codec}, {Counts.Number(NominalBitrate)} kbps, {mode}";
         }
 
         string type = StreamType switch { 0 => "independent", 1 => "dependent", 2 => "converted from AC-3", _ => "reserved type" };

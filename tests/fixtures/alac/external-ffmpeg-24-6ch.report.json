@@ -174,7 +174,7 @@
                           "length": 235635
                         },
                         {
-                          "name": "Bits Per Sample",
+                          "name": "Bits per Sample",
                           "value": 24,
                           "unit": "bits",
                           "offset": 44,
@@ -416,25 +416,25 @@
                           "length": 235635,
                           "children": [
                             {
-                              "name": "3264 to 3295 kbps",
+                              "name": "3,264 to 3,295 kbps",
                               "value": "1 frame (20.0%)",
                               "offset": 44,
                               "length": 235635
                             },
                             {
-                              "name": "3744 to 3775 kbps",
+                              "name": "3,744 to 3,775 kbps",
                               "value": "2 frames (40.0%)",
                               "offset": 44,
                               "length": 235635
                             },
                             {
-                              "name": "5696 to 5727 kbps",
+                              "name": "5,696 to 5,727 kbps",
                               "value": "1 frame (20.0%)",
                               "offset": 44,
                               "length": 235635
                             },
                             {
-                              "name": "6304 to 6335 kbps",
+                              "name": "6,304 to 6,335 kbps",
                               "value": "1 frame (20.0%)",
                               "offset": 44,
                               "length": 235635
@@ -5203,7 +5203,7 @@
                             },
                             {
                               "name": "Duration",
-                              "value": "20000 (0.417 s)",
+                              "value": "20,000 (0.417 s)",
                               "offset": 235963,
                               "length": 4
                             },
@@ -5693,7 +5693,7 @@
                                 },
                                 {
                                   "name": "stts",
-                                  "value": "5 samples, 20000 (0.417 s)",
+                                  "value": "5 samples, 20,000 (0.417 s)",
                                   "offset": 236172,
                                   "length": 32,
                                   "children": [
@@ -5730,7 +5730,7 @@
                                     },
                                     {
                                       "name": "Entry",
-                                      "value": "4 × 4096",
+                                      "value": "4 × 4,096",
                                       "offset": 236188,
                                       "length": 8,
                                       "children": [
@@ -5750,7 +5750,7 @@
                                     },
                                     {
                                       "name": "Entry",
-                                      "value": "1 × 3616",
+                                      "value": "1 × 3,616",
                                       "offset": 236196,
                                       "length": 8,
                                       "children": [
@@ -5820,7 +5820,7 @@
                                           "length": 4
                                         },
                                         {
-                                          "name": "Samples Per Chunk",
+                                          "name": "Samples per Chunk",
                                           "value": 5,
                                           "offset": 236224,
                                           "length": 4
@@ -6367,7 +6367,7 @@
       {
         "severity": "Warning",
         "code": "mp4.edit-beyond-media",
-        "message": "An edit of track 1 plays media up to 20016 units, past the media's 20000.",
+        "message": "An edit of track 1 plays media up to 20,016 units, past the media's 20,000.",
         "offset": 235919,
         "length": 12,
         "path": [

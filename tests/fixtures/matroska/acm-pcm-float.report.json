@@ -115,7 +115,7 @@
                   "children": [
                     {
                       "name": "TrackEntry",
-                      "value": "audio, A_MS/ACM, 2 channels, 48000 Hz",
+                      "value": "audio, A_MS/ACM, 2 channels, 48,000 Hz",
                       "offset": 115,
                       "length": 59,
                       "children": [
@@ -170,14 +170,14 @@
                                   "length": 2
                                 },
                                 {
-                                  "name": "Samples Per Second",
+                                  "name": "Samples per Second",
                                   "value": 48000,
                                   "unit": "Hz",
                                   "offset": 145,
                                   "length": 4
                                 },
                                 {
-                                  "name": "Average Bytes Per Second",
+                                  "name": "Average Bytes per Second",
                                   "value": 384000,
                                   "unit": "bytes/s",
                                   "offset": 149,
@@ -191,7 +191,7 @@
                                   "length": 2
                                 },
                                 {
-                                  "name": "Bits Per Sample",
+                                  "name": "Bits per Sample",
                                   "value": 32,
                                   "unit": "bits",
                                   "offset": 155,
@@ -1086,7 +1086,7 @@
                       "length": 38463
                     },
                     {
-                      "name": "Bits Per Sample",
+                      "name": "Bits per Sample",
                       "value": 32,
                       "unit": "bits",
                       "offset": 191,

@@ -1,0 +1,161 @@
+{
+ "description": "A plain movie whose two fragments are compressed movie fragment boxes (!mof), which are not decompressed: no samples are read, and the analyzer says why.",
+ "length": 1246,
+ "format": "MP4",
+ "boxes": [
+  [
+   "ftyp",
+   0,
+   24
+  ],
+  [
+   "moov",
+   24,
+   583
+  ],
+  [
+   "moov/mvhd",
+   32,
+   108
+  ],
+  [
+   "moov/trak",
+   140,
+   427
+  ],
+  [
+   "moov/trak/tkhd",
+   148,
+   92
+  ],
+  [
+   "moov/trak/mdia",
+   240,
+   327
+  ],
+  [
+   "moov/trak/mdia/mdhd",
+   248,
+   32
+  ],
+  [
+   "moov/trak/mdia/hdlr",
+   280,
+   45
+  ],
+  [
+   "moov/trak/mdia/minf",
+   325,
+   242
+  ],
+  [
+   "moov/trak/mdia/minf/smhd",
+   333,
+   16
+  ],
+  [
+   "moov/trak/mdia/minf/dinf",
+   349,
+   36
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref",
+   357,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref/url ",
+   373,
+   12
+  ],
+  [
+   "moov/trak/mdia/minf/stbl",
+   385,
+   182
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd",
+   393,
+   106
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a",
+   409,
+   90
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a/esds",
+   445,
+   54
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stts",
+   499,
+   16
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsc",
+   515,
+   16
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsz",
+   531,
+   20
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stco",
+   551,
+   16
+  ],
+  [
+   "moov/mvex",
+   567,
+   40
+  ],
+  [
+   "moov/mvex/trex",
+   575,
+   32
+  ],
+  [
+   "!mof",
+   607,
+   20
+  ],
+  [
+   "mdat",
+   627,
+   591
+  ],
+  [
+   "!mof",
+   1218,
+   20
+  ],
+  [
+   "mdat",
+   1238,
+   8
+  ]
+ ],
+ "streams": [],
+ "units": [],
+ "fields": {},
+ "findings": [
+  [
+   "mp4.fragment-compressed",
+   "2 movie fragments"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": false,
+  "mp4box": false,
+  "faad": null,
+  "skip": {
+   "all": "a damaged or oddly built file, which tools read in their own ways",
+   "mediainfo": "MediaInfo lists the movie's track, whose fragments are compressed."
+  },
+  "mediainfo": false
+ }
+}

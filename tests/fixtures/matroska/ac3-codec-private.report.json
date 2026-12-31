@@ -115,7 +115,7 @@
                   "children": [
                     {
                       "name": "TrackEntry",
-                      "value": "audio, A_AC3, 6 channels, 48000 Hz",
+                      "value": "audio, A_AC3, 6 channels, 48,000 Hz",
                       "offset": 114,
                       "length": 41,
                       "children": [
@@ -648,7 +648,7 @@
                           "length": 7189
                         },
                         {
-                          "name": "Frames With Compression Gain",
+                          "name": "Frames with Compression Gain",
                           "value": 0,
                           "unit": "frames",
                           "offset": 171,
@@ -676,28 +676,28 @@
                           "length": 7189
                         },
                         {
-                          "name": "Blocks With Block Switching",
+                          "name": "Blocks with Block Switching",
                           "value": 0,
                           "unit": "blocks",
                           "offset": 171,
                           "length": 7189
                         },
                         {
-                          "name": "Blocks With Dynamic Range Gain",
+                          "name": "Blocks with Dynamic Range Gain",
                           "value": 0,
                           "unit": "blocks",
                           "offset": 171,
                           "length": 7189
                         },
                         {
-                          "name": "Blocks With Coupling",
+                          "name": "Blocks with Coupling",
                           "value": 24,
                           "unit": "blocks",
                           "offset": 171,
                           "length": 7189
                         },
                         {
-                          "name": "Blocks With Delta Bit Allocation",
+                          "name": "Blocks with Delta Bit Allocation",
                           "value": 0,
                           "unit": "blocks",
                           "offset": 171,
@@ -827,7 +827,7 @@
                             },
                             {
                               "name": "Frame Size Code",
-                              "value": "30 (448 kbps, 1792 bytes)",
+                              "value": "30 (448 kbps, 1,792 bytes)",
                               "offset": 175,
                               "length": 1,
                               "bitOffset": 2,
@@ -3902,7 +3902,7 @@
                             },
                             {
                               "name": "Frame Size Code",
-                              "value": "30 (448 kbps, 1792 bytes)",
+                              "value": "30 (448 kbps, 1,792 bytes)",
                               "offset": 1974,
                               "length": 1,
                               "bitOffset": 2,
@@ -6907,7 +6907,7 @@
                             },
                             {
                               "name": "Frame Size Code",
-                              "value": "30 (448 kbps, 1792 bytes)",
+                              "value": "30 (448 kbps, 1,792 bytes)",
                               "offset": 3773,
                               "length": 1,
                               "bitOffset": 2,
@@ -9457,7 +9457,7 @@
                             },
                             {
                               "name": "Frame Size Code",
-                              "value": "30 (448 kbps, 1792 bytes)",
+                              "value": "30 (448 kbps, 1,792 bytes)",
                               "offset": 5572,
                               "length": 1,
                               "bitOffset": 2,
@@ -12476,7 +12476,7 @@
         ],
         "categorySeries": [
           {
-            "name": "Blocks With Block Switching",
+            "name": "Blocks with Block Switching",
             "concept": "blockSwitching",
             "valueLabel": "block",
             "valuesPerUnit": 6,
@@ -12503,7 +12503,7 @@
             ]
           },
           {
-            "name": "Blocks With Coupling",
+            "name": "Blocks with Coupling",
             "concept": "stereoCoding",
             "valueLabel": "block",
             "valuesPerUnit": 6,

@@ -189,7 +189,7 @@ public class AsfFindingTests
         byte[] data = AsfBuilder.InHeader("minimal", AsfBuilder.EncryptionRecords(1, 5000), extension: true);
         Report report = Analyzer.CreateDefault().Analyze("ace.asf", new MemoryStream(data));
         Finding finding = Assert.Single(report.Findings, f => f.Code == "asf.too-many-entries");
-        Assert.Contains("5000 encrypted object records in record 1 of 1", finding.Message, StringComparison.Ordinal);
+        Assert.Contains("5000 encrypted object records in record 1 of 1", Fixtures.Plain(finding.Message), StringComparison.Ordinal);
         Node encryption = FindNode(report.Root, "Advanced Content Encryption Object")!;
         Assert.Single(encryption.Children, c => c.Name == "Content Encryption Record");
         Node extra = Assert.Single(encryption.Children, c => c.Name == "Extra Data");
@@ -200,8 +200,8 @@ public class AsfFindingTests
 
     // More commands and markers than become nodes: the first ones are nodes, the rest of the object is Extra Data, and the finding names the count.
     [Theory]
-    [InlineData("Script Command Object", "Command", 5000, "5000 commands")]
-    [InlineData("Marker Object", "Marker", 5000, "5000 markers")]
+    [InlineData("Script Command Object", "Command", 5000, "5,000 commands")]
+    [InlineData("Marker Object", "Marker", 5000, "5,000 markers")]
     public void LongListsOfCommandsAndMarkersAreShownAsFarAsTheyAreRead(string objectName, string entryName, int count, string counted)
     {
         byte[] list = objectName == "Marker Object" ? AsfBuilder.MarkersOf(count) : AsfBuilder.CommandsOf(count);
@@ -221,7 +221,7 @@ public class AsfFindingTests
         Report report = Analyzer.CreateDefault().Analyze("list.asf", new MemoryStream(File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "asf", "script-commands-markers.asf"))));
         Node commands = FindNode(report.Root, "Script Command Object")!;
         Assert.Equal(["URL: http://example.invalid/a at 0 ms", "FILENAME: next.asf at 1500 ms", "caption: Chorus \u00e9\u4e2d at 1500 ms", ":  at 4000000000 ms"],
-            commands.Children.Where(c => c.Name == "Command").Select(c => c.Value!.ToString()).ToArray());
+            commands.Children.Where(c => c.Name == "Command").Select(c => Fixtures.Plain(c.Value!.ToString())).ToArray());
         Node markers = FindNode(report.Root, "Marker Object")!;
         Assert.Equal(["Intro", "", "Verse \u00e9\u4e2d", "Outro"], markers.Children.Where(c => c.Name == "Marker").Select(c => c.Value!.ToString()).ToArray());
         Assert.All(commands.Children.Concat(markers.Children).SelectMany(c => c.Children), c => Assert.False(string.IsNullOrEmpty(c.Description)));

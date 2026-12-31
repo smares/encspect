@@ -19,6 +19,8 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
 import minimp3_coded  # noqa: E402
 
+import mediainfo_tool
+
 # Files whose frames minimp3 reads differently from the specification, each with the reason and the offsets of the frames that differ (pinned: a frame that differs and is not
 # listed fails the run, and so does a listed frame that agrees).
 EXPLAINED = {
@@ -85,7 +87,7 @@ def main(argv):
         report = path.with_suffix(".report.json")
         series = []
         if report.exists():
-            streams = json.loads(report.read_text())[0]["streams"]
+            streams = mediainfo_tool.plain(json.loads(report.read_text()))[0]["streams"]
             series = [s for stream in streams for s in stream["series"] if s["name"] == "Coded Bandwidth"]
         if not series:
             left_out.add(path.name)

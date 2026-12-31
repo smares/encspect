@@ -292,14 +292,14 @@
                           "length": 2
                         },
                         {
-                          "name": "Samples Per Second",
+                          "name": "Samples per Second",
                           "value": 44100,
                           "unit": "Hz",
                           "offset": 216,
                           "length": 4
                         },
                         {
-                          "name": "Average Bytes Per Second",
+                          "name": "Average Bytes per Second",
                           "value": 6000,
                           "unit": "bytes/s",
                           "offset": 220,
@@ -313,7 +313,7 @@
                           "length": 2
                         },
                         {
-                          "name": "Bits Per Sample",
+                          "name": "Bits per Sample",
                           "value": 16,
                           "unit": "bits",
                           "offset": 226,
@@ -334,7 +334,7 @@
                           "length": 10,
                           "children": [
                             {
-                              "name": "Samples Per Block",
+                              "name": "Samples per Block",
                               "value": 0,
                               "unit": "samples",
                               "offset": 230,
@@ -347,7 +347,7 @@
                               "length": 2,
                               "children": [
                                 {
-                                  "name": "Uses Exponent VLC",
+                                  "name": "UsesExponentVlc",
                                   "value": true,
                                   "offset": 234,
                                   "length": 1,
@@ -356,7 +356,7 @@
                                   "bitOrder": "leastSignificantFirst"
                                 },
                                 {
-                                  "name": "Uses Bit Reservoir",
+                                  "name": "UsesBitReservoir",
                                   "value": false,
                                   "offset": 234,
                                   "length": 1,
@@ -365,7 +365,7 @@
                                   "bitOrder": "leastSignificantFirst"
                                 },
                                 {
-                                  "name": "Uses Variable Block Length",
+                                  "name": "UsesVariableBlockLength",
                                   "value": false,
                                   "offset": 234,
                                   "length": 1,
@@ -6139,7 +6139,7 @@
                           ]
                         },
                         {
-                          "name": "Uses Bit Reservoir",
+                          "name": "UsesBitReservoir",
                           "value": false,
                           "offset": 490,
                           "length": 16050
@@ -6151,13 +6151,13 @@
                           "length": 16050
                         },
                         {
-                          "name": "Uses Variable Block Length",
+                          "name": "UsesVariableBlockLength",
                           "value": false,
                           "offset": 490,
                           "length": 16050
                         },
                         {
-                          "name": "Uses Noise Substitution",
+                          "name": "UsesNoiseSubstitution",
                           "value": false,
                           "offset": 490,
                           "length": 16050
@@ -6176,7 +6176,7 @@
                           "length": 16050,
                           "children": [
                             {
-                              "name": "2048 samples",
+                              "name": "2,048 samples",
                               "value": "44 blocks (100.0%)",
                               "offset": 490,
                               "length": 16050
@@ -7292,13 +7292,13 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 block, 2071 bits",
+                          "value": "1 block, 2,071 bits",
                           "offset": 570,
                           "length": 259,
                           "children": [
                             {
                               "name": "Block",
-                              "value": "2048 samples",
+                              "value": "2,048 samples",
                               "offset": 570,
                               "length": 259,
                               "children": [
@@ -7328,7 +7328,7 @@
                                 },
                                 {
                                   "name": "Coefficients (channel 1)",
-                                  "value": "406 non-zero, last at 1860",
+                                  "value": "406 non-zero, last at 1,860",
                                   "offset": 575,
                                   "length": 254,
                                   "bitOffset": 4,
@@ -7341,13 +7341,13 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 block, 2215 bits",
+                          "value": "1 block, 2,215 bits",
                           "offset": 865,
                           "length": 277,
                           "children": [
                             {
                               "name": "Block",
-                              "value": "2048 samples",
+                              "value": "2,048 samples",
                               "offset": 865,
                               "length": 277,
                               "children": [
@@ -7377,7 +7377,7 @@
                                 },
                                 {
                                   "name": "Coefficients (channel 1)",
-                                  "value": "443 non-zero, last at 1862",
+                                  "value": "443 non-zero, last at 1,862",
                                   "offset": 870,
                                   "length": 272,
                                   "bitOffset": 4,
@@ -7396,7 +7396,7 @@
                           "children": [
                             {
                               "name": "Block",
-                              "value": "2048 samples",
+                              "value": "2,048 samples",
                               "offset": 1160,
                               "length": 28,
                               "children": [
@@ -7445,7 +7445,7 @@
                           "children": [
                             {
                               "name": "Block",
-                              "value": "2048 samples",
+                              "value": "2,048 samples",
                               "offset": 1455,
                               "length": 36,
                               "children": [
@@ -7488,13 +7488,13 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 block, 2224 bits",
+                          "value": "1 block, 2,224 bits",
                           "offset": 1750,
                           "length": 278,
                           "children": [
                             {
                               "name": "Block",
-                              "value": "2048 samples",
+                              "value": "2,048 samples",
                               "offset": 1750,
                               "length": 278,
                               "children": [
@@ -7524,7 +7524,7 @@
                                 },
                                 {
                                   "name": "Coefficients (channel 1)",
-                                  "value": "553 non-zero, last at 1853",
+                                  "value": "553 non-zero, last at 1,853",
                                   "offset": 1755,
                                   "length": 273,
                                   "bitOffset": 4,
@@ -7537,13 +7537,13 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 block, 2000 bits",
+                          "value": "1 block, 2,000 bits",
                           "offset": 2045,
                           "length": 250,
                           "children": [
                             {
                               "name": "Block",
-                              "value": "2048 samples",
+                              "value": "2,048 samples",
                               "offset": 2045,
                               "length": 250,
                               "children": [
@@ -7573,7 +7573,7 @@
                                 },
                                 {
                                   "name": "Coefficients (channel 1)",
-                                  "value": "485 non-zero, last at 1821",
+                                  "value": "485 non-zero, last at 1,821",
                                   "offset": 2050,
                                   "length": 245,
                                   "bitOffset": 4,
@@ -7592,7 +7592,7 @@
                           "children": [
                             {
                               "name": "Block",
-                              "value": "2048 samples",
+                              "value": "2,048 samples",
                               "offset": 2340,
                               "length": 42,
                               "children": [
@@ -7641,7 +7641,7 @@
                           "children": [
                             {
                               "name": "Block",
-                              "value": "2048 samples",
+                              "value": "2,048 samples",
                               "offset": 2635,
                               "length": 35,
                               "children": [
@@ -7684,13 +7684,13 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 block, 1995 bits",
+                          "value": "1 block, 1,995 bits",
                           "offset": 2930,
                           "length": 250,
                           "children": [
                             {
                               "name": "Block",
-                              "value": "2048 samples",
+                              "value": "2,048 samples",
                               "offset": 2930,
                               "length": 250,
                               "children": [
@@ -7720,7 +7720,7 @@
                                 },
                                 {
                                   "name": "Coefficients (channel 1)",
-                                  "value": "379 non-zero, last at 1853",
+                                  "value": "379 non-zero, last at 1,853",
                                   "offset": 2935,
                                   "length": 245,
                                   "bitOffset": 4,
@@ -7733,13 +7733,13 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 block, 2025 bits",
+                          "value": "1 block, 2,025 bits",
                           "offset": 3225,
                           "length": 254,
                           "children": [
                             {
                               "name": "Block",
-                              "value": "2048 samples",
+                              "value": "2,048 samples",
                               "offset": 3225,
                               "length": 254,
                               "children": [
@@ -7769,7 +7769,7 @@
                                 },
                                 {
                                   "name": "Coefficients (channel 1)",
-                                  "value": "386 non-zero, last at 1854",
+                                  "value": "386 non-zero, last at 1,854",
                                   "offset": 3230,
                                   "length": 249,
                                   "bitOffset": 4,
@@ -7788,7 +7788,7 @@
                           "children": [
                             {
                               "name": "Block",
-                              "value": "2048 samples",
+                              "value": "2,048 samples",
                               "offset": 3770,
                               "length": 33,
                               "children": [
@@ -7837,7 +7837,7 @@
                           "children": [
                             {
                               "name": "Block",
-                              "value": "2048 samples",
+                              "value": "2,048 samples",
                               "offset": 4065,
                               "length": 29,
                               "children": [
@@ -7886,7 +7886,7 @@
                           "children": [
                             {
                               "name": "Block",
-                              "value": "2048 samples",
+                              "value": "2,048 samples",
                               "offset": 4360,
                               "length": 36,
                               "children": [
@@ -7929,13 +7929,13 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 block, 2007 bits",
+                          "value": "1 block, 2,007 bits",
                           "offset": 4655,
                           "length": 251,
                           "children": [
                             {
                               "name": "Block",
-                              "value": "2048 samples",
+                              "value": "2,048 samples",
                               "offset": 4655,
                               "length": 251,
                               "children": [
@@ -7965,7 +7965,7 @@
                                 },
                                 {
                                   "name": "Coefficients (channel 1)",
-                                  "value": "403 non-zero, last at 1855",
+                                  "value": "403 non-zero, last at 1,855",
                                   "offset": 4660,
                                   "length": 246,
                                   "bitOffset": 4,
@@ -7978,13 +7978,13 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 block, 1904 bits",
+                          "value": "1 block, 1,904 bits",
                           "offset": 4950,
                           "length": 238,
                           "children": [
                             {
                               "name": "Block",
-                              "value": "2048 samples",
+                              "value": "2,048 samples",
                               "offset": 4950,
                               "length": 238,
                               "children": [
@@ -8014,7 +8014,7 @@
                                 },
                                 {
                                   "name": "Coefficients (channel 1)",
-                                  "value": "376 non-zero, last at 1857",
+                                  "value": "376 non-zero, last at 1,857",
                                   "offset": 4955,
                                   "length": 233,
                                   "bitOffset": 4,
@@ -8033,7 +8033,7 @@
                           "children": [
                             {
                               "name": "Block",
-                              "value": "2048 samples",
+                              "value": "2,048 samples",
                               "offset": 5245,
                               "length": 35,
                               "children": [
@@ -8082,7 +8082,7 @@
                           "children": [
                             {
                               "name": "Block",
-                              "value": "2048 samples",
+                              "value": "2,048 samples",
                               "offset": 5540,
                               "length": 30,
                               "children": [
@@ -8125,13 +8125,13 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 block, 2218 bits",
+                          "value": "1 block, 2,218 bits",
                           "offset": 5835,
                           "length": 278,
                           "children": [
                             {
                               "name": "Block",
-                              "value": "2048 samples",
+                              "value": "2,048 samples",
                               "offset": 5835,
                               "length": 278,
                               "children": [
@@ -8161,7 +8161,7 @@
                                 },
                                 {
                                   "name": "Coefficients (channel 1)",
-                                  "value": "471 non-zero, last at 1863",
+                                  "value": "471 non-zero, last at 1,863",
                                   "offset": 5840,
                                   "length": 273,
                                   "bitOffset": 4,
@@ -8174,13 +8174,13 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 block, 1882 bits",
+                          "value": "1 block, 1,882 bits",
                           "offset": 6130,
                           "length": 236,
                           "children": [
                             {
                               "name": "Block",
-                              "value": "2048 samples",
+                              "value": "2,048 samples",
                               "offset": 6130,
                               "length": 236,
                               "children": [
@@ -8210,7 +8210,7 @@
                                 },
                                 {
                                   "name": "Coefficients (channel 1)",
-                                  "value": "371 non-zero, last at 1861",
+                                  "value": "371 non-zero, last at 1,861",
                                   "offset": 6135,
                                   "length": 231,
                                   "bitOffset": 4,
@@ -8229,7 +8229,7 @@
                           "children": [
                             {
                               "name": "Block",
-                              "value": "2048 samples",
+                              "value": "2,048 samples",
                               "offset": 6425,
                               "length": 29,
                               "children": [
@@ -8278,7 +8278,7 @@
                           "children": [
                             {
                               "name": "Block",
-                              "value": "2048 samples",
+                              "value": "2,048 samples",
                               "offset": 6970,
                               "length": 35,
                               "children": [
@@ -8327,7 +8327,7 @@
                           "children": [
                             {
                               "name": "Block",
-                              "value": "2048 samples",
+                              "value": "2,048 samples",
                               "offset": 7265,
                               "length": 37,
                               "children": [
@@ -8370,13 +8370,13 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 block, 1963 bits",
+                          "value": "1 block, 1,963 bits",
                           "offset": 7560,
                           "length": 246,
                           "children": [
                             {
                               "name": "Block",
-                              "value": "2048 samples",
+                              "value": "2,048 samples",
                               "offset": 7560,
                               "length": 246,
                               "children": [
@@ -8406,7 +8406,7 @@
                                 },
                                 {
                                   "name": "Coefficients (channel 1)",
-                                  "value": "374 non-zero, last at 1863",
+                                  "value": "374 non-zero, last at 1,863",
                                   "offset": 7565,
                                   "length": 241,
                                   "bitOffset": 4,
@@ -8419,13 +8419,13 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 block, 2208 bits",
+                          "value": "1 block, 2,208 bits",
                           "offset": 7855,
                           "length": 276,
                           "children": [
                             {
                               "name": "Block",
-                              "value": "2048 samples",
+                              "value": "2,048 samples",
                               "offset": 7855,
                               "length": 276,
                               "children": [
@@ -8455,7 +8455,7 @@
                                 },
                                 {
                                   "name": "Coefficients (channel 1)",
-                                  "value": "452 non-zero, last at 1843",
+                                  "value": "452 non-zero, last at 1,843",
                                   "offset": 7860,
                                   "length": 271,
                                   "bitOffset": 4,
@@ -8474,7 +8474,7 @@
                           "children": [
                             {
                               "name": "Block",
-                              "value": "2048 samples",
+                              "value": "2,048 samples",
                               "offset": 8150,
                               "length": 39,
                               "children": [
@@ -8523,7 +8523,7 @@
                           "children": [
                             {
                               "name": "Block",
-                              "value": "2048 samples",
+                              "value": "2,048 samples",
                               "offset": 8445,
                               "length": 25,
                               "children": [
@@ -8566,13 +8566,13 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 block, 2208 bits",
+                          "value": "1 block, 2,208 bits",
                           "offset": 8740,
                           "length": 276,
                           "children": [
                             {
                               "name": "Block",
-                              "value": "2048 samples",
+                              "value": "2,048 samples",
                               "offset": 8740,
                               "length": 276,
                               "children": [
@@ -8602,7 +8602,7 @@
                                 },
                                 {
                                   "name": "Coefficients (channel 1)",
-                                  "value": "546 non-zero, last at 1832",
+                                  "value": "546 non-zero, last at 1,832",
                                   "offset": 8745,
                                   "length": 271,
                                   "bitOffset": 4,
@@ -8615,13 +8615,13 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 block, 2150 bits",
+                          "value": "1 block, 2,150 bits",
                           "offset": 9035,
                           "length": 269,
                           "children": [
                             {
                               "name": "Block",
-                              "value": "2048 samples",
+                              "value": "2,048 samples",
                               "offset": 9035,
                               "length": 269,
                               "children": [
@@ -8651,7 +8651,7 @@
                                 },
                                 {
                                   "name": "Coefficients (channel 1)",
-                                  "value": "537 non-zero, last at 1863",
+                                  "value": "537 non-zero, last at 1,863",
                                   "offset": 9040,
                                   "length": 264,
                                   "bitOffset": 4,
@@ -8670,7 +8670,7 @@
                           "children": [
                             {
                               "name": "Block",
-                              "value": "2048 samples",
+                              "value": "2,048 samples",
                               "offset": 9330,
                               "length": 28,
                               "children": [
@@ -8719,7 +8719,7 @@
                           "children": [
                             {
                               "name": "Block",
-                              "value": "2048 samples",
+                              "value": "2,048 samples",
                               "offset": 9625,
                               "length": 38,
                               "children": [
@@ -8762,13 +8762,13 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 block, 1923 bits",
+                          "value": "1 block, 1,923 bits",
                           "offset": 10170,
                           "length": 241,
                           "children": [
                             {
                               "name": "Block",
-                              "value": "2048 samples",
+                              "value": "2,048 samples",
                               "offset": 10170,
                               "length": 241,
                               "children": [
@@ -8798,7 +8798,7 @@
                                 },
                                 {
                                   "name": "Coefficients (channel 1)",
-                                  "value": "369 non-zero, last at 1839",
+                                  "value": "369 non-zero, last at 1,839",
                                   "offset": 10175,
                                   "length": 236,
                                   "bitOffset": 4,
@@ -8811,13 +8811,13 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 block, 2053 bits",
+                          "value": "1 block, 2,053 bits",
                           "offset": 10465,
                           "length": 257,
                           "children": [
                             {
                               "name": "Block",
-                              "value": "2048 samples",
+                              "value": "2,048 samples",
                               "offset": 10465,
                               "length": 257,
                               "children": [
@@ -8847,7 +8847,7 @@
                                 },
                                 {
                                   "name": "Coefficients (channel 1)",
-                                  "value": "406 non-zero, last at 1851",
+                                  "value": "406 non-zero, last at 1,851",
                                   "offset": 10470,
                                   "length": 252,
                                   "bitOffset": 4,
@@ -8866,7 +8866,7 @@
                           "children": [
                             {
                               "name": "Block",
-                              "value": "2048 samples",
+                              "value": "2,048 samples",
                               "offset": 10760,
                               "length": 36,
                               "children": [
@@ -8915,7 +8915,7 @@
                           "children": [
                             {
                               "name": "Block",
-                              "value": "2048 samples",
+                              "value": "2,048 samples",
                               "offset": 11055,
                               "length": 31,
                               "children": [
@@ -8964,7 +8964,7 @@
                           "children": [
                             {
                               "name": "Block",
-                              "value": "2048 samples",
+                              "value": "2,048 samples",
                               "offset": 11350,
                               "length": 30,
                               "children": [
@@ -9007,13 +9007,13 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 block, 1991 bits",
+                          "value": "1 block, 1,991 bits",
                           "offset": 11645,
                           "length": 249,
                           "children": [
                             {
                               "name": "Block",
-                              "value": "2048 samples",
+                              "value": "2,048 samples",
                               "offset": 11645,
                               "length": 249,
                               "children": [
@@ -9043,7 +9043,7 @@
                                 },
                                 {
                                   "name": "Coefficients (channel 1)",
-                                  "value": "401 non-zero, last at 1850",
+                                  "value": "401 non-zero, last at 1,850",
                                   "offset": 11650,
                                   "length": 244,
                                   "bitOffset": 4,
@@ -9056,13 +9056,13 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 block, 2159 bits",
+                          "value": "1 block, 2,159 bits",
                           "offset": 11940,
                           "length": 270,
                           "children": [
                             {
                               "name": "Block",
-                              "value": "2048 samples",
+                              "value": "2,048 samples",
                               "offset": 11940,
                               "length": 270,
                               "children": [
@@ -9092,7 +9092,7 @@
                                 },
                                 {
                                   "name": "Coefficients (channel 1)",
-                                  "value": "451 non-zero, last at 1852",
+                                  "value": "451 non-zero, last at 1,852",
                                   "offset": 11945,
                                   "length": 265,
                                   "bitOffset": 4,
@@ -9111,7 +9111,7 @@
                           "children": [
                             {
                               "name": "Block",
-                              "value": "2048 samples",
+                              "value": "2,048 samples",
                               "offset": 12235,
                               "length": 32,
                               "children": [
@@ -9160,7 +9160,7 @@
                           "children": [
                             {
                               "name": "Block",
-                              "value": "2048 samples",
+                              "value": "2,048 samples",
                               "offset": 12530,
                               "length": 35,
                               "children": [
@@ -9203,13 +9203,13 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 block, 2206 bits",
+                          "value": "1 block, 2,206 bits",
                           "offset": 12825,
                           "length": 276,
                           "children": [
                             {
                               "name": "Block",
-                              "value": "2048 samples",
+                              "value": "2,048 samples",
                               "offset": 12825,
                               "length": 276,
                               "children": [
@@ -9239,7 +9239,7 @@
                                 },
                                 {
                                   "name": "Coefficients (channel 1)",
-                                  "value": "487 non-zero, last at 1856",
+                                  "value": "487 non-zero, last at 1,856",
                                   "offset": 12830,
                                   "length": 271,
                                   "bitOffset": 4,
@@ -9252,13 +9252,13 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 block, 1929 bits",
+                          "value": "1 block, 1,929 bits",
                           "offset": 13371,
                           "length": 242,
                           "children": [
                             {
                               "name": "Block",
-                              "value": "2048 samples",
+                              "value": "2,048 samples",
                               "offset": 13371,
                               "length": 242,
                               "children": [
@@ -9288,7 +9288,7 @@
                                 },
                                 {
                                   "name": "Coefficients (channel 1)",
-                                  "value": "397 non-zero, last at 1853",
+                                  "value": "397 non-zero, last at 1,853",
                                   "offset": 13376,
                                   "length": 237,
                                   "bitOffset": 4,
@@ -9307,7 +9307,7 @@
                           "children": [
                             {
                               "name": "Block",
-                              "value": "2048 samples",
+                              "value": "2,048 samples",
                               "offset": 13666,
                               "length": 37,
                               "children": [
@@ -9356,7 +9356,7 @@
                           "children": [
                             {
                               "name": "Block",
-                              "value": "2048 samples",
+                              "value": "2,048 samples",
                               "offset": 13961,
                               "length": 28,
                               "children": [
@@ -9399,13 +9399,13 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 block, 1185 bits",
+                          "value": "1 block, 1,185 bits",
                           "offset": 14256,
                           "length": 149,
                           "children": [
                             {
                               "name": "Block",
-                              "value": "2048 samples",
+                              "value": "2,048 samples",
                               "offset": 14256,
                               "length": 149,
                               "children": [
@@ -9927,7 +9927,7 @@
             "valueLabel": "block",
             "categories": [
               {
-                "name": "2048 samples",
+                "name": "2,048 samples",
                 "count": 44
               }
             ],

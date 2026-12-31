@@ -532,7 +532,7 @@
                                 },
                                 {
                                   "name": "Codebook 6",
-                                  "value": "1009 bands (16.3%)",
+                                  "value": "1,009 bands (16.3%)",
                                   "offset": 44,
                                   "length": 24032
                                 },
@@ -748,7 +748,7 @@
                               ]
                             },
                             {
-                              "name": "Frames With Dynamic Range Gain",
+                              "name": "Frames with Dynamic Range Gain",
                               "value": 66,
                               "unit": "blocks",
                               "offset": 44,
@@ -34540,7 +34540,7 @@
                     },
                     {
                       "name": "Duration",
-                      "value": "67584 (1.533 s)",
+                      "value": "67,584 (1.533 s)",
                       "offset": 24108,
                       "length": 4
                     },
@@ -34649,7 +34649,7 @@
                         },
                         {
                           "name": "Duration",
-                          "value": "67584 (1.533 s)",
+                          "value": "67,584 (1.533 s)",
                           "offset": 24228,
                           "length": 4
                         },
@@ -34755,7 +34755,7 @@
                               "children": [
                                 {
                                   "name": "Segment Duration",
-                                  "value": "66150 (1.500 s)",
+                                  "value": "66,150 (1.500 s)",
                                   "offset": 24316,
                                   "length": 4
                                 },
@@ -34849,7 +34849,7 @@
                             },
                             {
                               "name": "Duration",
-                              "value": "67584 (1.533 s)",
+                              "value": "67,584 (1.533 s)",
                               "offset": 24360,
                               "length": 4
                             },
@@ -35444,7 +35444,7 @@
                                 },
                                 {
                                   "name": "stts",
-                                  "value": "66 samples, 67584 (1.533 s)",
+                                  "value": "66 samples, 67,584 (1.533 s)",
                                   "offset": 24572,
                                   "length": 24,
                                   "children": [
@@ -35481,7 +35481,7 @@
                                     },
                                     {
                                       "name": "Entry",
-                                      "value": "66 × 1024",
+                                      "value": "66 × 1,024",
                                       "offset": 24588,
                                       "length": 8,
                                       "children": [
@@ -35551,7 +35551,7 @@
                                           "length": 4
                                         },
                                         {
-                                          "name": "Samples Per Chunk",
+                                          "name": "Samples per Chunk",
                                           "value": 66,
                                           "offset": 24616,
                                           "length": 4
@@ -37817,7 +37817,7 @@
       {
         "severity": "Warning",
         "code": "mp4.duration-mismatch",
-        "message": "The tkhd box of track 1 gives a duration of 67584 (1.533 s), but its edit list comes to 1.500 s.",
+        "message": "The tkhd box of track 1 gives a duration of 67,584 (1.533 s), but its edit list comes to 1.500 s.",
         "offset": 24200,
         "length": 92,
         "path": [

@@ -98,7 +98,7 @@
                   "length": 9974
                 },
                 {
-                  "name": "Bits Per Sample",
+                  "name": "Bits per Sample",
                   "value": 16,
                   "unit": "bits",
                   "offset": 0,
@@ -250,7 +250,7 @@
                   "length": 9974
                 },
                 {
-                  "name": "Channels With Wasted Bits",
+                  "name": "Channels with Wasted Bits",
                   "value": 2,
                   "unit": "channels",
                   "offset": 0,
@@ -399,7 +399,7 @@
                   "bitOrder": "leastSignificantFirst"
                 },
                 {
-                  "name": "Bits Per Sample",
+                  "name": "Bits per Sample",
                   "value": 16,
                   "unit": "bits",
                   "offset": 16,
@@ -905,7 +905,7 @@
                           "bitOrder": "leastSignificantFirst"
                         },
                         {
-                          "name": "Bits Per Sample",
+                          "name": "Bits per Sample",
                           "value": 16,
                           "unit": "bits",
                           "offset": 121,
@@ -1152,7 +1152,7 @@
                           "bitOrder": "leastSignificantFirst"
                         },
                         {
-                          "name": "Bits Per Sample",
+                          "name": "Bits per Sample",
                           "value": 16,
                           "unit": "bits",
                           "offset": 4239,
@@ -1488,7 +1488,7 @@
             ]
           },
           {
-            "name": "Channels With Wasted Bits",
+            "name": "Channels with Wasted Bits",
             "valueLabel": "channel",
             "categories": [
               {
@@ -1522,7 +1522,7 @@
       {
         "severity": "Warning",
         "code": "tak.audio-cut",
-        "message": "The last frame info states that the last frame ends at 0x2ADE, but the data ends 1000 bytes before: the file is cut in the audio.",
+        "message": "The last frame info states that the last frame ends at 0x2ADE, but the data ends 1,000 bytes before: the file is cut in the audio.",
         "offset": 0,
         "length": 9974,
         "path": [
@@ -1533,7 +1533,7 @@
       {
         "severity": "Warning",
         "code": "tak.frame-cut",
-        "message": "The data ends inside the frame at 0x1080, after 5750 bytes of it, so its data CRC-24 is not compared.",
+        "message": "The data ends inside the frame at 0x1080, after 5,750 bytes of it, so its data CRC-24 is not compared.",
         "offset": 4224,
         "length": 5750,
         "path": [

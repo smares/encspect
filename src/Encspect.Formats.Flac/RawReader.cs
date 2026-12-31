@@ -126,7 +126,7 @@ internal static class RawReader
             further = new Node("Further Metadata Blocks", moreStart, moreEnd - moreStart, NodeValue.Integer(more, "blocks", "block")) { Description = Explain.FurtherMetadataBlocks, Topic = Topics.MetadataBlocks };
             s.AddLeading(further);
             int count = more;
-            s.Findings.Add(Severity.Info, "flac.metadata-blocks-not-listed", s.Stream, _ => $"The report lists the first {Encspect.Formats.Flac.Metadata.MaxListedBlocks} metadata blocks; {Counts.Of(count, "more", "more")} {Counts.Agree(count, "is", "are")} read but not listed.");
+            s.Findings.Add(Severity.Info, "flac.metadata-blocks-not-listed", s.Stream, _ => $"The report lists the first {Counts.Number(Encspect.Formats.Flac.Metadata.MaxListedBlocks)} metadata blocks; {Counts.Of(count, "more", "more")} {Counts.Agree(count, "is", "are")} read but not listed.");
         }
 
         if (s.Info is null)

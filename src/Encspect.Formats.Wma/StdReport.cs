@@ -18,15 +18,15 @@ internal static class StdReport
         Node Add(string name, NodeValue value, string description, Node? to = null, string? topic = null) =>
             (to ?? statistics).Add(new Node(name, parent.Offset, parent.Length, value) { Description = description, Topic = topic ?? Topics.WmaStandard });
 
-        Add("Superframes", NodeValue.Integer(stream.Superframes.Count), StdText.StatSuperframes);
-        Add("Frames", NodeValue.Integer(stream.FramesRead), StdText.StatFrames);
+        Add("Superframes", NodeValue.Count(stream.Superframes.Count), StdText.StatSuperframes);
+        Add("Frames", NodeValue.Count(stream.FramesRead), StdText.StatFrames);
         if (stream.InvalidFrames > 0)
         {
-            Add("Invalid Frames", NodeValue.Integer(stream.InvalidFrames), StdText.StatInvalidFrames);
+            Add("Invalid Frames", NodeValue.Count(stream.InvalidFrames), StdText.StatInvalidFrames);
         }
 
         Add("Frame Length", NodeValue.Integer(p.FrameLength, "samples"), StdText.StatFrameLength);
-        Add("Samples", NodeValue.Integer(samples, "samples"), stream.IsRuleApplicable ? StdText.StatSamplesDecoder : StdText.StatSamples);
+        Add("Samples", NodeValue.Integer(samples, "samples"), stream.IsRuleApplicable ? StdText.StatSamplesDecoder : p.UsesBitReservoir && !stream.HasAnnouncedLast ? StdText.StatSamplesWithoutAnnouncedLast : StdText.StatSamples);
         if (stream.LostSamples > 0)
         {
             Add("Lost Samples", StreamInfo.LostSamplesValue(stream.LostSamples, CodedSamples(p, stream, samples), p.SampleRate), StreamInfo.LostSamplesDescription, topic: StreamInfo.LostSamplesTopic);
@@ -54,11 +54,11 @@ internal static class StdReport
             stream.Distribution.AddTo(statistics, (name, value, description) => new Node(name, parent.Offset, parent.Length, value) { Description = description, Topic = Topics.WmaStandard }, "Frame", "Frames", configuration?.IsVbr);
         }
 
-        Add("Uses Bit Reservoir", NodeValue.Boolean(p.UsesBitReservoir), StdText.StatUsesBitReservoir);
+        Add("UsesBitReservoir", NodeValue.Boolean(p.UsesBitReservoir), StdText.StatUsesBitReservoir);
         if (p.UsesBitReservoir)
         {
-            Add("Frames per Superframe", NodeValue.Integer(stream.MaxFramesPerSuperframe), StdText.StatFramesPerSuperframe);
-            Add("Frames Spanning Superframes", NodeValue.Integer(stream.SpanningFrames), StdText.StatFramesSpanning);
+            Add("Frames per Superframe", NodeValue.Count(stream.MaxFramesPerSuperframe), StdText.StatFramesPerSuperframe);
+            Add("Frames Spanning Superframes", NodeValue.Count(stream.SpanningFrames), StdText.StatFramesSpanning);
             // The fill as each superframe starts: what the one before left for it, as the series shows it.
             long largest = 0;
             long sum = 0;
@@ -73,20 +73,20 @@ internal static class StdReport
             Add("Average Reservoir Fill", NodeValue.Decimal((double)sum / stream.Superframes.Count, 1, "bytes"), StdText.StatAverageReservoir);
             if (stream.FillerFrames > 0)
             {
-                Add("Frames Followed by Filler", NodeValue.Integer(stream.FillerFrames), StdText.StatFramesFollowedByFiller);
+                Add("Frames Followed by Filler", NodeValue.Count(stream.FillerFrames), StdText.StatFramesFollowedByFiller);
                 Add("Filler Bits", NodeValue.Integer(stream.FillerBits, "bits"), StdText.StatFillerBits);
             }
 
             if (stream.InsideFrame > 0)
             {
-                Add("Superframes Inside a Frame", NodeValue.Integer(stream.InsideFrame), StdText.StatSuperframesInsideFrame);
+                Add("Superframes Inside a Frame", NodeValue.Count(stream.InsideFrame), StdText.StatSuperframesInsideFrame);
             }
         }
 
         Add("Exponent Coding", p.UsesScaleFactorExponents ? "scale factor codes" : "line spectral pairs", StdText.StatExponentCoding);
-        Add("Uses Variable Block Length", NodeValue.Boolean(p.UsesVariableBlocks), StdText.StatUsesVariableBlockLength);
-        Add("Uses Noise Substitution", NodeValue.Boolean(p.UsesNoiseSubstitution), StdText.StatUsesNoiseSubstitution);
-        Add("Blocks", NodeValue.Integer(totals.Blocks), StdText.StatBlocks);
+        Add("UsesVariableBlockLength", NodeValue.Boolean(p.UsesVariableBlocks), StdText.StatUsesVariableBlockLength);
+        Add("UsesNoiseSubstitution", NodeValue.Boolean(p.UsesNoiseSubstitution), StdText.StatUsesNoiseSubstitution);
+        Add("Blocks", NodeValue.Count(totals.Blocks), StdText.StatBlocks);
 
         int seen = totals.BySize.Count(c => c > 0);
         Node sizes = Add("Block Sizes", NodeValue.Integer(seen, "sizes"), StdText.StatBlockSizes);
@@ -94,7 +94,7 @@ internal static class StdReport
         {
             if (totals.BySize[k] > 0)
             {
-                Add($"{p.BlockLength(k).ToString(CultureInfo.InvariantCulture)} samples", Share(totals.BySize[k], totals.Blocks), StdText.StatBlockSizes, sizes);
+                Add($"{Counts.Number(p.BlockLength(k))} samples", Share(totals.BySize[k], totals.Blocks), StdText.StatBlockSizes, sizes);
             }
         }
 
@@ -110,16 +110,16 @@ internal static class StdReport
             Add("Noise-Substituted Blocks", Share(totals.NoiseSubstituted, totals.Blocks), StdText.StatNoiseSubstitutedBlocks);
         }
 
-        Add("Blocks without Coded Channels", NodeValue.Integer(totals.WithoutCodedChannels), StdText.StatBlocksWithoutCoded);
-        Add("Blocks Reusing Exponents", NodeValue.Integer(totals.ReusingExponents), StdText.StatBlocksReusingExponents);
+        Add("Blocks without Coded Channels", NodeValue.Count(totals.WithoutCodedChannels), StdText.StatBlocksWithoutCoded);
+        Add("Blocks Reusing Exponents", NodeValue.Count(totals.ReusingExponents), StdText.StatBlocksReusingExponents);
         if (totals.HasGain)
         {
             Add("Smallest Total Gain", NodeValue.Integer(totals.SmallestGain), StdText.StatSmallestGain);
             Add("Largest Total Gain", NodeValue.Integer(totals.LargestGain), StdText.StatLargestGain);
         }
 
-        Add("Non-Zero Coefficients", NodeValue.Integer(totals.NonZero), StdText.StatNonZero);
-        Add("Escape-Coded Coefficients", NodeValue.Integer(totals.Escapes), StdText.StatEscapes);
+        Add("Non-Zero Coefficients", NodeValue.Count(totals.NonZero), StdText.StatNonZero);
+        Add("Escape-Coded Coefficients", NodeValue.Count(totals.Escapes), StdText.StatEscapes);
         stream.Blocks.AddBandwidthTo(statistics, (name, value, description, topic) => new Node(name, parent.Offset, parent.Length, value) { Description = description, Topic = topic ?? Topics.WmaStandard });
         stream.Blocks.AddNoiseLevelTo(statistics, (name, value, description, topic) => new Node(name, parent.Offset, parent.Length, value) { Description = description, Topic = topic ?? Topics.WmaStandard });
     }

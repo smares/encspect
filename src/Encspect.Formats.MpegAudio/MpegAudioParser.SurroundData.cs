@@ -123,7 +123,7 @@ public sealed partial class MpegAudioParser
 
         foreach ((int type, int from, int to) in data.Skipped)
         {
-            fields.Add(element, "Skipped Layer", from, to, $"{LayerName(type)}, {to - from} bits", ExplainSurround.Skipped);
+            fields.Add(element, "Skipped Layer", from, to, $"{LayerName(type)}, {Counts.Number(to - from)} bits", ExplainSurround.Skipped);
         }
 
         fields.Add(element, "Padding", data.PaddingFrom, data.PaddingTo, NodeValue.Integer(data.PaddingTo - data.PaddingFrom, "bits", "bit"), ExplainSurround.Padding);
@@ -162,7 +162,7 @@ public sealed partial class MpegAudioParser
         {
             SurroundLayer layer = config.Layers[i];
             int width = i == 0 ? 0 : 6 + (i < config.Layers.Length - 1 ? (layer.SizeBits > 0 ? 5 : 1) : 0);
-            string text = layer.SizeBits > 0 ? $"{LayerName(layer.Type)}, size field of {layer.SizeBits} bits" : LayerName(layer.Type);
+            string text = layer.SizeBits > 0 ? $"{LayerName(layer.Type)}, size field of {Counts.Number(layer.SizeBits)} bits" : LayerName(layer.Type);
             // The first layer is always the parameter block and takes no bits here.
             fields.Add(layers, $"Layer {i + 1}", i == 0 ? at - 1 : at, i == 0 ? at : at + width, text, ExplainSurround.Layer);
             at += width;
@@ -321,7 +321,7 @@ public sealed partial class MpegAudioParser
     }
 
     // What the elements with a right CRC hold that cannot be applied.
-    private static void ReportSurroundData(StreamState state, SurroundScan scan)
+    private static void ReportSurroundData(StreamState state, SurroundScan scan, bool isDecodedAsMp3Hd)
     {
         for (int at = 0; at < scan.Records.Count; at++)
         {
@@ -345,16 +345,16 @@ public sealed partial class MpegAudioParser
                         _ => "data that end early",
                     };
                     state.Findings.Add(Severity.Warning, "mpeg-audio.mp3-surround-data-invalid", SurroundFindingNode(scan, index), count =>
-                        $"{Frames(count, "has", "have")} an MP3 Surround element with a right CRC-12 that breaks a rule of its syntax, the first at {At()}, which has {rule}; such a frame is written as the stereo downmix.");
+                        $"{Frames(count, "has", "have")} an MP3 Surround element with a right CRC-12 that breaks a rule of its syntax, the first at {At()}, which has {rule}{(isDecodedAsMp3Hd ? "" : "; such a frame is written as the stereo downmix")}.");
                     break;
                 case SurroundDecision.NoConfiguration:
                 case SurroundDecision.Unsupported:
                     state.Findings.Add(Severity.Warning, "mpeg-audio.mp3-surround-configuration", SurroundFindingNode(scan, index), count =>
-                        $"{Frames(count, "has", "have")} an MP3 Surround element under a configuration that is missing or not supported, the first at {At()}; such a frame is written as the stereo downmix.");
+                        $"{Frames(count, "has", "have")} an MP3 Surround element under a configuration that is missing or not supported, the first at {At()}{(isDecodedAsMp3Hd ? "" : "; such a frame is written as the stereo downmix")}.");
                     break;
                 case SurroundDecision.Waits:
                     state.Findings.Add(Severity.Warning, "mpeg-audio.mp3-surround-waits", SurroundFindingNode(scan, index), count =>
-                        $"{Frames(count, "has", "have")} an MP3 Surround element with differences over time to an element that is missing or invalid, the first at {At()}; such a frame is written as the stereo downmix until every level is known again.");
+                        $"{Frames(count, "has", "have")} an MP3 Surround element with differences over time to an element that is missing or invalid, the first at {At()}{(isDecodedAsMp3Hd ? "" : "; such a frame is written as the stereo downmix until every level is known again")}.");
                     break;
             }
 

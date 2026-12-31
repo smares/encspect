@@ -363,7 +363,7 @@
                             },
                             {
                               "name": "Duration",
-                              "value": "1440 (0.060 s)",
+                              "value": "1,440 (0.060 s)",
                               "offset": 276,
                               "length": 4
                             },
@@ -1069,7 +1069,7 @@
                                 },
                                 {
                                   "name": "stts",
-                                  "value": "3 samples, 1440 (0.060 s)",
+                                  "value": "3 samples, 1,440 (0.060 s)",
                                   "offset": 504,
                                   "length": 24,
                                   "children": [
@@ -1176,7 +1176,7 @@
                                           "length": 4
                                         },
                                         {
-                                          "name": "Samples Per Chunk",
+                                          "name": "Samples per Chunk",
                                           "value": 3,
                                           "offset": 548,
                                           "length": 4
@@ -1750,7 +1750,7 @@
                                 },
                                 {
                                   "name": "SBR Data Rate",
-                                  "value": "5133 bit/s (4.1% of the stream's bits)",
+                                  "value": "5,133 bit/s (4.1% of the stream's bits)",
                                   "offset": 616,
                                   "length": 932
                                 },
@@ -1856,13 +1856,13 @@
                                 },
                                 {
                                   "name": "Start Frequency",
-                                  "value": "5 (QMF band 13, about 4875 Hz)",
+                                  "value": "5 (QMF band 13, about 4,875 Hz)",
                                   "offset": 616,
                                   "length": 932
                                 },
                                 {
                                   "name": "Stop Frequency",
-                                  "value": "9 (QMF band 45, about 16875 Hz)",
+                                  "value": "9 (QMF band 45, about 16,875 Hz)",
                                   "offset": 616,
                                   "length": 932
                                 },
@@ -1880,7 +1880,7 @@
                                 },
                                 {
                                   "name": "Replicated Range",
-                                  "value": "4875 to 16875 Hz",
+                                  "value": "4,875 to 16,875 Hz",
                                   "offset": 616,
                                   "length": 932,
                                   "children": [

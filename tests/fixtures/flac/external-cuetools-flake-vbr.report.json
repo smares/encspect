@@ -106,7 +106,7 @@
                   "bitLength": 3
                 },
                 {
-                  "name": "Bits Per Sample",
+                  "name": "Bits per Sample",
                   "value": 16,
                   "unit": "bits",
                   "offset": 20,
@@ -124,7 +124,7 @@
                   "bitLength": 36
                 },
                 {
-                  "name": "MD5 Signature",
+                  "name": "MD5 Checksum",
                   "value": "a3635758aafbe38a993c291592484caf",
                   "offset": 26,
                   "length": 16
@@ -414,7 +414,7 @@
                   "length": 14591
                 },
                 {
-                  "name": "Bits Per Sample",
+                  "name": "Bits per Sample",
                   "value": 16,
                   "unit": "bits",
                   "offset": 0,
@@ -513,7 +513,7 @@
                   "length": 14591
                 },
                 {
-                  "name": "Subframes With Wasted Bits",
+                  "name": "Subframes with Wasted Bits",
                   "value": "2 subframes (33.3%)",
                   "offset": 0,
                   "length": 14591
@@ -540,7 +540,7 @@
                   ]
                 },
                 {
-                  "name": "Rice With 5-Bit Parameters",
+                  "name": "Rice with 5-Bit Parameters",
                   "value": "0 subframes (0.0%)",
                   "offset": 0,
                   "length": 14591
@@ -567,7 +567,7 @@
                   "length": 14591
                 },
                 {
-                  "name": "MD5 Signature",
+                  "name": "MD5 Checksum",
                   "value": "a3635758aafbe38a993c291592484caf",
                   "offset": 0,
                   "length": 14591
@@ -631,7 +631,7 @@
                       "length": 14591
                     },
                     {
-                      "name": "1184 to 1215 kbps",
+                      "name": "1,184 to 1,215 kbps",
                       "value": "1 frame (33.3%)",
                       "offset": 0,
                       "length": 14591
@@ -1051,7 +1051,7 @@
             ]
           },
           {
-            "name": "Rice With 5-Bit Parameters",
+            "name": "Rice with 5-Bit Parameters",
             "valueLabel": "subframe",
             "categories": [
               {
@@ -1083,7 +1083,7 @@
             ]
           },
           {
-            "name": "Subframes With Wasted Bits",
+            "name": "Subframes with Wasted Bits",
             "valueLabel": "subframe",
             "categories": [
               {
@@ -1121,7 +1121,7 @@
       {
         "severity": "Warning",
         "code": "flac.streaminfo-invalid",
-        "message": "The STREAMINFO block at 0x4 states a block size below 16 samples (0 to 4096), the least the specification allows.",
+        "message": "The STREAMINFO block at 0x4 states a block size below 16 samples (0 to 4,096), the least the specification allows.",
         "offset": 4,
         "length": 38,
         "path": [

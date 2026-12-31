@@ -1983,7 +1983,7 @@
                 {
                   "name": "Page",
                   "kind": "Frame",
-                  "value": "serial 0x0F0F0041, sequence 2, granule 19200",
+                  "value": "serial 0x0F0F0041, sequence 2, granule 19,200",
                   "offset": 129,
                   "length": 2867,
                   "children": [
@@ -2343,7 +2343,7 @@
                 {
                   "name": "Page",
                   "kind": "Frame",
-                  "value": "serial 0x0F0F0041, sequence 3, granule 28600, end of stream, cut short",
+                  "value": "serial 0x0F0F0041, sequence 3, granule 28,600, end of stream, cut short",
                   "offset": 2996,
                   "length": 692,
                   "children": [
@@ -3070,7 +3070,7 @@
       {
         "severity": "Warning",
         "code": "ogg.page-truncated",
-        "message": "The page at 0xBB4 is cut short after 692 bytes of 1447 bytes; decoders drop it with its packets.",
+        "message": "The page at 0xBB4 is cut short after 692 bytes of 1,447 bytes; decoders drop it with its packets.",
         "offset": 2996,
         "length": 692,
         "path": [

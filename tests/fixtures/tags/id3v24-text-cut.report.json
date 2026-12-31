@@ -70,6 +70,7 @@
                 {
                   "name": "Size",
                   "value": 1048627,
+                  "unit": "bytes",
                   "offset": 6,
                   "length": 4
                 }
@@ -95,6 +96,7 @@
                     {
                       "name": "Size",
                       "value": 7,
+                      "unit": "bytes",
                       "offset": 14,
                       "length": 4
                     },
@@ -190,6 +192,7 @@
                     {
                       "name": "Size",
                       "value": 1048592,
+                      "unit": "bytes",
                       "offset": 31,
                       "length": 4
                     },
@@ -298,7 +301,7 @@
                 },
                 {
                   "name": "Evidence",
-                  "value": "Syncsafe size of 1048627 bytes",
+                  "value": "Syncsafe size of 1,048,627 bytes",
                   "offset": 6,
                   "length": 4
                 },
@@ -336,7 +339,7 @@
       {
         "severity": "Info",
         "code": "id3v2.frame-text-cut",
-        "message": "Frame USLT holds 1048587 bytes of text; the first 1048571 are decoded and shown, up to the analyzer's limit for one frame.",
+        "message": "Frame USLT holds 1,048,587 bytes of text; the first 1,048,571 are decoded and shown, up to the analyzer's limit for one frame.",
         "offset": 27,
         "length": 1048602,
         "path": [

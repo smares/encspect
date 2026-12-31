@@ -1,17 +1,8 @@
 {
  "goldens": [
-  "tests/fixtures/flac/built-channel-code-reserved.report.json",
-  "tests/fixtures/flac/built-fixed-unequal-sizes-gap.report.json",
-  "tests/fixtures/flac/built-frames-swapped-md5-zero.report.json",
-  "tests/fixtures/flac/built-frames-swapped.report.json",
-  "tests/fixtures/flac/built-gap-frames-removed.report.json",
-  "tests/fixtures/flac/built-gap-md5-zero.report.json",
-  "tests/fixtures/flac/built-old-variable-second-damaged.report.json",
-  "tests/fixtures/flac/built-old-variable-second-removed.report.json",
   "tests/fixtures/flac/built-residual-bit-flipped.measure.json"
  ],
  "changed": [
-  {"scope": "measurement", "path": [], "fields": ["reason"], "to": "1 frame was not decoded, and the decoder delivered 19904 samples against the 19904 it counted as decoded", "goldens": ["tests/fixtures/flac/built-residual-bit-flipped.measure.json"], "reason": "Numbers in this message are written with plain digits."},
-  {"scope": "finding", "code": "flac.sample-number-discontinuity", "fields": ["message"], "goldens": ["tests/fixtures/flac/built-channel-code-reserved.report.json", "tests/fixtures/flac/built-fixed-unequal-sizes-gap.report.json", "tests/fixtures/flac/built-frames-swapped-md5-zero.report.json", "tests/fixtures/flac/built-frames-swapped.report.json", "tests/fixtures/flac/built-gap-frames-removed.report.json", "tests/fixtures/flac/built-gap-md5-zero.report.json", "tests/fixtures/flac/built-old-variable-second-damaged.report.json", "tests/fixtures/flac/built-old-variable-second-removed.report.json"], "reason": "The message says how long the missing samples are."}
+  {"scope": "measurement", "path": [], "fields": ["reason"], "to": "1 frame was not decoded", "goldens": ["tests/fixtures/flac/built-residual-bit-flipped.measure.json"], "reason": "The reason names the frames not decoded alone where the sample counts agree."}
  ]
 }

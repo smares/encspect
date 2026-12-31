@@ -34,6 +34,8 @@ import tempfile
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import libxaac_tool  # noqa: E402
 
+import mediainfo_tool
+
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 FIXTURES = ROOT / "tests/fixtures/aac"
 
@@ -222,7 +224,7 @@ def walk(node, visit):
 def analyzer_trace(encspect, path):
     """The analyzer's blocks, each {"dri": payloads, "dse": entries}: every field is the raw bits at its node's position in the file (so a formatted value is never compared); a
     data stream element whose first data byte is the sync 0xBC (libxaac's own test) is an entry, None where the analyzer leaves it as bytes."""
-    report = json.loads(subprocess.run([str(encspect), "--json", str(path)], capture_output=True, text=True, check=True).stdout)
+    report = mediainfo_tool.plain(json.loads(subprocess.run([str(encspect), "--json", str(path)], capture_output=True, text=True, check=True).stdout))
     root = (report[0] if isinstance(report, list) else report)["root"]
     data = pathlib.Path(path).read_bytes()
     blocks = []

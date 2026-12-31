@@ -26,6 +26,9 @@ internal enum PageStatus : byte
 
     // A page of a stream beyond the region's limit: recorded, not followed.
     Untracked = 64,
+
+    // Beside Truncated: another page starts inside this one, so bytes of it are lost or its segment table is wrong, and its stated CRC does not fit what is there.
+    CutByPage = 128,
 }
 
 // One page or gap, 56 bytes (the fields run from the widest to the narrowest, so no padding): a long file has one per few kilobytes, and nothing else per page is
@@ -311,7 +314,7 @@ public sealed partial class OggParser
         if (stream.LastGranulePage >= 0)
         {
             ref readonly PageRecord page = ref region.Pages[stream.LastGranulePage];
-            node.Add(new Node("Last Granule Position", page.Offset + 6, 8, NodeValue.Integer(page.Granule))
+            node.Add(new Node("Last Granule Position", page.Offset + 6, 8, NodeValue.Count(page.Granule))
             {
                 Description = Explain.LastGranulePosition,
                 Topic = Topics.GranulePosition,
@@ -400,7 +403,7 @@ public sealed partial class OggParser
         private int _length;
         private bool _gap;
 
-        // A byte of the packet lies on a page that failed its CRC (MappedBytes.FailsChecksum).
+        // A byte of the packet lies on a page that failed its CRC or that another page cut short (MappedBytes.FailsChecksum).
         private bool _failsChecksum;
 
         public void Feed(int index, List<MappedBytes> completed)
@@ -408,7 +411,7 @@ public sealed partial class OggParser
             completed.Clear();
             ref readonly PageRecord page = ref region.Pages[index];
             bool isTruncated = (page.Status & PageStatus.Truncated) != 0;
-            bool failsCrc = (page.Status & PageStatus.CrcMismatch) != 0;
+            bool failsCrc = (page.Status & (PageStatus.CrcMismatch | PageStatus.CutByPage)) != 0;
             if ((page.Status & PageStatus.DropsPending) != 0)
             {
                 _assembler.Lose();
@@ -427,7 +430,7 @@ public sealed partial class OggParser
                 _gap = true;
             }
 
-            // A page that fails its CRC lies inside a packet that is pending across it, whether or not it holds a segment: its segment table cannot be trusted to say it held no byte of it.
+            // A page that fails its CRC (or is cut short by another page) lies inside a packet that is pending across it, whether or not it holds a segment: its segment table cannot be trusted to say it held no byte of it.
             _failsChecksum |= failsCrc && _length > 0;
             int lastEnding = _runs.FindLastIndex(r => r is { Ends: true, Kind: RunKind.Packet });
             for (int r = 0; r < _runs.Count; r++)

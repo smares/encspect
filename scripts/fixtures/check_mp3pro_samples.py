@@ -35,6 +35,7 @@ import urllib.parse
 import downloads
 import guessenc_tool
 import make_external_mpeg_fixtures
+import mediainfo_tool
 import tool_versions
 from conformance_mpeg_audio import child, walk
 from crosscheck_mpeg_fixtures import guessenc_guess
@@ -88,7 +89,7 @@ def shown(node, decimals=0):
 
 
 def analyzer_problems(analyzer, path, sample):
-    report = json.loads(subprocess.run([analyzer, "--ndjson", str(path)], capture_output=True, text=True, check=True).stdout)
+    report = mediainfo_tool.plain(json.loads(subprocess.run([analyzer, "--ndjson", str(path)], capture_output=True, text=True, check=True).stdout))
     frames = list(walk(report["root"], "Frame"))
     problems = []
     if report.get("schemaVersion") != 1:

@@ -80,6 +80,9 @@ internal sealed class BoxFields(ByteReader reader, long position, long end)
 
     public uint U32(Node parent, string name, string description, string? unit = null) => (uint)Field(parent, name, 4, description, unit: unit);
 
+    // A field that counts, or a position in samples or ticks: with thousands separators, unlike a byte offset, an ID or a code.
+    public uint Count32(Node parent, string name, string description) => (uint)Field(parent, name, 4, description, v => NodeValue.Count((long)v));
+
     public ushort U16(Node parent, string name, string description, string? unit = null) => (ushort)Field(parent, name, 2, description, unit: unit);
 
     public byte U8(Node parent, string name, string description, string? unit = null) => (byte)Field(parent, name, 1, description, unit: unit);
@@ -161,10 +164,10 @@ internal sealed class BoxFields(ByteReader reader, long position, long end)
     {
         if ((bytes == 4 && value == uint.MaxValue) || (bytes == 8 && value == ulong.MaxValue))
         {
-            return $"{value} (unknown)";
+            return $"{Counts.Number(value)} (unknown)";
         }
 
-        return timescale == 0 ? $"{value} (no timescale)" : $"{value} ({(value / (double)timescale).ToString("F3", CultureInfo.InvariantCulture)} s)";
+        return timescale == 0 ? $"{Counts.Number(value)} (no timescale)" : $"{Counts.Number(value)} ({(value / (double)timescale).ToString("N3", CultureInfo.InvariantCulture)} s)";
     }
 
     public static string FourCcText(uint code)

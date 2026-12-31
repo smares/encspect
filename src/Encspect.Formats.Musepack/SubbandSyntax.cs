@@ -72,6 +72,21 @@ internal sealed class SubbandState
     // nothing: the decoder makes their values (docs/design/lossy-decoders.md).
     public int[][] Quantized { get; } = [new int[Bands * SamplesPerBand], new int[Bands * SamplesPerBand]];
 
+    // What one frame's walk carries into the next; Quantized holds the values of the frame just walked only.
+    public void CopyFrom(SubbandState other)
+    {
+        for (int channel = 0; channel < 2; channel++)
+        {
+            other.Resolution[channel].CopyTo(Resolution[channel], 0);
+            other.Scalefactor[channel].CopyTo(Scalefactor[channel], 0);
+            other.Selection[channel].CopyTo(Selection[channel], 0);
+            other.Differential[channel].CopyTo(Differential[channel], 0);
+        }
+
+        other.MidSideFlag.CopyTo(MidSideFlag, 0);
+        LastUsedBands = other.LastUsedBands;
+    }
+
     // The scalefactor value libmpcdec stores where a differential scalefactor runs above 1,024.
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static int Clamp(int scalefactor) => scalefactor > 1024 ? 0x8080 : scalefactor;

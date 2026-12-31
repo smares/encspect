@@ -1090,6 +1090,7 @@ internal sealed class PsDecoder
 
     // The matrices of mixing procedure Rb (8.6.4.6.2.2) for each intensity difference index (the quantized differences in dB, with their signs) and coherence index: a rotation of the pair of signals by the angle that
     // diagonalizes their covariance, scaled by the square root of 2, with the coherence floored at 0.05. The coherences' index above 4 (0, -0.589 and -1) all give 0.05.
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private static float[] BuildMixB(int steps, int[] decibels)
     {
         int rows = (2 * steps) + 1;
@@ -1122,6 +1123,7 @@ internal sealed class PsDecoder
     }
 
     // The matrices of a coherence and an intensity difference: the intensity difference sets the channels' gains and the coherence rotates them apart.
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private static float[] BuildMix(int steps, float[] scale)
     {
         int rows = (2 * steps) + 1;

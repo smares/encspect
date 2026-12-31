@@ -79,7 +79,7 @@
                 },
                 {
                   "name": "Speex Header",
-                  "value": "Narrowband, 8000 Hz",
+                  "value": "Narrowband, 8,000 Hz",
                   "offset": 28,
                   "length": 80,
                   "children": [
@@ -153,7 +153,7 @@
                       "length": 4
                     },
                     {
-                      "name": "Frames Per Packet",
+                      "name": "Frames per Packet",
                       "value": 1,
                       "offset": 92,
                       "length": 4
@@ -31195,7 +31195,7 @@
                     },
                     {
                       "name": "Packet Data",
-                      "value": "5100 bytes, more of packet 1, which continues on the next page",
+                      "value": "5,100 bytes, more of packet 1, which continues on the next page",
                       "offset": 438,
                       "length": 5100
                     }
@@ -31204,7 +31204,7 @@
                 {
                   "name": "Page",
                   "kind": "Frame",
-                  "value": "serial 0x00C0FFEA, sequence 3, granule 1560, continued packet, end of stream",
+                  "value": "serial 0x00C0FFEA, sequence 3, granule 1,560, continued packet, end of stream",
                   "offset": 5538,
                   "length": 14702,
                   "children": [
@@ -31770,7 +31770,7 @@
                     },
                     {
                       "name": "Packet Data",
-                      "value": "14408 bytes, the end of packet 1",
+                      "value": "14,408 bytes, the end of packet 1",
                       "offset": 5632,
                       "length": 14408
                     },

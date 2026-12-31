@@ -35,6 +35,7 @@ import math
 import pathlib
 import struct
 import sys
+import zlib
 
 import joint_stereo
 from mp4_boxes import (
@@ -835,7 +836,7 @@ def quicktime():
     v2 = Box(b"mp4a", bytes(6) + u16(1) + u16(2) + u16(0) + u32(0) + u16(3) + u16(16) + struct.pack(">h", -2) + u16(0) + u32(0x10000) + v2_extra,
              [box("wave", b"", box("frma", b"mp4a"), esds(0x40, lc), terminator)])
     for name, entry, version, fields in [
-        ("quicktime-sound-v1", v1, 1, {STSD + "/Samples Per Packet": "1024", STSD + "/Version": "1"}),
+        ("quicktime-sound-v1", v1, 1, {STSD + "/Samples per Packet": "1024", STSD + "/Version": "1"}),
         ("quicktime-sound-v2", v2, 2, {STSD + "/Audio Sample Rate": "44100.000 Hz", STSD + "/Audio Channels": "2", STSD + "/Version": "2"}),
     ]:
         track = Track(1, samples, 44100, 2, entry)
@@ -1064,13 +1065,13 @@ def chapters():
     })]
 
 
-def fragmented(name="fragmented", edits=None, description=None, findings=(), fields=None, tfhd_duration=None, run_durations=None, decode_start=0):
+def fragmented(name="fragmented", edits=None, description=None, findings=(), fields=None, tfhd_duration=None, run_durations=None, decode_start=0, mehd=True, data_entries=(), moof_base=True, imda=False, base_offset=None, mdhd_duration=0):
     lc = asc(2, 44100, 2, sbr=False, signaling="backward")
     samples = units("stereo", 30)
     entry = aac_entry(lc, 44100, 2)
     stbl = box("stbl", b"", stsd(entry), stts([]), stsc([]), stsz([]), stco([]))
-    trak = box("trak", b"", tkhd(1, 0), *([elst(edits)] if edits else []), box("mdia", b"", mdhd(44100, 0), hdlr(b"soun"), box("minf", b"", fullbox("smhd", 0, 0, bytes(4)), dinf(), stbl)))
-    mvex = box("mvex", b"", fullbox("mehd", 0, 0, u32(30 * 1024 * 1000 // 44100)), fullbox("trex", 0, 0, u32(1) + u32(1) + u32(1024) + u32(0) + u32(0)))
+    trak = box("trak", b"", tkhd(1, 0), *([elst(edits)] if edits else []), box("mdia", b"", mdhd(44100, mdhd_duration), hdlr(b"soun"), box("minf", b"", fullbox("smhd", 0, 0, bytes(4)), dinf(*data_entries), stbl)))
+    mvex = box("mvex", b"", *([fullbox("mehd", 0, 0, u32(30 * 1024 * 1000 // 44100))] if mehd else []), fullbox("trex", 0, 0, u32(1) + u32(1) + u32(1024) + u32(0) + u32(0)))
     moov = box("moov", b"", mvhd(1000, 0), trak, mvex)
     head = [ftyp(b"iso6", 0, (b"iso6", b"dash", b"mp41")), moov]
     data, records = write(head)
@@ -1079,24 +1080,29 @@ def fragmented(name="fragmented", edits=None, description=None, findings=(), fie
         def build(data_offset):
             sizes = b"".join((u32(run_durations) if run_durations else b"") + u32(len(s)) for s in chunk)
             trun = fullbox("trun", 0, 0x201 | (0x100 if run_durations else 0), u32(len(chunk)) + struct.pack(">i", data_offset) + sizes)
-            tfhd = fullbox("tfhd", 0, 0x20000 | (0x8 if tfhd_duration else 0), u32(1) + (u32(tfhd_duration) if tfhd_duration else b""))
+            flags = (0x20000 if moof_base else 0) | (0x1 if base_offset is not None else 0) | (0x8 if tfhd_duration else 0)
+            tfhd = fullbox("tfhd", 0, flags, u32(1) + (u64(base_offset) if base_offset is not None else b"") + (u32(tfhd_duration) if tfhd_duration else b""))
             traf = box("traf", b"", tfhd, fullbox("tfdt", 1, 0, u64(decode_time)), trun)
             return box("moof", b"", fullbox("mfhd", 0, 0, u32(sequence)), traf)
 
         moof_bytes, _ = write([build(0)], offset)
-        moof = build(len(moof_bytes) + 8)
-        return [moof, box("mdat", b"".join(chunk))]
+        # An imda box starts with its identifier, the fragment's sequence number; its offsets count from its payload.
+        # From the moof box the data lies past it and the header (and identifier) of the box that holds it; from an imda box's payload, past its identifier.
+        identifier = 4 if imda else 0
+        moof = build(identifier if imda and not moof_base and base_offset is None else len(moof_bytes) + 8 + identifier)
+        return [moof, box("imda", u32(sequence) + b"".join(chunk)) if imda else box("mdat", b"".join(chunk))]
 
     boxes = list(head)
     unit_rows = []
     decode = decode_start
+    elsewhere = any(code == "mp4.samples-elsewhere" for code, _ in findings)
     for sequence, start in enumerate(range(0, 30, 10)):
         offset = len(write(boxes)[0])
         chunk = samples[start:start + 10]
         moof, mdat = fragment(sequence + 1, chunk, decode, offset)
         boxes += [moof, mdat]
         moof_length = len(write([moof], offset)[0])
-        position = offset + moof_length + 8
+        position = offset + moof_length + 8 + (4 if imda else 0)
         for sample in chunk:
             unit_rows.append([position, len(sample)])
             position += len(sample)
@@ -1111,8 +1117,8 @@ def fragmented(name="fragmented", edits=None, description=None, findings=(), fie
         "description": description or "A fragmented MP4: moov with empty sample tables and mvex, then three moof and mdat pairs whose track runs give each sample's size "
                        "and the data offset from the moof (default-base-is-moof), and an mfra with a tfra and mfro.",
         "length": len(data), "format": "MP4", "boxes": boxes_of(records, len(data)),
-        "streams": [stream("AAC LC", 44100, 2, "Stereo", 30 * 1024, vbr=True)],
-        "units": unit_rows,
+        "streams": [] if elsewhere else [stream("AAC LC", 44100, 2, "Stereo", 30 * 1024, vbr=True)],
+        "units": [] if elsewhere else unit_rows,
         "fields": {"MP4/moof[1]/mfhd": "Movie Fragment Header, sequence 2", "MP4/moof/traf/trun": "10 samples", "MP4/moov/mvex/trex": "Track Extends, track 1", **(fields or {})},
         "findings": [list(f) for f in findings], "crosscheck": {"ffprobe": True, "mp4box": True, "faad": None,
                                        "skip": {"faad": "faad2's MP4 reader reads samples from the sample tables only, which a fragmented file leaves empty.",
@@ -1121,6 +1127,10 @@ def fragmented(name="fragmented", edits=None, description=None, findings=(), fie
 
 
 SKIP_ALL = {"ffprobe": False, "mp4box": False, "faad": None, "skip": {"all": "a damaged or oddly built file, which tools read in their own ways"}}
+
+
+def skip_mediainfo(reason, crosscheck=SKIP_ALL):
+    return {**crosscheck, "mediainfo": False, "skip": {**crosscheck.get("skip", {}), "mediainfo": reason}}
 
 
 def mp4_pack_gaps():
@@ -1193,6 +1203,18 @@ def mp4_pack_gaps():
     out += fragmented("fragmented-edit-list", [(650, 1024)],
                       "A fragmented MP4 whose edit list skips 1,024 samples and plays 0.65 s of its 0.696 s of media: the media's duration is in the fragments' track runs (mdhd holds 0), so the edit lies within it and nothing is reported.",
                       fields={"MP4/moov/trak/Gapless/Encoder Delay (Edit List)": "1024 samples"})
+    out += fragmented("fragmented-edit-open", [(0, 1024)],
+                      "A fragmented MP4 without an mehd box whose edit list skips 1,024 samples and has an edit duration of 0, which stands for all samples of the movie and its fragments (ISO/IEC 14496-12 8.6.6.1).",
+                      fields={"MP4/moov/trak/Gapless/Encoder Delay (Edit List)": "1024 samples", "MP4/moov/trak/Gapless/Samples (Edit List)": "29696 samples"}, mehd=False)
+    out += fragmented("fragmented-edit-open-whole-mdhd", [(0, 1024)],
+                      "A fragmented MP4 with an open edit whose mdhd box states the whole 30,720 samples, which the fragments hold again: the open edit's samples are those of the fragments' runs.",
+                      fields={"MP4/moov/trak/Gapless/Samples (Edit List)": "29696 samples"}, mehd=False, mdhd_duration=30720)
+    out += fragmented("fragmented-edit-open-decode-time", [(0, 1024)],
+                      "A fragmented MP4 with an open edit whose fragments start at a base media decode time of an hour: the open edit's samples are those of the fragments' runs.",
+                      fields={"MP4/moov/trak/Gapless/Samples (Edit List)": "29696 samples"}, mehd=False, decode_start=3600 * 44100)
+    out += fragmented("fragmented-edit-open-dwell", [(0, 1024, 0)],
+                      "A fragmented MP4 with an open edit at a media rate of 0, which holds one moment: the Gapless node states no samples for it.",
+                      findings=[("mp4.edit-list-rate", "other than 1")], mehd=False)
     out += fragmented("fragmented-edit-tfhd-duration", [(1300, 1024)],
                       "A fragmented MP4 whose tfhd boxes give a default sample duration of 2,048 (the trex default is 1,024) and whose edit list plays 1.3 s of the 1.393 s the fragments add up to: nothing is reported.",
                       tfhd_duration=2048)
@@ -1209,15 +1231,18 @@ def mp4_pack_gaps():
 
 
 def loudness_entry(eq, downmix, drc, sample_peak, true_peak, system, reliability, measurements, version=1, reserved=0):
-    """One entry of a tlou or alou box (the layout is that of mp4ff, MIT): the coded peaks in 12 bits and each measurement as method, value, system and reliability."""
+    """One entry of a tlou or alou box (ISO/IEC 14496-12 12.2.7.2): the coded peaks in 12 bits and each measurement as method, value, system and reliability."""
     head = u8((reserved << 6) | eq) if version >= 1 else b""
     peaks = ((sample_peak << 12) | true_peak).to_bytes(3, "big")
     body = head + u16((downmix << 6) | drc) + peaks + u8((system << 4) | reliability) + u8(len(measurements))
     return body + b"".join(u8(method) + u8(value) + u8((s << 4) | r) for method, value, s, r in measurements)
 
 
-def loudness_box(kind, entries, version=1, info_type=0, count=None, extra=b""):
-    head = u8((info_type << 6) | (len(entries) if count is None else count)) if version == 1 else b""
+def loudness_box(kind, entries, version=1, info_type=0, count=None, extra=b"", group=None):
+    """A tlou or alou box: from version 1 a byte of the loudness info type (version 2; reserved bits in version 1) and the entry count, then for types 1 to 3 the group byte."""
+    head = u8((info_type << 6) | (len(entries) if count is None else count)) if version >= 1 else b""
+    if group is not None:
+        head += u8(group)
     return fullbox(kind, version, 0, head + b"".join(entries) + extra)
 
 
@@ -1254,23 +1279,63 @@ def loudness():
     }))
 
     good = loudness_entry(0, 0, 0, 767, 705, 2, 3, [(1, 139, 2, 3)])
-    track = aac_track(1, samples, lc, after=[udta(box("ludt", b"",
+    # Each box in a ludt box of its own: one ludt box holds one tlou and one alou of version 1 or later (ISO/IEC 14496-12 12.2.7.2).
+    faults = [
         loudness_box("tlou", [good, good[:6]]),
         loudness_box("alou", [good], extra=b"\x01\x02\x03"),
         loudness_box("tlou", [loudness_entry(0, 0, 0, 0, 0, 12, 0, [(12, 1, 2, 3), (1, 139, 9, 0), (7, 200, 0, 0), (8, 3, 0, 0)], reserved=1)]),
-        loudness_box("tlou", [good], version=2),
-        loudness_box("alou", [good], info_type=1)))])
+        loudness_box("tlou", [good], version=3),
+        loudness_box("alou", [good], info_type=1),
+    ]
+    track = aac_track(1, samples, lc, after=[udta(*[box("ludt", b"", item) for item in faults])])
     data, records, offsets = movie([track])
     out.append(("loudness-box-faults", data, {
-        "description": "tlou and alou boxes that break the layout or are not read: an entry the box cuts short, bytes after the last entry, reserved bits, method, mixing level, room type and measurement systems, version 2 and loudness info type 1.",
+        "description": "tlou and alou boxes that break the layout or are not read: an entry the box cuts short, bytes after the last entry, reserved bits, method, mixing level, room type and measurement systems, version 3 and reserved bits in the count byte of version 1.",
         "length": len(data), "format": "MP4", "boxes": boxes_of(records, len(data)),
         "streams": [stream("AAC LC", 44100, 2, "Stereo", 20 * 1024, vbr=True)], "units": unit_list(offsets[0], samples, 10), "fields": {},
-        "findings": [["mp4.loudness-box-truncated", "tlou"], ["mp4.loudness-box-extra-data", "3 bytes"], ["mp4.loudness-reserved", "reserved"], ["mp4.loudness-box-unread", "2 loudness boxes"]],
+        "findings": [["mp4.loudness-box-truncated", "tlou"], ["mp4.loudness-box-extra-data", "3 bytes"], ["mp4.loudness-reserved", "reserved"], ["mp4.loudness-box-unread", "version 3"]],
         "crosscheck": SKIP_ALL,
         "statedLevels": [
             "track SamplePeak -3.97 dBFS; ludt Sample Peak", "track TruePeak -2.03 dBTP; ludt True Peak", "track IntegratedLoudness -23.00 LUFS; ludt Program Loudness",
             "album SamplePeak -3.97 dBFS; ludt Sample Peak", "album TruePeak -2.03 dBTP; ludt True Peak", "album IntegratedLoudness -23.00 LUFS; ludt Program Loudness",
             "track IntegratedLoudness -23.00 LUFS; ludt Program Loudness",
+            "album SamplePeak -3.97 dBFS; ludt Sample Peak", "album TruePeak -2.03 dBTP; ludt True Peak", "album IntegratedLoudness -23.00 LUFS; ludt Program Loudness",
+        ],
+    }))
+
+    # Version 2: each loudness info type in a ludt box of its own; those of a group or preset are not the track's stated levels.
+    of_group = [loudness_entry(0, 0, 0, 640, 672, 1, 1, [(1, 143, 2, 3)])]
+    boxes = [
+        loudness_box("tlou", [good], version=2),
+        loudness_box("tlou", of_group, version=2, info_type=1, group=5),
+        loudness_box("tlou", of_group, version=2, info_type=2, group=100),
+        loudness_box("tlou", of_group, version=2, info_type=3, group=7),
+        loudness_box("alou", [loudness_entry(0, 0, 0, 640, 672, 1, 1, [(1, 147, 2, 3)])], version=2),
+    ]
+    track = aac_track(1, samples, lc, after=[udta(*[box("ludt", b"", item) for item in boxes])])
+    data, records, offsets = movie([track])
+    out.append(("loudness-boxes-version-2", data, {
+        "description": "ludt boxes of version 2, one for each loudness info type: a tlou of the track (type 0), of the groups 5 and 100 (types 1 and 2) and of the group preset 7 (type 3), and an alou of type 0; only those of type 0 state levels of the track or album.",
+        "length": len(data), "format": "MP4", "boxes": boxes_of(records, len(data)),
+        "streams": [stream("AAC LC", 44100, 2, "Stereo", 20 * 1024, vbr=True)], "units": unit_list(offsets[0], samples, 10), "fields": {}, "findings": [],
+        "crosscheck": {**faad, "mp4box": False, "skip": {"mp4box": "MP4Box 2.2.1 gathers the loudness boxes of several ludt boxes and lists them in another order than the file's."}},
+        "statedLevels": [
+            "track SamplePeak -3.97 dBFS; ludt Sample Peak", "track TruePeak -2.03 dBTP; ludt True Peak", "track IntegratedLoudness -23.00 LUFS; ludt Program Loudness",
+            "album SamplePeak 0.00 dBFS; ludt Sample Peak", "album TruePeak -1.00 dBTP; ludt True Peak", "album IntegratedLoudness -21.00 LUFS; ludt Program Loudness",
+        ],
+    }))
+
+    track = aac_track(1, samples, lc, after=[udta(box("ludt", b"",
+        loudness_box("tlou", [good]), loudness_box("tlou", [loudness_entry(1, 0, 0, 0, 0, 0, 0, [(1, 147, 1, 1)])])))])
+    data, records, offsets = movie([track])
+    out.append(("loudness-box-repeated", data, {
+        "description": "A ludt box with two tlou boxes of version 1, where the standard allows one: both are listed, with a finding.",
+        "length": len(data), "format": "MP4", "boxes": boxes_of(records, len(data)),
+        "streams": [stream("AAC LC", 44100, 2, "Stereo", 20 * 1024, vbr=True)], "units": unit_list(offsets[0], samples, 10), "fields": {},
+        "findings": [["mp4.duplicate-box", "tlou"]], "crosscheck": faad,
+        "statedLevels": [
+            "track SamplePeak -3.97 dBFS; ludt Sample Peak", "track TruePeak -2.03 dBTP; ludt True Peak", "track IntegratedLoudness -23.00 LUFS; ludt Program Loudness",
+            "track IntegratedLoudness -21.00 LUFS; ludt Program Loudness",
         ],
     }))
 
@@ -1892,9 +1957,249 @@ def adts_fixtures():
     return out
 
 
+def edition_2026():
+    """What ISO/IEC 14496-12:2026 allows or asks and the parser did not follow before."""
+    lc = asc(2, 44100, 2, sbr=False, signaling="backward")
+    samples = units("stereo", 20)
+    out = []
+    faad = {"ffprobe": True, "mp4box": True, "faad": faad_line("LC AAC", 2, 44100)}
+    stream_row = [stream("AAC LC", 44100, 2, "Stereo", 20 * 1024, vbr=True)]
+    length = 20 * 1024 * 1000 // 44100
+
+    def aac(name, description, findings=(), fields=None, crosscheck=faad, **options):
+        track = Track(1, samples, 44100, 2, aac_entry(lc, 44100, 2), **options)
+        data, records, offsets = movie([track])
+        return (name, data, {
+            "description": description, "length": len(data), "format": "MP4", "boxes": boxes_of(records, len(data)), "streams": stream_row,
+            "units": unit_list(offsets[0], samples, 10), "fields": fields or {}, "findings": [list(f) for f in findings], "crosscheck": crosscheck})
+
+    out.append(aac("sample-group-essential-unknown",
+                   "A track whose sample table holds an sgpd box of version 3, which marks its group of the unknown type wxyz essential: ISO/IEC 14496-12 8.9.3.1 has a reader leave such a track alone, and the analyzer reads it and says so.",
+                   [["mp4.essential-sample-group", "wxyz"]], extra=[fullbox("sgpd", 3, 0, b"wxyz" + u32(1) + u32(0) + u32(1) + u8(0)), fullbox("sbgp", 0, 0, b"wxyz" + u32(1) + u32(20) + u32(1))],
+                   crosscheck=SKIP_ALL))
+    out.append(aac("edit-list-repeated", "An edit list with RepeatEdits (flag 1) and a tkhd duration of two runs of it: the track is as long as its repetitions, so the durations are not compared with the edits' sum.",
+                   edits=[(length, 0)], edit_flags=1, presented=2 * length, crosscheck=SKIP_ALL))
+    out.append(aac("tkhd-duration-indefinite", "A tkhd duration of all ones without an edit list and with an mdhd duration of all ones: allowed (ISO/IEC 14496-12 8.3.2.3), so nothing is said.",
+                   mdhd_duration=0xFFFFFFFF, presented=0xFFFFFFFF, crosscheck=skip_mediainfo("MediaInfo computes a track header duration from the media's duration of all ones.")))
+    out.append(aac("tkhd-duration-indefinite-known", "A tkhd duration of all ones beside an edit list that does not repeat: ISO/IEC 14496-12 8.3.2.3 does not allow it, and the analyzer says so.",
+                   [["mp4.tkhd-duration-indefinite", "indefinite duration"]], edits=[(length, 0)], presented=0xFFFFFFFF, crosscheck=skip_mediainfo("MediaInfo gives a tkhd duration of all ones as one unit more than its figure.")))
+    out.append(aac("edit-list-single-dwell", "An edit list of one edit at a media rate of 0, which holds one moment: the Gapless node states no samples or padding for it.",
+                   [["mp4.edit-list-rate", "other than 1"]], edits=[(10000, 1024, 0)], crosscheck=SKIP_ALL))
+    out.append(aac("mdhd-composition-offsets", "A track whose ctts box delays every sample by 1,024 and whose mdhd duration counts it, as ISO/IEC 14496-12 8.4.2.3 recommends: no mismatch with stts.",
+                   extra=[fullbox("ctts", 0, 0, u32(1) + u32(20) + u32(1024))], mdhd_duration=21 * 1024, crosscheck=SKIP_ALL))
+    out.append(aac("edit-list-dwell", "An edit list whose second edit has a media rate of 0 (a dwell) of 10 seconds at media time 1,024: it holds one moment and uses up no media, so it does not end past the media.",
+                   [["mp4.edit-list-several-edits", "2 stretches"], ["mp4.edit-list-rate", "other than 1"]], edits=[(length, 0), (10000, 1024, 0)], crosscheck=SKIP_ALL))
+
+    data, records, offsets = movie([Track(1, samples, 44100, 2, aac_entry(lc, 44100, 2))])
+    patched = bytearray(data)
+    at = patched.index(b"tkhd") + 36
+    patched[at:at + 4] = struct.pack(">hh", -1, -2)
+    out.append(("tkhd-negative-layer", bytes(patched), {
+        "description": "A tkhd box whose layer is -1 and whose alternate group is -2: both fields are signed (ISO/IEC 14496-12 8.3.2.2).", "length": len(data), "format": "MP4",
+        "boxes": boxes_of(records, len(data)), "streams": stream_row, "units": unit_list(offsets[0], samples, 10),
+        "fields": {"MP4/moov/trak/tkhd/Layer": "-1", "MP4/moov/trak/tkhd/Alternate Group": "-2"}, "findings": [], "crosscheck": faad}))
+
+    track = Track(1, samples, 44100, 2, aac_entry(lc, 44100, 2))
+    for name, first, description, findings in (
+            ("ftyp-after-free", box("free", bytes(8)), "A free box, whose size is not fixed, before ftyp.", [["mp4.ftyp-not-first", "free box"]]),
+            ("ftyp-after-pnot", box("pnot", u32(0) + u16(0) + b"PICT" + u16(1)), "QuickTime's pnot box, of a fixed size of 20 bytes, before ftyp, which the standard allows for a box of fixed size.", [])):
+        data, records, offsets = movie([track], ftyp_box=first, before=[ftyp()])
+        out.append((name, data, {
+            "description": description, "length": len(data), "format": "MP4", "boxes": boxes_of(records, len(data)), "streams": stream_row,
+            "units": unit_list(offsets[0], samples, 10), "fields": {}, "findings": findings, "crosscheck": SKIP_ALL}))
+
+    # PCM of 96,000 Hz whose sample entry holds half the rate in its 16.16 field and the actual one in an srat box.
+    pcm = b"".join(struct.pack("<hh", (i * 300) % 20000 - 10000, (i * 170) % 16000 - 8000) for i in range(100))
+    entry = box(b"ipcm", bytes(6) + u16(1) + u16(0) + u16(0) + u32(0) + u16(2) + u16(16) + u16(0) + u16(0) + u32(48000 << 16), fullbox("pcmC", 0, 0, bytes([1, 16])),
+                fullbox("srat", 0, 0, u32(96000)))
+    track = Track(1, [pcm[i:i + 40] for i in range(0, len(pcm), 40)], 96000, 2, entry, durations=[10] * 10, chunk=2)
+    data, records, offsets = movie([track])
+    out.append(("ipcm-with-srat", data, {
+        "description": "16-bit stereo PCM of 96,000 Hz in MP4 whose sample entry states 48,000 Hz and whose srat box states the actual 96,000 Hz (ISO/IEC 14496-12 12.2.3).",
+        "length": len(data), "format": "MP4", "boxes": boxes_of(records, len(data)), "streams": [stream("PCM", 96000, 2, "Stereo", 100)], "units": [],
+        "fields": {"MP4/moov/trak/mdia/minf/stbl/stsd/ipcm/srat": "96000 Hz"}, "findings": [], "crosscheck": skip_mediainfo("MediaInfo reports the sample entry's 48,000 Hz, not the srat box's rate.")}))
+    return out
+
+
+def data_references():
+    """Tracks whose dref box says that the media data is not in this file as the sample tables count it (ISO/IEC 14496-12 8.7.2)."""
+    lc = asc(2, 44100, 2, sbr=False, signaling="backward")
+    samples = units("stereo", 20)
+    elsewhere = [["mp4.samples-elsewhere", "another file"]]
+    out = []
+    url = fullbox("url ", 0, 0, b"media.bin\0")
+    data, records, offsets = movie([Track(1, samples, 44100, 2, aac_entry(lc, 44100, 2), data_entries=[url])])
+    out.append(("data-reference-url", data, {
+        "description": "A track whose data reference is a url without the same-file flag, so its chunk offsets count in another file: its samples are not read from this one.",
+        "length": len(data), "format": "MP4", "boxes": boxes_of(records, len(data)), "streams": [], "units": [], "fields": {}, "findings": elsewhere, "crosscheck": skip_mediainfo("MediaInfo takes the sample tables' offsets as this file's, whatever the data reference names.")}))
+
+    second = aac_entry(lc, 44100, 2)
+    second.payload = second.payload[:6] + u16(2) + second.payload[8:]
+    track = Track(1, samples, 44100, 2, aac_entry(lc, 44100, 2), more_entries=[second], stsc_box=stsc([(1, 10, 1), (2, 10, 2)]), data_entries=[fullbox("url ", 0, 1), url])
+    data, records, offsets = movie([track])
+    out.append(("data-reference-two-files", data, {
+        "description": "A track of two sample descriptions, the second with a data reference to another file: the first chunk's 10 samples are read, the second chunk's are not.",
+        "length": len(data), "format": "MP4", "boxes": boxes_of(records, len(data)), "streams": [stream("AAC LC", 44100, 2, "Stereo", 10 * 1024, vbr=True)],
+        "units": unit_list(offsets[0][:10], samples[:10], 10), "fields": {}, "findings": [["mp4.samples-elsewhere", "10 samples of track 1"]], "crosscheck": skip_mediainfo("MediaInfo takes the sample tables' offsets as this file's, whatever the data reference names.")}))
+
+    # The media in an imda box of identifier 7, which an imdt entry names; offsets count from the box's payload, past the identifier.
+    track = Track(1, samples, 44100, 2, aac_entry(lc, 44100, 2), data_entries=[fullbox("imdt", 0, 0, u32(7))])
+    chunks = track.chunks()
+    offsets = [4 + sum(len(s) for c in chunks[:i] for s in c) for i in range(len(chunks))]
+    length = 20 * 1024 * 1000 // 44100
+    data, records = write([ftyp(), box("moov", b"", mvhd(1000, length, next_track=2), track.trak(offsets, 1000)), box("imda", u32(7) + b"".join(samples))])
+    out.append(("data-reference-imda", data, {
+        "description": "A track whose data reference is an imdt entry, naming the imda box of identifier 7 that holds its samples: they are not read.",
+        "length": len(data), "format": "MP4", "boxes": boxes_of(records, len(data)), "streams": [], "units": [],
+        "fields": {"MP4/moov/trak/mdia/minf/dinf/dref/imdt/Identified Media Data ID": "7", "MP4/imda/Identified Media Data ID": "7"},
+        "findings": [["mp4.samples-elsewhere", "imdt entry"]], "crosscheck": skip_mediainfo("MediaInfo takes the sample tables' offsets as this file's, whatever the data reference names.")}))
+
+    snim = [fullbox("snim", 0, 0)]
+    fragments = fragmented("data-reference-snim", description="A fragmented MP4 whose data reference is an snim entry, with neither a base data offset nor default-base-is-moof: the offsets count from the payload of the imda box of the fragment's sequence number, and the samples are not read.",
+                           findings=[("mp4.samples-elsewhere", "snim entry")], data_entries=snim, imda=True, moof_base=False)
+    fragments += fragmented("data-reference-snim-moof", description="An snim data reference with default-base-is-moof: the offsets count from the moof box, whatever the reference names, so the samples in the imda boxes after it are read (ISO/IEC 14496-12 8.8.7.1, Table 6).",
+                            data_entries=snim, imda=True)
+    fragments += fragmented("data-reference-url-moof", description="A url data reference without the same-file flag with default-base-is-moof: the offsets count from the moof box, so the samples are read from this file.",
+                            data_entries=[url])
+    fragments += fragmented("data-reference-url-base", description="A url data reference without the same-file flag with a base data offset past this file's end, which counts in the other file: the samples are not read, and nothing is said of this file's bounds.",
+                            findings=[("mp4.samples-elsewhere", "another file")], data_entries=[url], base_offset=1 << 20)
+    for name, data, manifest in fragments:
+        manifest["crosscheck"] = skip_mediainfo("MediaInfo reads the fragments' samples whatever the data reference names.")
+        out.append((name, data, manifest))
+
+    # Track 1's samples are in another file, at offsets from its start and of more bytes than this file holds; track 2's are here.
+    first = Track(1, samples, 44100, 2, aac_entry(lc, 44100, 2), data_entries=[url], stsz_box=stsz([4000] * 20))
+    data, records, offsets = movie([first, Track(2, samples, 44100, 2, aac_entry(lc, 44100, 2))], stco_boxes=[stco([0, 40000]), None])
+    out.append(("data-reference-first-track", data, {
+        "description": "Two tracks: the first with its samples in another file, at offsets from that file's start and of more bytes than this one holds; the second in this file, read whole.",
+        "length": len(data), "format": "MP4", "boxes": boxes_of(records, len(data)), "streams": [stream("AAC LC", 44100, 2, "Stereo", 20 * 1024, vbr=True)],
+        "units": unit_list(offsets[1], samples, 10), "fields": {}, "findings": [["mp4.samples-elsewhere", "20 samples of track 1"]], "crosscheck": skip_mediainfo("MediaInfo takes the sample tables' offsets as this file's, whatever the data reference names.")}))
+    out.append(fragment_continuing_elsewhere(lc, samples, url))
+    other = aac_entry(asc(2, 48000, 2, sbr=False, signaling="backward"), 48000, 2)
+    here = aac_entry(lc, 44100, 2)
+    here.payload = here.payload[:6] + u16(2) + here.payload[8:]
+    track = Track(1, samples, 44100, 2, other, more_entries=[here], stsc_box=stsc([(1, 10, 1), (2, 10, 2)]), data_entries=[url, fullbox("url ", 0, 1)])
+    data, records, offsets = movie([track])
+    out.append(("data-reference-first-elsewhere", data, {
+        "description": "A track whose first sample description, of 48,000 Hz, has its samples in another file, and whose second, of 44,100 Hz, has them in this one: the track is read by the second.",
+        "length": len(data), "format": "MP4", "boxes": boxes_of(records, len(data)), "streams": [stream("AAC LC", 44100, 2, "Stereo", 10 * 1024, vbr=True)],
+        "units": unit_list(offsets[0][1:], samples[10:], 10), "fields": {}, "findings": [["mp4.samples-elsewhere", "10 samples of track 1"]],
+        "crosscheck": skip_mediainfo("MediaInfo takes the sample tables' offsets as this file's, whatever the data reference names.")}))
+    data, records, offsets = movie([Track(1, samples, 44100, 2, aac_entry(lc, 44100, 2), data_entries=[fullbox("url ", 0, 0, b"\0")])])
+    out.append(("data-reference-no-location", data, {
+        "description": "A url data reference with neither the same-file flag nor a location, which names no other file: the samples are read from this one.",
+        "length": len(data), "format": "MP4", "boxes": boxes_of(records, len(data)), "streams": [stream("AAC LC", 44100, 2, "Stereo", 20 * 1024, vbr=True)],
+        "units": unit_list(offsets[0], samples, 10), "fields": {}, "findings": [["mp4.data-reference-no-location", "neither the same-file flag nor a location"]], "crosscheck": SKIP_ALL}))
+    return out
+
+
+def fragment_continuing_elsewhere(lc, samples, url):
+    """One moof of two track fragments: the first's data has a base offset in another file, and the second, with neither a base offset nor default-base-is-moof, continues from it."""
+    def trak(number, entries):
+        stbl = box("stbl", b"", stsd(aac_entry(lc, 44100, 2)), stts([]), stsc([]), stsz([]), stco([]))
+        return box("trak", b"", tkhd(number, 0), box("mdia", b"", mdhd(44100, 0), hdlr(b"soun"), box("minf", b"", fullbox("smhd", 0, 0, bytes(4)), dinf(*entries), stbl)))
+
+    def trex(number):
+        return fullbox("trex", 0, 0, u32(number) + u32(1) + u32(1024) + u32(0) + u32(0))
+
+    def traf(number, base):
+        sizes = b"".join(u32(len(s)) for s in samples)
+        tfhd = fullbox("tfhd", 0, 0x1 if base is not None else 0, u32(number) + (u64(base) if base is not None else b""))
+        return box("traf", b"", tfhd, fullbox("trun", 0, 0x200, u32(len(samples)) + sizes))
+
+    moov = box("moov", b"", mvhd(1000, 0, next_track=3), trak(1, [url]), trak(2, [fullbox("url ", 0, 1)]), box("mvex", b"", trex(1), trex(2)))
+    data, records = write([ftyp(b"iso6", 0, (b"iso6", b"mp41")), moov, box("moof", b"", fullbox("mfhd", 0, 0, u32(1)), traf(1, 0), traf(2, None))])
+    return ("data-reference-continued", data, {
+        "description": "A movie fragment whose first track fragment has its data in another file and whose second continues where that data ends: neither track's samples are read (ISO/IEC 14496-12 8.8.7.1, Table 6).",
+        "length": len(data), "format": "MP4", "boxes": boxes_of(records, len(data)), "streams": [], "units": [], "fields": {},
+        "findings": [["mp4.samples-elsewhere", "continue from the data"], ["mp4.samples-elsewhere", "another file"]],
+        "crosscheck": skip_mediainfo("MediaInfo lists both tracks, whose samples are not in this file.")})
+
+
+def unknown_versions():
+    """mvhd, tkhd, mdhd and elst of version 2, which ISO/IEC 14496-12 does not define: read as version 0, with a finding."""
+    lc = asc(2, 44100, 2, sbr=False, signaling="backward")
+    samples = units("stereo", 20)
+    length = 20 * 1024 * 1000 // 44100
+    track = Track(1, samples, 44100, 2, aac_entry(lc, 44100, 2), edits=[(length, 0)])
+    data, records, offsets = movie([track])
+    patched = bytearray(data)
+    for kind in (b"mvhd", b"tkhd", b"mdhd", b"elst"):
+        patched[patched.index(kind) + 4] = 2
+    return [("full-box-versions-unknown", bytes(patched), {
+        "description": "mvhd, tkhd, mdhd and elst boxes of version 2, which ISO/IEC 14496-12 does not define: they are read as version 0.", "length": len(data), "format": "MP4",
+        "boxes": boxes_of(records, len(data)), "streams": [stream("AAC LC", 44100, 2, "Stereo", 20 * 1024, vbr=True)], "units": unit_list(offsets[0], samples, 10), "fields": {},
+        "findings": [["mp4.box-version-unknown", "4 boxes"]], "crosscheck": skip_mediainfo("MediaInfo reads other figures from boxes of a version it does not know.")})]
+
+
+def compressed_movie():
+    """A movie in a compressed movie box (ISO/IEC 14496-12 8.16.6), with the original file type box (8.16.5) before it."""
+    lc = asc(2, 44100, 2, sbr=False, signaling="backward")
+    samples = units("stereo", 20)
+    track = Track(1, samples, 44100, 2, aac_entry(lc, 44100, 2))
+    moov = box("moov", b"", mvhd(1000, 20 * 1024 * 1000 // 44100), track.trak([0, 0], 1000))
+    deflate = zlib.compressobj(9, zlib.DEFLATED, -15)
+    packed = deflate.compress(write([moov])[0][8:]) + deflate.flush()
+    data, records = write([ftyp(b"cmfc", 0, (b"cmfc", b"iso6")), box("otyp", b"", ftyp()), box("!mov", packed), box("mdat", b"".join(samples))])
+    return [("movie-compressed", data, {
+        "description": "A movie in a compressed movie box (!mov), after an otyp box holding the original file's ftyp box: the movie is not decompressed, so no track is read.", "length": len(data), "format": "MP4",
+        "boxes": boxes_of(records, len(data)), "streams": [], "units": [], "fields": {}, "findings": [["mp4.moov-compressed", "compressed movie box"]], "crosscheck": SKIP_ALL})]
+
+
+def review_cases():
+    """Further cases of ISO/IEC 14496-12: compressed fragments, a compressed and a plain movie together, saio of a later version and odd values."""
+    lc = asc(2, 44100, 2, sbr=False, signaling="backward")
+    samples = units("stereo", 20)
+    stream_row = [stream("AAC LC", 44100, 2, "Stereo", 20 * 1024, vbr=True)]
+    out = []
+
+    def one(name, description, findings, data, records, offsets, streams=stream_row, rows=None, fields=None, crosscheck=SKIP_ALL):
+        out.append((name, data, {
+            "description": description, "length": len(data), "format": "MP4", "boxes": boxes_of(records, len(data)), "streams": streams,
+            "units": unit_list(offsets[0], samples, 10) if rows is None else rows, "fields": fields or {}, "findings": [list(f) for f in findings], "crosscheck": crosscheck}))
+
+    def built(**options):
+        return movie([Track(1, samples, 44100, 2, aac_entry(lc, 44100, 2), **options)])
+
+    deflate = zlib.compressobj(9, zlib.DEFLATED, -15)
+    packed = deflate.compress(box("mfhd", bytes(8)).write(0, [], [])) + deflate.flush()
+    stbl = box("stbl", b"", stsd(aac_entry(lc, 44100, 2)), stts([]), stsc([]), stsz([]), stco([]))
+    trak = box("trak", b"", tkhd(1, 0), box("mdia", b"", mdhd(44100, 0), hdlr(b"soun"), box("minf", b"", fullbox("smhd", 0, 0, bytes(4)), dinf(), stbl)))
+    moov = box("moov", b"", mvhd(1000, 0), trak, box("mvex", b"", fullbox("trex", 0, 0, u32(1) + u32(1) + u32(1024) + u32(0) + u32(0))))
+    data, records = write([ftyp(b"cmfc", 0, (b"cmfc", b"iso6")), moov, box("!mof", packed), box("mdat", b"".join(samples)), box("!mof", packed), box("mdat", b"")])
+    one("fragments-compressed", "A plain movie whose two fragments are compressed movie fragment boxes (!mof), which are not decompressed: no samples are read, and the analyzer says why.",
+        [["mp4.fragment-compressed", "2 movie fragments"]], data, records, None, streams=[], rows=[], crosscheck=skip_mediainfo("MediaInfo lists the movie's track, whose fragments are compressed."))
+
+    data, records, offsets = built()
+    deflate = zlib.compressobj(9, zlib.DEFLATED, -15)
+    extra = box("!mov", deflate.compress(box("mvhd", bytes(100)).write(0, [], [])) + deflate.flush())
+    data, records, offsets = movie([Track(1, samples, 44100, 2, aac_entry(lc, 44100, 2))], after=[extra])
+    one("moov-and-compressed", "A moov box and a compressed movie box (!mov) in one file, which ISO/IEC 14496-12 8.16.6.1 does not allow: the moov box is read.", [["mp4.moov-and-compressed", "only one"]], data, records, offsets)
+
+    entry = aac_entry(lc, 44100, 2)
+    entry.payload = entry.payload[:6] + u16(5) + entry.payload[8:]
+    data, records, offsets = movie([Track(1, samples, 44100, 2, entry)])
+    one("data-reference-index", "A sample description naming data reference 5 of a dref box that holds one: its samples are read from this file.", [["mp4.data-reference-index", "names data reference 5"]], data, records, offsets)
+
+    data, records, offsets = built(extra=[fullbox("sgpd", 4, 0, b"roll" + u32(2) + u32(0) + u32(1) + struct.pack(">h", -1)), fullbox("sbgp", 0, 0, b"roll" + u32(1) + u32(20) + u32(1))])
+    one("sample-group-later-version", "An sgpd box of version 4, which ISO/IEC 14496-12 does not define, holding a roll group: it is read as version 2.", [["mp4.sgpd-version", "read as version 2"]], data, records, offsets)
+
+    entry = aac_entry(lc, 44100, 2, extra=[fullbox("srat", 0, 0, u32(0))])
+    data, records, offsets = movie([Track(1, samples, 44100, 2, entry)])
+    one("srat-zero", "A sample entry with an srat box that states a sampling rate of 0: the entry's own rate is used.", [["mp4.sampling-rate-zero", "0 Hz"]], data, records, offsets)
+
+    data, records, offsets = built(extra=[fullbox("saio", 2, 0, u32(2) + u64(0x11) + u64(0x22))])
+    one("saio-version-2", "A saio box of version 2: every version but 0 has offsets of 64 bits (ISO/IEC 14496-12 8.7.9.2).", [], data, records, offsets)
+
+    video = Track(1, samples, 44100, 2, aac_entry(lc, 44100, 2), extra=[fullbox("sgpd", 3, 0, b"rap " + u32(1) + u32(0) + u32(1) + u8(0)), fullbox("sbgp", 0, 0, b"rap " + u32(1) + u32(20) + u32(1))])
+    data, records, offsets = movie([video])
+    one("sample-group-essential-rap", "An sgpd box of version 3 for the random access point grouping, which the analyzer names and does not apply.", [["mp4.essential-sample-group", "does not apply"]], data, records, offsets)
+    return out
+
+
 def write_fixture(directory, name, data, manifest):
     directory.mkdir(parents=True, exist_ok=True)
-    path = directory / (name if "." in name else name + (".mp4" if manifest.get("boxes") and name in ("fragmented", "fragmented-edit-list", "fragmented-edit-beyond-media", "fragmented-edit-tfhd-duration", "fragmented-edit-run-durations", "fragmented-edit-decode-time", "mp3-in-mp4", "mp3-two-chunks-gap") else ".m4a"))
+    path = directory / (name if "." in name else name + (".mp4" if manifest.get("boxes") and name in ("fragmented", "fragmented-edit-list", "fragmented-edit-open", "fragmented-edit-open-whole-mdhd", "fragmented-edit-open-decode-time", "fragmented-edit-open-dwell", "fragmented-edit-beyond-media", "fragmented-edit-tfhd-duration", "fragmented-edit-run-durations", "fragmented-edit-decode-time", "mp3-in-mp4", "mp3-two-chunks-gap") else ".m4a"))
     if "." not in name and name.startswith("quicktime"):
         path = directory / (name + ".mov")
     path.write_bytes(data)
@@ -1905,7 +2210,7 @@ def write_fixture(directory, name, data, manifest):
 def main():
     import aac_block_fixtures
 
-    fixtures = he_aac_configs() + [xhe(), eld()] + xhe_layouts() + layout_variants() + channel_layouts() + gapless() + too_lavc() + metadata() + id32() + mp3_in_mp4() + opus_in_mp4() + opus_edit_list() + opus_too_lavf() + opus_version() + route_fixtures() + quicktime() + chapters() + fragmented() + mp4_pack_gaps() + structure() + mp3_gap() + corrupt() + trailing_tags() + loudness()
+    fixtures = he_aac_configs() + [xhe(), eld()] + xhe_layouts() + layout_variants() + channel_layouts() + gapless() + too_lavc() + metadata() + id32() + mp3_in_mp4() + opus_in_mp4() + opus_edit_list() + opus_too_lavf() + opus_version() + route_fixtures() + quicktime() + chapters() + fragmented() + mp4_pack_gaps() + structure() + mp3_gap() + corrupt() + trailing_tags() + loudness() + edition_2026() + data_references() + unknown_versions() + compressed_movie() + review_cases()
     for name, data, manifest in fixtures:
         write_fixture(MP4, name, data, manifest)
     for name, data, manifest in adts_fixtures():

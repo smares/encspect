@@ -146,7 +146,7 @@
                     },
                     {
                       "name": "Duration",
-                      "value": "906971 (10.077 s)",
+                      "value": "906,971 (10.077 s)",
                       "offset": 64,
                       "length": 4
                     },
@@ -255,7 +255,7 @@
                         },
                         {
                           "name": "Duration",
-                          "value": "906971 (10.077 s)",
+                          "value": "906,971 (10.077 s)",
                           "offset": 184,
                           "length": 4
                         },
@@ -361,7 +361,7 @@
                               "children": [
                                 {
                                   "name": "Segment Duration",
-                                  "value": "906971 (10.077 s)",
+                                  "value": "906,971 (10.077 s)",
                                   "offset": 272,
                                   "length": 4
                                 },
@@ -455,7 +455,7 @@
                             },
                             {
                               "name": "Duration",
-                              "value": "222208 (10.077 s)",
+                              "value": "222,208 (10.077 s)",
                               "offset": 316,
                               "length": 4
                             },
@@ -1084,7 +1084,7 @@
                                 },
                                 {
                                   "name": "stts",
-                                  "value": "217 samples, 222208 (10.077 s)",
+                                  "value": "217 samples, 222,208 (10.077 s)",
                                   "offset": 550,
                                   "length": 24,
                                   "children": [
@@ -1121,7 +1121,7 @@
                                     },
                                     {
                                       "name": "Entry",
-                                      "value": "217 × 1024",
+                                      "value": "217 × 1,024",
                                       "offset": 566,
                                       "length": 8,
                                       "children": [
@@ -1191,7 +1191,7 @@
                                           "length": 4
                                         },
                                         {
-                                          "name": "Samples Per Chunk",
+                                          "name": "Samples per Chunk",
                                           "value": 16,
                                           "offset": 594,
                                           "length": 4
@@ -1217,7 +1217,7 @@
                                           "length": 4
                                         },
                                         {
-                                          "name": "Samples Per Chunk",
+                                          "name": "Samples per Chunk",
                                           "value": 9,
                                           "offset": 606,
                                           "length": 4
@@ -5209,13 +5209,13 @@
                               "children": [
                                 {
                                   "name": "Codebook 0",
-                                  "value": "9383 bands (45.3%)",
+                                  "value": "9,383 bands (45.3%)",
                                   "offset": 3160,
                                   "length": 48730
                                 },
                                 {
                                   "name": "Codebook 1",
-                                  "value": "3903 bands (18.9%)",
+                                  "value": "3,903 bands (18.9%)",
                                   "offset": 3160,
                                   "length": 48730
                                 },
@@ -5233,7 +5233,7 @@
                                 },
                                 {
                                   "name": "Codebook 4",
-                                  "value": "1287 bands (6.2%)",
+                                  "value": "1,287 bands (6.2%)",
                                   "offset": 3160,
                                   "length": 48730
                                 },
@@ -5257,7 +5257,7 @@
                                 },
                                 {
                                   "name": "Codebook 8",
-                                  "value": "1108 bands (5.4%)",
+                                  "value": "1,108 bands (5.4%)",
                                   "offset": 3160,
                                   "length": 48730
                                 },
@@ -5275,7 +5275,7 @@
                                 },
                                 {
                                   "name": "Codebook 11",
-                                  "value": "1881 bands (9.1%)",
+                                  "value": "1,881 bands (9.1%)",
                                   "offset": 3160,
                                   "length": 48730
                                 }
@@ -5376,7 +5376,7 @@
                             },
                             {
                               "name": "Escape-Coded Coefficients",
-                              "value": "1981 coefficients (2.8%)",
+                              "value": "1,981 coefficients (2.8%)",
                               "offset": 3160,
                               "length": 48730
                             },
@@ -102164,7 +102164,7 @@
       {
         "severity": "Warning",
         "code": "mp4.gapless-disagree",
-        "message": "The edit list of track 1 skips 0 samples at the start, but iTunSMPB gives an encoder delay of 1024; players that read one or the other play different samples.",
+        "message": "The edit list of track 1 skips 0 samples at the start, but iTunSMPB gives an encoder delay of 1,024; players that read one or the other play different samples.",
         "offset": 2002,
         "length": 116,
         "path": [

@@ -112,7 +112,7 @@ public sealed class WmaStandardParser : ICodecParser
             }
         }
 
-        fit.Check(findings, parent, configuration, parameters.SampleRate, samples + stream.LostSamples, stream.Skipped > 0);
+        fit.Check(findings, parent, configuration, parameters.SampleRate, samples, stream.Skipped > 0);
         IReadOnlyList<Series> series = statistics is not null ? StdReport.Series(parameters, stream, statistics, context.CancellationToken) : [];
         context.AddStream(new StreamInfo
         {
@@ -171,7 +171,7 @@ public sealed class WmaStandardParser : ICodecParser
         });
     }
 
-    internal static string Count(long count, string singular, string plural) => $"{count.ToString(CultureInfo.InvariantCulture)} {(count == 1 ? singular : plural)}";
+    internal static string Count(long count, string singular, string plural) => Counts.Of(count, singular, plural);
 
     private static List<WmaEncoder.Trait> Traits(StdParameters parameters, ReadOnlySpan<byte> data, StdStream stream)
     {
@@ -209,7 +209,7 @@ public sealed class WmaStandardParser : ICodecParser
 
         if (version == 2 && data.Length >= 4)
         {
-            holder.Add(Node.FromMapped("Samples Per Block", mapped, 0, 4, NodeValue.Integer(BinaryPrimitives.ReadUInt32LittleEndian(data), "samples"), NodeKind.Detail, StdText.SamplesPerBlock, Topics.WmaStandard));
+            holder.Add(Node.FromMapped("Samples per Block", mapped, 0, 4, NodeValue.Integer(BinaryPrimitives.ReadUInt32LittleEndian(data), "samples"), NodeKind.Detail, StdText.SamplesPerBlock, Topics.WmaStandard));
         }
 
         Node? optionsNode = null;
@@ -222,9 +222,9 @@ public sealed class WmaStandardParser : ICodecParser
             Node Bits(string name, int from, int to, NodeValue value, string description) =>
                 Node.FromBits(name, mapped, bit0 + from, bit0 + to, value, NodeKind.Detail, description, Topics.WmaStandard, BitOrder.LeastSignificantFirst);
 
-            optionsNode.Add(Bits("Uses Exponent VLC", 0, 1, NodeValue.Boolean((options & 1) != 0), StdText.UsesExponentVlc));
-            optionsNode.Add(Bits("Uses Bit Reservoir", 1, 2, NodeValue.Boolean((options & 2) != 0), StdText.UsesBitReservoir));
-            optionsNode.Add(Bits("Uses Variable Block Length", 2, 3, NodeValue.Boolean((options & 4) != 0), StdText.UsesVariableBlockLength));
+            optionsNode.Add(Bits("UsesExponentVlc", 0, 1, NodeValue.Boolean((options & 1) != 0), StdText.UsesExponentVlc));
+            optionsNode.Add(Bits("UsesBitReservoir", 1, 2, NodeValue.Boolean((options & 2) != 0), StdText.UsesBitReservoir));
+            optionsNode.Add(Bits("UsesVariableBlockLength", 2, 3, NodeValue.Boolean((options & 4) != 0), StdText.UsesVariableBlockLength));
             optionsNode.Add(Bits("Block Size Count Code", 3, 5, NodeValue.Integer((options >> 3) & 3), StdText.BlockSizeCountCode));
             optionsNode.Add(Bits("Other Options", 5, 16, NodeValue.Integer(options >> 5), StdText.OtherOptions));
             if (version == 2 && data.Length >= 8 && options == 0x000D)

@@ -1,3 +1,4 @@
+using Encspect.Core;
 namespace Encspect.Formats.Aac;
 
 // The configuration of low-delay MPEG Surround 2-1-2 in ER AAC ELD (LDSpatialSpecificConfig, ISO/IEC 14496-3 Table 4.201 for where it sits; the fields are ISO/IEC 23003-2 Table B.1's and
@@ -45,8 +46,8 @@ internal sealed record LdMpsConfig(int SamplingFrequency, int TimeSlots, int Fre
 
     // Why the upmix is not applied to a stream, or null where it is. coreChannels and outputSamples are the core's channel count and a unit's samples per channel after any SBR.
     public string? NotApplied(int coreChannels, int outputSamples, bool isSbrAtCoreRate, bool isSbrDualRate) =>
-        TreeConfig != Tree212 && TreeConfig < Tree212 ? $"the tree configuration {TreeConfig}, of more than two output channels"
-        : Invalid(coreChannels) is { } invalid ? invalid
+        Invalid(coreChannels) is { } invalid ? invalid
+        : TreeConfig < Tree212 ? $"the tree configuration {TreeConfig}, of more than two output channels"
         : QuantMode != 0 ? $"bsQuantMode {QuantMode}, the energy dependent quantization"
         : HasArbitraryDownmix ? "arbitrary downmix data"
         : TemporalShaping == 2 ? "guided envelope shaping, for which ISO/IEC 23003-2 does not say which bands it works on"
@@ -76,7 +77,7 @@ internal sealed record LdMpsConfig(int SamplingFrequency, int TimeSlots, int Fre
 
         int bands = FilterBankBands;
         return bands == 128 ? "more than 64 filter bank bands"
-            : TimeSlots * bands != outputSamples ? $"{TimeSlots} time slots of {bands} bands, {TimeSlots * bands} samples, where an access unit has {outputSamples}"
+            : TimeSlots * bands != outputSamples ? $"{TimeSlots} time slots of {Counts.Number(bands)} bands, {Counts.Number(TimeSlots * bands)} samples, where an access unit has {Counts.Number(outputSamples)}"
             : isSbrAtCoreRate && bands == 64 ? "SBR at the core's rate with 64 filter bank bands"
             : isSbrDualRate && bands == 32 ? "dual-rate SBR with 32 filter bank bands"
             : null;

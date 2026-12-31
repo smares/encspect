@@ -43,7 +43,7 @@
                   "length": 2
                 },
                 {
-                  "name": "Bits Per Sample",
+                  "name": "Bits per Sample",
                   "value": 16,
                   "unit": "bits",
                   "offset": 8,
@@ -202,7 +202,7 @@
                   "length": 950
                 },
                 {
-                  "name": "Bits Per Sample",
+                  "name": "Bits per Sample",
                   "value": 16,
                   "unit": "bits",
                   "offset": 0,
@@ -315,7 +315,7 @@
       {
         "severity": "Warning",
         "code": "tta.frame-cut",
-        "message": "The data ends inside frame 0, which the seek table gives 1000000 bytes; 912 of them are there.",
+        "message": "The data ends inside frame 0, which the seek table gives 1,000,000 bytes; 912 of them are there.",
         "offset": 38,
         "length": 912,
         "path": [

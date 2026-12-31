@@ -171,13 +171,13 @@ internal sealed class StreamFigures(long sampleRate)
         Node distribution = statistics.Add(cover("Bitrate Distribution", null, Explain.Distribution));
         foreach ((int bin, int count) in _bins)
         {
-            string range = bin == LastBin ? $"{bin * BinWidth} kbps and more" : $"{bin * BinWidth} to {(bin * BinWidth) + BinWidth - 1} kbps";
+            string range = bin == LastBin ? $"{Counts.Number(bin * BinWidth)} kbps and more" : $"{Counts.Number(bin * BinWidth)} to {Counts.Number((bin * BinWidth) + BinWidth - 1)} kbps";
             distribution.Add(cover(range, $"{Counted(count, unitName, unitPlural)} ({Share(count, Units)})", Explain.DistributionBin));
         }
     }
 
     public static string Counted(long count, string unitName, string unitPlural) =>
-        count.ToString(CultureInfo.InvariantCulture) + " " + (count == 1 ? unitName.ToLowerInvariant() : unitPlural);
+        Counts.Number(count) + " " + (count == 1 ? unitName.ToLowerInvariant() : unitPlural);
 
     // A share in percent with one decimal, rounded half to even.
     public static string Share(long count, long total) =>

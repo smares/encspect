@@ -21,17 +21,17 @@ public static class VerificationText
         {
             if (tally.Failed > 0)
             {
-                parts.Add($"{tally.Name} {tally.Failed} of {tally.Checked} differ");
+                parts.Add($"{tally.Name} {Counts.Number(tally.Failed)} of {Counts.Number(tally.Checked)} differ");
             }
             else if (tally.NotChecked > 0)
             {
                 anyProblem = true;
                 string reason = tally.Covers == ChecksumCoverage.DecodedAudio ? $": {tally.NotComparedReason ?? Reason(verification, tally)}" : string.Empty;
-                parts.Add(tally.Checked == 0 ? $"{tally.Name} not compared{reason}" : $"{tally.Name} {tally.Checked} of {tally.Stored} compared{reason}");
+                parts.Add(tally.Checked == 0 ? $"{tally.Name} not compared{reason}" : $"{tally.Name} {Counts.Number(tally.Checked)} of {Counts.Number(tally.Stored)} compared{reason}");
             }
             else
             {
-                parts.Add($"{tally.Name} {tally.Checked} of {tally.Stored}");
+                parts.Add($"{tally.Name} {Counts.Number(tally.Checked)} of {Counts.Number(tally.Stored)}");
             }
         }
 

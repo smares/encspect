@@ -133,8 +133,8 @@ internal sealed class SetupDecoder
             throw new SetupStop(Invalid, $"Codebook {index} does not start with the sync pattern 0x564342 but 0x{pattern:X6}; decoders refuse the setup header, and its audio packets are only counted.", sync);
         }
 
-        Node dimensionsNode = Field("Dimensions", 16, v => NodeValue.Integer(v), Explain.Dimensions, out int dimensions);
-        Field("Entries", 24, v => NodeValue.Integer(v), Explain.Entries, out int entries);
+        Node dimensionsNode = Field("Dimensions", 16, v => NodeValue.Count(v), Explain.Dimensions, out int dimensions);
+        Field("Entries", 24, v => NodeValue.Count(v), Explain.Entries, out int entries);
 
         // libvorbis 1.3.7 (codebook.c, vorbis_staticbook_unpack) refuses books this large.
         if (ILog(dimensions) + ILog(entries) > 24)
@@ -180,8 +180,8 @@ internal sealed class SetupDecoder
                 current += number;
                 if (current > entries)
                 {
-                    Node node = Close($"{Count(current, "entry", "entries")}, {current - entries} more than the codebook has");
-                    throw new SetupStop(Invalid, $"The ordered codeword lengths of codebook {index} cover {Count(current, "entry", "entries")}, more than its {entries}; decoders refuse the setup header.", node);
+                    Node node = Close($"{Count(current, "entry", "entries")}, {Counts.Number(current - entries)} more than the codebook has");
+                    throw new SetupStop(Invalid, $"The ordered codeword lengths of codebook {index} cover {Count(current, "entry", "entries")}, more than its {Counts.Number(entries)}; decoders refuse the setup header.", node);
                 }
 
                 lengths[Math.Min(length, 33)] += number;
@@ -202,7 +202,7 @@ internal sealed class SetupDecoder
         }
 
         string range = used == 0 ? "no codewords" : shortest == longest ? $"{Count(Math.Min(shortest, 32), "bit", "bits")} each" : $"{shortest} to {(longest > 32 ? "over 32" : longest)} bits";
-        Node lengthsNode = Close($"{used} of {Count(entries, "entry", "entries")} used, {range}");
+        Node lengthsNode = Close($"{Counts.Number(used)} of {Count(entries, "entry", "entries")} used, {range}");
         CheckTree(index, lengths, used, lengthsNode);
 
         Field("Lookup Type", 4, v => NodeValue.Integer(v), Explain.LookupType, out int lookup);
@@ -226,7 +226,7 @@ internal sealed class SetupDecoder
         }
 
         _books.Add((dimensions, entries, lookup));
-        Close($"{dimensions} {(dimensions == 1 ? "dimension" : "dimensions")}, {Count(entries, "entry", "entries")}, lookup type {lookup}");
+        Close($"{Counts.Number(dimensions)} {(dimensions == 1 ? "dimension" : "dimensions")}, {Count(entries, "entry", "entries")}, lookup type {lookup}");
     }
 
     // The codeword lengths must make a complete prefix code (section 3.2.1): libvorbis 1.3.7
@@ -353,7 +353,7 @@ internal sealed class SetupDecoder
     {
         Node order = Field("Order", 8, v => NodeValue.Integer(v), Explain.Floor0Order, out int orderValue);
         Node rate = Field("Rate", 16, v => NodeValue.Integer(v, "Hz"), Explain.Floor0Rate, out int rateValue);
-        Node bark = Field("Bark Map Size", 16, v => NodeValue.Integer(v), Explain.Floor0BarkMapSize, out int barkValue);
+        Node bark = Field("Bark Map Size", 16, v => NodeValue.Count(v), Explain.Floor0BarkMapSize, out int barkValue);
         Field("Amplitude Bits", 6, v => NodeValue.Integer(v, "bits", "bit"), Explain.Floor0AmplitudeBits, out _);
         Field("Amplitude Offset", 8, v => NodeValue.Integer(v), Explain.Floor0AmplitudeOffset, out _);
         Field("Number of Books", 4, v => NodeValue.Integer(v + 1), Explain.Floor0Books, out int books);
@@ -471,9 +471,9 @@ internal sealed class SetupDecoder
             }
 
             types.Add(type);
-            Field("Begin", 24, v => NodeValue.Integer(v), Explain.ResidueBegin, out int begin);
-            Field("End", 24, v => NodeValue.Integer(v), Explain.ResidueEnd, out int end);
-            Field("Partition Size", 24, v => NodeValue.Integer(v + 1), Explain.ResiduePartitionSize, out int size);
+            Field("Begin", 24, v => NodeValue.Count(v), Explain.ResidueBegin, out int begin);
+            Field("End", 24, v => NodeValue.Count(v), Explain.ResidueEnd, out int end);
+            Field("Partition Size", 24, v => NodeValue.Count(v + 1), Explain.ResiduePartitionSize, out int size);
             Field("Classifications", 6, v => NodeValue.Integer(v + 1), Explain.ResidueClassifications, out int classifications);
             Node classbookNode = Field("Classbook", 8, v => NodeValue.Integer(v), Explain.ResidueClassbook, out int classbook);
             if (CheckBook(classbookNode, classbook, $"residue {i}") is { } info)
@@ -519,7 +519,7 @@ internal sealed class SetupDecoder
             }
 
             Close(Count(bookCount, "book", "books"));
-            Close($"type {type}, coefficients {begin} to {end}, partitions of {size + 1}, {Count(classifications + 1, "classification", "classifications")}");
+            Close($"type {type}, coefficients {Counts.Number(begin)} to {Counts.Number(end)}, partitions of {size + 1}, {Count(classifications + 1, "classification", "classifications")}");
         }
 
         Close($"{Count(_residues, "residue", "residues")}, type {string.Join(" and ", types)}");
@@ -784,7 +784,7 @@ internal sealed class SetupDecoder
         : $"the {name.ToLowerInvariant()} field";
 
     private static string Count(long count, string singular, string plural) =>
-        $"{count.ToString(CultureInfo.InvariantCulture)} {(count == 1 ? singular : plural)}";
+        Counts.Of(count, singular, plural);
 
     private sealed record Group(string Name, long Start, string Description, string? Topic)
     {

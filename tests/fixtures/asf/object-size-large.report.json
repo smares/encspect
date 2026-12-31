@@ -292,14 +292,14 @@
                           "length": 2
                         },
                         {
-                          "name": "Samples Per Second",
+                          "name": "Samples per Second",
                           "value": 8000,
                           "unit": "Hz",
                           "offset": 216,
                           "length": 4
                         },
                         {
-                          "name": "Average Bytes Per Second",
+                          "name": "Average Bytes per Second",
                           "value": 16000,
                           "unit": "bytes/s",
                           "offset": 220,
@@ -313,7 +313,7 @@
                           "length": 2
                         },
                         {
-                          "name": "Bits Per Sample",
+                          "name": "Bits per Sample",
                           "value": 16,
                           "unit": "bits",
                           "offset": 226,
@@ -1115,7 +1115,7 @@
                           "length": 306
                         },
                         {
-                          "name": "Bits Per Sample",
+                          "name": "Bits per Sample",
                           "value": 16,
                           "unit": "bits",
                           "offset": 310,
@@ -1206,7 +1206,7 @@
       {
         "severity": "Warning",
         "code": "asf.object-overruns",
-        "message": "The Padding Object at 0xE6 states a size of 5000 bytes, 4920 more than the Header Object that holds it has left; it is read up to the end of the Header Object.",
+        "message": "The Padding Object at 0xE6 states a size of 5,000 bytes, 4,920 more than the Header Object that holds it has left; it is read up to the end of the Header Object.",
         "offset": 230,
         "length": 80,
         "path": [

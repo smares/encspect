@@ -51,64 +51,9 @@ internal sealed class WmaStream(List<byte[]> objects, AudioFormat format, byte[]
     // (docs/design/wma-pro-format.md, "Frames without the length prefix").
     public WmaStream WithoutLengthPrefix(bool isLastTrailerSet = false)
     {
-        int width = 31 - int.LeadingZeroCount(Format.BlockAlign) + 4;
+        int width = CountWidth;
         int headerBits = 6 + width;
-        var frames = new List<List<bool>>();
-        List<bool>? open = null;
-        int openLength = 0;
-        foreach (byte[] packet in Objects)
-        {
-            Assert.Equal(Format.BlockAlign, packet.Length);
-            var payload = new List<bool>();
-            for (int bit = headerBits; bit < packet.Length * 8; bit++)
-            {
-                payload.Add(GetBits(packet, bit, 1) != 0);
-            }
-
-            // The walk of make_wma_pro_variants.py (ProFile.walk): a frame that crosses into the packet ends where its length prefix says, whatever
-            // the count states (it may cover the payload); frames follow until a prefix of 0, one the packet cannot hold, or a trailer bit of 0.
-            int count = (int)GetBits(packet, 6, width);
-            int position = count;
-            bool isCovered = false;
-            if (open is not null)
-            {
-                int remaining = openLength - open.Count;
-                open.AddRange(payload.GetRange(0, remaining));
-                frames.Add(open);
-                position = remaining;
-                isCovered = count >= payload.Count;
-                open = null;
-            }
-
-            while (!isCovered && payload.Count - position > width)
-            {
-                int length = 0;
-                for (int i = 0; i < width; i++)
-                {
-                    length = (length << 1) | (payload[position + i] ? 1 : 0);
-                }
-
-                if (length == 0)
-                {
-                    break;
-                }
-
-                if (length > payload.Count - position)
-                {
-                    open = payload.GetRange(position, payload.Count - position);
-                    openLength = length;
-                    break;
-                }
-
-                frames.Add(payload.GetRange(position, length));
-                bool isTrailerSet = payload[position + length - 1];
-                position += length;
-                if (!isTrailerSet)
-                {
-                    break;
-                }
-            }
-        }
+        List<List<bool>> frames = Frames();
 
         var stripped = new List<bool>();
         var starts = new List<int>();
@@ -153,6 +98,209 @@ internal sealed class WmaStream(List<byte[]> objects, AudioFormat format, byte[]
         return new WmaStream(objects, Format, data);
     }
 
+    private int CountWidth => 31 - int.LeadingZeroCount(Format.BlockAlign) + 4;
+
+    private static int Number(List<bool> bits) => bits.Aggregate(0, (value, bit) => (value << 1) | (bit ? 1 : 0));
+
+    // The frames of a Professional stream with the length prefix, each with its prefix and trailer bit.
+    private List<List<bool>> Frames()
+    {
+        int width = CountWidth;
+        int headerBits = 6 + width;
+        var frames = new List<List<bool>>();
+        List<bool>? open = null;
+        int openLength = 0;
+        foreach (byte[] packet in Objects)
+        {
+            Assert.Equal(Format.BlockAlign, packet.Length);
+            var payload = new List<bool>();
+            for (int bit = headerBits; bit < packet.Length * 8; bit++)
+            {
+                payload.Add(GetBits(packet, bit, 1) != 0);
+            }
+
+            // The walk of make_wma_pro_variants.py (ProFile.walk): a frame that crosses into the packet ends where its length prefix says, whatever
+            // the count states (it may cover the payload); frames follow until a prefix of 0, one the packet cannot hold, or a trailer bit of 0.
+            int count = (int)GetBits(packet, 6, width);
+            int position = count;
+            bool isCovered = false;
+            if (open is not null)
+            {
+                // A length prefix can itself cross into the packet (frame_bits of wma_pro_stream.py).
+                if (openLength == 0)
+                {
+                    openLength = Number([.. open, .. payload.Take(width - open.Count)]);
+                }
+
+                if (openLength > 0)
+                {
+                    int remaining = openLength - open.Count;
+                    open.AddRange(payload.GetRange(0, remaining));
+                    frames.Add(open);
+                    position = remaining;
+                    isCovered = count >= payload.Count;
+                }
+
+                open = null;
+            }
+
+            while (!isCovered && position < payload.Count)
+            {
+                int length = payload.Count - position < width ? 0 : Number(payload.GetRange(position, width));
+                if (length == 0 && payload.Count - position >= width)
+                {
+                    break;
+                }
+
+                if (length == 0 || length > payload.Count - position)
+                {
+                    open = payload.GetRange(position, payload.Count - position);
+                    openLength = length;
+                    break;
+                }
+
+                frames.Add(payload.GetRange(position, length));
+                bool isTrailerSet = payload[position + length - 1];
+                position += length;
+                if (!isTrailerSet)
+                {
+                    break;
+                }
+            }
+        }
+
+        return frames;
+    }
+
+    // The same frames cut into packets again, but frame `lost` ends where its packet does, and the next packet states that none of its bits finish it
+    // (make_wma_pro_variants.py packs the same way). Null where the frame fits in the rest of its packet, or there is no such frame (-1: nothing is dropped).
+    public WmaStream? WithFrameDroppedByACountOfZero(int lost)
+    {
+        int width = CountWidth;
+        int size = (Format.BlockAlign * 8) - 6 - width;
+        List<List<bool>> frames = Frames();
+        if (lost >= frames.Count)
+        {
+            return null;
+        }
+
+        var packets = new List<(int Count, List<bool> Payload)>();
+        var payload = new List<bool>();
+        int carry = 0;
+        for (int i = 0; i < frames.Count; i++)
+        {
+            if (size - payload.Count <= width)
+            {
+                packets.Add((carry, payload));
+                (payload, carry) = ([], 0);
+            }
+
+            int left = size - payload.Count;
+            int after = left - frames[i].Count;
+            List<bool> frame = [.. frames[i].Take(frames[i].Count - 1), after > width && i + 1 < frames.Count];
+            if (i == lost)
+            {
+                if (after >= 0)
+                {
+                    return null;
+                }
+
+                packets.Add((carry, [.. payload, .. frame.Take(left)]));
+                (payload, carry) = ([], 0);
+            }
+            else if (after >= 0)
+            {
+                payload.AddRange(frame);
+            }
+            else
+            {
+                packets.Add((carry, [.. payload, .. frame.Take(left)]));
+                (payload, carry) = (frame[left..], -after);
+            }
+        }
+
+        packets.Add((carry, payload));
+        return new WmaStream([.. packets.Select((packet, k) => Packet(k, Math.Min(packet.Count, size), packet.Payload))], Format, Data);
+    }
+
+    // A Professional packet: its sequence number, the count of bits that finish the frame before and the payload.
+    private byte[] Packet(int number, int count, List<bool> payload)
+    {
+        int width = CountWidth;
+        var bytes = new byte[Format.BlockAlign];
+        SetBits(bytes, 0, 4, (uint)(number & 15));
+        SetBits(bytes, 4, 2, 2);
+        SetBits(bytes, 6, width, (uint)count);
+        for (int i = 0; i < payload.Count; i++)
+        {
+            SetBits(bytes, 6 + width + i, 1, payload[i] ? 1u : 0);
+        }
+
+        return bytes;
+    }
+
+    // A stream with the frames of this one packed whole: a frame that does not fit the packet begins the next one, so every packet's count is 0. The trailer bit is set where
+    // the next frame is in the same packet.
+    public WmaStream InWholeFrames()
+    {
+        int width = CountWidth;
+        int size = (Format.BlockAlign * 8) - 6 - width;
+        List<List<bool>> frames = Frames();
+        var packets = new List<List<bool>> { new() };
+        for (int i = 0; i < frames.Count; i++)
+        {
+            if (packets[^1].Count + frames[i].Count > size)
+            {
+                packets.Add([]);
+            }
+
+            bool isFollowed = i + 1 < frames.Count && packets[^1].Count + frames[i].Count + frames[i + 1].Count <= size;
+            packets[^1].AddRange([.. frames[i].Take(frames[i].Count - 1), isFollowed]);
+        }
+
+        return new WmaStream([.. packets.Select((payload, k) => Packet(k, 0, payload))], Format, Data);
+    }
+
+    // The stream as an ASF file, one media object to a data packet.
+    public byte[] ToAsf()
+    {
+        byte[] properties = AsfBuilder.StreamProperties(1, Format.FormatTag, Format.Channels, Format.SampleRate, Format.BytesPerSecond, Format.BlockAlign, Format.BitsPerSample, Data);
+        List<byte[]> packets = [.. Objects.Select((o, i) =>
+        {
+            byte[] packet = AsfBuilder.Packet(23 + Format.BlockAlign, 1, i & 0xFF, 0, (uint)o.Length, (uint)i * 100);
+            o.CopyTo(packet, 23);
+            return packet;
+        })];
+        return AsfBuilder.Assemble(properties, 23 + Format.BlockAlign, packets);
+    }
+
+    // The first frame whose start is the only one in its packet, behind the end of the frame before, and which goes on into the next packet (in the packing of
+    // WithFrameDroppedByACountOfZero).
+    public int FirstFrameBegunBehindTheCrossingOne()
+    {
+        int width = CountWidth;
+        int size = (Format.BlockAlign * 8) - 6 - width;
+        List<List<bool>> frames = Frames();
+        int at = 0;
+        for (int i = 0; i < frames.Count; i++)
+        {
+            if (size - (at % size) <= width)
+            {
+                at += size - (at % size);
+            }
+
+            int before = at - (at % size);
+            if (i > 0 && at % size > 0 && at - frames[i - 1].Count < before && (at % size) + frames[i].Count > size)
+            {
+                return i;
+            }
+
+            at += frames[i].Count;
+        }
+
+        throw new InvalidOperationException("No frame begins behind a crossing one and goes on.");
+    }
+
     public CodecContext RunPro() => Run(new WmaProParser());
 
     public CodecContext RunLossless() => Run(new WmaLosslessParser());
@@ -191,8 +339,8 @@ internal sealed class WmaStream(List<byte[]> objects, AudioFormat format, byte[]
 
     public static Node StreamNode(CodecContext context) => context.Parent.Children.Single(c => c.Kind == NodeKind.Stream);
 
-    // A statistic a stream does not have (the files written at complexity 0 and 50 have no "Bands Transformed", the one written with the compression flag cleared no "Frames With Dynamic Range Gain") is null.
-    public static string? StatisticOrNull(Node stream, string name) => Child(stream, "Statistics").Children.SingleOrDefault(c => c.Name == name)?.Value!.ToString();
+    // A statistic a stream does not have (the files written at complexity 0 and 50 have no "Bands Transformed", the one written with the compression flag cleared no "Frames with Dynamic Range Gain") is null.
+    public static string? StatisticOrNull(Node stream, string name) => Child(stream, "Statistics").Children.SingleOrDefault(c => c.Name == name) is { } found ? Fixtures.Plain(found.Value!.ToString()) : null;
 
-    public static string Statistic(Node stream, string name) => Child(Child(stream, "Statistics"), name).Value!.ToString()!;
+    public static string Statistic(Node stream, string name) => Fixtures.Plain(Child(Child(stream, "Statistics"), name).Value!.ToString()!);
 }

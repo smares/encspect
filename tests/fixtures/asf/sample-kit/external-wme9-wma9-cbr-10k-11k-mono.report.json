@@ -713,7 +713,7 @@
                           "length": 2
                         },
                         {
-                          "name": "Average Time Per Frame",
+                          "name": "Average Time per Frame",
                           "value": 321.2916,
                           "unit": "ms",
                           "offset": 1829,
@@ -1114,14 +1114,14 @@
                           "length": 2
                         },
                         {
-                          "name": "Samples Per Second",
+                          "name": "Samples per Second",
                           "value": 11025,
                           "unit": "Hz",
                           "offset": 2285,
                           "length": 4
                         },
                         {
-                          "name": "Average Bytes Per Second",
+                          "name": "Average Bytes per Second",
                           "value": 1252,
                           "unit": "bytes/s",
                           "offset": 2289,
@@ -1135,7 +1135,7 @@
                           "length": 2
                         },
                         {
-                          "name": "Bits Per Sample",
+                          "name": "Bits per Sample",
                           "value": 16,
                           "unit": "bits",
                           "offset": 2295,
@@ -1156,7 +1156,7 @@
                           "length": 10,
                           "children": [
                             {
-                              "name": "Samples Per Block",
+                              "name": "Samples per Block",
                               "value": 8704,
                               "unit": "samples",
                               "offset": 2299,
@@ -1169,7 +1169,7 @@
                               "length": 2,
                               "children": [
                                 {
-                                  "name": "Uses Exponent VLC",
+                                  "name": "UsesExponentVlc",
                                   "value": false,
                                   "offset": 2303,
                                   "length": 1,
@@ -1178,7 +1178,7 @@
                                   "bitOrder": "leastSignificantFirst"
                                 },
                                 {
-                                  "name": "Uses Bit Reservoir",
+                                  "name": "UsesBitReservoir",
                                   "value": true,
                                   "offset": 2303,
                                   "length": 1,
@@ -1187,7 +1187,7 @@
                                   "bitOrder": "leastSignificantFirst"
                                 },
                                 {
-                                  "name": "Uses Variable Block Length",
+                                  "name": "UsesVariableBlockLength",
                                   "value": true,
                                   "offset": 2303,
                                   "length": 1,
@@ -1300,7 +1300,7 @@
                     },
                     {
                       "name": "Bitrate Record",
-                      "value": "stream 1: 10509 bps",
+                      "value": "stream 1: 10,509 bps",
                       "offset": 2343,
                       "length": 6,
                       "children": [
@@ -8380,7 +8380,7 @@
                         },
                         {
                           "name": "Evidence",
-                          "value": "The codec data states 8704 samples per block (17 frames) with the bit reservoir and variable block lengths, as the encoders of the Windows Media Format SDK and of Media Foundation write them",
+                          "value": "The codec data states 8,704 samples per block (17 frames) with the bit reservoir and variable block lengths, as the encoders of the Windows Media Format SDK and of Media Foundation write them",
                           "offset": 2349,
                           "length": 14738
                         }
@@ -8541,7 +8541,7 @@
                           ]
                         },
                         {
-                          "name": "Uses Bit Reservoir",
+                          "name": "UsesBitReservoir",
                           "value": true,
                           "offset": 2349,
                           "length": 14738
@@ -8592,13 +8592,13 @@
                           "length": 14738
                         },
                         {
-                          "name": "Uses Variable Block Length",
+                          "name": "UsesVariableBlockLength",
                           "value": true,
                           "offset": 2349,
                           "length": 14738
                         },
                         {
-                          "name": "Uses Noise Substitution",
+                          "name": "UsesNoiseSubstitution",
                           "value": true,
                           "offset": 2349,
                           "length": 14738
@@ -17357,7 +17357,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 block, 1806 bits",
+                          "value": "1 block, 1,806 bits",
                           "offset": 8186,
                           "length": 226,
                           "children": [
@@ -17423,7 +17423,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 block, 1730 bits",
+                          "value": "1 block, 1,730 bits",
                           "offset": 8412,
                           "length": 250,
                           "ranges": [
@@ -17517,7 +17517,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 block, 2439 bits",
+                          "value": "1 block, 2,439 bits",
                           "offset": 8661,
                           "length": 306,
                           "children": [
@@ -17601,7 +17601,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 block, 1009 bits",
+                          "value": "1 block, 1,009 bits",
                           "offset": 8966,
                           "length": 127,
                           "children": [
@@ -17667,7 +17667,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 block, 1211 bits",
+                          "value": "1 block, 1,211 bits",
                           "offset": 9092,
                           "length": 186,
                           "ranges": [
@@ -20169,7 +20169,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 block, 1617 bits",
+                          "value": "1 block, 1,617 bits",
                           "offset": 11050,
                           "length": 203,
                           "children": [
@@ -20235,7 +20235,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 block, 1603 bits",
+                          "value": "1 block, 1,603 bits",
                           "offset": 11252,
                           "length": 201,
                           "children": [
@@ -20545,7 +20545,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 block, 1573 bits",
+                          "value": "1 block, 1,573 bits",
                           "offset": 11660,
                           "length": 197,
                           "children": [
@@ -20611,7 +20611,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 block, 1153 bits",
+                          "value": "1 block, 1,153 bits",
                           "offset": 11857,
                           "length": 145,
                           "children": [
@@ -20875,7 +20875,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 block, 1540 bits",
+                          "value": "1 block, 1,540 bits",
                           "offset": 12089,
                           "length": 226,
                           "ranges": [
@@ -20969,7 +20969,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 block, 1534 bits",
+                          "value": "1 block, 1,534 bits",
                           "offset": 12315,
                           "length": 192,
                           "children": [
@@ -21053,7 +21053,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 block, 1341 bits",
+                          "value": "1 block, 1,341 bits",
                           "offset": 12506,
                           "length": 169,
                           "children": [
@@ -21317,7 +21317,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 block, 1194 bits",
+                          "value": "1 block, 1,194 bits",
                           "offset": 12744,
                           "length": 183,
                           "ranges": [
@@ -21693,7 +21693,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 block, 1485 bits",
+                          "value": "1 block, 1,485 bits",
                           "offset": 13108,
                           "length": 187,
                           "children": [
@@ -21759,7 +21759,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 block, 1345 bits",
+                          "value": "1 block, 1,345 bits",
                           "offset": 13294,
                           "length": 202,
                           "ranges": [
@@ -21853,7 +21853,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 block, 1039 bits",
+                          "value": "1 block, 1,039 bits",
                           "offset": 13495,
                           "length": 131,
                           "children": [
@@ -22559,7 +22559,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "1 block, 1032 bits",
+                          "value": "1 block, 1,032 bits",
                           "offset": 14103,
                           "length": 130,
                           "children": [
@@ -27914,7 +27914,7 @@
       {
         "severity": "Info",
         "code": "wma.reservoir-at-end",
-        "message": "The bytes after the last frame the superframes finish hold the frame they announce last, whole, in 2 bits, and then 4612 bits that no frame uses; the frame is counted in the samples.",
+        "message": "The bytes after the last frame the superframes finish hold the frame they announce last, whole, in 2 bits, and then 4,612 bits that no frame uses; the frame is counted in the samples.",
         "offset": 2349,
         "length": 14738,
         "path": [
@@ -27928,7 +27928,7 @@
       {
         "severity": "Info",
         "code": "wma.frame-stuffing",
-        "message": "3 frames that began in the superframe before are followed by zero bits up to the bit offset the superframe states, which a decoder skips; the first has 4554 (in the superframe at 0xBDE).",
+        "message": "3 frames that began in the superframe before are followed by zero bits up to the bit offset the superframe states, which a decoder skips; the first has 4,554 (in the superframe at 0xBDE).",
         "offset": 2437,
         "length": 1,
         "path": [

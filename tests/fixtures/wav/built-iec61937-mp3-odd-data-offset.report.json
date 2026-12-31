@@ -39,7 +39,7 @@
             },
             {
               "name": "Format Chunk",
-              "value": "PCM, 2 channels, 44100 Hz, 16 bits",
+              "value": "PCM, 2 channels, 44,100 Hz, 16 bits",
               "offset": 12,
               "length": 24,
               "children": [
@@ -70,14 +70,14 @@
                   "length": 2
                 },
                 {
-                  "name": "Samples Per Second",
+                  "name": "Samples per Second",
                   "value": 44100,
                   "unit": "Hz",
                   "offset": 24,
                   "length": 4
                 },
                 {
-                  "name": "Average Bytes Per Second",
+                  "name": "Average Bytes per Second",
                   "value": 176400,
                   "unit": "bytes/s",
                   "offset": 28,
@@ -91,7 +91,7 @@
                   "length": 2
                 },
                 {
-                  "name": "Bits Per Sample",
+                  "name": "Bits per Sample",
                   "value": 16,
                   "unit": "bits",
                   "offset": 34,
@@ -2176,7 +2176,7 @@
                     {
                       "name": "Frame",
                       "kind": "Frame",
-                      "value": "MPEG-1 Layer III, 128 kbps, 44100 Hz, Joint stereo",
+                      "value": "MPEG-1 Layer III, 128 kbps, 44,100 Hz, Joint stereo",
                       "offset": 61,
                       "length": 417,
                       "children": [
@@ -2772,7 +2772,7 @@
                     {
                       "name": "Frame",
                       "kind": "Frame",
-                      "value": "MPEG-1 Layer III, 128 kbps, 44100 Hz, Joint stereo",
+                      "value": "MPEG-1 Layer III, 128 kbps, 44,100 Hz, Joint stereo",
                       "offset": 4669,
                       "length": 418,
                       "children": [
@@ -3367,7 +3367,7 @@
                     {
                       "name": "Frame",
                       "kind": "Frame",
-                      "value": "MPEG-1 Layer III, 128 kbps, 44100 Hz, Joint stereo",
+                      "value": "MPEG-1 Layer III, 128 kbps, 44,100 Hz, Joint stereo",
                       "offset": 9277,
                       "length": 418,
                       "children": [
@@ -3962,7 +3962,7 @@
                     {
                       "name": "Frame",
                       "kind": "Frame",
-                      "value": "MPEG-1 Layer III, 128 kbps, 44100 Hz, Joint stereo",
+                      "value": "MPEG-1 Layer III, 128 kbps, 44,100 Hz, Joint stereo",
                       "offset": 13885,
                       "length": 418,
                       "children": [
@@ -4557,7 +4557,7 @@
                     {
                       "name": "Frame",
                       "kind": "Frame",
-                      "value": "MPEG-1 Layer III, 128 kbps, 44100 Hz, Joint stereo",
+                      "value": "MPEG-1 Layer III, 128 kbps, 44,100 Hz, Joint stereo",
                       "offset": 18493,
                       "length": 418,
                       "children": [
@@ -5698,7 +5698,7 @@
       {
         "severity": "Info",
         "code": "wav.iec61937-in-pcm",
-        "message": "The data holds 5 data-bursts of IEC 61937 with MPEG-1 Layer II or III frames, as S/PDIF passthrough writes them, not samples; the fmt chunk describes the carrier (16 bits, 2 channels at 44100 Hz), and the stream is read as MPEG-1 Layer III.",
+        "message": "The data holds 5 data-bursts of IEC 61937 with MPEG-1 Layer II or III frames, as S/PDIF passthrough writes them, not samples; the fmt chunk describes the carrier (16 bits, 2 channels at 44,100 Hz), and the stream is read as MPEG-1 Layer III.",
         "offset": 53,
         "length": 23040,
         "path": [

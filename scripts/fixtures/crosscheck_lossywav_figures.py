@@ -32,6 +32,8 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import lossywav_figures as lf  # noqa: E402
 
+import mediainfo_tool
+
 ROOT = HERE.parents[1]
 FIXTURES = ROOT / "tests" / "fixtures"
 DEFAULT_PCMDUMP = "dotnet " + str(ROOT / "tests" / "Encspect.PcmDump" / "bin" / "Release" / "net11.0" / "Encspect.PcmDump.dll")
@@ -64,7 +66,7 @@ def analyzer(command, path):
     result = subprocess.run(shlex.split(command) + ["--measure=levels", "--json", "--hide", "frames,tags,statistics", str(path)], capture_output=True)
     if result.returncode > 1:
         raise RuntimeError(f"{path}: encspect exited with {result.returncode}: {result.stderr.decode('utf-8', 'replace')[-300:]}")
-    streams = json.loads(result.stdout)[0]["streams"]
+    streams = mediainfo_tool.plain(json.loads(result.stdout))[0]["streams"]
     return [(s.get("measurements", {}).get("levels", {}).get("lowBitsPerSpan"), s.get("measurements", {}).get("withheldSamples", 0)) for s in streams]
 
 

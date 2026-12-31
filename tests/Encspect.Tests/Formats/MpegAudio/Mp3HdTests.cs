@@ -50,7 +50,7 @@ public class Mp3HdTests
 
         Report report = Tagged(Tag(4, frames), Audio);
 
-        Assert.Contains("1000 bytes in 50 ID3v2 XHD3 frames", Assert.Single(report.Findings, f => f.Code == "mp3hd.lossless-data").Message);
+        Assert.Contains("1000 bytes in 50 ID3v2 XHD3 frames", Fixtures.Plain(Assert.Single(report.Findings, f => f.Code == "mp3hd.lossless-data").Message));
     }
 
     // The encoder writes its data only for MPEG-1 Layer III; before other audio they probably belong to something else.
@@ -82,6 +82,39 @@ public class Mp3HdTests
         Assert.Equal(Severity.Warning, finding.Severity);
         Assert.Contains($"and the audio is {extension}; no known encoder writes both", finding.Message);
         Assert.DoesNotContain(report.Findings, f => f.Code == "mp3hd.lossless-data");
+    }
+
+    // mp3HD data that do not belong leave the stream to be decoded as MP3, and so as MP3 Surround where its first frames say so.
+    [Fact]
+    public void MP3_Surround_behind_data_that_do_not_belong_is_decoded_as_surround()
+    {
+        byte[] audio = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio/mp3-surround/external-fhg-moving-voices.mp3"));
+
+        Report report = Tagged(Tag(4, Frame(new byte[16])), audio);
+
+        Assert.DoesNotContain(report.Findings, f => f.Code == "mpeg-audio.mp3-surround-decoded-as-core");
+        Assert.Equal(6, Assert.Single(report.Streams).ChannelLayout!.Count);
+    }
+
+    // Where the data belong, the stream is decoded from them, and no finding says it is decoded as the downmix.
+    [Fact]
+    public void MP3_Surround_elements_beside_mp3HD_data_that_belong_are_read_only()
+    {
+        byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio/mp3hd/built-mp3hd-block-types-st48.mp3"));
+        Node[] frames = Analyzer.CreateDefault().Analyze("blocks.mp3", new MemoryStream(file)).Root.Children.Single(n => n.Name == "MPEG Audio").Children.Where(n => n.Name == "Frame").ToArray();
+        byte[] element = SurroundBuilder.Element();
+        // At the end of each frame but the first two, where no main data lie.
+        foreach (Node frame in frames.Skip(2))
+        {
+            element.CopyTo(file, (int)(frame.Offset + frame.Length) - element.Length - 2);
+        }
+
+        Report report = Analyzer.CreateDefault().Analyze("blocks.mp3", new MemoryStream(file));
+
+        Finding finding = Assert.Single(report.Findings, f => f.Code == "mpeg-audio.mp3-surround");
+        Assert.Contains("decoded from its mp3HD data", finding.Message, StringComparison.Ordinal);
+        Assert.DoesNotContain(report.Findings, f => f.Code == "mpeg-audio.mp3-surround-decoded-as-core");
+        Assert.Equal("mp3HD", Assert.Single(report.Streams).Codec);
     }
 
     // Junk between the tag and the first frame does not hide the extension.

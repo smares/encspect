@@ -107,7 +107,7 @@
                   "bitLength": 3
                 },
                 {
-                  "name": "Bits Per Sample",
+                  "name": "Bits per Sample",
                   "value": 24,
                   "unit": "bits",
                   "offset": 20,
@@ -125,7 +125,7 @@
                   "bitLength": 36
                 },
                 {
-                  "name": "MD5 Signature",
+                  "name": "MD5 Checksum",
                   "value": "c6d5230d269a5fb6c5422408e8aaad90",
                   "offset": 26,
                   "length": 16
@@ -394,7 +394,7 @@
                 },
                 {
                   "name": "Evidence",
-                  "value": "77 changes of the wasted bits between consecutive subframes of a channel, at 63 moments, all on a grid of 2048 samples (the greatest common divisor of the distances between them), and 94.7% of the compared subframes above the smallest",
+                  "value": "77 changes of the wasted bits between consecutive subframes of a channel, at 63 moments, all on a grid of 2,048 samples (the greatest common divisor of the distances between them), and 94.7% of the compared subframes above the smallest",
                   "offset": 0,
                   "length": 288262
                 }
@@ -462,7 +462,7 @@
                   "length": 288262
                 },
                 {
-                  "name": "Bits Per Sample",
+                  "name": "Bits per Sample",
                   "value": 24,
                   "unit": "bits",
                   "offset": 0,
@@ -556,7 +556,7 @@
                   "length": 288262
                 },
                 {
-                  "name": "Subframes With Wasted Bits",
+                  "name": "Subframes with Wasted Bits",
                   "value": "178 subframes (94.7%)",
                   "offset": 0,
                   "length": 288262
@@ -635,7 +635,7 @@
                   ]
                 },
                 {
-                  "name": "Rice With 5-Bit Parameters",
+                  "name": "Rice with 5-Bit Parameters",
                   "value": "0 subframes (0.0%)",
                   "offset": 0,
                   "length": 288262
@@ -662,7 +662,7 @@
                   "length": 288262
                 },
                 {
-                  "name": "MD5 Signature",
+                  "name": "MD5 Checksum",
                   "value": "c6d5230d269a5fb6c5422408e8aaad90",
                   "offset": 0,
                   "length": 288262
@@ -714,163 +714,163 @@
                   "length": 288262,
                   "children": [
                     {
-                      "name": "1792 to 1823 kbps",
+                      "name": "1,792 to 1,823 kbps",
                       "value": "1 frame (1.1%)",
                       "offset": 0,
                       "length": 288262
                     },
                     {
-                      "name": "1856 to 1887 kbps",
+                      "name": "1,856 to 1,887 kbps",
                       "value": "3 frames (3.2%)",
                       "offset": 0,
                       "length": 288262
                     },
                     {
-                      "name": "1888 to 1919 kbps",
+                      "name": "1,888 to 1,919 kbps",
                       "value": "6 frames (6.4%)",
                       "offset": 0,
                       "length": 288262
                     },
                     {
-                      "name": "1952 to 1983 kbps",
+                      "name": "1,952 to 1,983 kbps",
                       "value": "3 frames (3.2%)",
                       "offset": 0,
                       "length": 288262
                     },
                     {
-                      "name": "1984 to 2015 kbps",
+                      "name": "1,984 to 2,015 kbps",
                       "value": "4 frames (4.3%)",
                       "offset": 0,
                       "length": 288262
                     },
                     {
-                      "name": "2016 to 2047 kbps",
+                      "name": "2,016 to 2,047 kbps",
                       "value": "6 frames (6.4%)",
                       "offset": 0,
                       "length": 288262
                     },
                     {
-                      "name": "2048 to 2079 kbps",
+                      "name": "2,048 to 2,079 kbps",
                       "value": "8 frames (8.5%)",
                       "offset": 0,
                       "length": 288262
                     },
                     {
-                      "name": "2080 to 2111 kbps",
+                      "name": "2,080 to 2,111 kbps",
                       "value": "8 frames (8.5%)",
                       "offset": 0,
                       "length": 288262
                     },
                     {
-                      "name": "2112 to 2143 kbps",
+                      "name": "2,112 to 2,143 kbps",
                       "value": "1 frame (1.1%)",
                       "offset": 0,
                       "length": 288262
                     },
                     {
-                      "name": "2144 to 2175 kbps",
+                      "name": "2,144 to 2,175 kbps",
                       "value": "1 frame (1.1%)",
                       "offset": 0,
                       "length": 288262
                     },
                     {
-                      "name": "2176 to 2207 kbps",
+                      "name": "2,176 to 2,207 kbps",
                       "value": "6 frames (6.4%)",
                       "offset": 0,
                       "length": 288262
                     },
                     {
-                      "name": "2208 to 2239 kbps",
+                      "name": "2,208 to 2,239 kbps",
                       "value": "4 frames (4.3%)",
                       "offset": 0,
                       "length": 288262
                     },
                     {
-                      "name": "2240 to 2271 kbps",
+                      "name": "2,240 to 2,271 kbps",
                       "value": "8 frames (8.5%)",
                       "offset": 0,
                       "length": 288262
                     },
                     {
-                      "name": "2272 to 2303 kbps",
+                      "name": "2,272 to 2,303 kbps",
                       "value": "5 frames (5.3%)",
                       "offset": 0,
                       "length": 288262
                     },
                     {
-                      "name": "2336 to 2367 kbps",
+                      "name": "2,336 to 2,367 kbps",
                       "value": "4 frames (4.3%)",
                       "offset": 0,
                       "length": 288262
                     },
                     {
-                      "name": "2368 to 2399 kbps",
+                      "name": "2,368 to 2,399 kbps",
                       "value": "4 frames (4.3%)",
                       "offset": 0,
                       "length": 288262
                     },
                     {
-                      "name": "2400 to 2431 kbps",
+                      "name": "2,400 to 2,431 kbps",
                       "value": "2 frames (2.1%)",
                       "offset": 0,
                       "length": 288262
                     },
                     {
-                      "name": "2432 to 2463 kbps",
+                      "name": "2,432 to 2,463 kbps",
                       "value": "3 frames (3.2%)",
                       "offset": 0,
                       "length": 288262
                     },
                     {
-                      "name": "2464 to 2495 kbps",
+                      "name": "2,464 to 2,495 kbps",
                       "value": "2 frames (2.1%)",
                       "offset": 0,
                       "length": 288262
                     },
                     {
-                      "name": "2496 to 2527 kbps",
+                      "name": "2,496 to 2,527 kbps",
                       "value": "1 frame (1.1%)",
                       "offset": 0,
                       "length": 288262
                     },
                     {
-                      "name": "2560 to 2591 kbps",
+                      "name": "2,560 to 2,591 kbps",
                       "value": "5 frames (5.3%)",
                       "offset": 0,
                       "length": 288262
                     },
                     {
-                      "name": "2592 to 2623 kbps",
+                      "name": "2,592 to 2,623 kbps",
                       "value": "3 frames (3.2%)",
                       "offset": 0,
                       "length": 288262
                     },
                     {
-                      "name": "2624 to 2655 kbps",
+                      "name": "2,624 to 2,655 kbps",
                       "value": "2 frames (2.1%)",
                       "offset": 0,
                       "length": 288262
                     },
                     {
-                      "name": "2784 to 2815 kbps",
+                      "name": "2,784 to 2,815 kbps",
                       "value": "1 frame (1.1%)",
                       "offset": 0,
                       "length": 288262
                     },
                     {
-                      "name": "2816 to 2847 kbps",
+                      "name": "2,816 to 2,847 kbps",
                       "value": "1 frame (1.1%)",
                       "offset": 0,
                       "length": 288262
                     },
                     {
-                      "name": "3008 to 3039 kbps",
+                      "name": "3,008 to 3,039 kbps",
                       "value": "1 frame (1.1%)",
                       "offset": 0,
                       "length": 288262
                     },
                     {
-                      "name": "3136 to 3167 kbps",
+                      "name": "3,136 to 3,167 kbps",
                       "value": "1 frame (1.1%)",
                       "offset": 0,
                       "length": 288262
@@ -38512,7 +38512,7 @@
             ]
           },
           {
-            "name": "Rice With 5-Bit Parameters",
+            "name": "Rice with 5-Bit Parameters",
             "valueLabel": "subframe",
             "categories": [
               {
@@ -38540,7 +38540,7 @@
             ]
           },
           {
-            "name": "Subframes With Wasted Bits",
+            "name": "Subframes with Wasted Bits",
             "valueLabel": "subframe",
             "categories": [
               {

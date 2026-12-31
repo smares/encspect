@@ -112,7 +112,7 @@ public class Iec61937Tests
     {
         Assert.DoesNotContain(Fixtures.AnalyzeMpeg("wav/external-iec61937-eac3-stereo-192k.wav").Findings, f => f.Code == "wav.iec61937-rate-mismatch");
         Finding finding = Assert.Single(Fixtures.AnalyzeMpeg("wav/built-iec61937-eac3-at-the-content-rate.wav").Findings, f => f.Code == "wav.iec61937-rate-mismatch");
-        Assert.Contains("link rate of 192000 Hz", finding.Message, StringComparison.Ordinal);
+        Assert.Contains("link rate of 192000 Hz", Fixtures.Plain(finding.Message), StringComparison.Ordinal);
     }
 
     [Theory]
@@ -263,7 +263,7 @@ public class Iec61937Tests
         Assert.Equal(44, container.Offset);
         Assert.Equal(5, container.Value?.AsInteger());
         Assert.Equal(5, container.Children.Count);
-        Assert.Contains("100 pause or null bursts in 1 run", Assert.Single(report.Findings, f => f.Code == "wav.iec61937-pause-bursts").Message, StringComparison.Ordinal);
+        Assert.Contains("100 pause or null bursts in 1 run", Fixtures.Plain(Assert.Single(report.Findings, f => f.Code == "wav.iec61937-pause-bursts").Message), StringComparison.Ordinal);
 
         // Two bursts after the gap are no chain, and a gap beyond the bound is PCM, as silence is.
         Assert.Equal("PCM", Assert.Single(Analyze(Wave([.. Repeat(Pause, 100), .. bursts[..(2 * 6144)]])).Streams).Codec);
@@ -283,7 +283,7 @@ public class Iec61937Tests
         Node container = Fixtures.Resolve(report.Root, "RIFF/Data Chunk/IEC 61937 Bursts").Single();
         Assert.Equal(5, container.Value?.AsInteger());
         Assert.Equal(5, container.Children.Count);
-        Assert.Contains("960000 pause or null bursts in 1 run", Assert.Single(report.Findings, f => f.Code == "wav.iec61937-pause-bursts").Message, StringComparison.Ordinal);
+        Assert.Contains("960000 pause or null bursts in 1 run", Fixtures.Plain(Assert.Single(report.Findings, f => f.Code == "wav.iec61937-pause-bursts").Message), StringComparison.Ordinal);
         Assert.DoesNotContain(report.Findings, f => f.Code is "wav.iec61937-burst-missing" or "wav.iec61937-burst-spacing");
     }
 

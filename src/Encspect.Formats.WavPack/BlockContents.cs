@@ -393,7 +393,7 @@ internal sealed class BlockContents
         if (Decode.Terms(data, isMono) is not { } terms)
         {
             throw new InvalidDataException(data.Length > Decode.MaxTerms
-                ? $"The decorrelation terms are {data.Length} passes, more than the {Decode.MaxTerms} libwavpack takes"
+                ? $"The decorrelation terms are {Counts.Number(data.Length)} passes, more than the {Counts.Number(Decode.MaxTerms)} libwavpack takes"
                 : "The decorrelation terms are not all valid (1 to 8, 17, 18 and, for stereo, -1 to -3)");
         }
 
@@ -644,7 +644,7 @@ internal sealed class BlockContents
                     int given = data.Length - 4;
                     if (given > count)
                     {
-                        throw Refused("new config block", $"at most {4 + count} bytes, as its layout has {count} channels to reorder");
+                        throw Refused("new config block", $"at most {Counts.Number(4 + count)} bytes, as its layout has {Counts.Number(count)} channels to reorder");
                     }
 
                     for (int i = 0; i < count; i++)

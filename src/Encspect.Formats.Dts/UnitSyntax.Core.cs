@@ -164,7 +164,7 @@ internal sealed partial class UnitSyntax
     }
 
     private NodeValue Summary(CoreHeader header) =>
-        $"{Tables.ArrangementShort(header.Amode)}{(header.Lff > 0 && header.Lff < 3 ? " + LFE" : string.Empty)}, {header.SampleRate} Hz";
+        $"{Tables.ArrangementShort(header.Amode)}{(header.Lff > 0 && header.Lff < 3 ? " + LFE" : string.Empty)}, {Counts.Number(header.SampleRate)} Hz";
 
     private void ReadSync(int baseBit, bool inSubstream)
     {
@@ -233,7 +233,7 @@ internal sealed partial class UnitSyntax
             Report(Issue.RateCode, "Bit Rate", start, _pos, rateCode switch
             {
                 Tables.RateVariable => "30, which FFmpeg and libdca read as a variable rate",
-                _ => $"{rateCode}, which FFmpeg and libdca read as {Tables.DecodersRateKbps(rateCode)} kbit/s",
+                _ => $"{rateCode}, which FFmpeg and libdca read as {Counts.Number(Tables.DecodersRateKbps(rateCode))} kbit/s",
             });
         }
 
@@ -354,7 +354,7 @@ internal sealed partial class UnitSyntax
         double allowed = target * 100.0 / 8 * samples / rate;
         if (bytes > allowed + 4)
         {
-            Report(Issue.RateExceeded, "Bit Rate", start, _pos, $"{Counts.Of(bytes, "byte", "bytes")} where {allowed:F0} fit the targeted {target / 10.0:0.#} kbit/s");
+            Report(Issue.RateExceeded, "Bit Rate", start, _pos, $"{Counts.Of(bytes, "byte", "bytes")} where {Counts.Number(allowed, 0)} fit the targeted {(target / 10.0).ToString("#,0.#", CultureInfo.InvariantCulture)} kbit/s");
         }
     }
 }

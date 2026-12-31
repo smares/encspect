@@ -43,7 +43,7 @@
                   "length": 2
                 },
                 {
-                  "name": "Bits Per Sample",
+                  "name": "Bits per Sample",
                   "value": 24,
                   "unit": "bits",
                   "offset": 8,
@@ -201,7 +201,7 @@
                   "length": 189606
                 },
                 {
-                  "name": "Bits Per Sample",
+                  "name": "Bits per Sample",
                   "value": 24,
                   "unit": "bits",
                   "offset": 0,
@@ -261,7 +261,7 @@
                   "length": 189606,
                   "children": [
                     {
-                      "name": "2400 to 2431 kbps",
+                      "name": "2,400 to 2,431 kbps",
                       "value": "1 frame (100.0%)",
                       "offset": 0,
                       "length": 189606
@@ -362,6 +362,7 @@
                 {
                   "name": "Tag Size",
                   "value": 61,
+                  "unit": "bytes",
                   "offset": 189618,
                   "length": 4
                 },
@@ -426,6 +427,7 @@
                     {
                       "name": "Size",
                       "value": 13,
+                      "unit": "bytes",
                       "offset": 189638,
                       "length": 4
                     },
@@ -485,6 +487,7 @@
                 {
                   "name": "Tag Size",
                   "value": 61,
+                  "unit": "bytes",
                   "offset": 189679,
                   "length": 4
                 },

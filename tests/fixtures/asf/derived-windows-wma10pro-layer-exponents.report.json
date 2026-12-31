@@ -207,7 +207,7 @@
                     },
                     {
                       "name": "Bitrate Record",
-                      "value": "stream 1: 64582 bps",
+                      "value": "stream 1: 64,582 bps",
                       "offset": 160,
                       "length": 6,
                       "children": [
@@ -361,14 +361,14 @@
                           "length": 2
                         },
                         {
-                          "name": "Samples Per Second",
+                          "name": "Samples per Second",
                           "value": 44100,
                           "unit": "Hz",
                           "offset": 248,
                           "length": 4
                         },
                         {
-                          "name": "Average Bytes Per Second",
+                          "name": "Average Bytes per Second",
                           "value": 8003,
                           "unit": "bytes/s",
                           "offset": 252,
@@ -382,7 +382,7 @@
                           "length": 2
                         },
                         {
-                          "name": "Bits Per Sample",
+                          "name": "Bits per Sample",
                           "value": 16,
                           "unit": "bits",
                           "offset": 258,
@@ -403,7 +403,7 @@
                           "length": 18,
                           "children": [
                             {
-                              "name": "Bits Per Sample",
+                              "name": "Bits per Sample",
                               "value": 16,
                               "unit": "bits",
                               "offset": 262,
@@ -455,7 +455,7 @@
                                   "bitOrder": "leastSignificantFirst"
                                 },
                                 {
-                                  "name": "Has Length Prefix",
+                                  "name": "HasLengthPrefix",
                                   "value": true,
                                   "offset": 276,
                                   "length": 1,
@@ -464,7 +464,7 @@
                                   "bitOrder": "leastSignificantFirst"
                                 },
                                 {
-                                  "name": "Uses Dynamic Range Compression",
+                                  "name": "UsesDynamicRangeCompression",
                                   "value": true,
                                   "offset": 276,
                                   "length": 1,
@@ -772,7 +772,7 @@
                           "length": 2
                         },
                         {
-                          "name": "Average Time Per Frame",
+                          "name": "Average Time per Frame",
                           "value": 548.5454,
                           "unit": "ms",
                           "offset": 449,
@@ -2532,7 +2532,7 @@
                           "length": 12058
                         },
                         {
-                          "name": "Has Length Prefix",
+                          "name": "HasLengthPrefix",
                           "value": true,
                           "offset": 1649,
                           "length": 12058
@@ -2557,7 +2557,7 @@
                           "length": 12058,
                           "children": [
                             {
-                              "name": "2048 samples",
+                              "name": "2,048 samples",
                               "value": "2 subframes (5.9%)",
                               "offset": 1649,
                               "length": 12058
@@ -2604,7 +2604,7 @@
                           "length": 12058
                         },
                         {
-                          "name": "Frames With Dynamic Range Gain",
+                          "name": "Frames with Dynamic Range Gain",
                           "value": 10,
                           "offset": 1649,
                           "length": 12058
@@ -3082,7 +3082,7 @@
                               ]
                             },
                             {
-                              "name": "Has Postprocessing Transform",
+                              "name": "HasPostprocessingTransform",
                               "value": false,
                               "offset": 1731,
                               "length": 1,
@@ -3099,7 +3099,7 @@
                             },
                             {
                               "name": "Trim",
-                              "value": "2048 samples at the start, 0 at the end",
+                              "value": "2,048 samples at the start, 0 at the end",
                               "offset": 1732,
                               "length": 3,
                               "bitOffset": 7,
@@ -3107,7 +3107,7 @@
                             },
                             {
                               "name": "Subframe",
-                              "value": "2048 samples at 0, channels 1 2",
+                              "value": "2,048 samples at 0, channels 1 2",
                               "offset": 1734,
                               "length": 56,
                               "children": [
@@ -3120,7 +3120,7 @@
                                   "bitLength": 1
                                 },
                                 {
-                                  "name": "Is Lossless",
+                                  "name": "IsLossless",
                                   "value": false,
                                   "offset": 1734,
                                   "length": 1,
@@ -3213,7 +3213,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has More Frames",
+                              "name": "HasMoreFrames",
                               "value": true,
                               "offset": 1790,
                               "length": 1,
@@ -3225,7 +3225,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "4 subframes, 10773 bits",
+                          "value": "4 subframes, 10,773 bits",
                           "offset": 1790,
                           "length": 1347,
                           "children": [
@@ -3261,7 +3261,7 @@
                               ]
                             },
                             {
-                              "name": "Has Postprocessing Transform",
+                              "name": "HasPostprocessingTransform",
                               "value": false,
                               "offset": 1793,
                               "length": 1,
@@ -3308,7 +3308,7 @@
                                     },
                                     {
                                       "name": "Upper Band Layer (channel 1)",
-                                      "value": "6 bands from 8786 Hz to 20069 Hz: copies: 6",
+                                      "value": "6 bands from 8,786 Hz to 20,069 Hz: copies: 6",
                                       "offset": 1800,
                                       "length": 13,
                                       "bitOffset": 5,
@@ -3316,7 +3316,7 @@
                                     },
                                     {
                                       "name": "Upper Band Layer (channel 2)",
-                                      "value": "6 bands from 8786 Hz to 20069 Hz: copies: 6",
+                                      "value": "6 bands from 8,786 Hz to 20,069 Hz: copies: 6",
                                       "offset": 1812,
                                       "length": 11,
                                       "bitOffset": 4,
@@ -3325,7 +3325,7 @@
                                   ]
                                 },
                                 {
-                                  "name": "Is Lossless",
+                                  "name": "IsLossless",
                                   "value": false,
                                   "offset": 1822,
                                   "length": 1,
@@ -3432,7 +3432,7 @@
                                     },
                                     {
                                       "name": "Upper Band Layer (channel 1)",
-                                      "value": "6 bands from 8786 Hz to 20069 Hz: copies: 6",
+                                      "value": "6 bands from 8,786 Hz to 20,069 Hz: copies: 6",
                                       "offset": 2108,
                                       "length": 13,
                                       "bitOffset": 1,
@@ -3440,7 +3440,7 @@
                                     },
                                     {
                                       "name": "Upper Band Layer (channel 2)",
-                                      "value": "6 bands from 8786 Hz to 20069 Hz: copies: 6",
+                                      "value": "6 bands from 8,786 Hz to 20,069 Hz: copies: 6",
                                       "offset": 2120,
                                       "length": 11,
                                       "bitOffset": 2,
@@ -3449,7 +3449,7 @@
                                   ]
                                 },
                                 {
-                                  "name": "Is Lossless",
+                                  "name": "IsLossless",
                                   "value": false,
                                   "offset": 2130,
                                   "length": 1,
@@ -3534,7 +3534,7 @@
                             },
                             {
                               "name": "Subframe",
-                              "value": "512 samples at 1024, channels 1 2",
+                              "value": "512 samples at 1,024, channels 1 2",
                               "offset": 2440,
                               "length": 362,
                               "children": [
@@ -3556,7 +3556,7 @@
                                     },
                                     {
                                       "name": "Upper Band Layer (channel 1)",
-                                      "value": "6 bands from 8786 Hz to 20069 Hz: copies: 6",
+                                      "value": "6 bands from 8,786 Hz to 20,069 Hz: copies: 6",
                                       "offset": 2445,
                                       "length": 12,
                                       "bitOffset": 3,
@@ -3564,7 +3564,7 @@
                                     },
                                     {
                                       "name": "Upper Band Layer (channel 2)",
-                                      "value": "6 bands from 8786 Hz to 20069 Hz: copies: 6",
+                                      "value": "6 bands from 8,786 Hz to 20,069 Hz: copies: 6",
                                       "offset": 2457,
                                       "length": 11,
                                       "bitOffset": 0,
@@ -3573,7 +3573,7 @@
                                   ]
                                 },
                                 {
-                                  "name": "Is Lossless",
+                                  "name": "IsLossless",
                                   "value": false,
                                   "offset": 2467,
                                   "length": 1,
@@ -3658,7 +3658,7 @@
                             },
                             {
                               "name": "Subframe",
-                              "value": "512 samples at 1536, channels 1 2",
+                              "value": "512 samples at 1,536, channels 1 2",
                               "offset": 2802,
                               "length": 335,
                               "children": [
@@ -3680,7 +3680,7 @@
                                     },
                                     {
                                       "name": "Upper Band Layer (channel 1)",
-                                      "value": "6 bands from 8786 Hz to 20069 Hz: copies: 6",
+                                      "value": "6 bands from 8,786 Hz to 20,069 Hz: copies: 6",
                                       "offset": 2806,
                                       "length": 13,
                                       "bitOffset": 5,
@@ -3688,7 +3688,7 @@
                                     },
                                     {
                                       "name": "Upper Band Layer (channel 2)",
-                                      "value": "6 bands from 8786 Hz to 20069 Hz: copies: 6",
+                                      "value": "6 bands from 8,786 Hz to 20,069 Hz: copies: 6",
                                       "offset": 2818,
                                       "length": 12,
                                       "bitOffset": 6,
@@ -3697,7 +3697,7 @@
                                   ]
                                 },
                                 {
-                                  "name": "Is Lossless",
+                                  "name": "IsLossless",
                                   "value": false,
                                   "offset": 2829,
                                   "length": 1,
@@ -3790,7 +3790,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has More Frames",
+                              "name": "HasMoreFrames",
                               "value": true,
                               "offset": 3136,
                               "length": 1,
@@ -3802,7 +3802,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "4 subframes, 10726 bits",
+                          "value": "4 subframes, 10,726 bits",
                           "offset": 3136,
                           "length": 1342,
                           "children": [
@@ -3838,7 +3838,7 @@
                               ]
                             },
                             {
-                              "name": "Has Postprocessing Transform",
+                              "name": "HasPostprocessingTransform",
                               "value": false,
                               "offset": 3140,
                               "length": 1,
@@ -3885,7 +3885,7 @@
                                     },
                                     {
                                       "name": "Upper Band Layer (channel 1)",
-                                      "value": "6 bands from 8786 Hz to 20069 Hz: copies: 6",
+                                      "value": "6 bands from 8,786 Hz to 20,069 Hz: copies: 6",
                                       "offset": 3147,
                                       "length": 13,
                                       "bitOffset": 2,
@@ -3893,7 +3893,7 @@
                                     },
                                     {
                                       "name": "Upper Band Layer (channel 2)",
-                                      "value": "6 bands from 8786 Hz to 20069 Hz: copies: 6",
+                                      "value": "6 bands from 8,786 Hz to 20,069 Hz: copies: 6",
                                       "offset": 3159,
                                       "length": 11,
                                       "bitOffset": 2,
@@ -3902,7 +3902,7 @@
                                   ]
                                 },
                                 {
-                                  "name": "Is Lossless",
+                                  "name": "IsLossless",
                                   "value": false,
                                   "offset": 3169,
                                   "length": 1,
@@ -4009,7 +4009,7 @@
                                     },
                                     {
                                       "name": "Upper Band Layer (channel 1)",
-                                      "value": "6 bands from 8786 Hz to 20069 Hz: copies: 6",
+                                      "value": "6 bands from 8,786 Hz to 20,069 Hz: copies: 6",
                                       "offset": 3494,
                                       "length": 13,
                                       "bitOffset": 7,
@@ -4017,7 +4017,7 @@
                                     },
                                     {
                                       "name": "Upper Band Layer (channel 2)",
-                                      "value": "6 bands from 8786 Hz to 20069 Hz: copies: 6",
+                                      "value": "6 bands from 8,786 Hz to 20,069 Hz: copies: 6",
                                       "offset": 3506,
                                       "length": 12,
                                       "bitOffset": 7,
@@ -4026,7 +4026,7 @@
                                   ]
                                 },
                                 {
-                                  "name": "Is Lossless",
+                                  "name": "IsLossless",
                                   "value": false,
                                   "offset": 3517,
                                   "length": 1,
@@ -4111,7 +4111,7 @@
                             },
                             {
                               "name": "Subframe",
-                              "value": "512 samples at 1024, channels 1 2",
+                              "value": "512 samples at 1,024, channels 1 2",
                               "offset": 3828,
                               "length": 315,
                               "children": [
@@ -4131,7 +4131,7 @@
                                     },
                                     {
                                       "name": "Upper Band Layer (channel 1)",
-                                      "value": "6 bands from 8786 Hz to 20069 Hz: copies: 6",
+                                      "value": "6 bands from 8,786 Hz to 20,069 Hz: copies: 6",
                                       "offset": 3832,
                                       "length": 13,
                                       "bitOffset": 5,
@@ -4139,7 +4139,7 @@
                                     },
                                     {
                                       "name": "Upper Band Layer (channel 2)",
-                                      "value": "6 bands from 8786 Hz to 20069 Hz: copies: 6",
+                                      "value": "6 bands from 8,786 Hz to 20,069 Hz: copies: 6",
                                       "offset": 3844,
                                       "length": 11,
                                       "bitOffset": 4,
@@ -4148,7 +4148,7 @@
                                   ]
                                 },
                                 {
-                                  "name": "Is Lossless",
+                                  "name": "IsLossless",
                                   "value": false,
                                   "offset": 3855,
                                   "length": 1,
@@ -4233,7 +4233,7 @@
                             },
                             {
                               "name": "Subframe",
-                              "value": "512 samples at 1536, channels 1 2",
+                              "value": "512 samples at 1,536, channels 1 2",
                               "offset": 4142,
                               "length": 336,
                               "children": [
@@ -4255,7 +4255,7 @@
                                     },
                                     {
                                       "name": "Upper Band Layer (channel 1)",
-                                      "value": "6 bands from 8786 Hz to 20069 Hz: copies: 6",
+                                      "value": "6 bands from 8,786 Hz to 20,069 Hz: copies: 6",
                                       "offset": 4147,
                                       "length": 13,
                                       "bitOffset": 3,
@@ -4263,7 +4263,7 @@
                                     },
                                     {
                                       "name": "Upper Band Layer (channel 2)",
-                                      "value": "6 bands from 8786 Hz to 20069 Hz: copies: 6",
+                                      "value": "6 bands from 8,786 Hz to 20,069 Hz: copies: 6",
                                       "offset": 4159,
                                       "length": 11,
                                       "bitOffset": 3,
@@ -4272,7 +4272,7 @@
                                   ]
                                 },
                                 {
-                                  "name": "Is Lossless",
+                                  "name": "IsLossless",
                                   "value": false,
                                   "offset": 4169,
                                   "length": 1,
@@ -4365,7 +4365,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has More Frames",
+                              "name": "HasMoreFrames",
                               "value": true,
                               "offset": 4477,
                               "length": 1,
@@ -4377,7 +4377,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "4 subframes, 10840 bits",
+                          "value": "4 subframes, 10,840 bits",
                           "offset": 4477,
                           "length": 1388,
                           "ranges": [
@@ -4423,7 +4423,7 @@
                               ]
                             },
                             {
-                              "name": "Has Postprocessing Transform",
+                              "name": "HasPostprocessingTransform",
                               "value": false,
                               "offset": 4481,
                               "length": 1,
@@ -4480,7 +4480,7 @@
                                     },
                                     {
                                       "name": "Upper Band Layer (channel 1)",
-                                      "value": "6 bands from 8786 Hz to 20069 Hz: copies: 6",
+                                      "value": "6 bands from 8,786 Hz to 20,069 Hz: copies: 6",
                                       "offset": 4488,
                                       "length": 13,
                                       "bitOffset": 0,
@@ -4488,7 +4488,7 @@
                                     },
                                     {
                                       "name": "Upper Band Layer (channel 2)",
-                                      "value": "6 bands from 8786 Hz to 20069 Hz: copies: 6",
+                                      "value": "6 bands from 8,786 Hz to 20,069 Hz: copies: 6",
                                       "offset": 4500,
                                       "length": 11,
                                       "bitOffset": 1,
@@ -4497,7 +4497,7 @@
                                   ]
                                 },
                                 {
-                                  "name": "Is Lossless",
+                                  "name": "IsLossless",
                                   "value": false,
                                   "offset": 4510,
                                   "length": 1,
@@ -4612,7 +4612,7 @@
                                     },
                                     {
                                       "name": "Upper Band Layer (channel 1)",
-                                      "value": "6 bands from 8786 Hz to 20069 Hz: copies: 6",
+                                      "value": "6 bands from 8,786 Hz to 20,069 Hz: copies: 6",
                                       "offset": 4865,
                                       "length": 13,
                                       "bitOffset": 1,
@@ -4620,7 +4620,7 @@
                                     },
                                     {
                                       "name": "Upper Band Layer (channel 2)",
-                                      "value": "6 bands from 8786 Hz to 20069 Hz: copies: 6",
+                                      "value": "6 bands from 8,786 Hz to 20,069 Hz: copies: 6",
                                       "offset": 4877,
                                       "length": 11,
                                       "bitOffset": 1,
@@ -4629,7 +4629,7 @@
                                   ]
                                 },
                                 {
-                                  "name": "Is Lossless",
+                                  "name": "IsLossless",
                                   "value": false,
                                   "offset": 4887,
                                   "length": 1,
@@ -4714,7 +4714,7 @@
                             },
                             {
                               "name": "Subframe",
-                              "value": "512 samples at 1024, channels 1 2",
+                              "value": "512 samples at 1,024, channels 1 2",
                               "offset": 5182,
                               "length": 351,
                               "children": [
@@ -4736,7 +4736,7 @@
                                     },
                                     {
                                       "name": "Upper Band Layer (channel 1)",
-                                      "value": "6 bands from 8786 Hz to 20069 Hz: copies: 6",
+                                      "value": "6 bands from 8,786 Hz to 20,069 Hz: copies: 6",
                                       "offset": 5186,
                                       "length": 13,
                                       "bitOffset": 7,
@@ -4744,7 +4744,7 @@
                                     },
                                     {
                                       "name": "Upper Band Layer (channel 2)",
-                                      "value": "6 bands from 8786 Hz to 20069 Hz: copies: 6",
+                                      "value": "6 bands from 8,786 Hz to 20,069 Hz: copies: 6",
                                       "offset": 5198,
                                       "length": 12,
                                       "bitOffset": 7,
@@ -4753,7 +4753,7 @@
                                   ]
                                 },
                                 {
-                                  "name": "Is Lossless",
+                                  "name": "IsLossless",
                                   "value": false,
                                   "offset": 5209,
                                   "length": 1,
@@ -4838,7 +4838,7 @@
                             },
                             {
                               "name": "Subframe",
-                              "value": "512 samples at 1536, channels 1 2",
+                              "value": "512 samples at 1,536, channels 1 2",
                               "offset": 5532,
                               "length": 332,
                               "children": [
@@ -4860,7 +4860,7 @@
                                     },
                                     {
                                       "name": "Upper Band Layer (channel 1)",
-                                      "value": "6 bands from 8786 Hz to 20069 Hz: copies: 6",
+                                      "value": "6 bands from 8,786 Hz to 20,069 Hz: copies: 6",
                                       "offset": 5537,
                                       "length": 13,
                                       "bitOffset": 1,
@@ -4868,7 +4868,7 @@
                                     },
                                     {
                                       "name": "Upper Band Layer (channel 2)",
-                                      "value": "6 bands from 8786 Hz to 20069 Hz: copies: 6",
+                                      "value": "6 bands from 8,786 Hz to 20,069 Hz: copies: 6",
                                       "offset": 5549,
                                       "length": 11,
                                       "bitOffset": 1,
@@ -4877,7 +4877,7 @@
                                   ]
                                 },
                                 {
-                                  "name": "Is Lossless",
+                                  "name": "IsLossless",
                                   "value": false,
                                   "offset": 5559,
                                   "length": 1,
@@ -4970,7 +4970,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has More Frames",
+                              "name": "HasMoreFrames",
                               "value": false,
                               "offset": 5864,
                               "length": 1,
@@ -4982,7 +4982,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "4 subframes, 11030 bits",
+                          "value": "4 subframes, 11,030 bits",
                           "offset": 5864,
                           "length": 1379,
                           "children": [
@@ -5018,7 +5018,7 @@
                               ]
                             },
                             {
-                              "name": "Has Postprocessing Transform",
+                              "name": "HasPostprocessingTransform",
                               "value": false,
                               "offset": 5867,
                               "length": 1,
@@ -5065,7 +5065,7 @@
                                     },
                                     {
                                       "name": "Upper Band Layer (channel 1)",
-                                      "value": "6 bands from 8786 Hz to 20069 Hz: copies: 6",
+                                      "value": "6 bands from 8,786 Hz to 20,069 Hz: copies: 6",
                                       "offset": 5874,
                                       "length": 13,
                                       "bitOffset": 5,
@@ -5073,7 +5073,7 @@
                                     },
                                     {
                                       "name": "Upper Band Layer (channel 2)",
-                                      "value": "6 bands from 8786 Hz to 20069 Hz: copies: 6",
+                                      "value": "6 bands from 8,786 Hz to 20,069 Hz: copies: 6",
                                       "offset": 5886,
                                       "length": 11,
                                       "bitOffset": 3,
@@ -5082,7 +5082,7 @@
                                   ]
                                 },
                                 {
-                                  "name": "Is Lossless",
+                                  "name": "IsLossless",
                                   "value": false,
                                   "offset": 5896,
                                   "length": 1,
@@ -5189,7 +5189,7 @@
                                     },
                                     {
                                       "name": "Upper Band Layer (channel 1)",
-                                      "value": "6 bands from 8786 Hz to 20069 Hz: copies: 6",
+                                      "value": "6 bands from 8,786 Hz to 20,069 Hz: copies: 6",
                                       "offset": 6225,
                                       "length": 13,
                                       "bitOffset": 7,
@@ -5197,7 +5197,7 @@
                                     },
                                     {
                                       "name": "Upper Band Layer (channel 2)",
-                                      "value": "6 bands from 8786 Hz to 20069 Hz: copies: 6",
+                                      "value": "6 bands from 8,786 Hz to 20,069 Hz: copies: 6",
                                       "offset": 6237,
                                       "length": 12,
                                       "bitOffset": 7,
@@ -5206,7 +5206,7 @@
                                   ]
                                 },
                                 {
-                                  "name": "Is Lossless",
+                                  "name": "IsLossless",
                                   "value": false,
                                   "offset": 6248,
                                   "length": 1,
@@ -5291,7 +5291,7 @@
                             },
                             {
                               "name": "Subframe",
-                              "value": "512 samples at 1024, channels 1 2",
+                              "value": "512 samples at 1,024, channels 1 2",
                               "offset": 6566,
                               "length": 343,
                               "children": [
@@ -5313,7 +5313,7 @@
                                     },
                                     {
                                       "name": "Upper Band Layer (channel 1)",
-                                      "value": "6 bands from 8786 Hz to 20069 Hz: copies: 6",
+                                      "value": "6 bands from 8,786 Hz to 20,069 Hz: copies: 6",
                                       "offset": 6571,
                                       "length": 13,
                                       "bitOffset": 3,
@@ -5321,7 +5321,7 @@
                                     },
                                     {
                                       "name": "Upper Band Layer (channel 2)",
-                                      "value": "6 bands from 8786 Hz to 20069 Hz: copies: 6",
+                                      "value": "6 bands from 8,786 Hz to 20,069 Hz: copies: 6",
                                       "offset": 6583,
                                       "length": 11,
                                       "bitOffset": 3,
@@ -5330,7 +5330,7 @@
                                   ]
                                 },
                                 {
-                                  "name": "Is Lossless",
+                                  "name": "IsLossless",
                                   "value": false,
                                   "offset": 6593,
                                   "length": 1,
@@ -5415,7 +5415,7 @@
                             },
                             {
                               "name": "Subframe",
-                              "value": "512 samples at 1536, channels 1 2",
+                              "value": "512 samples at 1,536, channels 1 2",
                               "offset": 6908,
                               "length": 335,
                               "children": [
@@ -5437,7 +5437,7 @@
                                     },
                                     {
                                       "name": "Upper Band Layer (channel 1)",
-                                      "value": "6 bands from 8786 Hz to 20069 Hz: copies: 6",
+                                      "value": "6 bands from 8,786 Hz to 20,069 Hz: copies: 6",
                                       "offset": 6913,
                                       "length": 13,
                                       "bitOffset": 0,
@@ -5445,7 +5445,7 @@
                                     },
                                     {
                                       "name": "Upper Band Layer (channel 2)",
-                                      "value": "6 bands from 8786 Hz to 20069 Hz: copies: 6",
+                                      "value": "6 bands from 8,786 Hz to 20,069 Hz: copies: 6",
                                       "offset": 6925,
                                       "length": 11,
                                       "bitOffset": 1,
@@ -5454,7 +5454,7 @@
                                   ]
                                 },
                                 {
-                                  "name": "Is Lossless",
+                                  "name": "IsLossless",
                                   "value": false,
                                   "offset": 6935,
                                   "length": 1,
@@ -5547,7 +5547,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has More Frames",
+                              "name": "HasMoreFrames",
                               "value": true,
                               "offset": 7242,
                               "length": 1,
@@ -5559,7 +5559,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "4 subframes, 11229 bits",
+                          "value": "4 subframes, 11,229 bits",
                           "offset": 7242,
                           "length": 1437,
                           "ranges": [
@@ -5605,7 +5605,7 @@
                               ]
                             },
                             {
-                              "name": "Has Postprocessing Transform",
+                              "name": "HasPostprocessingTransform",
                               "value": false,
                               "offset": 7246,
                               "length": 1,
@@ -5652,7 +5652,7 @@
                                     },
                                     {
                                       "name": "Upper Band Layer (channel 1)",
-                                      "value": "6 bands from 8786 Hz to 20069 Hz: copies: 6",
+                                      "value": "6 bands from 8,786 Hz to 20,069 Hz: copies: 6",
                                       "offset": 7253,
                                       "length": 13,
                                       "bitOffset": 3,
@@ -5660,7 +5660,7 @@
                                     },
                                     {
                                       "name": "Upper Band Layer (channel 2)",
-                                      "value": "6 bands from 8786 Hz to 20069 Hz: copies: 6",
+                                      "value": "6 bands from 8,786 Hz to 20,069 Hz: copies: 6",
                                       "offset": 7265,
                                       "length": 11,
                                       "bitOffset": 4,
@@ -5669,7 +5669,7 @@
                                   ]
                                 },
                                 {
-                                  "name": "Is Lossless",
+                                  "name": "IsLossless",
                                   "value": false,
                                   "offset": 7276,
                                   "length": 1,
@@ -5786,7 +5786,7 @@
                                     },
                                     {
                                       "name": "Upper Band Layer (channel 1)",
-                                      "value": "6 bands from 8786 Hz to 20069 Hz: copies: 6",
+                                      "value": "6 bands from 8,786 Hz to 20,069 Hz: copies: 6",
                                       "offset": 7598,
                                       "length": 12,
                                       "bitOffset": 3,
@@ -5794,7 +5794,7 @@
                                     },
                                     {
                                       "name": "Upper Band Layer (channel 2)",
-                                      "value": "6 bands from 8786 Hz to 20069 Hz: copies: 6",
+                                      "value": "6 bands from 8,786 Hz to 20,069 Hz: copies: 6",
                                       "offset": 7610,
                                       "length": 11,
                                       "bitOffset": 0,
@@ -5803,7 +5803,7 @@
                                   ]
                                 },
                                 {
-                                  "name": "Is Lossless",
+                                  "name": "IsLossless",
                                   "value": false,
                                   "offset": 7620,
                                   "length": 1,
@@ -5896,7 +5896,7 @@
                             },
                             {
                               "name": "Subframe",
-                              "value": "512 samples at 1024, channels 1 2",
+                              "value": "512 samples at 1,024, channels 1 2",
                               "offset": 7985,
                               "length": 371,
                               "children": [
@@ -5918,7 +5918,7 @@
                                     },
                                     {
                                       "name": "Upper Band Layer (channel 1)",
-                                      "value": "6 bands from 8786 Hz to 20069 Hz: copies: 6",
+                                      "value": "6 bands from 8,786 Hz to 20,069 Hz: copies: 6",
                                       "offset": 7990,
                                       "length": 13,
                                       "bitOffset": 4,
@@ -5926,7 +5926,7 @@
                                     },
                                     {
                                       "name": "Upper Band Layer (channel 2)",
-                                      "value": "6 bands from 8786 Hz to 20069 Hz: copies: 6",
+                                      "value": "6 bands from 8,786 Hz to 20,069 Hz: copies: 6",
                                       "offset": 8002,
                                       "length": 11,
                                       "bitOffset": 2,
@@ -5935,7 +5935,7 @@
                                   ]
                                 },
                                 {
-                                  "name": "Is Lossless",
+                                  "name": "IsLossless",
                                   "value": false,
                                   "offset": 8012,
                                   "length": 1,
@@ -6020,7 +6020,7 @@
                             },
                             {
                               "name": "Subframe",
-                              "value": "512 samples at 1536, channels 1 2",
+                              "value": "512 samples at 1,536, channels 1 2",
                               "offset": 8355,
                               "length": 323,
                               "children": [
@@ -6042,7 +6042,7 @@
                                     },
                                     {
                                       "name": "Upper Band Layer (channel 1)",
-                                      "value": "6 bands from 8786 Hz to 20069 Hz: copies: 6",
+                                      "value": "6 bands from 8,786 Hz to 20,069 Hz: copies: 6",
                                       "offset": 8359,
                                       "length": 13,
                                       "bitOffset": 6,
@@ -6050,7 +6050,7 @@
                                     },
                                     {
                                       "name": "Upper Band Layer (channel 2)",
-                                      "value": "6 bands from 8786 Hz to 20069 Hz: copies: 6",
+                                      "value": "6 bands from 8,786 Hz to 20,069 Hz: copies: 6",
                                       "offset": 8372,
                                       "length": 11,
                                       "bitOffset": 0,
@@ -6059,7 +6059,7 @@
                                   ]
                                 },
                                 {
-                                  "name": "Is Lossless",
+                                  "name": "IsLossless",
                                   "value": false,
                                   "offset": 8382,
                                   "length": 1,
@@ -6152,7 +6152,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has More Frames",
+                              "name": "HasMoreFrames",
                               "value": false,
                               "offset": 8678,
                               "length": 1,
@@ -6164,7 +6164,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "4 subframes, 10548 bits",
+                          "value": "4 subframes, 10,548 bits",
                           "offset": 8678,
                           "length": 1319,
                           "children": [
@@ -6200,7 +6200,7 @@
                               ]
                             },
                             {
-                              "name": "Has Postprocessing Transform",
+                              "name": "HasPostprocessingTransform",
                               "value": false,
                               "offset": 8681,
                               "length": 1,
@@ -6247,7 +6247,7 @@
                                     },
                                     {
                                       "name": "Upper Band Layer (channel 1)",
-                                      "value": "6 bands from 8786 Hz to 20069 Hz: copies: 6",
+                                      "value": "6 bands from 8,786 Hz to 20,069 Hz: copies: 6",
                                       "offset": 8688,
                                       "length": 13,
                                       "bitOffset": 5,
@@ -6255,7 +6255,7 @@
                                     },
                                     {
                                       "name": "Upper Band Layer (channel 2)",
-                                      "value": "6 bands from 8786 Hz to 20069 Hz: copies: 6",
+                                      "value": "6 bands from 8,786 Hz to 20,069 Hz: copies: 6",
                                       "offset": 8700,
                                       "length": 12,
                                       "bitOffset": 7,
@@ -6264,7 +6264,7 @@
                                   ]
                                 },
                                 {
-                                  "name": "Is Lossless",
+                                  "name": "IsLossless",
                                   "value": false,
                                   "offset": 8711,
                                   "length": 1,
@@ -6371,7 +6371,7 @@
                                     },
                                     {
                                       "name": "Upper Band Layer (channel 1)",
-                                      "value": "6 bands from 8786 Hz to 20069 Hz: copies: 6",
+                                      "value": "6 bands from 8,786 Hz to 20,069 Hz: copies: 6",
                                       "offset": 9024,
                                       "length": 13,
                                       "bitOffset": 2,
@@ -6379,7 +6379,7 @@
                                     },
                                     {
                                       "name": "Upper Band Layer (channel 2)",
-                                      "value": "6 bands from 8786 Hz to 20069 Hz: copies: 6",
+                                      "value": "6 bands from 8,786 Hz to 20,069 Hz: copies: 6",
                                       "offset": 9036,
                                       "length": 11,
                                       "bitOffset": 1,
@@ -6388,7 +6388,7 @@
                                   ]
                                 },
                                 {
-                                  "name": "Is Lossless",
+                                  "name": "IsLossless",
                                   "value": false,
                                   "offset": 9046,
                                   "length": 1,
@@ -6473,7 +6473,7 @@
                             },
                             {
                               "name": "Subframe",
-                              "value": "512 samples at 1024, channels 1 2",
+                              "value": "512 samples at 1,024, channels 1 2",
                               "offset": 9328,
                               "length": 313,
                               "children": [
@@ -6495,7 +6495,7 @@
                                     },
                                     {
                                       "name": "Upper Band Layer (channel 1)",
-                                      "value": "6 bands from 8786 Hz to 20069 Hz: copies: 6",
+                                      "value": "6 bands from 8,786 Hz to 20,069 Hz: copies: 6",
                                       "offset": 9332,
                                       "length": 13,
                                       "bitOffset": 7,
@@ -6503,7 +6503,7 @@
                                     },
                                     {
                                       "name": "Upper Band Layer (channel 2)",
-                                      "value": "6 bands from 8786 Hz to 20069 Hz: copies: 6",
+                                      "value": "6 bands from 8,786 Hz to 20,069 Hz: copies: 6",
                                       "offset": 9345,
                                       "length": 11,
                                       "bitOffset": 0,
@@ -6512,7 +6512,7 @@
                                   ]
                                 },
                                 {
-                                  "name": "Is Lossless",
+                                  "name": "IsLossless",
                                   "value": false,
                                   "offset": 9355,
                                   "length": 1,
@@ -6597,7 +6597,7 @@
                             },
                             {
                               "name": "Subframe",
-                              "value": "512 samples at 1536, channels 1 2",
+                              "value": "512 samples at 1,536, channels 1 2",
                               "offset": 9640,
                               "length": 357,
                               "children": [
@@ -6619,7 +6619,7 @@
                                     },
                                     {
                                       "name": "Upper Band Layer (channel 1)",
-                                      "value": "6 bands from 8786 Hz to 20069 Hz: copies: 6",
+                                      "value": "6 bands from 8,786 Hz to 20,069 Hz: copies: 6",
                                       "offset": 9645,
                                       "length": 13,
                                       "bitOffset": 4,
@@ -6627,7 +6627,7 @@
                                     },
                                     {
                                       "name": "Upper Band Layer (channel 2)",
-                                      "value": "6 bands from 8786 Hz to 20069 Hz: copies: 6",
+                                      "value": "6 bands from 8,786 Hz to 20,069 Hz: copies: 6",
                                       "offset": 9657,
                                       "length": 12,
                                       "bitOffset": 6,
@@ -6636,7 +6636,7 @@
                                   ]
                                 },
                                 {
-                                  "name": "Is Lossless",
+                                  "name": "IsLossless",
                                   "value": false,
                                   "offset": 9668,
                                   "length": 1,
@@ -6729,7 +6729,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has More Frames",
+                              "name": "HasMoreFrames",
                               "value": true,
                               "offset": 9996,
                               "length": 1,
@@ -6741,7 +6741,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "4 subframes, 10579 bits",
+                          "value": "4 subframes, 10,579 bits",
                           "offset": 9996,
                           "length": 1355,
                           "ranges": [
@@ -6787,7 +6787,7 @@
                               ]
                             },
                             {
-                              "name": "Has Postprocessing Transform",
+                              "name": "HasPostprocessingTransform",
                               "value": false,
                               "offset": 10000,
                               "length": 1,
@@ -6834,7 +6834,7 @@
                                     },
                                     {
                                       "name": "Upper Band Layer (channel 1)",
-                                      "value": "6 bands from 8786 Hz to 20069 Hz: copies: 6",
+                                      "value": "6 bands from 8,786 Hz to 20,069 Hz: copies: 6",
                                       "offset": 10007,
                                       "length": 13,
                                       "bitOffset": 1,
@@ -6842,7 +6842,7 @@
                                     },
                                     {
                                       "name": "Upper Band Layer (channel 2)",
-                                      "value": "6 bands from 8786 Hz to 20069 Hz: copies: 6",
+                                      "value": "6 bands from 8,786 Hz to 20,069 Hz: copies: 6",
                                       "offset": 10019,
                                       "length": 11,
                                       "bitOffset": 2,
@@ -6851,7 +6851,7 @@
                                   ]
                                 },
                                 {
-                                  "name": "Is Lossless",
+                                  "name": "IsLossless",
                                   "value": false,
                                   "offset": 10029,
                                   "length": 1,
@@ -6958,7 +6958,7 @@
                                     },
                                     {
                                       "name": "Upper Band Layer (channel 1)",
-                                      "value": "6 bands from 8786 Hz to 20069 Hz: copies: 6",
+                                      "value": "6 bands from 8,786 Hz to 20,069 Hz: copies: 6",
                                       "offset": 10353,
                                       "length": 13,
                                       "bitOffset": 5,
@@ -6966,7 +6966,7 @@
                                     },
                                     {
                                       "name": "Upper Band Layer (channel 2)",
-                                      "value": "6 bands from 8786 Hz to 20069 Hz: copies: 6",
+                                      "value": "6 bands from 8,786 Hz to 20,069 Hz: copies: 6",
                                       "offset": 10365,
                                       "length": 11,
                                       "bitOffset": 4,
@@ -6975,7 +6975,7 @@
                                   ]
                                 },
                                 {
-                                  "name": "Is Lossless",
+                                  "name": "IsLossless",
                                   "value": false,
                                   "offset": 10375,
                                   "length": 1,
@@ -7060,7 +7060,7 @@
                             },
                             {
                               "name": "Subframe",
-                              "value": "512 samples at 1024, channels 1 2",
+                              "value": "512 samples at 1,024, channels 1 2",
                               "offset": 10664,
                               "length": 363,
                               "ranges": [
@@ -7092,7 +7092,7 @@
                                     },
                                     {
                                       "name": "Upper Band Layer (channel 1)",
-                                      "value": "6 bands from 8786 Hz to 20069 Hz: copies: 6",
+                                      "value": "6 bands from 8,786 Hz to 20,069 Hz: copies: 6",
                                       "offset": 10669,
                                       "length": 13,
                                       "bitOffset": 1,
@@ -7100,7 +7100,7 @@
                                     },
                                     {
                                       "name": "Upper Band Layer (channel 2)",
-                                      "value": "6 bands from 8786 Hz to 20069 Hz: copies: 6",
+                                      "value": "6 bands from 8,786 Hz to 20,069 Hz: copies: 6",
                                       "offset": 10681,
                                       "length": 11,
                                       "bitOffset": 1,
@@ -7109,7 +7109,7 @@
                                   ]
                                 },
                                 {
-                                  "name": "Is Lossless",
+                                  "name": "IsLossless",
                                   "value": false,
                                   "offset": 10691,
                                   "length": 1,
@@ -7202,7 +7202,7 @@
                             },
                             {
                               "name": "Subframe",
-                              "value": "512 samples at 1536, channels 1 2",
+                              "value": "512 samples at 1,536, channels 1 2",
                               "offset": 11026,
                               "length": 325,
                               "children": [
@@ -7224,7 +7224,7 @@
                                     },
                                     {
                                       "name": "Upper Band Layer (channel 1)",
-                                      "value": "6 bands from 8786 Hz to 20069 Hz: copies: 6",
+                                      "value": "6 bands from 8,786 Hz to 20,069 Hz: copies: 6",
                                       "offset": 11031,
                                       "length": 13,
                                       "bitOffset": 2,
@@ -7232,7 +7232,7 @@
                                     },
                                     {
                                       "name": "Upper Band Layer (channel 2)",
-                                      "value": "6 bands from 8786 Hz to 20069 Hz: copies: 6",
+                                      "value": "6 bands from 8,786 Hz to 20,069 Hz: copies: 6",
                                       "offset": 11043,
                                       "length": 11,
                                       "bitOffset": 1,
@@ -7241,7 +7241,7 @@
                                   ]
                                 },
                                 {
-                                  "name": "Is Lossless",
+                                  "name": "IsLossless",
                                   "value": false,
                                   "offset": 11053,
                                   "length": 1,
@@ -7332,7 +7332,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has More Frames",
+                              "name": "HasMoreFrames",
                               "value": false,
                               "offset": 11350,
                               "length": 1,
@@ -7344,7 +7344,7 @@
                         {
                           "name": "Frame",
                           "kind": "Frame",
-                          "value": "4 subframes, 10684 bits",
+                          "value": "4 subframes, 10,684 bits",
                           "offset": 11350,
                           "length": 1337,
                           "children": [
@@ -7380,7 +7380,7 @@
                               ]
                             },
                             {
-                              "name": "Has Postprocessing Transform",
+                              "name": "HasPostprocessingTransform",
                               "value": false,
                               "offset": 11354,
                               "length": 1,
@@ -7427,7 +7427,7 @@
                                     },
                                     {
                                       "name": "Upper Band Layer (channel 1)",
-                                      "value": "6 bands from 8786 Hz to 20069 Hz: copies: 6",
+                                      "value": "6 bands from 8,786 Hz to 20,069 Hz: copies: 6",
                                       "offset": 11361,
                                       "length": 13,
                                       "bitOffset": 1,
@@ -7435,7 +7435,7 @@
                                     },
                                     {
                                       "name": "Upper Band Layer (channel 2)",
-                                      "value": "6 bands from 8786 Hz to 20069 Hz: copies: 6",
+                                      "value": "6 bands from 8,786 Hz to 20,069 Hz: copies: 6",
                                       "offset": 11373,
                                       "length": 11,
                                       "bitOffset": 2,
@@ -7444,7 +7444,7 @@
                                   ]
                                 },
                                 {
-                                  "name": "Is Lossless",
+                                  "name": "IsLossless",
                                   "value": false,
                                   "offset": 11383,
                                   "length": 1,
@@ -7551,7 +7551,7 @@
                                     },
                                     {
                                       "name": "Upper Band Layer (channel 1)",
-                                      "value": "6 bands from 8786 Hz to 20069 Hz: copies: 6",
+                                      "value": "6 bands from 8,786 Hz to 20,069 Hz: copies: 6",
                                       "offset": 11683,
                                       "length": 13,
                                       "bitOffset": 6,
@@ -7559,7 +7559,7 @@
                                     },
                                     {
                                       "name": "Upper Band Layer (channel 2)",
-                                      "value": "6 bands from 8786 Hz to 20069 Hz: copies: 6",
+                                      "value": "6 bands from 8,786 Hz to 20,069 Hz: copies: 6",
                                       "offset": 11695,
                                       "length": 12,
                                       "bitOffset": 5,
@@ -7568,7 +7568,7 @@
                                   ]
                                 },
                                 {
-                                  "name": "Is Lossless",
+                                  "name": "IsLossless",
                                   "value": false,
                                   "offset": 11706,
                                   "length": 1,
@@ -7653,7 +7653,7 @@
                             },
                             {
                               "name": "Subframe",
-                              "value": "512 samples at 1024, channels 1 2",
+                              "value": "512 samples at 1,024, channels 1 2",
                               "offset": 12008,
                               "length": 346,
                               "children": [
@@ -7675,7 +7675,7 @@
                                     },
                                     {
                                       "name": "Upper Band Layer (channel 1)",
-                                      "value": "6 bands from 8786 Hz to 20069 Hz: copies: 6",
+                                      "value": "6 bands from 8,786 Hz to 20,069 Hz: copies: 6",
                                       "offset": 12012,
                                       "length": 13,
                                       "bitOffset": 6,
@@ -7683,7 +7683,7 @@
                                     },
                                     {
                                       "name": "Upper Band Layer (channel 2)",
-                                      "value": "6 bands from 8786 Hz to 20069 Hz: copies: 6",
+                                      "value": "6 bands from 8,786 Hz to 20,069 Hz: copies: 6",
                                       "offset": 12024,
                                       "length": 11,
                                       "bitOffset": 4,
@@ -7692,7 +7692,7 @@
                                   ]
                                 },
                                 {
-                                  "name": "Is Lossless",
+                                  "name": "IsLossless",
                                   "value": false,
                                   "offset": 12035,
                                   "length": 1,
@@ -7777,7 +7777,7 @@
                             },
                             {
                               "name": "Subframe",
-                              "value": "512 samples at 1536, channels 1 2",
+                              "value": "512 samples at 1,536, channels 1 2",
                               "offset": 12353,
                               "length": 333,
                               "children": [
@@ -7799,7 +7799,7 @@
                                     },
                                     {
                                       "name": "Upper Band Layer (channel 1)",
-                                      "value": "6 bands from 8786 Hz to 20069 Hz: copies: 6",
+                                      "value": "6 bands from 8,786 Hz to 20,069 Hz: copies: 6",
                                       "offset": 12357,
                                       "length": 13,
                                       "bitOffset": 6,
@@ -7807,7 +7807,7 @@
                                     },
                                     {
                                       "name": "Upper Band Layer (channel 2)",
-                                      "value": "6 bands from 8786 Hz to 20069 Hz: copies: 6",
+                                      "value": "6 bands from 8,786 Hz to 20,069 Hz: copies: 6",
                                       "offset": 12369,
                                       "length": 12,
                                       "bitOffset": 7,
@@ -7816,7 +7816,7 @@
                                   ]
                                 },
                                 {
-                                  "name": "Is Lossless",
+                                  "name": "IsLossless",
                                   "value": false,
                                   "offset": 12380,
                                   "length": 1,
@@ -7909,7 +7909,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has More Frames",
+                              "name": "HasMoreFrames",
                               "value": true,
                               "offset": 12686,
                               "length": 1,
@@ -7957,7 +7957,7 @@
                               ]
                             },
                             {
-                              "name": "Has Postprocessing Transform",
+                              "name": "HasPostprocessingTransform",
                               "value": false,
                               "offset": 12688,
                               "length": 1,
@@ -7982,7 +7982,7 @@
                             },
                             {
                               "name": "Subframe",
-                              "value": "2048 samples at 0, channels 1 2",
+                              "value": "2,048 samples at 0, channels 1 2",
                               "offset": 12689,
                               "length": 56,
                               "children": [
@@ -7995,7 +7995,7 @@
                                   "bitLength": 1
                                 },
                                 {
-                                  "name": "Is Lossless",
+                                  "name": "IsLossless",
                                   "value": false,
                                   "offset": 12689,
                                   "length": 1,
@@ -8088,7 +8088,7 @@
                               "bitLength": 1
                             },
                             {
-                              "name": "Has More Frames",
+                              "name": "HasMoreFrames",
                               "value": false,
                               "offset": 12744,
                               "length": 1,
@@ -8373,11 +8373,11 @@
             "valueLabel": "subframe",
             "categories": [
               {
-                "name": "2048 samples",
+                "name": "2,048 samples",
                 "count": 2
               },
               {
-                "name": "1024 samples",
+                "name": "1,024 samples",
                 "count": 0
               },
               {

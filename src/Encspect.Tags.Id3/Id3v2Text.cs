@@ -1,3 +1,4 @@
+using Encspect.Core;
 using System.Text;
 
 namespace Encspect.Tags.Id3;
@@ -13,7 +14,7 @@ internal static class Id3v2Text
         1 => "UTF-16",
         2 => "UTF-16BE",
         3 => "UTF-8",
-        _ => $"Unknown ({encoding})",
+        _ => $"Unknown ({Counts.Number(encoding)})",
     };
 
     public static int TerminatorWidth(byte encoding) => encoding is 1 or 2 ? 2 : 1;

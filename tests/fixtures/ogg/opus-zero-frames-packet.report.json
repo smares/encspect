@@ -2734,7 +2734,7 @@
                 {
                   "name": "Page",
                   "kind": "Frame",
-                  "value": "serial 0x0F0F0042, sequence 2, granule 4800",
+                  "value": "serial 0x0F0F0042, sequence 2, granule 4,800",
                   "offset": 129,
                   "length": 737,
                   "children": [
@@ -2899,7 +2899,7 @@
                 {
                   "name": "Page",
                   "kind": "Frame",
-                  "value": "serial 0x0F0F0042, sequence 3, granule 9600",
+                  "value": "serial 0x0F0F0042, sequence 3, granule 9,600",
                   "offset": 866,
                   "length": 737,
                   "children": [
@@ -3064,7 +3064,7 @@
                 {
                   "name": "Page",
                   "kind": "Frame",
-                  "value": "serial 0x0F0F0042, sequence 4, granule 14400",
+                  "value": "serial 0x0F0F0042, sequence 4, granule 14,400",
                   "offset": 1603,
                   "length": 737,
                   "children": [
@@ -3229,7 +3229,7 @@
                 {
                   "name": "Page",
                   "kind": "Frame",
-                  "value": "serial 0x0F0F0042, sequence 5, granule 19200",
+                  "value": "serial 0x0F0F0042, sequence 5, granule 19,200",
                   "offset": 2340,
                   "length": 737,
                   "children": [
@@ -3394,7 +3394,7 @@
                 {
                   "name": "Page",
                   "kind": "Frame",
-                  "value": "serial 0x0F0F0042, sequence 6, granule 24000",
+                  "value": "serial 0x0F0F0042, sequence 6, granule 24,000",
                   "offset": 3077,
                   "length": 638,
                   "children": [
@@ -3559,7 +3559,7 @@
                 {
                   "name": "Page",
                   "kind": "Frame",
-                  "value": "serial 0x0F0F0042, sequence 7, granule 28800",
+                  "value": "serial 0x0F0F0042, sequence 7, granule 28,800",
                   "offset": 3715,
                   "length": 737,
                   "children": [
@@ -3724,7 +3724,7 @@
                 {
                   "name": "Page",
                   "kind": "Frame",
-                  "value": "serial 0x0F0F0042, sequence 8, granule 33600",
+                  "value": "serial 0x0F0F0042, sequence 8, granule 33,600",
                   "offset": 4452,
                   "length": 737,
                   "children": [
@@ -3889,7 +3889,7 @@
                 {
                   "name": "Page",
                   "kind": "Frame",
-                  "value": "serial 0x0F0F0042, sequence 9, granule 37752, end of stream",
+                  "value": "serial 0x0F0F0042, sequence 9, granule 37,752, end of stream",
                   "offset": 5189,
                   "length": 737,
                   "children": [
@@ -4774,7 +4774,7 @@
       {
         "severity": "Warning",
         "code": "opus.granule-inconsistent",
-        "message": "1 granule position does not match the samples of the packets before it: the first, at 0xC0B, is 24000 where the packets give 23040 (RFC 7845, section 4).",
+        "message": "1 granule position does not match the samples of the packets before it: the first, at 0xC0B, is 24,000 where the packets give 23,040 (RFC 7845, section 4).",
         "offset": 3083,
         "length": 8,
         "path": [

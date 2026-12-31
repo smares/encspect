@@ -514,7 +514,7 @@
                               "children": [
                                 {
                                   "name": "Codebook 0",
-                                  "value": "1000 bands (34.1%)",
+                                  "value": "1,000 bands (34.1%)",
                                   "offset": 44,
                                   "length": 9386
                                 },
@@ -778,7 +778,7 @@
                                 },
                                 {
                                   "name": "SBR Data Rate",
-                                  "value": "2623 bit/s (5.7% of the stream's bits)",
+                                  "value": "2,623 bit/s (5.7% of the stream's bits)",
                                   "offset": 44,
                                   "length": 9386
                                 },
@@ -899,13 +899,13 @@
                                 },
                                 {
                                   "name": "Start Frequency",
-                                  "value": "12 (QMF band 23, about 7924 Hz)",
+                                  "value": "12 (QMF band 23, about 7,924 Hz)",
                                   "offset": 44,
                                   "length": 9386
                                 },
                                 {
                                   "name": "Stop Frequency",
-                                  "value": "11 (QMF band 55, about 18949 Hz)",
+                                  "value": "11 (QMF band 55, about 18,949 Hz)",
                                   "offset": 44,
                                   "length": 9386
                                 },
@@ -923,7 +923,7 @@
                                 },
                                 {
                                   "name": "Replicated Range",
-                                  "value": "7924 to 18949 Hz",
+                                  "value": "7,924 to 18,949 Hz",
                                   "offset": 44,
                                   "length": 9386,
                                   "children": [
@@ -17320,7 +17320,7 @@
                     },
                     {
                       "name": "Duration",
-                      "value": "35840 (1.625 s)",
+                      "value": "35,840 (1.625 s)",
                       "offset": 9462,
                       "length": 4
                     },
@@ -17429,7 +17429,7 @@
                         },
                         {
                           "name": "Duration",
-                          "value": "35840 (1.625 s)",
+                          "value": "35,840 (1.625 s)",
                           "offset": 9582,
                           "length": 4
                         },
@@ -17535,7 +17535,7 @@
                               "children": [
                                 {
                                   "name": "Segment Duration",
-                                  "value": "33075 (1.500 s)",
+                                  "value": "33,075 (1.500 s)",
                                   "offset": 9670,
                                   "length": 4
                                 },
@@ -17629,7 +17629,7 @@
                             },
                             {
                               "name": "Duration",
-                              "value": "35840 (1.625 s)",
+                              "value": "35,840 (1.625 s)",
                               "offset": 9714,
                               "length": 4
                             },
@@ -18267,7 +18267,7 @@
                                 },
                                 {
                                   "name": "stts",
-                                  "value": "35 samples, 35840 (1.625 s)",
+                                  "value": "35 samples, 35,840 (1.625 s)",
                                   "offset": 9929,
                                   "length": 24,
                                   "children": [
@@ -18304,7 +18304,7 @@
                                     },
                                     {
                                       "name": "Entry",
-                                      "value": "35 × 1024",
+                                      "value": "35 × 1,024",
                                       "offset": 9945,
                                       "length": 8,
                                       "children": [
@@ -18374,7 +18374,7 @@
                                           "length": 4
                                         },
                                         {
-                                          "name": "Samples Per Chunk",
+                                          "name": "Samples per Chunk",
                                           "value": 35,
                                           "offset": 9973,
                                           "length": 4
@@ -20540,7 +20540,7 @@
       {
         "severity": "Warning",
         "code": "mp4.duration-mismatch",
-        "message": "The tkhd box of track 1 gives a duration of 35840 (1.625 s), but its edit list comes to 1.500 s.",
+        "message": "The tkhd box of track 1 gives a duration of 35,840 (1.625 s), but its edit list comes to 1.500 s.",
         "offset": 9554,
         "length": 92,
         "path": [

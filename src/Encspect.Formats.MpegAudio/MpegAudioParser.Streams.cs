@@ -39,7 +39,7 @@ public sealed partial class MpegAudioParser
             {
                 long offset = frames[i].Offset;
                 state.Findings.Add(Severity.Warning, "mpeg-audio.streams-limited", FindingNode(frames[i]), count =>
-                    $"{(count == 1 ? "One frame is" : $"{count} frames are")} in no stream: the analyzer keeps at most {MaxStreams} streams, one per run of one version, layer, sample rate and free format or not, and the frame at {state.Findings.At(offset)} is the first to start another.");
+                    $"{(count == 1 ? "One frame is" : $"{Counts.Number(count)} frames are")} in no stream: the analyzer keeps at most {MaxStreams} streams, one per run of one version, layer, sample rate and free format or not, and the frame at {state.Findings.At(offset)} is the first to start another.");
                 continue;
             }
 
@@ -544,14 +544,16 @@ public sealed partial class MpegAudioParser
 
         if (surrounds.Count > 0)
         {
-            long checkedElements = surrounds.Sum(s => (long)(s.Verified + s.Failed + s.Headers.Count));
+            // A failed element of the Info frame counts with those of the frames.
+            long failedInfo = surrounds.Count(s => s.IsInfoElementFailed);
+            long checkedElements = surrounds.Sum(s => (long)(s.Verified + s.Failed + s.Headers.Count)) + failedInfo;
             tallies.Add(new ChecksumTally
             {
                 Name = SurroundCrc,
                 Covers = ChecksumCoverage.CodedData,
                 Stored = checkedElements + surrounds.Sum(s => (long)s.BadLength),
                 Checked = checkedElements,
-                Failed = surrounds.Sum(s => (long)s.Failed),
+                Failed = surrounds.Sum(s => (long)s.Failed) + failedInfo,
             });
         }
 

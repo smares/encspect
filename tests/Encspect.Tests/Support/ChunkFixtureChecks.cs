@@ -168,7 +168,7 @@ internal static class ChunkFixtureChecks
         }
         else
         {
-            Assert.Contains($"{pauses} pause or null burst", Assert.Single(counted).Message, StringComparison.Ordinal);
+            Assert.Contains($"{pauses} pause or null burst", Fixtures.Plain(Assert.Single(counted).Message), StringComparison.Ordinal);
             Assert.Contains($" in {expected.GetProperty("pause_runs").GetInt32()} run", counted[0].Message, StringComparison.Ordinal);
         }
     }

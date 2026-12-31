@@ -374,7 +374,7 @@
                     },
                     {
                       "name": "SBR Data Rate",
-                      "value": "1719 bit/s (5.2% of the stream's bits)",
+                      "value": "1,719 bit/s (5.2% of the stream's bits)",
                       "offset": 0,
                       "length": 2101
                     },
@@ -474,13 +474,13 @@
                     },
                     {
                       "name": "Start Frequency",
-                      "value": "5 (QMF band 13, about 4875 Hz)",
+                      "value": "5 (QMF band 13, about 4,875 Hz)",
                       "offset": 0,
                       "length": 2101
                     },
                     {
                       "name": "Stop Frequency",
-                      "value": "9 (QMF band 45, about 16875 Hz)",
+                      "value": "9 (QMF band 45, about 16,875 Hz)",
                       "offset": 0,
                       "length": 2101
                     },
@@ -498,7 +498,7 @@
                     },
                     {
                       "name": "Replicated Range",
-                      "value": "4875 to 16875 Hz",
+                      "value": "4,875 to 16,875 Hz",
                       "offset": 0,
                       "length": 2101,
                       "children": [
@@ -578,7 +578,7 @@
                 },
                 {
                   "name": "Fill Elements",
-                  "value": "24 elements, 1048 bytes",
+                  "value": "24 elements, 1,048 bytes",
                   "offset": 0,
                   "length": 2101,
                   "children": [
@@ -675,7 +675,7 @@
                   ]
                 },
                 {
-                  "name": "Units With DRC Gain",
+                  "name": "Units with DRC Gain",
                   "value": 12,
                   "unit": "raw data blocks",
                   "offset": 0,
@@ -8634,7 +8634,7 @@
       {
         "severity": "Info",
         "code": "aac.implicit-sbr",
-        "message": "ADTS cannot signal SBR or PS explicitly, but 12 of 12 raw data blocks hold SBR data: the stream is HE-AAC, signaled only implicitly, with an output rate of 48000 Hz. Decoders without SBR play the AAC LC core at 24000 Hz.",
+        "message": "ADTS cannot signal SBR or PS explicitly, but 12 of 12 raw data blocks hold SBR data: the stream is HE-AAC, signaled only implicitly, with an output rate of 48,000 Hz. Decoders without SBR play the AAC LC core at 24,000 Hz.",
         "offset": 0,
         "length": 222,
         "path": [

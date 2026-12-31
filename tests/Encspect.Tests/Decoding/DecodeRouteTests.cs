@@ -587,7 +587,7 @@ public class DecodeRouteTests
             Assert.Equal(DecodeStatus.Failed, Assert.Single(report.Streams).Verification!.Decoding);
             Finding finding = Assert.Single(report.Findings, f => f.Code == "decode.failed");
             Assert.Equal(Severity.Error, finding.Severity);
-            Assert.Contains("fewer than the 3200", finding.Message);
+            Assert.Contains("fewer than the 3,200", finding.Message);
             Assert.Single(decoder.FirstSamples);
         }
     }
@@ -1102,6 +1102,32 @@ public class DecodeRouteTests
         Assert.Equal(MeasurementStatus.Incomplete, stream.Measurements!.Status);
         Assert.Equal("1 frame was not decoded, and the decoder delivered 400 samples against the 300 it counted as decoded", stream.Measurements.Reason);
         Assert.Contains(report.Findings, f => f.Code == "decode.frame-invalid");
+    }
+
+    // Where the decoder delivered what it counted, the reason states only the frames: "against" announces a difference.
+    [Fact]
+    public void AFrameThatFailsBeforeItWritesLeavesAReasonWithoutSampleCounts()
+    {
+        IPcmSink? sink = null;
+        var decoder = new ScriptedDecoder
+        {
+            OnOpened = context => sink = context.DeclareOutput(new PcmFormat(44100, 2, 16, SampleFormat.Integer)),
+            OnDecode = f =>
+            {
+                if (f.FirstSample == 100)
+                {
+                    throw new InvalidDataException("the second chunk is bad");
+                }
+
+                sink!.Write(new PcmBlock(f.FirstSample, f.Samples, 2, f.Samples, new int[f.Samples * 2]));
+                return f.Samples;
+            },
+            OnFinish = _ => Md5(),
+        };
+
+        Report report = Analyze(new FrameParser(), [decoder], new AnalysisOptions { Decoding = new DecodeOptions { Measure = new MeasureOptions() } });
+
+        Assert.Equal("1 frame was not decoded", Assert.Single(report.Streams).Measurements!.Reason);
     }
 
     [Fact]

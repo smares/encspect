@@ -244,7 +244,7 @@ internal sealed partial class FrameSyntax
         }
 
         _t?.Field("Program Boundary Distance", start, _b.Position,
-            bits <= 30 ? NodeValue.Integer(1L << bits, "syncframes", "syncframe") : $"over 2^30 syncframes ({bits} bits)", Explain.PrgmbndyBit, Topics.LoudnessMetadata);
+            bits <= 30 ? NodeValue.Integer(1L << bits, "syncframes", "syncframe") : $"over 2^30 syncframes ({Counts.Number(bits)} bits)", Explain.PrgmbndyBit, Topics.LoudnessMetadata);
         LF("Boundary Direction", 1, Explain.EndOrStart, v => v == 0 ? "0 (the previous boundary)" : "1 (the next boundary)");
         if (LFlag("HasBoundarySampleOffset", Explain.Prgmbndyoffste))
         {

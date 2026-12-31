@@ -100,7 +100,7 @@
                   "length": 24392
                 },
                 {
-                  "name": "Bits Per Sample",
+                  "name": "Bits per Sample",
                   "value": 16,
                   "unit": "bits",
                   "offset": 0,
@@ -387,7 +387,7 @@
                       "length": 4,
                       "children": [
                         {
-                          "name": "Bytes Per Sample",
+                          "name": "Bytes per Sample",
                           "value": 2,
                           "unit": "bytes",
                           "offset": 24,
@@ -806,7 +806,7 @@
                               "length": 2
                             },
                             {
-                              "name": "Bits Per Sample",
+                              "name": "Bits per Sample",
                               "value": 16,
                               "unit": "bits",
                               "offset": 74,
@@ -2053,7 +2053,7 @@
                       "length": 4,
                       "children": [
                         {
-                          "name": "Bytes Per Sample",
+                          "name": "Bytes per Sample",
                           "value": 2,
                           "unit": "bytes",
                           "offset": 10568,
@@ -3206,7 +3206,7 @@
                       "length": 4,
                       "children": [
                         {
-                          "name": "Bytes Per Sample",
+                          "name": "Bytes per Sample",
                           "value": 2,
                           "unit": "bytes",
                           "offset": 14056,
@@ -4359,7 +4359,7 @@
                       "length": 4,
                       "children": [
                         {
-                          "name": "Bytes Per Sample",
+                          "name": "Bytes per Sample",
                           "value": 2,
                           "unit": "bytes",
                           "offset": 15662,
@@ -5512,7 +5512,7 @@
                       "length": 4,
                       "children": [
                         {
-                          "name": "Bytes Per Sample",
+                          "name": "Bytes per Sample",
                           "value": 2,
                           "unit": "bytes",
                           "offset": 17058,
@@ -6923,7 +6923,7 @@
                       "length": 24360
                     },
                     {
-                      "name": "Bits Per Sample",
+                      "name": "Bits per Sample",
                       "value": 16,
                       "unit": "bits",
                       "offset": 0,
@@ -7131,7 +7131,7 @@
                           "length": 4,
                           "children": [
                             {
-                              "name": "Bytes Per Sample",
+                              "name": "Bytes per Sample",
                               "value": 2,
                               "unit": "bytes",
                               "offset": 24,
@@ -7664,7 +7664,7 @@
                           "length": 4,
                           "children": [
                             {
-                              "name": "Bytes Per Sample",
+                              "name": "Bytes per Sample",
                               "value": 2,
                               "unit": "bytes",
                               "offset": 3876,
@@ -8197,7 +8197,7 @@
                           "length": 4,
                           "children": [
                             {
-                              "name": "Bytes Per Sample",
+                              "name": "Bytes per Sample",
                               "value": 2,
                               "unit": "bytes",
                               "offset": 4332,
@@ -8730,7 +8730,7 @@
                           "length": 4,
                           "children": [
                             {
-                              "name": "Bytes Per Sample",
+                              "name": "Bytes per Sample",
                               "value": 2,
                               "unit": "bytes",
                               "offset": 6008,
@@ -9335,7 +9335,7 @@
           {
             "severity": "Warning",
             "code": "wavpack.total-samples-mismatch",
-            "message": "The first block says the file holds 24000 samples, but its audio blocks hold 22907.",
+            "message": "The first block says the file holds 24,000 samples, but its audio blocks hold 22,907.",
             "offset": 11,
             "length": 5,
             "path": [
@@ -9349,7 +9349,7 @@
           {
             "severity": "Warning",
             "code": "wavpack.block-index-gap",
-            "message": "The block at 0x10D4 begins at sample 16054, but the block before it ends at sample 14961: 1093 samples are missing (less than 0.1 s).",
+            "message": "The block at 0x10D4 begins at sample 16,054, but the block before it ends at sample 14,961: 1,093 samples are missing (less than 0.1 s).",
             "offset": 4318,
             "length": 10,
             "path": [

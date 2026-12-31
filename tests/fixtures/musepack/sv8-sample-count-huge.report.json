@@ -290,7 +290,7 @@
             {
               "name": "Audio Packet",
               "kind": "Frame",
-              "value": "64 frames, 14238 bytes",
+              "value": "64 frames, 14,238 bytes",
               "offset": 36,
               "length": 14238,
               "children": [
@@ -411,7 +411,7 @@
       {
         "severity": "Warning",
         "code": "musepack.sample-count-overflows",
-        "message": "The stream header's 9223372036854775807 samples leave no room for the decoder delay in the 64-bit count libmpcdec works with, which wraps negative: libmpcdec stops before the first frame and outputs no samples.",
+        "message": "The stream header's 9,223,372,036,854,775,807 samples leave no room for the decoder delay in the 64-bit count libmpcdec works with, which wraps negative: libmpcdec stops before the first frame and outputs no samples.",
         "offset": 12,
         "length": 9,
         "path": [

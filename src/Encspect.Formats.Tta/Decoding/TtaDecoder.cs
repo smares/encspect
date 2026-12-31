@@ -49,7 +49,7 @@ public sealed class TtaDecoder : IDecoder
 
         if (header.BitsPerSample is < 1 or > 24)
         {
-            throw new InvalidDataException($"The header states {header.BitsPerSample} bits per sample; the decoder takes 1 to 24");
+            throw new InvalidDataException($"The header states {Counts.Number(header.BitsPerSample)} bits per sample; the decoder takes 1 to 24");
         }
 
         if (header.Channels < 1 || header.SampleRate == 0)
@@ -71,12 +71,12 @@ public sealed class TtaDecoder : IDecoder
 
         if (format.BitsPerSample is < 1 or > 24)
         {
-            throw new InvalidDataException($"The container states {format.BitsPerSample} bits per sample; the decoder takes 1 to 24");
+            throw new InvalidDataException($"The container states {Counts.Number(format.BitsPerSample)} bits per sample; the decoder takes 1 to 24");
         }
 
         if (format.Channels > ushort.MaxValue)
         {
-            throw new InvalidDataException($"The container states {format.Channels} channels; the decoder takes 1 to {ushort.MaxValue}");
+            throw new InvalidDataException($"The container states {Counts.Number(format.Channels)} channels; the decoder takes 1 to {Counts.Number(ushort.MaxValue)}");
         }
 
         if (format.Channels < 1 || format.SampleRate <= 0)

@@ -66,7 +66,7 @@ public static class StatedLevelText
 
         public string InvalidMessage => InvalidCount == 1
             ? $"{_invalidKey} holds \"{_invalidValue}\", which is no gain in dB, peak or reference level, so nothing is listed for it."
-            : $"{InvalidCount} ReplayGain fields hold no gain in dB, peak or reference level, so nothing is listed for them; the first, {_invalidKey}, holds \"{_invalidValue}\".";
+            : $"{Counts.Number(InvalidCount)} ReplayGain fields hold no gain in dB, peak or reference level, so nothing is listed for them; the first, {_invalidKey}, holds \"{_invalidValue}\".";
 
         // scope: what a key that names neither the track nor the album applies to (Matroska's REPLAYGAIN_GAIN, whose Tag says it).
         public void Add(string key, string value, Func<Node> node, StatedScope? scope = null)

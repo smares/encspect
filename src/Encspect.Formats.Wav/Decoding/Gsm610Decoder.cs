@@ -34,14 +34,14 @@ public sealed class Gsm610Decoder : IDecoder
 
         if (coding.Channels != 1)
         {
-            throw new InvalidDataException($"GSM 6.10 codes one channel, and the stream has {coding.Channels}");
+            throw new InvalidDataException($"GSM 6.10 codes one channel, and the stream has {Counts.Number(coding.Channels)}");
         }
 
         int bytes = coding.Kind == BlockKind.Gsm610 ? 33 : 65;
         int samples = coding.Kind == BlockKind.Gsm610 ? 160 : 320;
         if (coding.BlockBytes != bytes || coding.SamplesPerBlock != samples)
         {
-            throw new InvalidDataException($"The blocks of {coding.BlockBytes} bytes and {coding.SamplesPerBlock} samples are not those of GSM 6.10 ({bytes} bytes and {samples} samples)");
+            throw new InvalidDataException($"The blocks of {Counts.Number(coding.BlockBytes)} bytes and {Counts.Number(coding.SamplesPerBlock)} samples are not those of GSM 6.10 ({Counts.Number(bytes)} bytes and {Counts.Number(samples)} samples)");
         }
 
         return new FrameDecoder(context, coding);
@@ -120,7 +120,7 @@ public sealed class Gsm610Decoder : IDecoder
 
             if (count > 1 << 24)
             {
-                throw new InvalidDataException($"The slice holds {Counts.Of(count, "sample", "samples")}, more than the {1 << 24} the decoder takes at once");
+                throw new InvalidDataException($"The slice holds {Counts.Of(count, "sample", "samples")}, more than the {Counts.Number(1 << 24)} the decoder takes at once");
             }
 
             _context.AddWork((DecodeWork.ForSample(2) + WorkPerSample) * count);
@@ -203,7 +203,7 @@ public sealed class Gsm610Decoder : IDecoder
             Flush(ref filled, runPosition, ref written);
             if (invalid > 0)
             {
-                _context.AddFinding(Severity.Warning, "decode.frame-invalid", $"A frame of GSM 6.10 did not start with the magic nibble 0xD, so it was not decoded; the {WithheldFrames} frames after it are not written, and nothing after it is measured.", frame.Node, invalid);
+                _context.AddFinding(Severity.Warning, "decode.frame-invalid", $"A frame of GSM 6.10 did not start with the magic nibble 0xD, so it was not decoded; the {Counts.Number(WithheldFrames)} frames after it are not written, and nothing after it is measured.", frame.Node, invalid);
             }
 
             return written;

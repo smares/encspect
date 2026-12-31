@@ -2,7 +2,7 @@
 id: sound-check
 title: Sound Check
 related: stated-gain-and-loudness, itunes-metadata, iso-base-media-format, loudness, replaygain
-references: ISO/IEC 23003-4 Tables A.47 to A.53 and I.3; mp4ff v0.47.0 (mp4/lou.go); Apple's afinfo and afconvert (--soundcheck-generate)
+references: ISO/IEC 14496-12:2026 12.2.7; ISO/IEC 23003-4 Tables A.47 to A.53 and I.3; mp4ff v0.47.0 (mp4/lou.go); Apple's afinfo and afconvert (--soundcheck-generate)
 ---
 
 **The problem.** Apple's players have a Sound Check setting that plays tracks at a similar loudness, and files can carry the figures for it.

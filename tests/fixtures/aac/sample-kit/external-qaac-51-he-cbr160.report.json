@@ -134,7 +134,7 @@
                     },
                     {
                       "name": "Duration",
-                      "value": "147456 (6.144 s)",
+                      "value": "147,456 (6.144 s)",
                       "offset": 56,
                       "length": 4
                     },
@@ -243,7 +243,7 @@
                         },
                         {
                           "name": "Duration",
-                          "value": "147456 (6.144 s)",
+                          "value": "147,456 (6.144 s)",
                           "offset": 176,
                           "length": 4
                         },
@@ -357,7 +357,7 @@
                             },
                             {
                               "name": "Duration",
-                              "value": "147456 (6.144 s)",
+                              "value": "147,456 (6.144 s)",
                               "offset": 272,
                               "length": 4
                             },
@@ -995,7 +995,7 @@
                                 },
                                 {
                                   "name": "stts",
-                                  "value": "144 samples, 147456 (6.144 s)",
+                                  "value": "144 samples, 147,456 (6.144 s)",
                                   "offset": 491,
                                   "length": 24,
                                   "children": [
@@ -1032,7 +1032,7 @@
                                     },
                                     {
                                       "name": "Entry",
-                                      "value": "144 × 1024",
+                                      "value": "144 × 1,024",
                                       "offset": 507,
                                       "length": 8,
                                       "children": [
@@ -1102,7 +1102,7 @@
                                           "length": 4
                                         },
                                         {
-                                          "name": "Samples Per Chunk",
+                                          "name": "Samples per Chunk",
                                           "value": 24,
                                           "offset": 535,
                                           "length": 4
@@ -3385,19 +3385,19 @@
                               "children": [
                                 {
                                   "name": "Codebook 0",
-                                  "value": "7842 bands (27.1%)",
+                                  "value": "7,842 bands (27.1%)",
                                   "offset": 1648,
                                   "length": 122582
                                 },
                                 {
                                   "name": "Codebook 1",
-                                  "value": "3925 bands (13.6%)",
+                                  "value": "3,925 bands (13.6%)",
                                   "offset": 1648,
                                   "length": 122582
                                 },
                                 {
                                   "name": "Codebook 2",
-                                  "value": "4126 bands (14.2%)",
+                                  "value": "4,126 bands (14.2%)",
                                   "offset": 1648,
                                   "length": 122582
                                 },
@@ -3409,7 +3409,7 @@
                                 },
                                 {
                                   "name": "Codebook 4",
-                                  "value": "4121 bands (14.2%)",
+                                  "value": "4,121 bands (14.2%)",
                                   "offset": 1648,
                                   "length": 122582
                                 },
@@ -3421,7 +3421,7 @@
                                 },
                                 {
                                   "name": "Codebook 6",
-                                  "value": "1357 bands (4.7%)",
+                                  "value": "1,357 bands (4.7%)",
                                   "offset": 1648,
                                   "length": 122582
                                 },
@@ -3451,7 +3451,7 @@
                                 },
                                 {
                                   "name": "Codebook 11",
-                                  "value": "4087 bands (14.1%)",
+                                  "value": "4,087 bands (14.1%)",
                                   "offset": 1648,
                                   "length": 122582
                                 },
@@ -3576,7 +3576,7 @@
                             },
                             {
                               "name": "Escape-Coded Coefficients",
-                              "value": "8375 coefficients (5.1%)",
+                              "value": "8,375 coefficients (5.1%)",
                               "offset": 1648,
                               "length": 122582
                             },
@@ -3743,7 +3743,7 @@
                                 },
                                 {
                                   "name": "SBR Data Rate",
-                                  "value": "8523 bit/s (5.3% of the stream's bits)",
+                                  "value": "8,523 bit/s (5.3% of the stream's bits)",
                                   "offset": 1648,
                                   "length": 122582
                                 },
@@ -3918,13 +3918,13 @@
                                 },
                                 {
                                   "name": "Start Frequency",
-                                  "value": "14 (QMF band 27, about 10125 Hz)",
+                                  "value": "14 (QMF band 27, about 10,125 Hz)",
                                   "offset": 1648,
                                   "length": 122582
                                 },
                                 {
                                   "name": "Stop Frequency",
-                                  "value": "12 (QMF band 59, about 22125 Hz)",
+                                  "value": "12 (QMF band 59, about 22,125 Hz)",
                                   "offset": 1648,
                                   "length": 122582
                                 },
@@ -3942,7 +3942,7 @@
                                 },
                                 {
                                   "name": "Replicated Range",
-                                  "value": "10125 to 22125 Hz",
+                                  "value": "10,125 to 22,125 Hz",
                                   "offset": 1648,
                                   "length": 122582,
                                   "children": [
@@ -4006,19 +4006,19 @@
                             },
                             {
                               "name": "Fill Elements",
-                              "value": "497 elements, 18008 bytes",
+                              "value": "497 elements, 18,008 bytes",
                               "offset": 1648,
                               "length": 122582,
                               "children": [
                                 {
                                   "name": "EXT_FILL",
-                                  "value": "44 payloads, 11462 bytes",
+                                  "value": "44 payloads, 11,462 bytes",
                                   "offset": 1648,
                                   "length": 122582
                                 },
                                 {
                                   "name": "EXT_SBR_DATA",
-                                  "value": "432 payloads, 6546 bytes",
+                                  "value": "432 payloads, 6,546 bytes",
                                   "offset": 1648,
                                   "length": 122582
                                 }
@@ -15577,7 +15577,7 @@
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "2020 bytes, SCE, FIL, CPE, FIL, CPE, FIL, LFE",
+                          "value": "2,020 bytes, SCE, FIL, CPE, FIL, CPE, FIL, LFE",
                           "offset": 9167,
                           "length": 2020,
                           "children": [
@@ -17030,7 +17030,7 @@
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "1345 bytes, SCE, FIL, CPE, FIL, CPE, FIL, LFE",
+                          "value": "1,345 bytes, SCE, FIL, CPE, FIL, CPE, FIL, LFE",
                           "offset": 11187,
                           "length": 1345,
                           "children": [
@@ -41020,7 +41020,7 @@
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "1029 bytes, SCE, FIL, CPE, FIL, CPE, FIL, LFE",
+                          "value": "1,029 bytes, SCE, FIL, CPE, FIL, CPE, FIL, LFE",
                           "offset": 27670,
                           "length": 1029,
                           "children": [
@@ -48196,7 +48196,7 @@
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "1027 bytes, SCE, FIL, CPE, FIL, CPE, FIL, LFE",
+                          "value": "1,027 bytes, SCE, FIL, CPE, FIL, CPE, FIL, LFE",
                           "offset": 30552,
                           "length": 1027,
                           "children": [
@@ -51009,7 +51009,7 @@
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "1049 bytes, SCE, FIL, CPE, FIL, CPE, FIL, LFE",
+                          "value": "1,049 bytes, SCE, FIL, CPE, FIL, CPE, FIL, LFE",
                           "offset": 32121,
                           "length": 1049,
                           "children": [
@@ -56626,7 +56626,7 @@
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "1041 bytes, SCE, FIL, CPE, FIL, CPE, FIL, LFE",
+                          "value": "1,041 bytes, SCE, FIL, CPE, FIL, CPE, FIL, LFE",
                           "offset": 35550,
                           "length": 1041,
                           "children": [
@@ -62364,7 +62364,7 @@
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "1093 bytes, SCE, FIL, CPE, FIL, CPE, FIL, LFE",
+                          "value": "1,093 bytes, SCE, FIL, CPE, FIL, CPE, FIL, LFE",
                           "offset": 38978,
                           "length": 1093,
                           "children": [
@@ -69875,7 +69875,7 @@
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "1098 bytes, SCE, FIL, CPE, FIL, CPE, FIL, LFE, FIL",
+                          "value": "1,098 bytes, SCE, FIL, CPE, FIL, CPE, FIL, LFE, FIL",
                           "offset": 43264,
                           "length": 1098,
                           "children": [
@@ -107550,7 +107550,7 @@
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "1065 bytes, SCE, FIL, CPE, FIL, CPE, FIL, LFE",
+                          "value": "1,065 bytes, SCE, FIL, CPE, FIL, CPE, FIL, LFE",
                           "offset": 66217,
                           "length": 1065,
                           "children": [
@@ -120423,7 +120423,7 @@
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "1839 bytes, SCE, FIL, CPE, FIL, CPE, FIL, LFE",
+                          "value": "1,839 bytes, SCE, FIL, CPE, FIL, CPE, FIL, LFE",
                           "offset": 74949,
                           "length": 1839,
                           "children": [
@@ -122498,7 +122498,7 @@
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "1435 bytes, SCE, FIL, CPE, FIL, CPE, FIL, LFE",
+                          "value": "1,435 bytes, SCE, FIL, CPE, FIL, CPE, FIL, LFE",
                           "offset": 76788,
                           "length": 1435,
                           "children": [
@@ -139405,7 +139405,7 @@
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "1339 bytes, SCE, FIL, CPE, FIL, CPE, FIL, LFE",
+                          "value": "1,339 bytes, SCE, FIL, CPE, FIL, CPE, FIL, LFE",
                           "offset": 84977,
                           "length": 1339,
                           "children": [
@@ -141546,7 +141546,7 @@
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "1172 bytes, SCE, FIL, CPE, FIL, CPE, FIL, LFE",
+                          "value": "1,172 bytes, SCE, FIL, CPE, FIL, CPE, FIL, LFE",
                           "offset": 86316,
                           "length": 1172,
                           "children": [
@@ -145691,7 +145691,7 @@
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "1018 bytes, SCE, FIL, CPE, FIL, CPE, FIL, LFE",
+                          "value": "1,018 bytes, SCE, FIL, CPE, FIL, CPE, FIL, LFE",
                           "offset": 88464,
                           "length": 1018,
                           "children": [
@@ -152837,7 +152837,7 @@
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "1166 bytes, SCE, FIL, CPE, FIL, CPE, FIL, LFE, FIL",
+                          "value": "1,166 bytes, SCE, FIL, CPE, FIL, CPE, FIL, LFE, FIL",
                           "offset": 91823,
                           "length": 1166,
                           "children": [
@@ -154845,7 +154845,7 @@
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "1689 bytes, SCE, FIL, CPE, FIL, CPE, FIL, LFE",
+                          "value": "1,689 bytes, SCE, FIL, CPE, FIL, CPE, FIL, LFE",
                           "offset": 92989,
                           "length": 1689,
                           "children": [
@@ -157337,7 +157337,7 @@
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "1291 bytes, SCE, FIL, CPE, FIL, CPE, FIL, LFE",
+                          "value": "1,291 bytes, SCE, FIL, CPE, FIL, CPE, FIL, LFE",
                           "offset": 94678,
                           "length": 1291,
                           "children": [
@@ -158574,7 +158574,7 @@
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "1249 bytes, SCE, FIL, CPE, FIL, CPE, FIL, LFE",
+                          "value": "1,249 bytes, SCE, FIL, CPE, FIL, CPE, FIL, LFE",
                           "offset": 95969,
                           "length": 1249,
                           "children": [
@@ -161030,7 +161030,7 @@
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "1048 bytes, SCE, FIL, CPE, FIL, CPE, FIL, LFE",
+                          "value": "1,048 bytes, SCE, FIL, CPE, FIL, CPE, FIL, LFE",
                           "offset": 98003,
                           "length": 1048,
                           "children": [
@@ -165754,7 +165754,7 @@
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "1031 bytes, SCE, FIL, CPE, FIL, CPE, FIL, LFE",
+                          "value": "1,031 bytes, SCE, FIL, CPE, FIL, CPE, FIL, LFE",
                           "offset": 101392,
                           "length": 1031,
                           "children": [
@@ -179899,7 +179899,7 @@
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "1000 bytes, SCE, FIL, CPE, FIL, CPE, FIL, LFE",
+                          "value": "1,000 bytes, SCE, FIL, CPE, FIL, CPE, FIL, LFE",
                           "offset": 108875,
                           "length": 1000,
                           "children": [
@@ -187050,7 +187050,7 @@
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
-                          "value": "1003 bytes, SCE, FIL, CPE, FIL, CPE, FIL, LFE",
+                          "value": "1,003 bytes, SCE, FIL, CPE, FIL, CPE, FIL, LFE",
                           "offset": 113162,
                           "length": 1003,
                           "children": [

@@ -184,4 +184,12 @@ public class Mp3SurroundElementTests
     }
 
     private static IEnumerable<Node> All(Node node) => node.Children.SelectMany(All).Prepend(node);
+
+    [Fact]
+    public void The_element_of_an_Info_frame_is_not_described_as_unused()
+    {
+        Node[] elements = [.. All(Fixtures.AnalyzeMpeg("mpeg-audio/mp3-surround/external-mp3sx-lame-cbr192-info-gaps.mp3").Root).Where(n => n.Name == "Surround Element")];
+
+        Assert.Single(elements, n => n.Description!.Contains("applies the element", StringComparison.Ordinal));
+    }
 }

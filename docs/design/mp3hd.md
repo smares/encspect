@@ -25,7 +25,7 @@ mp3HD is Thomson's (later Technicolor's) and Fraunhofer's lossless extension of 
 
 - **Core:** the MP3 frames. **Lines:** the 576 frequency values of a granule and channel, as integers of a defined dequantizer.
 - **Lossless frame:** two granules of coded residual, the counterpart of one MP3 frame. The first MP3 audio frame has none.
-- **Frame access table:** an optional list of sizes of the lossless frames and, optionally, of the MP3 frames. An entry is the sum over a **group** of frames ([Finding the place again](#finding-the-place-again)).
+- **Frame access table:** an optional list of sizes of the lossless frames and, optionally, of the MP3 frames. An entry is the sum over a **group** of frames ([Finding the place again](#finding-the-place-again)). A set top bit in the entry count or in an entry drops the table alone (`header-invalid`): the count is read without that bit, so the lossless frames behind the table are still read.
 - **Check:** the short checksum that ends each granule of a lossless frame.
 
 ### How a frame is decoded
@@ -139,7 +139,8 @@ The first frames alone are not enough: many recordings start with silence. Sizes
 
 ### 3. What "verified" may claim
 
-- **What a check covers:** the low 4 to 12 bits of one sum over the granule's lines and residuals. A random change passes one check in 16 to one in 4,096. Large lines are often multiples of a power of two, so a changed gain can pass more often. The mapping, the transform and the samples are not covered.
+- **What a check covers:** the low 4 to 11 bits of one sum over the granule's lines and residuals. The mapping, the transform and the samples are not covered.
+- **How often damage passes:** a random sum would pass one check in 16 to one in 2,048, but damage does not give a random sum. A flipped sign bit changes the sum by twice the line, and large lines are often multiples of a power of two, as they are under a changed gain, so the low bits can stay as they were. Measured with 2,400 single bit flips in the main data of eight encodes of encoder 1.5.0: 1,707 failed a check, 14 more showed only by samples beyond 16 bits, and 266 failed nothing and left measured samples more than 4 LSB off. That is 1 in 7.5 of the flips that damage the output, and 1 in 4 on the noise encode (71 of 299).
 - **What the format lacks:** a checksum of the samples or of the whole file. One optional header field may be a checksum of the MP3 data; the encoder leaves it out in every file seen, and how to compute it is unknown.
 
 So:
@@ -167,6 +168,8 @@ The unit is the MP3 frame with its lossless frame, 1,152 samples. The checks cou
 | The MP3 size in the header or the table does not fit, or a search changed a number, and the frame's number is [not proven](#11-numbering-after-lost-or-repeated-mp3-frames) | as decoded | the unit and the 2,880 samples after it (damaged data) |
 | A lossless frame has a granule without a check, and a failed check follows with only such frames between | as decoded | the unit and the 2,880 samples after it (checksum failed) |
 | A restored sample is beyond 16 bits (no encode of the encoder has one) | its low 16 bits | the three units before, the unit and the 2,880 samples after it (damaged data). The decoder writes each unit three units late for this: damage can reach that far before the first such sample |
+
+Every unit that the table leaves out together with the samples after it also loses the 576 samples before it, into which the transform of a doubtful frame reaches; a lost or unreadable MP3 frame does not.
 
 The cost of the second of these rows is audio that is mostly right: on 16 encodes, a damage to an MP3 frame that a check reveals leaves out 1,752 samples more on average (4,747 before, 6,499 with it), none more at 320 kbit/s, where hardly a frame borrows main data, about 5,700 more at 64 kbit/s mono, and at most 6,912.
 
@@ -278,6 +281,7 @@ MP3 Surround and full-rate MP3+V exclude mp3HD: no known encoder writes both. A 
 - **The transform without headroom** (a block scale r below 1 from large values, DCT results near 2^28): the program goes on with every shift count taken mod 32. That gives no meaningful audio.
 - **Codes beyond the limits** (a prefix above 37 one bits, or a code parameter above 2^26): the program still reads some of them. The description is not confirmed there.
 - **Intensity positions above 7:** the program reads on past the table's positions. MP3 does not define them.
+- **Block type 0 with window switching** (`mpeg-audio.block-type-reserved`): MP3 reserves it, and the program decodes such a frame.
 
 The other way round, a header whose MP3 size is smaller than the stream: the program takes the stream to end there, Encspect reports `mp3hd.size-mismatch` and reads the frames that are there, whose lines are known.
 

@@ -140,7 +140,7 @@
                     },
                     {
                       "name": "Duration",
-                      "value": "2000 (2.000 s)",
+                      "value": "2,000 (2.000 s)",
                       "offset": 60,
                       "length": 4
                     },
@@ -249,7 +249,7 @@
                         },
                         {
                           "name": "Duration",
-                          "value": "2000 (2.000 s)",
+                          "value": "2,000 (2.000 s)",
                           "offset": 180,
                           "length": 4
                         },
@@ -25430,7 +25430,7 @@
                             },
                             {
                               "name": "Duration",
-                              "value": "20480 (0.464 s)",
+                              "value": "20,480 (0.464 s)",
                               "offset": 12312,
                               "length": 4
                             },
@@ -26058,7 +26058,7 @@
                                 },
                                 {
                                   "name": "stts",
-                                  "value": "20 samples, 20480 (0.464 s)",
+                                  "value": "20 samples, 20,480 (0.464 s)",
                                   "offset": 12539,
                                   "length": 24,
                                   "children": [
@@ -26095,7 +26095,7 @@
                                     },
                                     {
                                       "name": "Entry",
-                                      "value": "20 × 1024",
+                                      "value": "20 × 1,024",
                                       "offset": 12555,
                                       "length": 8,
                                       "children": [
@@ -26165,7 +26165,7 @@
                                           "length": 4
                                         },
                                         {
-                                          "name": "Samples Per Chunk",
+                                          "name": "Samples per Chunk",
                                           "value": 10,
                                           "offset": 12583,
                                           "length": 4
@@ -33832,7 +33832,7 @@
       {
         "severity": "Warning",
         "code": "mp4.edit-beyond-media",
-        "message": "An edit of track 1 plays media up to 44100 units, past the media's 20480.",
+        "message": "An edit of track 1 plays media up to 44,100 units, past the media's 20,480.",
         "offset": 12268,
         "length": 12,
         "path": [

@@ -509,7 +509,7 @@
                     },
                     {
                       "name": "Surround Data Rate",
-                      "value": "17183 bit/s (9.7% of the stream's bits)",
+                      "value": "17,183 bit/s (9.7% of the stream's bits)",
                       "offset": 626,
                       "length": 21395
                     },
@@ -1859,7 +1859,7 @@
       {
         "severity": "Warning",
         "code": "mpeg-audio.vbr-byte-count-mismatch",
-        "message": "The VBRI header of 1 frame claims a byte count the stream after it does not have, the first at 0x0: 21140 claimed, 22021 counted.",
+        "message": "The VBRI header of 1 frame claims a byte count the stream after it does not have, the first at 0x0: 21,140 claimed, 22,021 counted.",
         "offset": 0,
         "length": 626,
         "count": 1
@@ -1867,7 +1867,7 @@
       {
         "severity": "Info",
         "code": "mpeg-audio.mp3-surround",
-        "message": "The stream is MP3 Surround: its 2120 bytes of ancillary data hold 37 elements of spatial data, 37 of them with a CRC-12 that holds, from which an MP3 Surround decoder restores 5.1 channels. They are decoded and measured here; decoders without MP3 Surround support play only the stereo downmix.",
+        "message": "The stream is MP3 Surround: its 2,120 bytes of ancillary data hold 37 elements of spatial data, 37 of them with a CRC-12 that holds, from which an MP3 Surround decoder restores 5.1 channels. They are decoded and measured here; decoders without MP3 Surround support play only the stereo downmix.",
         "offset": 626,
         "length": 21395,
         "path": [

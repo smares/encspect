@@ -150,7 +150,7 @@ def mask_layout(mask, channels):
 
 def reported_layout(path):
     """The channelLayout of the stream in Encspect's committed report of the fixture, or None where the report has none."""
-    reports = json.loads(path.with_name(path.name.rsplit(".", 1)[0] + ".report.json").read_text(encoding="utf-8"))
+    reports = mi.plain(json.loads(path.with_name(path.name.rsplit(".", 1)[0] + ".report.json").read_text(encoding="utf-8")))
     return reports[0]["streams"][0].get("channelLayout")
 
 

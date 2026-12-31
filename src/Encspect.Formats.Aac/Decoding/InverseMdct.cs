@@ -157,6 +157,7 @@ internal sealed class InverseMdct
     }
 
     // The DCT-IV of the n/2 values into _u: u[j] = sum over k of x[k] cos(pi / m * (j + 1/2) * (k + 1/2)), by a complex FFT of n/4 points with pre and post twiddles.
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private void Dct4(ReadOnlySpan<float> spectrum)
     {
         int m = _m;

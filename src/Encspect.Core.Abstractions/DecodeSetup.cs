@@ -118,6 +118,10 @@ public readonly record struct CodedFrame(MappedBytes Bytes, string NodeName, lon
     // later releases their data. The host counts them as it counts Bytes.
     public int ReleasedBytes { get; init; }
 
+    // Bytes holds no byte of the file: the parser made it up (the silence of a wavl list's slnt chunk). The unit is decoded and charged as any other, but earns the budgets
+    // nothing, since a few bytes can state billions of such samples.
+    public bool HasNoFileBytes { get; init; }
+
     // Frames the parser counted in the stream were lost before this one (a gap, a resync), so the decoder resets
     // what it carries from frame to frame and the whole-stream checksums cannot be compared.
     public bool FollowsGap { get; init; }

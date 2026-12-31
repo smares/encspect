@@ -107,7 +107,7 @@
                 },
                 {
                   "name": "Integrated Loudness",
-                  "value": "12000 (out of range, ignored)",
+                  "value": "12,000 (out of range, ignored)",
                   "offset": 432,
                   "length": 2
                 },
@@ -119,7 +119,7 @@
                 },
                 {
                   "name": "Maximum True Peak Level",
-                  "value": "10000 (out of range, ignored)",
+                  "value": "10,000 (out of range, ignored)",
                   "offset": 436,
                   "length": 2
                 },
@@ -131,7 +131,7 @@
                 },
                 {
                   "name": "Maximum Short-Term Loudness",
-                  "value": "-10000 (out of range, ignored)",
+                  "value": "-10,000 (out of range, ignored)",
                   "offset": 440,
                   "length": 2
                 },
@@ -158,7 +158,7 @@
             },
             {
               "name": "Format Chunk",
-              "value": "PCM, 2 channels, 44100 Hz, 16 bits",
+              "value": "PCM, 2 channels, 44,100 Hz, 16 bits",
               "offset": 662,
               "length": 24,
               "children": [
@@ -189,14 +189,14 @@
                   "length": 2
                 },
                 {
-                  "name": "Samples Per Second",
+                  "name": "Samples per Second",
                   "value": 44100,
                   "unit": "Hz",
                   "offset": 674,
                   "length": 4
                 },
                 {
-                  "name": "Average Bytes Per Second",
+                  "name": "Average Bytes per Second",
                   "value": 176400,
                   "unit": "bytes/s",
                   "offset": 678,
@@ -210,7 +210,7 @@
                   "length": 2
                 },
                 {
-                  "name": "Bits Per Sample",
+                  "name": "Bits per Sample",
                   "value": 16,
                   "unit": "bits",
                   "offset": 684,
@@ -286,7 +286,7 @@
                       "length": 208
                     },
                     {
-                      "name": "Bits Per Sample",
+                      "name": "Bits per Sample",
                       "value": 16,
                       "unit": "bits",
                       "offset": 686,
@@ -349,7 +349,7 @@
       {
         "severity": "Warning",
         "code": "wav.bext-loudness-out-of-range",
-        "message": "4 loudness values of the bext chunk are outside their valid range and not 0x7FFF, the value for not used (EBU Tech 3285, section 2.4), the first the Integrated Loudness of 12000; they are ignored.",
+        "message": "4 loudness values of the bext chunk are outside their valid range and not 0x7FFF, the value for not used (EBU Tech 3285, section 2.4), the first the Integrated Loudness of 12,000; they are ignored.",
         "offset": 432,
         "length": 2,
         "path": [

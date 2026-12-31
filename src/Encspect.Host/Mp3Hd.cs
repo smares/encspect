@@ -41,14 +41,14 @@ internal static class Mp3Hd
         }
 
         StreamInfo audio = streams[0];
-        string where = count == 1 ? $"an ID3v2 {FrameId} frame" : $"{count} ID3v2 {FrameId} frames";
+        string where = count == 1 ? $"an ID3v2 {FrameId} frame" : $"{Counts.Number(count)} ID3v2 {FrameId} frames";
         // The encoder takes MPEG-1's three sample rates, mono or stereo; no public source says what the format allows.
         bool isDecoded = audio.Codec == "mp3HD";
         if (format != "MPEG Audio" || (!isDecoded && audio.Codec != "MPEG-1 Layer III"))
         {
             // mp3PRO and half-rate MP3+V state twice the core's rate, above what MPEG-2 Layer III goes to.
             int coreRate = audio.Codec == "MPEG-2 Layer III" && audio.SampleRate > 24000 ? audio.SampleRate / 2 : audio.SampleRate;
-            string actual = format == "MPEG Audio" ? $"{audio.Codec} at {coreRate} Hz" : format == audio.Codec ? audio.Codec : $"{audio.Codec} in {(format is "AIFF" or "ASF" or "Ogg" ? "an" : "a")} {format} file";
+            string actual = format == "MPEG Audio" ? $"{audio.Codec} at {Counts.Number(coreRate)} Hz" : format == audio.Codec ? audio.Codec : $"{audio.Codec} in {(format is "AIFF" or "ASF" or "Ogg" ? "an" : "a")} {format} file";
             findings.Add(new Finding(Severity.Warning, "mp3hd.unexpected-stream",
                 $"The tag holds mp3HD data of {Counts.Of(bytes, "byte", "bytes")} in {where}, but the file's audio is {actual}; the mp3HD encoder writes them only for MP3 at 32, 44.1 or 48 kHz, so they probably do not belong to this audio.",
                 first));
@@ -74,7 +74,7 @@ internal static class Mp3Hd
         string share = (bytes * 100.0 / fileLength).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture);
         long rate = (long)Math.Floor((bytes * 8.0 / duration / 1000.0) + 0.5);
         findings.Add(new Finding(Severity.Info, "mp3hd.lossless-data",
-            $"The file is MP3 with mp3HD lossless data: {Counts.Of(bytes, "byte", "bytes")} in {where}, {share}% of the file and {rate} kbit/s on average over the MP3 stream's duration (both computed from these sizes). It is not decoded: the format, the figures and the measurements are those of the MP3 stream, which is lossy.",
+            $"The file is MP3 with mp3HD lossless data: {Counts.Of(bytes, "byte", "bytes")} in {where}, {share}% of the file and {Counts.Number(rate)} kbit/s on average over the MP3 stream's duration (both computed from these sizes). It is not decoded: the format, the figures and the measurements are those of the MP3 stream, which is lossy.",
             first));
     }
 

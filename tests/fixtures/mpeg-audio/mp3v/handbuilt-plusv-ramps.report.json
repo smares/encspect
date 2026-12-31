@@ -2036,7 +2036,7 @@
                     },
                     {
                       "name": "PlusV Data Rate",
-                      "value": "6125 bit/s (9.6% of the stream's bits)",
+                      "value": "6,125 bit/s (9.6% of the stream's bits)",
                       "offset": 0,
                       "length": 1456
                     },
@@ -2077,7 +2077,7 @@
                     },
                     {
                       "name": "PlusV Range",
-                      "value": "11025 to 19293 Hz",
+                      "value": "11,025 to 19,293 Hz",
                       "offset": 0,
                       "length": 1456
                     },
@@ -2186,7 +2186,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "MPEG-2 Layer III, 64 kbps, 22050 Hz, Stereo",
+              "value": "MPEG-2 Layer III, 64 kbps, 22,050 Hz, Stereo",
               "offset": 0,
               "length": 208,
               "children": [
@@ -2533,7 +2533,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "MPEG-2 Layer III, 64 kbps, 22050 Hz, Stereo",
+              "value": "MPEG-2 Layer III, 64 kbps, 22,050 Hz, Stereo",
               "offset": 208,
               "length": 208,
               "children": [
@@ -2880,7 +2880,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "MPEG-2 Layer III, 64 kbps, 22050 Hz, Stereo",
+              "value": "MPEG-2 Layer III, 64 kbps, 22,050 Hz, Stereo",
               "offset": 416,
               "length": 208,
               "children": [
@@ -3227,7 +3227,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "MPEG-2 Layer III, 64 kbps, 22050 Hz, Stereo",
+              "value": "MPEG-2 Layer III, 64 kbps, 22,050 Hz, Stereo",
               "offset": 624,
               "length": 208,
               "children": [
@@ -3574,7 +3574,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "MPEG-2 Layer III, 64 kbps, 22050 Hz, Stereo",
+              "value": "MPEG-2 Layer III, 64 kbps, 22,050 Hz, Stereo",
               "offset": 832,
               "length": 208,
               "children": [
@@ -3921,7 +3921,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "MPEG-2 Layer III, 64 kbps, 22050 Hz, Stereo",
+              "value": "MPEG-2 Layer III, 64 kbps, 22,050 Hz, Stereo",
               "offset": 1040,
               "length": 208,
               "children": [
@@ -4268,7 +4268,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "MPEG-2 Layer III, 64 kbps, 22050 Hz, Stereo",
+              "value": "MPEG-2 Layer III, 64 kbps, 22,050 Hz, Stereo",
               "offset": 1248,
               "length": 208,
               "children": [
@@ -5390,7 +5390,7 @@
       {
         "severity": "Info",
         "code": "mpeg-audio.mp3v",
-        "message": "The stream is MP3+V: ancillary data carry PlusV blocks that describe the upper half of the spectrum. Decoders without PlusV play only the MP3 core at 22050 Hz.",
+        "message": "The stream is MP3+V: ancillary data carry PlusV blocks that describe the upper half of the spectrum. Decoders without PlusV play only the MP3 core at 22,050 Hz.",
         "offset": 0,
         "length": 1456,
         "path": [

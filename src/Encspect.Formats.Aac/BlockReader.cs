@@ -451,7 +451,7 @@ internal sealed partial class BlockReader
 
     private int Packed() => Math.Min(_elementCount, 15) << 24 | (_elementIds & 0xFFFFFF);
 
-    private static string Count(int count, string what) => count == 1 ? $"1 {what}" : $"{count} {what}s";
+    private static string Count(int count, string what) => Counts.Of(count, what, what + "s");
 
     // single_channel_element and lfe_channel_element (ISO/IEC 14496-3 4.4.2): an instance tag
     // and an individual_channel_stream.
@@ -1021,7 +1021,7 @@ internal sealed partial class BlockReader
             n?.Add(maxSfbNode!);
             if (ics.MaxSfb > ics.Bands)
             {
-                throw new BlockError("aac.max-sfb-too-large", $"gives max_sfb {ics.MaxSfb}, more than the {ics.Bands} scalefactor bands of its window at {_setup.SampleRate} Hz", maxSfbNode);
+                throw new BlockError("aac.max-sfb-too-large", $"gives max_sfb {ics.MaxSfb}, more than the {ics.Bands} scalefactor bands of its window at {Counts.Number(_setup.SampleRate)} Hz", maxSfbNode);
             }
 
             ics.Groups = 1;
@@ -1094,7 +1094,7 @@ internal sealed partial class BlockReader
             n?.Add(maxSfbNode!);
             if (ics.MaxSfb > ics.Bands)
             {
-                throw new BlockError("aac.max-sfb-too-large", $"gives max_sfb {ics.MaxSfb}, more than the {ics.Bands} scalefactor bands of its window at {_setup.SampleRate} Hz", maxSfbNode);
+                throw new BlockError("aac.max-sfb-too-large", $"gives max_sfb {ics.MaxSfb}, more than the {ics.Bands} scalefactor bands of its window at {Counts.Number(_setup.SampleRate)} Hz", maxSfbNode);
             }
 
             ics.Groups = 1;
@@ -1233,7 +1233,7 @@ internal sealed partial class BlockReader
         ics.LtpUsed = flags;
         if (n is not null)
         {
-            Node data = _where.Bits(name, dataStart, bits.Original, update ? $"lag {lag}" : "lag repeated", Explain.LtpData);
+            Node data = _where.Bits(name, dataStart, bits.Original, update ? $"lag {Counts.Number(lag)}" : "lag repeated", Explain.LtpData);
             if (lowDelay)
             {
                 data.Add(_where.Bits("LTP Lag Update", dataStart, dataStart + 1, NodeValue.Boolean(update), Explain.LtpLagUpdate));
@@ -1501,7 +1501,7 @@ internal sealed partial class BlockReader
                     {
                         bits.Skip(order * coefficientBits);
                     }
-                    Field(filter, "Coefficients", coefficientsStart, bits.Original, n is null ? null : $"{order} of {Counts.Of(coefficientBits, "bit", "bits")}", Explain.TnsCoefficients);
+                    Field(filter, "Coefficients", coefficientsStart, bits.Original, n is null ? null : $"{Counts.Number(order)} of {Counts.Of(coefficientBits, "bit", "bits")}", Explain.TnsCoefficients);
                 }
 
                 if (order == 0 && _store is not null && ics.Slot >= 0)
@@ -1824,7 +1824,7 @@ internal sealed partial class BlockReader
         {
             if (++ones > 8)
             {
-                throw new BlockError("aac.escape-too-long", "holds an escape sequence of more than 8 leading ones, for a value above 8191", null);
+                throw new BlockError("aac.escape-too-long", "holds an escape sequence of more than 8 leading ones, for a value above 8,191", null);
             }
         }
 
@@ -1962,7 +1962,7 @@ internal sealed partial class BlockReader
         {
             if (++ones > 8)
             {
-                throw new BlockError("aac.escape-too-long", "holds an escape sequence of more than 8 leading ones, for a value above 8191", null);
+                throw new BlockError("aac.escape-too-long", "holds an escape sequence of more than 8 leading ones, for a value above 8,191", null);
             }
         }
 

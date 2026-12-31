@@ -106,7 +106,7 @@
                   "bitLength": 3
                 },
                 {
-                  "name": "Bits Per Sample",
+                  "name": "Bits per Sample",
                   "value": 16,
                   "unit": "bits",
                   "offset": 20,
@@ -124,7 +124,7 @@
                   "bitLength": 36
                 },
                 {
-                  "name": "MD5 Signature",
+                  "name": "MD5 Checksum",
                   "value": "36c8f0e050eeeab8f14d9bcf9d5e6be0",
                   "offset": 26,
                   "length": 16
@@ -339,7 +339,7 @@
                   "length": 60030
                 },
                 {
-                  "name": "Bits Per Sample",
+                  "name": "Bits per Sample",
                   "value": 16,
                   "unit": "bits",
                   "offset": 0,
@@ -445,7 +445,7 @@
                   "length": 60030
                 },
                 {
-                  "name": "Subframes With Wasted Bits",
+                  "name": "Subframes with Wasted Bits",
                   "value": "0 subframes (0.0%)",
                   "offset": 0,
                   "length": 60030
@@ -490,7 +490,7 @@
                   ]
                 },
                 {
-                  "name": "Rice With 5-Bit Parameters",
+                  "name": "Rice with 5-Bit Parameters",
                   "value": "0 subframes (0.0%)",
                   "offset": 0,
                   "length": 60030
@@ -517,7 +517,7 @@
                   "length": 60030
                 },
                 {
-                  "name": "MD5 Signature",
+                  "name": "MD5 Checksum",
                   "value": "36c8f0e050eeeab8f14d9bcf9d5e6be0",
                   "offset": 0,
                   "length": 60030
@@ -593,19 +593,19 @@
                       "length": 60030
                     },
                     {
-                      "name": "1024 to 1055 kbps",
+                      "name": "1,024 to 1,055 kbps",
                       "value": "1 frame (11.1%)",
                       "offset": 0,
                       "length": 60030
                     },
                     {
-                      "name": "1344 to 1375 kbps",
+                      "name": "1,344 to 1,375 kbps",
                       "value": "1 frame (11.1%)",
                       "offset": 0,
                       "length": 60030
                     },
                     {
-                      "name": "1408 to 1439 kbps",
+                      "name": "1,408 to 1,439 kbps",
                       "value": "2 frames (22.2%)",
                       "offset": 0,
                       "length": 60030
@@ -1135,7 +1135,7 @@
             ]
           },
           {
-            "name": "Rice With 5-Bit Parameters",
+            "name": "Rice with 5-Bit Parameters",
             "valueLabel": "subframe",
             "categories": [
               {
@@ -1163,7 +1163,7 @@
             ]
           },
           {
-            "name": "Subframes With Wasted Bits",
+            "name": "Subframes with Wasted Bits",
             "valueLabel": "subframe",
             "categories": [
               {
@@ -1197,7 +1197,7 @@
       {
         "severity": "Warning",
         "code": "flac.streaminfo-invalid",
-        "message": "The STREAMINFO block at 0x4 states a block size below 16 samples (0 to 4608), the least the specification allows.",
+        "message": "The STREAMINFO block at 0x4 states a block size below 16 samples (0 to 4,608), the least the specification allows.",
         "offset": 4,
         "length": 38,
         "path": [
@@ -1209,7 +1209,7 @@
       {
         "severity": "Info",
         "code": "flac.first-sample-not-zero",
-        "message": "The first frame, at 0x1043, starts at sample 2147483648 instead of 0, as in a stream cut out of a longer one.",
+        "message": "The first frame, at 0x1043, starts at sample 2,147,483,648 instead of 0, as in a stream cut out of a longer one.",
         "offset": 4163,
         "length": 4315,
         "count": 1

@@ -28,6 +28,8 @@ import tempfile
 
 import vorbis_tool
 
+import mediainfo_tool
+
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 FIXTURES = ROOT / "tests" / "fixtures"
@@ -97,7 +99,7 @@ def analyzer(cli, path):
     result = subprocess.run(shlex.split(cli) + ["--measure", "--json", str(path)], capture_output=True, text=True)
     if result.returncode not in (0, 1):
         return None
-    streams = json.loads(result.stdout)[0]["streams"]
+    streams = mediainfo_tool.plain(json.loads(result.stdout))[0]["streams"]
     if len(streams) != 1 or "measurements" not in streams[0]:
         return None
     m = streams[0]["measurements"]

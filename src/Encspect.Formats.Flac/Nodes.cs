@@ -30,7 +30,7 @@ internal static class Nodes
 
     // The MD5 field of a STREAMINFO block, equal to the node the parser builds, for a finding of the decoder.
     public static Node Md5Field(MappedBytes configuration) =>
-        Node.FromMapped("MD5 Signature", configuration, StreamInfoBlock.Md5Offset, StreamInfoBlock.Md5Offset + StreamInfoBlock.Md5Length, null, description: Explain.Md5, topic: Topics.Verification);
+        Node.FromMapped("MD5 Checksum", configuration, StreamInfoBlock.Md5Offset, StreamInfoBlock.Md5Offset + StreamInfoBlock.Md5Length, null, description: Explain.Md5, topic: Topics.Verification);
 
     // The frame's node, or the field of its header the name gives.
     public static Node HeaderField(Records r, int index, string name) => Frame(r, index).Children.First(c => c.Name == "Frame Header").Children.First(c => c.Name == name);
@@ -87,7 +87,7 @@ internal static class Nodes
         header.Add(map.Bits("Sample Size", 28, 31, bits == 0 ? "unknown" : NodeValue.Integer(bits, "bits"), e.SizeCode == 0 ? Explain.SampleSizeStreamInfo : Explain.SampleSizeCoded, Topics.Frames));
         header.Add(map.Bits("Reserved Bit", 31, 32, NodeValue.Integer(0), Explain.ReservedBit, Topics.Frames));
         bool isSample = e.IsVariable || r.IsNumberedBySample;
-        header.Add(map.Bytes(isSample ? "Sample Number" : "Frame Number", 4, e.NumberLength, NodeValue.Integer(e.Number), isSample ? Explain.SampleNumber : Explain.FrameNumber, Topics.BlockingStrategy));
+        header.Add(map.Bytes(isSample ? "Sample Number" : "Frame Number", 4, e.NumberLength, NodeValue.Count(e.Number), isSample ? Explain.SampleNumber : Explain.FrameNumber, Topics.BlockingStrategy));
         int at = 4 + e.NumberLength;
         if (e.BlockSizeCode is 6 or 7)
         {
@@ -124,7 +124,7 @@ internal static class Nodes
     {
         0 => "mono",
         1 => "stereo",
-        < 8 => $"{code + 1} channels",
+        < 8 => $"{Counts.Number(code + 1)} channels",
         8 => "left/side stereo",
         9 => "side/right stereo",
         10 => "mid/side stereo",
@@ -162,7 +162,7 @@ internal static class Nodes
         switch (s.Type)
         {
             case SubframeType.Constant:
-                node.Add(map.Bits("Constant Sample", at, at + s.SampleBits, NodeValue.Integer(s.Constant), Explain.ConstantSample, Topics.Subframes));
+                node.Add(map.Bits("Constant Sample", at, at + s.SampleBits, NodeValue.Count(s.Constant), Explain.ConstantSample, Topics.Subframes));
                 return node;
             case SubframeType.Verbatim:
                 node.Add(map.Bits("Samples", at, s.EndBit, NodeValue.Integer(e.BlockSize, "samples"), Explain.VerbatimSamples, Topics.Subframes));

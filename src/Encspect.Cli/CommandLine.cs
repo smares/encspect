@@ -43,7 +43,7 @@ internal static class CommandLine
                                 checksums that cover decoded audio, for the codings that have a
                                 decoder. Slower than the default analysis, which compares only the
                                 checksums over coded data. A stream whose coding has no decoder
-                                says so. With --csv, fills Is Verified.
+                                says so. With --csv, fills IsVerified.
 
         Measurements:
           --measure [<kinds>]   Decode, verify and measure each file's audio, for the codings
@@ -53,7 +53,7 @@ internal static class CommandLine
                                 loudness range, maximum momentary and short-term loudness) and
                                 the true peak. Kinds, comma-separated: spectrum, levels,
                                 loudness, true-peak, replicated-bands. Costs more than
-                                --verify. With --csv, fills Is Verified, Spectral Cutoff,
+                                --verify. With --csv, fills IsVerified, Spectral Cutoff,
                                 Replicated Bands From, Sample Peak, Maximum True Peak Level,
                                 Integrated Loudness and Loudness Range.
           --measure-grids       As --measure, and write the spectrogram and waveform grids into
@@ -116,6 +116,11 @@ internal static class CommandLine
         for (int i = 0; i < args.Count; i++)
         {
             string arg = args[i];
+            if (arg.Length == 0)
+            {
+                return Fail(stderr, $"Argument {Counts.Number(i + 1)} is empty, which names no file or folder.");
+            }
+
             if (arg == "-")
             {
                 return Fail(stderr, "Reading standard input (-) is not supported; name a file, as ./- for a file named -.");

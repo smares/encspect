@@ -95,7 +95,7 @@ All values little-endian.
 | --- | --- | --- | --- |
 | 1 | 0–1 | "Unused" | not read by the decoder |
 | 1 | 2–3 | "Encode Options" | the options below |
-| 2 | 0–3 | "Samples Per Block" | dwSamplesPerBlock (ASF 11.1.1); not read by the decoder |
+| 2 | 0–3 | "Samples per Block" | dwSamplesPerBlock (ASF 11.1.1); not read by the decoder |
 | 2 | 4–5 | "Encode Options" | wEncodeOptions, the options below |
 | 2 | 6–9 | "Super Block Align" | dwSuperBlockAlign; not read by the decoder |
 
@@ -106,9 +106,9 @@ All values little-endian.
 
 | Bit | Mask | Node | Meaning |
 | --- | --- | --- | --- |
-| 0 | 0x0001 | "Uses Exponent VLC" | exponents coded with the scale factor codebook; clear: line spectral pairs |
-| 1 | 0x0002 | "Uses Bit Reservoir" | superframes have a header and frames cross superframes |
-| 2 | 0x0004 | "Uses Variable Block Length" | frames are divided into blocks of several sizes |
+| 0 | 0x0001 | "UsesExponentVlc" | exponents coded with the scale factor codebook; clear: line spectral pairs |
+| 1 | 0x0002 | "UsesBitReservoir" | superframes have a header and frames cross superframes |
+| 2 | 0x0004 | "UsesVariableBlockLength" | frames are divided into blocks of several sizes |
 | 3–4 | 0x0018 | "Block Size Count Code" | with variable block lengths, sets how many sizes (below) |
 | 5–15 | 0xFFE0 | "Other Options" | not read |
 
@@ -158,7 +158,7 @@ The high-band frequency h starts as single(r × 0.5). For version 2 the rate is 
 | 8,000 | b ≤ 0.625: h × 0.5; else b > 0.75: none; else h × 0.65 |
 | any other | b ≥ 0.8: h × 0.75; else b ≥ 0.6: h × 0.6; else h × 0.5 |
 
-- Noise substitution is on unless a rule turns it off ("Uses Noise Substitution"). The 16,000 and 8,000 rows and the last row compare b, not b'.
+- Noise substitution is on unless a rule turns it off ("UsesNoiseSubstitution"). The 16,000 and 8,000 rows and the last row compare b, not b'.
 - Without noise substitution h stays r / 2, so no high band exists and nothing below depends on h.
 
 ### Exponent bands
@@ -299,7 +299,7 @@ The reader keeps three block sizes across blocks, frames and superframes: the pr
 | Order | Field (node) | Bits | Present |
 | --- | --- | --- | --- |
 | 1 | block size indexes ("Previous Block Size", "Block Size", "Next Block Size") | w_s each | variable block lengths (above) |
-| 2 | mid/side ("Uses Mid/Side Stereo") | 1 | C = 2, in every block |
+| 2 | mid/side ("UsesMidSideStereo") | 1 | C = 2, in every block |
 | 3 | coded flag of each channel ("Channel 1 Coded", "Channel 2 Coded") | 1 each | always |
 | 4 | total gain ("Total Gain") | 7 per step | some channel coded |
 | 5 | noise flags ("Noise Substitution") | H_k per coded channel | noise substitution on and some channel coded |
@@ -521,7 +521,7 @@ All under "Statistics", whose value is "n frames, d.ddd s" (all frames, the dura
 | ["Average Bitrate"] | 8 × A × (superframes not short) / duration / 1000, where the duration is above 0 |
 | ["Smallest Frame", "Largest Frame"] | the bits of the shortest and longest valid frame / 8, in bytes |
 | ["Minimum Bitrate", "Maximum Bitrate"] | those bits × r / F / 1000 |
-| "Uses Bit Reservoir" | bit 1 of the options |
+| "UsesBitReservoir" | bit 1 of the options |
 | ["Frames per Superframe"] | with the bit reservoir: the most frames read in one superframe |
 | ["Frames Spanning Superframes"] | with the bit reservoir: frames spanning superframes read |
 | ["Maximum Reservoir Fill"] | with the bit reservoir: the largest reservoir after a superframe, superframes inside a frame included |
@@ -529,8 +529,8 @@ All under "Statistics", whose value is "n frames, d.ddd s" (all frames, the dura
 | ["Frames Followed by Filler", "Filler Bits"] | only where at least one frame has stuffing or filler: frames spanning superframes with stuffing or filler, and those bits |
 | ["Superframes Inside a Frame"] | only where there is one: superframes inside a frame |
 | "Exponent Coding" | "scale factor codes" or "line spectral pairs" |
-| "Uses Variable Block Length" | the effective setting |
-| "Uses Noise Substitution" | the derived setting |
+| "UsesVariableBlockLength" | the effective setting |
+| "UsesNoiseSubstitution" | the derived setting |
 | "Blocks" | every block of every frame, failed ones included |
 | "Block Sizes" | the number of sizes seen, with a child per size seen, from the largest down ("2048 samples"): "n blocks (x.x%)" of all blocks |
 | ["Mid/Side Blocks"] | stereo, where a block has a known size: blocks with the flag set, as a share of those blocks |
@@ -588,7 +588,7 @@ The stream adds two traits to the shared encoder detection (`WmaEncoder`):
   - It applies without the bit reservoir (bit 1) and without variable block lengths (effective). A superframe whose frame was read without error and ends before its last byte is padded.
   - Where there is at least one padded superframe and every padded one has only 'N' bytes from the byte after the frame's last byte to its end, the trait names "FFmpeg (wmav1 encoder)" or "FFmpeg (wmav2 encoder)" by the version: high confidence with two or more padded superframes, medium with one. Where the walk of a version 1 stereo frame stopped at Microsoft's coefficient limit, the bits after the frame are unread coefficients, so the last 4 bytes of the superframe must be 'N' instead, and a superframe that does not end so is not counted.
   - Its evidence text: "All N padded superframes have bytes after the frame that are all 'N' (0x4E), which ffmpeg's wmavV encoder writes (wmaenc.c), with no bit reservoir and no variable block lengths", or with one, "The superframe has bytes after the frame …" and the same ending.
-- **Microsoft's Windows Media Audio encoder**, family Microsoft, medium: version 2, codec data of at least 10 bytes, bit 1 (the bit reservoir) and effective variable block lengths, and "Samples Per Block" equal to 17 × F. Its evidence text: "The codec data states S samples per block (17 frames) with the bit reservoir and variable block lengths, as the encoders of the Windows Media Format SDK and of Media Foundation write them", S without separators ("34816").
+- **Microsoft's Windows Media Audio encoder**, family Microsoft, medium: version 2, codec data of at least 10 bytes, bit 1 (the bit reservoir) and effective variable block lengths, and "Samples per Block" equal to 17 × F. Its evidence text: "The codec data states S samples per block (17 frames) with the bit reservoir and variable block lengths, as the encoders of the Windows Media Format SDK and of Media Foundation write them", S without separators ("34816").
 - The traits go to the shared detection with the codec data's trait first; it adds the "Encoder" and "Writer" nodes and their findings.
 
 ## Worked example
@@ -628,7 +628,7 @@ These are choices of FFmpeg 6.1.1's decoder, not rules of the format; a cross-ch
 Observed behavior of the encoders behind the fixtures; none of it is a rule the analyzer applies, apart from ffmpeg's 'N' padding, which encoder detection uses.
 
 - **ffmpeg's wmav1 and wmav2 encoders** (the 9 external files): options 0x0001 (scale factor exponents only), no reservoir, one block per frame, 'N' bytes after the byte the frame ends in, codec data of 4 bytes (version 1) or 10 with only the options set (version 2). Mid/side is set in every block of every stereo file.
-- **Microsoft's encoders** (the 15 Windows files, wmvcore 12.0.26100.7309): the bit reservoir and variable block lengths in every file, "Samples Per Block" 17 × F (34,816 or 17,408), "Super Block Align" 0, options 0x000F, 0x001F or 0x0017; all five block sizes (four at 22.05 kHz) occur; the superframe index counts up from 0; the first superframe's bit offset is 0 (as in ffmpeg's files); at most 15 frames begin in one superframe.
+- **Microsoft's encoders** (the 15 Windows files, wmvcore 12.0.26100.7309): the bit reservoir and variable block lengths in every file, "Samples per Block" 17 × F (34,816 or 17,408), "Super Block Align" 0, options 0x000F, 0x001F or 0x0017; all five block sizes (four at 22.05 kHz) occur; the superframe index counts up from 0; the first superframe's bit offset is 0 (as in ffmpeg's files); at most 15 frames begin in one superframe.
 - **Filler:** seven of the Windows files have bits after a frame spanning superframes up to the bit offset, all seven zero bits and five of them also bits that are not zero ([asf-wma.md](../formats/asf-wma.md#observed-in-microsofts-files)).
 - **End of stream:** every Windows file ends with bits in the reservoir that no frame uses, and they are not zero; the last superframe of the quality 25 and 90 files counts no frame and states by its bit offset where the frame in progress ends.
 - **Exponent reuse** occurs in 11 of the 15 Windows files (28 to 50 blocks each); the four constant bitrate files at 128 and 192 kbit/s have none.
@@ -642,7 +642,7 @@ Observed behavior of the encoders behind the fixtures; none of it is a rule the 
   - Encspect counts 4 coefficients for each band past the list instead of the leftovers.
   - No file of this kind is at hand; one would show whether the format meant per-size lists, as version 2 has.
 - **Version 2 at 49,048 Hz and above:** the bands of the two largest sizes stop 4 to 40 coefficients short of the block; FFmpeg takes the next widths from the following size's list, Encspect counts 4 each. No file is at hand.
-- The meaning of "Samples Per Block", "Super Block Align", options bits 5 to 15 and the superframe index; whether 0x000D with variable blocks is really an encoder that sends one block size.
+- The meaning of "Samples per Block", "Super Block Align", options bits 5 to 15 and the superframe index; whether 0x000D with variable blocks is really an encoder that sends one block size.
 - Whether the bits before the bit offset of a stream's first superframe can hold anything.
 - Whether stuffing and filler are intended or a by-product of the encoder's rate control.
 - The levels' scale, the line spectral pair values and the escape levels' meaning beyond their widths, which a reader of the syntax does not need; [wma-standard-decoding.md](wma-standard-decoding.md) gives them.

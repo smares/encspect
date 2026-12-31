@@ -165,9 +165,9 @@ public class TtaFindingTests
 
         Assert.Equal(count * TtaBuilder.FrameLength(100), Assert.Single(report.Streams).Samples);
         Finding limit = Assert.Single(report.Findings, f => f.Code == "tta.entries-limit");
-        Assert.Contains($"{count} entries", limit.Message);
+        Assert.Contains($"{count} entries", Fixtures.Plain(limit.Message));
         Finding mismatch = Assert.Single(report.Findings, f => f.Code == "tta.frame-crc-mismatch");
-        Assert.Contains($"frame {count - 1} ", mismatch.Message);
+        Assert.Contains($"frame {count - 1} ", Fixtures.Plain(mismatch.Message));
         Assert.All(report.Findings, f => Assert.NotNull(f.Path));
         Assert.Equal(false, report.Streams.Single().Verification!.IsVerified);
         Node stream = report.Root.Children.Single(c => c.Name == "TTA");

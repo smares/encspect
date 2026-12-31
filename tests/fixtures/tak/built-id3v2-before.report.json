@@ -65,6 +65,7 @@
                 {
                   "name": "Size",
                   "value": 16,
+                  "unit": "bytes",
                   "offset": 6,
                   "length": 4
                 }
@@ -90,6 +91,7 @@
                     {
                       "name": "Size",
                       "value": 6,
+                      "unit": "bytes",
                       "offset": 14,
                       "length": 4
                     },
@@ -266,7 +268,7 @@
                   "length": 10974
                 },
                 {
-                  "name": "Bits Per Sample",
+                  "name": "Bits per Sample",
                   "value": 16,
                   "unit": "bits",
                   "offset": 26,
@@ -424,7 +426,7 @@
                   "length": 10974
                 },
                 {
-                  "name": "Channels With Wasted Bits",
+                  "name": "Channels with Wasted Bits",
                   "value": 4,
                   "unit": "channels",
                   "offset": 26,
@@ -573,7 +575,7 @@
                   "bitOrder": "leastSignificantFirst"
                 },
                 {
-                  "name": "Bits Per Sample",
+                  "name": "Bits per Sample",
                   "value": 16,
                   "unit": "bits",
                   "offset": 42,
@@ -1079,7 +1081,7 @@
                           "bitOrder": "leastSignificantFirst"
                         },
                         {
-                          "name": "Bits Per Sample",
+                          "name": "Bits per Sample",
                           "value": 16,
                           "unit": "bits",
                           "offset": 147,
@@ -1326,7 +1328,7 @@
                           "bitOrder": "leastSignificantFirst"
                         },
                         {
-                          "name": "Bits Per Sample",
+                          "name": "Bits per Sample",
                           "value": 16,
                           "unit": "bits",
                           "offset": 4265,
@@ -1694,7 +1696,7 @@
             ]
           },
           {
-            "name": "Channels With Wasted Bits",
+            "name": "Channels with Wasted Bits",
             "valueLabel": "channel",
             "categories": [
               {

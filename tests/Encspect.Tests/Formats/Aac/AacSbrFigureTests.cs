@@ -40,7 +40,7 @@ public class AacSbrFigureTests
         Node Statistic(string figure) => statistics.Children.Single(c => c.Name == figure);
         int core = stream.SampleRate / 2;
         double seconds = sizes.Count * 1024.0 / core;
-        Assert.StartsWith($"{(long)Math.Round(sizes.Sum() * 8 / seconds, MidpointRounding.ToEven)} bit/s (", Statistic("SBR Data Rate").Value!.ToString());
+        Assert.StartsWith($"{(long)Math.Round(sizes.Sum() * 8 / seconds, MidpointRounding.ToEven)} bit/s (", Fixtures.Plain(Statistic("SBR Data Rate").Value!.ToString()));
 
         // "15 (QMF band 36, about 15504 Hz)": the header's band, at 1/128 of the SBR sampling rate each.
         long Edge(string figure)
@@ -51,7 +51,7 @@ public class AacSbrFigureTests
 
         long crossover = Edge("Start Frequency");
         long upper = Edge("Stop Frequency");
-        Assert.Equal($"{crossover} to {upper} Hz", Statistic("Replicated Range").Value!.ToString());
+        Assert.Equal($"{crossover} to {upper} Hz", Fixtures.Plain(Statistic("Replicated Range").Value!.ToString()));
         Assert.All(stream.Series.Single(s => s.Name == "SBR Crossover").Values.ToArray(), v => Assert.Equal(crossover, v));
         Assert.All(stream.Series.Single(s => s.Name == "SBR Upper Edge").Values.ToArray(), v => Assert.Equal(upper, v));
     }

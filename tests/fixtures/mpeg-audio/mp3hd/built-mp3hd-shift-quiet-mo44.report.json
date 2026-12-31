@@ -71,6 +71,7 @@
                 {
                   "name": "Size",
                   "value": 964,
+                  "unit": "bytes",
                   "offset": 6,
                   "length": 4
                 }
@@ -96,6 +97,7 @@
                     {
                       "name": "Size",
                       "value": 944,
+                      "unit": "bytes",
                       "offset": 14,
                       "length": 4
                     },
@@ -577,7 +579,7 @@
                           "children": [
                             {
                               "name": "Unpadded",
-                              "value": "6 frames of 1044 bytes",
+                              "value": "6 frames of 1,044 bytes",
                               "offset": 2018,
                               "length": 6264
                             }

@@ -197,7 +197,7 @@ internal static partial class Legacy
 
         if (header.Bits > short.MaxValue)
         {
-            return $"The bit limit or hybrid target of {header.Bits} is more than a signed 16-bit field holds; Encspect does not decode it";
+            return $"The bit limit or hybrid target of {Counts.Number(header.Bits)} is more than a signed 16-bit field holds; Encspect does not decode it";
         }
 
         if (header.IsVersion3 && !layout.IsRaw && format is { } fmt && ((header.Flags & LegacyHeader.MonoFlag) != 0) != (fmt.Channels == 1))
@@ -323,7 +323,7 @@ internal static partial class Legacy
             {
                 Node size = node.Children[^1];
                 findings.Add(Severity.Info, "wavpack.legacy-header-size", size, _ =>
-                    $"The header states a size of {header.Size}; the encoders write {LegacyLayout.HeaderLength(header.Version) - 8} for version {header.Version}, the header's size less its first 8 bytes. No reader uses it.");
+                    $"The header states a size of {Counts.Number(header.Size)}; the encoders write {LegacyLayout.HeaderLength(header.Version) - 8} for version {header.Version}, the header's size less its first 8 bytes. No reader uses it.");
             }
         }
 
@@ -411,13 +411,13 @@ internal static partial class Legacy
 
             if (f.Bits is < 16 or > 24)
             {
-                findings.Add(Severity.Warning, "wavpack.legacy-wav-format-unsupported", At("Bits Per Sample"), _ => $"The stored WAV header has {Counts.Of(f.Bits, "bit", "bits")} a sample; libwavpack takes 16 to 24.", "bits");
+                findings.Add(Severity.Warning, "wavpack.legacy-wav-format-unsupported", At("Bits per Sample"), _ => $"The stored WAV header has {Counts.Of(f.Bits, "bit", "bits")} a sample; libwavpack takes 16 to 24.", "bits");
             }
 
             if (f.Channels is 1 or 2 && (f.BlockAlign / f.Channels > 3 || f.BlockAlign % f.Channels != 0 || f.BlockAlign / f.Channels < (f.Bits + 7) / 8))
             {
                 findings.Add(Severity.Warning, "wavpack.legacy-wav-format-unsupported", At("Block Align"), _ =>
-                    $"The block align of {f.BlockAlign} bytes is no whole number of samples of at most 3 bytes that hold {Counts.Of(f.Bits, "bit", "bits")}; libwavpack refuses it.", "block align");
+                    $"The block align of {Counts.Number(f.BlockAlign)} bytes is no whole number of samples of at most 3 bytes that hold {Counts.Of(f.Bits, "bit", "bits")}; libwavpack refuses it.", "block align");
             }
 
             if (f.Channels is 1 or 2)
@@ -436,7 +436,7 @@ internal static partial class Legacy
         {
             long counted = fromData;
             findings.Add(Severity.Warning, "wavpack.total-samples-mismatch", samples, _ =>
-                $"The header says the file holds {Counts.Of(header.TotalSamples, "sample", "samples")}, but the stored data chunk's size is that of {counted}; libwavpack takes the data chunk's count, 3.97's decoder the header's.");
+                $"The header says the file holds {Counts.Of(header.TotalSamples, "sample", "samples")}, but the stored data chunk's size is that of {Counts.Number(counted)}; libwavpack takes the data chunk's count, 3.97's decoder the header's.");
         }
 
         if (header.IsVersion3 && (header.Flags & LegacyHeader.ExtremeDecorrFlag) != 0 && nodes.Flags is { } flags)
@@ -463,7 +463,7 @@ internal static partial class Legacy
         if (layout.IsRaw && header.IsVersion3 && header.ExtraCount > 3 && nodes.Extra is { } extra)
         {
             findings.Add(Severity.Warning, "wavpack.legacy-extra-bytes-invalid", extra, _ =>
-                $"The header says {header.ExtraCount} bytes follow the last whole sample of the raw source; it can hold 3 at most.");
+                $"The header says {Counts.Number(header.ExtraCount)} bytes follow the last whole sample of the raw source; it can hold 3 at most.");
         }
     }
 }

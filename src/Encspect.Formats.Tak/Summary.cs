@@ -95,11 +95,11 @@ internal static class Summary
                 string rule = o.Id switch
                 {
                     Layout.End => "no data",
-                    Layout.StreamInfo => $"{Layout.StreamInfoSizeMin} to {Layout.StreamInfoSizeMax} bytes",
-                    Layout.WaveData => $"{Layout.WaveDataFixed} bytes and the header and footer sizes it states ({o.HeaderSize} and {o.FooterSize})",
-                    Layout.EncoderInfo => $"{Layout.EncoderInfoSize} bytes",
-                    Layout.Md5 => $"{Layout.Md5Size} bytes",
-                    _ => $"{Layout.LastFrameInfoSize} bytes",
+                    Layout.StreamInfo => $"{Counts.Number(Layout.StreamInfoSizeMin)} to {Counts.Number(Layout.StreamInfoSizeMax)} bytes",
+                    Layout.WaveData => $"{Counts.Number(Layout.WaveDataFixed)} bytes and the header and footer sizes it states ({Counts.Number(o.HeaderSize)} and {Counts.Number(o.FooterSize)})",
+                    Layout.EncoderInfo => $"{Counts.Number(Layout.EncoderInfoSize)} bytes",
+                    Layout.Md5 => $"{Counts.Number(Layout.Md5Size)} bytes",
+                    _ => $"{Counts.Number(Layout.LastFrameInfoSize)} bytes",
                 };
                 string name = Layout.ObjectName(o.Id);
                 s.Findings.Add(Severity.Warning, "tak.object-size-invalid", Of(o), _ =>
@@ -137,7 +137,7 @@ internal static class Summary
                 long held = cut.Held;
                 string name = Layout.ObjectName(cut.Id).ToLowerInvariant();
                 s.Findings.Add(Severity.Warning, "tak.metadata-cut", Of(cut), _ =>
-                    $"The data ends inside the {name} object at 0x{cut.Offset:X}, which states {Counts.Of(stated, "byte", "bytes")}; {held} of them {Counts.Agree(held, "is", "are")} there. The stream has no frame.");
+                    $"The data ends inside the {name} object at 0x{cut.Offset:X}, which states {Counts.Of(stated, "byte", "bytes")}; {Counts.Number(held)} of them {Counts.Agree(held, "is", "are")} there. The stream has no frame.");
             }
             else
             {
@@ -149,7 +149,7 @@ internal static class Summary
         if (r.IsLimitReached)
         {
             s.Findings.Add(Severity.Warning, "tak.objects-limit", stream, _ =>
-                $"The metadata holds more than {Records.MaxObjects} objects; the walk stops there and the rest is not read.");
+                $"The metadata holds more than {Counts.Number(Records.MaxObjects)} objects; the walk stops there and the rest is not read.");
         }
 
         if (r.IsEndMissing)
@@ -197,20 +197,20 @@ internal static class Summary
         if (info.BitsPerSampleCode > 16)
         {
             int value = info.BitsPerSampleCode;
-            s.Findings.Add(Severity.Info, "tak.value-undefined", StreamField("Bits Per Sample"), _ => $"The bits per sample code {value} is outside 0 to 16 (8 to 24 bits).", "sample-bits");
+            s.Findings.Add(Severity.Info, "tak.value-undefined", StreamField("Bits per Sample"), _ => $"The bits per sample code {value} is outside 0 to 16 (8 to 24 bits).", "sample-bits");
         }
 
         if (info.SampleRate > Layout.SampleRateMax)
         {
             int value = info.SampleRate;
-            s.Findings.Add(Severity.Info, "tak.value-undefined", StreamField("Sample Rate"), _ => $"The sample rate {value} Hz is outside 6000 to {Layout.SampleRateMax} Hz.", "sample-rate");
+            s.Findings.Add(Severity.Info, "tak.value-undefined", StreamField("Sample Rate"), _ => $"The sample rate {Counts.Number(value)} Hz is outside 6,000 to {Counts.Number(Layout.SampleRateMax)} Hz.", "sample-rate");
         }
 
         if (info.HasExtension && (info.ValidBitsPerSample > info.BitsPerSample))
         {
             int value = info.ValidBitsPerSample;
             int bits = info.BitsPerSample;
-            s.Findings.Add(Severity.Info, "tak.value-undefined", StreamField("Valid Bits Per Sample"), _ => $"The valid bits per sample, {value}, exceed the {bits} bits of a sample.", "valid-bits");
+            s.Findings.Add(Severity.Info, "tak.value-undefined", StreamField("Valid Bits per Sample"), _ => $"The valid bits per sample, {value}, exceed the {Counts.Number(bits)} bits of a sample.", "valid-bits");
         }
 
         if (r.HasEncoderInfo && r.Evaluation == 3)
@@ -242,7 +242,7 @@ internal static class Summary
             int samples = Layout.FrameSamples(type, rate);
             string name = Layout.FrameSizeTypeName(type);
             s.Findings.Add(Severity.Warning, "tak.frame-size-invalid", StreamField("Frame Size Type"), _ =>
-                $"The frame size type {name} comes to {Counts.Of(samples, "sample", "samples")} at {rate} Hz, more than a frame may hold (a time type at most {Layout.MaxFrameSamples} samples, a size type at most 250 ms), so the SDK's decoder rejects the stream info.");
+                $"The frame size type {name} comes to {Counts.Of(samples, "sample", "samples")} at {Counts.Number(rate)} Hz, more than a frame may hold (a time type at most {Counts.Number(Layout.MaxFrameSamples)} samples, a size type at most 250 ms), so the SDK's decoder rejects the stream info.");
         }
 
         if (r.WaveDataObject is { } wave)
@@ -289,7 +289,7 @@ internal static class Summary
             long stated = info.Samples;
             long counted = f.Samples;
             s.Findings.Add(Severity.Warning, "tak.total-samples-mismatch", stream, _ =>
-                $"The stream info states {Counts.Of(stated, "sample", "samples")} of each channel, but the frames hold {counted}{(counted < stated ? $", {stated - counted} fewer" : $", {counted - stated} more")}.");
+                $"The stream info states {Counts.Of(stated, "sample", "samples")} of each channel, but the frames hold {Counts.Number(counted)}{(counted < stated ? $", {Counts.Number(stated - counted)} fewer" : $", {Counts.Number(counted - stated)} more")}.");
         }
     }
 
@@ -403,10 +403,10 @@ internal static class Summary
         // The stream info's own valid bits wherever its extension is there (more than the container's count as all); the stored WAV header's only where it is not.
         int audioBits = info.HasExtension ? Math.Min(info.ValidBitsPerSample, info.BitsPerSample)
             : r.WaveDataObject?.WavHeader?.Format?.AudioBits(info.BitsPerSample) ?? info.BitsPerSample;
-        statistics.Add(Cover("Bits Per Sample", NodeValue.Integer(audioBits, "bits", "bit"), Explain.StatBits));
+        statistics.Add(Cover("Bits per Sample", NodeValue.Integer(audioBits, "bits", "bit"), Explain.StatBits));
         if (audioBits != info.BitsPerSample)
         {
-            statistics.Add(Cover("Container Bits Per Sample", NodeValue.Integer(info.BitsPerSample, "bits", "bit"), Explain.StatContainerBits));
+            statistics.Add(Cover("Container Bits per Sample", NodeValue.Integer(info.BitsPerSample, "bits", "bit"), Explain.StatContainerBits));
         }
         StreamFigures? figures = frames.Figures is { Units: > 0 } measured ? measured : null;
         double? bitrate;

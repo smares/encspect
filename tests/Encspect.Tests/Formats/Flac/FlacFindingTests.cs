@@ -215,7 +215,7 @@ public class FlacFindingTests
         byte[] file = UnequalSizesOgg([.. new (long Number, int Size)[] { (0, 4096), (4096, 2048), (6144, 4096) }.Select(f => FlacBuilder.ConstantFrame(f.Number, f.Size, 44100, 2, 16))]);
         Report report = Analyzer.CreateDefault().Analyze("crafted.oga", new MemoryStream(file));
         Finding finding = Assert.Single(report.Findings, f => f.Code == "flac.ogg-granule-mismatch");
-        Assert.StartsWith("A page's granule position is 8192, but the frames up to its last packet hold 6144 samples", finding.Message);
+        Assert.StartsWith("A page's granule position is 8192, but the frames up to its last packet hold 6144 samples", Fixtures.Plain(finding.Message));
     }
 
     // Ogg FLAC whose STREAMINFO gives 16 and 4,096 as the smallest and largest block size.

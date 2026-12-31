@@ -49,7 +49,7 @@ public class WmaBlockSeriesTests
         Assert.Equal(2, noise.Total);
         CategorySeries sizes = Category(stream, "Block Sizes");
         Assert.Equal([2L], sizes.Counts.ToArray());
-        Assert.Equal("2048 samples", sizes.Categories[0].Name);
+        Assert.Equal("2,048 samples", sizes.Categories[0].Name);
         Assert.Equal(GraphConcept.BlockSwitching, sizes.Concept);
         Assert.Equal(1, sizes.ValueCount(0));
     }

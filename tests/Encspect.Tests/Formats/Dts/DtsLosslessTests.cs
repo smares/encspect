@@ -9,7 +9,7 @@ public class DtsLosslessTests
 {
     private const string Xll = "DTS/Frame[0]/Extension Substream/Asset 1 Data/XLL";
 
-    private static string Field(Report report, string path) => Fixtures.Resolve(report.Root, path).FirstOrDefault()?.Value?.ToString() ?? "(missing)";
+    private static string Field(Report report, string path) => Fixtures.Plain(Fixtures.Resolve(report.Root, path).FirstOrDefault()?.Value?.ToString() ?? "(missing)")!;
 
     private static Report Open(string name) => Fixtures.AnalyzeMpeg($"dts/{name}.dts");
 
@@ -243,7 +243,7 @@ public class DtsLosslessTests
         string directory = Path.Combine(Fixtures.FixtureDirectory, "dts");
         byte[] data = [.. File.ReadAllBytes(Path.Combine(directory, "core-16be.dts")), .. File.ReadAllBytes(Path.Combine(directory, "core-16le.dts"))];
         Report report = Analyzer.CreateDefault().Analyze("forms.dts", new MemoryStream(data));
-        string message = report.Findings.Single(f => f.Code == "dts.stream-changed").Message;
+        string message = Fixtures.Plain(report.Findings.Single(f => f.Code == "dts.stream-changed").Message);
         Assert.Contains("from DTS, 48000 Hz, 2/0 (16-bit words, big endian) to DTS, 48000 Hz, 2/0 (16-bit words, little endian)", message, StringComparison.Ordinal);
         Assert.DoesNotContain("extension substream", message, StringComparison.Ordinal);
     }

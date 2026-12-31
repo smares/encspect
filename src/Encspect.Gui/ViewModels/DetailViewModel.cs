@@ -632,7 +632,7 @@ public sealed class DetailViewModel : ObservableObject, IDisposable
         long bytes = System.Text.Encoding.UTF8.GetByteCount(text);
         var invariant = System.Globalization.CultureInfo.InvariantCulture;
         CommandStatus = "Copied " + (bytes < 1024
-            ? string.Create(invariant, $"{bytes} bytes")
+            ? string.Create(invariant, $"{Counts.Number(bytes)} bytes")
             : bytes < 1024 * 1024
                 ? string.Create(invariant, $"{bytes / 1024.0:0.#} KiB")
                 : string.Create(invariant, $"{bytes / (1024.0 * 1024):0.#} MiB"));

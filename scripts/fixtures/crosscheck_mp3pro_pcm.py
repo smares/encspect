@@ -224,8 +224,8 @@ def has_vbr_header_frame(path):
 
 def start_frequency(path):
     report = path.with_suffix(".report.json")
-    found = re.search(r'"Start Frequency"[^}]*?QMF band \d+, (\d+) Hz', report.read_text()) if report.exists() else None
-    return int(found.group(1)) if found else None
+    found = re.search(r'"Start Frequency"[^}]*?QMF band \d+, ([\d,]+) Hz', report.read_text()) if report.exists() else None
+    return int(found.group(1).replace(",", "")) if found else None
 
 
 def split_rms(difference, rate, frequency):

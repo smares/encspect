@@ -186,7 +186,7 @@ public sealed class HexView : Grid
 
         byte[] one = new byte[1];
         string value = Document?.Read(offset, one) == 1 ? $" · Byte 0x{one[0]:X2} ({one[0]})" : string.Empty;
-        _status.Text = $"Cursor: offset 0x{offset:X} ({offset:N0}){value}";
+        _status.Text = $"Cursor: offset 0x{offset:X} ({offset}){value}";
     }
 
     private void UpdateScrollBar()

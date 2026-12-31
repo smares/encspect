@@ -139,7 +139,7 @@ public class TakFixtureTests
         Assert.Equal(stream.GetProperty("frame_length").GetInt32(), Field("Frame Size Type").Children.Single().Value?.AsInteger());
         Assert.Equal(stream.GetProperty("samples").GetInt64(), Field("Samples").Value?.AsInteger());
         Assert.Equal(stream.GetProperty("sample_rate").GetInt32(), Field("Sample Rate").Value?.AsInteger());
-        Assert.Equal(stream.GetProperty("bits_per_sample").GetInt32(), Field("Bits Per Sample").Value?.AsInteger());
+        Assert.Equal(stream.GetProperty("bits_per_sample").GetInt32(), Field("Bits per Sample").Value?.AsInteger());
         Assert.Equal(stream.GetProperty("channels").GetInt32(), Field("Channels").Value?.AsInteger());
         Assert.Equal(stream.GetProperty("has_extension").GetBoolean(), Field("HasExtension").Value?.AsBoolean());
         if (stream.TryGetProperty("speakers", out JsonElement speakers) && speakers.ValueKind == JsonValueKind.Array)

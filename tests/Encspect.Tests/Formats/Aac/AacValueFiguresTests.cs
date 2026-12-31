@@ -51,8 +51,8 @@ public class AacValueFiguresTests
                 Assert.True(last.Values.Span[i] <= bandwidth!.Values.Span[at], $"{name}: {last.Values.Span[i]} above {bandwidth.Values.Span[at]} at {last.X.Span[i]}");
             }
 
-            Assert.Equal($"{last.Values.Span.ToArray().Max():0} Hz", overTime.Anchor.Children.Single(c => c.Name == "Highest").Value!.ToString());
-            Assert.Equal($"{last.Values.Span.ToArray().Min():0} Hz", overTime.Anchor.Children.Single(c => c.Name == "Lowest").Value!.ToString());
+            Assert.Equal($"{last.Values.Span.ToArray().Max():0} Hz", Fixtures.Plain(overTime.Anchor.Children.Single(c => c.Name == "Highest").Value!.ToString()));
+            Assert.Equal($"{last.Values.Span.ToArray().Min():0} Hz", Fixtures.Plain(overTime.Anchor.Children.Single(c => c.Name == "Lowest").Value!.ToString()));
             Assert.True(bitrate.X.Length >= last.X.Length);
 
             if (escapes is null && stream.Codec.StartsWith("xHE-AAC", StringComparison.Ordinal))

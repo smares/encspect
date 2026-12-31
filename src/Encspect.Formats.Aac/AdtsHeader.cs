@@ -84,7 +84,7 @@ internal readonly record struct AdtsHeader(ulong Raw)
     };
 
     public NodeValue Summary(int length) =>
-        $"{length} bytes, {(RawDataBlocks == 1 ? "1 raw data block" : $"{RawDataBlocks} raw data blocks")}";
+        $"{Counts.Number(length)} bytes, {(RawDataBlocks == 1 ? "1 raw data block" : $"{Counts.Number(RawDataBlocks)} raw data blocks")}";
 
     // The header's fields at their bits, from the frame's offset (1.A.3.2.1, 1.A.3.2.2).
     public IEnumerable<Node> Nodes(long offset)

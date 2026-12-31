@@ -71,6 +71,7 @@
                 {
                   "name": "Size",
                   "value": 310,
+                  "unit": "bytes",
                   "offset": 6,
                   "length": 4
                 }
@@ -96,6 +97,7 @@
                     {
                       "name": "Size",
                       "value": 1000,
+                      "unit": "bytes",
                       "offset": 14,
                       "length": 4
                     },
@@ -487,7 +489,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "MPEG-1 Layer III, 128 kbps, 44100 Hz, Mono",
+              "value": "MPEG-1 Layer III, 128 kbps, 44,100 Hz, Mono",
               "offset": 320,
               "length": 417,
               "children": [
@@ -880,7 +882,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "MPEG-1 Layer III, 128 kbps, 44100 Hz, Mono",
+              "value": "MPEG-1 Layer III, 128 kbps, 44,100 Hz, Mono",
               "offset": 737,
               "length": 417,
               "children": [
@@ -1273,7 +1275,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "MPEG-1 Layer III, 128 kbps, 44100 Hz, Mono",
+              "value": "MPEG-1 Layer III, 128 kbps, 44,100 Hz, Mono",
               "offset": 1154,
               "length": 417,
               "children": [
@@ -1666,7 +1668,7 @@
             {
               "name": "Frame",
               "kind": "Frame",
-              "value": "MPEG-1 Layer III, 128 kbps, 44100 Hz, Mono",
+              "value": "MPEG-1 Layer III, 128 kbps, 44,100 Hz, Mono",
               "offset": 1571,
               "length": 417,
               "children": [
@@ -2445,7 +2447,7 @@
       {
         "severity": "Warning",
         "code": "id3v2.frame-too-large",
-        "message": "Frame XHD3 at 0xA declares 1000 bytes, but only 300 remain in the tag.",
+        "message": "Frame XHD3 at 0xA declares 1,000 bytes, but only 300 remain in the tag.",
         "offset": 10,
         "length": 310,
         "path": [

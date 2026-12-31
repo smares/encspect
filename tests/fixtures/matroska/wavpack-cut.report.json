@@ -141,7 +141,7 @@
                   "children": [
                     {
                       "name": "TrackEntry",
-                      "value": "audio, A_WAVPACK4, 2 channels, 44100 Hz",
+                      "value": "audio, A_WAVPACK4, 2 channels, 44,100 Hz",
                       "offset": 115,
                       "length": 45,
                       "children": [
@@ -411,7 +411,7 @@
                           "length": 4,
                           "children": [
                             {
-                              "name": "Bytes Per Sample",
+                              "name": "Bytes per Sample",
                               "value": 2,
                               "unit": "bytes",
                               "offset": 182,
@@ -676,7 +676,7 @@
                           "length": 4,
                           "children": [
                             {
-                              "name": "Bytes Per Sample",
+                              "name": "Bytes per Sample",
                               "value": 2,
                               "unit": "bytes",
                               "offset": 40589,
@@ -1001,7 +1001,7 @@
                       "length": 47338
                     },
                     {
-                      "name": "Bits Per Sample",
+                      "name": "Bits per Sample",
                       "value": 16,
                       "unit": "bits",
                       "offset": 178,
@@ -1118,7 +1118,7 @@
                           "length": 47338
                         },
                         {
-                          "name": "1248 to 1279 kbps",
+                          "name": "1,248 to 1,279 kbps",
                           "value": "1 block set (50.0%)",
                           "offset": 178,
                           "length": 47338
@@ -1281,7 +1281,7 @@
       {
         "severity": "Warning",
         "code": "matroska.element-truncated",
-        "message": "The Segment states a size of 47494 bytes, but the file ends 25 bytes sooner: the file is cut short.",
+        "message": "The Segment states a size of 47,494 bytes, but the file ends 25 bytes sooner: the file is cut short.",
         "offset": 40,
         "length": 47476,
         "path": [
@@ -1293,7 +1293,7 @@
       {
         "severity": "Warning",
         "code": "matroska.element-truncated",
-        "message": "2 elements state a size that runs past the end of the file, which is cut short: the Cluster at 0xA0 states 47374 bytes, 25 bytes more than the file holds.",
+        "message": "2 elements state a size that runs past the end of the file, which is cut short: the Cluster at 0xA0 states 47,374 bytes, 25 bytes more than the file holds.",
         "offset": 160,
         "length": 47356,
         "path": [
@@ -1306,7 +1306,7 @@
       {
         "severity": "Warning",
         "code": "wavpack.matroska-packet-cut",
-        "message": "The data ends inside the packet at 0x9E89, which holds 1950 samples: only 6931 bytes of it are in the file.",
+        "message": "The data ends inside the packet at 0x9E89, which holds 1,950 samples: only 6,931 bytes of it are in the file.",
         "offset": 40585,
         "length": 6931,
         "path": [

@@ -104,6 +104,7 @@ public sealed partial class SpeexParser
         private long? _firstDelay;
         private long? _delay;
         private bool _afterGap;
+        private bool _isCommentLost;
         private long? _lastPosition;
         private long _lastPositionCoded;
         private bool _lastIsEnd;
@@ -127,9 +128,15 @@ public sealed partial class SpeexParser
             {
                 AddHeader(packet);
             }
-            else if (index == 1)
+            else if (index == 1 && !packet.FollowsGap)
             {
                 AddComment(packet);
+            }
+            else if (index == 1)
+            {
+                // The comment's page is lost: this is the first audio packet the file still holds.
+                _isCommentLost = true;
+                AddAudio(packet);
             }
             else if (_header is { } header && index < 2 + (long)Math.Max(0, header.ExtraHeaders))
             {
@@ -202,12 +209,12 @@ public sealed partial class SpeexParser
             if (header.Rate <= 0)
             {
                 _findings.Add(Severity.Warning, "speex.rate-invalid", Field("Sample Rate"), _ =>
-                    $"The header gives a sample rate of {header.Rate} Hz, so the stream has no duration.");
+                    $"The header gives a sample rate of {Counts.Number(header.Rate)} Hz, so the stream has no duration.");
             }
 
             if (header.FramesPerPacket is < 1 or > 10)
             {
-                _findings.Add(Severity.Warning, "speex.frames-per-packet", Field("Frames Per Packet"), _ =>
+                _findings.Add(Severity.Warning, "speex.frames-per-packet", Field("Frames per Packet"), _ =>
                     $"The header gives {Counts.Of(header.FramesPerPacket, "frame", "frames")} per packet; Speex packs 1 to 10.");
             }
 
@@ -348,7 +355,7 @@ public sealed partial class SpeexParser
                 if (isReported)
                 {
                     _findings.Add(Severity.Warning, "speex.extra-frames", PacketNode(_records, index), count =>
-                        $"{Count(count, "audio packet holds", "audio packets hold")} more frames than the {expected} per packet the header gives; decoders ignore the rest. The first at 0x{packet.FileStart:X}.");
+                        $"{Count(count, "audio packet holds", "audio packets hold")} more frames than the {Counts.Number(expected)} per packet the header gives; decoders ignore the rest. The first at 0x{packet.FileStart:X}.");
                 }
             }
             else if (walk.End is WalkEnd.Invalid or WalkEnd.Overrun && frames == expected)
@@ -370,7 +377,7 @@ public sealed partial class SpeexParser
             if (isReported && frames < expected && walk.End is not (WalkEnd.Invalid or WalkEnd.Overrun))
             {
                 _findings.Add(Severity.Warning, "speex.missing-frames", PacketNode(_records, index), count =>
-                    $"{Count(count, "audio packet holds", "audio packets hold")} fewer frames than the {expected} per packet the header gives, so decoders output fewer samples than the granule positions count. The first at 0x{packet.FileStart:X}, with {frames}.");
+                    $"{Count(count, "audio packet holds", "audio packets hold")} fewer frames than the {Counts.Number(expected)} per packet the header gives, so decoders output fewer samples than the granule positions count. The first at 0x{packet.FileStart:X}, with {Counts.Number(frames)}.");
             }
 
             if (walk.StrayLayers > 0 && Mode == 0)
@@ -431,7 +438,7 @@ public sealed partial class SpeexParser
                 long expected = _coded - _delay!.Value;
                 Node field = packet.EndPositionField ?? _parent;
                 _findings.Add(Severity.Warning, "speex.granule-inconsistent", field, count =>
-                    $"{Count(count, "granule position does", "granule positions do")} not match the samples of the packets before {(count == 1 ? "it" : "them")}: the first, at 0x{field.Offset:X}, is {position} where the packets give {expected}. Players that take the time from them show it wrong.");
+                    $"{Count(count, "granule position does", "granule positions do")} not match the samples of the packets before {(count == 1 ? "it" : "them")}: the first, at 0x{field.Offset:X}, is {Counts.Number(position)} where the packets give {Counts.Number(expected)}. Players that take the time from them show it wrong.");
             }
 
             _afterGap = false;
@@ -497,10 +504,15 @@ public sealed partial class SpeexParser
                 _findings.Add(Severity.Warning, "speex.comment-missing", anchor, _ =>
                     "The stream ends after its header, without the comment packet Speex in Ogg requires.");
             }
+            else if (_isCommentLost)
+            {
+                _findings.Add(Severity.Warning, "speex.comment-missing", anchor, _ =>
+                    "The comment packet Speex in Ogg requires is lost: the second packet follows a gap in the stream, so it is read as audio.");
+            }
             else if (_header is { ExtraHeaders: > 0 } header && _seen < 2 + (long)header.ExtraHeaders)
             {
                 _findings.Add(Severity.Warning, "speex.extra-headers-missing", Field("Extra Headers"), _ =>
-                    $"The header announces {header.ExtraHeaders} extra headers, but the stream ends after {_seen - 2}.");
+                    $"The header announces {Counts.Number(header.ExtraHeaders)} extra headers, but the stream ends after {Counts.Number(_seen - 2)}.");
             }
 
             if (_packets == 0)
@@ -528,14 +540,14 @@ public sealed partial class SpeexParser
             if (trim < 0)
             {
                 _findings.Add(Severity.Warning, "speex.granule-beyond-packets", field, _ =>
-                    $"The last granule position, {position} at 0x{field.Offset:X}, is {Count(-trim, "sample", "samples")} beyond what the packets before it hold; decoders end the stream earlier than it says.");
+                    $"The last granule position, {Counts.Number(position)} at 0x{field.Offset:X}, is {Count(-trim, "sample", "samples")} beyond what the packets before it hold; decoders end the stream earlier than it says.");
                 return 0;
             }
 
             if (trim > SamplesPerPacket)
             {
                 _findings.Add(Severity.Warning, "speex.end-trimming-large", field, _ =>
-                    $"The last granule position, {position} at 0x{field.Offset:X}, cuts {Count(trim, "sample", "samples")} from the end, more than the {SamplesPerPacket} of the last packet; speexdec trims only within the last packet.");
+                    $"The last granule position, {Counts.Number(position)} at 0x{field.Offset:X}, cuts {Count(trim, "sample", "samples")} from the end, more than the {Counts.Number(SamplesPerPacket)} of the last packet; speexdec trims only within the last packet.");
             }
 
             return trim;

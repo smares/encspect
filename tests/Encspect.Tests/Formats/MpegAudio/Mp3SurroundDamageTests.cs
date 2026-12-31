@@ -346,6 +346,23 @@ public class Mp3SurroundDamageTests(ITestOutputHelper output)
         Assert.True(Compare($"{configuration} dropped", reference, frames, damaged, offset => offset < start ? offset : offset + length) > 0);
     }
 
+    // The output after a mono frame still holds some of its downmix, as after the frames before the first element. The stream is a fixture, five mono frames, and the
+    // fixture again, whose first frame needs no bit reservoir.
+    [Fact]
+    public void The_frame_after_mono_frames_is_left_out()
+    {
+        const int mono = 5;
+        byte[] source = Read("external-fhg-moving-voices");
+        (_, List<(long Offset, long Length)> frames, Dictionary<long, float[]> written) = DecodeAll(source);
+        byte[] file = [.. source, .. SurroundBuilder.Frames(mono, [], isMono: true), .. source[(int)frames[0].Offset..]];
+
+        (Dictionary<long, float[]> measured, _) = Decode(file);
+
+        long first = written.Count + (mono * Frame);
+        Assert.DoesNotContain(measured.Keys, position => position >= first && position < first + Frame);
+        Assert.Contains(measured.Keys, position => position >= first + (5 * Frame));
+    }
+
     // An Info frame's element whose levels are differences over time has nothing to build on: the output is that of a file without it. This one, written by
     // scripts/fixtures/surround_elements.py's writer, switches every channel off. The audio behind the Info frame is another file's, which sounds from the start.
     [Fact]
@@ -365,6 +382,26 @@ public class Mp3SurroundDamageTests(ITestOutputHelper output)
 
         Assert.Equal(expected.Count, written.Count);
         Assert.All(expected, sample => Assert.Equal(sample.Value, written[sample.Key]));
+    }
+
+    // The Info frame's element is applied, so damage in it is damage: it counts as a failed checksum, with a finding, and what depends on it is withheld.
+    [Fact]
+    public void A_damaged_Info_element_counts_as_a_failed_checksum_with_a_finding()
+    {
+        byte[] converted = Read("external-mp3sx-lame-cbr192-info-gaps");
+        int element = SurroundElement.Find(converted);
+        byte[] damaged = [.. converted];
+        damaged[element + 6] ^= 0x10;
+
+        Report intact = Analyzer.CreateDefault().Analyze("intact.mp3", new MemoryStream(converted), new AnalysisOptions { Decoding = new DecodeOptions() });
+        Report report = Analyzer.CreateDefault().Analyze("damaged.mp3", new MemoryStream(damaged), new AnalysisOptions { Decoding = new DecodeOptions() });
+
+        Assert.Contains(report.Findings, f => f.Code == "mpeg-audio.mp3-surround-info-crc-mismatch");
+        ChecksumTally before = Tally(intact);
+        ChecksumTally after = Tally(report);
+        Assert.Equal((before.Checked, before.Failed + 1), (after.Checked, after.Failed));
+
+        static ChecksumTally Tally(Report of) => Assert.Single(of.Streams).Verification!.Checksums.Single(c => c.Name == "MP3 Surround CRC-12");
     }
 
     // Rewrites the elements of frames [from, to) of a short-form file in place: the first with the configuration of these bits, the others repeating it, each with

@@ -204,13 +204,13 @@
                   "length": 14292,
                   "children": [
                     {
-                      "name": "Mid/Side",
+                      "name": "Mid/side stereo",
                       "value": "357 subbands (66.1%)",
                       "offset": 0,
                       "length": 14292
                     },
                     {
-                      "name": "Left/Right",
+                      "name": "Left/right stereo",
                       "value": "183 subbands (33.9%)",
                       "offset": 0,
                       "length": 14292
@@ -503,7 +503,7 @@
             {
               "name": "Audio Packet",
               "kind": "Frame",
-              "value": "58 frames, 14238 bytes",
+              "value": "58 frames, 14,238 bytes",
               "offset": 45,
               "length": 14238,
               "children": [
@@ -634,6 +634,7 @@
                 {
                   "name": "Tag Size",
                   "value": 88,
+                  "unit": "bytes",
                   "offset": 14304,
                   "length": 4
                 },
@@ -698,6 +699,7 @@
                     {
                       "name": "Size",
                       "value": 13,
+                      "unit": "bytes",
                       "offset": 14324,
                       "length": 4
                     },
@@ -744,6 +746,7 @@
                     {
                       "name": "Size",
                       "value": 14,
+                      "unit": "bytes",
                       "offset": 14351,
                       "length": 4
                     },
@@ -803,6 +806,7 @@
                 {
                   "name": "Tag Size",
                   "value": 88,
+                  "unit": "bytes",
                   "offset": 14392,
                   "length": 4
                 },

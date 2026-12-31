@@ -91,7 +91,7 @@
                   "length": 10057
                 },
                 {
-                  "name": "Bits Per Sample",
+                  "name": "Bits per Sample",
                   "value": 16,
                   "unit": "bits",
                   "offset": 0,
@@ -243,7 +243,7 @@
                   "length": 10057
                 },
                 {
-                  "name": "Channels With Wasted Bits",
+                  "name": "Channels with Wasted Bits",
                   "value": 4,
                   "unit": "channels",
                   "offset": 0,
@@ -343,7 +343,7 @@
                 },
                 {
                   "name": "Frame Size Type",
-                  "value": "8192 samples",
+                  "value": "8,192 samples",
                   "offset": 9,
                   "length": 1,
                   "bitOffset": 2,
@@ -392,7 +392,7 @@
                   "bitOrder": "leastSignificantFirst"
                 },
                 {
-                  "name": "Bits Per Sample",
+                  "name": "Bits per Sample",
                   "value": 16,
                   "unit": "bits",
                   "offset": 16,
@@ -849,7 +849,7 @@
                         },
                         {
                           "name": "Frame Size Type",
-                          "value": "8192 samples",
+                          "value": "8,192 samples",
                           "offset": 114,
                           "length": 1,
                           "bitOffset": 2,
@@ -898,7 +898,7 @@
                           "bitOrder": "leastSignificantFirst"
                         },
                         {
-                          "name": "Bits Per Sample",
+                          "name": "Bits per Sample",
                           "value": 16,
                           "unit": "bits",
                           "offset": 121,
@@ -1096,7 +1096,7 @@
                         },
                         {
                           "name": "Frame Size Type",
-                          "value": "8192 samples",
+                          "value": "8,192 samples",
                           "offset": 7505,
                           "length": 1,
                           "bitOffset": 2,
@@ -1145,7 +1145,7 @@
                           "bitOrder": "leastSignificantFirst"
                         },
                         {
-                          "name": "Bits Per Sample",
+                          "name": "Bits per Sample",
                           "value": 16,
                           "unit": "bits",
                           "offset": 7512,
@@ -1513,7 +1513,7 @@
             ]
           },
           {
-            "name": "Channels With Wasted Bits",
+            "name": "Channels with Wasted Bits",
             "valueLabel": "channel",
             "categories": [
               {

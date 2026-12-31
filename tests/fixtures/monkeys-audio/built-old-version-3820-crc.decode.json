@@ -23,13 +23,13 @@
       "code": "monkeys-audio.sample-out-of-range",
       "severity": "Warning",
       "count": 14963,
-      "message": "14963 decoded samples outside the 16 bits per sample that the header states; the first is at sample position 10 of channel 1, in the frame this finding points to. The decoder writes their low 16 bits, sign-extended."
+      "message": "14,963 decoded samples outside the 16 bits per sample that the header states; the first is at sample position 10 of channel 1, in the frame this finding points to. The decoder writes their low 16 bits, sign-extended."
     },
     {
       "code": "decode.frame-invalid",
       "severity": "Warning",
       "count": 1,
-      "message": "The monkeys-audio decoder could not decode the frame at 0x1BBB0: The frame holds 12544 samples; the decoder takes 1 to 9216 in a file of version 3.82."
+      "message": "The monkeys-audio decoder could not decode the frame at 0x1BBB0: The frame holds 12,544 samples; the decoder takes 1 to 9,216 in a file of version 3.82."
     }
   ]
 }

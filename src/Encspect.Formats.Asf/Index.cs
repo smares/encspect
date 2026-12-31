@@ -28,7 +28,7 @@ public sealed partial class AsfParser
             long fit = f.Remaining / 6;
             if (count > fit)
             {
-                state.Findings.AddNow(Severity.Warning, "asf.index-size", $"The Simple Index Object counts {Counts.Of(count, "entry", "entries")}, but its size leaves room for {fit}.", countNode);
+                state.Findings.AddNow(Severity.Warning, "asf.index-size", $"The Simple Index Object counts {Counts.Of(count, "entry", "entries")}, but its size leaves room for {Counts.Number(fit)}.", countNode);
             }
 
             long listed = Math.Min(count, fit);
@@ -57,9 +57,9 @@ public sealed partial class AsfParser
 
                 if (i < MaxIndexEntryNodes)
                 {
-                    Node entry = node.Add("Index Entry", at, 6, $"packet {number}, {Plural(entryPackets, "packet", "packets")}", Explain.IndexEntry);
-                    entry.Add("Packet Number", at, 4, NodeValue.Integer(number), Explain.IndexPacketNumber);
-                    entry.Add("Packet Count", at + 4, 2, NodeValue.Integer(entryPackets), Explain.IndexPacketCount);
+                    Node entry = node.Add("Index Entry", at, 6, $"packet {Counts.Number(number)}, {Plural(entryPackets, "packet", "packets")}", Explain.IndexEntry);
+                    entry.Add("Packet Number", at, 4, NodeValue.Count(number), Explain.IndexPacketNumber);
+                    entry.Add("Packet Count", at + 4, 2, NodeValue.Count(entryPackets), Explain.IndexPacketCount);
                 }
             }
 
@@ -72,7 +72,7 @@ public sealed partial class AsfParser
             if (listed > 0 && maxPackets != largest)
             {
                 state.Findings.AddNow(Severity.Warning, "asf.index-max-packets",
-                    $"The Simple Index Object gives {maxPackets} as the largest packet count, but its largest entry is {largest} (section 6.1).", node.Children.First(c => c.Name == "Maximum Packet Count"));
+                    $"The Simple Index Object gives {Counts.Number(maxPackets)} as the largest packet count, but its largest entry is {Counts.Number(largest)} (section 6.1).", node.Children.First(c => c.Name == "Maximum Packet Count"));
             }
 
             if (!ordered)
@@ -196,7 +196,7 @@ public sealed partial class AsfParser
                 f.Reader.CancellationToken.ThrowIfCancellationRequested();
                 if (f.Remaining < 4)
                 {
-                    state.Findings.AddNow(Severity.Warning, "asf.index-size", $"The {name} counts {blockCount} index blocks, but its data holds {b}.", node.Children[^1]);
+                    state.Findings.AddNow(Severity.Warning, "asf.index-size", $"The {name} counts {Counts.Number(blockCount)} index blocks, but its data holds {Counts.Number(b)}.", node.Children[^1]);
                     break;
                 }
 
@@ -319,7 +319,7 @@ public sealed partial class AsfParser
 
                         for (int s = 0; s < offsetsPerEntry; s++)
                         {
-                            entry.Add("Offset", offsetAt + (4L * s), 4, offsets[s] == 0xFFFFFFFF ? NodeValue.Text("0xFFFFFFFF (invalid)") : NodeValue.Integer(offsets[s], "bytes"), Explain.IndexOffset);
+                            entry.Add("Offset", offsetAt + (4L * s), 4, offsets[s] == 0xFFFFFFFF ? NodeValue.Text("0xFFFFFFFF (invalid)") : NodeValue.Offset(offsets[s]), Explain.IndexOffset);
                         }
                     }
                 }
@@ -345,7 +345,7 @@ public sealed partial class AsfParser
 
             if (oversizedBlocks > 0)
             {
-                state.Findings.AddNow(Severity.Warning, "asf.index-size", $"{oversizedBlocks} index blocks of the {name} count more entries than its data leaves room for (the first is the node it points to).", oversizedNode ?? further ?? node, (int)Math.Min(oversizedBlocks, int.MaxValue));
+                state.Findings.AddNow(Severity.Warning, "asf.index-size", $"{Counts.Number(oversizedBlocks)} index blocks of the {name} count more entries than its data leaves room for (the first is the node it points to).", oversizedNode ?? further ?? node, (int)Math.Min(oversizedBlocks, int.MaxValue));
             }
 
             if (outsideOffsets > 0)

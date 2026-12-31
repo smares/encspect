@@ -104,7 +104,7 @@ internal sealed class StatedLoudness
 
             return Values.Count <= Listed
                 ? $"{string.Join(", ", Values.Select(Text))} {unit}"
-                : $"{Values.Count} values from {Text(Values.Min)} to {Text(Values.Max)} {unit}";
+                : $"{Counts.Number(Values.Count)} values from {Text(Values.Min)} to {Text(Values.Max)} {unit}";
         }
     }
 }

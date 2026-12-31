@@ -49,7 +49,7 @@ internal static class Summary
 
             if (container.Box.PeakDataRate != first.PeakDataRate)
             {
-                differences.Add($"a peak data rate of {container.Box.PeakDataRate} sixteenths of a bit per sample period where the major sync has {first.PeakDataRate}");
+                differences.Add($"a peak data rate of {Counts.Number(container.Box.PeakDataRate)} sixteenths of a bit per sample period where the major sync has {Counts.Number(first.PeakDataRate)}");
             }
 
             if (differences.Count > 0)
@@ -161,7 +161,7 @@ internal static class Summary
             statistics.Add(Cover("Channel Layout", ChannelLayouts.Describe(layout), Explain.StatLayout, Topics.ChannelLayouts));
         }
 
-        statistics.Add(Cover("Bits Per Sample", NodeValue.Integer(followed.BitDepth, "bits"), Explain.StatBits));
+        statistics.Add(Cover("Bits per Sample", NodeValue.Integer(followed.BitDepth, "bits"), Explain.StatBits));
         statistics.Add(Cover("Substreams", NodeValue.Integer(followed.SubstreamCount, "substreams", "substream"), Explain.StatSubstreams, Topics.Substreams));
         statistics.Add(Cover("Presentations", string.Join(", ", a.PresentationChannels.Take(read).Where(c => c > 0).Select(c => $"{c} {(c == 1 ? "channel" : "channels")}")), Explain.StatPresentations, Topics.Substreams));
         statistics.Add(Cover("SignalsAtmos", NodeValue.Boolean(a.SignalsAtmos), Explain.StatSignalsAtmos, Topics.Substreams));
@@ -192,7 +192,7 @@ internal static class Summary
 
         if (a.SubstreamsWithoutCheck > 0)
         {
-            statistics.Add(Cover("Substreams Without Checksums", NodeValue.Integer(a.SubstreamsWithoutCheck, "substreams", "substream"), Explain.StatUncheckedSubstreams, Topics.Crc));
+            statistics.Add(Cover("Substreams without Checksums", NodeValue.Integer(a.SubstreamsWithoutCheck, "substreams", "substream"), Explain.StatUncheckedSubstreams, Topics.Crc));
         }
 
         statistics.Add(Cover("Stored Lossless Checks", NodeValue.Integer(a.LosslessStored.Sum(), "checks", "check"), Explain.StatLosslessChecks, Topics.LosslessCheck));

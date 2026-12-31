@@ -43,7 +43,7 @@
             {
               "name": "Statistics",
               "kind": "Statistics",
-              "value": "16700 frames, 400.800 s",
+              "value": "16,700 frames, 400.800 s",
               "offset": 384,
               "length": 7280160,
               "children": [
@@ -214,13 +214,13 @@
                     },
                     {
                       "name": "128 kbps",
-                      "value": "6391 frames (38.3%)",
+                      "value": "6,391 frames (38.3%)",
                       "offset": 384,
                       "length": 7280160,
                       "children": [
                         {
                           "name": "Unpadded",
-                          "value": "6391 frames of 384 bytes",
+                          "value": "6,391 frames of 384 bytes",
                           "offset": 384,
                           "length": 7280160
                         }
@@ -228,13 +228,13 @@
                     },
                     {
                       "name": "160 kbps",
-                      "value": "8968 frames (53.7%)",
+                      "value": "8,968 frames (53.7%)",
                       "offset": 384,
                       "length": 7280160,
                       "children": [
                         {
                           "name": "Unpadded",
-                          "value": "8968 frames of 480 bytes",
+                          "value": "8,968 frames of 480 bytes",
                           "offset": 384,
                           "length": 7280160
                         }
@@ -307,7 +307,7 @@
                   "children": [
                     {
                       "name": "Joint stereo",
-                      "value": "16700 frames (100.0%)",
+                      "value": "16,700 frames (100.0%)",
                       "offset": 384,
                       "length": 7280160
                     }
@@ -322,13 +322,13 @@
                   "children": [
                     {
                       "name": "Left/right stereo",
-                      "value": "2073 frames (12.4%)",
+                      "value": "2,073 frames (12.4%)",
                       "offset": 384,
                       "length": 7280160
                     },
                     {
                       "name": "Mid/side stereo",
-                      "value": "14627 frames (87.6%)",
+                      "value": "14,627 frames (87.6%)",
                       "offset": 384,
                       "length": 7280160
                     }
@@ -343,13 +343,13 @@
                   "children": [
                     {
                       "name": "Left/right stereo",
-                      "value": "2073 frames (12.4%)",
+                      "value": "2,073 frames (12.4%)",
                       "offset": 384,
                       "length": 7280160
                     },
                     {
                       "name": "Mid/side stereo",
-                      "value": "14627 frames (87.6%)",
+                      "value": "14,627 frames (87.6%)",
                       "offset": 384,
                       "length": 7280160
                     }
@@ -364,7 +364,7 @@
                   "children": [
                     {
                       "name": "Long",
-                      "value": "66686 granules (99.8%)",
+                      "value": "66,686 granules (99.8%)",
                       "offset": 384,
                       "length": 7280160
                     },
@@ -397,7 +397,7 @@
                   "children": [
                     {
                       "name": "Long, start and stop",
-                      "value": "66758 granules (99.9%)",
+                      "value": "66,758 granules (99.9%)",
                       "offset": 384,
                       "length": 7280160
                     },
@@ -196033,7 +196033,7 @@
       {
         "severity": "Warning",
         "code": "mpeg-audio.main-data-begin-exceeds-buffer",
-        "message": "2106 frames reach back further for main data than the analyzer's limit, one frame at the highest bitrate at the stream's own sampling frequency (ISO/IEC 11172-3 sets a buffer of 7,680 bits, one frame at 320 kbps and 48 kHz, and says only that it \"should be constrained\" at the lower sampling frequencies, which the analyzer reads as that scaling): the first at 0x1BF0 has a main_data_begin of 494 bytes where at most 192 are allowed. Encoders such as LAME exceed it, and decoders accept it.",
+        "message": "2,106 frames reach back further for main data than the analyzer's limit, one frame at the highest bitrate at the stream's own sampling frequency (ISO/IEC 11172-3 sets a buffer of 7,680 bits, one frame at 320 kbps and 48 kHz, and says only that it \"should be constrained\" at the lower sampling frequencies, which the analyzer reads as that scaling): the first at 0x1BF0 has a main_data_begin of 494 bytes where at most 192 are allowed. Encoders such as LAME exceed it, and decoders accept it.",
         "offset": 7156,
         "length": 2,
         "count": 2106

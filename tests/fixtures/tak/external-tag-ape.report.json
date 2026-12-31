@@ -91,7 +91,7 @@
                   "length": 10974
                 },
                 {
-                  "name": "Bits Per Sample",
+                  "name": "Bits per Sample",
                   "value": 16,
                   "unit": "bits",
                   "offset": 0,
@@ -249,7 +249,7 @@
                   "length": 10974
                 },
                 {
-                  "name": "Channels With Wasted Bits",
+                  "name": "Channels with Wasted Bits",
                   "value": 4,
                   "unit": "channels",
                   "offset": 0,
@@ -398,7 +398,7 @@
                   "bitOrder": "leastSignificantFirst"
                 },
                 {
-                  "name": "Bits Per Sample",
+                  "name": "Bits per Sample",
                   "value": 16,
                   "unit": "bits",
                   "offset": 16,
@@ -904,7 +904,7 @@
                           "bitOrder": "leastSignificantFirst"
                         },
                         {
-                          "name": "Bits Per Sample",
+                          "name": "Bits per Sample",
                           "value": 16,
                           "unit": "bits",
                           "offset": 121,
@@ -1151,7 +1151,7 @@
                           "bitOrder": "leastSignificantFirst"
                         },
                         {
-                          "name": "Bits Per Sample",
+                          "name": "Bits per Sample",
                           "value": 16,
                           "unit": "bits",
                           "offset": 4239,
@@ -1275,6 +1275,7 @@
                 {
                   "name": "Tag Size",
                   "value": 82,
+                  "unit": "bytes",
                   "offset": 10986,
                   "length": 4
                 },
@@ -1339,6 +1340,7 @@
                     {
                       "name": "Size",
                       "value": 13,
+                      "unit": "bytes",
                       "offset": 11006,
                       "length": 4
                     },
@@ -1385,6 +1387,7 @@
                     {
                       "name": "Size",
                       "value": 8,
+                      "unit": "bytes",
                       "offset": 11033,
                       "length": 4
                     },
@@ -1444,6 +1447,7 @@
                 {
                   "name": "Tag Size",
                   "value": 82,
+                  "unit": "bytes",
                   "offset": 11068,
                   "length": 4
                 },
@@ -1791,7 +1795,7 @@
             ]
           },
           {
-            "name": "Channels With Wasted Bits",
+            "name": "Channels with Wasted Bits",
             "valueLabel": "channel",
             "categories": [
               {
