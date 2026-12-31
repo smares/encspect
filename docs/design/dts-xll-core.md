@@ -376,7 +376,7 @@ For an implementation without FFmpeg. Each hash is the SHA-256 of the integers a
 
 **LFE channel.** 64 decimated values from the same generator with r = 127, scale factor 2512. The first samples after step 2 are 615, -5101, 1231, -4573; outputs 640 to 643 are 8954, 9015, 9079, 9140; all outputs have the hash `fd1f87465460f07fe111e36eee289ee0573849d84b673e3e0178277f82df0e92`.
 
-These values come from the experiment's model, whose samples were compared with FFmpeg's on other streams.
+These values come from the experiment's model, whose samples were compared with FFmpeg's on other streams. A second implementation, written from this document alone, gives all of them.
 
 ## Test plan
 
