@@ -133,7 +133,7 @@ What is missing in the formats and format families that Encspect reads comes bef
 - **HydrogenAudio's test packs, decodes from 0.6.0:** Planned, after the 0.6.0 release. The WAVs of the decoder test packs of all formats are written again from 0.6.0 and scored locally with HydrogenAudio's scripts. They are for the packs only; Encspect's own output does not change.
   - MP3: the 1,056 samples after leading junk, which Encspect leaves out, are written as a player would output them (the lead, 2026-12-29).
   - FLAC, WavPack and Monkey's Audio: a frame or block whose checksum fails is written as silence of its length, with hard cuts and no fades; where the stream's whole checksum of the audio holds, the audio stays; a cut frame whose checksum cannot be compared is left out; a WavPack file whose correction file alone is damaged stays as it is (the user, 2026-12-30). The other packs stay as decoded.
-  - Scored on 2026-12-29 and 30: MP3 238 of 240 files (99.17%); with the silence, FLAC 98.95%, WavPack 97.64%, Monkey's Audio 98.05% and ALAC 99.01%.
+  - Scored with the state of 0.6 on 2026-12-29: WAVE 137 of 137 files at 100%, AIFF 100 of 100, AAC 182 of 182, Ogg Vorbis 79 of 79, Opus 118 of 119 (99.16%), MP3 238 of 240 (99.17%), ALAC 98 of 101 (99.01%). With the silence, on 2026-12-30: FLAC 98.95%, WavPack 97.64%, Monkey's Audio 98.05%.
 - **Coding figures and fields left from 0.6:** Planned, with 0.7. What 0.6 left open:
   - AAC's "Coupling Switching" and "Coupling Gain" of the coupling channel elements, and the "Noise Level" of noise substitution (survey rows of [coding-graphs.md](design/coding-graphs.md#the-survey); the unit of the noise level is the lead's decision);
   - WMA Voice's gain series (the same survey; its unit is the lead's decision);
