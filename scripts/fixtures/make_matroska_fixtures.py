@@ -27,6 +27,8 @@ import pathlib
 import struct
 import zlib
 
+import dts_model
+import dts_xll_encoder as dts_xll
 import matroska_model as m
 from matroska_model import (E, Crc, ID, master, uint, sint, flt, text, raw, void, cluster, segment, simple_block, block_group, ebml_header, info,
                             audio_track, video_track, tracks, file_of, content_encoding, content_encodings, seek_head, cues, tags)
@@ -1996,6 +1998,14 @@ def _():
 def _():
     frames = dts_frames(6)
     return coded_track("A_DTS", 6, 48000.0, frames, 21.333, strip=common_prefix(frames, 8))
+
+
+@fixture("dts-xll-frames", "Three units of a stereo DTS core frame and a lossless (XLL) set with real residuals, coded by dts_xll_encoder.py, in an A_DTS track.",
+         streams=[("DTS-HD Master Audio", 48000, 2)])
+def _():
+    units = [dts_xll.unit(dts_xll.frame([dts_xll.ChannelSet([dts_xll.signal(512, 24, u * 2 + c) for c in range(2)], 0x06)], 1, 8, lambda segment, i: "rice"),
+                          2, 0x02, 48000, 24, 512, core=dts_model.core_frame(size=512)) for u in range(3)]
+    return coded_track("A_DTS", 2, 48000.0, units, 10.667)
 
 
 def cut_last(frames):

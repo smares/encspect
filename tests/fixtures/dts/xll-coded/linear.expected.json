@@ -1,0 +1,47 @@
+{
+ "description": "Three units whose lossless set is coded with linear codes, the left channel silent (codes of 0 bits), in four segments.",
+ "length": 4440,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   1480
+  ],
+  [
+   1480,
+   1480
+  ],
+  [
+   2960,
+   1480
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS-HD Master Audio",
+   "sample_rate": 48000,
+   "channels": 2,
+   "channel_mode": null,
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 1536,
+   "is_vbr": true
+  }
+ ],
+ "fields": {},
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": true,
+  "libdca": false,
+  "ffprobe_bitrate": false,
+  "pcm_md5": "0550ee3532c6e354493770e8ea6f2ccf",
+  "skip": {
+   "libdca": "libdca reads raw DTS with a core only.",
+   "ffprobe_bitrate": "ffmpeg's lossless decoder sets the bit rate to 0 so ffprobe lists none"
+  }
+ }
+}

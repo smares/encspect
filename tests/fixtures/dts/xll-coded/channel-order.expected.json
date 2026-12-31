@@ -1,0 +1,50 @@
+{
+ "description": "Three units of five channels whose coded order is a permutation that is not its own inverse.",
+ "length": 21512,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   7172
+  ],
+  [
+   7172,
+   7172
+  ],
+  [
+   14344,
+   7168
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS-HD Master Audio",
+   "sample_rate": 48000,
+   "channels": 5,
+   "channel_mode": null,
+   "channel_layout": [
+    "front center",
+    "front left",
+    "front right",
+    "back left",
+    "back right"
+   ],
+   "samples": 1536,
+   "is_vbr": true
+  }
+ ],
+ "fields": {},
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": true,
+  "libdca": false,
+  "ffprobe_bitrate": false,
+  "pcm_md5": "78470f450acca50b9067ecc68d551414",
+  "skip": {
+   "libdca": "libdca reads raw DTS with a core only.",
+   "ffprobe_bitrate": "ffmpeg's lossless decoder sets the bit rate to 0 so ffprobe lists none"
+  }
+ }
+}
