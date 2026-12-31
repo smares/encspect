@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using Encspect.Core;
 using Encspect.Host;
 using Encspect.Host.Measurement;
@@ -113,5 +114,34 @@ public class MusepackGapTests
         Assert.Single(findings, f => f.Code == "musepack.packet-length-mismatch");
         Assert.True(stream.Measurements!.WithheldByReason[WithholdReason.DamagedData] > 0);
         Assert.True(stream.Measurements.Levels!.Stream.SamplePeakTenths <= undamaged.Measurements!.Levels!.Stream.SamplePeakTenths);
+    }
+
+    // mpccut copies the last packet whole, so it holds frames past those the new header counts (here 58 coded, 18 counted).
+    [Fact]
+    public void AnSv8LastPacketThatHoldsMoreFramesThanTheHeaderCountsIsIntact()
+    {
+        byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "musepack", "external-mpcenc-standard.mpc"));
+        int header = file.AsSpan().IndexOf("SH"u8);
+        Span<byte> body = file.AsSpan(header + 3, file[header + 2] - 3);
+        new byte[] { 0x81, 0x9C, 0x20 }.CopyTo(body[5..]); // 20,000 samples in place of 66,150.
+        BinaryPrimitives.WriteUInt32BigEndian(body, Crc32.Of(body[4..]));
+
+        StreamInfo info = Measure(file, out IReadOnlyList<Finding> findings);
+
+        Assert.DoesNotContain(findings, f => f.Code.StartsWith("musepack.", StringComparison.Ordinal) && f.Severity != Severity.Info);
+        Assert.Equal(20000, info.Samples);
+        Assert.Equal((20000L, 0L, 0L), (info.Measurements!.Samples, info.Measurements.LostSamples, info.Measurements.WithheldSamples));
+    }
+
+    // One bit in the only, partly filled packet: every counted frame still walks, but no frame ends where the packet does.
+    [Fact]
+    public void DamageInAPartlyFilledSv8LastPacketIsNotMeasured()
+    {
+        byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "musepack", "external-mpcenc131-standard.mpc"));
+        file[6955] ^= 16;
+        StreamInfo info = Measure(file, out IReadOnlyList<Finding> findings);
+
+        Assert.Single(findings, f => f.Code == "musepack.packet-length-mismatch");
+        Assert.True(info.Measurements!.WithheldByReason[WithholdReason.DamagedData] > 0);
     }
 }
