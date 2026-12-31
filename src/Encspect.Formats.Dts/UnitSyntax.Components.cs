@@ -27,9 +27,7 @@ internal sealed partial class UnitSyntax
             return;
         }
 
-        int from = start & ~1;
-        int to = Math.Min(_layout.Length, start + length + (start & 1) + 1) & ~(_layout.Form == StreamForm.LittleEndian16 ? 1 : 0);
-        to = Math.Min(Math.Max(to, start + length), _layout.Length);
+        (int from, int to) = WordBounds(_layout.Form, _layout.Length, start, length);
         if (to <= from)
         {
             return;
@@ -40,6 +38,14 @@ internal sealed partial class UnitSyntax
         var packed = new byte[read];
         Forms.Unpack(file.AsSpan(0, read), _layout.Form, packed);
         _view.Add(from, packed, read);
+    }
+
+    // The bytes of the file that hold bytes [start, start + length) of a unit: whole words of the form it is stored in.
+    internal static (int From, int To) WordBounds(StreamForm form, int unitLength, int start, int length)
+    {
+        int from = start & ~1;
+        int to = Math.Min(unitLength, start + length + (start & 1) + 1) & ~(form == StreamForm.LittleEndian16 ? 1 : 0);
+        return (from, Math.Min(Math.Max(to, start + length), unitLength));
     }
 
     // 7.5.3: the data of each asset of a substream, component by component in the order of Table 7-15, each with its sync word at the
@@ -400,7 +406,7 @@ internal sealed partial class UnitSyntax
         }
 
         int segmentBits = Num("Segment Size Bits", 5, Explain.XllSegmentBits, Topics.Lossless, "bits", 1) + 1;
-        Num("Band Data CRC", 2, Explain.XllBandCrc, v => v switch
+        int bandCrc = Num("Band Data CRC", 2, Explain.XllBandCrc, v => v switch
         {
             0 => "0 (none)",
             1 => "1 (at the end of the most significant part of band 0)",
@@ -426,6 +432,6 @@ internal sealed partial class UnitSyntax
         }
 
         bool refused = IsXllCommonRefused(sets, frameSize, segmentsLog, samplesLog);
-        ReadXllFrame(at, endBit, asset, headerSize, new XllCommon(sets, frameSize, segmentsLog, segmentBits, scalable, maskBits, frameSizeStart, frameSizeEnd, refused));
+        ReadXllFrame(at, endBit, asset, headerSize, new XllCommon(sets, frameSize, segmentsLog, samplesLog, segmentBits, bandCrc, scalable, maskBits, frameSizeStart, frameSizeEnd, refused));
     }
 }
