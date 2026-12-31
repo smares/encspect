@@ -4,8 +4,10 @@
  ],
  "changed": [
   {"scope": "measurement", "path": [], "fields": ["status"], "to": "notPossible", "goldens": ["tests/fixtures/alac/built-tuning-kb-zero.measure.json"], "reason": "A stream whose frames were all lost or refused has a measurement record, with its lost samples."},
-  {"scope": "measurement", "path": [], "fields": ["reason"], "to": "every frame's data were lost", "goldens": ["tests/fixtures/alac/built-tuning-kb-zero.measure.json"], "reason": "A stream whose frames were all lost or refused has a measurement record, with its lost samples."},
   {"scope": "measurement", "path": [], "fields": ["lostSamples"], "to": 10000, "goldens": ["tests/fixtures/alac/built-tuning-kb-zero.measure.json"], "reason": "A stream whose frames were all lost or refused has a measurement record, with its lost samples."},
   {"scope": "measurement", "path": [], "fields": ["channels"], "to": 2, "goldens": ["tests/fixtures/alac/built-tuning-kb-zero.measure.json"], "reason": "A stream whose frames were all lost or refused has a measurement record, with its lost samples."}
+ ],
+ "added": [
+  {"scope": "measurement", "path": [], "key": "reason", "reason": "A stream whose frames were all lost or refused has a measurement record, with its lost samples."}
  ]
 }

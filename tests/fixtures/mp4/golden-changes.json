@@ -24,7 +24,6 @@
  ],
  "changed": [
   {"scope": "decode", "fields": ["lostSamples"], "reason": "A stream whose frames were all lost or refused has a measurement record, with its lost samples."},
-  {"path": ["MP4", "moof", "traf", "sbgp", "Entry"], "fields": ["value"], "reason": "The index of a sample group has no separators."},
   {"path": ["MP4", "moof", "traf", "sbgp", "Entry"], "fields": ["value"], "reason": "The index of a sample group has no separators."}
  ]
 }
