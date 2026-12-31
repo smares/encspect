@@ -1850,8 +1850,15 @@
                           "length": 3180
                         },
                         {
+                          "name": "Lost Samples",
+                          "value": 2048,
+                          "unit": "samples",
+                          "offset": 1649,
+                          "length": 3180
+                        },
+                        {
                           "name": "Coded Samples",
-                          "value": 12288,
+                          "value": 14336,
                           "unit": "samples",
                           "offset": 1649,
                           "length": 3180
@@ -2375,7 +2382,7 @@
                               "bitLength": 6758
                             },
                             {
-                              "name": "Padding",
+                              "name": "Unfinished Frame",
                               "value": 5510,
                               "unit": "bits",
                               "offset": 4139,
@@ -5039,6 +5046,7 @@
         ],
         "channelLayoutName": "stereo",
         "samples": 11008,
+        "lostSamples": 2048,
         "duration": 0.344,
         "averageBitrate": 71.44186046511629,
         "isVbr": false,
@@ -5510,6 +5518,20 @@
           0,
           5,
           5
+        ],
+        "count": 1
+      },
+      {
+        "severity": "Info",
+        "code": "wma.frame-unfinished",
+        "message": "The last packet ends with 5,510 bits that begin a frame, and no packet follows to finish it; a decoder drops them.",
+        "offset": 1649,
+        "length": 3180,
+        "path": [
+          0,
+          1,
+          7,
+          3
         ],
         "count": 1
       },

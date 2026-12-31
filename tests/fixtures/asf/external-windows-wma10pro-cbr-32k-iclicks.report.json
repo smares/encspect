@@ -29314,7 +29314,7 @@
       {
         "severity": "Info",
         "code": "wma.frame-unfinished",
-        "message": "The last packet ends with 4,730 bits after a frame whose trailer bit says another frame follows, and no packet follows to finish one; a decoder drops them.",
+        "message": "The last packet ends with 4,730 bits that begin a frame, and no packet follows to finish it; a decoder drops them.",
         "offset": 1649,
         "length": 18830,
         "path": [
