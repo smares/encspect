@@ -1,0 +1,2580 @@
+[
+  {
+    "schemaVersion": 1,
+    "tool": {
+      "name": "encspect",
+      "version": "(build)"
+    },
+    "source": "data-reference-url-base.m4a",
+    "root": {
+      "name": "File",
+      "value": "MP4",
+      "offset": 0,
+      "length": 1979,
+      "children": [
+        {
+          "name": "MP4",
+          "value": "iso6 (ISO base media)",
+          "offset": 0,
+          "length": 1979,
+          "children": [
+            {
+              "name": "ftyp",
+              "value": "iso6 (ISO base media)",
+              "offset": 0,
+              "length": 28,
+              "children": [
+                {
+                  "name": "Size",
+                  "value": 28,
+                  "unit": "bytes",
+                  "offset": 0,
+                  "length": 4
+                },
+                {
+                  "name": "Type",
+                  "value": "ftyp",
+                  "offset": 4,
+                  "length": 4
+                },
+                {
+                  "name": "Major Brand",
+                  "value": "iso6",
+                  "offset": 8,
+                  "length": 4
+                },
+                {
+                  "name": "Minor Version",
+                  "value": 0,
+                  "offset": 12,
+                  "length": 4
+                },
+                {
+                  "name": "Compatible Brand",
+                  "value": "iso6",
+                  "offset": 16,
+                  "length": 4
+                },
+                {
+                  "name": "Compatible Brand",
+                  "value": "dash",
+                  "offset": 20,
+                  "length": 4
+                },
+                {
+                  "name": "Compatible Brand",
+                  "value": "mp41",
+                  "offset": 24,
+                  "length": 4
+                }
+              ]
+            },
+            {
+              "name": "moov",
+              "value": "Movie",
+              "offset": 28,
+              "length": 609,
+              "children": [
+                {
+                  "name": "Size",
+                  "value": 609,
+                  "unit": "bytes",
+                  "offset": 28,
+                  "length": 4
+                },
+                {
+                  "name": "Type",
+                  "value": "moov",
+                  "offset": 32,
+                  "length": 4
+                },
+                {
+                  "name": "mvhd",
+                  "value": "Movie Header",
+                  "offset": 36,
+                  "length": 108,
+                  "children": [
+                    {
+                      "name": "Size",
+                      "value": 108,
+                      "unit": "bytes",
+                      "offset": 36,
+                      "length": 4
+                    },
+                    {
+                      "name": "Type",
+                      "value": "mvhd",
+                      "offset": 40,
+                      "length": 4
+                    },
+                    {
+                      "name": "Version",
+                      "value": 0,
+                      "offset": 44,
+                      "length": 1
+                    },
+                    {
+                      "name": "Flags",
+                      "value": 0,
+                      "offset": 45,
+                      "length": 3
+                    },
+                    {
+                      "name": "Creation Time",
+                      "value": "0 (not set)",
+                      "offset": 48,
+                      "length": 4
+                    },
+                    {
+                      "name": "Modification Time",
+                      "value": "0 (not set)",
+                      "offset": 52,
+                      "length": 4
+                    },
+                    {
+                      "name": "Timescale",
+                      "value": 1000,
+                      "unit": "units per second",
+                      "offset": 56,
+                      "length": 4
+                    },
+                    {
+                      "name": "Duration",
+                      "value": "0 (0.000 s)",
+                      "offset": 60,
+                      "length": 4
+                    },
+                    {
+                      "name": "Rate",
+                      "value": 1,
+                      "offset": 64,
+                      "length": 4
+                    },
+                    {
+                      "name": "Volume",
+                      "value": 1,
+                      "offset": 68,
+                      "length": 2
+                    },
+                    {
+                      "name": "Matrix",
+                      "value": 36,
+                      "unit": "bytes",
+                      "offset": 80,
+                      "length": 36
+                    },
+                    {
+                      "name": "Next Track ID",
+                      "value": 2,
+                      "offset": 140,
+                      "length": 4
+                    }
+                  ]
+                },
+                {
+                  "name": "trak",
+                  "value": "Track",
+                  "offset": 144,
+                  "length": 437,
+                  "children": [
+                    {
+                      "name": "Size",
+                      "value": 437,
+                      "unit": "bytes",
+                      "offset": 144,
+                      "length": 4
+                    },
+                    {
+                      "name": "Type",
+                      "value": "trak",
+                      "offset": 148,
+                      "length": 4
+                    },
+                    {
+                      "name": "tkhd",
+                      "value": "Track Header, track 1",
+                      "offset": 152,
+                      "length": 92,
+                      "children": [
+                        {
+                          "name": "Size",
+                          "value": 92,
+                          "unit": "bytes",
+                          "offset": 152,
+                          "length": 4
+                        },
+                        {
+                          "name": "Type",
+                          "value": "tkhd",
+                          "offset": 156,
+                          "length": 4
+                        },
+                        {
+                          "name": "Version",
+                          "value": 0,
+                          "offset": 160,
+                          "length": 1
+                        },
+                        {
+                          "name": "Flags",
+                          "value": 3,
+                          "offset": 161,
+                          "length": 3
+                        },
+                        {
+                          "name": "IsEnabled",
+                          "value": true,
+                          "offset": 163,
+                          "length": 1,
+                          "bitOffset": 7,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "Creation Time",
+                          "value": "0 (not set)",
+                          "offset": 164,
+                          "length": 4
+                        },
+                        {
+                          "name": "Modification Time",
+                          "value": "0 (not set)",
+                          "offset": 168,
+                          "length": 4
+                        },
+                        {
+                          "name": "Track ID",
+                          "value": 1,
+                          "offset": 172,
+                          "length": 4
+                        },
+                        {
+                          "name": "Duration",
+                          "value": "0 (0.000 s)",
+                          "offset": 180,
+                          "length": 4
+                        },
+                        {
+                          "name": "Layer",
+                          "value": 0,
+                          "offset": 192,
+                          "length": 2
+                        },
+                        {
+                          "name": "Alternate Group",
+                          "value": 1,
+                          "offset": 194,
+                          "length": 2
+                        },
+                        {
+                          "name": "Volume",
+                          "value": 1,
+                          "offset": 196,
+                          "length": 2
+                        },
+                        {
+                          "name": "Matrix",
+                          "value": 36,
+                          "unit": "bytes",
+                          "offset": 200,
+                          "length": 36
+                        },
+                        {
+                          "name": "Width",
+                          "value": 0,
+                          "offset": 236,
+                          "length": 4
+                        },
+                        {
+                          "name": "Height",
+                          "value": 0,
+                          "offset": 240,
+                          "length": 4
+                        }
+                      ]
+                    },
+                    {
+                      "name": "mdia",
+                      "value": "Media",
+                      "offset": 244,
+                      "length": 337,
+                      "children": [
+                        {
+                          "name": "Size",
+                          "value": 337,
+                          "unit": "bytes",
+                          "offset": 244,
+                          "length": 4
+                        },
+                        {
+                          "name": "Type",
+                          "value": "mdia",
+                          "offset": 248,
+                          "length": 4
+                        },
+                        {
+                          "name": "mdhd",
+                          "value": "Media Header",
+                          "offset": 252,
+                          "length": 32,
+                          "children": [
+                            {
+                              "name": "Size",
+                              "value": 32,
+                              "unit": "bytes",
+                              "offset": 252,
+                              "length": 4
+                            },
+                            {
+                              "name": "Type",
+                              "value": "mdhd",
+                              "offset": 256,
+                              "length": 4
+                            },
+                            {
+                              "name": "Version",
+                              "value": 0,
+                              "offset": 260,
+                              "length": 1
+                            },
+                            {
+                              "name": "Flags",
+                              "value": 0,
+                              "offset": 261,
+                              "length": 3
+                            },
+                            {
+                              "name": "Creation Time",
+                              "value": "0 (not set)",
+                              "offset": 264,
+                              "length": 4
+                            },
+                            {
+                              "name": "Modification Time",
+                              "value": "0 (not set)",
+                              "offset": 268,
+                              "length": 4
+                            },
+                            {
+                              "name": "Timescale",
+                              "value": 44100,
+                              "unit": "units per second",
+                              "offset": 272,
+                              "length": 4
+                            },
+                            {
+                              "name": "Duration",
+                              "value": "0 (0.000 s)",
+                              "offset": 276,
+                              "length": 4
+                            },
+                            {
+                              "name": "Language",
+                              "value": "und",
+                              "offset": 280,
+                              "length": 2
+                            },
+                            {
+                              "name": "Quality",
+                              "value": 0,
+                              "offset": 282,
+                              "length": 2
+                            }
+                          ]
+                        },
+                        {
+                          "name": "hdlr",
+                          "value": "soun (sound)",
+                          "offset": 284,
+                          "length": 45,
+                          "children": [
+                            {
+                              "name": "Size",
+                              "value": 45,
+                              "unit": "bytes",
+                              "offset": 284,
+                              "length": 4
+                            },
+                            {
+                              "name": "Type",
+                              "value": "hdlr",
+                              "offset": 288,
+                              "length": 4
+                            },
+                            {
+                              "name": "Version",
+                              "value": 0,
+                              "offset": 292,
+                              "length": 1
+                            },
+                            {
+                              "name": "Flags",
+                              "value": 0,
+                              "offset": 293,
+                              "length": 3
+                            },
+                            {
+                              "name": "Component Type",
+                              "value": "....",
+                              "offset": 296,
+                              "length": 4
+                            },
+                            {
+                              "name": "Handler Type",
+                              "value": "soun",
+                              "offset": 300,
+                              "length": 4
+                            },
+                            {
+                              "name": "Name",
+                              "value": "SoundHandler",
+                              "offset": 316,
+                              "length": 13
+                            }
+                          ]
+                        },
+                        {
+                          "name": "minf",
+                          "value": "Media Information",
+                          "offset": 329,
+                          "length": 252,
+                          "children": [
+                            {
+                              "name": "Size",
+                              "value": 252,
+                              "unit": "bytes",
+                              "offset": 329,
+                              "length": 4
+                            },
+                            {
+                              "name": "Type",
+                              "value": "minf",
+                              "offset": 333,
+                              "length": 4
+                            },
+                            {
+                              "name": "smhd",
+                              "value": "Sound Media Header",
+                              "offset": 337,
+                              "length": 16,
+                              "children": [
+                                {
+                                  "name": "Size",
+                                  "value": 16,
+                                  "unit": "bytes",
+                                  "offset": 337,
+                                  "length": 4
+                                },
+                                {
+                                  "name": "Type",
+                                  "value": "smhd",
+                                  "offset": 341,
+                                  "length": 4
+                                },
+                                {
+                                  "name": "Version",
+                                  "value": 0,
+                                  "offset": 345,
+                                  "length": 1
+                                },
+                                {
+                                  "name": "Flags",
+                                  "value": 0,
+                                  "offset": 346,
+                                  "length": 3
+                                },
+                                {
+                                  "name": "Balance",
+                                  "value": 0,
+                                  "offset": 349,
+                                  "length": 2
+                                },
+                                {
+                                  "name": "Reserved",
+                                  "value": 0,
+                                  "offset": 351,
+                                  "length": 2
+                                }
+                              ]
+                            },
+                            {
+                              "name": "dinf",
+                              "value": "Data Information",
+                              "offset": 353,
+                              "length": 46,
+                              "children": [
+                                {
+                                  "name": "Size",
+                                  "value": 46,
+                                  "unit": "bytes",
+                                  "offset": 353,
+                                  "length": 4
+                                },
+                                {
+                                  "name": "Type",
+                                  "value": "dinf",
+                                  "offset": 357,
+                                  "length": 4
+                                },
+                                {
+                                  "name": "dref",
+                                  "value": "Data Reference",
+                                  "offset": 361,
+                                  "length": 38,
+                                  "children": [
+                                    {
+                                      "name": "Size",
+                                      "value": 38,
+                                      "unit": "bytes",
+                                      "offset": 361,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Type",
+                                      "value": "dref",
+                                      "offset": 365,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Version",
+                                      "value": 0,
+                                      "offset": 369,
+                                      "length": 1
+                                    },
+                                    {
+                                      "name": "Flags",
+                                      "value": 0,
+                                      "offset": 370,
+                                      "length": 3
+                                    },
+                                    {
+                                      "name": "Entries",
+                                      "value": 1,
+                                      "offset": 373,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "url ",
+                                      "value": "media data elsewhere",
+                                      "offset": 377,
+                                      "length": 22,
+                                      "children": [
+                                        {
+                                          "name": "Size",
+                                          "value": 22,
+                                          "unit": "bytes",
+                                          "offset": 377,
+                                          "length": 4
+                                        },
+                                        {
+                                          "name": "Type",
+                                          "value": "url ",
+                                          "offset": 381,
+                                          "length": 4
+                                        },
+                                        {
+                                          "name": "Version",
+                                          "value": 0,
+                                          "offset": 385,
+                                          "length": 1
+                                        },
+                                        {
+                                          "name": "Flags",
+                                          "value": 0,
+                                          "offset": 386,
+                                          "length": 3
+                                        },
+                                        {
+                                          "name": "Location",
+                                          "value": "media.bin",
+                                          "offset": 389,
+                                          "length": 10
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "stbl",
+                              "value": "Sample Table",
+                              "offset": 399,
+                              "length": 182,
+                              "children": [
+                                {
+                                  "name": "Size",
+                                  "value": 182,
+                                  "unit": "bytes",
+                                  "offset": 399,
+                                  "length": 4
+                                },
+                                {
+                                  "name": "Type",
+                                  "value": "stbl",
+                                  "offset": 403,
+                                  "length": 4
+                                },
+                                {
+                                  "name": "stsd",
+                                  "value": "Sample Description",
+                                  "offset": 407,
+                                  "length": 106,
+                                  "children": [
+                                    {
+                                      "name": "Size",
+                                      "value": 106,
+                                      "unit": "bytes",
+                                      "offset": 407,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Type",
+                                      "value": "stsd",
+                                      "offset": 411,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Version",
+                                      "value": 0,
+                                      "offset": 415,
+                                      "length": 1
+                                    },
+                                    {
+                                      "name": "Flags",
+                                      "value": 0,
+                                      "offset": 416,
+                                      "length": 3
+                                    },
+                                    {
+                                      "name": "Entries",
+                                      "value": 1,
+                                      "offset": 419,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "mp4a",
+                                      "value": "mp4a (MPEG-4 audio)",
+                                      "offset": 423,
+                                      "length": 90,
+                                      "children": [
+                                        {
+                                          "name": "Size",
+                                          "value": 90,
+                                          "unit": "bytes",
+                                          "offset": 423,
+                                          "length": 4
+                                        },
+                                        {
+                                          "name": "Type",
+                                          "value": "mp4a",
+                                          "offset": 427,
+                                          "length": 4
+                                        },
+                                        {
+                                          "name": "Reserved",
+                                          "value": 6,
+                                          "unit": "bytes",
+                                          "offset": 431,
+                                          "length": 6
+                                        },
+                                        {
+                                          "name": "Data Reference Index",
+                                          "value": 1,
+                                          "offset": 437,
+                                          "length": 2
+                                        },
+                                        {
+                                          "name": "Version",
+                                          "value": 0,
+                                          "offset": 439,
+                                          "length": 2
+                                        },
+                                        {
+                                          "name": "Revision Level",
+                                          "value": 0,
+                                          "offset": 441,
+                                          "length": 2
+                                        },
+                                        {
+                                          "name": "Vendor",
+                                          "value": "....",
+                                          "offset": 443,
+                                          "length": 4
+                                        },
+                                        {
+                                          "name": "Channels",
+                                          "value": 2,
+                                          "offset": 447,
+                                          "length": 2
+                                        },
+                                        {
+                                          "name": "Sample Size",
+                                          "value": 16,
+                                          "unit": "bits",
+                                          "offset": 449,
+                                          "length": 2
+                                        },
+                                        {
+                                          "name": "Compression ID",
+                                          "value": 0,
+                                          "offset": 451,
+                                          "length": 2
+                                        },
+                                        {
+                                          "name": "Packet Size",
+                                          "value": 0,
+                                          "offset": 453,
+                                          "length": 2
+                                        },
+                                        {
+                                          "name": "Sample Rate",
+                                          "value": 44100,
+                                          "unit": "Hz",
+                                          "offset": 455,
+                                          "length": 4
+                                        },
+                                        {
+                                          "name": "esds",
+                                          "value": "Elementary Stream Descriptor",
+                                          "offset": 459,
+                                          "length": 54,
+                                          "children": [
+                                            {
+                                              "name": "Size",
+                                              "value": 54,
+                                              "unit": "bytes",
+                                              "offset": 459,
+                                              "length": 4
+                                            },
+                                            {
+                                              "name": "Type",
+                                              "value": "esds",
+                                              "offset": 463,
+                                              "length": 4
+                                            },
+                                            {
+                                              "name": "Version",
+                                              "value": 0,
+                                              "offset": 467,
+                                              "length": 1
+                                            },
+                                            {
+                                              "name": "Flags",
+                                              "value": 0,
+                                              "offset": 468,
+                                              "length": 3
+                                            },
+                                            {
+                                              "name": "ES_Descriptor",
+                                              "offset": 471,
+                                              "length": 42,
+                                              "children": [
+                                                {
+                                                  "name": "Tag",
+                                                  "value": 3,
+                                                  "offset": 471,
+                                                  "length": 1
+                                                },
+                                                {
+                                                  "name": "Length",
+                                                  "value": 37,
+                                                  "unit": "bytes",
+                                                  "offset": 472,
+                                                  "length": 4
+                                                },
+                                                {
+                                                  "name": "ES ID",
+                                                  "value": 1,
+                                                  "offset": 476,
+                                                  "length": 2
+                                                },
+                                                {
+                                                  "name": "Flags",
+                                                  "value": 0,
+                                                  "offset": 478,
+                                                  "length": 1
+                                                },
+                                                {
+                                                  "name": "DecoderConfigDescriptor",
+                                                  "value": "0x40 (MPEG-4 audio)",
+                                                  "offset": 479,
+                                                  "length": 28,
+                                                  "children": [
+                                                    {
+                                                      "name": "Tag",
+                                                      "value": 4,
+                                                      "offset": 479,
+                                                      "length": 1
+                                                    },
+                                                    {
+                                                      "name": "Length",
+                                                      "value": 23,
+                                                      "unit": "bytes",
+                                                      "offset": 480,
+                                                      "length": 4
+                                                    },
+                                                    {
+                                                      "name": "Object Type Indication",
+                                                      "value": "0x40 (MPEG-4 audio)",
+                                                      "offset": 484,
+                                                      "length": 1
+                                                    },
+                                                    {
+                                                      "name": "Stream Type",
+                                                      "value": "5 (audio)",
+                                                      "offset": 485,
+                                                      "length": 1
+                                                    },
+                                                    {
+                                                      "name": "Buffer Size",
+                                                      "value": 0,
+                                                      "unit": "bytes",
+                                                      "offset": 486,
+                                                      "length": 3
+                                                    },
+                                                    {
+                                                      "name": "Maximum Bitrate",
+                                                      "value": 0,
+                                                      "unit": "bit/s",
+                                                      "offset": 489,
+                                                      "length": 4
+                                                    },
+                                                    {
+                                                      "name": "Average Bitrate",
+                                                      "value": "0 (variable bitrate)",
+                                                      "offset": 493,
+                                                      "length": 4
+                                                    },
+                                                    {
+                                                      "name": "DecoderSpecificInfo",
+                                                      "value": 5,
+                                                      "unit": "bytes",
+                                                      "offset": 497,
+                                                      "length": 10,
+                                                      "children": [
+                                                        {
+                                                          "name": "Tag",
+                                                          "value": 5,
+                                                          "offset": 497,
+                                                          "length": 1
+                                                        },
+                                                        {
+                                                          "name": "Length",
+                                                          "value": 5,
+                                                          "unit": "bytes",
+                                                          "offset": 498,
+                                                          "length": 4
+                                                        }
+                                                      ]
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "name": "SLConfigDescriptor",
+                                                  "offset": 507,
+                                                  "length": 6,
+                                                  "children": [
+                                                    {
+                                                      "name": "Tag",
+                                                      "value": 6,
+                                                      "offset": 507,
+                                                      "length": 1
+                                                    },
+                                                    {
+                                                      "name": "Length",
+                                                      "value": 1,
+                                                      "unit": "bytes",
+                                                      "offset": 508,
+                                                      "length": 4
+                                                    },
+                                                    {
+                                                      "name": "Predefined",
+                                                      "value": "2 (MP4 files)",
+                                                      "offset": 512,
+                                                      "length": 1
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "stts",
+                                  "value": "0 samples, 0 (0.000 s)",
+                                  "offset": 513,
+                                  "length": 16,
+                                  "children": [
+                                    {
+                                      "name": "Size",
+                                      "value": 16,
+                                      "unit": "bytes",
+                                      "offset": 513,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Type",
+                                      "value": "stts",
+                                      "offset": 517,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Version",
+                                      "value": 0,
+                                      "offset": 521,
+                                      "length": 1
+                                    },
+                                    {
+                                      "name": "Flags",
+                                      "value": 0,
+                                      "offset": 522,
+                                      "length": 3
+                                    },
+                                    {
+                                      "name": "Entries",
+                                      "value": 0,
+                                      "offset": 525,
+                                      "length": 4
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "stsc",
+                                  "value": "Sample to Chunk",
+                                  "offset": 529,
+                                  "length": 16,
+                                  "children": [
+                                    {
+                                      "name": "Size",
+                                      "value": 16,
+                                      "unit": "bytes",
+                                      "offset": 529,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Type",
+                                      "value": "stsc",
+                                      "offset": 533,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Version",
+                                      "value": 0,
+                                      "offset": 537,
+                                      "length": 1
+                                    },
+                                    {
+                                      "name": "Flags",
+                                      "value": 0,
+                                      "offset": 538,
+                                      "length": 3
+                                    },
+                                    {
+                                      "name": "Entries",
+                                      "value": 0,
+                                      "offset": 541,
+                                      "length": 4
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "stsz",
+                                  "value": 0,
+                                  "unit": "samples",
+                                  "offset": 545,
+                                  "length": 20,
+                                  "children": [
+                                    {
+                                      "name": "Size",
+                                      "value": 20,
+                                      "unit": "bytes",
+                                      "offset": 545,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Type",
+                                      "value": "stsz",
+                                      "offset": 549,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Version",
+                                      "value": 0,
+                                      "offset": 553,
+                                      "length": 1
+                                    },
+                                    {
+                                      "name": "Flags",
+                                      "value": 0,
+                                      "offset": 554,
+                                      "length": 3
+                                    },
+                                    {
+                                      "name": "Sample Size",
+                                      "value": 0,
+                                      "unit": "bytes",
+                                      "offset": 557,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Sample Count",
+                                      "value": 0,
+                                      "offset": 561,
+                                      "length": 4
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "stco",
+                                  "value": 0,
+                                  "unit": "chunks",
+                                  "offset": 565,
+                                  "length": 16,
+                                  "children": [
+                                    {
+                                      "name": "Size",
+                                      "value": 16,
+                                      "unit": "bytes",
+                                      "offset": 565,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Type",
+                                      "value": "stco",
+                                      "offset": 569,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Version",
+                                      "value": 0,
+                                      "offset": 573,
+                                      "length": 1
+                                    },
+                                    {
+                                      "name": "Flags",
+                                      "value": 0,
+                                      "offset": 574,
+                                      "length": 3
+                                    },
+                                    {
+                                      "name": "Entries",
+                                      "value": 0,
+                                      "offset": 577,
+                                      "length": 4
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "mvex",
+                  "value": "Movie Extends",
+                  "offset": 581,
+                  "length": 56,
+                  "children": [
+                    {
+                      "name": "Size",
+                      "value": 56,
+                      "unit": "bytes",
+                      "offset": 581,
+                      "length": 4
+                    },
+                    {
+                      "name": "Type",
+                      "value": "mvex",
+                      "offset": 585,
+                      "length": 4
+                    },
+                    {
+                      "name": "mehd",
+                      "value": "Movie Extends Header",
+                      "offset": 589,
+                      "length": 16,
+                      "children": [
+                        {
+                          "name": "Size",
+                          "value": 16,
+                          "unit": "bytes",
+                          "offset": 589,
+                          "length": 4
+                        },
+                        {
+                          "name": "Type",
+                          "value": "mehd",
+                          "offset": 593,
+                          "length": 4
+                        },
+                        {
+                          "name": "Version",
+                          "value": 0,
+                          "offset": 597,
+                          "length": 1
+                        },
+                        {
+                          "name": "Flags",
+                          "value": 0,
+                          "offset": 598,
+                          "length": 3
+                        },
+                        {
+                          "name": "Fragment Duration",
+                          "value": "696 (0.696 s)",
+                          "offset": 601,
+                          "length": 4
+                        }
+                      ]
+                    },
+                    {
+                      "name": "trex",
+                      "value": "Track Extends, track 1",
+                      "offset": 605,
+                      "length": 32,
+                      "children": [
+                        {
+                          "name": "Size",
+                          "value": 32,
+                          "unit": "bytes",
+                          "offset": 605,
+                          "length": 4
+                        },
+                        {
+                          "name": "Type",
+                          "value": "trex",
+                          "offset": 609,
+                          "length": 4
+                        },
+                        {
+                          "name": "Version",
+                          "value": 0,
+                          "offset": 613,
+                          "length": 1
+                        },
+                        {
+                          "name": "Flags",
+                          "value": 0,
+                          "offset": 614,
+                          "length": 3
+                        },
+                        {
+                          "name": "Track ID",
+                          "value": 1,
+                          "offset": 617,
+                          "length": 4
+                        },
+                        {
+                          "name": "Default Sample Description Index",
+                          "value": 1,
+                          "offset": 621,
+                          "length": 4
+                        },
+                        {
+                          "name": "Default Sample Duration",
+                          "value": 1024,
+                          "offset": 625,
+                          "length": 4
+                        },
+                        {
+                          "name": "Default Sample Size",
+                          "value": 0,
+                          "unit": "bytes",
+                          "offset": 629,
+                          "length": 4
+                        },
+                        {
+                          "name": "Default Sample Flags",
+                          "value": 0,
+                          "offset": 633,
+                          "length": 4
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "moof",
+              "value": "Movie Fragment",
+              "offset": 637,
+              "length": 136,
+              "children": [
+                {
+                  "name": "Size",
+                  "value": 136,
+                  "unit": "bytes",
+                  "offset": 637,
+                  "length": 4
+                },
+                {
+                  "name": "Type",
+                  "value": "moof",
+                  "offset": 641,
+                  "length": 4
+                },
+                {
+                  "name": "mfhd",
+                  "value": "Movie Fragment Header, sequence 1",
+                  "offset": 645,
+                  "length": 16,
+                  "children": [
+                    {
+                      "name": "Size",
+                      "value": 16,
+                      "unit": "bytes",
+                      "offset": 645,
+                      "length": 4
+                    },
+                    {
+                      "name": "Type",
+                      "value": "mfhd",
+                      "offset": 649,
+                      "length": 4
+                    },
+                    {
+                      "name": "Version",
+                      "value": 0,
+                      "offset": 653,
+                      "length": 1
+                    },
+                    {
+                      "name": "Flags",
+                      "value": 0,
+                      "offset": 654,
+                      "length": 3
+                    },
+                    {
+                      "name": "Sequence Number",
+                      "value": 1,
+                      "offset": 657,
+                      "length": 4
+                    }
+                  ]
+                },
+                {
+                  "name": "traf",
+                  "value": "Track Fragment",
+                  "offset": 661,
+                  "length": 112,
+                  "children": [
+                    {
+                      "name": "Size",
+                      "value": 112,
+                      "unit": "bytes",
+                      "offset": 661,
+                      "length": 4
+                    },
+                    {
+                      "name": "Type",
+                      "value": "traf",
+                      "offset": 665,
+                      "length": 4
+                    },
+                    {
+                      "name": "tfhd",
+                      "value": "Track Fragment Header, track 1",
+                      "offset": 669,
+                      "length": 24,
+                      "children": [
+                        {
+                          "name": "Size",
+                          "value": 24,
+                          "unit": "bytes",
+                          "offset": 669,
+                          "length": 4
+                        },
+                        {
+                          "name": "Type",
+                          "value": "tfhd",
+                          "offset": 673,
+                          "length": 4
+                        },
+                        {
+                          "name": "Version",
+                          "value": 0,
+                          "offset": 677,
+                          "length": 1
+                        },
+                        {
+                          "name": "Flags",
+                          "value": 131073,
+                          "offset": 678,
+                          "length": 3
+                        },
+                        {
+                          "name": "Track ID",
+                          "value": 1,
+                          "offset": 681,
+                          "length": 4
+                        },
+                        {
+                          "name": "Base Data Offset",
+                          "value": 1048576,
+                          "offset": 685,
+                          "length": 8
+                        }
+                      ]
+                    },
+                    {
+                      "name": "tfdt",
+                      "value": "Track Fragment Decode Time",
+                      "offset": 693,
+                      "length": 20,
+                      "children": [
+                        {
+                          "name": "Size",
+                          "value": 20,
+                          "unit": "bytes",
+                          "offset": 693,
+                          "length": 4
+                        },
+                        {
+                          "name": "Type",
+                          "value": "tfdt",
+                          "offset": 697,
+                          "length": 4
+                        },
+                        {
+                          "name": "Version",
+                          "value": 1,
+                          "offset": 701,
+                          "length": 1
+                        },
+                        {
+                          "name": "Flags",
+                          "value": 0,
+                          "offset": 702,
+                          "length": 3
+                        },
+                        {
+                          "name": "Base Media Decode Time",
+                          "value": 0,
+                          "offset": 705,
+                          "length": 8
+                        }
+                      ]
+                    },
+                    {
+                      "name": "trun",
+                      "value": 10,
+                      "unit": "samples",
+                      "offset": 713,
+                      "length": 60,
+                      "children": [
+                        {
+                          "name": "Size",
+                          "value": 60,
+                          "unit": "bytes",
+                          "offset": 713,
+                          "length": 4
+                        },
+                        {
+                          "name": "Type",
+                          "value": "trun",
+                          "offset": 717,
+                          "length": 4
+                        },
+                        {
+                          "name": "Version",
+                          "value": 0,
+                          "offset": 721,
+                          "length": 1
+                        },
+                        {
+                          "name": "Flags",
+                          "value": 513,
+                          "offset": 722,
+                          "length": 3
+                        },
+                        {
+                          "name": "Sample Count",
+                          "value": 10,
+                          "offset": 725,
+                          "length": 4
+                        },
+                        {
+                          "name": "Data Offset",
+                          "value": 144,
+                          "unit": "bytes",
+                          "offset": 729,
+                          "length": 4
+                        },
+                        {
+                          "name": "Sample",
+                          "value": 6,
+                          "unit": "bytes",
+                          "offset": 733,
+                          "length": 4,
+                          "children": [
+                            {
+                              "name": "Size",
+                              "value": 6,
+                              "unit": "bytes",
+                              "offset": 733,
+                              "length": 4
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Sample",
+                          "value": 45,
+                          "unit": "bytes",
+                          "offset": 737,
+                          "length": 4,
+                          "children": [
+                            {
+                              "name": "Size",
+                              "value": 45,
+                              "unit": "bytes",
+                              "offset": 737,
+                              "length": 4
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Sample",
+                          "value": 42,
+                          "unit": "bytes",
+                          "offset": 741,
+                          "length": 4,
+                          "children": [
+                            {
+                              "name": "Size",
+                              "value": 42,
+                              "unit": "bytes",
+                              "offset": 741,
+                              "length": 4
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Sample",
+                          "value": 39,
+                          "unit": "bytes",
+                          "offset": 745,
+                          "length": 4,
+                          "children": [
+                            {
+                              "name": "Size",
+                              "value": 39,
+                              "unit": "bytes",
+                              "offset": 745,
+                              "length": 4
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Sample",
+                          "value": 36,
+                          "unit": "bytes",
+                          "offset": 749,
+                          "length": 4,
+                          "children": [
+                            {
+                              "name": "Size",
+                              "value": 36,
+                              "unit": "bytes",
+                              "offset": 749,
+                              "length": 4
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Sample",
+                          "value": 33,
+                          "unit": "bytes",
+                          "offset": 753,
+                          "length": 4,
+                          "children": [
+                            {
+                              "name": "Size",
+                              "value": 33,
+                              "unit": "bytes",
+                              "offset": 753,
+                              "length": 4
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Sample",
+                          "value": 30,
+                          "unit": "bytes",
+                          "offset": 757,
+                          "length": 4,
+                          "children": [
+                            {
+                              "name": "Size",
+                              "value": 30,
+                              "unit": "bytes",
+                              "offset": 757,
+                              "length": 4
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Sample",
+                          "value": 27,
+                          "unit": "bytes",
+                          "offset": 761,
+                          "length": 4,
+                          "children": [
+                            {
+                              "name": "Size",
+                              "value": 27,
+                              "unit": "bytes",
+                              "offset": 761,
+                              "length": 4
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Sample",
+                          "value": 24,
+                          "unit": "bytes",
+                          "offset": 765,
+                          "length": 4,
+                          "children": [
+                            {
+                              "name": "Size",
+                              "value": 24,
+                              "unit": "bytes",
+                              "offset": 765,
+                              "length": 4
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Sample",
+                          "value": 20,
+                          "unit": "bytes",
+                          "offset": 769,
+                          "length": 4,
+                          "children": [
+                            {
+                              "name": "Size",
+                              "value": 20,
+                              "unit": "bytes",
+                              "offset": 769,
+                              "length": 4
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "mdat",
+              "value": "Media Data",
+              "offset": 773,
+              "length": 310,
+              "children": [
+                {
+                  "name": "Size",
+                  "value": 310,
+                  "unit": "bytes",
+                  "offset": 773,
+                  "length": 4
+                },
+                {
+                  "name": "Type",
+                  "value": "mdat",
+                  "offset": 777,
+                  "length": 4
+                },
+                {
+                  "name": "Data",
+                  "value": 302,
+                  "unit": "bytes",
+                  "offset": 781,
+                  "length": 302
+                }
+              ]
+            },
+            {
+              "name": "moof",
+              "value": "Movie Fragment",
+              "offset": 1083,
+              "length": 136,
+              "children": [
+                {
+                  "name": "Size",
+                  "value": 136,
+                  "unit": "bytes",
+                  "offset": 1083,
+                  "length": 4
+                },
+                {
+                  "name": "Type",
+                  "value": "moof",
+                  "offset": 1087,
+                  "length": 4
+                },
+                {
+                  "name": "mfhd",
+                  "value": "Movie Fragment Header, sequence 2",
+                  "offset": 1091,
+                  "length": 16,
+                  "children": [
+                    {
+                      "name": "Size",
+                      "value": 16,
+                      "unit": "bytes",
+                      "offset": 1091,
+                      "length": 4
+                    },
+                    {
+                      "name": "Type",
+                      "value": "mfhd",
+                      "offset": 1095,
+                      "length": 4
+                    },
+                    {
+                      "name": "Version",
+                      "value": 0,
+                      "offset": 1099,
+                      "length": 1
+                    },
+                    {
+                      "name": "Flags",
+                      "value": 0,
+                      "offset": 1100,
+                      "length": 3
+                    },
+                    {
+                      "name": "Sequence Number",
+                      "value": 2,
+                      "offset": 1103,
+                      "length": 4
+                    }
+                  ]
+                },
+                {
+                  "name": "traf",
+                  "value": "Track Fragment",
+                  "offset": 1107,
+                  "length": 112,
+                  "children": [
+                    {
+                      "name": "Size",
+                      "value": 112,
+                      "unit": "bytes",
+                      "offset": 1107,
+                      "length": 4
+                    },
+                    {
+                      "name": "Type",
+                      "value": "traf",
+                      "offset": 1111,
+                      "length": 4
+                    },
+                    {
+                      "name": "tfhd",
+                      "value": "Track Fragment Header, track 1",
+                      "offset": 1115,
+                      "length": 24,
+                      "children": [
+                        {
+                          "name": "Size",
+                          "value": 24,
+                          "unit": "bytes",
+                          "offset": 1115,
+                          "length": 4
+                        },
+                        {
+                          "name": "Type",
+                          "value": "tfhd",
+                          "offset": 1119,
+                          "length": 4
+                        },
+                        {
+                          "name": "Version",
+                          "value": 0,
+                          "offset": 1123,
+                          "length": 1
+                        },
+                        {
+                          "name": "Flags",
+                          "value": 131073,
+                          "offset": 1124,
+                          "length": 3
+                        },
+                        {
+                          "name": "Track ID",
+                          "value": 1,
+                          "offset": 1127,
+                          "length": 4
+                        },
+                        {
+                          "name": "Base Data Offset",
+                          "value": 1048576,
+                          "offset": 1131,
+                          "length": 8
+                        }
+                      ]
+                    },
+                    {
+                      "name": "tfdt",
+                      "value": "Track Fragment Decode Time",
+                      "offset": 1139,
+                      "length": 20,
+                      "children": [
+                        {
+                          "name": "Size",
+                          "value": 20,
+                          "unit": "bytes",
+                          "offset": 1139,
+                          "length": 4
+                        },
+                        {
+                          "name": "Type",
+                          "value": "tfdt",
+                          "offset": 1143,
+                          "length": 4
+                        },
+                        {
+                          "name": "Version",
+                          "value": 1,
+                          "offset": 1147,
+                          "length": 1
+                        },
+                        {
+                          "name": "Flags",
+                          "value": 0,
+                          "offset": 1148,
+                          "length": 3
+                        },
+                        {
+                          "name": "Base Media Decode Time",
+                          "value": 10240,
+                          "offset": 1151,
+                          "length": 8
+                        }
+                      ]
+                    },
+                    {
+                      "name": "trun",
+                      "value": 10,
+                      "unit": "samples",
+                      "offset": 1159,
+                      "length": 60,
+                      "children": [
+                        {
+                          "name": "Size",
+                          "value": 60,
+                          "unit": "bytes",
+                          "offset": 1159,
+                          "length": 4
+                        },
+                        {
+                          "name": "Type",
+                          "value": "trun",
+                          "offset": 1163,
+                          "length": 4
+                        },
+                        {
+                          "name": "Version",
+                          "value": 0,
+                          "offset": 1167,
+                          "length": 1
+                        },
+                        {
+                          "name": "Flags",
+                          "value": 513,
+                          "offset": 1168,
+                          "length": 3
+                        },
+                        {
+                          "name": "Sample Count",
+                          "value": 10,
+                          "offset": 1171,
+                          "length": 4
+                        },
+                        {
+                          "name": "Data Offset",
+                          "value": 144,
+                          "unit": "bytes",
+                          "offset": 1175,
+                          "length": 4
+                        },
+                        {
+                          "name": "Sample",
+                          "value": 17,
+                          "unit": "bytes",
+                          "offset": 1179,
+                          "length": 4,
+                          "children": [
+                            {
+                              "name": "Size",
+                              "value": 17,
+                              "unit": "bytes",
+                              "offset": 1179,
+                              "length": 4
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Sample",
+                          "value": 14,
+                          "unit": "bytes",
+                          "offset": 1183,
+                          "length": 4,
+                          "children": [
+                            {
+                              "name": "Size",
+                              "value": 14,
+                              "unit": "bytes",
+                              "offset": 1183,
+                              "length": 4
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Sample",
+                          "value": 11,
+                          "unit": "bytes",
+                          "offset": 1187,
+                          "length": 4,
+                          "children": [
+                            {
+                              "name": "Size",
+                              "value": 11,
+                              "unit": "bytes",
+                              "offset": 1187,
+                              "length": 4
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Sample",
+                          "value": 8,
+                          "unit": "bytes",
+                          "offset": 1191,
+                          "length": 4,
+                          "children": [
+                            {
+                              "name": "Size",
+                              "value": 8,
+                              "unit": "bytes",
+                              "offset": 1191,
+                              "length": 4
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Sample",
+                          "value": 46,
+                          "unit": "bytes",
+                          "offset": 1195,
+                          "length": 4,
+                          "children": [
+                            {
+                              "name": "Size",
+                              "value": 46,
+                              "unit": "bytes",
+                              "offset": 1195,
+                              "length": 4
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Sample",
+                          "value": 43,
+                          "unit": "bytes",
+                          "offset": 1199,
+                          "length": 4,
+                          "children": [
+                            {
+                              "name": "Size",
+                              "value": 43,
+                              "unit": "bytes",
+                              "offset": 1199,
+                              "length": 4
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Sample",
+                          "value": 40,
+                          "unit": "bytes",
+                          "offset": 1203,
+                          "length": 4,
+                          "children": [
+                            {
+                              "name": "Size",
+                              "value": 40,
+                              "unit": "bytes",
+                              "offset": 1203,
+                              "length": 4
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Sample",
+                          "value": 37,
+                          "unit": "bytes",
+                          "offset": 1207,
+                          "length": 4,
+                          "children": [
+                            {
+                              "name": "Size",
+                              "value": 37,
+                              "unit": "bytes",
+                              "offset": 1207,
+                              "length": 4
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Sample",
+                          "value": 34,
+                          "unit": "bytes",
+                          "offset": 1211,
+                          "length": 4,
+                          "children": [
+                            {
+                              "name": "Size",
+                              "value": 34,
+                              "unit": "bytes",
+                              "offset": 1211,
+                              "length": 4
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Sample",
+                          "value": 31,
+                          "unit": "bytes",
+                          "offset": 1215,
+                          "length": 4,
+                          "children": [
+                            {
+                              "name": "Size",
+                              "value": 31,
+                              "unit": "bytes",
+                              "offset": 1215,
+                              "length": 4
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "mdat",
+              "value": "Media Data",
+              "offset": 1219,
+              "length": 289,
+              "children": [
+                {
+                  "name": "Size",
+                  "value": 289,
+                  "unit": "bytes",
+                  "offset": 1219,
+                  "length": 4
+                },
+                {
+                  "name": "Type",
+                  "value": "mdat",
+                  "offset": 1223,
+                  "length": 4
+                },
+                {
+                  "name": "Data",
+                  "value": 281,
+                  "unit": "bytes",
+                  "offset": 1227,
+                  "length": 281
+                }
+              ]
+            },
+            {
+              "name": "moof",
+              "value": "Movie Fragment",
+              "offset": 1508,
+              "length": 136,
+              "children": [
+                {
+                  "name": "Size",
+                  "value": 136,
+                  "unit": "bytes",
+                  "offset": 1508,
+                  "length": 4
+                },
+                {
+                  "name": "Type",
+                  "value": "moof",
+                  "offset": 1512,
+                  "length": 4
+                },
+                {
+                  "name": "mfhd",
+                  "value": "Movie Fragment Header, sequence 3",
+                  "offset": 1516,
+                  "length": 16,
+                  "children": [
+                    {
+                      "name": "Size",
+                      "value": 16,
+                      "unit": "bytes",
+                      "offset": 1516,
+                      "length": 4
+                    },
+                    {
+                      "name": "Type",
+                      "value": "mfhd",
+                      "offset": 1520,
+                      "length": 4
+                    },
+                    {
+                      "name": "Version",
+                      "value": 0,
+                      "offset": 1524,
+                      "length": 1
+                    },
+                    {
+                      "name": "Flags",
+                      "value": 0,
+                      "offset": 1525,
+                      "length": 3
+                    },
+                    {
+                      "name": "Sequence Number",
+                      "value": 3,
+                      "offset": 1528,
+                      "length": 4
+                    }
+                  ]
+                },
+                {
+                  "name": "traf",
+                  "value": "Track Fragment",
+                  "offset": 1532,
+                  "length": 112,
+                  "children": [
+                    {
+                      "name": "Size",
+                      "value": 112,
+                      "unit": "bytes",
+                      "offset": 1532,
+                      "length": 4
+                    },
+                    {
+                      "name": "Type",
+                      "value": "traf",
+                      "offset": 1536,
+                      "length": 4
+                    },
+                    {
+                      "name": "tfhd",
+                      "value": "Track Fragment Header, track 1",
+                      "offset": 1540,
+                      "length": 24,
+                      "children": [
+                        {
+                          "name": "Size",
+                          "value": 24,
+                          "unit": "bytes",
+                          "offset": 1540,
+                          "length": 4
+                        },
+                        {
+                          "name": "Type",
+                          "value": "tfhd",
+                          "offset": 1544,
+                          "length": 4
+                        },
+                        {
+                          "name": "Version",
+                          "value": 0,
+                          "offset": 1548,
+                          "length": 1
+                        },
+                        {
+                          "name": "Flags",
+                          "value": 131073,
+                          "offset": 1549,
+                          "length": 3
+                        },
+                        {
+                          "name": "Track ID",
+                          "value": 1,
+                          "offset": 1552,
+                          "length": 4
+                        },
+                        {
+                          "name": "Base Data Offset",
+                          "value": 1048576,
+                          "offset": 1556,
+                          "length": 8
+                        }
+                      ]
+                    },
+                    {
+                      "name": "tfdt",
+                      "value": "Track Fragment Decode Time",
+                      "offset": 1564,
+                      "length": 20,
+                      "children": [
+                        {
+                          "name": "Size",
+                          "value": 20,
+                          "unit": "bytes",
+                          "offset": 1564,
+                          "length": 4
+                        },
+                        {
+                          "name": "Type",
+                          "value": "tfdt",
+                          "offset": 1568,
+                          "length": 4
+                        },
+                        {
+                          "name": "Version",
+                          "value": 1,
+                          "offset": 1572,
+                          "length": 1
+                        },
+                        {
+                          "name": "Flags",
+                          "value": 0,
+                          "offset": 1573,
+                          "length": 3
+                        },
+                        {
+                          "name": "Base Media Decode Time",
+                          "value": 20480,
+                          "offset": 1576,
+                          "length": 8
+                        }
+                      ]
+                    },
+                    {
+                      "name": "trun",
+                      "value": 10,
+                      "unit": "samples",
+                      "offset": 1584,
+                      "length": 60,
+                      "children": [
+                        {
+                          "name": "Size",
+                          "value": 60,
+                          "unit": "bytes",
+                          "offset": 1584,
+                          "length": 4
+                        },
+                        {
+                          "name": "Type",
+                          "value": "trun",
+                          "offset": 1588,
+                          "length": 4
+                        },
+                        {
+                          "name": "Version",
+                          "value": 0,
+                          "offset": 1592,
+                          "length": 1
+                        },
+                        {
+                          "name": "Flags",
+                          "value": 513,
+                          "offset": 1593,
+                          "length": 3
+                        },
+                        {
+                          "name": "Sample Count",
+                          "value": 10,
+                          "offset": 1596,
+                          "length": 4
+                        },
+                        {
+                          "name": "Data Offset",
+                          "value": 144,
+                          "unit": "bytes",
+                          "offset": 1600,
+                          "length": 4
+                        },
+                        {
+                          "name": "Sample",
+                          "value": 28,
+                          "unit": "bytes",
+                          "offset": 1604,
+                          "length": 4,
+                          "children": [
+                            {
+                              "name": "Size",
+                              "value": 28,
+                              "unit": "bytes",
+                              "offset": 1604,
+                              "length": 4
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Sample",
+                          "value": 25,
+                          "unit": "bytes",
+                          "offset": 1608,
+                          "length": 4,
+                          "children": [
+                            {
+                              "name": "Size",
+                              "value": 25,
+                              "unit": "bytes",
+                              "offset": 1608,
+                              "length": 4
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Sample",
+                          "value": 21,
+                          "unit": "bytes",
+                          "offset": 1612,
+                          "length": 4,
+                          "children": [
+                            {
+                              "name": "Size",
+                              "value": 21,
+                              "unit": "bytes",
+                              "offset": 1612,
+                              "length": 4
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Sample",
+                          "value": 18,
+                          "unit": "bytes",
+                          "offset": 1616,
+                          "length": 4,
+                          "children": [
+                            {
+                              "name": "Size",
+                              "value": 18,
+                              "unit": "bytes",
+                              "offset": 1616,
+                              "length": 4
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Sample",
+                          "value": 15,
+                          "unit": "bytes",
+                          "offset": 1620,
+                          "length": 4,
+                          "children": [
+                            {
+                              "name": "Size",
+                              "value": 15,
+                              "unit": "bytes",
+                              "offset": 1620,
+                              "length": 4
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Sample",
+                          "value": 12,
+                          "unit": "bytes",
+                          "offset": 1624,
+                          "length": 4,
+                          "children": [
+                            {
+                              "name": "Size",
+                              "value": 12,
+                              "unit": "bytes",
+                              "offset": 1624,
+                              "length": 4
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Sample",
+                          "value": 9,
+                          "unit": "bytes",
+                          "offset": 1628,
+                          "length": 4,
+                          "children": [
+                            {
+                              "name": "Size",
+                              "value": 9,
+                              "unit": "bytes",
+                              "offset": 1628,
+                              "length": 4
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Sample",
+                          "value": 47,
+                          "unit": "bytes",
+                          "offset": 1632,
+                          "length": 4,
+                          "children": [
+                            {
+                              "name": "Size",
+                              "value": 47,
+                              "unit": "bytes",
+                              "offset": 1632,
+                              "length": 4
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Sample",
+                          "value": 44,
+                          "unit": "bytes",
+                          "offset": 1636,
+                          "length": 4,
+                          "children": [
+                            {
+                              "name": "Size",
+                              "value": 44,
+                              "unit": "bytes",
+                              "offset": 1636,
+                              "length": 4
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Sample",
+                          "value": 41,
+                          "unit": "bytes",
+                          "offset": 1640,
+                          "length": 4,
+                          "children": [
+                            {
+                              "name": "Size",
+                              "value": 41,
+                              "unit": "bytes",
+                              "offset": 1640,
+                              "length": 4
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "mdat",
+              "value": "Media Data",
+              "offset": 1644,
+              "length": 268,
+              "children": [
+                {
+                  "name": "Size",
+                  "value": 268,
+                  "unit": "bytes",
+                  "offset": 1644,
+                  "length": 4
+                },
+                {
+                  "name": "Type",
+                  "value": "mdat",
+                  "offset": 1648,
+                  "length": 4
+                },
+                {
+                  "name": "Data",
+                  "value": 260,
+                  "unit": "bytes",
+                  "offset": 1652,
+                  "length": 260
+                }
+              ]
+            },
+            {
+              "name": "mfra",
+              "value": "Movie Fragment Random Access",
+              "offset": 1912,
+              "length": 67,
+              "children": [
+                {
+                  "name": "Size",
+                  "value": 67,
+                  "unit": "bytes",
+                  "offset": 1912,
+                  "length": 4
+                },
+                {
+                  "name": "Type",
+                  "value": "mfra",
+                  "offset": 1916,
+                  "length": 4
+                },
+                {
+                  "name": "tfra",
+                  "value": "Track Fragment Random Access, track 1",
+                  "offset": 1920,
+                  "length": 43,
+                  "children": [
+                    {
+                      "name": "Size",
+                      "value": 43,
+                      "unit": "bytes",
+                      "offset": 1920,
+                      "length": 4
+                    },
+                    {
+                      "name": "Type",
+                      "value": "tfra",
+                      "offset": 1924,
+                      "length": 4
+                    },
+                    {
+                      "name": "Version",
+                      "value": 1,
+                      "offset": 1928,
+                      "length": 1
+                    },
+                    {
+                      "name": "Flags",
+                      "value": 0,
+                      "offset": 1929,
+                      "length": 3
+                    },
+                    {
+                      "name": "Track ID",
+                      "value": 1,
+                      "offset": 1932,
+                      "length": 4
+                    },
+                    {
+                      "name": "Length Sizes",
+                      "value": 0,
+                      "offset": 1936,
+                      "length": 4
+                    },
+                    {
+                      "name": "Entries",
+                      "value": 1,
+                      "offset": 1940,
+                      "length": 4
+                    },
+                    {
+                      "name": "Entry",
+                      "offset": 1944,
+                      "length": 19,
+                      "children": [
+                        {
+                          "name": "Time",
+                          "value": 0,
+                          "offset": 1944,
+                          "length": 8
+                        },
+                        {
+                          "name": "Moof Offset",
+                          "value": 637,
+                          "offset": 1952,
+                          "length": 8
+                        },
+                        {
+                          "name": "Track Fragment Number",
+                          "value": 1,
+                          "offset": 1960,
+                          "length": 1
+                        },
+                        {
+                          "name": "Track Run Number",
+                          "value": 1,
+                          "offset": 1961,
+                          "length": 1
+                        },
+                        {
+                          "name": "Sample Number",
+                          "value": 1,
+                          "offset": 1962,
+                          "length": 1
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "mfro",
+                  "value": "Movie Fragment Random Access Offset",
+                  "offset": 1963,
+                  "length": 16,
+                  "children": [
+                    {
+                      "name": "Size",
+                      "value": 16,
+                      "unit": "bytes",
+                      "offset": 1963,
+                      "length": 4
+                    },
+                    {
+                      "name": "Type",
+                      "value": "mfro",
+                      "offset": 1967,
+                      "length": 4
+                    },
+                    {
+                      "name": "Version",
+                      "value": 0,
+                      "offset": 1971,
+                      "length": 1
+                    },
+                    {
+                      "name": "Flags",
+                      "value": 0,
+                      "offset": 1972,
+                      "length": 3
+                    },
+                    {
+                      "name": "Size",
+                      "value": 67,
+                      "unit": "bytes",
+                      "offset": 1975,
+                      "length": 4
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "streams": [],
+    "findings": [
+      {
+        "severity": "Info",
+        "code": "mp4.samples-elsewhere",
+        "message": "30 samples of track 1 are not read: data reference 1, which sample description 1 uses, names another file (a url or urn entry without the same-file flag).",
+        "offset": 423,
+        "length": 90,
+        "path": [
+          0,
+          1,
+          3,
+          3,
+          4,
+          4,
+          2,
+          5
+        ],
+        "count": 1
+      }
+    ]
+  }
+]

@@ -354,12 +354,16 @@ def stco(offsets, wide=False):
     return fullbox("stco", 0, 0, u32(len(offsets)) + b"".join(u32(o) for o in offsets))
 
 
-def elst(edits, version=0):
+def elst(edits, version=0, flags=0):
+    """Edits as (edit duration, media time) or (edit duration, media time, media rate as 16.16); flag 1 repeats the list."""
+    def rate(edit):
+        return u32(edit[2] if len(edit) > 2 else 0x10000)
+
     if version:
-        body = b"".join(u64(d) + struct.pack(">q", t) + u32(0x10000) for d, t in edits)
+        body = b"".join(u64(e[0]) + struct.pack(">q", e[1]) + rate(e) for e in edits)
     else:
-        body = b"".join(u32(d) + struct.pack(">i", t) + u32(0x10000) for d, t in edits)
-    return box("edts", b"", fullbox("elst", version, 0, u32(len(edits)) + body))
+        body = b"".join(u32(e[0]) + struct.pack(">i", e[1]) + rate(e) for e in edits)
+    return box("edts", b"", fullbox("elst", version, flags, u32(len(edits)) + body))
 
 
 def sgpd_roll(distance, grouping=b"roll"):
@@ -370,8 +374,10 @@ def sbgp(count, grouping=b"roll"):
     return fullbox("sbgp", 0, 0, grouping + u32(1) + u32(count) + u32(1))
 
 
-def dinf():
-    return box("dinf", b"", fullbox("dref", 0, 0, u32(1), fullbox("url ", 0, 1)))
+def dinf(*entries):
+    """The data references of a track, one url entry for this file unless others are given."""
+    entries = entries or (fullbox("url ", 0, 1),)
+    return box("dinf", b"", fullbox("dref", 0, 0, u32(len(entries)), *entries))
 
 
 def data_atom(kind, value, locale=0):
@@ -407,7 +413,7 @@ class Track:
     """An audio track whose samples are laid out in chunks of chunk samples."""
 
     def __init__(self, track_id, samples, rate, channels, sample_entry, timescale=None, chunk=10, extra=(), edits=None, mdhd_duration=None, stts_entries=None,
-                 stsz_box=None, stsc_box=None, durations=None, more_entries=(), before_mdia=(), after_mdia=()):
+                 stsz_box=None, stsc_box=None, durations=None, more_entries=(), before_mdia=(), after_mdia=(), presented=None, edit_flags=0, data_entries=()):
         self.track_id = track_id
         self.samples = samples
         self.rate = rate
@@ -425,6 +431,9 @@ class Track:
         self.stsz_box = stsz_box
         self.stsc_box = stsc_box
         self.durations = durations or [1024] * len(samples)
+        self.presented = presented
+        self.edit_flags = edit_flags
+        self.data_entries = list(data_entries)
 
     def chunks(self):
         return [self.samples[i:i + self.chunk] for i in range(0, len(self.samples), self.chunk)]
@@ -436,7 +445,9 @@ class Track:
         duration = self.mdhd_duration if self.mdhd_duration is not None else self.total()
         presented = duration * movie_timescale // self.timescale
         if self.edits:
-            presented = sum(d for d, _ in self.edits)
+            presented = sum(e[0] for e in self.edits)
+        if self.presented is not None:
+            presented = self.presented
         runs = []
         for index, chunk in enumerate(self.chunks()):
             if not runs or runs[-1][1] != len(chunk):
@@ -451,7 +462,7 @@ class Track:
                     entries.append((1, d))
         children = [tkhd(self.track_id, presented)]
         if self.edits:
-            children.append(elst(self.edits))
+            children.append(elst(self.edits, flags=self.edit_flags))
         table = [
             stsd(self.sample_entry, *self.more_entries),
             stts(entries),
@@ -460,7 +471,7 @@ class Track:
             stco_box or stco(chunk_offsets, wide),
         ] + self.extra
         children += self.before_mdia
-        children.append(box("mdia", b"", mdhd(self.timescale, duration), hdlr(b"soun"), box("minf", b"", fullbox("smhd", 0, 0, bytes(4)), dinf(), box("stbl", b"", *table))))
+        children.append(box("mdia", b"", mdhd(self.timescale, duration), hdlr(b"soun"), box("minf", b"", fullbox("smhd", 0, 0, bytes(4)), dinf(*self.data_entries), box("stbl", b"", *table))))
         children += self.after_mdia
         return box("trak", b"", *children)
 
@@ -486,7 +497,7 @@ def movie(tracks, before=(), after=(), movie_timescale=1000, moov_first=True, wi
 
     def build(base):
         traks = [t.trak([base + o for o in offs], movie_timescale, wide, None if stco_boxes is None else stco_boxes[i]) for i, (t, offs) in enumerate(zip(tracks, relative))]
-        durations = [t.edits and sum(d for d, _ in t.edits) or (t.mdhd_duration if t.mdhd_duration is not None else t.total()) * movie_timescale // t.timescale for t in tracks]
+        durations = [t.edits and sum(e[0] for e in t.edits) or (t.mdhd_duration if t.mdhd_duration is not None else t.total()) * movie_timescale // t.timescale for t in tracks]
         moov = box("moov", b"", mvhd(movie_timescale, max(durations) if durations else 0, next_track=len(tracks) + 1), *traks, *moov_extra)
         mdat = box("mdat", payload, large=large_mdat)
         head = [ftyp_box or ftyp()] + list(before)
@@ -506,7 +517,7 @@ def frma(original):
 
 
 def schm(scheme, version=0x10000, uri=None):
-    """ISO/IEC 14496-12 8.12.5: the scheme type, its version and, with flag 1, a URI."""
+    """ISO/IEC 14496-12 13.4.6: the scheme type, its version and, with flag 1, a URI."""
     return fullbox("schm", 0, 1 if uri else 0, scheme + u32(version) + (uri + b"\0" if uri else b""))
 
 
@@ -540,9 +551,10 @@ def senc(count, entries=b"", subsamples=False):
     return fullbox("senc", 0, 2 if subsamples else 0, u32(count) + entries)
 
 
-def saiz(default_size, count, sizes=b"", aux_type=None):
+def saiz(default_size, count, sizes=b"", aux_type=None, version=0):
+    """The default size is 8 bits in version 0, 16 in version 1 and 32 in version 2 (ISO/IEC 14496-12 8.7.8.2), and so are the listed sizes."""
     head = (aux_type + u32(0)) if aux_type else b""
-    return fullbox("saiz", 0, 1 if aux_type else 0, head + u8(default_size) + u32(count) + sizes)
+    return fullbox("saiz", version, 1 if aux_type else 0, head + (u8, u16, u32)[version](default_size) + u32(count) + sizes)
 
 
 def saio(offsets, version=0, aux_type=None):

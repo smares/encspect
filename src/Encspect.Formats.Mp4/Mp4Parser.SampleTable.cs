@@ -67,8 +67,8 @@ public sealed partial class Mp4Parser
     private static void SampleEntryBox(State state, Node node, BoxHeader header, BoxFields f, int depth, int stsdVersion)
     {
         f.Bytes(node, "Reserved", 6, Explain.SampleEntryReserved);
-        f.U16(node, "Data Reference Index", Explain.DataReferenceIndex);
-        var entry = new SampleEntry(header.Type, node);
+        int reference = f.U16(node, "Data Reference Index", Explain.DataReferenceIndex);
+        var entry = new SampleEntry(header.Type, node) { DataReferenceIndex = reference };
         node.Value = $"{header.Type} ({FormatName(header.Type)})";
         state.Track?.Entries.Add(entry);
         if (state.Track is { Handler: not null and not "soun" } || f.Remaining < 20)
@@ -392,23 +392,31 @@ public sealed partial class Mp4Parser
     }
 
     // 8.6.1.3: offsets from decoding to composition time, unsigned in version 0, signed in 1.
-    private static void CompositionOffsets(Node node, BoxFields f)
+    private static void CompositionOffsets(State state, Node node, BoxFields f)
     {
         int version = FullBox(node, f).Version;
         uint count = f.Count32(node, "Entries", Explain.CompositionEntries);
         long start = f.Position;
-        for (uint i = 0; i < count && f.Remaining >= 8 && i < MaxListedEntries; i++)
+        var entries = new List<(uint Count, long Offset)>();
+        ReadEntries(state, node, f, count, 8, "entries", (b, i, at) =>
         {
-            long at = f.Position;
-            uint samples = (uint)f.Take(4);
-            uint offset = (uint)f.Take(4);
-            var entry = new Node("Entry", at, 8, $"{Counts.Number(samples)} × {Counts.Number(version == 1 ? (int)offset : (long)offset)}") { Description = Explain.CompositionEntry };
-            entry.Add(new Node("Sample Count", at, 4, NodeValue.Count(samples)) { Description = Explain.CompositionRunCount });
-            entry.Add(new Node("Sample Offset", at + 4, 4, NodeValue.Count(version == 1 ? (int)offset : offset)) { Description = Explain.CompositionOffset });
-            node.Add(entry);
+            uint samples = BigEndian32(b);
+            uint raw = BigEndian32(b[4..]);
+            long offset = version == 1 ? (int)raw : raw;
+            entries.Add((samples, offset));
+            if (i < MaxListedEntries)
+            {
+                var entry = new Node("Entry", at, 8, $"{Counts.Number(samples)} × {Counts.Number(offset)}") { Description = Explain.CompositionEntry };
+                entry.Add(new Node("Sample Count", at, 4, NodeValue.Count(samples)) { Description = Explain.CompositionRunCount });
+                entry.Add(new Node("Sample Offset", at + 4, 4, NodeValue.Count(offset)) { Description = Explain.CompositionOffset });
+                node.Add(entry);
+            }
+        });
+        MoreEntries(node, count, start + (MaxListedEntries * 8L), Math.Min(f.End, start + (count * 8L)));
+        if (state.Track is { CompositionOffsets: null } track)
+        {
+            track.CompositionOffsets = entries;
         }
-
-        MoreEntries(node, count, f.Position, Math.Min(f.End, start + (count * 8L)));
     }
 
     // 8.7.4: which chunks hold how many samples, from each first chunk to the next entry's.
@@ -581,9 +589,9 @@ public sealed partial class Mp4Parser
         MoreEntries(node, count, start + (MaxListedEntries * 4L), Math.Min(f.End, start + (count * 4L)));
     }
 
-    // 8.9.3: sample group descriptions; for the roll and pre-roll groups of audio (10.1 and 10.3),
+    // 8.9.3: sample group descriptions; for the roll and pre-roll groups of audio (10.1),
     // the roll distance in samples, negative for samples a decoder must decode before. The layout is that of ISO/IEC 14496-12's SampleGroupDescriptionBox (8.9.3):
-    // default_length from version 1, default_sample_description_index from version 2, and an entry length where default_length is 0.
+    // default_length from version 1, default_group_description_index from version 2, and an entry length where default_length is 0.
     // The seig descriptions of Common Encryption are read for what they say: any that protects, cannot be read, or is of a version unknown,
     // wherever the box lies, is taken to say that the track's samples are protected.
     private static void SampleGroupDescription(State state, Node node, BoxFields f)
@@ -609,16 +617,32 @@ public sealed partial class Mp4Parser
         uint defaultLength = version >= 1 ? f.U32(node, "Default Length", Explain.DefaultLength, unit: "bytes") : 0;
         if (version >= 2)
         {
-            f.U32(node, "Default Sample Description Index", Explain.DefaultSampleDescriptionIndex);
+            f.U32(node, "Default Group Description Index", Explain.DefaultGroupDescriptionIndex);
         }
 
         uint count = f.Count32(node, "Entries", Explain.GroupDescriptionEntries);
         node.Value = $"{grouping} ({GroupingName(grouping)})";
         CheckGroupPlacement(state, node);
-        bool isSeig = grouping == "seig";
-        if (isSeig && version > 2)
+        if (version == 3 && grouping is not ("roll" or "prol" or "seig") && state.ParentType is "stbl" or "traf" && IsOfAudioTrack(state))
         {
-            state.Findings.AddNow(Severity.Warning, "mp4.sgpd-version", $"The sgpd box at 0x{node.Offset:X} has version {version}; ISO/IEC 14496-12 defines 0 to 2, so its descriptions are not read and are taken to protect.", node);
+            // 8.9.3.1: a description of version 3 is essential, and a reader must not process a track with an essential one it does not apply.
+            state.Findings.Add(Severity.Info, "mp4.essential-sample-group", node, times => times == 1
+                ? $"The sgpd box at 0x{node.Offset:X} marks its {grouping.TrimEnd()} sample group essential, and Encspect does not apply that grouping: ISO/IEC 14496-12 8.9.3.1 tells a reader that does not to leave the track alone. Encspect analyzes it."
+                : $"{Counts.Number(times)} sgpd boxes mark sample groups essential that Encspect does not apply, first the {grouping.TrimEnd()} one at 0x{node.Offset:X}: ISO/IEC 14496-12 8.9.3.1 tells a reader that does not to leave the track alone. Encspect analyzes it.");
+        }
+
+        // seig descriptions of a later version are not read; the other groupings are read with the layout of version 2.
+        if (version > 3 && grouping != "seig")
+        {
+            state.Findings.Add(Severity.Info, "mp4.sgpd-version", node, times => times == 1
+                ? $"The sgpd box at 0x{node.Offset:X} has version {version}, which ISO/IEC 14496-12 does not define; it is read as version 2."
+                : $"{Counts.Number(times)} sgpd boxes have versions that ISO/IEC 14496-12 does not define, first at 0x{node.Offset:X}; they are read as version 2.");
+        }
+
+        bool isSeig = grouping == "seig";
+        if (isSeig && version > 3)
+        {
+            state.Findings.AddNow(Severity.Warning, "mp4.sgpd-version", $"The sgpd box at 0x{node.Offset:X} has version {version}; ISO/IEC 14496-12 defines 0 to 3, so its descriptions are not read and are taken to protect.", node);
             MarkProtecting(state);
             return;
         }
@@ -714,6 +738,10 @@ public sealed partial class Mp4Parser
         f.Skip(size);
         return true;
     }
+
+    // Whether the sample table or track fragment that is open belongs to an audio track.
+    private static bool IsOfAudioTrack(State state) =>
+        (state.ParentType == "traf" ? state.Fragment is { } fragment ? state.TracksById.GetValueOrDefault(fragment.TrackId) : null : state.Track)?.Handler == "soun";
 
     // Sample group boxes belong in the sample table or a track fragment (ISO/IEC 14496-12 8.9.2 and 8.9.3 place them there); elsewhere they are shown and reported.
     private static void CheckGroupPlacement(State state, Node node)

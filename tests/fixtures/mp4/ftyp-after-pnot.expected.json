@@ -1,0 +1,228 @@
+{
+ "description": "QuickTime's pnot box, of a fixed size of 20 bytes, before ftyp, which the standard allows for a box of fixed size.",
+ "length": 1290,
+ "format": "MP4",
+ "boxes": [
+  [
+   "pnot",
+   0,
+   20
+  ],
+  [
+   "ftyp",
+   20,
+   28
+  ],
+  [
+   "moov",
+   48,
+   651
+  ],
+  [
+   "moov/mvhd",
+   56,
+   108
+  ],
+  [
+   "moov/trak",
+   164,
+   535
+  ],
+  [
+   "moov/trak/tkhd",
+   172,
+   92
+  ],
+  [
+   "moov/trak/mdia",
+   264,
+   435
+  ],
+  [
+   "moov/trak/mdia/mdhd",
+   272,
+   32
+  ],
+  [
+   "moov/trak/mdia/hdlr",
+   304,
+   45
+  ],
+  [
+   "moov/trak/mdia/minf",
+   349,
+   350
+  ],
+  [
+   "moov/trak/mdia/minf/smhd",
+   357,
+   16
+  ],
+  [
+   "moov/trak/mdia/minf/dinf",
+   373,
+   36
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref",
+   381,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref/url ",
+   397,
+   12
+  ],
+  [
+   "moov/trak/mdia/minf/stbl",
+   409,
+   290
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd",
+   417,
+   106
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a",
+   433,
+   90
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a/esds",
+   469,
+   54
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stts",
+   523,
+   24
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsc",
+   547,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsz",
+   575,
+   100
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stco",
+   675,
+   24
+  ],
+  [
+   "mdat",
+   699,
+   591
+  ]
+ ],
+ "streams": [
+  {
+   "codec": "AAC LC",
+   "sample_rate": 44100,
+   "channels": 2,
+   "channel_mode": "Stereo",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 20480,
+   "is_vbr": true
+  }
+ ],
+ "units": [
+  [
+   707,
+   6
+  ],
+  [
+   713,
+   45
+  ],
+  [
+   758,
+   42
+  ],
+  [
+   800,
+   39
+  ],
+  [
+   839,
+   36
+  ],
+  [
+   875,
+   33
+  ],
+  [
+   908,
+   30
+  ],
+  [
+   938,
+   27
+  ],
+  [
+   965,
+   24
+  ],
+  [
+   989,
+   20
+  ],
+  [
+   1009,
+   17
+  ],
+  [
+   1026,
+   14
+  ],
+  [
+   1040,
+   11
+  ],
+  [
+   1051,
+   8
+  ],
+  [
+   1059,
+   46
+  ],
+  [
+   1105,
+   43
+  ],
+  [
+   1148,
+   40
+  ],
+  [
+   1188,
+   37
+  ],
+  [
+   1225,
+   34
+  ],
+  [
+   1259,
+   31
+  ]
+ ],
+ "fields": {},
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": false,
+  "mp4box": false,
+  "faad": null,
+  "skip": {
+   "all": "a damaged or oddly built file, which tools read in their own ways"
+  }
+ }
+}

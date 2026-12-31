@@ -6,8 +6,8 @@ MP4 and AAC.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_mp4_fixtures.py`, `aac_block_fixtures.py`, `make_protection_fixtures.py`, `make_external_aac_fixtures.py`, `make_external_protection_fixtures.py`, `make_external_mp4_fixtures.py`, `make_external_mpeg_in_mp4_fixtures.py`, `make_ffmpeg91_aac_fixtures.py`, `import_macos_aac_fixtures.py`, `import_windows_aac_fixtures.py`.
 
-- Fixtures: 363.
-- With a manifest: 363, of which without a description: 0.
+- Fixtures: 407.
+- With a manifest: 407, of which without a description: 0.
 - Without a manifest: 0.
 
 Subfolders: [`hydrogenaudio`](hydrogenaudio/README.md).
@@ -119,7 +119,7 @@ Back to the [index of the folders](../README.md).
   - MP4Box -quiet -crypt {crypt} {clear} -out {out} on 1.5 s of a 440/660 Hz tone, with the test key and key ID of this script.
   - Alongside: [manifest](mp4box-cens-aac.expected.json), [report](mp4box-cens-aac.report.json), [decode golden](mp4box-cens-aac.decode.json).
 
-## Origin not recorded (329)
+## Origin not recorded (373)
 
 - [`aac-too-lavc.m4a`](aac-too-lavc.m4a): MP4; origin not recorded.
   - AAC LC with ffmpeg's signature in a fill element of its first access unit, laid out as the first access unit of tests/fixtures/aac/ffmpeg-adts.aac shows it, and a tool atom set to a libavcodec encoder ID: the atom adds to the encoder's evidence and names no writer.
@@ -271,12 +271,21 @@ Back to the [index of the folders](../README.md).
 - [`cenc-saiz-empty.m4a`](cenc-saiz-empty.m4a): MP4; origin not recorded.
   - A clear tenc box and a saiz box with no version and flags, so that its type of auxiliary information is not known: it is taken to be encryption information.
   - Alongside: [manifest](cenc-saiz-empty.expected.json), [report](cenc-saiz-empty.report.json), [decode golden](cenc-saiz-empty.decode.json).
+- [`cenc-saiz-version-1.m4a`](cenc-saiz-version-1.m4a): MP4; origin not recorded.
+  - AAC LC in an enca entry: tenc does not protect, and a saiz box of version 1 gives the samples initialization vectors of 8 bytes by a default size of 16 bits. The 30 samples are pseudo-random bytes and are not read as AAC.
+  - Alongside: [manifest](cenc-saiz-version-1.expected.json), [report](cenc-saiz-version-1.report.json), [decode golden](cenc-saiz-version-1.decode.json).
+- [`cenc-saiz-version-2.m4a`](cenc-saiz-version-2.m4a): MP4; origin not recorded.
+  - AAC LC in an enca entry: tenc does not protect, and a saiz box of version 2 gives the size of each of the 30 samples' initialization vectors in 32 bits. The 30 samples are pseudo-random bytes and are not read as AAC.
+  - Alongside: [manifest](cenc-saiz-version-2.expected.json), [report](cenc-saiz-version-2.report.json), [decode golden](cenc-saiz-version-2.decode.json).
 - [`cenc-sample-group.m4a`](cenc-sample-group.m4a): MP4; origin not recorded.
   - AAC LC in an enca entry whose tenc box sets the default to not protected but whose sample group description of type seig (Common Encryption's encryption parameters) protects some samples, so the track's samples are taken as encrypted.
   - Alongside: [manifest](cenc-sample-group.expected.json), [report](cenc-sample-group.report.json), [decode golden](cenc-sample-group.decode.json).
 - [`cenc-sample-group-default.m4a`](cenc-sample-group-default.m4a): MP4; origin not recorded.
   - AAC LC in an enca entry whose tenc box sets the default to not protected, and whose seig sample group description box of version 2 (no entry lengths) makes its protecting description the default of every sample that no sample-to-group run maps; there is none, so the samples are taken as encrypted.
   - Alongside: [manifest](cenc-sample-group-default.expected.json), [report](cenc-sample-group-default.report.json), [decode golden](cenc-sample-group-default.decode.json).
+- [`cenc-samples-elsewhere.m4a`](cenc-samples-elsewhere.m4a): MP4; origin not recorded.
+  - A cenc track whose two sample descriptions use data references to two other files: no sample is read, and both references and the encryption are named.
+  - Alongside: [manifest](cenc-samples-elsewhere.expected.json), [report](cenc-samples-elsewhere.report.json).
 - [`cenc-sbgp-in-trak.m4a`](cenc-sbgp-in-trak.m4a): MP4; origin not recorded.
   - AAC LC in an enca entry: tenc protects, and the sample-to-group box lies directly in the trak box. The 30 samples are pseudo-random bytes and are not read as AAC.
   - Alongside: [manifest](cenc-sbgp-in-trak.expected.json), [report](cenc-sbgp-in-trak.report.json), [decode golden](cenc-sbgp-in-trak.decode.json).
@@ -314,7 +323,7 @@ Back to the [index of the folders](../README.md).
   - AAC LC in an enca entry: tenc does not protect, and a senc box with its saiz and saio boxes gives the samples initialization vectors. The 30 samples are pseudo-random bytes and are not read as AAC.
   - Alongside: [manifest](cenc-senc-tenc-clear.expected.json), [report](cenc-senc-tenc-clear.report.json), [decode golden](cenc-senc-tenc-clear.decode.json).
 - [`cenc-sgpd-unknown-version.m4a`](cenc-sgpd-unknown-version.m4a): MP4; origin not recorded.
-  - AAC LC in an enca entry: tenc protects, and the sample group description box is of version 3, which ISO/IEC 14496-12 does not define. The 30 samples are pseudo-random bytes and are not read as AAC.
+  - AAC LC in an enca entry: tenc protects, and the sample group description box is of version 4, which ISO/IEC 14496-12 does not define. The 30 samples are pseudo-random bytes and are not read as AAC.
   - Alongside: [manifest](cenc-sgpd-unknown-version.expected.json), [report](cenc-sgpd-unknown-version.report.json), [decode golden](cenc-sgpd-unknown-version.decode.json).
 - [`cenc-sgpd-v2-default-length.m4a`](cenc-sgpd-v2-default-length.m4a): MP4; origin not recorded.
   - AAC LC in an enca entry: tenc protects, and a sample group description box of version 2 with a default length of 20 (no entry lengths) has a description that does not. The 30 samples are pseudo-random bytes and are not read as AAC.
@@ -322,6 +331,9 @@ Back to the [index of the folders](../README.md).
 - [`cenc-sgpd-v2-entry-lengths.m4a`](cenc-sgpd-v2-entry-lengths.m4a): MP4; origin not recorded.
   - AAC LC in an enca entry: tenc does not protect, and a sample group description box of version 2 (default length 0, default description 1, entry lengths) has a protecting description. The 30 samples are pseudo-random bytes and are not read as AAC.
   - Alongside: [manifest](cenc-sgpd-v2-entry-lengths.expected.json), [report](cenc-sgpd-v2-entry-lengths.report.json), [decode golden](cenc-sgpd-v2-entry-lengths.decode.json).
+- [`cenc-sgpd-version-3.m4a`](cenc-sgpd-version-3.m4a): MP4; origin not recorded.
+  - AAC LC in an enca entry: tenc does not protect, and a sample group description box of version 3 (an essential group, laid out as version 2) has a protecting description. The 30 samples are pseudo-random bytes and are not read as AAC.
+  - Alongside: [manifest](cenc-sgpd-version-3.expected.json), [report](cenc-sgpd-version-3.report.json), [decode golden](cenc-sgpd-version-3.decode.json).
 - [`cenc-sinf-in-mp4a-entry.m4a`](cenc-sinf-in-mp4a-entry.m4a): MP4; origin not recorded.
   - AAC LC: a plain mp4a sample entry holds a sinf box with the scheme cenc and a protecting tenc box. The 30 samples are pseudo-random bytes and are not read as AAC.
   - Alongside: [manifest](cenc-sinf-in-mp4a-entry.expected.json), [report](cenc-sinf-in-mp4a-entry.report.json), [decode golden](cenc-sinf-in-mp4a-entry.decode.json).
@@ -418,6 +430,42 @@ Back to the [index of the folders](../README.md).
 - [`co64-largesize.m4a`](co64-largesize.m4a): MP4; origin not recorded.
   - 64-bit chunk offsets (co64) and an mdat box with a 64-bit size (size 1 and largesize), before moov.
   - Alongside: [manifest](co64-largesize.expected.json), [report](co64-largesize.report.json), [decode golden](co64-largesize.decode.json).
+- [`data-reference-continued.m4a`](data-reference-continued.m4a): MP4; origin not recorded.
+  - A movie fragment whose first track fragment has its data in another file and whose second continues where that data ends: neither track's samples are read (ISO/IEC 14496-12 8.8.7.1, Table 6).
+  - Alongside: [manifest](data-reference-continued.expected.json), [report](data-reference-continued.report.json).
+- [`data-reference-first-elsewhere.m4a`](data-reference-first-elsewhere.m4a): MP4; origin not recorded.
+  - A track whose first sample description, of 48,000 Hz, has its samples in another file, and whose second, of 44,100 Hz, has them in this one: the track is read by the second.
+  - Alongside: [manifest](data-reference-first-elsewhere.expected.json), [report](data-reference-first-elsewhere.report.json), [decode golden](data-reference-first-elsewhere.decode.json).
+- [`data-reference-first-track.m4a`](data-reference-first-track.m4a): MP4; origin not recorded.
+  - Two tracks: the first with its samples in another file, at offsets from that file's start and of more bytes than this one holds; the second in this file, read whole.
+  - Alongside: [manifest](data-reference-first-track.expected.json), [report](data-reference-first-track.report.json), [decode golden](data-reference-first-track.decode.json).
+- [`data-reference-imda.m4a`](data-reference-imda.m4a): MP4; origin not recorded.
+  - A track whose data reference is an imdt entry, naming the imda box of identifier 7 that holds its samples: they are not read.
+  - Alongside: [manifest](data-reference-imda.expected.json), [report](data-reference-imda.report.json).
+- [`data-reference-index.m4a`](data-reference-index.m4a): MP4; origin not recorded.
+  - A sample description naming data reference 5 of a dref box that holds one: its samples are read from this file.
+  - Alongside: [manifest](data-reference-index.expected.json), [report](data-reference-index.report.json), [decode golden](data-reference-index.decode.json).
+- [`data-reference-no-location.m4a`](data-reference-no-location.m4a): MP4; origin not recorded.
+  - A url data reference with neither the same-file flag nor a location, which names no other file: the samples are read from this one.
+  - Alongside: [manifest](data-reference-no-location.expected.json), [report](data-reference-no-location.report.json), [decode golden](data-reference-no-location.decode.json).
+- [`data-reference-snim.m4a`](data-reference-snim.m4a): MP4; origin not recorded.
+  - A fragmented MP4 whose data reference is an snim entry, with neither a base data offset nor default-base-is-moof: the offsets count from the payload of the imda box of the fragment's sequence number, and the samples are not read.
+  - Alongside: [manifest](data-reference-snim.expected.json), [report](data-reference-snim.report.json).
+- [`data-reference-snim-moof.m4a`](data-reference-snim-moof.m4a): MP4; origin not recorded.
+  - An snim data reference with default-base-is-moof: the offsets count from the moof box, whatever the reference names, so the samples in the imda boxes after it are read (ISO/IEC 14496-12 8.8.7.1, Table 6).
+  - Alongside: [manifest](data-reference-snim-moof.expected.json), [report](data-reference-snim-moof.report.json), [decode golden](data-reference-snim-moof.decode.json).
+- [`data-reference-two-files.m4a`](data-reference-two-files.m4a): MP4; origin not recorded.
+  - A track of two sample descriptions, the second with a data reference to another file: the first chunk's 10 samples are read, the second chunk's are not.
+  - Alongside: [manifest](data-reference-two-files.expected.json), [report](data-reference-two-files.report.json), [decode golden](data-reference-two-files.decode.json).
+- [`data-reference-url.m4a`](data-reference-url.m4a): MP4; origin not recorded.
+  - A track whose data reference is a url without the same-file flag, so its chunk offsets count in another file: its samples are not read from this one.
+  - Alongside: [manifest](data-reference-url.expected.json), [report](data-reference-url.report.json).
+- [`data-reference-url-base.m4a`](data-reference-url-base.m4a): MP4; origin not recorded.
+  - A url data reference without the same-file flag with a base data offset past this file's end, which counts in the other file: the samples are not read, and nothing is said of this file's bounds.
+  - Alongside: [manifest](data-reference-url-base.expected.json), [report](data-reference-url-base.report.json).
+- [`data-reference-url-moof.m4a`](data-reference-url-moof.m4a): MP4; origin not recorded.
+  - A url data reference without the same-file flag with default-base-is-moof: the offsets count from the moof box, so the samples are read from this file.
+  - Alongside: [manifest](data-reference-url-moof.expected.json), [report](data-reference-url-moof.report.json), [decode golden](data-reference-url-moof.decode.json).
 - [`deep-nesting.m4a`](deep-nesting.m4a): MP4; origin not recorded.
   - udta boxes nested 60 deep inside moov: boxes deeper than 40 levels are not read.
   - Alongside: [manifest](deep-nesting.expected.json), [report](deep-nesting.report.json), [decode golden](deep-nesting.decode.json).
@@ -430,6 +478,9 @@ Back to the [index of the folders](../README.md).
 - [`edit-list-beyond-unlisted.m4a`](edit-list-beyond-unlisted.m4a): MP4; origin not recorded.
   - An edit list of 1,001 entries, the first 1,000 empty edits and the last one playing a second of a media that lasts 0.46 s: the last edit is not listed, so the finding points to the box that counts the entries past 1,000.
   - Alongside: [manifest](edit-list-beyond-unlisted.expected.json), [report](edit-list-beyond-unlisted.report.json), [decode golden](edit-list-beyond-unlisted.decode.json).
+- [`edit-list-dwell.m4a`](edit-list-dwell.m4a): MP4; origin not recorded.
+  - An edit list whose second edit has a media rate of 0 (a dwell) of 10 seconds at media time 1,024: it holds one moment and uses up no media, so it does not end past the media.
+  - Alongside: [manifest](edit-list-dwell.expected.json), [report](edit-list-dwell.report.json), [decode golden](edit-list-dwell.decode.json).
 - [`edit-list-empty-after-media.m4a`](edit-list-empty-after-media.m4a): MP4; origin not recorded.
   - An edit list that plays the media and then an empty edit of 0.25 s: the empty edit is not at the start, so there is no Start Offset.
   - Alongside: [manifest](edit-list-empty-after-media.expected.json), [report](edit-list-empty-after-media.report.json), [decode golden](edit-list-empty-after-media.decode.json).
@@ -445,6 +496,12 @@ Back to the [index of the folders](../README.md).
 - [`edit-list-leading-empty-two.m4a`](edit-list-leading-empty-two.m4a): MP4; origin not recorded.
   - An edit list of two empty edits (0.1 s and 0.15 s) and then the media: the Start Offset is their sum, 11,025 samples.
   - Alongside: [manifest](edit-list-leading-empty-two.expected.json), [report](edit-list-leading-empty-two.report.json), [decode golden](edit-list-leading-empty-two.decode.json).
+- [`edit-list-repeated.m4a`](edit-list-repeated.m4a): MP4; origin not recorded.
+  - An edit list with RepeatEdits (flag 1) and a tkhd duration of two runs of it: the track is as long as its repetitions, so the durations are not compared with the edits' sum.
+  - Alongside: [manifest](edit-list-repeated.expected.json), [report](edit-list-repeated.report.json), [decode golden](edit-list-repeated.decode.json).
+- [`edit-list-single-dwell.m4a`](edit-list-single-dwell.m4a): MP4; origin not recorded.
+  - An edit list of one edit at a media rate of 0, which holds one moment: the Gapless node states no samples or padding for it.
+  - Alongside: [manifest](edit-list-single-dwell.expected.json), [report](edit-list-single-dwell.report.json), [decode golden](edit-list-single-dwell.decode.json).
 - [`eld.m4a`](eld.m4a): MP4; origin not recorded.
   - AAC ELD, mono, 48000 Hz, 480 samples per frame: an error resilient object type, whose access units have no element IDs.
   - Alongside: [manifest](eld.expected.json), [report](eld.report.json), [decode golden](eld.decode.json).
@@ -673,12 +730,36 @@ Back to the [index of the folders](../README.md).
 - [`fragmented-edit-list.mp4`](fragmented-edit-list.mp4): MP4; origin not recorded.
   - A fragmented MP4 whose edit list skips 1,024 samples and plays 0.65 s of its 0.696 s of media: the media's duration is in the fragments' track runs (mdhd holds 0), so the edit lies within it and nothing is reported.
   - Alongside: [manifest](fragmented-edit-list.expected.json), [report](fragmented-edit-list.report.json), [decode golden](fragmented-edit-list.decode.json).
+- [`fragmented-edit-open.mp4`](fragmented-edit-open.mp4): MP4; origin not recorded.
+  - A fragmented MP4 without an mehd box whose edit list skips 1,024 samples and has an edit duration of 0, which stands for all samples of the movie and its fragments (ISO/IEC 14496-12 8.6.6.1).
+  - Alongside: [manifest](fragmented-edit-open.expected.json), [report](fragmented-edit-open.report.json), [decode golden](fragmented-edit-open.decode.json).
+- [`fragmented-edit-open-decode-time.mp4`](fragmented-edit-open-decode-time.mp4): MP4; origin not recorded.
+  - A fragmented MP4 with an open edit whose fragments start at a base media decode time of an hour: the open edit's samples are those of the fragments' runs.
+  - Alongside: [manifest](fragmented-edit-open-decode-time.expected.json), [report](fragmented-edit-open-decode-time.report.json), [decode golden](fragmented-edit-open-decode-time.decode.json).
+- [`fragmented-edit-open-dwell.mp4`](fragmented-edit-open-dwell.mp4): MP4; origin not recorded.
+  - A fragmented MP4 with an open edit at a media rate of 0, which holds one moment: the Gapless node states no samples for it.
+  - Alongside: [manifest](fragmented-edit-open-dwell.expected.json), [report](fragmented-edit-open-dwell.report.json), [decode golden](fragmented-edit-open-dwell.decode.json).
+- [`fragmented-edit-open-whole-mdhd.mp4`](fragmented-edit-open-whole-mdhd.mp4): MP4; origin not recorded.
+  - A fragmented MP4 with an open edit whose mdhd box states the whole 30,720 samples, which the fragments hold again: the open edit's samples are those of the fragments' runs.
+  - Alongside: [manifest](fragmented-edit-open-whole-mdhd.expected.json), [report](fragmented-edit-open-whole-mdhd.report.json), [decode golden](fragmented-edit-open-whole-mdhd.decode.json).
 - [`fragmented-edit-run-durations.mp4`](fragmented-edit-run-durations.mp4): MP4; origin not recorded.
   - A fragmented MP4 whose track runs give each sample a duration of 2,048 (the trex default is 1,024) and whose edit list plays 1.3 s of the 1.393 s the fragments add up to: nothing is reported.
   - Alongside: [manifest](fragmented-edit-run-durations.expected.json), [report](fragmented-edit-run-durations.report.json), [decode golden](fragmented-edit-run-durations.decode.json).
 - [`fragmented-edit-tfhd-duration.mp4`](fragmented-edit-tfhd-duration.mp4): MP4; origin not recorded.
   - A fragmented MP4 whose tfhd boxes give a default sample duration of 2,048 (the trex default is 1,024) and whose edit list plays 1.3 s of the 1.393 s the fragments add up to: nothing is reported.
   - Alongside: [manifest](fragmented-edit-tfhd-duration.expected.json), [report](fragmented-edit-tfhd-duration.report.json), [decode golden](fragmented-edit-tfhd-duration.decode.json).
+- [`fragments-compressed.m4a`](fragments-compressed.m4a): MP4; origin not recorded.
+  - A plain movie whose two fragments are compressed movie fragment boxes (!mof), which are not decompressed: no samples are read, and the analyzer says why.
+  - Alongside: [manifest](fragments-compressed.expected.json), [report](fragments-compressed.report.json).
+- [`ftyp-after-free.m4a`](ftyp-after-free.m4a): MP4; origin not recorded.
+  - A free box, whose size is not fixed, before ftyp.
+  - Alongside: [manifest](ftyp-after-free.expected.json), [report](ftyp-after-free.report.json), [decode golden](ftyp-after-free.decode.json).
+- [`ftyp-after-pnot.m4a`](ftyp-after-pnot.m4a): MP4; origin not recorded.
+  - QuickTime's pnot box, of a fixed size of 20 bytes, before ftyp, which the standard allows for a box of fixed size.
+  - Alongside: [manifest](ftyp-after-pnot.expected.json), [report](ftyp-after-pnot.report.json), [decode golden](ftyp-after-pnot.decode.json).
+- [`full-box-versions-unknown.m4a`](full-box-versions-unknown.m4a): MP4; origin not recorded.
+  - mvhd, tkhd, mdhd and elst boxes of version 2, which ISO/IEC 14496-12 does not define: they are read as version 0.
+  - Alongside: [manifest](full-box-versions-unknown.expected.json), [report](full-box-versions-unknown.report.json), [decode golden](full-box-versions-unknown.decode.json).
 - [`gapless-disagree.m4a`](gapless-disagree.m4a): MP4; origin not recorded.
   - An edit list that skips 1024 samples while iTunSMPB gives 2112 samples of encoder delay.
   - Alongside: [manifest](gapless-disagree.expected.json), [report](gapless-disagree.report.json), [decode golden](gapless-disagree.decode.json).
@@ -715,6 +796,9 @@ Back to the [index of the folders](../README.md).
 - [`ipcm-partial-frame-in-mp4.m4a`](ipcm-partial-frame-in-mp4.m4a): MP4; origin not recorded.
   - 16-bit stereo integer PCM in MP4 whose samples end with 3 bytes that do not fill a sample frame of 4 bytes: they are not counted.
   - Alongside: [manifest](ipcm-partial-frame-in-mp4.expected.json), [report](ipcm-partial-frame-in-mp4.report.json).
+- [`ipcm-with-srat.m4a`](ipcm-with-srat.m4a): MP4; origin not recorded.
+  - 16-bit stereo PCM of 96,000 Hz in MP4 whose sample entry states 48,000 Hz and whose srat box states the actual 96,000 Hz (ISO/IEC 14496-12 12.2.3).
+  - Alongside: [manifest](ipcm-with-srat.expected.json), [report](ipcm-with-srat.report.json).
 - [`ipcm-without-pcmc-in-mp4.m4a`](ipcm-without-pcmc-in-mp4.m4a): MP4; origin not recorded.
   - Integer PCM in MP4 whose sample entry has no pcmC box, so nothing says the samples' byte order and size: the track is named by its sample entry and its samples are not analyzed.
   - Alongside: [manifest](ipcm-without-pcmc-in-mp4.expected.json), [report](ipcm-without-pcmc-in-mp4.report.json).
@@ -743,20 +827,32 @@ Back to the [index of the folders](../README.md).
   - AAC LC whose configuration signals SBR absent through the sync extension 0x2B7, as ffmpeg writes it.
   - Alongside: [manifest](lc-sbr-absent.expected.json), [report](lc-sbr-absent.report.json), [decode golden](lc-sbr-absent.decode.json).
 - [`loudness-box-faults.m4a`](loudness-box-faults.m4a): MP4; origin not recorded.
-  - tlou and alou boxes that break the layout or are not read: an entry the box cuts short, bytes after the last entry, reserved bits, method, mixing level, room type and measurement systems, version 2 and loudness info type 1.
+  - tlou and alou boxes that break the layout or are not read: an entry the box cuts short, bytes after the last entry, reserved bits, method, mixing level, room type and measurement systems, version 3 and reserved bits in the count byte of version 1.
   - Alongside: [manifest](loudness-box-faults.expected.json), [report](loudness-box-faults.report.json), [decode golden](loudness-box-faults.decode.json).
+- [`loudness-box-repeated.m4a`](loudness-box-repeated.m4a): MP4; origin not recorded.
+  - A ludt box with two tlou boxes of version 1, where the standard allows one: both are listed, with a finding.
+  - Alongside: [manifest](loudness-box-repeated.expected.json), [report](loudness-box-repeated.report.json), [decode golden](loudness-box-repeated.decode.json).
 - [`loudness-boxes.m4a`](loudness-boxes.m4a): MP4; origin not recorded.
   - A track's ludt box with a tlou of two entries (every measurement method, and one of EQ set 5, downmix 2 and DRC set 9 without a true peak) and an alou of any DRC set, and a version 0 tlou in moov/udta, which is the file's.
   - Alongside: [manifest](loudness-boxes.expected.json), [report](loudness-boxes.report.json), [decode golden](loudness-boxes.decode.json).
+- [`loudness-boxes-version-2.m4a`](loudness-boxes-version-2.m4a): MP4; origin not recorded.
+  - ludt boxes of version 2, one for each loudness info type: a tlou of the track (type 0), of the groups 5 and 100 (types 1 and 2) and of the group preset 7 (type 3), and an alou of type 0; only those of type 0 state levels of the track or album.
+  - Alongside: [manifest](loudness-boxes-version-2.expected.json), [report](loudness-boxes-version-2.report.json), [decode golden](loudness-boxes-version-2.decode.json).
 - [`ltp-960.m4a`](ltp-960.m4a): MP4; origin not recorded.
   - AAC LTP (object type 4) with frames of 960 samples, mono at 22050 Hz: long-term prediction in every long block after the first (lags up to 2,047, more than the 1,920 samples of two frames, so the history behind the decoder's output is 2,048 samples long), around a long start, eight short windows and a long stop.
   - Alongside: [manifest](ltp-960.expected.json), [report](ltp-960.report.json), [decode golden](ltp-960.decode.json).
 - [`main-960.m4a`](main-960.m4a): MP4; origin not recorded.
   - AAC Main (object type 1) with frames of 960 samples, mono at 44100 Hz, eight blocks of long and short windows without prediction: the blocks are read and not decoded, since the predictor limit of ISO/IEC 13818-7 (Table 62) is given for 1,024 lines.
   - Alongside: [manifest](main-960.expected.json), [report](main-960.report.json), [decode golden](main-960.decode.json).
+- [`mdhd-composition-offsets.m4a`](mdhd-composition-offsets.m4a): MP4; origin not recorded.
+  - A track whose ctts box delays every sample by 1,024 and whose mdhd duration counts it, as ISO/IEC 14496-12 8.4.2.3 recommends: no mismatch with stts.
+  - Alongside: [manifest](mdhd-composition-offsets.expected.json), [report](mdhd-composition-offsets.report.json), [decode golden](mdhd-composition-offsets.decode.json).
 - [`moov-after-mdat.m4a`](moov-after-mdat.m4a): MP4; origin not recorded.
   - moov after mdat: playable, but a player must reach the end of the file first.
   - Alongside: [manifest](moov-after-mdat.expected.json), [report](moov-after-mdat.report.json), [decode golden](moov-after-mdat.decode.json).
+- [`moov-and-compressed.m4a`](moov-and-compressed.m4a): MP4; origin not recorded.
+  - A moov box and a compressed movie box (!mov) in one file, which ISO/IEC 14496-12 8.16.6.1 does not allow: the moov box is read.
+  - Alongside: [manifest](moov-and-compressed.expected.json), [report](moov-and-compressed.report.json), [decode golden](moov-and-compressed.decode.json).
 - [`moov-in-mfra.m4a`](moov-in-mfra.m4a): MP4; origin not recorded.
   - ftyp, mdat and an mfra box that holds a moov box: moov belongs at the top level (8.2.1), so it is shown and reported but is not the movie.
   - Alongside: [manifest](moov-in-mfra.expected.json), [report](moov-in-mfra.report.json).
@@ -766,6 +862,9 @@ Back to the [index of the folders](../README.md).
 - [`moov-missing.m4a`](moov-missing.m4a): MP4; origin not recorded.
   - ftyp and mdat without moov.
   - Alongside: [manifest](moov-missing.expected.json), [report](moov-missing.report.json).
+- [`movie-compressed.m4a`](movie-compressed.m4a): MP4; origin not recorded.
+  - A movie in a compressed movie box (!mov), after an otyp box holding the original file's ftyp box: the movie is not decompressed, so no track is read.
+  - Alongside: [manifest](movie-compressed.expected.json), [report](movie-compressed.report.json).
 - [`mp3-in-mp4.mp4`](mp3-in-mp4.mp4): MP4; origin not recorded.
   - MPEG-1 Layer III in MP4 (object type 0x6B), one chunk of 12 frames, which the MPEG audio parser reads as the same bytes in a file.
   - Alongside: [manifest](mp3-in-mp4.expected.json), [report](mp3-in-mp4.report.json).
@@ -880,9 +979,21 @@ Back to the [index of the folders](../README.md).
 - [`saio-count-exceeds.m4a`](saio-count-exceeds.m4a): MP4; origin not recorded.
   - A saio box that declares 5,000 offsets and holds two.
   - Alongside: [manifest](saio-count-exceeds.expected.json), [report](saio-count-exceeds.report.json), [decode golden](saio-count-exceeds.decode.json).
+- [`saio-version-2.m4a`](saio-version-2.m4a): MP4; origin not recorded.
+  - A saio box of version 2: every version but 0 has offsets of 64 bits (ISO/IEC 14496-12 8.7.9.2).
+  - Alongside: [manifest](saio-version-2.expected.json), [report](saio-version-2.report.json), [decode golden](saio-version-2.decode.json).
 - [`sample-count-mismatch.m4a`](sample-count-mismatch.m4a): MP4; origin not recorded.
   - stts gives 21 samples a duration, stsz sizes 20.
   - Alongside: [manifest](sample-count-mismatch.expected.json), [report](sample-count-mismatch.report.json), [decode golden](sample-count-mismatch.decode.json).
+- [`sample-group-essential-rap.m4a`](sample-group-essential-rap.m4a): MP4; origin not recorded.
+  - An sgpd box of version 3 for the random access point grouping, which the analyzer names and does not apply.
+  - Alongside: [manifest](sample-group-essential-rap.expected.json), [report](sample-group-essential-rap.report.json), [decode golden](sample-group-essential-rap.decode.json).
+- [`sample-group-essential-unknown.m4a`](sample-group-essential-unknown.m4a): MP4; origin not recorded.
+  - A track whose sample table holds an sgpd box of version 3, which marks its group of the unknown type wxyz essential: ISO/IEC 14496-12 8.9.3.1 has a reader leave such a track alone, and the analyzer reads it and says so.
+  - Alongside: [manifest](sample-group-essential-unknown.expected.json), [report](sample-group-essential-unknown.report.json), [decode golden](sample-group-essential-unknown.decode.json).
+- [`sample-group-later-version.m4a`](sample-group-later-version.m4a): MP4; origin not recorded.
+  - An sgpd box of version 4, which ISO/IEC 14496-12 does not define, holding a roll group: it is read as version 2.
+  - Alongside: [manifest](sample-group-later-version.expected.json), [report](sample-group-later-version.report.json), [decode golden](sample-group-later-version.decode.json).
 - [`sample-lost-mid-stream.m4a`](sample-lost-mid-stream.m4a): MP4; origin not recorded.
   - An AAC LC stream of 20 samples, one per chunk, whose third sample's chunk offset points beyond the end of the file: the sample is lost in the middle of the stream, and the decoder takes the unit after it from reset state, so that unit and its overlap are withheld from the measurements.
   - Alongside: [manifest](sample-lost-mid-stream.expected.json), [report](sample-lost-mid-stream.report.json), [decode golden](sample-lost-mid-stream.decode.json).
@@ -928,9 +1039,21 @@ Back to the [index of the folders](../README.md).
 - [`sinf-no-schm.m4a`](sinf-no-schm.m4a): MP4; origin not recorded.
   - A sinf box with frma and a schi box holding tenc, but no schm box: the scheme is not stated; the samples are taken as encrypted.
   - Alongside: [manifest](sinf-no-schm.expected.json), [report](sinf-no-schm.report.json), [decode golden](sinf-no-schm.decode.json).
+- [`sinf-no-schm-no-schi.m4a`](sinf-no-schm-no-schi.m4a): MP4; origin not recorded.
+  - A sinf box with frma and neither schm nor schi, which the standard allows where MPEG-4 Systems' own protection signaling is used: the scheme is not stated; the samples are taken as encrypted.
+  - Alongside: [manifest](sinf-no-schm-no-schi.expected.json), [report](sinf-no-schm-no-schi.report.json), [decode golden](sinf-no-schm-no-schi.decode.json).
 - [`sinf-overruns-parent.m4a`](sinf-overruns-parent.m4a): MP4; origin not recorded.
   - A sinf box that states 2,000 bytes more than its parent, the enca entry, holds: it is cut at the entry's end, with a warning.
   - Alongside: [manifest](sinf-overruns-parent.expected.json), [report](sinf-overruns-parent.report.json), [decode golden](sinf-overruns-parent.decode.json).
+- [`sinf-schm-no-schi.m4a`](sinf-schm-no-schi.m4a): MP4; origin not recorded.
+  - A sinf box with frma and a schm box of the scheme itun but no schi box, one without the other.
+  - Alongside: [manifest](sinf-schm-no-schi.expected.json), [report](sinf-schm-no-schi.report.json), [decode golden](sinf-schm-no-schi.decode.json).
+- [`sinf-split.m4a`](sinf-split.m4a): MP4; origin not recorded.
+  - Two sinf boxes, one with schm and no schi box and one with schi and no schm box: ISO/IEC 14496-12 13.4.2.1 asks both of each box.
+  - Alongside: [manifest](sinf-split.expected.json), [report](sinf-split.report.json), [decode golden](sinf-split.decode.json).
+- [`srat-zero.m4a`](srat-zero.m4a): MP4; origin not recorded.
+  - A sample entry with an srat box that states a sampling rate of 0: the entry's own rate is used.
+  - Alongside: [manifest](srat-zero.expected.json), [report](srat-zero.report.json), [decode golden](srat-zero.decode.json).
 - [`tag-inside-mdat.m4a`](tag-inside-mdat.m4a): MP4; origin not recorded.
   - "TAG" 128 bytes before the end of the file, inside the last box (mdat): the box owns those bytes, so it is no ID3v1 tag.
   - Alongside: [manifest](tag-inside-mdat.expected.json), [report](tag-inside-mdat.report.json), [decode golden](tag-inside-mdat.decode.json).
@@ -946,6 +1069,15 @@ Back to the [index of the folders](../README.md).
 - [`tenc-truncated.m4a`](tenc-truncated.m4a): MP4; origin not recorded.
   - A tenc box that ends inside the KID: the box is reported cut short and the samples are taken as encrypted by default.
   - Alongside: [manifest](tenc-truncated.expected.json), [report](tenc-truncated.report.json), [decode golden](tenc-truncated.decode.json).
+- [`tkhd-duration-indefinite.m4a`](tkhd-duration-indefinite.m4a): MP4; origin not recorded.
+  - A tkhd duration of all ones without an edit list and with an mdhd duration of all ones: allowed (ISO/IEC 14496-12 8.3.2.3), so nothing is said.
+  - Alongside: [manifest](tkhd-duration-indefinite.expected.json), [report](tkhd-duration-indefinite.report.json), [decode golden](tkhd-duration-indefinite.decode.json).
+- [`tkhd-duration-indefinite-known.m4a`](tkhd-duration-indefinite-known.m4a): MP4; origin not recorded.
+  - A tkhd duration of all ones beside an edit list that does not repeat: ISO/IEC 14496-12 8.3.2.3 does not allow it, and the analyzer says so.
+  - Alongside: [manifest](tkhd-duration-indefinite-known.expected.json), [report](tkhd-duration-indefinite-known.report.json), [decode golden](tkhd-duration-indefinite-known.decode.json).
+- [`tkhd-negative-layer.m4a`](tkhd-negative-layer.m4a): MP4; origin not recorded.
+  - A tkhd box whose layer is -1 and whose alternate group is -2: both fields are signed (ISO/IEC 14496-12 8.3.2.2).
+  - Alongside: [manifest](tkhd-negative-layer.expected.json), [report](tkhd-negative-layer.report.json), [decode golden](tkhd-negative-layer.decode.json).
 - [`too-data-type-0.m4a`](too-data-type-0.m4a): MP4; origin not recorded.
   - A ©too item whose data atom has the implicit type 0 and holds bytes that read as text: only a text data type names software, so no writer is claimed.
   - Alongside: [manifest](too-data-type-0.expected.json), [report](too-data-type-0.report.json), [decode golden](too-data-type-0.decode.json).

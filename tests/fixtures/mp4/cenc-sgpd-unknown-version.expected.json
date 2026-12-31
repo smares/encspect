@@ -1,5 +1,5 @@
 {
- "description": "AAC LC in an enca entry: tenc protects, and the sample group description box is of version 3, which ISO/IEC 14496-12 does not define. The 30 samples are pseudo-random bytes and are not read as AAC.",
+ "description": "AAC LC in an enca entry: tenc protects, and the sample group description box is of version 4, which ISO/IEC 14496-12 does not define. The 30 samples are pseudo-random bytes and are not read as AAC.",
  "length": 11218,
  "format": "MP4",
  "boxes": [
@@ -299,7 +299,7 @@
   ],
   [
    "mp4.sgpd-version",
-   "version 3"
+   "version 4"
   ]
  ],
  "crosscheck": {

@@ -18,7 +18,8 @@ public sealed partial class Mp4Parser
         public string? MajorBrand { get; set; }
 
         // QuickTime lays out sound sample descriptions of version 1 and 2 differently from ISO/IEC
-        // 14496-12; a file without an ftyp box is QuickTime's.
+        // 14496-12. A file without an ftyp box is taken as QuickTime's: our choice, as the files at hand
+        // without one are QuickTime's, where ISO/IEC 14496-12 5.2.1 has a reader read it as brand mp41.
         public bool IsQuickTime { get; set; } = true;
 
         public bool HasQuickTimeBrand { get; set; }
@@ -26,6 +27,9 @@ public sealed partial class Mp4Parser
         public long? Moov { get; set; }
 
         public Node? MoovNode { get; set; }
+
+        // The top-level compressed movie box, whose movie is not read.
+        public Node? CompressedMovie { get; set; }
 
         public int MoovCount { get; set; }
 
@@ -95,6 +99,9 @@ public sealed partial class Mp4Parser
 
         public long? LastFragmentMoof { get; set; }
 
+        // Whether the data of the last track fragment is not in this file, where a fragment that continues from it lies too.
+        public bool IsLastFragmentElsewhere { get; set; }
+
         public Dictionary<uint, TrackDefaults> TrackDefaults { get; } = [];
 
         // The metadata handler of the meta box being read, and the keys of an mdta one.
@@ -131,8 +138,17 @@ public sealed partial class Mp4Parser
         // The sample entry whose boxes are being read, which its esds box describes.
         public SampleEntry? CurrentEntry { get; set; }
 
+        // Whether the box being read lies in a minf box, whose dinf box holds the track's data references.
+        public bool IsInMediaInformation { get; set; }
+
         // Whether the box being read lies in a sinf box (a frma box in QuickTime's wave box is no protection).
         public bool InSinf { get; set; }
+
+        // The tlou and alou boxes of version 1 or later that the ludt box being read holds so far (ISO/IEC 14496-12 12.2.7.2 allows one of each).
+        public HashSet<string> LoudnessBoxes { get; } = [];
+
+        // Whether an mehd box states the fragmented movie's duration.
+        public bool HasMovieExtendsHeader { get; set; }
 
         // The type of the box whose children are being read.
         public string? ParentType { get; set; }
@@ -167,6 +183,14 @@ public sealed partial class Mp4Parser
         public StatedLevelList Stated { get; } = new();
 
         public StatedLevelText.ReplayGain? ReplayGain { get; set; }
+
+        public bool IsEditListRepeated { get; set; }
+
+        // Where the entries of the track's dref box say the media data is, null without one.
+        public List<DataPlace>? DataReferences { get; set; }
+
+        // The sample descriptions whose data reference names another file or an imda box: their samples are not read.
+        public HashSet<uint> ElsewhereDescriptions { get; } = [];
 
         public uint? Id { get; set; }
 
@@ -223,6 +247,8 @@ public sealed partial class Mp4Parser
 
         public Node? ChunkOffsetNode { get; set; }
 
+        public List<(uint Count, long Offset)>? CompositionOffsets { get; set; }
+
         public List<Edit>? Edits { get; set; }
 
         public Node? EditListNode { get; set; }
@@ -230,6 +256,12 @@ public sealed partial class Mp4Parser
         public List<(string Type, int Distance, Node Node)> Rolls { get; } = [];
 
         public ChunkedList<FragmentSample> FragmentSamples { get; } = new();
+
+        // The samples of track fragments whose data is not in this file, counted by sample description and never kept; and whether
+        // any of them came after the last kept sample.
+        public SortedDictionary<uint, long> ElsewhereFragmentSamples { get; } = [];
+
+        public bool HasElsewhereSinceSample { get; set; }
 
         // What the fragments of the track hold past the cap on kept samples: counted for the stream's figures, never kept.
         public long UnkeptSamples { get; set; }
@@ -280,6 +312,9 @@ public sealed partial class Mp4Parser
 
         public int Channels { get; set; }
 
+        // The entry's data reference, counted from 1.
+        public int DataReferenceIndex { get; set; }
+
         // Whether the entry's channel count must be correct: ISO/IEC 14496-12's AudioSampleEntryV1 (entry version 1 outside QuickTime's layout), against version 0's,
         // whose count a codec that states its own may override (ISO/IEC 14496-12 12.2.3).
         public bool IsChannelCountBinding { get; set; }
@@ -287,6 +322,9 @@ public sealed partial class Mp4Parser
         public int SampleSize { get; set; }
 
         public double SampleRate { get; set; }
+
+        // Whether an srat box gave the rate, which a 16.16 field cannot hold above 65,535 Hz (ISO/IEC 14496-12 12.2.3).
+        public bool HasSamplingRateBox { get; set; }
 
         public int? ObjectType { get; set; }
 
@@ -321,7 +359,17 @@ public sealed partial class Mp4Parser
         public (uint Flags, uint Bits, uint BytesPerPacket, uint FramesPerPacket)? LpcmFormat { get; set; }
     }
 
-    // What a sinf box says: its node, the original format, the scheme and the track encryption defaults.
+    // What one sinf box of an entry holds of its schm and schi boxes.
+    private sealed class SchemeBoxes(Node sinf)
+    {
+        public Node SinfNode => sinf;
+
+        public string? SchemeType { get; set; }
+
+        public bool HasSchemeInformation { get; set; }
+    }
+
+    // What the sinf boxes of an entry say: the first one's node, the original format, the scheme and the track encryption defaults.
     private sealed class EntryProtection(Node sinf)
     {
         public Node SinfNode => sinf;
@@ -331,6 +379,9 @@ public sealed partial class Mp4Parser
         public string? SchemeType { get; set; }
 
         public Node? SchemeNode { get; set; }
+
+        // What each sinf box of the entry holds of schm and schi, which 13.4.2.1 asks of each box by itself.
+        public List<SchemeBoxes> Boxes { get; } = [];
 
         public TrackEncryptionInfo? Encryption { get; set; }
 
@@ -345,10 +396,18 @@ public sealed partial class Mp4Parser
 
     private sealed record TrackEncryptionInfo(int IsProtected, Node Node);
 
+    private enum DataPlace
+    {
+        ThisFile,
+        OtherFile,
+        ImdaById,
+        ImdaByFragment,
+    }
+
     private readonly record struct Edit(ulong SegmentDuration, long MediaTime, double Rate);
 
-    // Description: the sample description the sample's track fragment uses.
-    private readonly record struct FragmentSample(long Offset, int Size, bool? IsSync = null, uint Description = 1);
+    // Description: the sample description the sample's track fragment uses. FollowsElsewhere: samples that are not in this file come before it.
+    private readonly record struct FragmentSample(long Offset, int Size, bool? IsSync = null, uint Description = 1, bool FollowsElsewhere = false);
 
     private sealed record FragmentRun(long? DataOffset, uint Count, List<uint>? Sizes, List<uint>? Durations, Node Node, List<uint>? Flags = null, uint? FirstFlags = null);
 

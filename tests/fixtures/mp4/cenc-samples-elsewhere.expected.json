@@ -1,0 +1,210 @@
+{
+ "description": "A cenc track whose two sample descriptions use data references to two other files: no sample is read, and both references and the encryption are named.",
+ "length": 7883,
+ "format": "MP4",
+ "boxes": [
+  [
+   "ftyp",
+   0,
+   28
+  ],
+  [
+   "moov",
+   28,
+   937
+  ],
+  [
+   "moov/mvhd",
+   36,
+   108
+  ],
+  [
+   "moov/trak",
+   144,
+   821
+  ],
+  [
+   "moov/trak/tkhd",
+   152,
+   92
+  ],
+  [
+   "moov/trak/mdia",
+   244,
+   721
+  ],
+  [
+   "moov/trak/mdia/mdhd",
+   252,
+   32
+  ],
+  [
+   "moov/trak/mdia/hdlr",
+   284,
+   45
+  ],
+  [
+   "moov/trak/mdia/minf",
+   329,
+   636
+  ],
+  [
+   "moov/trak/mdia/minf/smhd",
+   337,
+   16
+  ],
+  [
+   "moov/trak/mdia/minf/dinf",
+   353,
+   60
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref",
+   361,
+   52
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref/url ",
+   377,
+   18
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref/url ",
+   395,
+   18
+  ],
+  [
+   "moov/trak/mdia/minf/stbl",
+   413,
+   552
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd",
+   421,
+   356
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/enca",
+   437,
+   170
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/enca/esds",
+   473,
+   54
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/enca/sinf",
+   527,
+   80
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/enca/sinf/frma",
+   535,
+   12
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/enca/sinf/schm",
+   547,
+   20
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/enca/sinf/schi",
+   567,
+   40
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/enca/sinf/schi/tenc",
+   575,
+   32
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/enca",
+   607,
+   170
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/enca/esds",
+   643,
+   54
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/enca/sinf",
+   697,
+   80
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/enca/sinf/frma",
+   705,
+   12
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/enca/sinf/schm",
+   717,
+   20
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/enca/sinf/schi",
+   737,
+   40
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/enca/sinf/schi/tenc",
+   745,
+   32
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stts",
+   777,
+   24
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsc",
+   801,
+   40
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsz",
+   841,
+   100
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stco",
+   941,
+   24
+  ],
+  [
+   "mdat",
+   965,
+   6918
+  ]
+ ],
+ "streams": [],
+ "units": [],
+ "samples": [],
+ "fields": {},
+ "findings": [
+  [
+   "mp4.samples-elsewhere",
+   "data reference 2"
+  ],
+  [
+   "mp4.samples-encrypted",
+   "are encrypted"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": false,
+  "mp4box": false,
+  "faad": null,
+  "encryption": {
+   "ffprobe": null,
+   "mediainfo": "Encrypted"
+  },
+  "skip": {
+   "all": "a damaged file, which tools read in their own ways",
+   "mediainfo": "MediaInfo lists the track, whose samples are not in this file."
+  },
+  "mediainfo": false
+ }
+}

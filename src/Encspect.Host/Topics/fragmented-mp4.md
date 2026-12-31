@@ -2,7 +2,7 @@
 id: fragmented-mp4
 title: Fragmented MP4
 related: iso-base-media-format, mp4-sample-tables
-references: ISO/IEC 14496-12 8.8, 8.16.3
+references: ISO/IEC 14496-12 8.8, 8.14.3
 ---
 
 **The problem.** A classic MP4 file describes all its samples in one `moov` box, whose [sample tables](mp4-sample-tables) are complete only when the recording ends. A live stream cannot wait for that, and a recording that is cut off loses its tables.

@@ -105,6 +105,23 @@ public sealed partial class Mp4Parser
         }
 
         StreamProtection? protection = isProtected ? new StreamProtection { Scheme = SchemeOf(entry), IsEncrypted = isEncrypted, Systems = [.. state.Systems] } : null;
+        for (int i = 0; i < track.Entries.Count; i++)
+        {
+            int reference = track.Entries[i].DataReferenceIndex;
+            if (track.DataReferences is { } references && (reference < 1 || reference > references.Count))
+            {
+                Node described = track.Entries[i].Node;
+                state.Findings.Add(Severity.Warning, "mp4.data-reference-index", described, times => times == 1
+                    ? $"The sample description at 0x{described.Offset:X} names data reference {reference}, but the dref box holds {Counts.Number(references.Count)}; its samples are read from this file."
+                    : $"{Counts.Number(times)} sample descriptions name data references that their dref boxes do not hold, first the one at 0x{described.Offset:X}; their samples are read from this file.");
+            }
+
+            if (PlaceOf(track, track.Entries[i]) != DataPlace.ThisFile)
+            {
+                track.ElsewhereDescriptions.Add((uint)i + 1);
+            }
+        }
+
         List<ByteRange> ranges = SampleRanges(state, track);
         if (codec is null)
         {
@@ -124,6 +141,12 @@ public sealed partial class Mp4Parser
 
         if (ranges.Count == 0)
         {
+            // Samples that are all elsewhere give no stream; that they are protected is still said.
+            if (protection is not null && (track.ElsewhereDescriptions.Count > 0 || track.ElsewhereFragmentSamples.Count > 0))
+            {
+                ProtectionNotice(state, track, label, entry, protection, hasStream: false);
+            }
+
             return;
         }
 
@@ -143,7 +166,7 @@ public sealed partial class Mp4Parser
         int streams = state.Context.Streams.Count;
         if (protection is not null)
         {
-            ProtectionNotice(state, track, label, entry, protection);
+            ProtectionNotice(state, track, label, entry, protection, hasStream: true);
         }
 
         if (protection is { IsEncrypted: true } || (protection is not null && codec is null))
@@ -217,6 +240,9 @@ public sealed partial class Mp4Parser
             state.Context.UpdateStream(stream, WithStated(track, WithUnkept(track, stream)) with { PlaybackGroup = isTogether ? 1 : null });
         }
     }
+
+    private static DataPlace PlaceOf(Track track, SampleEntry entry) =>
+        track.DataReferences is { } places && entry.DataReferenceIndex >= 1 && entry.DataReferenceIndex <= places.Count ? places[entry.DataReferenceIndex - 1] : DataPlace.ThisFile;
 
     // The metadata blocks of a dfLa box, each a 4-byte header and its data, as the packets FLAC in Ogg and Matroska hand over: the last has the last-block flag, a block
     // the data cuts short is handed over as it is, and bytes after the last block are not metadata.
@@ -359,7 +385,7 @@ public sealed partial class Mp4Parser
     }
 
     // What the sample entry states against what the codec parser found in the samples, for the codings whose parsers read the stream's own figures: the
-    // sample rate, the channels and, for FLAC, the bits of a sample. A rate the entry's 16.16 field cannot hold (above 65,535 Hz) is not compared.
+    // sample rate, the channels and, for FLAC, the bits of a sample. A rate the entry's 16.16 field cannot hold (above 65,535 Hz) is compared only where an srat box states it.
     private static void CompareEntry(State state, SampleEntry entry, string? codec, int streamsBefore, string label)
     {
         if (codec == "aac")
@@ -374,14 +400,14 @@ public sealed partial class Mp4Parser
         }
 
         // FFmpeg writes the sampling rate of a Dolby TrueHD entry as a 32-bit integer where the field holds 16.16 fixed-point numbers, so the integer part reads 0.
-        double stated = entry.EffectiveFormat == "mlpa" && entry.SampleRate < 1 ? Math.Round(entry.SampleRate * 65536) : entry.SampleRate;
+        double stated = entry.EffectiveFormat == "mlpa" && !entry.HasSamplingRateBox && entry.SampleRate < 1 ? Math.Round(entry.SampleRate * 65536) : entry.SampleRate;
         // For FLAC the entry's fields are the codec's binding (the ISO/IEC 14496-3 style entry of the FLAC-in-ISOBMFF specification); for Dolby TrueHD the comparison rests on
         // ffmpeg's muxer, which states the stream's own, and the registration's rule was not read, so a difference is information, not a fault.
         Severity severity = codec == "truehd" ? Severity.Info : Severity.Warning;
         string caveat = codec == "truehd" ? " (Encspect compares them because ffmpeg's muxer writes the stream's own; the rule of Dolby's binding was not read)" : string.Empty;
         foreach (StreamInfo stream in state.Context.Streams.Skip(streamsBefore).ToList())
         {
-            if (stated >= 1 && stream.SampleRate is > 0 and <= 65535 && Math.Abs(stated - stream.SampleRate) >= 0.5)
+            if (stated >= 1 && stream.SampleRate > 0 && (stream.SampleRate <= 65535 || entry.HasSamplingRateBox) && Math.Abs(stated - stream.SampleRate) >= 0.5)
             {
                 string text = stated.ToString("#,0.###", CultureInfo.InvariantCulture);
                 state.Findings.AddNow(severity, "mp4.sample-rate-differs",
@@ -431,6 +457,10 @@ public sealed partial class Mp4Parser
         }
     }
 
+    // 8.6.6.1: without an mehd box, a last edit of duration 0 in a fragmented file stands for all samples of the movie and its fragments.
+    private static bool IsOpenEdit(State state, List<Edit> edits, Edit edit) =>
+        edit.SegmentDuration == 0 && state.Fragments > 0 && !state.HasMovieExtendsHeader && edits[^1] == edit;
+
     // The seconds the media holds after the one edit of a track that plays media, or null where there is no such edit or nothing is left after it.
     private static double? EditPadding(State state, Track track)
     {
@@ -440,7 +470,7 @@ public sealed partial class Mp4Parser
         }
 
         Edit[] media = [.. edits.Where(e => e.MediaTime >= 0)];
-        if (media.Length != 1)
+        if (media.Length != 1 || media[0].Rate != 1 || IsOpenEdit(state, edits, media[0]))
         {
             return null;
         }
@@ -482,12 +512,12 @@ public sealed partial class Mp4Parser
     }
 
     // A protected track tells the reader so: its ciphertext is not read, or the scheme covers samples that are in the clear.
-    private static void ProtectionNotice(State state, Track track, string label, SampleEntry entry, StreamProtection protection)
+    private static void ProtectionNotice(State state, Track track, string label, SampleEntry entry, StreamProtection protection, bool hasStream)
     {
         if (protection.IsEncrypted)
         {
             state.Findings.AddNow(Severity.Info, "mp4.samples-encrypted",
-                $"The samples of the audio {label} are encrypted ({InSentence(protection.Scheme)}), so their frames are not read; the stream is described by its sample entry and sample tables.", entry.Node);
+                $"The samples of the audio {label} are encrypted ({InSentence(protection.Scheme)}), so their frames are not read{(hasStream ? "; the stream is described by its sample entry and sample tables" : string.Empty)}.", entry.Node);
         }
         else
         {
@@ -611,7 +641,7 @@ public sealed partial class Mp4Parser
     private static long SampleCount(Track track) =>
         ((long?)track.Sizes?.Length ?? (track.SampleSize != 0 ? track.SampleCount : 0L)) + track.FragmentSamples.Count + track.EmptyFragmentSamples + track.UnkeptSamples;
 
-    // The mdat box that holds all of [start, end), by binary search over the boxes sorted by start; mdat boxes do not overlap, so the one that
+    // The mdat or imda box that holds all of [start, end), by binary search over the boxes sorted by start; mdat boxes do not overlap, so the one that
     // starts last at or before start is the only candidate.
     private static Node? FindMdat(State state, long start, long end)
     {
@@ -653,7 +683,7 @@ public sealed partial class Mp4Parser
     // that lie in the file are cut by the walk's budget of bytes, so the work stays bounded by the file's size.
     // The samples that lie in the file add up to at most the walk's budget of bytes: the walk ends at the first sample that would pass it, since
     // samples of a valid file do not overlap and chunks that share bytes could otherwise yield billions of samples from a few bytes of tables.
-    private static IEnumerable<(long Offset, long Size, long Count, bool? IsSync, uint Description)> Samples(Track track, long fileEnd, SampleWalk walk)
+    private static IEnumerable<(long Offset, long Size, long Count, bool? IsSync, uint Description, bool IsElsewhere, bool FollowsElsewhere)> Samples(Track track, long fileEnd, SampleWalk walk)
     {
         long sizes = (long?)track.Sizes?.Length ?? (track.SampleSize != 0 ? track.SampleCount : 0L);
         if (track.ChunkOffsets is { } offsets && track.SampleToChunk is { Count: > 0 } runs && sizes > 0)
@@ -669,6 +699,18 @@ public sealed partial class Mp4Parser
 
                 long position = offsets[chunk];
                 long inChunk = Math.Min(runs[run].Samples, sizes - index);
+                if (track.ElsewhereDescriptions.Contains(runs[run].Description))
+                {
+                    // The chunk's offset counts in another file or an imda box, so it draws nothing on this file's bytes; its samples are one entry.
+                    if (inChunk > 0)
+                    {
+                        yield return (0, 0, inChunk, null, runs[run].Description, true, false);
+                        index += inChunk;
+                    }
+
+                    continue;
+                }
+
                 for (long i = 0; i < inChunk; i++)
                 {
                     long size = track.Sizes is { } table ? table[index] : track.SampleSize;
@@ -678,7 +720,7 @@ public sealed partial class Mp4Parser
                     bool isPartial = !isInFile && position >= 0 && position < fileEnd && size > 0;
                     if (track.Sizes is null && !isInFile && !isPartial)
                     {
-                        yield return (position, size, inChunk - i, null, runs[run].Description);
+                        yield return (position, size, inChunk - i, null, runs[run].Description, false, false);
                         index += inChunk - i;
                         break;
                     }
@@ -695,7 +737,7 @@ public sealed partial class Mp4Parser
                         walk.Placed += present;
                     }
 
-                    yield return (position, size, 1, null, runs[run].Description);
+                    yield return (position, size, 1, null, runs[run].Description, false, false);
                     position += size;
                     index++;
                 }
@@ -705,7 +747,7 @@ public sealed partial class Mp4Parser
         for (int i = 0; i < track.FragmentSamples.Count; i++)
         {
             FragmentSample sample = track.FragmentSamples[i];
-            yield return (sample.Offset, sample.Size, 1, sample.IsSync, sample.Description);
+            yield return (sample.Offset, sample.Size, 1, sample.IsSync, sample.Description, false, sample.FollowsElsewhere);
         }
     }
 
@@ -738,11 +780,22 @@ public sealed partial class Mp4Parser
         track.SampleBudget = state.SampleBytesLeft;
         var walk = new SampleWalk(track.SampleBudget);
         bool isAfterOther = false;
-        foreach ((long Offset, long Size, long Count, bool? IsSync, uint Description) entry in Samples(track, state.Reader.End, walk))
+        var elsewhere = new SortedDictionary<uint, long>(track.ElsewhereFragmentSamples);
+        foreach ((long Offset, long Size, long Count, bool? IsSync, uint Description, bool IsElsewhere, bool FollowsElsewhere) entry in Samples(track, state.Reader.End, walk))
         {
             if (index++ % 4096 == 0)
             {
                 state.Context.CancellationToken.ThrowIfCancellationRequested();
+            }
+
+            isAfterOther |= entry.FollowsElsewhere;
+            if (entry.IsElsewhere)
+            {
+                elsewhere[entry.Description] = elsewhere.GetValueOrDefault(entry.Description) + entry.Count;
+                track.OtherSamples += entry.Count;
+                isAfterOther = true;
+                track.EndsInOtherSamples = true;
+                continue;
             }
 
             accepted += entry.Count;
@@ -809,6 +862,7 @@ public sealed partial class Mp4Parser
             }
         }
 
+        track.EndsInOtherSamples |= track.HasElsewhereSinceSample;
         state.SampleBytesLeft -= walk.Placed;
         empty += track.EmptyFragmentSamples;
         Node table = track.ChunkOffsetNode ?? track.Box;
@@ -816,6 +870,11 @@ public sealed partial class Mp4Parser
         {
             state.Findings.AddNow(Severity.Warning, "mp4.samples-overlap",
                 $"The samples of track {track.Id} add up to more bytes than the file has left for them, so some lie over others (the chunks share bytes); the {Samples(accepted)} before the first one past that are analyzed, the rest are not.", table);
+        }
+
+        if (elsewhere.Count > 0)
+        {
+            ElsewhereNotice(state, track, elsewhere);
         }
 
         if (other.Count > 0)
@@ -831,7 +890,7 @@ public sealed partial class Mp4Parser
             }
 
             state.Findings.AddNow(Severity.Warning, "mp4.mixed-sample-descriptions",
-                $"Track {track.Id} is read by sample description {track.Entries.IndexOf(read) + 1} ({read.EffectiveFormat}); {string.Join(" and ", parts)}, whose coding or configuration differs, so {Counts.Agree(track.OtherSamples, "that sample is", "those samples are")} not analyzed.",
+                $"Track {track.Id} is read by sample description {track.Entries.IndexOf(read) + 1} ({read.EffectiveFormat}); {string.Join(" and ", parts)}, whose coding or configuration differs, so {Counts.Agree(other.Values.Sum(), "that sample is", "those samples are")} not analyzed.",
                 track.Entries[(int)other.Keys.First() - 1].Node);
         }
 
@@ -879,7 +938,33 @@ public sealed partial class Mp4Parser
         return merged;
     }
 
-    // Chunk offsets count from the start of the file (ISO/IEC 14496-12, 8.7.5), so bytes added in front of the MP4 data move the audio and not them: the sentence
+    // The samples of a track that are not in this file, by sample description, with why for each of the first few.
+    private static void ElsewhereNotice(State state, Track track, SortedDictionary<uint, long> elsewhere)
+    {
+        const int Named = 3;
+        SampleEntry? Described(uint description) => description >= 1 && description <= track.Entries.Count ? track.Entries[(int)description - 1] : null;
+        var reasons = elsewhere.Keys.Take(Named).Select(description =>
+        {
+            SampleEntry? entry = Described(description);
+            return (entry is null ? DataPlace.ThisFile : PlaceOf(track, entry)) switch
+            {
+                DataPlace.OtherFile => $"data reference {entry!.DataReferenceIndex}, which sample description {description} uses, names another file (a url or urn entry without the same-file flag)",
+                DataPlace.ImdaById => $"data reference {entry!.DataReferenceIndex}, which sample description {description} uses, names an imda box by its identifier (an imdt entry)",
+                DataPlace.ImdaByFragment => $"data reference {entry!.DataReferenceIndex}, which sample description {description} uses, names the imda boxes of the movie fragments (an snim entry)",
+                _ => $"those of sample description {description} continue from the data of a track fragment that is not in this file",
+            };
+        }).ToList();
+        if (elsewhere.Count > Named)
+        {
+            reasons.Add($"{Counts.Number(elsewhere.Count - Named)} more sample descriptions have such samples too");
+        }
+
+        long count = elsewhere.Values.Sum();
+        state.Findings.AddNow(Severity.Info, "mp4.samples-elsewhere",
+            $"{Samples(count)} of track {track.Id} {Counts.Agree(count, "is", "are")} not read: {string.Join("; ", reasons)}.", Described(elsewhere.Keys.First())?.Node ?? track.Box);
+    }
+
+    // Chunk offsets count from the start of the file the data reference names (ISO/IEC 14496-12, 8.7.5), here this one, so bytes added in front of the MP4 data move the audio and not them: the sentence
     // that says so, where a stray sample's offset counted from the MP4 data's start lies in an mdat box, or nothing.
     private static string UnmovedOffsets(State state, long offset)
     {
@@ -900,7 +985,7 @@ public sealed partial class Mp4Parser
         bool isGap = false;
         RollTable? rolls = track.FragmentSamples.Count == 0 ? RollTable.Of(track) : null;
         uint[]? sync = track.SyncSamples is { } listed ? [.. listed.Order()] : null;
-        foreach ((long Offset, long Size, long Count, bool? IsSync, uint Description) entry in Samples(track, state.Reader.End, new SampleWalk(track.SampleBudget)))
+        foreach ((long Offset, long Size, long Count, bool? IsSync, uint Description, bool IsElsewhere, bool FollowsElsewhere) entry in Samples(track, state.Reader.End, new SampleWalk(track.SampleBudget)))
         {
             (long Offset, long Size) sample = (entry.Offset, entry.Size);
             if (index++ % 4096 == 0)
@@ -911,9 +996,10 @@ public sealed partial class Mp4Parser
             bool? isSync = entry.IsSync ?? (sync is not null ? Array.BinarySearch(sync, (uint)Math.Min(number, uint.MaxValue)) >= 0 : null);
             number += entry.Count;
             int? roll = rolls?.Next(entry.Count);
-            if (track.OtherDescriptions.Contains(entry.Description))
+            isGap |= entry.FollowsElsewhere;
+            if (entry.IsElsewhere || track.OtherDescriptions.Contains(entry.Description))
             {
-                // A sample of another coding is not the codec's: what follows it follows a gap.
+                // A sample of another coding, or one that is not in this file, is not the codec's: what follows it follows a gap.
                 isGap = true;
                 continue;
             }
@@ -1040,11 +1126,20 @@ public sealed partial class Mp4Parser
         }
     }
 
-    // mdhd's duration is the sum of the media's sample durations (8.4.2.3); tkhd's is the track's
+    // mdhd's duration is compared with the sum of the media's sample durations (8.4.2.3 recommends the latest composition time plus that sample's duration,
+    // which is that sum without composition offsets); tkhd's is the track's
     // presentation, in the movie's timescale: the edit list's segments where there is one, else the
     // media's duration (8.3.2.3).
     private static void CheckDurations(State state, Track track)
     {
+        // 8.3.2.3: all ones is for a track whose duration cannot be determined: a repeated edit list, or no edit list and no mdhd duration.
+        if (track.TrackDuration is { } stated && IsIndefinite(stated) && track.TrackHeader is { } header && !track.IsEditListRepeated
+            && !(track.Edits is not { Count: > 0 } && track.MediaDuration is { } unknown && IsIndefinite(unknown)))
+        {
+            state.Findings.AddNow(Severity.Info, "mp4.tkhd-duration-indefinite",
+                $"The tkhd box of track {track.Id} gives an indefinite duration (all ones), which ISO/IEC 14496-12 8.3.2.3 allows for an edit list that repeats, or without an edit list where the mdhd duration is all ones too.", header);
+        }
+
         if (track.TimeToSample is not { } stts || track.MediaHeader is not { } mdhd || state.Fragments > 0)
         {
             return;
@@ -1057,7 +1152,8 @@ public sealed partial class Mp4Parser
         }
 
         string label = $"track {track.Id}";
-        if (track.MediaDuration is { } media && media != total && media != uint.MaxValue && media != ulong.MaxValue)
+        // 8.4.2.3 recommends the end of the last sample composed, so a duration with the composition offsets of ctts is as good as one without them.
+        if (track.MediaDuration is { } media && media != total && !IsIndefinite(media) && media != CompositionEnd(track))
         {
             state.Findings.AddNow(Severity.Warning, "mp4.duration-mismatch",
                 $"The mdhd box of {label} gives a duration of {BoxFields.DurationText(media, track.Timescale)}, but its samples' durations in stts add up to {BoxFields.DurationText(total, track.Timescale)}.", mdhd);
@@ -1065,6 +1161,13 @@ public sealed partial class Mp4Parser
 
         if (track.Timescale == 0 || state.MovieTimescale == 0 || track.TrackDuration is not { } presented || track.TrackHeader is not { } tkhd
             || track.MediaDuration is not { } mediaDuration)
+        {
+            return;
+        }
+
+        // A duration of all ones is indefinite, and a repeated edit list may make the track longer than its edits (8.6.6.3).
+        bool hasEdits = track.Edits is { Count: > 0 };
+        if (track.IsEditListRepeated || IsIndefinite(presented) || (!hasEdits && IsIndefinite(mediaDuration)))
         {
             return;
         }
@@ -1078,6 +1181,48 @@ public sealed partial class Mp4Parser
                 $"The tkhd box of {label} gives a duration of {BoxFields.DurationText(presented, state.MovieTimescale)}, but its {(track.Edits is { Count: > 0 } ? "edit list comes" : "media's duration comes")} to {(expected / state.MovieTimescale).ToString("N3", CultureInfo.InvariantCulture)} s.", tkhd);
         }
     }
+
+    // The largest composition time plus its sample's duration, from the stts and ctts runs walked side by side; null without a ctts box.
+    private static ulong? CompositionEnd(Track track)
+    {
+        if (track.CompositionOffsets is not { } offsets || track.TimeToSample is not { } durations)
+        {
+            return null;
+        }
+
+        long end = 0;
+        long time = 0;
+        int run = 0;
+        long left = offsets.Count > 0 ? offsets[0].Count : 0;
+        foreach ((uint count, uint delta) in durations)
+        {
+            long rest = count;
+            while (rest > 0)
+            {
+                while (left == 0 && run + 1 < offsets.Count)
+                {
+                    left = offsets[++run].Count;
+                }
+
+                // Samples past the last ctts run have no offset.
+                long taken = left == 0 ? rest : Math.Min(rest, left);
+                long offset = left == 0 ? 0 : offsets[run].Offset;
+                time = (long)Math.Min((double)time + ((double)taken * delta), long.MaxValue / 4);
+                end = Math.Max(end, time + offset);
+                left -= left == 0 ? 0 : taken;
+                rest -= taken;
+            }
+        }
+
+        return (ulong)Math.Max(end, 0);
+    }
+
+    // The media of a fragmented track: what mdhd holds before the fragments and what the fragments add, or the end of their timeline where that is later.
+    private static ulong FragmentedDuration(Track track) =>
+        Math.Max(Saturate(track.MediaDuration is { } initial && !IsIndefinite(initial) ? initial : 0, track.FragmentDuration), track.FragmentEnd);
+
+    // A duration of all ones, in the box's 32 or 64 bits.
+    private static bool IsIndefinite(ulong duration) => duration is uint.MaxValue or ulong.MaxValue;
 
     // What the edit list, the roll groups and iTunSMPB say about the encoder delay and padding, under
     // the trak box, and a warning where the edit list and iTunSMPB disagree. Both count in the media's
@@ -1126,11 +1271,20 @@ public sealed partial class Mp4Parser
             if (media.Length == 1 && track.Timescale > 0 && state.MovieTimescale > 0)
             {
                 Edit edit = media[0];
-                long presented = (long)Math.Round(edit.SegmentDuration * (double)track.Timescale / state.MovieTimescale, MidpointRounding.ToEven);
+                bool isOpen = IsOpenEdit(state, edits, edit);
+                // An open edit lasts as long as the samples do (8.6.6.1): those of the tables and of the fragments' runs. A rate other than 1
+                // (a dwell or another speed, 8.6.6.3) says nothing about how many samples are presented.
+                long presented = isOpen
+                    ? (long)Math.Min(Saturate(total, track.FragmentDuration), long.MaxValue) - edit.MediaTime
+                    : (long)Math.Round(edit.SegmentDuration * (double)track.Timescale / state.MovieTimescale, MidpointRounding.ToEven);
                 editDelay = edit.MediaTime;
                 nodes.Add(Cover("Encoder Delay (Edit List)", Units(edit.MediaTime), Explain.EditDelay));
-                nodes.Add(Cover("Samples (Edit List)", Units(presented), Explain.EditSamples));
-                if (total > 0 && (long)total - edit.MediaTime - presented is var padding and >= 0)
+                if (edit.Rate == 1 && (!isOpen || presented > 0))
+                {
+                    nodes.Add(Cover("Samples (Edit List)", Units(presented), Explain.EditSamples));
+                }
+
+                if (edit.Rate == 1 && !isOpen && total > 0 && (long)total - edit.MediaTime - presented is var padding and >= 0)
                 {
                     editPadding = padding;
                     nodes.Add(Cover("Encoder Padding (Edit List)", Units(padding), Explain.EditPadding));
@@ -1205,20 +1359,21 @@ public sealed partial class Mp4Parser
             state.Findings.AddNow(Severity.Info, "mp4.edit-list-rate", $"The edit list of {label} plays media at a rate other than 1.", elst);
         }
 
+        // The media time where an edit ends: its duration counts at its rate, and a rate of 0 holds one moment and uses up no media (8.6.6.3).
+        double MediaEnd(Edit e) => e.MediaTime + (e.SegmentDuration * Math.Max(e.Rate, 0) * track.Timescale / state.MovieTimescale);
+
         // A fragmented file's mdhd box holds the media before its fragments (often 0): the fragments' samples add their durations (8.8.8).
         // A writer that states the whole presentation in mdhd of a fragmented file makes the sum count its media twice, which only makes the check more lenient.
         // The timeline of the fragments starts at their tfdt, so where it does not start at 0 its end is the larger figure.
-        ulong? mediaDuration = state.Fragments > 0
-            ? Math.Max(Saturate(track.MediaDuration is { } initial && initial != uint.MaxValue && initial != ulong.MaxValue ? initial : 0, track.FragmentDuration), track.FragmentEnd)
-            : track.MediaDuration;
+        ulong? mediaDuration = state.Fragments > 0 ? FragmentedDuration(track) : track.MediaDuration;
         if (mediaDuration is { } duration && (state.Fragments == 0 || duration > 0) && track.Timescale > 0 && state.MovieTimescale > 0
-            && edits.FindIndex(e => e.MediaTime >= 0 && e.MediaTime + (e.SegmentDuration * (double)track.Timescale / state.MovieTimescale) > duration + 1) is var at and >= 0)
+            && edits.FindIndex(e => e.MediaTime >= 0 && MediaEnd(e) > duration + 1) is var at and >= 0)
         {
             Edit beyond = edits[at];
             // The edit's node where it is listed, else the node that counts the rest.
             Node shown = at < MaxListedEntries ? elst.Children.Where(c => c.Name == "Edit").ElementAt(at) : elst.Children.FirstOrDefault(c => c.Name == "More Entries") ?? elst;
             state.Findings.AddNow(Severity.Warning, "mp4.edit-beyond-media",
-                $"An edit of {label} plays media up to {(beyond.MediaTime + (beyond.SegmentDuration * (double)track.Timescale / state.MovieTimescale)).ToString("N0", CultureInfo.InvariantCulture)} units, past the media's {Counts.Number(duration)}.", shown);
+                $"An edit of {label} plays media up to {MediaEnd(beyond).ToString("N0", CultureInfo.InvariantCulture)} units, past the media's {Counts.Number(duration)}.", shown);
         }
     }
 }

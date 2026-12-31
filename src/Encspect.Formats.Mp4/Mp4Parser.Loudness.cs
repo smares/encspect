@@ -3,49 +3,73 @@ using Encspect.Core;
 
 namespace Encspect.Formats.Mp4;
 
-// What a file states about its gain and loudness in MP4 (docs/design/stated-gain.md): the ludt box (named by ISO/IEC 23003-4 Table I.3) with its tlou and alou boxes, Apple's
+// What a file states about its gain and loudness in MP4 (docs/design/stated-gain.md): the ludt box (ISO/IEC 14496-12 12.2.7, named by ISO/IEC 23003-4 Table I.3) with its tlou and alou boxes, Apple's
 // iTunNORM comment and the ReplayGain values of freeform iTunes items. Entries of a box or item inside a trak box are that track's streams'; any other is the file's.
 public sealed partial class Mp4Parser
 {
     private const string LudtCarrier = "ludt";
 
-    // tlou (the track) and alou (the album) are full boxes. From version 1 a byte gives the loudness info type (2 bits) and the number of entries (6 bits), and each entry starts with its EQ set ID;
-    // version 0 has one entry and neither byte. The syntax is that of mp4ff v0.47.0 (MIT, mp4/lou.go), the values are coded as ISO/IEC 23003-4 Tables A.47 to A.53 code those of loudnessInfo().
+    // tlou (the track) and alou (the album) are full boxes of a ludt box in the user data of a track (ISO/IEC 14496-12 12.2.7.2); one in the movie's user data is read as the file's. Version 0 has one
+    // entry. Version 1 has 2 reserved bits and the number of entries (6 bits). Version 2 has the loudness info type (2 bits) and the number of entries, then for type 1 or 2 a reserved bit and a
+    // group ID (7 bits), for type 3 3 reserved bits and a group preset ID (5 bits). From version 1 each entry starts with its EQ set ID. The values are coded as ISO/IEC 23003-4 Tables A.47 to
+    // A.53 code those of loudnessInfo(). The values of types 1 to 3 describe a group or preset, not the track, so they are shown and not listed as its stated levels.
     private static void LoudnessBox(State state, Node node, BoxHeader header, BoxFields f)
     {
         bool isAlbum = header.Type == "alou";
         int version = FullBox(node, f).Version;
-        if (version > 1)
+        if (version >= 1 && !state.LoudnessBoxes.Add(header.Type))
+        {
+            state.Findings.Add(Severity.Warning, "mp4.duplicate-box", node, times => times == 1
+                ? $"The ludt box holds another {header.Type} box of version 1 or later at 0x{header.Offset:X}, where ISO/IEC 14496-12 12.2.7.2 allows one; the entries of both are listed."
+                : $"ludt boxes hold {Counts.Number(times)} more loudness boxes than ISO/IEC 14496-12 12.2.7.2 allows, first the {header.Type} box at 0x{header.Offset:X}; all their entries are listed.");
+        }
+
+        if (version > 2)
         {
             Unread(state, node, header, f, $"The {header.Type} box at 0x{header.Offset:X} has version {version}, which is not read.");
             return;
         }
 
         int count = 1;
-        if (version == 1)
-        {
-            long at = f.Position;
-            int packed = (int)f.Take(1);
-            int type = packed >> 6;
-            count = packed & 0x3F;
-            node.Add(Node.FromBits("Loudness Info Type", at, 0, 2, NodeValue.Integer(type), description: Explain.LoudnessInfoType, topic: Topics.SoundCheck));
-            node.Add(Node.FromBits("Entries", at, 2, 8, NodeValue.Integer(count, "entries", "entry"), description: Explain.LoudnessEntries, topic: Topics.SoundCheck));
-            if (type != 0)
-            {
-                Unread(state, node, header, f, $"The {header.Type} box at 0x{header.Offset:X} has loudness info type {type}, which is not read.");
-                return;
-            }
-        }
-
-        node.Value = NodeValue.Integer(count, "entries", "entry");
-        var entries = new List<StatedLevel>();
         bool isReserved = false;
+        string? group = null;
+        bool isCut = false;
+        var entries = new List<StatedLevel>();
         try
         {
+            if (version >= 1)
+            {
+                long at = f.Position;
+                int packed = (int)f.Take(1);
+                int type = version >= 2 ? packed >> 6 : 0;
+                count = packed & 0x3F;
+                if (version == 1)
+                {
+                    isReserved = packed >> 6 != 0;
+                }
+                else
+                {
+                    node.Add(Node.FromBits("Loudness Info Type", at, 0, 2, NodeValue.Integer(type), description: Explain.LoudnessInfoType, topic: Topics.SoundCheck));
+                }
+
+                node.Add(Node.FromBits("Entries", at, 2, 8, NodeValue.Integer(count, "entries", "entry"), description: Explain.LoudnessEntries, topic: Topics.SoundCheck));
+                if (type != 0)
+                {
+                    long groupAt = f.Position;
+                    int packedGroup = (int)f.Take(1);
+                    bool isPreset = type == 3;
+                    int id = packedGroup & (isPreset ? 0x1F : 0x7F);
+                    isReserved |= packedGroup >> (isPreset ? 5 : 7) != 0;
+                    group = isPreset ? $"group preset {id}" : $"group {id}";
+                    node.Add(Node.FromBits(isPreset ? "Group Preset ID" : "Group ID", groupAt, isPreset ? 3 : 1, 8, NodeValue.Integer(id), description: isPreset ? Explain.LoudnessGroupPresetId : Explain.LoudnessGroupId));
+                }
+            }
+
+            node.Value = NodeValue.Integer(count, "entries", "entry");
             for (int i = 0; i < count; i++)
             {
                 state.Context.CancellationToken.ThrowIfCancellationRequested();
-                LoudnessEntry(state, node, f, version, isAlbum, entries, ref isReserved);
+                LoudnessEntry(state, node, f, version, isAlbum, group, entries, ref isReserved);
             }
 
             if (f.Remaining > 0)
@@ -59,6 +83,11 @@ public sealed partial class Mp4Parser
         }
         catch (EndOfStreamException)
         {
+            isCut = true;
+        }
+
+        if (isCut)
+        {
             state.Findings.Add(Severity.Warning, "mp4.loudness-box-truncated", node, times => times == 1
                 ? $"The entries of the {header.Type} box at 0x{header.Offset:X} end after the box; nothing is listed for the entry it cuts."
                 : $"{Counts.Number(times)} loudness boxes end inside their entries, first the {header.Type} box at 0x{header.Offset:X}; nothing is listed for the entries they cut.");
@@ -71,7 +100,10 @@ public sealed partial class Mp4Parser
                 : $"{Counts.Number(times)} loudness boxes hold reserved values, first the {header.Type} box at 0x{header.Offset:X}.");
         }
 
-        Stated(state, entries);
+        if (group is null)
+        {
+            Stated(state, entries);
+        }
     }
 
     private static void Unread(State state, Node node, BoxHeader header, BoxFields f, string message)
@@ -81,12 +113,12 @@ public sealed partial class Mp4Parser
             node.Add(new Node("Data", f.Position, f.Remaining, NodeValue.Integer(f.Remaining, "bytes")) { Description = Explain.UnreadData });
         }
 
-        state.Findings.Add(Severity.Info, "mp4.loudness-box-unread", node, times => times == 1 ? message : $"{Counts.Number(times)} loudness boxes are of a version or type that is not read, first the {header.Type} box at 0x{header.Offset:X}.");
+        state.Findings.Add(Severity.Info, "mp4.loudness-box-unread", node, times => times == 1 ? message : $"{Counts.Number(times)} loudness boxes are of a version that is not read, first the {header.Type} box at 0x{header.Offset:X}.");
     }
 
     // One entry: an EQ set ID from version 1, 3 reserved bits, the downmix ID (7), DRC set ID (6), sample peak (12), true peak (12), the true peak's measurement system and reliability (4 each), a
     // count, and per measurement its method and value (8 each), system and reliability (4 each). A cut entry shows the fields before the cut and lists no values.
-    private static void LoudnessEntry(State state, Node box, BoxFields f, int version, bool isAlbum, List<StatedLevel> entries, ref bool isReserved)
+    private static void LoudnessEntry(State state, Node box, BoxFields f, int version, bool isAlbum, string? group, List<StatedLevel> entries, ref bool isReserved)
     {
         long start = f.Position;
         bool isListed = !state.Findings.IsDetaching;
@@ -112,7 +144,7 @@ public sealed partial class Mp4Parser
             isReserved |= word >> 13 != 0;
             one.Add(Node.FromBits("Downmix ID", idsAt, 3, 10, NodeValue.Integer(downmix), description: Explain.LoudnessDownmixId));
             one.Add(Node.FromBits("DRC Set ID", idsAt, 10, 16, NodeValue.Integer(drcSet), description: Explain.LoudnessDrcSetId));
-            ids = $"DRC set {drcSet}, downmix {downmix}{(isAlbum ? ", album" : string.Empty)}";
+            ids = $"DRC set {drcSet}, downmix {downmix}{(group is null ? string.Empty : $", {group}")}{(isAlbum ? ", album" : string.Empty)}";
 
             long peaks = f.Position;
             int levels = (int)f.Take(3);
@@ -172,7 +204,7 @@ public sealed partial class Mp4Parser
         {
             if (isListed)
             {
-                var entry = new Node("LoudnessInfo", start, f.Position - start, ids) { Description = isAlbum ? Explain.LoudnessInfoAlbum : Explain.LoudnessInfo, Topic = Topics.SoundCheck };
+                var entry = new Node("LoudnessInfo", start, f.Position - start, ids) { Description = group is not null ? Explain.LoudnessInfoGroup : isAlbum ? Explain.LoudnessInfoAlbum : Explain.LoudnessInfo, Topic = Topics.SoundCheck };
                 foreach (Node field in one)
                 {
                     entry.Add(field);

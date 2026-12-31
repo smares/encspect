@@ -33,6 +33,11 @@ public sealed partial class Mp4Parser
             case "dref":
                 FullBox(node, f);
                 f.Count32(node, "Entries", Explain.DataEntries);
+                if (state.IsInMediaInformation && state.Track is { DataReferences: null } referring)
+                {
+                    referring.DataReferences = DataReferences(state, node, f.Position, f.End);
+                }
+
                 ReadChildren(state, node, f.Position, f.End, depth + 1);
                 return true;
             case "url " or "urn ":
@@ -46,6 +51,48 @@ public sealed partial class Mp4Parser
                 if (header.Type == "urn " && f.Remaining > 0)
                 {
                     f.CString(node, "Location", Explain.DataLocation);
+                }
+
+                return true;
+            case "imdt" when state.ParentType == "dref":
+                FullBox(node, f);
+                node.Value = "media data in an imda box";
+                f.U32(node, "Identified Media Data ID", Explain.ImdaReference);
+                return true;
+            case "snim" when state.ParentType == "dref":
+                FullBox(node, f);
+                node.Value = "media data in imda boxes";
+                return true;
+            case "!mov" or "!mof" or "!six" or "!ssx":
+                // 8.16.3: the compressed payload of the box this one replaces, without its header.
+                if (header.Type == "!mov" && depth == 0)
+                {
+                    state.CompressedMovie ??= node;
+                }
+                else if (header.Type == "!mof" && depth == 0)
+                {
+                    state.Findings.Add(Severity.Info, "mp4.fragment-compressed", node, times => times == 1
+                        ? $"The movie fragment at 0x{node.Offset:X} is compressed (!mof, ISO/IEC 14496-12 8.16.7), which Encspect does not decompress, so its samples are not read."
+                        : $"{Counts.Number(times)} movie fragments are compressed (!mof, ISO/IEC 14496-12 8.16.7), first at 0x{node.Offset:X}; Encspect does not decompress them, so their samples are not read.");
+                }
+
+                if (f.Remaining > 0)
+                {
+                    node.Add(new Node("Compressed Data", f.Position, f.Remaining, NodeValue.Integer(f.Remaining, "bytes")) { Description = Explain.CompressedData });
+                }
+
+                return true;
+            case "imda":
+                f.U32(node, "Identified Media Data ID", Explain.ImdaIdentifier);
+                if (depth == 0)
+                {
+                    // 8.1.4: an imda box holds media data as an mdat box does, so samples may lie in it.
+                    state.Mdats.Add((f.Position, f.End, node));
+                }
+
+                if (f.Remaining > 0)
+                {
+                    node.Add(new Node("Data", f.Position, f.Remaining, NodeValue.Integer(f.Remaining, "bytes")) { Description = Explain.MediaData });
                 }
 
                 return true;
@@ -105,6 +152,9 @@ public sealed partial class Mp4Parser
             case "senc":
                 SampleEncryption(state, node, f);
                 return true;
+            case "srat" when state.CurrentEntry is not null && !state.InSinf:
+                SamplingRate(state, node, f);
+                return true;
             case "saiz":
                 SampleAuxiliaryInformationSizes(state, node, f);
                 return true;
@@ -120,7 +170,7 @@ public sealed partial class Mp4Parser
                 TimeToSample(state, node, f);
                 return true;
             case "ctts":
-                CompositionOffsets(node, f);
+                CompositionOffsets(state, node, f);
                 return true;
             case "stsc":
                 SampleToChunk(state, node, f);
@@ -349,10 +399,23 @@ public sealed partial class Mp4Parser
         return (version, flags);
     }
 
+    // ISO/IEC 14496-12 4.2.2 has a reader skip a full box of a version it does not know; these boxes are read as version 0 instead, and say so.
+    private static int ReadAsVersion0Or1(State state, Node node, string type, int version)
+    {
+        if (version > 1)
+        {
+            state.Findings.Add(Severity.Info, "mp4.box-version-unknown", node, times => times == 1
+                ? $"The {type} box at 0x{node.Offset:X} has version {version}, which ISO/IEC 14496-12 does not define; it is read as version 0."
+                : $"{Counts.Number(times)} boxes have versions that ISO/IEC 14496-12 does not define, first the {type} box at 0x{node.Offset:X} with version {version}; they are read as version 0.");
+        }
+
+        return version;
+    }
+
     // 8.2.2.
     private static void MovieHeader(State state, Node node, BoxFields f)
     {
-        int size = FullBox(node, f).Version == 1 ? 8 : 4;
+        int size = ReadAsVersion0Or1(state, node, "mvhd", FullBox(node, f).Version) == 1 ? 8 : 4;
         f.Time(node, "Creation Time", size, Explain.CreationTime);
         f.Time(node, "Modification Time", size, Explain.ModificationTime);
         uint timescale = f.U32(node, "Timescale", Explain.MovieTimescale, unit: "units per second");
@@ -372,11 +435,66 @@ public sealed partial class Mp4Parser
         }
     }
 
+    // 12.2.3: the actual sampling rate, which the sample entry's 16.16 field may only be a multiple or fraction of.
+    private static void SamplingRate(State state, Node node, BoxFields f)
+    {
+        FullBox(node, f);
+        uint rate = f.U32(node, "Sampling Rate", Explain.SamplingRate, unit: "Hz");
+        node.Value = NodeValue.Integer(rate, "Hz");
+        if (rate == 0)
+        {
+            state.Findings.Add(Severity.Warning, "mp4.sampling-rate-zero", node, times => times == 1
+                ? $"The srat box at 0x{node.Offset:X} states a sampling rate of 0 Hz, so the sample entry's own rate is used."
+                : $"{Counts.Number(times)} srat boxes state a sampling rate of 0 Hz, first at 0x{node.Offset:X}; the sample entries' own rates are used.");
+        }
+
+        if (state.CurrentEntry is { } entry && rate > 0)
+        {
+            entry.SampleRate = rate;
+            entry.HasSamplingRateBox = true;
+        }
+    }
+
+    // 8.7.2: where each entry of a track's dref box says the media data is, in the entries' order, from 1: this file (flag 1, and any type the analyzer does not
+    // know), another file (url or urn without that flag) or an imda box (imdt and snim), whose offsets count from the box's payload.
+    private static List<DataPlace> DataReferences(State state, Node dref, long position, long end)
+    {
+        var places = new List<DataPlace>();
+        while (position < end && places.Count < ushort.MaxValue && ReadHeader(state.Reader, position, end) is { } header && header.End > position)
+        {
+            state.Context.CancellationToken.ThrowIfCancellationRequested();
+            var fields = new BoxFields(state.Reader, header.PayloadStart, Math.Min(header.End, end));
+            DataPlace place = header.Type switch
+            {
+                "imdt" => DataPlace.ImdaById,
+                "snim" => DataPlace.ImdaByFragment,
+                "url " or "urn " when fields.Remaining >= 4 && (fields.Take(4) & 1) == 0 => DataPlace.OtherFile,
+                _ => DataPlace.ThisFile,
+            };
+
+            // 8.7.2.3: a url entry without the flag holds its location and a urn entry its name, with or without a location; one with neither names no other file.
+            if (place == DataPlace.OtherFile && (fields.Remaining == 0 || (fields.Take(1) == 0 && (header.Type == "url " || fields.Remaining == 0 || fields.Take(1) == 0))))
+            {
+                place = DataPlace.ThisFile;
+                int number = places.Count + 1;
+                string lacking = header.Type == "url " ? "location" : "name";
+                state.Findings.Add(Severity.Warning, "mp4.data-reference-no-location", dref, times => times == 1
+                    ? $"Data reference {number} of the dref box at 0x{dref.Offset:X} is a {header.Type.TrimEnd()} entry with neither the same-file flag nor a {lacking}, which ISO/IEC 14496-12 8.7.2.3 requires; it is read as this file."
+                    : $"{Counts.Number(times)} url or urn entries have neither the same-file flag nor what names the data (a location, a name), which ISO/IEC 14496-12 8.7.2.3 requires, first data reference {number} of the dref box at 0x{dref.Offset:X}; they are read as this file.");
+            }
+
+            places.Add(place);
+            position = header.End;
+        }
+
+        return places;
+    }
+
     // 8.3.2.
     private static void TrackHeader(State state, Node node, BoxFields f)
     {
         (int version, uint flags) = FullBox(node, f);
-        int size = version == 1 ? 8 : 4;
+        int size = ReadAsVersion0Or1(state, node, "tkhd", version) == 1 ? 8 : 4;
         node.Add(Node.FromBits("IsEnabled", node.Children[^1].Offset + 2, 7, 8, NodeValue.Boolean((flags & 1) != 0), description: Explain.IsEnabled));
         f.Time(node, "Creation Time", size, Explain.CreationTime);
         f.Time(node, "Modification Time", size, Explain.ModificationTime);
@@ -384,8 +502,9 @@ public sealed partial class Mp4Parser
         f.Skip(4);
         ulong duration = f.Duration(node, "Duration", size, state.MovieTimescale, Explain.TrackDuration);
         f.Skip(8);
-        f.U16(node, "Layer", Explain.Layer);
-        f.U16(node, "Alternate Group", Explain.AlternateGroup);
+        // 8.3.2.2: both are signed.
+        f.Field(node, "Layer", 2, Explain.Layer, v => NodeValue.Integer((short)(ushort)v));
+        f.Field(node, "Alternate Group", 2, Explain.AlternateGroup, v => NodeValue.Integer((short)(ushort)v));
         f.Fixed(node, "Volume", 2, 8, Explain.TrackVolume);
         f.Skip(2);
         f.Bytes(node, "Matrix", 36, Explain.Matrix);
@@ -406,7 +525,7 @@ public sealed partial class Mp4Parser
     // 5 bits each, offset by 0x60 (ISO 639-2/T).
     private static void MediaHeader(State state, Node node, BoxFields f)
     {
-        int size = FullBox(node, f).Version == 1 ? 8 : 4;
+        int size = ReadAsVersion0Or1(state, node, "mdhd", FullBox(node, f).Version) == 1 ? 8 : 4;
         f.Time(node, "Creation Time", size, Explain.CreationTime);
         f.Time(node, "Modification Time", size, Explain.ModificationTime);
         uint timescale = f.U32(node, "Timescale", Explain.MediaTimescale, unit: "units per second");
@@ -476,7 +595,8 @@ public sealed partial class Mp4Parser
     // (in the media's timescale) from media_time on; -1 is an empty edit, a pause.
     private static void EditList(State state, Node node, BoxFields f)
     {
-        int size = FullBox(node, f).Version == 1 ? 8 : 4;
+        (int version, uint flags) = FullBox(node, f);
+        int size = ReadAsVersion0Or1(state, node, "elst", version) == 1 ? 8 : 4;
         uint count = f.Count32(node, "Entries", Explain.EditEntries);
         var edits = new List<Edit>();
         for (uint i = 0; i < count; i++)
@@ -518,6 +638,8 @@ public sealed partial class Mp4Parser
 
         if (state.Track is { Edits: null } track)
         {
+            // 8.6.6.3: with RepeatEdits the list runs again and again for the track's whole duration.
+            track.IsEditListRepeated = (flags & 1) != 0;
             track.Edits = edits;
             track.EditListNode = node;
         }

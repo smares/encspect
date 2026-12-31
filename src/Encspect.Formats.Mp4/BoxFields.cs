@@ -164,7 +164,7 @@ internal sealed class BoxFields(ByteReader reader, long position, long end)
     {
         if ((bytes == 4 && value == uint.MaxValue) || (bytes == 8 && value == ulong.MaxValue))
         {
-            return $"{value} (unknown)";
+            return $"{Counts.Number(value)} (unknown)";
         }
 
         return timescale == 0 ? $"{Counts.Number(value)} (no timescale)" : $"{Counts.Number(value)} ({(value / (double)timescale).ToString("N3", CultureInfo.InvariantCulture)} s)";

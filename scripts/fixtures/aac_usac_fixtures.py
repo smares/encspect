@@ -349,7 +349,7 @@ def gap_fixtures():
 
 def roll_fixtures():
     """Units of which the first and the third are independent and carry pre-roll access units, and the others are dependent, with the audio pre-roll group of the sample table (ISO/IEC 14496-12
-    10.3: sgpd and sbgp of type prol, one description of the roll distance 1, as ISO/IEC 23003-3's conformance streams have it for their independent units): the group holds the independent
+    10.1: sgpd and sbgp of type prol, one description of the roll distance 1, as ISO/IEC 23003-3's conformance streams have it for their independent units): the group holds the independent
     units, a dependent one too, or only one of two independent ones."""
     inner = config([("EXT", 3), ("SCE", False)], asc=False)
     silent = bytes([0x80]) + bytes(8)

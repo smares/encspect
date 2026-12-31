@@ -1,0 +1,228 @@
+{
+ "description": "A url data reference with neither the same-file flag nor a location, which names no other file: the samples are read from this one.",
+ "length": 1271,
+ "format": "MP4",
+ "boxes": [
+  [
+   "ftyp",
+   0,
+   28
+  ],
+  [
+   "moov",
+   28,
+   652
+  ],
+  [
+   "moov/mvhd",
+   36,
+   108
+  ],
+  [
+   "moov/trak",
+   144,
+   536
+  ],
+  [
+   "moov/trak/tkhd",
+   152,
+   92
+  ],
+  [
+   "moov/trak/mdia",
+   244,
+   436
+  ],
+  [
+   "moov/trak/mdia/mdhd",
+   252,
+   32
+  ],
+  [
+   "moov/trak/mdia/hdlr",
+   284,
+   45
+  ],
+  [
+   "moov/trak/mdia/minf",
+   329,
+   351
+  ],
+  [
+   "moov/trak/mdia/minf/smhd",
+   337,
+   16
+  ],
+  [
+   "moov/trak/mdia/minf/dinf",
+   353,
+   37
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref",
+   361,
+   29
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref/url ",
+   377,
+   13
+  ],
+  [
+   "moov/trak/mdia/minf/stbl",
+   390,
+   290
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd",
+   398,
+   106
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a",
+   414,
+   90
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a/esds",
+   450,
+   54
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stts",
+   504,
+   24
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsc",
+   528,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsz",
+   556,
+   100
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stco",
+   656,
+   24
+  ],
+  [
+   "mdat",
+   680,
+   591
+  ]
+ ],
+ "streams": [
+  {
+   "codec": "AAC LC",
+   "sample_rate": 44100,
+   "channels": 2,
+   "channel_mode": "Stereo",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 20480,
+   "is_vbr": true
+  }
+ ],
+ "units": [
+  [
+   688,
+   6
+  ],
+  [
+   694,
+   45
+  ],
+  [
+   739,
+   42
+  ],
+  [
+   781,
+   39
+  ],
+  [
+   820,
+   36
+  ],
+  [
+   856,
+   33
+  ],
+  [
+   889,
+   30
+  ],
+  [
+   919,
+   27
+  ],
+  [
+   946,
+   24
+  ],
+  [
+   970,
+   20
+  ],
+  [
+   990,
+   17
+  ],
+  [
+   1007,
+   14
+  ],
+  [
+   1021,
+   11
+  ],
+  [
+   1032,
+   8
+  ],
+  [
+   1040,
+   46
+  ],
+  [
+   1086,
+   43
+  ],
+  [
+   1129,
+   40
+  ],
+  [
+   1169,
+   37
+  ],
+  [
+   1206,
+   34
+  ],
+  [
+   1240,
+   31
+  ]
+ ],
+ "fields": {},
+ "findings": [
+  [
+   "mp4.data-reference-no-location",
+   "neither the same-file flag nor a location"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": false,
+  "mp4box": false,
+  "faad": null,
+  "skip": {
+   "all": "a damaged or oddly built file, which tools read in their own ways"
+  }
+ }
+}

@@ -213,6 +213,8 @@ public class StatedRouteTests
         "matroska/tags-stated-gain-targets.expected.json",
         "matroska/tags-stated-gain.expected.json",
         "mp4/loudness-box-faults.expected.json",
+        "mp4/loudness-box-repeated.expected.json",
+        "mp4/loudness-boxes-version-2.expected.json",
         "mp4/loudness-boxes.expected.json",
         "mp4/two-tracks-replaygain.expected.json",
         "ogg/external-opusenc-replaygain.expected.json",
