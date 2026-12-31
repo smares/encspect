@@ -52,4 +52,18 @@ public class CouplingDecodingTests
         (Report matching, _) = Decode("coupling-targets-pce.aac");
         Assert.DoesNotContain(matching.Findings, f => f.Code == "decode.coupling-window-mismatch");
     }
+
+    // The frames from the third on follow bytes that hold none, a loss. The element switched independently adds through its own filter bank, whose state the first block after the loss
+    // rebuilds: that block is left out, and the one after it is whole.
+    [Fact]
+    public void AfterALossOnlyTheFirstBlockIsLeftOut()
+    {
+        byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "aac", "adts", "coupling-independent-pce.aac"));
+        const int TwoFrames = 111 + 112;
+        using var stream = new MemoryStream([.. data.AsSpan(0, TwoFrames), .. new byte[20], .. data.AsSpan(TwoFrames)]);
+
+        Report report = Analyzer.CreateDefault().Analyze("coupling.aac", stream, new AnalysisOptions { Decoding = new DecodeOptions { MaxWork = long.MaxValue, Measure = new MeasureOptions() } });
+
+        Assert.Equal(1024, report.Streams.Single().Measurements!.WithheldByReason.AfterGap);
+    }
 }

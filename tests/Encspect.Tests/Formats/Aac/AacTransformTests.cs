@@ -1,3 +1,4 @@
+using System.Reflection;
 using Encspect.Formats.Aac.Decoding;
 
 namespace Encspect.Tests.Formats.Aac;
@@ -72,5 +73,19 @@ public class AacTransformTests
 
             Assert.Equal(sum, actual[i], 1e-3);
         }
+    }
+
+    // The determinism rules compile every float kernel optimized from the start (CLAUDE.md), so that no tier's code differs from another's.
+    [Theory]
+    [InlineData(typeof(FrameDecoder), "Synthesize")]
+    [InlineData(typeof(InverseMdct), "Dct4")]
+    [InlineData(typeof(SbrTransposer), "ReplicateSpectrum")]
+    [InlineData(typeof(PsDecoder), "BuildMix")]
+    [InlineData(typeof(PsDecoder), "BuildMixB")]
+    internal void AKernelIsOptimizedFromTheStart(Type type, string name)
+    {
+        MethodInfo method = type.GetMethod(name, BindingFlags.Instance | BindingFlags.Static | BindingFlags.NonPublic)!;
+
+        Assert.True(method.MethodImplementationFlags.HasFlag(MethodImplAttributes.AggressiveOptimization));
     }
 }

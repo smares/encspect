@@ -11,8 +11,10 @@ internal enum UnitReading
     WithoutContext,
 }
 
-// The look-ahead of DecodeFeed after a loss, to the next statement of the settings that only some units state: SBR's header (ISO/IEC 14496-3 4.4.2.8) and, in xHE-AAC, the
-// UsacConfig of an audio pre-roll element (ISO/IEC 23003-3). The units wait here until a statement says whether the settings are still those in force before the loss.
+// The look-ahead of DecodeFeed after a loss or a unit that failed its checksum, to the next statement of the settings that only some units state: SBR's header (ISO/IEC 14496-3 4.4.2.8) and, in xHE-AAC, the
+// UsacConfig of an audio pre-roll element (ISO/IEC 23003-3). The units wait here until a statement says whether the settings are still those in force before the damage. A unit that failed
+// starts a wait in HE-AAC only, for the headers of SBR and of parametric stereo, and the units of that wait are in doubt whatever the next header states: an equal one does not
+// show that nothing changed in between.
 internal sealed class SettingsAhead
 {
     // The most units that wait: files state an xHE-AAC UsacConfig every 10 s (the ezcd-fdk and ezcd-iis test files every 214 units), which is 469 units at 48 kHz and 1,024 samples
@@ -34,6 +36,20 @@ internal sealed class SettingsAhead
 
     // The elements whose header has been stated again, unchanged, since the last loss.
     private readonly HashSet<int> _restated = [];
+
+    // Whether a unit has stated parametric stereo's header (ISO/IEC 14496-3 8.6.4), which a unit that failed waits for too: after a loss parametric stereo waits for it by itself
+    // (8.6.6.2). And whether it has been stated again since the last damage.
+    private bool _hasPsHeader;
+    private bool _isPsRestated;
+
+    // The units that have stated a header, and the units seen since the last of them. A unit that failed waits only where a header has been stated again, and not longer ago than a
+    // wait lasts: where a stream states it once, nothing would ever answer (docs/design/measured-bound.md).
+    private int _statements;
+    private int _sinceStated;
+
+    // What the units that wait follow: a loss, a unit that failed its checksum, or both.
+    private bool _isAfterLoss;
+    private bool _isAfterFail;
     private readonly List<DecodeFeed.Held> _units = [];
     private readonly List<byte[]?> _records = [];
     private int _bytes;
@@ -51,6 +67,12 @@ internal sealed class SettingsAhead
     // The first of the units that wait that is in doubt by what they read as, or null.
     public int? DoubtedFrom => _isDoubted ? _trusted : null;
 
+    // The same when no statement is coming: the units that waited for a unit that failed are in doubt then, all of them.
+    public int? DoubtedAtEnd => DoubtedFrom ?? (_isAfterFail ? 0 : null);
+
+    // The flag of the units in doubt: whether a unit that failed is among what they follow.
+    public int DoubtFlag => _isAfterFail ? BlockRecord.BlockFailDoubted : BlockRecord.BlockSettingsDoubted;
+
     public bool IsWaiting { get; private set; }
 
     public bool IsFull => _units.Count >= MaxUnits || _bytes >= MaxBytes;
@@ -67,7 +89,51 @@ internal sealed class SettingsAhead
         }
 
         IsWaiting |= _isUsac || (config.IsSbrSignaled && _headers.Count > 0);
+        _isAfterLoss |= IsWaiting;
+        Forget();
+    }
+
+    // Each unit in turn. isReliable: it is neither lost nor failed, so what it states counts.
+    public void Count(ReadOnlySpan<int> record, bool isReliable)
+    {
+        _sinceStated++;
+        if (!isReliable || record.IsEmpty)
+        {
+            return;
+        }
+
+        for (int s = 0; s < record[BlockRecord.SbrSlots]; s++)
+        {
+            ReadOnlySpan<int> slot = Slot(record, s);
+            // Counted once a unit, whatever its payloads state.
+            bool statesPs = StatesPsHeader(slot);
+            _hasPsHeader |= statesPs;
+            if ((statesPs || (slot[SbrRecord.HasHeader] != 0 && slot[SbrRecord.Valid] == 1)) && _sinceStated > 0)
+            {
+                _statements++;
+                _sinceStated = 0;
+            }
+        }
+    }
+
+    // The unit before the next one failed its checksum: a change of a header that it held may be hidden.
+    public void Fail(DecodeConfig config)
+    {
+        if (config.Usac is null)
+        {
+            if (config.IsSbrSignaled && _statements >= 2 && _sinceStated <= MaxUnits)
+            {
+                IsWaiting = _isAfterFail = true;
+            }
+
+            Forget();
+        }
+    }
+
+    private void Forget()
+    {
         _restated.Clear();
+        _isPsRestated = false;
     }
 
     // What a unit that is about to wait read as.
@@ -126,13 +192,16 @@ internal sealed class SettingsAhead
             _whole = 0;
             _isDoubted = false;
             _seen = 0;
+            _isAfterLoss = false;
+            _isAfterFail = false;
         }
 
         return units;
     }
 
-    // Whether the settings differ from those in force, once the units have told: true as soon as one states another, false when every SBR element has stated its header again (each
-    // may do so in a unit of its own); null before that.
+    // Whether the units that waited are in doubt, once the units have told: after a loss true as soon as one states a header other than that in force, false when every SBR element
+    // has stated its header again (each may do so in a unit of its own); after a unit that failed true at that point, parametric stereo's header stated too, whatever they state;
+    // null before that.
     public bool? Ask(ReadOnlySpan<int> record)
     {
         if (record.IsEmpty)
@@ -151,16 +220,19 @@ internal sealed class SettingsAhead
             ReadOnlySpan<int> slot = Slot(record, s);
             if (slot[SbrRecord.HasHeader] != 0 && slot[SbrRecord.Valid] == 1 && _headers.TryGetValue(slot[SbrRecord.ChannelSlot], out int[]? header))
             {
-                if (!slot.Slice(SbrRecord.AmpRes, HeaderLength).SequenceEqual(header))
+                if (!_isAfterFail && !slot.Slice(SbrRecord.AmpRes, HeaderLength).SequenceEqual(header))
                 {
                     return true;
                 }
 
                 _restated.Add(slot[SbrRecord.ChannelSlot]);
             }
+
+            _isPsRestated |= StatesPsHeader(slot);
         }
 
-        return _restated.Count > 0 && _restated.Count == _headers.Count ? false : null;
+        bool isAnswered = _restated.Count > 0 && _restated.Count == _headers.Count && (!_isAfterFail || !_hasPsHeader || _isPsRestated);
+        return isAnswered ? _isAfterFail : null;
     }
 
     // Keeps the headers in force in a unit which is handed over, which its values hold whether it states them or not: low delay SBR's may be stated by the AudioSpecificConfig alone.
@@ -190,6 +262,8 @@ internal sealed class SettingsAhead
             slot.Slice(SbrRecord.AmpRes, HeaderLength).CopyTo(header);
         }
     }
+
+    private static bool StatesPsHeader(ReadOnlySpan<int> slot) => slot[SbrRecord.HasPs] == 1 && slot[SbrRecord.Ps + SbrRecord.PsHasHeader] != 0;
 
     // The slot of the block's SBR payload s, which follow those of the channel streams.
     private static ReadOnlySpan<int> Slot(ReadOnlySpan<int> record, int s) =>

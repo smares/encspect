@@ -154,7 +154,7 @@ internal static partial class Explain
     public const string LdMpsArbitraryDownmix = "bsArbitraryDownmix: whether each frame also codes gains of the downmix, for one that was not made by the encoder (ISO/IEC 23003-2 Table B.1).";
     public const string LdMpsTempShapeConfig = "bsTempShapeConfig: which temporal shaping the upmix applies to its decorrelated signals: 0 none, 1 subband temporal processing, 2 guided envelope shaping; 3 is reserved (ISO/IEC 14496-26 7.26.1.2.1).";
     public const string LdMpsDecorrConfig = "bsDecorrConfig: the configuration of the decorrelator, 0 to 2; 3 is reserved (ISO/IEC 14496-26 7.26.1.2.1).";
-    public const string LdMpsFixedGainDmx = "bsFixedGainDMX: the fixed gain of the downmix, as an index in steps of 1.5 dB (ISO/IEC 23003-2 Table B.1).";
+    public const string LdMpsFixedGainDmx = "bsFixedGainDMX: the fixed gain of the downmix, as an index of 0, 1.5, 3, 4.5, 6, 7.5, 9 or 12 dB (ISO/IEC 23003-2 Table B.1, ISO/IEC 23003-1 Table 45).";
     public const string LdMpsEnvQuantMode = "bsEnvQuantMode: the quantization of the envelope reshaping data, with bsTempShapeConfig 2 (ISO/IEC 23003-2 Table B.1).";
     public const string LdMpsExtensionConfig = "SpatialExtensionConfig: further settings after the fields, which the Low Delay AAC v2 profile's 2-1-2 streams do not use; not analyzed (ISO/IEC 14496-26 7.26.1.2.2).";
     public const string EldDownscaledRate = "downscaledSamplingFrequency: the sampling rate the decoder of a downscaled ER AAC ELD stream runs at (ISO/IEC 14496-3 Table 4.199, 4.6.20.5).";
