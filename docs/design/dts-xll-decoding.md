@@ -1,6 +1,6 @@
 # DTS-HD lossless extension (XLL): the decoder, first step
 
-**Status:** draft of 2026-12-31 for the project lead; nothing is built. The [open questions](#open-questions-for-the-lead) wait for a decision. It builds on the scoping ([dts-xll-scoping.md](dts-xll-scoping.md)) and on the lead's decision of 2026-12-14 to work in two steps.
+**Status:** designed and [decided](#decisions-of-the-lead) on 2026-12-31; being built. It builds on the scoping ([dts-xll-scoping.md](dts-xll-scoping.md)) and on the lead's decision of 2026-12-14 to work in two steps.
 
 - **Specification:** ETSI TS 102 114 V1.6.1 (2019-08). Clause and table numbers below are its.
 - **Sources:** the specification, Encspect's own parser and fixture scripts, three real files and FFmpeg run as a program. No source code of a DTS decoder was read, so no clean-room split is needed for this step.
@@ -29,7 +29,7 @@
 
 - **Extension bands** (sampling frequencies above 96 kHz): they wait for a real file; the text has no synthesis filter for them.
 - **Replacement sets, sampling rate interpolation, sets of different rates or resolutions, more than three sets, more than eight channels in a set, mapping coefficients:** FFmpeg refuses them, so nothing can check a decoder of them.
-- **Lossless frames spread over several units** (peak bit rate smoothing, 7.5.3.4) and a decoding delay (`nuInitLLDecDlyFrames`) above 0: see [question 7](#open-questions-for-the-lead).
+- **Lossless frames spread over several units** (peak bit rate smoothing, 7.5.3.4) and a decoding delay (`nuInitLLDecDlyFrames`) above 0: see [decision 7](#decisions-of-the-lead).
 - **DTS:X:** its extension data has no public description. The channels are decoded and the extension is named as not decoded.
 
 ## Settled by experiment
@@ -200,7 +200,7 @@ These are not the conditions of the DTS:X gate ([dts-extension-checks.md](dts-ex
 | "Lossless Band Data CRC-16" (`nBandDataCRCEn`, Table 8-2, 8.4.4) | `CodedData` | the parser, in the walk |
 
 - **`CoversAllAudio`** of the second holds where every frame of the stream is walked and each has a CRC over all its band data: mode 1 where no set has a least significant part, modes 2 and 3 always (one band). With mode 1 and least significant parts, `PartialReason` says that they are not covered.
-- **The byte range is open.** FFmpeg does not compare the band CRC, even with `-err_detect crccheck+explode`, and in all three real files the mode is 0. The reading: each part from its first byte through its CRC gives 0, start value 0xFFFF ([question 5](#open-questions-for-the-lead)).
+- **The byte range is open.** FFmpeg does not compare the band CRC, even with `-err_detect crccheck+explode`, and in all three real files the mode is 0. The reading: each part from its first byte through its CRC gives 0, start value 0xFFFF ([decision 5](#decisions-of-the-lead)).
 - **The byte count** (8.4.4) is a check of the syntax, not a stored checksum: it is a finding, not a tally.
 - **No checksum of decoded audio** exists in the format.
 
@@ -217,7 +217,7 @@ The unit is the frame. Nothing crosses frames, so no span after a damaged frame 
 
 - **Header, sub-header or index fails its CRC, or a header field is invalid:** the frame is unreadable (Table 8-10: go on to the next frame). Its samples are lost.
 - **A band CRC fails and the segments read to their end:** the frame is decoded and written with `FailsChecksum`; the measurements withhold it as "checksum failed", as [damaged-units.md](damaged-units.md) has it.
-- **A segment is invalid or its byte count does not fit:** the frame is unreadable, whether or not a CRC fails too. Table 8-10 would skip to the next segment. FFmpeg writes the frame: it sets the segment's residuals to 0 and predicts through it. In all four damaged streams with a predictor, the later segments of the frame differed from the source, too; in the two without one they were right ([question 1](#open-questions-for-the-lead)).
+- **A segment is invalid or its byte count does not fit:** the frame is unreadable, whether or not a CRC fails too. Table 8-10 would skip to the next segment. FFmpeg writes the frame: it sets the segment's residuals to 0 and predicts through it. In all four damaged streams with a predictor, the later segments of the frame differed from the source, too; in the two without one they were right ([decision 1](#decisions-of-the-lead)).
 - **A frame cut by the end of the data:** unreadable, counted in the samples ([samples-definition.md](samples-definition.md)).
 - **A frame whose sample count is not the one the unit declares:** unreadable, so positions stay right.
 - **A packet that fails its container's check:** `FailsChecksum`, as for the core.
@@ -253,7 +253,7 @@ They go into the DTS table of [coding-graphs.md](coding-graphs.md#the-survey) as
 
 - **Not "Stereo Coding":** a pair is any two channels the encoder put side by side, and the coefficient is a prediction of one from the other. In a stereo set it is the "Weighted mix" of ALAC and TrueHD, and that alone may join the shared concept later; the figure above holds for every set.
 - **"Compression Ratio" beside a core:** the lossless audio takes the core and the extension, so the coded size is then the whole unit's. The description says which.
-- **Bit width adjustment** means that bits were removed in authoring (8.6.1: "sacrificing the lossless reconstruction"). The description states that and draws no conclusion about the file ([question 4](#open-questions-for-the-lead)).
+- **Bit width adjustment** means that bits were removed in authoring (8.6.1: "sacrificing the lossless reconstruction"). The description states that and draws no conclusion about the file ([decision 4](#decisions-of-the-lead)).
 - **Article:** `dts-lossless-extension` gains the segments, codes and prediction; observations only from committed fixtures.
 
 ### Findings
