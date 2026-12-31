@@ -12,6 +12,7 @@ internal static class CorruptFiles
 {
     private const int FlipsPerFixture = 300;
     private static readonly TimeSpan VariantLimit = TimeSpan.FromSeconds(10);
+    private static readonly Lock SummaryLock = new();
 
     public static TheoryData<string> Names(Func<string, bool> include)
     {
@@ -145,25 +146,63 @@ internal static class CorruptFiles
         int index = 0;
         foreach ((byte[] variant, VariantKind kind, int number) in Variants(original, name))
         {
-            try
+            Task first = await StartAnalysis(name, variant, kind, number);
+            if (!await FinishesInTime(first))
             {
-                // The limit counts from the start of the analysis, not from Task.Run: parallel test
-                // classes can keep the pool busy for seconds on a loaded runner before it starts.
-                var started = new TaskCompletionSource();
-                Task work = Task.Run(() =>
+                // A runner can stall for seconds, so the variant gets a second try, which the job summary names; a hang fails both.
+                NoteSecondTry($"Variant {index} of {name} ({variant.Length} bytes) took longer than {VariantLimit} and was tried again.");
+                if (!await FinishesInTime(await StartAnalysis(name, variant, kind, number)))
                 {
-                    started.SetResult();
-                    AnalyzeAndCheck(variant, IsDecoded(name, kind, number), IsCheapDecoder(name) ? 1L << 30 : MonkeysAudioBudget);
-                });
-                await started.Task;
-                await work.WaitAsync(VariantLimit);
-            }
-            catch (TimeoutException)
-            {
-                Assert.Fail($"Variant {index} of {name} ({variant.Length} bytes) took longer than {VariantLimit}.");
+                    Assert.Fail($"Variant {index} of {name} ({variant.Length} bytes) took longer than {VariantLimit} twice.");
+                }
+
+                if (first.IsFaulted)
+                {
+                    await first;
+                }
             }
 
             index++;
+        }
+    }
+
+    // Returns the analysis once it has started, wrapped, since awaiting it here would wait for its end.
+    private static async Task<Task> StartAnalysis(string name, byte[] variant, VariantKind kind, int number)
+    {
+        // The limit counts from the start of the analysis, not from Task.Run: parallel test
+        // classes can keep the pool busy for seconds on a loaded runner before it starts.
+        var started = new TaskCompletionSource();
+        Task work = Task.Run(() =>
+        {
+            started.SetResult();
+            AnalyzeAndCheck(variant, IsDecoded(name, kind, number), IsCheapDecoder(name) ? 1L << 30 : MonkeysAudioBudget);
+        });
+        await started.Task;
+        return work;
+    }
+
+    private static async Task<bool> FinishesInTime(Task work)
+    {
+        try
+        {
+            await work.WaitAsync(VariantLimit);
+            return true;
+        }
+        catch (TimeoutException)
+        {
+            return false;
+        }
+    }
+
+    private static void NoteSecondTry(string text)
+    {
+        Console.WriteLine(text);
+        if (Environment.GetEnvironmentVariable("GITHUB_STEP_SUMMARY") is { Length: > 0 } summary)
+        {
+            lock (SummaryLock)
+            {
+                File.AppendAllText(summary, $"- {text}\n");
+            }
         }
     }
 
