@@ -363,17 +363,21 @@ internal static class Summary
             return;
         }
 
+        // Where the file is cut, the samples are those of the frames it holds a byte of (docs/design/samples-definition.md): the stream info's count is a stated figure.
+        bool isCut = r.DeclaredEnd > r.DataEnd || frames.CutFrames > 0 || r.IsMetadataCut;
+        long samples = isCut ? frames.Samples + frames.LostSamples : info.Samples;
+
         uint? mask = r.WaveDataObject?.WavHeader?.Format?.Mask;
         IReadOnlyList<Speaker>? layout = LayoutOf(info, mask);
         var shared = new DecodeShared { Info = info, Md5 = r.Md5, Md5At = r.Md5Object?.DataOffset ?? 0, Layout = layout };
-        IDecodeSession session = s.Context.StartDecoding(CodecId, new DecodeSetup { Stream = stream, Channels = info.Channels, BitsPerSample = info.BitsPerSample, Samples = info.Samples, Shared = shared });
+        IDecodeSession session = s.Context.StartDecoding(CodecId, new DecodeSetup { Stream = stream, Channels = info.Channels, BitsPerSample = info.BitsPerSample, Samples = samples, Shared = shared });
         CodingSeries? coding = Feeding.Run(s, reader, session, shared);
 
         StreamVerification verification = session.Finish(tallies);
 
         var statistics = new Node("Statistics", start, Math.Max(0, end - start)) { Kind = NodeKind.Statistics, Description = Explain.Statistics };
         long rate = info.SampleRate;
-        double duration = rate > 0 ? info.Samples / (double)rate : 0;
+        double duration = rate > 0 ? samples / (double)rate : 0;
         // Without an encoder info object the evaluation level is unknown (the SDK tells applications to show it so), so the profile does not read as a standard-evaluation preset.
         string preset = r.HasEncoderInfo ? Layout.PresetName(r.Preset, r.Evaluation) : $"-p{info.Profile} (evaluation unknown)";
         statistics.Add(Cover("Codec", Layout.CodecName(info.Codec) ?? $"undefined ({info.Codec})", Explain.StatCodec));
@@ -386,10 +390,10 @@ internal static class Summary
         }
 
         statistics.Add(Cover("Frames", NodeValue.Integer(frames.Frames, "frames", "frame"), Explain.StatFrames, Topics.Frames));
-        statistics.Add(Cover("Samples", NodeValue.Integer(info.Samples, "samples", "sample"), Explain.StatSamples));
+        statistics.Add(Cover("Samples", NodeValue.Integer(samples, "samples", "sample"), isCut ? Explain.StatSamplesCut : Explain.StatSamples));
         if (frames.LostSamples > 0)
         {
-            statistics.Add(Cover("Lost Samples", StreamInfo.LostSamplesValue(frames.LostSamples, info.Samples, rate), StreamInfo.LostSamplesDescription, StreamInfo.LostSamplesTopic));
+            statistics.Add(Cover("Lost Samples", StreamInfo.LostSamplesValue(frames.LostSamples, samples, rate), StreamInfo.LostSamplesDescription, StreamInfo.LostSamplesTopic));
         }
 
         statistics.Add(Cover("Duration", NodeValue.Decimal(duration, 3, "s"), Explain.StatDuration));
@@ -461,7 +465,7 @@ internal static class Summary
             ChannelMode = info.Channels == 1 ? "Mono" : info.Channels == 2 ? coding is { CodesTogether: true } ? "Joint stereo" : "Stereo" : null,
             ChannelLayout = layout,
             BitsPerSample = audioBits,
-            Samples = info.Samples,
+            Samples = samples,
             Duration = duration,
             AverageBitrate = bitrate,
             Encoder = ClaimRoles.Resolved(encoder).Name,
