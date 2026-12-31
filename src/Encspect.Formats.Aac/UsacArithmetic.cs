@@ -1,6 +1,6 @@
 namespace Encspect.Formats.Aac;
 
-// The arithmetic decoder of USAC's spectral data (ISO/IEC 23003-3 5.3.3, the FD core's ac_spectral_data and the TCX frames of the LPD core's arith_data): each pair of quantized values
+// The arithmetic decoder of USAC's spectral data (ISO/IEC 23003-3 7.4; the FD core's ac_spectral_data and the TCX frames of the LPD core's arith_data, 5.3.2, Tables 34 and 42): each pair of quantized values
 // is coded under a context of the neighboring pairs of this and the previous window, with escapes as further bit planes. The walk decodes every value, since where the data ends
 // depends on them. Follows libxaac's ixheaacd_arith_dec.c (Apache License 2.0, THIRD-PARTY-NOTICES.md).
 internal static class UsacArithmetic

@@ -28,7 +28,7 @@ Given on 2026-11-30 and stated in the terms the lead fixed the same day (decisio
 
 - **usacIndependencyFlag** starts every access unit. An independent unit can be parsed and decoded without the unit before it: the arithmetic coder's context is reset, SBR and MPEG Surround code nothing as differences in time, complex prediction takes nothing from the previous frame (libxaac `ixheaacd_spectrum_dec.c`, `ixheaacd_ext_ch_ele.c`, `ixheaacd_mps_parse.c`, `ixheaacd_env_extr.c` read it). The overlap of the transforms and the LPD state still cross it.
 - **The elements follow the UsacDecoderConfig in order:** single channel (SCE), channel pair (CPE), LFE and extension elements (EXT), with no element IDs and, for the channel elements, no lengths (`ixheaacd_usac_process`, `ixheaacd_process.c`). An extension element carries a presence bit, a length (or its default) and, if fragmented, two bits of fragmentation (`ixheaacd_read_ext_element`).
-- **Frame lengths** (coreSbrFrameLengthIndex, Table 72 as the parser cites it): a core of 768 or 1,024 samples, output frames of 768, 1,024, 2,048 or 4,096 samples.
+- **Frame lengths** (coreSbrFrameLengthIndex, Table 75): a core of 768 or 1,024 samples, output frames of 768, 1,024, 2,048 or 4,096 samples.
 
 ### The FD core
 
@@ -612,7 +612,7 @@ The spans follow the rule for measured audio after damage ([damaged-units.md](da
 
 ## Open questions and what cannot be verified
 
-- **Unverified:** the 23003-3 clauses beyond those the parser cites (5.2, 5.3.1, Tables 13 to 17, 22 and 72); whether 23003-3 clamps arithmetic escapes at 8,191; which harmonic transposer is normative; that eSBR keeps Figure 4.48's patches; how MPEG Surround's time-differential parsing depends on the previous frame; whether Matroska carries USAC in files in use; how libxaac's encoder frames its output; the lowest rates of Fraunhofer's encoder; what FFmpeg 8.0.1 decodes of USAC; whether a time-warped stream exists anywhere.
+- **Unverified:** the 23003-3 clauses beyond those the parser cites (5.2, 5.3.1, Tables 7 to 17, 22 and 75); whether 23003-3 clamps arithmetic escapes at 8,191; which harmonic transposer is normative; that eSBR keeps Figure 4.48's patches; how MPEG Surround's time-differential parsing depends on the previous frame; whether Matroska carries USAC in files in use; how libxaac's encoder frames its output; the lowest rates of Fraunhofer's encoder; what FFmpeg 8.0.1 decodes of USAC; whether a time-warped stream exists anywhere.
 - **Estimates:** every work weight, the per-byte figure (decision 5: measured after pull request 2), the memory figures, the withheld spans of LPD, eSBR and MPEG Surround, the walk's cost.
 - **FDK AAC's decoder** as a third opinion on PCM, as for the HE-AAC phase fixtures: the lead's rule for this item keeps FDK out but as a black-box encoder, so it is not proposed; it already gives sample counts (for this design; in December 2026, by the lead's decision, a reader who writes no Encspect code read parts of the decoder's source to explain its differences, [development.md](../development.md#aac-decoding-by-fdk-aac)).
 - **LATM and LOAS:** broadcast xHE-AAC waits for the transport parser in 0.7.

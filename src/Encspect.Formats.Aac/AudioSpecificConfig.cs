@@ -4,7 +4,7 @@ namespace Encspect.Formats.Aac;
 
 // AudioSpecificConfig (ISO/IEC 14496-3 1.6.2.1, Table 1.19) with GASpecificConfig (4.4.1, Table
 // 4.1), the program config element (4.4.1.1, Table 4.2), ELDSpecificConfig (4.6.20.3, Table 4.199)
-// and, at its top level, UsacConfig (ISO/IEC 23003-3 5.2, Table 13). Each field becomes a node at
+// and, at its top level, UsacConfig (ISO/IEC 23003-3 5.2, Table 7). Each field becomes a node at
 // the file bits it came from.
 internal static class AudioSpecificConfig
 {
@@ -546,8 +546,8 @@ internal static class AudioSpecificConfig
         return header;
     }
 
-    // ISO/IEC 23003-3 5.2, Tables 13 to 16 and 22: the output rate, the frame lengths and SBR ratio
-    // (Table 72, coreSbrFrameLengthIndex), the channel configuration and the elements' types and
+    // ISO/IEC 23003-3 5.2, Tables 7 to 16 and 22: the output rate, the frame lengths and SBR ratio
+    // (Table 75, coreSbrFrameLengthIndex), the channel configuration and the elements' types and
     // core settings. A channel pair element with an MPEG Surround 2-1-2 configuration and anything
     // after it is shown as unread.
     // A UsacConfig (ISO/IEC 23003-3 5.2) on its own, as the audio pre-roll extension carries one: what it states, or null where it is cut short or breaks the syntax.

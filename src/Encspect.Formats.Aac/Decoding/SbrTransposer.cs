@@ -3,7 +3,7 @@ using Encspect.Core;
 
 namespace Encspect.Formats.Aac.Decoding;
 
-// The QMF-based harmonic transposer of eSBR (ISO/IEC 23003-3 7.5.3.3, sbrPatchingMode 0 at the ratios 2:1, 8:3 and 4:1) for one channel: the low band's QMF slots go through a real synthesis bank into
+// The QMF-based harmonic transposer of eSBR (ISO/IEC 23003-3 7.5.4, sbrPatchingMode 0 at the ratios 2:1, 8:3 and 4:1) for one channel: the low band's QMF slots go through a real synthesis bank into
 // a signal of one slot's worth of samples for every band of the synthesis bank's range, through a complex analysis bank of twice the bands (which resolves each band in two), and from there
 // the phase vocoder builds the bands of the high band by the transposition factors 2, 3 and 4 (the cross products of a pitch in bins add the products of neighboring bands). Written from
 // libxaac (ixheaacd_hbe_trans.c, ixheaacd_esbr_polyphase.c, ixheaacd_sbr_dec.c; Apache License 2.0, Copyright (C) The Android Open Source Project; the notice is in
