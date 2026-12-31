@@ -2,7 +2,7 @@
 id: usac-lpd-core
 title: The linear prediction domain core (USAC)
 related: usac, usac-acelp, usac-bass-postfilter, usac-forward-aliasing-cancellation, usac-arithmetic-coding
-references: ISO/IEC 23003-3 5.4 (lpd_channel_stream), 7.10 to 7.13, 7.15; libxaac decoder/ixheaacd_acelp_bitparse.c, ixheaacd_lpc_dec.c
+references: ISO/IEC 23003-3 5.3.2 (lpd_channel_stream), 7.10 to 7.13, 7.15; libxaac decoder/ixheaacd_acelp_bitparse.c, ixheaacd_lpc_dec.c
 ---
 
 **The problem.** A transform coder spreads its quantization noise evenly in the shape of the masking threshold, which suits music but wastes bits on speech, whose spectrum is a smooth envelope with harmonics that a speech codec models far better.

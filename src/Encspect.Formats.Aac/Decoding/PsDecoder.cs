@@ -3,13 +3,13 @@ using Encspect.Core;
 
 namespace Encspect.Formats.Aac.Decoding;
 
-// Parametric stereo (ISO/IEC 14496-3 8.6.4, HE-AAC v2): the QMF domain of a mono core with SBR becomes the QMF domains of two channels. A hybrid filter bank splits the lowest QMF bands, the
+// Parametric stereo (ISO/IEC 14496-3 8.6.5, HE-AAC v2): the QMF domain of a mono core with SBR becomes the QMF domains of two channels. A hybrid filter bank splits the lowest QMF bands, the
 // signal is decorrelated by all-pass chains and delays, and each frame's intensity differences (IID) and coherences (ICC) mix it with the original in two-by-two matrices that are interpolated
 // between the envelope borders. The structure and the tables follow libxaac (github.com/ittiam-systems/libxaac at 2fbadd5, Apache 2.0, Copyright (C) The Android Open Source Project; the
 // notice is in THIRD-PARTY-NOTICES.md), ixheaacd_ps_dec_flt.c and ixheaacd_ps_bitdec.c, in single precision; the 34-band mode, which libxaac and the baseline decoder (8.A.4) map to 20 bands, is computed in 34, so the decoder is neither the baseline of HE AAC levels 2 to 4 nor the level 5 tool (Table 1.12 note 1).
 // The hybrid analysis looks 6 slots ahead: the six slots after the frame are the low band's analysis slots the SBR buffer already holds (the standard's delay of the SBR data, as libxaac takes
-// them), so the output is not later than the input. The coherence modes 0 to 2 mix with procedure Ra and 3 to 5 with Rb (8.6.4.6.2, Table 8.27), and where a frame's extension carries inter-channel and
-// overall phase differences (IPD and OPD, 8.4.2) the matrices take their phases (8.6.4.6.3.2), smoothed over the three last envelopes: the full decoder, not the baseline of 8.A.4, which ignores both.
+// them), so the output is not later than the input. The coherence modes 0 to 2 mix with procedure Ra and 3 to 5 with Rb (8.6.5.6.2, Table 8.27), and where a frame's extension carries inter-channel and
+// overall phase differences (IPD and OPD, 8.4.2) the matrices take their phases (8.6.5.6.3.2), smoothed over the three last envelopes: the full decoder, not the baseline of 8.A.4, which ignores both.
 // Rb and the phase follow libxaac's ixheaacd_esbr_ps_apply_rotation in structure, with the standard's formulas and DetMath's functions, and are computed in double precision before they are stored in single.
 internal sealed class PsDecoder
 {
@@ -34,7 +34,7 @@ internal sealed class PsDecoder
     private static readonly float[] CoarseMix = BuildMix(7, PsTableData.ScaleFactorsFlt);
     private static readonly float[] FineMix = BuildMix(15, PsTableData.ScaleFactorsFineFlt);
 
-    // The same for mixing procedure Rb (8.6.4.6.2.2).
+    // The same for mixing procedure Rb (8.6.5.6.2.2).
     internal static readonly float[] CoarseMixB = BuildMixB(7, PsTableData.QuantizedIids);
     internal static readonly float[] FineMixB = BuildMixB(15, PsTableData.QuantizedIidsFine);
 
@@ -87,7 +87,7 @@ internal sealed class PsDecoder
     private readonly int[] _ipdPrevious = new int[34];
     private readonly int[] _opdPrevious = new int[34];
 
-    // The phase indices of the two envelopes before the one being mixed, in the bands in use (the smoothing of 8.6.4.6.3.2).
+    // The phase indices of the two envelopes before the one being mixed, in the bands in use (the smoothing of 8.6.5.6.3.2).
     private readonly int[] _ipdHistory1 = new int[34];
     private readonly int[] _ipdHistory2 = new int[34];
     private readonly int[] _opdHistory1 = new int[34];
@@ -109,7 +109,7 @@ internal sealed class PsDecoder
     private bool _holdMatrices;
     private bool _snapMatrices;
 
-    // Whether the last envelope is the copy that VAR_BORDERS appends where the last border lies before the frame's end: its matrices are the last real envelope's, held (8.6.4.6.4 b), and it adds no position to the smoothing.
+    // Whether the last envelope is the copy that VAR_BORDERS appends where the last border lies before the frame's end: its matrices are the last real envelope's, held (8.6.5.6.4 b), and it adds no position to the smoothing.
     private bool _hasExtraEnvelope;
 
     // Whether parametric stereo has started since the start or a loss (8.6.6.2): until then ps_data is not applied.
@@ -217,7 +217,7 @@ internal sealed class PsDecoder
         }
     }
 
-    // The decorrelator's state variables, d_k(n) and s_k(n) of 8.A.3 and 8.6.4.6.1 (Table 8.47): the delay lines and the all-pass links of both banks.
+    // The decorrelator's state variables, d_k(n) and s_k(n) of 8.A.3 and 8.6.5.6.1 (Table 8.47): the delay lines and the all-pass links of both banks.
     private void ClearDecorrelator()
     {
         Array.Clear(_subDelayRe);
@@ -307,7 +307,7 @@ internal sealed class PsDecoder
     }
 
     // Whether the frame's ps_data restarts the parameters the next frames add to: it has an envelope, and its first envelope codes IID, ICC, IPD and OPD across frequency (or does not
-    // enable them), ISO/IEC 14496-3 8.6.4.6.2. A frame without ps_data, or one that keeps the previous parameters (no envelope), leaves them as they were.
+    // enable them), ISO/IEC 14496-3 8.6.5.6.2. A frame without ps_data, or one that keeps the previous parameters (no envelope), leaves them as they were.
     internal static bool CodesAcrossFrequency(ReadOnlySpan<int> ps) =>
         !ps.IsEmpty && ps[SbrRecord.PsEnvelopes] > 0
         && (ps[SbrRecord.PsEnableIid] == 0 || ps[SbrRecord.PsIidTime] == 0)
@@ -324,7 +324,7 @@ internal sealed class PsDecoder
         bool present = !ps.IsEmpty && ps[SbrRecord.PsEnvelopes] >= 0;
         if (!_isStarted)
         {
-            // The first stereo frame interpolates from the matrices of the mono output before it. This departs on purpose from 8.6.4.6.4 a, which starts them at zero and so fades the stereo in from silence
+            // The first stereo frame interpolates from the matrices of the mono output before it. This departs on purpose from 8.6.5.6.4 a, which starts them at zero and so fades the stereo in from silence
             // after the mono output of 8.6.6.2 (the lead, 2026-12-21; docs/formats/aac.md).
             present = _isStarted = StartsDecoding(ps);
         }
@@ -506,7 +506,7 @@ internal sealed class PsDecoder
         }
 
         // The resolution is the finer of the two parameter sets (Table 8.44); a set that is not transmitted counts as 20 bands, and with neither transmitted the previous frame's number of
-        // stereo bands is kept (8.6.4.6.1). A set of 20 bands is spread over 34 where the other is finer.
+        // stereo bands is kept (8.6.5.6.1). A set of 20 bands is spread over 34 where the other is finer.
         bool wide = !_enableIid && !_enableIcc ? _wasWide : (_enableIid && _iidMode == 2) || (_enableIcc && _iccMode == 2);
         if (wide)
         {
@@ -522,7 +522,7 @@ internal sealed class PsDecoder
                     Spread(_icc, e);
                 }
 
-                // The phases follow the intensity differences' mapping (8.6.4.6.1): the grid of their mode, and zero above the bands that carry phases.
+                // The phases follow the intensity differences' mapping (8.6.5.6.1): the grid of their mode, and zero above the bands that carry phases.
                 if (_iidMode != 2)
                 {
                     Spread(_ipd, e);
@@ -538,7 +538,7 @@ internal sealed class PsDecoder
 
     private static bool HasPhase(float[] imaginary) => Array.Exists(imaginary, x => x != 0);
 
-    // The 20-band index of each of the 34 bands (Table 8.45, 8.6.4.6.1); bands 1 and 4 are averages of two, which Spread forms.
+    // The 20-band index of each of the 34 bands (Table 8.45, 8.6.5.6.1); bands 1 and 4 are averages of two, which Spread forms.
     private static readonly int[] Wider = [0, 0, 1, 2, 2, 3, 4, 4, 5, 5, 6, 7, 8, 8, 9, 9, 10, 11, 12, 13, 14, 14, 15, 15, 16, 16, 17, 17, 18, 18, 18, 18, 19, 19];
 
     internal static void Spread(int[,] table, int e)
@@ -930,7 +930,7 @@ internal sealed class PsDecoder
         }
     }
 
-    // 8.6.4.6.3.2: the IPD and OPD of the envelope and of the two before it are smoothed as the angle of the sum of their phasors with the weights 1, 1/2 and 1/4 (the envelope the matrices are for counting most), and the matrices'
+    // 8.6.5.6.3.2: the IPD and OPD of the envelope and of the two before it are smoothed as the angle of the sum of their phasors with the weights 1, 1/2 and 1/4 (the envelope the matrices are for counting most), and the matrices'
     // columns turn by the overall phase and by its difference to the inter-channel phase.
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private void Rotate(int e, int bin)
@@ -1088,7 +1088,7 @@ internal sealed class PsDecoder
         return table;
     }
 
-    // The matrices of mixing procedure Rb (8.6.4.6.2.2) for each intensity difference index (the quantized differences in dB, with their signs) and coherence index: a rotation of the pair of signals by the angle that
+    // The matrices of mixing procedure Rb (8.6.5.6.2.2) for each intensity difference index (the quantized differences in dB, with their signs) and coherence index: a rotation of the pair of signals by the angle that
     // diagonalizes their covariance, scaled by the square root of 2, with the coherence floored at 0.05. The coherences' index above 4 (0, -0.589 and -1) all give 0.05.
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private static float[] BuildMixB(int steps, int[] decibels)

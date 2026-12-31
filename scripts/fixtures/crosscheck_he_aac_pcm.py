@@ -79,7 +79,7 @@ LEFT_OUT = {
     "sbr-ps-cut-before-header.aac": (8192, 12288, "the first frame with parametric stereo data and the one after it: FFmpeg starts the mixing matrices from 0 there, the analyzer from the mono output before it (docs/formats/aac.md, Decoding)"),
 }
 
-# The short hand-built parametric stereo files (24,576 samples), whose first 6,144 samples (the first three output blocks) are left out: FFmpeg differs there from the standard in the start of the matrices (8.6.4.6.4 a: they
+# The short hand-built parametric stereo files (24,576 samples), whose first 6,144 samples (the first three output blocks) are left out: FFmpeg differs there from the standard in the start of the matrices (8.6.5.6.4 a: they
 # start at 0) and of the SBR, and a start-up this large is most of a file this short; from block 3 the phase-free files and ps-phase-high-core.m4a agree to 0.003 to 0.02 %.
 START_UP = ["ps-34-bands.m4a", "ps-mixed-bands.m4a", "ps-phase-10-bands.m4a", "ps-phase-20-bands.m4a", "ps-phase-34-bands.m4a", "ps-phase-high-core.m4a", "ps-phase-then-none.aac", "ps-phase.aac", "ps-downsampled.m4a"]
 START_UP_SAMPLES = 6144
@@ -280,7 +280,7 @@ def run_ratios(a, b, runs, shift):
 FDK_FILES = ["ps-phase-10-bands.m4a", "ps-phase-20-bands.m4a", "ps-phase-34-bands.m4a", "ps-phase-high-core.m4a", "ps-phase-tones.m4a", "ps-34-bands.m4a", "ps-mixed-bands.m4a"]
 
 # The tones of ps-phase-tones.m4a: the MDCT line of each segment of 16 blocks (aac_block_fixtures.py), the core rate 22,050 Hz and 2,048 output samples to a block. The phases of its extension are 2 (inter-channel) and 1
-# (overall) in every band: 8.6.4.6.3.2 puts the left channel at +45 degrees and the right at -45 degrees, so the right channel's phase against the left is -90 degrees for a tone in a sub subband that is not conjugated.
+# (overall) in every band: 8.6.5.6.3.2 puts the left channel at +45 degrees and the right at -45 degrees, so the right channel's phase against the left is -90 degrees for a tone in a sub subband that is not conjugated.
 TONE_LINES = [1, 3, 5, 7, 12, 30]
 TONE_BLOCKS = 16
 TONE_BLOCK_SAMPLES = 2048

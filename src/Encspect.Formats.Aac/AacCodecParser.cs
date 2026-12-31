@@ -496,7 +496,7 @@ public sealed class AacCodecParser : ICodecParser
                 : $"{Counts.Number(n)} access units are dependent (usacIndependencyFlag 0) and their samples are in the audio pre-roll group, which holds samples a decoder can start at; the first is the one at 0x{offset:X}.");
         }
 
-        // A sample the container marks as one a decoder can start at (MappedBytes.IsSyncSample) must stand alone: usacIndependencyFlag 1 (ISO/IEC 23003-3 5.5.1).
+        // A sample the container marks as one a decoder can start at (MappedBytes.IsSyncSample) must stand alone: usacIndependencyFlag 1 (ISO/IEC 23003-3 6.2).
         private void CheckSyncSample(MappedBytes packet, IReadOnlyList<ByteRange> ranges, byte independent)
         {
             if (packet.IsSyncSample != true || independent != 0)
