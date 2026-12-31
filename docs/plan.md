@@ -162,6 +162,11 @@ What is missing in the formats and format families that Encspect reads comes bef
   - Sources: ISO/IEC 23003-2:2018 Annex B and ISO/IEC 23003-1, as for the 2-1-2 tree.
   - Check: the ten streams of ISO/IEC 14496-26:2024 Table 106 over these trees, public with their reference waveforms, which also hold smoothing, one ICC, arbitrary downmix gains, bsQuantMode 1 and 2 and both kinds of temporal shaping. They are downloaded, never committed; the committed fixtures are the project's own.
 - **Test files from LX-AAC:** Planned, with 0.7 (the lead, 2026-12-29). LX-AAC (XxKelvinx/LX-AAC, MIT, 1.0.0 of 2026-12-29) is a new AAC-LC encoder; no file of it has been made or analyzed yet.
+- **Test files from FAAC 3.2:** Planned, with 0.7 (brought up by the user, 2026-12-31). FAAC 3.2 (FreewareAdvancedAudio/faac, LGPL-2.1-or-later, 2026-12-31) adds an xHE-AAC encoder and decoder. Encspect's newest test files of FAAC are from 3.0. As with the releases before it, FAAC is built and run as a program, and its source is not read.
+  - xHE-AAC files in mono and stereo, with the speech mode for mono up to 32 kbit/s and with `--drc`: read, decoded and compared with the other decoders. The encoder is off by default and needs the build option `-Dencoder-usac=true`.
+  - FAAC's xHE-AAC decoder as a further black-box comparison, next to libxaac and FDK AAC, first with the files on which those two disagree.
+  - What 3.1 and 3.2 changed in AAC: the program config elements of the unusual channel layouts, 5.1.2, HE-AAC and HE-AAC v2. The rule that recognizes FAAC's HE-AAC is checked against these files, and whether xHE-AAC files show their encoder is looked at.
+  - The kind of crafted MP4 file that made FAAC's own reader use gigabytes of memory or minutes of time (its advisory GHSA-vr3r-hp3p-9h2p), built by our own script and given to Encspect.
   - A few fixtures from its command line program (M4A) and its library (ADTS), mono, stereo and 5.1, with the release named.
   - A check that no LX-AAC file, with or without its MP4 tool atom, is named as another encoder's, the traits of Fraunhofer's encoders included.
   - From its documentation and source: the program writes "LX-AAC 1.0.0" as the MP4 tool atom, and no name or version was found in the stream, so an ADTS file is expected to stay unnamed.
