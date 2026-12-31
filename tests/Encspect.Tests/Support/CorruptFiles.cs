@@ -145,25 +145,35 @@ internal static class CorruptFiles
         int index = 0;
         foreach ((byte[] variant, VariantKind kind, int number) in Variants(original, name))
         {
-            try
+            // A runner can stall for seconds, so a variant that takes too long gets a second try; a hang fails both.
+            if (!await FinishesInTime(name, variant, kind, number) && !await FinishesInTime(name, variant, kind, number))
             {
-                // The limit counts from the start of the analysis, not from Task.Run: parallel test
-                // classes can keep the pool busy for seconds on a loaded runner before it starts.
-                var started = new TaskCompletionSource();
-                Task work = Task.Run(() =>
-                {
-                    started.SetResult();
-                    AnalyzeAndCheck(variant, IsDecoded(name, kind, number), IsCheapDecoder(name) ? 1L << 30 : MonkeysAudioBudget);
-                });
-                await started.Task;
-                await work.WaitAsync(VariantLimit);
-            }
-            catch (TimeoutException)
-            {
-                Assert.Fail($"Variant {index} of {name} ({variant.Length} bytes) took longer than {VariantLimit}.");
+                Assert.Fail($"Variant {index} of {name} ({variant.Length} bytes) took longer than {VariantLimit} twice.");
             }
 
             index++;
+        }
+    }
+
+    private static async Task<bool> FinishesInTime(string name, byte[] variant, VariantKind kind, int number)
+    {
+        // The limit counts from the start of the analysis, not from Task.Run: parallel test
+        // classes can keep the pool busy for seconds on a loaded runner before it starts.
+        var started = new TaskCompletionSource();
+        Task work = Task.Run(() =>
+        {
+            started.SetResult();
+            AnalyzeAndCheck(variant, IsDecoded(name, kind, number), IsCheapDecoder(name) ? 1L << 30 : MonkeysAudioBudget);
+        });
+        await started.Task;
+        try
+        {
+            await work.WaitAsync(VariantLimit);
+            return true;
+        }
+        catch (TimeoutException)
+        {
+            return false;
         }
     }
 

@@ -508,7 +508,7 @@ jobs:
         id: tests
         shell: bash
         # A step that reaches its own limit fails, so the results folder is kept; the job's limit cancels and keeps nothing. 70 minutes leave the job's 85 up to 12 for the steps before and 3 for the upload.
-        timeout-minutes: ${{ startsWith(matrix.shard, 'memory-') && 70 || 60 }}
+        timeout-minutes: ${{ (startsWith(matrix.shard, 'memory-') || matrix.os == 'macos-15-intel') && 70 || 60 }}
         env:
           SHARD_FILTER: ${{ matrix.filter }}
           # OggOfficialDecodersTests, TtaOfficialDecodersTests, AacOfficialDecodersTests and Ac3OfficialDecodersTests list their pending, stale and new entries in the job summary of this one job.
@@ -595,7 +595,8 @@ jobs:
     needs: changes
     if: needs.changes.outputs.unit-tests-mac == 'true'
     runs-on: ${{ matrix.os }}
-    timeout-minutes: ${{ startsWith(matrix.shard, 'memory-') && 85 || 60 }}
+    # An Intel Mac takes two to three times as long as the other runners: its shards took up to 57 minutes of 60, and two were canceled at the limit (2026-12-29 and 31).
+    timeout-minutes: ${{ (startsWith(matrix.shard, 'memory-') || matrix.os == 'macos-15-intel') && 85 || 60 }}
     strategy:
       fail-fast: false
       max-parallel: 3
