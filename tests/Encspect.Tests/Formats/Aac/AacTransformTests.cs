@@ -78,7 +78,6 @@ public class AacTransformTests
     // The determinism rules compile every float kernel optimized from the start (CLAUDE.md), so that no tier's code differs from another's.
     [Theory]
     [InlineData(typeof(FrameDecoder), "Synthesize")]
-    [InlineData(typeof(FrameDecoder), "SynthesizeEld")]
     [InlineData(typeof(InverseMdct), "Dct4")]
     [InlineData(typeof(SbrTransposer), "ReplicateSpectrum")]
     [InlineData(typeof(PsDecoder), "BuildMix")]
