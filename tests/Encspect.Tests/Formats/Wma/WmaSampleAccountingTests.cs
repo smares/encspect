@@ -47,7 +47,6 @@ public class WmaSampleAccountingTests
         return (stream.Samples, stream.Verification!.DecodedSamples, m.WithheldSamples - m.WithheldByReason[WithholdReason.ChecksumFailed] - m.WithheldByReason[WithholdReason.DamagedData], stream.LostSamples, m.LostSamples);
     }
 
-    // A Professional stream whose last media object holds no frame: the lost frame lies after the last valid one, and the output ends after it.
     // With the bit reservoir the decoder writes two frames fewer than the stream codes; where the frame the last superframe announces is not whole (the file is cut, or the
     // superframe is rejected), no frame stands for it among the two.
     [Theory]
@@ -67,6 +66,7 @@ public class WmaSampleAccountingTests
         Assert.Equal(samples, written + withheld + lost);
     }
 
+    // A Professional stream whose last media object holds no frame: the lost frame lies after the last valid one, and the output ends after it.
     [Fact]
     public void AProfessionalStreamThatEndsInALostFrameCountsItInTheSamplesAndTheLostSamples()
     {
