@@ -86,9 +86,11 @@ public class AacSettingsChangeTests
         Assert.InRange(outcome.LargestInStep, 0, DamageRule.MaximumLsb);
     }
 
-    // A unit that failed waits only where a header has been stated twice, and not longer ago than a wait lasts.
+    // A unit that failed waits where a header has been stated, and not longer ago than a wait lasts.
     [Theory]
-    [InlineData(1, 0, false)]
+    [InlineData(0, 0, false)]
+    [InlineData(1, 0, true)]
+    [InlineData(1, SettingsAhead.MaxUnits, false)]
     [InlineData(2, 0, true)]
     [InlineData(2, SettingsAhead.MaxUnits - 1, true)]
     [InlineData(2, SettingsAhead.MaxUnits, false)]
@@ -110,6 +112,34 @@ public class AacSettingsChangeTests
         ahead.Fail(Sbr);
 
         Assert.Equal(isWaiting, ahead.IsWaiting);
+    }
+
+    // A header stated only once before the failed unit is compared with the next statement: an equal one shows nothing, a different one that the unit may have hidden a change.
+    [Theory]
+    [InlineData(5, false)]
+    [InlineData(6, true)]
+    public void AHeaderStatedOnceIsComparedWithTheNextStatement(int startFrequency, bool isDoubted)
+    {
+        var ahead = new SettingsAhead();
+        ahead.Note(Sbr, Headers((0, true, 5)));
+        ahead.Count(Headers((0, true, 5)), true);
+        ahead.Fail(Sbr);
+        ahead.Hold(new DecodeFeed.Held(new MappedBytes(new byte[1], 0), "Access Unit", null, 0, false, false, false, null), []);
+
+        Assert.Equal(isDoubted, ahead.Ask(Headers((0, true, startFrequency))));
+    }
+
+    // Both encoders' files: the failed unit's flipped instance tag hides parametric stereo's modes, stated once before it, and the next header states them.
+    [Theory]
+    [InlineData("apple-hev2-m4a-cbr-st44.m4a", 1)]
+    [InlineData("sample-kit/external-winamp-aacplus-hev2-cbr32.m4a", 13)]
+    public void AfterAFailedUnitThatHidTheSecondStatementOfAHeaderNothingIsMeasuredFarOff(string name, int unit)
+    {
+        var bench = new DamageBench(Path.GetFileName(name), Read(name), "aac") { Bits = [5] };
+
+        DamageOutcome outcome = bench.Apply(new Damage(DamageKind.FailedPacket, unit, 1));
+
+        Assert.InRange(outcome.LargestInStep, 0, DamageRule.MaximumLsb);
     }
 
     // A header that a stream states once is not waited for, while the other one, which recurs, is. Neither encoder writes such a stream; it is put together from its units: Nero's
@@ -284,7 +314,7 @@ public class AacSettingsChangeTests
             ahead.Read(UnitReading.Whole);
         }
 
-        Assert.Equal(isDoubted, ahead.DoubtedFrom is not null);
+        Assert.Equal(isDoubted, ahead.IsDoubtedByReading);
     }
 
     // Units that do not read near the end of a file say nothing about those before units that read to their end.
