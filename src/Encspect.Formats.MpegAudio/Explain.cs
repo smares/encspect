@@ -146,13 +146,13 @@ internal static class Explain
     public const string Layer2Samples = "The quantized subband samples: 36 for each coded subband and channel in three parts of 12, one set for both channels above the intensity stereo bound.";
 
     public const string Multichannel = "The MPEG-2 multichannel extension in this MPEG-1 Layer II frame's ancillary data: the channels that, with the stereo base, make up the configuration in the value (ISO/IEC 13818-3 2.5.1.12, 2.5.2.12).";
-    public const string McHeader = "The multichannel header: which channels the extension adds and how the programme was mixed into the stereo base (ISO/IEC 13818-3 2.5.1.13, 2.5.2.13).";
+    public const string McHeader = "The multichannel header: which channels the extension adds and how the program was mixed into the stereo base (ISO/IEC 13818-3 2.5.1.13, 2.5.2.13).";
     public const string McHasExtension = "ext_bit_stream_present: whether the multichannel data continues in an extension bitstream, a separate stream for what the base frames cannot hold.";
     public const string McAncillaryBytes = "n_ad_bytes: how many bytes at the end of the base frame remain MPEG-1 ancillary data instead of multichannel data.";
     public const string McCenter = "center: whether a center channel is coded. Phantom: its high subbands are left out and carried in the left and right channels.";
-    public const string McSurround = "surround: which surround channels are coded: none, one, two, or a second stereo programme instead of surround.";
+    public const string McSurround = "surround: which surround channels are coded: none, one, two, or a second stereo program instead of surround.";
     public const string McHasLfe = "lfe: whether a low-frequency effects channel is coded.";
-    public const string McAudioMix = "audio_mix: which kind of listening room, large or small, the programme was mixed for, as ISO/IEC 13818-3 2.5.2.13 defines the bit, which decoders ignore.";
+    public const string McAudioMix = "audio_mix: which kind of listening room, large or small, the program was mixed for, as ISO/IEC 13818-3 2.5.2.13 defines the bit, which decoders ignore.";
     public const string McDematrix = "dematrix_procedure: which matrix mixed the added channels into the stereo base, so the decoder can undo it.";
     public const string McMultilingualChannels = "no_of_multi_lingual_ch: how many additional commentary or language channels the frames carry.";
     public const string McMultilingualRate = "multi_lingual_fs: whether the multilingual channels use the main sample rate or half of it.";
