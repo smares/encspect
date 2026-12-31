@@ -32,6 +32,7 @@ MP3 came first, then the other lossy formats, then the lossless ones. Each phase
 | Gate 0.4 | Pipeline green, review findings fixed | passed, 2026-11-25 at 501a00790 |
 | Gate 0.5 | Pipeline green, review findings fixed | passed, 2026-12-13 at 9c9f2305a |
 | Gate 0.5.5 | Pipeline green, review findings fixed | passed, 2026-12-14 at 84d30d81a |
+| Gate 0.6 | Pipeline green, review findings fixed | passed, 2026-12-31 at d26ad9881 |
 
 - **Release 0.1.0:** a GitHub pre-release after Gate 2 (the project lead, 2026-10-17). It replaced the earlier rule of no public version until development ends.
 - **Phases 4 to 6** were planned as TAK and OptimFROG at header level, more formats, and the sequenced formats. The milestones of the [plan](plan.md#milestones) replaced them on 2026-11-08.
@@ -70,7 +71,12 @@ MP3 came first, then the other lossy formats, then the lossless ones. Each phase
   - It found 2 blocking findings (the keyboard focus lost after a list rebuild; the GUI's x86-64-v2 floor undocumented) and 6 others, all fixed in #527.
   - #527 also widened the bound of a timing test that failed on the macOS Intel runner after #523, added a check for merge conflict markers to the docs job, and made a double-click GUI test less sensitive to a slow runner.
   - Release 0.5.5 follows it.
-- Each gate's push run and nightly run were green on every platform.
+- **Gate 0.6** (2026-12-31, d26ad9881): independent reviews of the milestone's areas (MPEG audio with its MP3 extensions, AAC and USAC, Windows Media Audio, the remaining formats, and the code and the claims across formats), then reviews of their fixes.
+  - The findings were fixed in #676 and #678. Before the release, the notes and the README were checked claim by claim (#679).
+  - The last nightly run before it had one test failed and one job canceled, both on slow Intel Macs. #680 gave these jobs more time and a slow damaged file a second try.
+  - The complete manual run of the released commit was then green on all six platforms, after six jobs that GitHub had dropped for lack of a free Mac were started again.
+  - Release 0.6.0 follows it.
+- Up to Gate 0.5.5, each gate's push run and nightly run were green on every platform.
 
 ## Phase 1 (v1): MP3
 
