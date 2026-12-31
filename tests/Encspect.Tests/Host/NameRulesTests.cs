@@ -4,7 +4,7 @@ using Encspect.Host;
 
 namespace Encspect.Tests.Host;
 
-// The rules of the plan's "The channel mode in one wording" for names of nodes, statistics and series, over every golden report: function words
+// The rules of docs/development.md for names of nodes, statistics and series, over every golden report: function words
 // in lowercase unless first, and a yes/no name in one word. A golden holds what the report writes, so a new name meets the rules with its fixture.
 // Tags are left out (their names are the tags' keys), and so are the entries of a tally (values, in sentence case).
 public partial class NameRulesTests

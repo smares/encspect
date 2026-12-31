@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Writes the gap-withholding probe set for Microsoft's WMA decoder (docs/design/samples-definition.md, "WMA", question 9; docs/plan.md, "WMA: the samples Microsoft's decoder withholds after a gap").
+"""Writes the gap-withholding probe set for Microsoft's WMA decoder (docs/design/samples-definition.md, "WMA", question 9).
 
     python3 make_wma_gap_probes.py <fixtures folder> <out folder> [--list]
 

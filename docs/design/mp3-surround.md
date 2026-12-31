@@ -294,7 +294,7 @@ Existing: "Surround Frames", the checksums, "Without Surround data", "Surround D
 
 ## Damage and withheld samples
 
-The rule ([plan.md](../plan.md), "One bound for measured audio after damage"): a measured sample is within 4 LSB of 16 bits of the undamaged decode.
+The rule ([damaged-units.md](damaged-units.md)): a measured sample is within 4 LSB of 16 bits of the undamaged decode.
 
 **Why a fixed span does not work here.** The smoothing of step 3 remembers levels for as long as a band is steady, and one decibel step is far more than 4 LSB. In a model of the synthesis on synthetic 5.1 signals of 24 s, one missing element changed the output by more than 4 LSB for up to 141 sets (1.8 s), and one lost MP3 frame for up to 274 (3.6 s). The shortest took 3 sets.
 

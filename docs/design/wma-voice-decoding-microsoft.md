@@ -272,6 +272,7 @@ A research copy of the decoder (a local patch, `ltp-experiment.patch` in the pri
 - **Per frame type** the filter and the smoothing move single types by up to 5 dB either way (4 kbit/s speech type 3, 5 kbit/s type 13: +3), none consistently; hardcoded frames (type 1) are unchanged by construction.
 - **Verdict:** no rule from the format reaches 40 dB on the fixtures; the reach stays at 15 to 23 dB (mean 19.4). The long-term filter is already in the decoder where the fixtures have it. What caps the fixtures is the formant filter (the 17-tap filter that follows the LSPs, 32 dB held out on hardcoded frames, [round 4](#round-4-clean-sweeps)), which the decoder replaces with the supplement's denoise filter, and the rest of the frame types' differences. No proposal for the decoder; the decoder stays unchanged.
 - **The item is closed** (the lead, 2026-12-14): the decoder stays as it is and follows the decoding supplement. It used both Windows runs and 72 minutes of real time.
+- Microsoft's decoder is compared by its output ([plan.md, "Decisions"](../plan.md#decisions)).
 
 ## The direction of the pitch contour
 

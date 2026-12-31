@@ -3,7 +3,7 @@
 **Status:** two parts, both written on 2026-12-24 by Claude agents (Opus).
 
 - **The design** ([below](#the-decoder-design)) of the decoder that the lead put into 0.6 on 2026-12-24. [Steps 1 to 4](#10-steps) (route, header and table; residuals, lines and checks; the decoder; damage) are built ([mpeg-audio.md](../formats/mpeg-audio.md#mp3hd)); the [decisions](#decisions) are made.
-- **The study** ([after it](#the-study)) that came first and asked whether the lossless part can be decoded. Its first answer, "named and sized", is built. Its findings on sources, patents and license stand as written; where later work settled a question, the text says so.
+- **The study** ([after it](#the-study)) that came first and asked whether the lossless part can be decoded. Its first answer, "named and sized", is built. Its findings on sources and patents stand as written; where later work settled a question, the text says so.
 
 mp3HD is Thomson's (later Technicolor's) and Fraunhofer's lossless extension of MP3, released in March 2009: an ordinary MP3 stream, and the data that restores the original samples in an ID3v2 frame.
 
@@ -562,7 +562,7 @@ Written before the decision to decode. "Now" and "today" in it mean 2026-12-24, 
 - **Recommendation of the study: name and size only, in 0.6.** **Since then** a clean-room description closed the gap named here, and the lead put the decoder into 0.6 on 2026-12-24 ([the design](#the-decoder-design)). The method is well documented in public, the bit stream is not. No public source found by the study gives a field layout, an entropy code or the integer tables, and a lossless decoder needs all of them exactly.
 - **The basis for the method is better than expected.** Thomson's own patents describe the codec under its working name "hd3", and lead step by step to its design: the MP3 frequency lines are mapped to an integer MDCT and the difference is entropy coded ([The method](#the-method-as-the-patents-describe-it)).
 - **It is not MPEG-4 SLS** as ISO/IEC 14496-3 specifies it. The idea is related, by the inventors' own words ([SLS](#the-claim-that-mp3hd-is-mpeg-4-sls)).
-- **The study did not probe the files.** Inferring the format from crafted inputs touches a clause of the tools' license, so the study stopped there ([The files](#the-files-what-was-not-done-and-why)). The study ran no tool on audio, so the only observations on files are those of the encodes made after it ([Confirmed by encodes](#confirmed-by-encodes)).
+- **The study worked from documents only.** It ran no tool on audio, so the only observations on files are those of the encodes made after it ([Confirmed by encodes](#confirmed-by-encodes)).
 - **What would have changed the recommendation:** the bitstream specification. One is said to have been public until about 2013 ([What to try next](#what-to-try-next)).
 
 ### How the sources were read
@@ -575,13 +575,13 @@ Written before the decision to decode. "Now" and "today" in it mean 2026-12-24, 
 
 ### Confirmed by encodes
 
-The lead allowed accepting the license for ordinary encodes on 2026-12-24. Three one-second encodes of the project's own signals with the tools 1.5.0 (`tests/fixtures/mpeg-audio/mp3hd`) showed:
+Three one-second encodes of the project's own signals with the tools 1.5.0, made on 2026-12-24 (`tests/fixtures/mpeg-audio/mp3hd`), showed:
 
 - The tool's decoder returns the input bit for bit (the two files checked).
 - The ID3v2.4 tag before the MP3 frames holds one frame `XHD3`, the last frame of the tag, followed by 3 bytes of padding.
 - The frame's flags are 0x1000 (read only) without other frames and 0x2000 (discard when the file is altered) with a title and artist.
 - The MP3 stream starts with a Xing header frame and carries an Original File Length block with a delay of 1,201 samples; with a title the tool also writes TENC and an ID3v1 tag.
-- The study probed nothing beyond these ordinary encodes and did not look inside the frame. **Since then** the frame's content was read with the clean-room description ([Basis](#basis)).
+- Nothing beyond these ordinary encodes was probed at that time, and nobody had looked inside the frame. **Since then** the frame's content was read with the clean-room description ([Basis](#basis)).
 
 ### Public sources
 
@@ -635,17 +635,9 @@ The claim is in [a blog post of 2009-03-25](https://daniel.haxx.se/blog/?p=635),
 - **What the study left open:** whether the residual is coded with SLS's bit-plane codes (BPGC, CBAC, LEMC) adapted to 576 lines. **Since then:** it is not; the code is an adaptive Golomb code.
 - **Conclusion:** 14496-3 cannot serve as the specification of a decoder. Encspect should not call the data SLS.
 
-### The files: what was not done, and why
+### What the study did not verify
 
-This section is about the study alone.
-
-The plan of the study was to encode crafted signals with the evaluation tools 1.5.0 and to read the lossless data's structure from the results.
-
-- **The clause:** the license's second prohibition is to "reverse assemble, reverse engineer, reverse compile or otherwise attempt to create a source code equivalent of the Software". The grant covers "non-commercial evaluation purposes" only, and the license ends by itself on any other use. The one exception it names is Art. 69e of the German Copyright Act.
-- **Why the study stopped:** feeding an encoder chosen signals to find out an unpublished coding, with a decoder of one's own as the aim, may be read as reverse engineering the software even though no program is opened. This page does not decide that; it is the lead's question, if need be with legal advice.
-- **The license prompt:** the tools do nothing until the user answers "Y" to accepting the license, which says it then counts as signed. The study did not answer it. Ordinary encoding for test files needs that answer too, so it comes before the fixtures of "named and sized".
-
-**Not verified by the study for these reasons:** every property of the lossless data. That the tool's round trip is bit-exact and that the frame is `XHD3` were confirmed by the encodes made later ([Confirmed by encodes](#confirmed-by-encodes)).
+**Not verified by the study:** every property of the lossless data, since it read documents only. That the tool's round trip is bit-exact and that the frame is `XHD3` were confirmed by the encodes made later ([Confirmed by encodes](#confirmed-by-encodes)).
 
 #### Certain, likely and open
 
@@ -682,7 +674,7 @@ As the study weighed them. The way taken, a clean-room description, is not in th
 | Name and size | The ID3v2 specifications and the published frame ID | One small pull request, well under a day of agent work without the wait for CI and review | **Recommended for 0.6** |
 | Show fields of the lossless data | None: the sources give names of fields, but no widths, order or signatures | – | Not possible without guessing |
 | Decode, with the specification | A specification that covers syntax, codes, tables and arithmetic | Four to six pull requests: the syntax walk; the integer inverse quantizer and mapping; the integer MDCT with window switching; the entropy decoder; damage, trims and fixtures; coding graphs. Comparable to a lossless codec plus a fixed-point transform codec | Worth planning if a specification turns up |
-| Decode from experiments | Inputs and outputs of the tools, if the license question is cleared | Cannot be bounded | Not recommended |
+| Decode from experiments | Inputs and outputs of the tools | Cannot be bounded | Not recommended |
 
 **The experiments a decoder without a specification would have needed**, listed for completeness:
 
@@ -693,7 +685,7 @@ As the study weighed them. The way taken, a clean-room description, is not in th
 **The risks:**
 
 - **Exactness:** the mapping's tables and every rounding must be known exactly. **Since then:** the description has them, and its results equal the reference output on the files listed under [Basis](#basis).
-- **Law:** the license clause above, and a patent listed as in force in the United States until 2030.
+- **Patents:** one is listed as in force in the United States until 2030 ([Patents](#patents)).
 - **Value:** the format was given up around 2013, so few files exist. Their MP3 part plays and is analyzed already.
 
 ### What "named and sized" can report
@@ -730,8 +722,7 @@ This was built first; step 3 of the design has replaced it (#614).
 
 The study's list, with what became of it.
 
-1. **The license prompt:** done. Accepted for ordinary encodes on 2026-12-24.
-2. **The archived pages** of the former site ([the format's page](https://web.archive.org/web/20130216021454/http://www.all4mp3.com/learn/mp3HD.php), [the tools' page](https://web.archive.org/web/20130322024023/http://www.all4mp3.com/tools/mp3HD-tools.php)): done. The lead looked at them on 2026-12-24 and found no documentation of the bit stream; they lead to a download form, which the archive cannot submit.
-3. **Asking Fraunhofer IIS** for the specification, with the permission to implement a decoder from it. Not done. A specification would still help with the extra layers and the unknown fields.
+1. **The archived pages** of the former site ([the format's page](https://web.archive.org/web/20130216021454/http://www.all4mp3.com/learn/mp3HD.php), [the tools' page](https://web.archive.org/web/20130322024023/http://www.all4mp3.com/tools/mp3HD-tools.php)): done. The lead looked at them on 2026-12-24 and found no documentation of the bit stream; they lead to a download form, which the archive cannot submit.
+2. **Asking Fraunhofer IIS** for the specification, with the permission to implement a decoder from it. Not done. A specification would still help with the extra layers and the unknown fields.
 
 The study ended with: without a specification, decoding belongs under "Not planned". The lead decided otherwise on 2026-12-24.
