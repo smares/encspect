@@ -54,7 +54,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
     private static SniffResult FindChain(BlockReader blocks, long from, long end)
     {
         // Zero bytes before the audio are common padding and cheap to skip.
-        long start = ZeroRunEnd(blocks, from, end);
+        long start = blocks.ZeroRunEnd(from, end);
         long limit = Math.Min(end, start + SniffLimit);
         SniffResult? incredible = null;
         int rejected = 0;
@@ -491,7 +491,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
                 next = SkipFalseChains(blocks, position, next, end, ref foundFreeLength);
             }
 
-            if (stream is null && frames == 0 && next > position && LeadingHeaderFrame(blocks, ZeroRunEnd(blocks, position, next), next, end) is { } headerAt)
+            if (stream is null && frames == 0 && next > position && LeadingHeaderFrame(blocks, blocks.ZeroRunEnd(position, next), next, end) is { } headerAt)
             {
                 (junkEnd, junkFreeLength, headerStart) = (next, foundFreeLength, headerAt);
                 next = headerAt;
@@ -587,7 +587,7 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         }
         else if (leading && !trailing && gapEnd < end)
         {
-            string what = ZeroRunEnd(blocks, gapStart, gapEnd) == gapEnd ? " (all zero bytes)" : string.Empty;
+            string what = blocks.ZeroRunEnd(gapStart, gapEnd) == gapEnd ? " (all zero bytes)" : string.Empty;
             findings.AddNow(Severity.Warning, "mpeg-audio.leading-junk", $"{Counts.Of(length, "byte", "bytes")} before the first frame {Counts.Agree(length, "is", "are")} not audio{what}.", GapNode(gap, state.Build.Stretches));
         }
         else if (leading)
@@ -1995,18 +1995,6 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         }
 
         return 0;
-    }
-
-    // Where the run of zero bytes from start ends, at most at end.
-    private static long ZeroRunEnd(BlockReader blocks, long start, long end)
-    {
-        long position = start;
-        while (position < end && blocks.ByteAt(position) == 0)
-        {
-            position++;
-        }
-
-        return position;
     }
 
     // The possible unpadded length of a free-format frame: the distance to the next header of the

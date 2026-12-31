@@ -8,7 +8,8 @@ internal interface IFrameFeed
 
     void Frame(byte[] data, int startBit, int bitCount, long fileStart, in FrameOutcome result, bool failsChecksum);
 
-    void Lost(long count, bool isUnfinished = false);
+    // endTrim: the end trim the last of them states (Lossless), 0 where it was not read.
+    void Lost(long count, bool isUnfinished = false, int endTrim = 0);
 
     // The container or the sequence numbers show packets missing before the next frame: what the decoder holds is from before the loss, whether or not a declared frame is lost with it.
     void Gap() { }

@@ -6,6 +6,9 @@ namespace Encspect.Formats.Matroska;
 // How an element's value is shown: typed, with its unit, and enumerations with the names the specification gives them.
 internal static class Values
 {
+    // A sampling frequency in a text: from 10^12 on, where no file means it, in scientific notation, so that a crafted value is not hundreds of digits.
+    public static string Frequency(double hertz) => hertz.ToString(Math.Abs(hertz) < 1e12 ? "#,0.###" : "0.###E+0", CultureInfo.InvariantCulture);
+
     private static readonly HashSet<string> Booleans =
     [
         "FlagEnabled", "FlagDefault", "FlagForced", "FlagHearingImpaired", "FlagVisualImpaired", "FlagTextDescriptions", "FlagOriginal",

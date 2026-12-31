@@ -119,7 +119,7 @@ internal sealed class ProDecodeFeed : IFrameFeed
 
     // Frames the parser counts as lost. isUnfinished: the frame the last packet starts and no packet finishes, and the frames of a cut media object, which follow the last frame without taking away what that
     // frame's overlap completes.
-    public void Lost(long count, bool isUnfinished = false)
+    public void Lost(long count, bool isUnfinished = false, int endTrim = 0)
     {
         int length = _parameters.FrameLength;
         _isCutShort |= count > 0 && isUnfinished;

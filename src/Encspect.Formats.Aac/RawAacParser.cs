@@ -42,7 +42,7 @@ public sealed class RawAacParser : IFormatParser
         }
 
         var cache = new BlockCache(reader);
-        long start = ZeroRunEnd(cache, reader.Start, reader.End);
+        long start = cache.ZeroRunEnd(reader.Start, reader.End);
         long limit = Math.Min(reader.End, start + SniffLimit);
         if (FindChain(cache, start, Math.Min(limit, start + 1), reader.End) == start)
         {
@@ -307,7 +307,7 @@ public sealed class RawAacParser : IFormatParser
         long length = end - start;
         if (leading)
         {
-            string what = ZeroRunEnd(state.Cache, start, end) == end ? " (all zero bytes)" : string.Empty;
+            string what = state.Cache.ZeroRunEnd(start, end) == end ? " (all zero bytes)" : string.Empty;
             state.Findings.AddNow(Severity.Warning, "aac.leading-junk", $"{Counts.Of(length, "byte", "bytes")} before the first ADTS frame {Counts.Agree(length, "is", "are")} not audio{what}.", node);
         }
         else if (trailing)
@@ -320,7 +320,7 @@ public sealed class RawAacParser : IFormatParser
         }
 
         // A stream that starts after these bytes starts late; one or two zero bytes hold no frame, so nothing is missing there.
-        state.StartsLate |= length > 2 || ZeroRunEnd(state.Cache, start, end) != end;
+        state.StartsLate |= length > 2 || state.Cache.ZeroRunEnd(start, end) != end;
 
         if (!leading && state.Logs.Count > 0)
         {
@@ -771,17 +771,6 @@ public sealed class RawAacParser : IFormatParser
         }
 
         return 0;
-    }
-
-    private static long ZeroRunEnd(BlockCache cache, long start, long end)
-    {
-        long position = start;
-        while (position < end && cache.ByteAt(position) == 0)
-        {
-            position++;
-        }
-
-        return position;
     }
 
     private static IReadOnlyList<Node> RegionChildren(Records records, Region region)

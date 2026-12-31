@@ -16,7 +16,7 @@ internal sealed class LosslessDecodeFeed : IFrameFeed
     private readonly LosslessRecordWriter _writer = new();
     private long _next;
 
-    // Where the samples of the last frame end, or null where a lost frame follows it: the positions the frame's end trim leaves are Trimmed Samples, not lost ones.
+    // Where the samples of the last frame end, lost or not: the positions the frame's end trim leaves are Trimmed Samples, not lost ones.
     private long? _end;
 
     public LosslessDecodeFeed(AnalysisContext context, Node stream, LosslessParameters parameters)
@@ -89,13 +89,12 @@ internal sealed class LosslessDecodeFeed : IFrameFeed
     }
 
     // A lost frame is one frame whatever follows it: Lossless has no unfinished-frame tail, so isUnfinished is ignored.
-    public void Lost(long count, bool isUnfinished = false)
+    public void Lost(long count, bool isUnfinished = false, int endTrim = 0)
     {
         // A lost frame is a loss like a gap: what follows it may be read from bits that are no frame start until a packet's seekable bit is set.
         if (count > 0)
         {
             _hasLost = true;
-            _end = null;
             _latch.Loss();
         }
 
@@ -106,6 +105,11 @@ internal sealed class LosslessDecodeFeed : IFrameFeed
             {
                 _session.Decode(new CodedFrame(new MappedBytes(ReadOnlyMemory<byte>.Empty, _stream.Offset), "Frame", first, _parameters.FrameLength) { IsUnreadable = true, Node = _stream });
             }
+        }
+
+        if (count > 0)
+        {
+            _end = (_next * _parameters.FrameLength) - Math.Min(endTrim, _parameters.FrameLength);
         }
     }
 

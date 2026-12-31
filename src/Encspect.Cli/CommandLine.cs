@@ -54,7 +54,7 @@ internal static class CommandLine
                                 the true peak. Kinds, comma-separated: spectrum, levels,
                                 loudness, true-peak, replicated-bands. Costs more than
                                 --verify. With --csv, fills IsVerified, Spectral Cutoff,
-                                Replicated Bands From, Sample Peak, Maximum True Peak Level,
+                                Replicated Bands from (Hz), Sample Peak, Maximum True Peak Level,
                                 Integrated Loudness and Loudness Range.
           --measure-grids       As --measure, and write the spectrogram and waveform grids into
                                 the JSON. The text and CSV never hold them.
@@ -285,7 +285,7 @@ internal static class CommandLine
                         help.Write(Usage);
                     });
                 default:
-                    if (arg.StartsWith('-') && !File.Exists(arg) && !Directory.Exists(arg))
+                    if (arg.StartsWith('-') && !File.Exists(args[i]) && !Directory.Exists(args[i]))
                     {
                         return Fail(stderr, $"Unknown option: {args[i]}");
                     }

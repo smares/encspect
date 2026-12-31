@@ -233,7 +233,7 @@ internal sealed partial class FileReader
             if (stated is { } statedRate && format.SampleRate != RoundedRate(track.SamplingFrequency) && format.SampleRate != RoundedRate(track.OutputSamplingFrequency))
             {
                 _findings.AddNow(Severity.Warning, "matroska.waveformat-differs",
-                    $"{label} states a sampling frequency of {statedRate.ToString("#,0.###", CultureInfo.InvariantCulture)} Hz in its Audio element, but its WAVEFORMATEX states {Counts.Number(format.SampleRate)} Hz; {used}.", wave.Children.First(c => c.Name == "Samples per Second"));
+                    $"{label} states a sampling frequency of {Values.Frequency(statedRate)} Hz in its Audio element, but its WAVEFORMATEX states {Counts.Number(format.SampleRate)} Hz; {used}.", wave.Children.First(c => c.Name == "Samples per Second"));
             }
         }
 
@@ -696,7 +696,10 @@ internal sealed partial class FileReader
     private IEnumerable<MappedBytes> Packets(SegmentState segment, TrackInfo track, List<int>? indexes, List<MappedBytes> headers, Decoder? decoder)
     {
         // Where the CodecPrivate fails a CRC-32 (the Tracks or an element above it), what the codec decodes with is in doubt, so every packet counts as failing.
-        bool failsSetup = track.CodecPrivateOffset >= 0 && _failedCrc.Exists(r => track.CodecPrivateOffset >= r.Start && track.CodecPrivateOffset < r.End);
+        // Native PCM has no CodecPrivate: its Audio element says how the samples are laid out, and no check of the frames would show a wrong depth or channel count (TTA
+        // takes its figures from there too, but its frames have checksums).
+        long setup = track.CodecId?.StartsWith("A_PCM", StringComparison.Ordinal) == true ? (track.AudioNode ?? track.Node).Offset : track.CodecPrivateOffset;
+        bool failsSetup = setup >= 0 && _failedCrc.Exists(r => setup >= r.Start && setup < r.End);
         foreach (MappedBytes header in headers)
         {
             yield return failsSetup ? header.AsChecksumFailed() : header;
@@ -905,9 +908,9 @@ internal sealed partial class FileReader
                     && (track.OutputSamplingFrequency is null || RoundedRate(track.OutputSamplingFrequency) == stream.CoreSampleRate));
             if (!rateMatches)
             {
-                string stated = track.SamplingFrequency is { } rate ? rate.ToString("#,0.###", CultureInfo.InvariantCulture) : "none";
+                string stated = track.SamplingFrequency is { } rate ? Values.Frequency(rate) : "none";
                 _findings.AddNow(Severity.Warning, "matroska.sample-rate-differs",
-                    $"{label} states a sampling frequency of {stated} Hz{(track.OutputSamplingFrequency is { } output ? $" and an output sampling frequency of {output.ToString("#,0.###", CultureInfo.InvariantCulture)} Hz" : string.Empty)}, but its {stream.Codec} frames are coded at {Counts.Number(stream.SampleRate)} Hz.",
+                    $"{label} states a sampling frequency of {stated} Hz{(track.OutputSamplingFrequency is { } output ? $" and an output sampling frequency of {Values.Frequency(output)} Hz" : string.Empty)}, but its {stream.Codec} frames are coded at {Counts.Number(stream.SampleRate)} Hz.",
                     track.SamplingFrequencyNode ?? track.AudioNode ?? track.Node);
             }
 

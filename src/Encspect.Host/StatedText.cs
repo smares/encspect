@@ -45,7 +45,7 @@ public static class StatedText
         int more = stream.StatedLevels.Count - parts.Count + stream.StatedLevelsOmitted;
         if (more > 0)
         {
-            parts.Add($"and {more.ToString(CultureInfo.InvariantCulture)} more");
+            parts.Add($"and {Counts.Number(more)} more");
         }
 
         return "Stated: " + string.Join(" · ", parts);

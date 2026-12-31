@@ -84,6 +84,16 @@ public class Mp3HdTests
         Assert.DoesNotContain(report.Findings, f => f.Code == "mp3hd.lossless-data");
     }
 
+    // Before the format's name read with a vowel the article is "an".
+    [Fact]
+    public void The_article_before_AAC_is_an()
+    {
+        Report report = AssertSameAudio("aac/adts/cbr.aac");
+
+        Finding finding = Assert.Single(report.Findings, f => f.Code == "mp3hd.unexpected-stream");
+        Assert.Contains(" in an AAC file", finding.Message);
+    }
+
     // mp3HD data that do not belong leave the stream to be decoded as MP3, and so as MP3 Surround where its first frames say so.
     [Fact]
     public void MP3_Surround_behind_data_that_do_not_belong_is_decoded_as_surround()

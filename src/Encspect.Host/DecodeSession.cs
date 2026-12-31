@@ -38,7 +38,6 @@ internal sealed class DecodeSession : IDecodeSession
     private long _framesNotDecoded;
 
     // Of the frames not decoded, those the parser handed as unreadable: their data were lost.
-    private long _framesUnreadable;
     private bool _isAfterUnreadable;
     private bool _isEndAtLoss;
     private long _decodedSamples;
@@ -262,7 +261,6 @@ internal sealed class DecodeSession : IDecodeSession
         if (frame.IsUnreadable)
         {
             _framesNotDecoded++;
-            _framesUnreadable++;
             _isAfterUnreadable = true;
             return IsDecoding;
         }
@@ -581,7 +579,7 @@ internal sealed class DecodeSession : IDecodeSession
             };
             Add(Severity.Info, MeasurementText.AllWithheldFinding, MeasurementText.AllWithheldMessage(counts.Total, counts.Total + record.LostSamples, _setup.Format?.SampleRate ?? 0), null, 1);
         }
-        else if (_setup.SaysWhenEveryFrameIsLost && _status == DecodeStatus.Decoded && !_isEnded && !_isFailed && _framesDecoded == 0 && _framesUnreadable > 0 && _framesUnreadable == _framesNotDecoded
+        else if (_status == DecodeStatus.Decoded && !_isEnded && !_isFailed && _framesDecoded == 0 && _framesNotDecoded > 0
             && !run.IsStopRequested && !run.IsOutOfBudget && !run.HasSinkFailure)
         {
             record = new StreamMeasurements
