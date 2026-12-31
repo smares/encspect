@@ -155,6 +155,12 @@ internal sealed class SettingsAhead
 
     private void Forget()
     {
+        // A header that differed stays seen: the units before this damage are in doubt, whatever the elements not heard from yet state after it.
+        if (_isSbrDiffering && !_isSbrAnswered)
+        {
+            _doubted = _units.Count;
+        }
+
         _restated.Clear();
         _isSbrAnswered = false;
         _isPsAnswered = false;
@@ -266,7 +272,8 @@ internal sealed class SettingsAhead
             if (!_isPsAnswered && StatesPsHeader(slot))
             {
                 _isPsAnswered = true;
-                if (_awaitsPs || (_comparesPs && _psModes is not null && !slot.Slice(PsModesStart, PsModesLength).SequenceEqual(_psModes)))
+                // No modes are noted where only a unit that waited has stated them: there is nothing to show that these are the same.
+                if (_awaitsPs || (_comparesPs && (_psModes is null || !slot.Slice(PsModesStart, PsModesLength).SequenceEqual(_psModes))))
                 {
                     _doubted = _units.Count;
                 }

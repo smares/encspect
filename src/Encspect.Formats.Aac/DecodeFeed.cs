@@ -164,7 +164,7 @@ internal sealed class DecodeFeed
     }
 
     // The settings a unit does not state are those of the units before it, and a lost or failed unit may have taken a change of them with it (docs/design/measured-bound.md): after it the
-    // units wait for the next statement of the settings, and where that one differs, or after a failed unit whatever it states, they are handed over in doubt. record: the unit's values, which the store holds; Record is null then.
+    // units wait for the next statement of the settings, and where that one differs, or, after a failed unit, whatever it states of a header that had recurred, they are handed over in doubt. record: the unit's values, which the store holds; Record is null then.
     private void Submit(Held unit, ReadOnlySpan<int> record)
     {
         if (unit.FollowsGap)

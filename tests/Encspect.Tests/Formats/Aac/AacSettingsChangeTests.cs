@@ -124,9 +124,45 @@ public class AacSettingsChangeTests
         ahead.Note(Sbr, Headers((0, true, 5)));
         ahead.Count(Headers((0, true, 5)), true);
         ahead.Fail(Sbr);
-        ahead.Hold(new DecodeFeed.Held(new MappedBytes(new byte[1], 0), "Access Unit", null, 0, false, false, false, null), []);
+        ahead.Hold(Waiting, []);
 
+        Assert.True(ahead.IsWaiting);
         Assert.Equal(isDoubted, ahead.Ask(Headers((0, true, startFrequency))));
+    }
+
+    // Two elements stated their header once: the first states another, then a unit is lost before the second states its own. What was seen stays seen.
+    [Fact]
+    public void AHeaderThatDifferedKeepsTheUnitsBeforeALaterLossInDoubt()
+    {
+        var ahead = new SettingsAhead();
+        ahead.Note(Sbr, Headers((0, true, 5), (1, true, 5)));
+        ahead.Count(Headers((0, true, 5), (1, true, 5)), true);
+        ahead.Fail(Sbr);
+        ahead.Hold(Waiting, []);
+        Assert.Null(ahead.Ask(Headers((0, true, 6), (1, false, 5))));
+        ahead.Hold(Waiting, []);
+
+        ahead.Lose(Sbr, []);
+
+        Assert.Equal(..2, ahead.DoubtedAtEnd);
+    }
+
+    // Parametric stereo's header is first stated by a unit that waits after a loss, so its modes are noted nowhere: after a failed unit the next one counts as differing.
+    [Fact]
+    public void ModesThatOnlyAUnitThatWaitedStatedCountAsDiffering()
+    {
+        var ahead = new SettingsAhead();
+        ahead.Note(Sbr, Headers((0, true, 5)));
+        ahead.Count(Headers((0, true, 5)), true);
+        ahead.Lose(Sbr, []);
+        ahead.Count(WithPsHeader(Headers((0, false, 5))), true);
+        ahead.Hold(Waiting, []);
+        Assert.False(ahead.Ask(Headers((0, true, 5))));
+        ahead.Take(true);
+        ahead.Fail(Sbr);
+        ahead.Hold(Waiting, []);
+
+        Assert.True(ahead.Ask(WithPsHeader(Headers((0, true, 5)))));
     }
 
     // Both encoders' files: the failed unit's flipped instance tag hides parametric stereo's modes, stated once before it, and the next header states them.
@@ -330,6 +366,17 @@ public class AacSettingsChangeTests
         DamageOutcome outcome = bench.Apply(new Damage(DamageKind.LostPacket, 8, 1));
 
         Assert.InRange(outcome.LeftOut, 1024, 8 * 1024);
+    }
+
+    private static DecodeFeed.Held Waiting => new(new MappedBytes(new byte[1], 0), "Access Unit", null, 0, false, false, false, null);
+
+    // The values of Headers with parametric stereo's header in the first element's payload.
+    private static int[] WithPsHeader(int[] record)
+    {
+        Span<int> slot = record.AsSpan(BlockRecord.Stride, BlockRecord.Stride);
+        slot[SbrRecord.HasPs] = 1;
+        slot[SbrRecord.Ps + SbrRecord.PsHasHeader] = 1;
+        return record;
     }
 
     // Only that there is one matters to the wait.
