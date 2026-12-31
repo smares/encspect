@@ -315,7 +315,7 @@ Python model against `plusv.exe`, the same low band and blocks given to both, 10
 
 - The high band is computed in doubles, the phases in integers. `DetMath` gives the sines, the sinc and the level's power of two; the window's Bessel function is a power series of plain operations. Sums run in tap order. The rules for lossy decoders apply unchanged.
 - **Work units,** as `DecoderWorkTests` left them: 41 per core sample and channel (mp3PRO's core), 48 per output sample and channel for the upsampler, 20 per output sample and noise band (once for both channels; all seven whenever noise is on, since the filters cut all seven), 4 per output sample, channel and active sine, 22 per output sample and channel for the write. The first weights of the upsampler and the noise were half these.
-- **Per input byte:** the smallest frame of an encode (26 bytes, 8 kbit/s) with seven bands in stereo needs about 10,400 units per byte; `WorkPerInputByte` is 16,384, as mp3PRO's.
+- **Per input byte:** a stereo frame of 576 core samples with seven bands and four sines costs 41 × 1,152 + 86 × 2,304 + 20 × 7 × 1,152 = 406,656 units; over the smallest such frame (24 bytes, 8 kbit/s, 24 kHz core) that is 16,944 per byte, and `WorkPerInputByte` is 20,480.
 - Memory is constant: the filters' histories and one frame.
 
 ## Fixtures

@@ -20,8 +20,8 @@ public sealed class PlusVDecoder : IDecoder
 
     public bool DeclaresChecksums => false;
 
-    // The smallest frame of an encode (26 bytes at 8 kbit/s) with seven noise bands in stereo needs about 10,400 units per byte (docs/design/mp3v.md, "Determinism, work and memory").
-    public long WorkPerInputByte => 16384;
+    // The smallest frame (24 bytes at 8 kbit/s and a 24 kHz core) with seven noise bands and four sines in stereo needs 16,944 units per byte (docs/design/mp3v.md, "Determinism, work and memory").
+    public long WorkPerInputByte => 20480;
 
     public IFrameDecoder Open(DecodeContext context)
     {
