@@ -102,6 +102,7 @@ What the file states is listed in the stream's Stated block ([cli.md](../cli.md#
 
 ## Not yet covered
 
+- **Damage in an SV8 stream's last, partly filled packet** can be measured without a finding (up to +15 dBFS in random damage): the walk checks no end there, as libmpcdec does not. Requiring the last frame the header counts to end within 7 bits of the packet's end would show it, and holds for every file tried that mpcenc 1.30.1 and 1.31.1 or mpc2sv8 wrote, but not for mpccut's (93 of 120 cuts): it copies the last packet whole, with more frames than the new header counts.
 - the frames of a cut SV8 packet, which libmpcdec decodes as far as the data holds them (the analyzer counts the packet's frames as lost);
 - the SV4 to SV6 streams libmpcdec 1.2.6 refuses (a constant bitrate, intensity stereo, blocks of frames): their header only.
 

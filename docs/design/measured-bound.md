@@ -291,6 +291,7 @@ Left out after one lost packet in the 12 files at default bitrates (median and 9
 | WavPack 3 with a correction file | build | if `crc2` fails or the correction file ends early, decode again without it, measure that audio by its own `crc`, and report it |
 | Cut Matroska file with Windows Media Audio | build | if the Segment's stated size runs past the end of the file and the cut lies in a Cluster, the codec parser is told that audio is missing at the end. A cut in the Cues or Tags has lost none |
 | Two joined HE-AAC files of the same ADTS header, the second's first frame (its SBR header) lost | open | it reads as one stream that lost a change of header, so the first file's SBR header is taken for the second's frames: far off until its first own header |
+| Damage in the last, partly filled audio packet of a Musepack SV8 stream (up to +15 dBFS) | open | no end is checked there; a check that the last counted frame ends within 7 bits of the packet's end fails intact mpccut files, whose last packet holds more frames than the header counts ([musepack.md](../formats/musepack.md#not-yet-covered)) |
 | Matroska cut right after the Cues with more data stated behind | open | the Segment's stated size says more would follow, but not whether audio; the last frames are measured as at the end of the stream |
 
 ## MPEG audio, as built
