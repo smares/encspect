@@ -332,7 +332,7 @@ internal sealed class FrameDecoder : IFrameDecoder
                         continue;
                     }
 
-                    float scale = BitConverter.Int32BitsToSingle(plane[meta + 6]);
+                    float scale = (float)SubframeTables.JointScale[plane[meta + 6]];
                     _prediction.Copy(channel, source, n, sf, scale);
                     for (int m = 0; m < count; m++)
                     {

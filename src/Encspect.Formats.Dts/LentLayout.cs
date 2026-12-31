@@ -10,7 +10,7 @@ namespace Encspect.Formats.Dts;
 // SubframeInts integers: the subframe's header ([0] SSC + 1 subsubframes, [1] PSC, [2] the RANGE index or -1, [3] the LFE scale factor index or -1), then Meta integers for each of
 // the 32 subbands, then Samples integers for each. A subband's meta: [0] ABITS, or Vq (-1) for a subband of high-frequency VQ samples and Joint (-2) for one that joint intensity
 // coding copies, [1] PMODE, [2] the 12-bit index of the ADPCM coefficient vector, [3] TMODE, [4] and [5] the scale factors before and after a transient (the square root
-// table's values, or 0 where the index is invalid), [6] the joint scale factor as the bits of a float, [7] the ADJ index (0 to 3). A subband's samples are the quantization
+// table's values, or 0 where the index is invalid), [6] the index of the joint scale factor (D.3, 0 to 128), [7] the ADJ index (0 to 3). A subband's samples are the quantization
 // indexes of the subsubframes in order (8 for each), or the 10-bit index of the VQ vector in the first of them. The LFE plane holds in each subframe's Samples region the
 // decimated samples as signed bytes, the first at SubframeHeaderInts + 32 * Meta.
 internal static class LentLayout
