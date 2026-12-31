@@ -471,7 +471,7 @@ Read from the source and checked with ffmpeg 6.1.1 on the files above and their 
   - the first packet read states no bits that finish a frame before it (the stream does not start inside a frame; a decoder drops those bits without counting a loss, and no run covers such a stream);
   - at least one frame is read, a stream of one frame states no end trim (no run covers a one-frame stream with one), and no frame but the first has a start trim above 0 and no frame but the last an end trim above 0.
 - **Samples otherwise:** the count of [What FFmpeg outputs](#what-ffmpeg-outputs): (frames read without error × F) − the sum of their trims at the start and the end, and 0 where that is negative, with the first frame output as that section says. The first frame is not subtracted as such; its trim of F does it. This is the count of every stream that fails a condition above; the frames that start in the last packet of a stream without the length prefix, which FFmpeg never reads, are not in it.
-- **Streams that end in an unfinished frame** (`wma.frame-unfinished`: a frame says another follows and no packet finishes one, or the file is cut inside a media object) are counted by the rule, and keep the finding. The records of run 41363084542 hold 18 such streams (15 `cut-open-<k>` variants and 3 public files), and the rule gives the Source Reader's figure for all 18. The decoder DMO gives the same for 17; for `Classical_96_24_6_Q75_2_13.wma` it outputs 48 kHz in two channels and gives half. The five that tell the basis apart, against the frames' count (FFmpeg's basis, which the analyzer gave them earlier):
+- **Streams that end in an unfinished frame** (`wma.frame-unfinished`: a frame starts that no packet finishes, or the file is cut inside a media object) are counted by the rule, and keep the finding. The records of run 41363084542 hold 18 such streams (15 `cut-open-<k>` variants and 3 public files), and the rule gives the Source Reader's figure for all 18. The decoder DMO gives the same for 17; for `Classical_96_24_6_Q75_2_13.wma` it outputs 48 kHz in two channels and gives half. The five that tell the basis apart, against the frames' count (FFmpeg's basis, which the analyzer gave them earlier):
 
   | Input | Windows and the rule | Frames' count |
   | --- | --- | --- |
@@ -587,7 +587,7 @@ Each media object is a "Packet" node over its first block alignment's bytes (its
 | "Frame Data" | a frame that lies in the packet | "N subframes", or "invalid" |
 | "Frame Start" | a frame that starts here and ends in the next packet, to the packet's end | as above |
 | "Padding" | the bits left after the last frame, where its trailer bit is 0, and the bits left in a packet in which no frame was read | their count |
-| "Unfinished Frame" | the same where the trailer bit is 1 and no frame was read from them | their count |
+| "Unfinished Frame" | the same where they begin a frame (the trailer bit is 1, or, where no frame of the packet was read, as [Frames in packets](#frames-in-packets-with-the-length-prefix) says) and no frame was read from them | their count |
 
 - A short packet whose bytes do not hold the header gets no children; the others stop after "Bits of Previous Frame" where the packet is not read.
 - The frames listed are those that start in the packet: of the frames read while the packet is read, those whose first bit lies in it, and the first frame read with the next packet where it started here.
@@ -708,7 +708,7 @@ Every finding of one code is reported once per stream with a count, pointing at 
 | `wma.frame-dropped` | Warning | with the length prefix, a count of 0 after a packet that ends in the start of a frame, which is dropped | the packet that states the count |
 | `wma.frame-invalid` | Warning | a frame that fails, with the first one's reason | the frame |
 | `wma.lossless-subframe-not-read` | Warning | a lossless subframe in a form that was not determined, or a damaged frame that looks like one | the frame |
-| `wma.frame-unfinished` | Info, once | the last packet read ends with bits left after a frame whose trailer bit is 1 (and not after a loss), or, without the length prefix, a run that ends in a frame it cannot finish or in zero bits after a frame whose trailer bit is 1 (see [Frames without the length prefix](#frames-without-the-length-prefix)), and at least one frame was read without error | the "Frames" node |
+| `wma.frame-unfinished` | Info, once | the last packet read ends with bits left that begin a frame: after a frame whose trailer bit is 1, or, where no frame of the packet was read, by the length prefix or any bit set (see [Frames in packets](#frames-in-packets-with-the-length-prefix)) (and not after a loss), or, without the length prefix, a run that ends in a frame it cannot finish or in zero bits after a frame whose trailer bit is 1 (see [Frames without the length prefix](#frames-without-the-length-prefix)), and at least one frame was read without error | the "Frames" node |
 | `wma.records-limit` | Info, once | more than 262,144 media objects; the rest are counted and not read | the container's node for the stream |
 
 The reasons of `wma.frame-invalid` and `wma.lossless-subframe-not-read`, and of the "invalid: …" and "not read: …" values:
@@ -746,7 +746,7 @@ Findings of the stream (Info unless stated):
 | `wma.no-format` | The container states no WAVEFORMATEX for the stream, so its Windows Media Audio is not analyzed. |
 | `wma.codec-data-size` (Warning) | The codec-specific data of Windows Media Audio Professional is {n bytes}; FFmpeg's decoder needs 18 and refuses fewer. |
 | `wma.format-unsupported` (Warning) | The stream is not analyzed: {reason}. |
-| `wma.frame-unfinished` | The last packet ends with {n bits} after a frame whose trailer bit says another frame follows, and no packet follows to finish one; a decoder drops them. ({n} is the bits left after that frame in the last packet read; without the length prefix, the bits from where the frame the run cannot finish begins, or the zero bits after the last frame.) |
+| `wma.frame-unfinished` | The last packet ends with {n bits} that begin a frame, and no packet follows to finish it; a decoder drops them. ({n} is the bits left in the last packet read after the last frame read from it, or after the frame that crosses into it; without the length prefix, the bits from where the frame the run cannot finish begins, or the zero bits after the last frame.) |
 | `wma.records-limit` | The stream has more than 262144 media objects; the {n} after them are not read, so the statistics and the series cover the first 262144. |
 
 Reasons of `wma.format-unsupported` (the check of [Derived values and checks](#derived-values-and-checks) they belong to; ten checks, twelve texts):

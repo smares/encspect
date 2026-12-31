@@ -32,7 +32,7 @@ internal static class ProExplain
     public const string FrameData = "A frame that lies wholly in this packet.";
     public const string FrameStart = "The start of a frame that goes on in the next packet.";
     public const string Padding = "Bits after the last frame of the packet, which belong to no frame.";
-    public const string UnfinishedFrame = "Bits after a frame that says another follows, with no frame read from them: the start of a frame that no packet finished.";
+    public const string UnfinishedFrame = "Bits that begin a frame, with no frame read from them: no packet finished it.";
 
     // Frames.
     public const string Frames = "Every frame read from the packets, in order, with its layout. A frame holds the same number of samples of every channel.";

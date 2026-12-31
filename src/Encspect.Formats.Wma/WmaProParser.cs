@@ -160,7 +160,7 @@ public sealed class WmaProParser : ICodecParser
         {
             int left = reader.UnfinishedBits;
             findings.AddNow(Severity.Info, "wma.frame-unfinished",
-                $"The last packet ends with {Counts.Bits(left)} after a frame whose trailer bit says another frame follows, and no packet follows to finish one; a decoder drops them.", framesNode);
+                $"The last packet ends with {Counts.Bits(left)} that begin a frame, and no packet follows to finish it; a decoder drops them.", framesNode);
         }
 
         if (tally.BitsAfterUpper > 0)

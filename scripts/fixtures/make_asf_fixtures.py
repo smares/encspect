@@ -663,7 +663,7 @@ damaged_fixture("derived-windows-wma10pro-stereo-44k-128-object-lost",
                 [finding("asf.object-missing", "skips ahead"), finding("wma.packet-sequence", "does not follow the packet before")],
                 "a media object is missing from the file.")
 damaged_fixture("derived-windows-wma10pro-32k-object-lost",
-                [finding("asf.object-missing", "skips ahead"), finding("wma.packet-sequence", "does not follow the packet before"), finding("wma.frame-unfinished", "no packet follows to finish one")],
+                [finding("asf.object-missing", "skips ahead"), finding("wma.packet-sequence", "does not follow the packet before"), finding("wma.frame-unfinished", "no packet follows to finish")],
                 "a media object is missing from the file.")
 damaged_fixture("derived-windows-wma10pro-32k-cut-end",
                 [finding("asf.file-size", "but the file holds"), finding("asf.packet-count", "counts 4 data packets"), finding("asf.packet-count", "Data Object counts 4"),
