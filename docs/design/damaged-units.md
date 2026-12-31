@@ -205,7 +205,7 @@ Status: signed off by the lead, 2026-11-20 (every decision as recommended, the [
   - [lossy-decoders.md](lossy-decoders.md#withheld-output): the fifth reason;
   - [spectral-analysis.md](spectral-analysis.md): how the measurer treats the spans;
   - [samples-definition.md](samples-definition.md): withheld samples now also belong to units that are written.
-- **Front ends:** [cli.md](../cli.md) for the JSON key and the text line ("4096 samples (less than 0.1 s, 9.3 %) withheld (checksum failed)"), and [gui.md](../gui.md) for the caption.
+- **Front ends:** [cli.md](../cli.md) for the JSON key and the text line ("4,096 samples (less than 0.1 s, 9.3 %) withheld (checksum failed)"), and [gui.md](../gui.md) for the caption.
 - **Format docs:** flac, tta, wavpack, monkeys-audio, truehd, mpeg-audio, ac3, ogg, matroska, opus, speex and vorbis. Each says what is withheld and what no check protects. The WavPack "Deviations" note says the measurements no longer read a failed block, which libwavpack mutes.
 - **Articles:**
   - `withheld-samples`: the reason, and that it is the one reason whose audio is still written;

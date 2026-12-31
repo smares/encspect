@@ -182,7 +182,7 @@ Dolby Atmos in Dolby Digital Plus adds object audio to an ordinary E-AC-3 stream
 - **The dither generators:** a zero-bit mantissa draws a number, so a damaged frame's bit allocation can shift the generator's sequence for the rest of the stream. Later output then differs in its noise from an undamaged decode (the same statistics, as after a gap's reseed) and is not withheld for that.
 - E-AC-3's dependent substreams: the channel map's replacement of the independent substream's channels by those of a dependent one is applied only as far as the layout tokens go (Annex E 3.8); no downmix is made when a decoder would reproduce fewer channels.
 - E-AC-3 frames at a reduced sample rate (fscod2) and AC-3 frames with bsid 9 or 10 (half and quarter rate): only their headers are read, not their audio blocks, and they are not decoded; A/52 does not specify their bit allocation.
-- Object audio: the payloads after the JOC and OAMD fields named above (the per-object parameters, the program assignment, the object properties), the protection bits (their calculation is the implementation's, TS 102 366 H.2.2.4.3), TS 103 420's requirement that the container is in the last dependent substream, and Dolby Atmos in TrueHD.
+- Object audio: the payloads after the JOC and OAMD fields named above (the per-object parameters, the program assignment, the object properties), the protection bits (their calculation is the implementation's, TS 102 366 H.2.2.4.3), TS 103 420's requirement that the container is in the last dependent substream.
 
 ## Encoder detection
 

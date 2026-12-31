@@ -176,7 +176,7 @@ def difference(a, b, channels, scale_a, scale_b=1.0):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--pcmdump", default=aac.DEFAULT_PCMDUMP)
-    parser.add_argument("--encspect", type=pathlib.Path, default=HERE.parents[1] / "src/Encspect.Cli/bin/Release/net10.0/encspect")
+    parser.add_argument("--encspect", type=pathlib.Path, default=HERE.parents[1] / "src/Encspect.Cli/bin/Release/net11.0/encspect")
     parser.add_argument("--work", type=pathlib.Path, help="keeps the libxaac builds between runs")
     args = parser.parse_args()
     manifest = {e["file"]: e for e in json.loads(conformance.MANIFEST.read_text(encoding="utf-8"))["streams"]}

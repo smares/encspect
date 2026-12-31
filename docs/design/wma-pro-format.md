@@ -612,7 +612,7 @@ A frame that fails in its tile header has only "Frame Length" and "Tile Header" 
 
 ### Subframe
 
-"Subframe" over the subframe's bits, value "L samples at P, channel(s) …" with the channels numbered from 1 and separated by spaces ("512 samples at 0, channels 1 2", "2048 samples at 0, channel 4"), and ", invalid" added to the last subframe of an invalid frame. Its children, at their bits:
+"Subframe" over the subframe's bits, value "L samples at P, channel(s) …" with the channels numbered from 1 and separated by spaces ("512 samples at 0, channels 1 2", "2,048 samples at 0, channel 4"), and ", invalid" added to the last subframe of an invalid frame. Its children, at their bits:
 
 | Node | Value |
 | --- | --- |
