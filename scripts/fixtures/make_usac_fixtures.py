@@ -260,7 +260,7 @@ def put_escaped(bits, value, first, second, third):
 def preroll_picks(units, at, picks):
     """The access units with the audio pre-roll element of unit `at` rebuilt from the units of the numbers in picks (its own configuration kept): 1 usacIndependencyFlag,
     1 usacExtElementPresent, 0 usacExtElementUseDefaultLength, the payload length (escapedValue(8, 16, 0), whose second part states the length minus 253, as the encoder writes
-    it), the payload (Table 33), and the rest of the unit as it was."""
+    it), the payload (Table 71), and the rest of the unit as it was."""
     bits = "".join(f"{byte:08b}" for byte in units[at])
     assert bits[:3] == "110" and int(bits[3:11], 2) == 255
     config_length = int(bits[27:31], 2)

@@ -181,8 +181,8 @@ public sealed partial class Mp4Parser
         _ => FormatName(format) is "other" ? format : FormatName(format),
     };
 
-    // ISO/IEC 14496-14 5.6 (esds) with ISO/IEC 14496-1 7.2.6.5 (ES_Descriptor), 7.2.6.6
-    // (DecoderConfigDescriptor) and 7.2.6.7 (DecoderSpecificInfo). A descriptor's size takes one to
+    // ISO/IEC 14496-14 6.7 (esds) with ISO/IEC 14496-1 6.2.6.5 (ES_Descriptor), 6.2.6.6
+    // (DecoderConfigDescriptor) and 6.2.6.7 (DecoderSpecificInfo). A descriptor's size takes one to
     // four bytes, seven bits each, the top bit set on all but the last.
     private static void ElementaryStreamDescriptor(State state, Node node, BoxFields f)
     {

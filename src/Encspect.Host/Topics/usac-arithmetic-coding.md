@@ -2,7 +2,7 @@
 id: usac-arithmetic-coding
 title: Arithmetic coding of spectra (USAC)
 related: usac, aac-section-data-and-codebooks, usac-noise-filling
-references: ISO/IEC 23003-3 5.3 (ac_spectral_data, arith_data); libxaac decoder/ixheaacd_arith_dec.c
+references: ISO/IEC 23003-3 5.3.2 (ac_spectral_data, arith_data), 7.4, Annex C; libxaac decoder/ixheaacd_arith_dec.c
 ---
 
 **The problem.** AAC codes each band of a spectrum with one of eleven fixed Huffman codebooks, chosen band by band and sent as section data. A codebook is a compromise: a symbol cannot cost less than one bit, and a band that fits no codebook well pays for it. USAC drops the codebooks for an arithmetic coder, which spends fractions of a bit per symbol and adapts to the neighborhood of the value it codes.
@@ -11,4 +11,4 @@ references: ISO/IEC 23003-3 5.3 (ac_spectral_data, arith_data); libxaac decoder/
 
 **What you see.** A channel stream's Spectral Data node holds its bits, and the statistics count the non-zero values and the share of them in pairs that used an escape. The analyzer decodes every pair, since where the data ends depends on the values.
 
-**Where it is specified.** ISO/IEC 23003-3 5.3 describes the coder; its tables of probability models are part of the standard and are the same in every conforming decoder.
+**Where it is specified.** ISO/IEC 23003-3 7.4 describes the coder, and 5.3.2 its syntax; the tables of probability models (Annex C) are part of the standard and are the same in every conforming decoder.

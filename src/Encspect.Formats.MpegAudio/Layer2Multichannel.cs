@@ -13,7 +13,7 @@ namespace Encspect.Formats.MpegAudio;
 internal sealed class Layer2Multichannel
 {
     private static readonly string[] CenterNames = ["None", "Present", "Reserved", "Phantom"];
-    private static readonly string[] SurroundNames = ["None", "Mono", "Stereo", "Second stereo programme"];
+    private static readonly string[] SurroundNames = ["None", "Mono", "Stereo", "Second stereo program"];
 
     // By surround, then whether a center is coded: the additional channels, the bits of
     // tc_allocation and of dyn_cross_mode, and the row of Predictors (ISO/IEC 13818-3 2.5.1.15 and
@@ -545,7 +545,7 @@ internal sealed class Layer2Multichannel
         Source[] plan;
         if (mc.Surround == 3)
         {
-            // The second programme occupies the last two channels; its right channel may copy its left.
+            // The second program occupies the last two channels; its right channel may copy its left.
             plan = centerCoded
                 ? (second == 1 ? (mode == 1 ? PlanSecondCenterBase : PlanSecondCenterRead) : (mode == 1 ? PlanSecondCenterBaseUncopied : PlanSecondCenterUncopied))
                 : (second == 1 ? PlanSecondCopy : PlanSecondUncopied);

@@ -9,7 +9,7 @@ internal static class AacTables
     // explicit frequency.
     private static readonly int[] SampleRates = [96000, 88200, 64000, 48000, 44100, 32000, 24000, 22050, 16000, 12000, 11025, 8000, 7350];
 
-    // ISO/IEC 23003-3 6.1.1.2, Table 70 (usacSamplingFrequencyIndex): 0 to 12 as above, 15 to 27
+    // ISO/IEC 23003-3 6.1.1.1, Table 72 (usacSamplingFrequencyIndex): 0 to 12 as above, 15 to 27
     // the rates USAC adds; 13, 14 and 28 to 30 are reserved, 31 escapes.
     private static readonly int[] UsacSampleRates =
     [

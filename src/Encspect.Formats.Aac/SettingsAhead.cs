@@ -37,7 +37,7 @@ internal sealed class SettingsAhead
     // The elements whose header has been stated again, unchanged, since the last loss.
     private readonly HashSet<int> _restated = [];
 
-    // Whether parametric stereo's header (ISO/IEC 14496-3 8.6.4) has been stated again since the last damage: a unit that failed waits for it too, while after a loss parametric
+    // Whether parametric stereo's header (ISO/IEC 14496-3 8.6.5) has been stated again since the last damage: a unit that failed waits for it too, while after a loss parametric
     // stereo waits for it by itself (8.6.6.2).
     private bool _isPsRestated;
 

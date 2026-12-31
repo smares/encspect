@@ -117,7 +117,7 @@ internal static partial class Explain
     public const string EldTerminator = "The ELD extension type 0, which ends the list of extensions (ISO/IEC 14496-3, ELDSpecificConfig).";
 
     public const string UsacConfig = "The USAC configuration: the output rate, the frame length and SBR ratio, the channel configuration and each element's settings (ISO/IEC 23003-3 5.2).";
-    public const string UsacSampleRate = "usacSamplingFrequencyIndex: the output sample rate, after SBR, from a 5-bit index or 24 bits stating it (ISO/IEC 23003-3 6.1.1.2).";
+    public const string UsacSampleRate = "usacSamplingFrequencyIndex: the output sample rate, after SBR, from a 5-bit index or 24 bits stating it (ISO/IEC 23003-3 6.1.1.1, Table 72).";
     public const string CoreSbrFrameLengthIndex = "coreSbrFrameLengthIndex: the core's frame length and the SBR ratio, which together give the output samples per frame (ISO/IEC 23003-3).";
     public const string UsacChannelConfiguration = "channelConfigurationIndex: the channel layout by number, as for AAC; 0 spells the layout out (ISO/IEC 23003-3).";
     public const string UsacChannelConfig = "The channel layout spelled out: the number of output channels and each one's loudspeaker position (ISO/IEC 23003-3 5.2).";

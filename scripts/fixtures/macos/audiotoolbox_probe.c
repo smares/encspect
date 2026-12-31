@@ -307,7 +307,7 @@ static int hexbytes(const char *text, unsigned char *out, int max) {
     return n;
 }
 
-/* The size of a descriptor in the expandable encoding of ISO/IEC 14496-1 8.3.3: seven bits per byte, the high bit set on all but the last. */
+/* The size of a descriptor in the expandable encoding of ISO/IEC 14496-1:2010 8.3.3 (in ISO/IEC 14496-34 5.3 since the 2026 edition): seven bits per byte, the high bit set on all but the last. */
 static unsigned char *put_size(unsigned char *p, unsigned long size) {
     int bytes = size < 0x80 ? 1 : size < 0x4000 ? 2 : size < 0x200000 ? 3 : 4;
     for (int i = bytes - 1; i >= 0; i--) {
