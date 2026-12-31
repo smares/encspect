@@ -367,7 +367,8 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         // Only stereoConfigIndex 3 runs SBR behind the upmix, whose hybrid filter then delays the output with it.
         bool isBehindMps = _mps.Any(m => m is not null) && setup.Elements.Any(x => x.StereoConfigIndex == 3);
         _delayed = new DelayedOutput(SbrReach(setup.SbrRatioIndex, _isHarmonic, isBehindMps));
-        _gainUnits = GainUnits(setup.SbrRatioIndex, _isHarmonic, isBehindMps, _outputLines);
+        bool isMpsBehindSbr = _isSbr && _hasMps && setup.Elements.Any(x => x.StereoConfigIndex is 1 or 2);
+        _gainUnits = GainUnits(setup.SbrRatioIndex, _isHarmonic, isBehindMps, isMpsBehindSbr, _outputLines);
     }
 
     private static int HarmonicDelay(int ratioIndex) => ratioIndex == 1 ? 4096 : 2048;
@@ -380,10 +381,11 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
 
     // The units, from the one whose ACELP gain threshold is unknown, that its output reaches: the core lags by half a frame, SBR adds its reach to that, and the harmonic transposer's
     // windows ring on behind its delay for as long again (43.8 LSB of 16 bits 340 samples into the third unit after the frame's own at 4:1, without that; the reach is where an impulse comes out).
-    internal static int GainUnits(int ratioIndex, bool isHarmonic, bool isBehindMps, int outputLines)
+    // MPEG Surround behind SBR (stereoConfigIndex 1 and 2) takes one unit more, for its decorrelator's ringing (73 LSB without it, 0.5 with it).
+    internal static int GainUnits(int ratioIndex, bool isHarmonic, bool isBehindMps, bool isMpsBehindSbr, int outputLines)
     {
         int end = (outputLines / 2) + SbrReach(ratioIndex, isHarmonic, isBehindMps) + (isHarmonic ? HarmonicDelay(ratioIndex) : 0);
-        return 1 + ((end + outputLines - 1) / outputLines);
+        return 1 + ((end + outputLines - 1) / outputLines) + (isMpsBehindSbr ? 1 : 0);
     }
 
     // The core channels of each element (a pair of stereoConfigIndex 1 codes one) and its output channels (a pair always makes two); returns the number of output channels.
