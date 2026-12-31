@@ -75,13 +75,15 @@ internal sealed class StdDecodeFeed
 
     // Frames the parser counts as lost: an invalid frame, and those that were declared after it or could not be finished. isUnfinished: the frame the last superframe
     // announces and the file does not hold whole, which follows the last frame without taking away what that frame's overlap completes.
-    public void Lost(long count, bool isUnfinished = false)
+    public void Lost(long count, bool isUnfinished = false, int endTrim = 0)
     {
         int length = _parameters.FrameLength;
         for (long i = 0; i < count; i++)
         {
             long first = _next++ * length;
             _isLastValid &= isUnfinished;
+            // A lost frame that the samples count moves the end the trim keeps; the announced frame the file does not hold whole is not counted.
+            _tailFrame = isUnfinished ? _tailFrame : _next;
             if (_session.IsDecoding)
             {
                 _session.Decode(new CodedFrame(new MappedBytes(ReadOnlyMemory<byte>.Empty, _stream.Offset), "Frame", first, length) { IsUnreadable = true, Node = _stream });
