@@ -37,15 +37,16 @@ internal sealed class SettingsAhead
     // The elements whose header has been stated again, unchanged, since the last loss.
     private readonly HashSet<int> _restated = [];
 
-    // Whether a unit has stated parametric stereo's header (ISO/IEC 14496-3 8.6.4), which a unit that failed waits for too: after a loss parametric stereo waits for it by itself
-    // (8.6.6.2). And whether it has been stated again since the last damage.
-    private bool _hasPsHeader;
+    // Whether parametric stereo's header (ISO/IEC 14496-3 8.6.4) has been stated again since the last damage: a unit that failed waits for it too, while after a loss parametric
+    // stereo waits for it by itself (8.6.6.2).
     private bool _isPsRestated;
 
-    // The units that have stated a header, and the units seen since the last of them. A unit that failed waits only where a header has been stated again, and not longer ago than a
-    // wait lasts: where a stream states it once, nothing would ever answer (docs/design/measured-bound.md).
-    private int _statements;
-    private int _sinceStated;
+    // How often each of the two headers has been stated, and how long ago. A unit that failed waits for those that have been stated again, and not longer ago than a wait lasts:
+    // where a stream states one once, nothing would ever answer (docs/design/measured-bound.md).
+    private Statements _sbrStated;
+    private Statements _psStated;
+    private bool _awaitsSbr;
+    private bool _awaitsPs;
 
     // What the units that wait follow: a loss, a unit that failed its checksum, or both.
     private bool _isAfterLoss;
@@ -96,7 +97,8 @@ internal sealed class SettingsAhead
     // Each unit in turn. isReliable: it is neither lost nor failed, so what it states counts.
     public void Count(ReadOnlySpan<int> record, bool isReliable)
     {
-        _sinceStated++;
+        _sbrStated.NextUnit();
+        _psStated.NextUnit();
         if (!isReliable || record.IsEmpty)
         {
             return;
@@ -105,13 +107,14 @@ internal sealed class SettingsAhead
         for (int s = 0; s < record[BlockRecord.SbrSlots]; s++)
         {
             ReadOnlySpan<int> slot = Slot(record, s);
-            // Counted once a unit, whatever its payloads state.
-            bool statesPs = StatesPsHeader(slot);
-            _hasPsHeader |= statesPs;
-            if ((statesPs || (slot[SbrRecord.HasHeader] != 0 && slot[SbrRecord.Valid] == 1)) && _sinceStated > 0)
+            if (slot[SbrRecord.HasHeader] != 0 && slot[SbrRecord.Valid] == 1)
             {
-                _statements++;
-                _sinceStated = 0;
+                _sbrStated.State();
+            }
+
+            if (StatesPsHeader(slot))
+            {
+                _psStated.State();
             }
         }
     }
@@ -121,9 +124,11 @@ internal sealed class SettingsAhead
     {
         if (config.Usac is null)
         {
-            if (config.IsSbrSignaled && _statements >= 2 && _sinceStated <= MaxUnits)
+            if (config.IsSbrSignaled && (_sbrStated.IsAnswerable || _psStated.IsAnswerable))
             {
                 IsWaiting = _isAfterFail = true;
+                _awaitsSbr |= _sbrStated.IsAnswerable;
+                _awaitsPs |= _psStated.IsAnswerable;
             }
 
             Forget();
@@ -194,14 +199,16 @@ internal sealed class SettingsAhead
             _seen = 0;
             _isAfterLoss = false;
             _isAfterFail = false;
+            _awaitsSbr = false;
+            _awaitsPs = false;
         }
 
         return units;
     }
 
     // Whether the units that waited are in doubt, once the units have told: after a loss true as soon as one states a header other than that in force, false when every SBR element
-    // has stated its header again (each may do so in a unit of its own); after a unit that failed true at that point, parametric stereo's header stated too, whatever they state;
-    // null before that.
+    // has stated its header again (each may do so in a unit of its own); after a unit that failed true once the headers it waits for have been stated again, whatever they state
+    // (SBR's by every element, parametric stereo's); null before that.
     public bool? Ask(ReadOnlySpan<int> record)
     {
         if (record.IsEmpty)
@@ -231,7 +238,8 @@ internal sealed class SettingsAhead
             _isPsRestated |= StatesPsHeader(slot);
         }
 
-        bool isAnswered = _restated.Count > 0 && _restated.Count == _headers.Count && (!_isAfterFail || !_hasPsHeader || _isPsRestated);
+        bool isSbrRestated = _restated.Count > 0 && _restated.Count == _headers.Count;
+        bool isAnswered = _isAfterFail ? (!_awaitsSbr || isSbrRestated) && (!_awaitsPs || _isPsRestated) : isSbrRestated;
         return isAnswered ? _isAfterFail : null;
     }
 
@@ -268,4 +276,24 @@ internal sealed class SettingsAhead
     // The slot of the block's SBR payload s, which follow those of the channel streams.
     private static ReadOnlySpan<int> Slot(ReadOnlySpan<int> record, int s) =>
         record.Slice((Math.Max(1, record[BlockRecord.Slots]) + s) * BlockRecord.Stride, BlockRecord.Stride);
+
+    // The units that have stated one of the headers, counted once a unit whatever its payloads state, and the units seen since the last of them.
+    private struct Statements
+    {
+        private int _times;
+        private int _since;
+
+        public readonly bool IsAnswerable => _times >= 2 && _since <= MaxUnits;
+
+        public void NextUnit() => _since++;
+
+        public void State()
+        {
+            if (_times == 0 || _since > 0)
+            {
+                _times++;
+                _since = 0;
+            }
+        }
+    }
 }
