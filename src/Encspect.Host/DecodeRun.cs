@@ -101,17 +101,25 @@ internal sealed class DecodeRun : IDisposable
         }
 
         _recordsBySession[verification] = record;
+        _sessionRecords.Add(record);
     }
 
     // The streams of a file whose configuration changes share one node (a parser's session names the node of the stream it starts in, and several streams start in the one region), so the
     // record of a session is also kept by the verification its parser put on its stream: that object is the session's own.
     private readonly Dictionary<StreamVerification, StreamMeasurements> _recordsBySession = new(ReferenceEqualityComparer.Instance);
 
-    public void LinkRecord(StreamVerification verification, StreamMeasurements record) => _recordsBySession.TryAdd(verification, record);
+    // The records in _recordsBySession: one of them is its own session's stream's, never the fallback of a stream that nothing decoded.
+    private readonly HashSet<StreamMeasurements> _sessionRecords = new(ReferenceEqualityComparer.Instance);
+
+    public void LinkRecord(StreamVerification verification, StreamMeasurements record)
+    {
+        _recordsBySession.TryAdd(verification, record);
+        _sessionRecords.Add(record);
+    }
 
     public StreamMeasurements? RecordFor(StreamInfo stream) =>
         stream.Verification is { } verification && _recordsBySession.TryGetValue(verification, out StreamMeasurements? own) ? own
-        : stream.Nodes.Count > 0 && _records.TryGetValue(stream.Nodes[0], out StreamMeasurements? record) ? record : null;
+        : stream.Nodes.Count > 0 && _records.TryGetValue(stream.Nodes[0], out StreamMeasurements? record) && !_sessionRecords.Contains(record) ? record : null;
 
     public bool IsStopRequested => Options.Stop.IsCancellationRequested;
 
