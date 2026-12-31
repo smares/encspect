@@ -44,6 +44,15 @@ public class CrossFormatLossTests
         Assert.Equal(stream.Samples, m.Samples + m.LostSamples);
     }
 
+    [Fact]
+    public void TrueHdUnitsLostBeforeTheFirstReadableOneAreMeasuredAsLost()
+    {
+        const string name = "fuzz/truehd-lossless-checks-of-a-stream-whose-first-unit-is-not-readable.bin";
+        StreamInfo stream = Measure(Fixture(name), name).Streams.Single();
+
+        Assert.Equal((120L, 120L), (stream.LostSamples, stream.Measurements!.LostSamples));
+    }
+
     // A wrong CRC-32 of the Tracks puts the Audio element's figures in doubt, which nothing else checks for native PCM.
     [Fact]
     public void NativePcmUnderAFailingCrcOverTracksIsWithheld()

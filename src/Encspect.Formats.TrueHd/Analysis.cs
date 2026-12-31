@@ -204,6 +204,9 @@ internal sealed class Analysis
 
     public long FirstSample { get; private set; }
 
+    // The units lost before the session started: where they begin and the samples they span.
+    private (long First, long Samples, long Offset) _unheard;
+
     private Records R => Records;
 
     // Whether the bytes at the start of data look like an access unit of this stream: a usable major sync, or the parity of a unit without one
@@ -621,6 +624,11 @@ internal sealed class Analysis
         if (Session is { IsDecoding: true } session)
         {
             session.Decode(new CodedFrame(new MappedBytes(memory, offset), Nodes.UnitName, FirstSample, samples) { IsUnreadable = true, IsDamaged = true });
+        }
+        else if (Session is null)
+        {
+            // The session starts with the first readable unit, which hands it these.
+            _unheard = (_unheard.Samples == 0 ? FirstSample : _unheard.First, _unheard.Samples + samples, _unheard.Samples == 0 ? offset : _unheard.Offset);
         }
 
         FirstSample += samples;
@@ -1182,6 +1190,14 @@ internal sealed class Analysis
             Channels = state.LastMatrixChannel + 1,
             BitsPerSample = sync.BitDepth,
         });
+        if (_unheard.Samples > 0 && Session.IsDecoding)
+        {
+            Session.Decode(new CodedFrame(new MappedBytes(ReadOnlyMemory<byte>.Empty, _unheard.Offset), Nodes.UnitName, _unheard.First, (int)Math.Min(int.MaxValue, _unheard.Samples))
+            {
+                IsUnreadable = true,
+                IsDamaged = true,
+            });
+        }
     }
 
     private void SubstreamFaultFinding(int index, int k, long offset, SubstreamFault fault)
