@@ -235,25 +235,34 @@ public class MeasurementPcmTests
         Assert.DoesNotContain(report.Findings, f => f.Code.StartsWith("measure.", StringComparison.Ordinal) || f.Code.StartsWith("decode.", StringComparison.Ordinal));
     }
 
-    // Streams that decode no frame but whose parser states samples (a bad first block, a cut seek table, a header
-    // that states too much data) or hold none in a FLAC or Monkey's Audio file are `Stopped`, as before the PCM route: only a stream whose setup states
+    // Streams of which no frame was handed to the decoder, or none exists in a FLAC or Monkey's Audio file, are `Stopped`: only a stream whose setup states
     // 0 samples and which was handed no frame says "holds no samples" (a PCM stream with no sample frame).
     [Theory]
     [InlineData("flac/built-metadata-truncated.flac")]
     [InlineData("fuzz/flac-findings-on-unlisted-metadata-blocks.bin")]
-    [InlineData("wavpack/built-channel-info-after-bad-block.wv")]
-    [InlineData("monkeys-audio/built-cut-in-seek-table.ape")]
-    [InlineData("monkeys-audio/built-header-data-too-large.ape")]
     [InlineData("monkeys-audio/built-total-frames-zero.ape")]
     public void AStreamThatDecodedNoFrameStaysStoppedUnlessItsSetupStatesNoSamples(string fixture)
     {
+        StreamMeasurements m = MeasurementsOf(fixture);
+        Assert.Equal((MeasurementStatus.Stopped, (string?)null, 0L), (m.Status, m.Reason, m.Samples));
+    }
+
+    // Where frames were there but all lost or refused (a bad first block, a cut seek table, a header that states too much data), the stream says so.
+    [Theory]
+    [InlineData("wavpack/built-channel-info-after-bad-block.wv")]
+    [InlineData("monkeys-audio/built-cut-in-seek-table.ape")]
+    [InlineData("monkeys-audio/built-header-data-too-large.ape")]
+    public void AStreamWhoseFramesWereAllLostOrRefusedSaysSo(string fixture)
+    {
+        StreamMeasurements m = MeasurementsOf(fixture);
+        Assert.Equal((MeasurementStatus.NotPossible, "every frame's data were lost", 0L), (m.Status, m.Reason, m.Samples));
+    }
+
+    private static StreamMeasurements MeasurementsOf(string fixture)
+    {
         using FileStream stream = File.OpenRead(Path.Combine(Fixtures.FixtureDirectory, fixture));
         Report report = Analyzer.CreateDefault().Analyze(fixture, stream, new AnalysisOptions { Decoding = new DecodeOptions { Measure = new MeasureOptions() } });
-
-        StreamMeasurements m = Assert.Single(report.Streams).Measurements!;
-        Assert.Equal(MeasurementStatus.Stopped, m.Status);
-        Assert.Null(m.Reason);
-        Assert.Equal(0, m.Samples);
+        return Assert.Single(report.Streams).Measurements!;
     }
 
     [Theory]

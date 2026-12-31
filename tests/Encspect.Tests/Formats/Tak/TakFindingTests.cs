@@ -704,5 +704,9 @@ public class TakFindingTests
         StreamInfo full = Analyze(whole).Streams.Single();
         StreamInfo cut = Analyze(whole[..^Builder.Frame(1, 300, isLast: true).Length]).Streams.Single();
         Assert.True(cut.Samples > 0 && cut.Samples < full.Samples);
+
+        // A frame cut in its middle counts once, as lost.
+        StreamInfo inFrame = Analyze(System.IO.File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "tak", "built-cut-audio.tak"))).Streams.Single();
+        Assert.Equal((11024L, 5512L), (inFrame.Samples, inFrame.LostSamples));
     }
 }

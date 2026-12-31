@@ -365,7 +365,7 @@ internal static class Summary
 
         // Where the file is cut, the samples are those of the frames it holds a byte of (docs/design/samples-definition.md): the stream info's count is a stated figure.
         bool isCut = r.DeclaredEnd > r.DataEnd || frames.CutFrames > 0 || r.IsMetadataCut;
-        long samples = isCut ? frames.Samples + frames.LostSamples : info.Samples;
+        long samples = isCut ? frames.Samples : info.Samples;
 
         uint? mask = r.WaveDataObject?.WavHeader?.Format?.Mask;
         IReadOnlyList<Speaker>? layout = LayoutOf(info, mask);
