@@ -220,20 +220,45 @@ internal sealed class WmaStream(List<byte[]> objects, AudioFormat format, byte[]
         }
 
         packets.Add((carry, payload));
-        var objects = packets.Select((packet, k) =>
+        return new WmaStream([.. packets.Select((packet, k) => Packet(k, Math.Min(packet.Count, size), packet.Payload))], Format, Data);
+    }
+
+    // A Professional packet: its sequence number, the count of bits that finish the frame before and the payload.
+    private byte[] Packet(int number, int count, List<bool> payload)
+    {
+        int width = CountWidth;
+        var bytes = new byte[Format.BlockAlign];
+        SetBits(bytes, 0, 4, (uint)(number & 15));
+        SetBits(bytes, 4, 2, 2);
+        SetBits(bytes, 6, width, (uint)count);
+        for (int i = 0; i < payload.Count; i++)
         {
-            var bytes = new byte[Format.BlockAlign];
-            SetBits(bytes, 0, 4, (uint)(k & 15));
-            SetBits(bytes, 4, 2, 2);
-            SetBits(bytes, 6, width, (uint)Math.Min(packet.Count, size));
-            for (int i = 0; i < packet.Payload.Count; i++)
+            SetBits(bytes, 6 + width + i, 1, payload[i] ? 1u : 0);
+        }
+
+        return bytes;
+    }
+
+    // A stream with the frames of this one packed whole: a frame that does not fit the packet begins the next one, so every packet's count is 0. The trailer bit is set where
+    // the next frame is in the same packet.
+    public WmaStream InWholeFrames()
+    {
+        int width = CountWidth;
+        int size = (Format.BlockAlign * 8) - 6 - width;
+        List<List<bool>> frames = Frames();
+        var packets = new List<List<bool>> { new() };
+        for (int i = 0; i < frames.Count; i++)
+        {
+            if (packets[^1].Count + frames[i].Count > size)
             {
-                SetBits(bytes, 6 + width + i, 1, packet.Payload[i] ? 1u : 0);
+                packets.Add([]);
             }
 
-            return bytes;
-        }).ToList();
-        return new WmaStream(objects, Format, Data);
+            bool isFollowed = i + 1 < frames.Count && packets[^1].Count + frames[i].Count + frames[i + 1].Count <= size;
+            packets[^1].AddRange([.. frames[i].Take(frames[i].Count - 1), isFollowed]);
+        }
+
+        return new WmaStream([.. packets.Select((payload, k) => Packet(k, 0, payload))], Format, Data);
     }
 
     // The stream as an ASF file, one media object to a data packet.

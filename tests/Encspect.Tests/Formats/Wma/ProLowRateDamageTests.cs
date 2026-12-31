@@ -98,6 +98,20 @@ public class ProLowRateDamageTests
         Assert.Equal(Samples(stream.WithFrameDroppedByACountOfZero(-1)!.ToAsf()), report.Streams[0].Samples);
     }
 
+    // A packet whose checksum fails and of which nothing else gives a sign: the stream is packed with whole frames only, and the damage makes the packet's first length prefix 0,
+    // so that no frame of it is read, nothing is saved and the next packet's count is 0.
+    [Fact]
+    public void WhatIsMeasuredAfterAFailedPacketThatOnlyItsChecksumShowsIsTheUndamagedDecode()
+    {
+        WmaStream stream = WmaStream.LoadPro("asf/external-windows-wma10pro-cbr-32k-mbands.wma").InWholeFrames();
+        int width = 31 - int.LeadingZeroCount(stream.Format.BlockAlign) + 4;
+        long[] prefix = [.. Enumerable.Range(6 + width, width).Where(b => WmaStream.GetBits(stream.Objects[1], b, 1) != 0).Select(b => (long)b)];
+
+        DamageOutcome outcome = new DamageBench("whole.wma", stream.ToAsf(), "wma-pro") { Bits = prefix }.Apply(new Damage(DamageKind.FailedPacket, 1, 0));
+
+        Assert.True(outcome.LargestInStep <= 4, $"off by {outcome.LargestInStep} LSB");
+    }
+
     private static long Samples(byte[] file) => Assert.Single(Analyzer.CreateDefault().Analyze("whole.wma", new MemoryStream(file)).Streams).Samples;
 
     private static void Check(Dictionary<long, (float L, float R)> whole, byte[] data, string what)
