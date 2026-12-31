@@ -59,8 +59,8 @@ Encspect is a pre-release in development. This README describes the main branch,
 
 Formats read so far ([details](docs/formats/README.md)):
 
-- DCC-Studio (`.mpp`), the MPEG-1 Layer I files of the Digital Compact Cassette's PC program, read and decoded as MPEG audio.
-- MPEG audio: MP1, MP2 and MP3, with VBR headers, mp3PRO, MP3+V, MP3 Surround (its spatial data read and CRC-checked, and applied to decode 5.1, without the coherence values), mp3HD (decoded to the original audio; its checks cover the coded data only) and MPEG-2 multichannel, also in MP4, Matroska, ASF and WAV; decoded for `--measure` (Layers I to III, the MPEG-2 multichannel channels from the base frames and the `.ext` extension bitstream, its multilingual channels in Layer II, mp3PRO and MP3+V at twice the core's rate, MP3 Surround as 5.1 and mp3HD's lossless layer)
+- DCC-Studio (`.mpp`), the MPEG-1 Layer I files of the Digital Compact Cassette's PC program, read and decoded as MPEG audio
+- MPEG audio: MP1, MP2 and MP3, with VBR headers, mp3PRO, MP3+V, MP3 Surround (its spatial data read and CRC-checked, and applied to decode 5.1, without the coherence values), mp3HD (decoded to the original audio; its checks cover the coded data only) and MPEG-2 multichannel, also in MP4, Matroska, ASF and WAV; decoded for `--measure` (Layers I to III, the MPEG-2 multichannel channels from the base frames and the `.ext` extension bitstream, its multilingual channels in Layer II, mp3PRO and half-rate MP3+V at twice the core's rate, MP3 Surround as 5.1 and mp3HD's lossless layer)
 - MP4, M4A, M4B, 3GP and QuickTime files
 - AAC in MP4, ADTS and ADIF, including HE-AAC, HE-AAC v2 and xHE-AAC; AAC LC, HE-AAC and HE-AAC v2, AAC Main and LTP, and ER AAC LC, LTP, LD and ELD are decoded for `--measure`, and so is xHE-AAC (USAC), but for time-warped MDCT, which its profiles forbid, and a few configurations the standard forbids or leaves undefined (what is not decoded is in [aac.md](docs/formats/aac.md#decoding))
 - Ogg, with Speex, Vorbis and Opus (Opus also in MP4 and Matroska); Speex, Vorbis and Opus are decoded for `--measure`
