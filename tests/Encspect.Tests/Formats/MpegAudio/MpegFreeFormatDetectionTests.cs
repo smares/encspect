@@ -15,7 +15,7 @@ public class MpegFreeFormatDetectionTests
 
     public static TheoryData<string, string, int, string, int> Streams() => new()
     {
-        { "mpeg-audio", "mpeg1-layer1-free-format.mp1", 6, "Layer I", 90 },
+        { "mpeg-audio/layer1", "mpeg1-layer1-free-format.mp1", 6, "Layer I", 90 },
         { "mpeg-audio/layer2", "free-format-44100-crc-mismatch.mp2", 6, "Layer II", 90 },
         { "mpeg-audio/layer2", "free-format-44100.mp2", 6, "Layer II", 90 },
         { "mpeg-audio/layer2", "free-format-mode-switching.mp2", 34, "Layer II", 90 },

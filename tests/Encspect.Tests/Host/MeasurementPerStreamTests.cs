@@ -9,7 +9,7 @@ public class MeasurementPerStreamTests
 {
     public static TheoryData<string> Files => new()
     {
-        "mpeg-audio/cut-frame-stream-change.mp3",
+        "mpeg-audio/layer3/cut-frame-stream-change.mp3",
         "mpeg-audio/layer3/reservoir-free-to-fixed.mp3",
         "mpeg-audio/layer3/ancillary-streams-apart.mp3",
         "mpeg-audio/layer3/reservoir-stream-change.mp3",

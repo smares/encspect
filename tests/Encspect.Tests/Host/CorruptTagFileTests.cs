@@ -1,3 +1,5 @@
+using System.Text.RegularExpressions;
+
 namespace Encspect.Tests.Host;
 
 // Damaged variants of every tag fixture (see CorruptFiles), and random bytes. The other fixtures have classes
@@ -16,30 +18,30 @@ public class CorruptTagFileTests
     public void RandomFilesProduceReports() => CorruptFiles.RandomFilesProduceReports();
 }
 
-// The fixtures in tests/fixtures/mpeg-audio that LAME wrote.
+// The Layer III fixtures that LAME wrote.
 public class CorruptLameFileTests
 {
-    public static TheoryData<string> Names => CorruptFiles.Names(n => n.StartsWith("mpeg-audio/external-lame-", StringComparison.Ordinal));
+    public static TheoryData<string> Names => CorruptFiles.Names(n => n.StartsWith("mpeg-audio/layer3/external-lame-", StringComparison.Ordinal));
 
     [Theory]
     [MemberData(nameof(Names))]
     public Task MutatedFixturesProduceReports(string name) => CorruptFiles.MutatedFixturesProduceReports(name);
 }
 
-// The other fixtures in tests/fixtures/mpeg-audio.
+// The other fixtures at the top of tests/fixtures/mpeg-audio and those of its layer3.
 public class CorruptMpegFileTests
 {
-    public static TheoryData<string> Names => CorruptFiles.Names(n => n.StartsWith("mpeg-audio/", StringComparison.Ordinal) && n.IndexOf('/', "mpeg-audio/".Length) < 0 && !n.StartsWith("mpeg-audio/external-lame-", StringComparison.Ordinal));
+    public static TheoryData<string> Names => CorruptFiles.Names(n => Regex.IsMatch(n, "^mpeg-audio/(layer3/)?[^/]+$") && !n.StartsWith("mpeg-audio/layer3/external-lame-", StringComparison.Ordinal));
 
     [Theory]
     [MemberData(nameof(Names))]
     public Task MutatedFixturesProduceReports(string name) => CorruptFiles.MutatedFixturesProduceReports(name);
 }
 
-// The fixtures in tests/fixtures/mpeg-audio/layer2, mpeg-audio/layer3 and mpeg-audio/emphasis, and those of DCC-Studio's files (dcc-studio).
+// The fixtures in tests/fixtures/mpeg-audio/layer1, mpeg-audio/layer2, mpeg-audio/emphasis and mpeg-audio/extension, and those of DCC-Studio's files (dcc-studio).
 public class CorruptLayerFileTests
 {
-    public static TheoryData<string> Names => CorruptFiles.Names(n => n.StartsWith("mpeg-audio/layer2/", StringComparison.Ordinal) || n.StartsWith("mpeg-audio/layer3/", StringComparison.Ordinal) || n.StartsWith("mpeg-audio/emphasis/", StringComparison.Ordinal) || n.StartsWith("mpeg-audio/extension/", StringComparison.Ordinal) || n.StartsWith("dcc-studio/", StringComparison.Ordinal));
+    public static TheoryData<string> Names => CorruptFiles.Names(n => n.StartsWith("mpeg-audio/layer1/", StringComparison.Ordinal) || n.StartsWith("mpeg-audio/layer2/", StringComparison.Ordinal) || n.StartsWith("mpeg-audio/emphasis/", StringComparison.Ordinal) || n.StartsWith("mpeg-audio/extension/", StringComparison.Ordinal) || n.StartsWith("dcc-studio/", StringComparison.Ordinal));
 
     [Theory]
     [MemberData(nameof(Names))]

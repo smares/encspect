@@ -93,6 +93,7 @@ import hz8_mp3_tool
 import uzura_tool
 import flame_tool
 import mp2enc_tool
+import mpeg_audio_layers
 import oxideav_mp3_tool
 import lame_win_tool
 import m3e_tool
@@ -1213,7 +1214,7 @@ def detected_encoder(command, tag, settings, rows, path):
     if remuxed is not None:
         # ffmpeg writes "Lavf" for a stream whose encoder it does not know, which names none.
         assert tag["lame"]["encoder"].startswith("Lavf")
-        return json.loads((OUT / f"{pathlib.Path(remuxed).stem}.expected.json").read_text(encoding="utf-8"))["detected_encoder"]
+        return json.loads(mpeg_audio_layers.find(f"{pathlib.Path(remuxed).stem}.expected.json").read_text(encoding="utf-8"))["detected_encoder"]
     if command[0] == "tomp3":
         return {"name": "Helix MP3 Encoder", "confidence": "Low"}
     if command[0] in HELIX_HEADS:
@@ -1297,7 +1298,8 @@ def detected_writer(tag, path):
 
 def add_writers():
     """Adds "detected_writer" to the manifests of the committed files whose writer is named, from the files and the tags the manifests hold, with no encoder."""
-    for path in sorted([*OUT.glob("*.expected.json"), *(OUT / "music").glob("*.expected.json")]):
+    own = [mpeg_audio_layers.find(f"{name}.expected.json") for name in [f[0] for f in FIXTURES] + [n for n, _ in NOGAP] if "/" not in name]
+    for path in sorted([*own, *(OUT / "music").glob("*.expected.json")]):
         manifest = json.loads(path.read_text(encoding="utf-8"))
         data = path.with_name(path.name[: -len(".expected.json")] + ".mp3")
         if "vbr_header" not in manifest or "encoder" not in manifest or not data.exists():
@@ -1420,7 +1422,7 @@ def encode(command, source, path, temp):
         elif argument == "{out}":
             argument = str(path)
         elif argument.startswith("{fixture "):
-            argument = str(OUT / argument[len("{fixture ") : -1])
+            argument = str(mpeg_audio_layers.find(argument[len("{fixture ") : -1]))
         elif argument.startswith("{lame "):
             encoded = pathlib.Path(temp) / f"{path.stem}.lame.mp3"
             subprocess.run(["lame", "--quiet", *argument[1:-1].split()[1:], str(source), str(encoded)], check=True)
@@ -1488,7 +1490,7 @@ def write_manifest(name, path, rate, channels, command, settings, dumper):
         # Every frame's side information would be megabytes for a recording of minutes; what is derived from it (the findings above) stays.
         del manifest["minimp3_side_info"]
     text = json.dumps(manifest, indent=1, ensure_ascii=False) + "\n"
-    (OUT / f"{name}.expected.json").write_text(text, encoding="utf-8", newline="\n")
+    path.with_name(f"{path.stem}.expected.json").write_text(text, encoding="utf-8", newline="\n")
 
 
 FHG_ENCODER = []
@@ -1520,9 +1522,9 @@ WIN_LAME = {}
 def write_statistics(names):
     """Rewrites the "statistics" of the committed manifests, or of the named ones, from their files."""
     for name, extension, *_ in [f for f in FIXTURES if not names or f[0] in names] + [(n, ".mp3") for n, _ in NOGAP if not names or n in names]:
-        manifest_path = OUT / f"{name}.expected.json"
+        manifest_path = mpeg_audio_layers.find(f"{name}.expected.json")
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-        manifest["statistics"] = coding_statistics(OUT / f"{name}{extension}", manifest)
+        manifest["statistics"] = coding_statistics(mpeg_audio_layers.find(name + extension), manifest)
         manifest_path.write_text(json.dumps(manifest, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
 
 
@@ -1586,7 +1588,7 @@ def main(names):
         for name, extension, rate, channels, command, settings in fixtures:
             source = pathlib.Path(temp) / f"{name.replace('/', '-')}.wav"
             write_tone(source, rate, channels, signal=settings.get("signal", "tone"))
-            path = OUT / f"{name}{extension}"
+            path = mpeg_audio_layers.encoded(name, extension)
             path.parent.mkdir(parents=True, exist_ok=True)
             encode(command, source, path, temp)
             write_manifest(name, path, rate, channels, command, settings, dumper)
@@ -1600,7 +1602,8 @@ def main(names):
             directory.mkdir()
             subprocess.run(NOGAP_COMMAND[:3] + ["--nogapout", str(directory)] + NOGAP_COMMAND[3:] + [str(s) for s in sources], check=True)
             for (name, rate), source in zip(NOGAP, sources):
-                path = OUT / f"{name}.mp3"
+                path = mpeg_audio_layers.encoded(name, ".mp3")
+                path.parent.mkdir(exist_ok=True)
                 (directory / f"{name}.mp3").replace(path)
                 write_manifest(name, path, rate, 2, NOGAP_COMMAND, NOGAP_SETTINGS, dumper)
     print(f"Wrote {len(fixtures) + (len(NOGAP) if nogap else 0)} external fixtures to {OUT}", file=sys.stderr)

@@ -29,7 +29,7 @@ public class Mp3ProFaultSequenceTests(ITestOutputHelper output)
 
     private static Source Load(string name, bool isMono)
     {
-        byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio/" + name));
+        byte[] data = File.ReadAllBytes(Fixtures.Mpeg(name));
         Report report = Analyzer.CreateDefault().Analyze(name, new MemoryStream(data));
         Node audio = report.Root.Children.Single(n => n.Name == "MPEG Audio");
         Node[] frames = audio.Children.Where(n => n.Name == "Frame").ToArray();

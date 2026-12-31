@@ -13,6 +13,8 @@ frame changed, so that frame fails its per-unit check but its data is intact and
 import json
 import pathlib
 
+import mpeg_audio_layers
+
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 FIXTURES = ROOT / "tests" / "fixtures"
 
@@ -52,7 +54,7 @@ def mpeg_frames(data):
 
 
 def mpeg_change(source, out, index):
-    data = bytearray((FIXTURES / "mpeg-audio" / source).read_bytes())
+    data = bytearray(mpeg_audio_layers.find(source).read_bytes())
     offset, _ = mpeg_frames(data)[index]
     data[offset + 4] ^= 0x55
     target = FIXTURES / "mpeg-audio" / "damaged-units"

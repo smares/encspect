@@ -8,7 +8,7 @@ namespace Encspect.Tests.Host;
 // holds; any other figure is a warning.
 public class ContainerCoreFiguresTests
 {
-    private const string Surround = "mpeg-audio/external-fhg-surround-cbr.mp3";
+    private const string Surround = "mpeg-audio/layer3/external-fhg-surround-cbr.mp3";
     private const string Pro = "mpeg-audio/mp3pro/external-impload-mp3pro-44k-cbr64.mp3";
     private const string PlusV = "mpeg-audio/mp3v/external-plusv-44k-stereo-cbr64.mp3";
     private const string Surround51 = "mpeg-audio/layer2/external-philips-5-1.mp2";

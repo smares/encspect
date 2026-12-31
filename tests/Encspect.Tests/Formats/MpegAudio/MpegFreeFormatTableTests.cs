@@ -17,7 +17,7 @@ public class MpegFreeFormatTableTests
         { "external-twolame-free-format-48k-crc.mp2", "Table B.2a" },
     };
 
-    private static byte[] Read(string name) => File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio", name));
+    private static byte[] Read(string name) => File.ReadAllBytes(Fixtures.Mpeg(name));
 
     private static Report Analyze(byte[] data)
     {

@@ -1903,7 +1903,7 @@ MPEG_AUDIO = pathlib.Path(__file__).resolve().parents[2] / "tests" / "fixtures" 
 
 def mp3_frames(count):
     """The first audio frames of an MPEG-1 Layer III file (the Info frame left out), each at its length."""
-    data = (MPEG_AUDIO / "external-ffmpeg-cbr.mp3").read_bytes()
+    data = (MPEG_AUDIO / "layer3/external-ffmpeg-cbr.mp3").read_bytes()
     rates = [44100, 48000, 32000]
     bitrates = [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320]
     frames = []

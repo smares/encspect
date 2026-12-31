@@ -563,7 +563,7 @@ public class Mp3ProSpanTests
     {
         static byte[] Head(string name, int count)
         {
-            byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio", name));
+            byte[] data = File.ReadAllBytes(Fixtures.Mpeg(name));
             Node[] frames = Analyzer.CreateDefault().Analyze(name, new MemoryStream(data)).Root.Children.Single(n => n.Name == "MPEG Audio").Children.Where(n => n.Name == "Frame").ToArray();
             return data[..(int)frames[count].Offset];
         }

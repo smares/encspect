@@ -317,7 +317,7 @@ public class DccStudioTests
     // Audio frames of an MPEG audio fixture, without the header frame a Layer III file may start with.
     private static byte[] Frames(string name, int skipped, int count)
     {
-        byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio", name));
+        byte[] file = File.ReadAllBytes(Fixtures.Mpeg(name));
         using var stream = new MemoryStream(file);
         Node region = Analyzer.CreateDefault().Analyze(name, stream).Root.Children.Single(c => c.Name == "MPEG Audio");
         return [.. region.Children.Where(c => c.Name == "Frame").Skip(skipped).Take(count).SelectMany(f => file.AsSpan((int)f.Offset, (int)f.Length).ToArray())];

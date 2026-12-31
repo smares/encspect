@@ -138,9 +138,9 @@ public class MpegPacketRouteTests
     }
 
     [Theory]
-    [InlineData("matroska/external-ffmpeg-mp2.mka", "mpeg-audio/external-ffmpeg-mp2.mp2")]
-    [InlineData("matroska/external-ffmpeg-mp3.mka", "mpeg-audio/external-ffmpeg-cbr.mp3")]
-    [InlineData("matroska/external-mkvmerge-mp3.mka", "mpeg-audio/external-ffmpeg-cbr.mp3")]
+    [InlineData("matroska/external-ffmpeg-mp2.mka", "mpeg-audio/layer2/external-ffmpeg-mp2.mp2")]
+    [InlineData("matroska/external-ffmpeg-mp3.mka", "mpeg-audio/layer3/external-ffmpeg-cbr.mp3")]
+    [InlineData("matroska/external-mkvmerge-mp3.mka", "mpeg-audio/layer3/external-ffmpeg-cbr.mp3")]
     public void ATrackDecodesAsItsOwnFileDoes(string container, string file)
     {
         (Report inContainer, List<PcmHashSink> routed) = Decode(container);

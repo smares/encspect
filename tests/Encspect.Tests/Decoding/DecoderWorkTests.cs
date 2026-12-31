@@ -1820,7 +1820,7 @@ public sealed class DecoderWorkTests(ITestOutputHelper output, DecoderWorkTests.
     {
         public static byte[] Repeated(string fixture, long target = Target, Func<IDecoder>? decoder = null)
         {
-            byte[] one = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio", fixture));
+            byte[] one = File.ReadAllBytes(Fixtures.Mpeg(fixture));
             long perCopy = Math.Max(1, Units(one, decoder));
             int copies = (int)Math.Clamp(target / perCopy, 2, 1 << 20);
             return Unpooled.Repeat(one, copies);

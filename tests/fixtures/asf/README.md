@@ -29,16 +29,16 @@ Back to the [index of the folders](../README.md).
   - ffmpeg's -c copy remux of wav/external-alaw-mono-8000.wav into ASF: the stream's frames are the media objects, under the format tag ffmpeg's muxer gives the coding.
   - Alongside: [manifest](external-ffmpeg-alaw-mono.expected.json), [report](external-ffmpeg-alaw-mono.report.json).
 - [`external-ffmpeg-mp2-stereo.asf`](external-ffmpeg-mp2-stereo.asf): ASF; encoder: ffmpeg version 6.1.1-3ubuntu5.
-  - ffmpeg's -c copy remux of mpeg-audio/external-ffmpeg-mp2.mp2 into ASF: the stream's frames are the media objects, under the format tag ffmpeg's muxer gives the coding.
+  - ffmpeg's -c copy remux of mpeg-audio/layer2/external-ffmpeg-mp2.mp2 into ASF: the stream's frames are the media objects, under the format tag ffmpeg's muxer gives the coding.
   - Alongside: [manifest](external-ffmpeg-mp2-stereo.expected.json), [report](external-ffmpeg-mp2-stereo.report.json), [decode golden](external-ffmpeg-mp2-stereo.decode.json).
 - [`external-ffmpeg-mp3-cbr.asf`](external-ffmpeg-mp3-cbr.asf): ASF; encoder: ffmpeg version 6.1.1-3ubuntu5.
-  - ffmpeg's -c copy remux of mpeg-audio/external-ffmpeg-cbr.mp3 into ASF: the stream's frames are the media objects, under the format tag ffmpeg's muxer gives the coding.
+  - ffmpeg's -c copy remux of mpeg-audio/layer3/external-ffmpeg-cbr.mp3 into ASF: the stream's frames are the media objects, under the format tag ffmpeg's muxer gives the coding.
   - Alongside: [manifest](external-ffmpeg-mp3-cbr.expected.json), [report](external-ffmpeg-mp3-cbr.report.json), [decode golden](external-ffmpeg-mp3-cbr.decode.json).
 - [`external-ffmpeg-mp3-mono.asf`](external-ffmpeg-mp3-mono.asf): ASF; encoder: ffmpeg version 6.1.1-3ubuntu5.
-  - ffmpeg's -c copy remux of mpeg-audio/external-ffmpeg-mono.mp3 into ASF: the stream's frames are the media objects, under the format tag ffmpeg's muxer gives the coding.
+  - ffmpeg's -c copy remux of mpeg-audio/layer3/external-ffmpeg-mono.mp3 into ASF: the stream's frames are the media objects, under the format tag ffmpeg's muxer gives the coding.
   - Alongside: [manifest](external-ffmpeg-mp3-mono.expected.json), [report](external-ffmpeg-mp3-mono.report.json), [decode golden](external-ffmpeg-mp3-mono.decode.json).
 - [`external-ffmpeg-mp3-vbr.asf`](external-ffmpeg-mp3-vbr.asf): ASF; encoder: ffmpeg version 6.1.1-3ubuntu5.
-  - ffmpeg's -c copy remux of mpeg-audio/external-ffmpeg-vbr.mp3 into ASF: the stream's frames are the media objects, under the format tag ffmpeg's muxer gives the coding.
+  - ffmpeg's -c copy remux of mpeg-audio/layer3/external-ffmpeg-vbr.mp3 into ASF: the stream's frames are the media objects, under the format tag ffmpeg's muxer gives the coding.
   - Alongside: [manifest](external-ffmpeg-mp3-vbr.expected.json), [report](external-ffmpeg-mp3-vbr.report.json), [decode golden](external-ffmpeg-mp3-vbr.decode.json).
 - [`external-ffmpeg-mulaw-mono.asf`](external-ffmpeg-mulaw-mono.asf): ASF; encoder: ffmpeg version 6.1.1-3ubuntu5.
   - ffmpeg's -c copy remux of wav/external-mulaw-mono-8000.wav into ASF: the stream's frames are the media objects, under the format tag ffmpeg's muxer gives the coding.

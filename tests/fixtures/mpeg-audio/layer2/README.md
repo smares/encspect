@@ -6,16 +6,19 @@ MPEG audio.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_layer2_fixtures.py`.
 
-- Fixtures: 76.
-- With a manifest: 76, of which without a description: 0.
+- Fixtures: 97.
+- With a manifest: 97, of which without a description: 0.
 - Without a manifest: 0.
 
 Parent folder: [`mpeg-audio`](../README.md).
 
 Back to the [index of the folders](../../README.md).
 
-## Written by an encoder (35)
+## Written by an encoder (52)
 
+- [`external-ffmpeg-mp2.mp2`](external-ffmpeg-mp2.mp2): MPEG audio Layer II; encoder: `ffmpeg -v error -y -i {in} -c:a mp2 -b:a 192k {out}`.
+  - ffmpeg -v error -y -i {in} -c:a mp2 -b:a 192k {out} on 2 s of tones, noise with clicks and a chord, 48000 Hz, 2 channels.
+  - Alongside: [manifest](external-ffmpeg-mp2.expected.json), [report](external-ffmpeg-mp2.report.json), [decode golden](external-ffmpeg-mp2.decode.json).
 - [`external-mctoolame-2-0-lfe.mp2`](external-mctoolame-2-0-lfe.mp2): MPEG audio Layer II; encoder: `mctoolame -C 200 -L`.
   - mctoolame -C 200 -L on 0.5 s of tones of 440/660/550 Hz, one in each channel, 44100 Hz, 3 channels.
   - Alongside: [manifest](external-mctoolame-2-0-lfe.expected.json), [report](external-mctoolame-2-0-lfe.report.json), [decode golden](external-mctoolame-2-0-lfe.decode.json).
@@ -121,8 +124,56 @@ Back to the [index of the folders](../../README.md).
 - [`external-philips-5-1-psychoacoustic-3.mp2`](external-philips-5-1-psychoacoustic-3.mp2): MPEG audio Layer II; encoder: `pub_enc -L -p 3`.
   - pub_enc -L -p 3 on 0.5 s of a 5.1 tone of 440/660/550/60/330/880 Hz, 48000 Hz, 6 channels.
   - Alongside: [manifest](external-philips-5-1-psychoacoustic-3.expected.json), [report](external-philips-5-1-psychoacoustic-3.report.json), [decode golden](external-philips-5-1-psychoacoustic-3.decode.json).
+- [`external-twolame-192-stereo.mp2`](external-twolame-192-stereo.mp2): MPEG audio Layer II; encoder: `twolame --quiet -b 192 -m s`.
+  - twolame --quiet -b 192 -m s on 0.5 s of a 440/660 Hz tone, 48000 Hz, 2 channels.
+  - Alongside: [manifest](external-twolame-192-stereo.expected.json), [report](external-twolame-192-stereo.report.json), [decode golden](external-twolame-192-stereo.decode.json).
+- [`external-twolame-crc-stereo.mp2`](external-twolame-crc-stereo.mp2): MPEG audio Layer II; encoder: `twolame --quiet -p -b 256 -m s`.
+  - twolame --quiet -p -b 256 -m s on 0.5 s of a 440/660 Hz tone, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-twolame-crc-stereo.expected.json), [report](external-twolame-crc-stereo.report.json), [decode golden](external-twolame-crc-stereo.decode.json).
+- [`external-twolame-dual-music.mp2`](external-twolame-dual-music.mp2): MPEG audio Layer II; encoder: `twolame --quiet -b 192 -m d`.
+  - twolame --quiet -b 192 -m d on 6 s of tones, noise with clicks and a chord, three times, different in each channel, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-twolame-dual-music.expected.json), [report](external-twolame-dual-music.report.json), [decode golden](external-twolame-dual-music.decode.json).
+- [`external-twolame-free-format-32k.mp2`](external-twolame-free-format-32k.mp2): MPEG audio Layer II; encoder: `twolame --quiet --freeformat -b 100 -m s`.
+  - twolame --quiet --freeformat -b 100 -m s on 1 s of tones and noise with clicks, 32000 Hz, 2 channels.
+  - Alongside: [manifest](external-twolame-free-format-32k.expected.json), [report](external-twolame-free-format-32k.report.json), [decode golden](external-twolame-free-format-32k.decode.json).
+- [`external-twolame-free-format-32k-crc.mp2`](external-twolame-free-format-32k-crc.mp2): MPEG audio Layer II; encoder: `twolame --quiet --freeformat -p -b 100 -m s`.
+  - twolame --quiet --freeformat -p -b 100 -m s on 1 s of tones and noise with clicks, 32000 Hz, 2 channels.
+  - Alongside: [manifest](external-twolame-free-format-32k-crc.expected.json), [report](external-twolame-free-format-32k-crc.report.json), [decode golden](external-twolame-free-format-32k-crc.decode.json).
+- [`external-twolame-free-format-44k.mp2`](external-twolame-free-format-44k.mp2): MPEG audio Layer II; encoder: `twolame --quiet --freeformat -b 100 -m s`.
+  - twolame --quiet --freeformat -b 100 -m s on 1 s of tones and noise with clicks, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-twolame-free-format-44k.expected.json), [report](external-twolame-free-format-44k.report.json), [decode golden](external-twolame-free-format-44k.decode.json).
+- [`external-twolame-free-format-44k-crc.mp2`](external-twolame-free-format-44k-crc.mp2): MPEG audio Layer II; encoder: `twolame --quiet --freeformat -p -b 100 -m s`.
+  - twolame --quiet --freeformat -p -b 100 -m s on 1 s of tones and noise with clicks, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-twolame-free-format-44k-crc.expected.json), [report](external-twolame-free-format-44k-crc.report.json), [decode golden](external-twolame-free-format-44k-crc.decode.json).
+- [`external-twolame-free-format-48k.mp2`](external-twolame-free-format-48k.mp2): MPEG audio Layer II; encoder: `twolame --quiet --freeformat -b 64 -m s`.
+  - twolame --quiet --freeformat -b 64 -m s on 1 s of tones and noise with clicks, 48000 Hz, 2 channels.
+  - Alongside: [manifest](external-twolame-free-format-48k.expected.json), [report](external-twolame-free-format-48k.report.json), [decode golden](external-twolame-free-format-48k.decode.json).
+- [`external-twolame-free-format-48k-crc.mp2`](external-twolame-free-format-48k-crc.mp2): MPEG audio Layer II; encoder: `twolame --quiet --freeformat -p -b 64 -m s`.
+  - twolame --quiet --freeformat -p -b 64 -m s on 1 s of tones and noise with clicks, 48000 Hz, 2 channels.
+  - Alongside: [manifest](external-twolame-free-format-48k-crc.expected.json), [report](external-twolame-free-format-48k-crc.report.json), [decode golden](external-twolame-free-format-48k-crc.decode.json).
+- [`external-twolame-joint-pink-b128.mp2`](external-twolame-joint-pink-b128.mp2): MPEG audio Layer II; encoder: `twolame --quiet -b 128 -m j`.
+  - twolame --quiet -b 128 -m j on 2 s of stereo pink noise, a mid signal and a side signal as loud (uncorrelated channels), 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-twolame-joint-pink-b128.expected.json), [report](external-twolame-joint-pink-b128.report.json), [decode golden](external-twolame-joint-pink-b128.decode.json), [measurements](external-twolame-joint-pink-b128.measure.json).
+- [`external-twolame-joint-pink-b192.mp2`](external-twolame-joint-pink-b192.mp2): MPEG audio Layer II; encoder: `twolame --quiet -b 192 -m j`.
+  - twolame --quiet -b 192 -m j on 2 s of stereo pink noise, a mid signal and a side signal as loud (uncorrelated channels), 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-twolame-joint-pink-b192.expected.json), [report](external-twolame-joint-pink-b192.report.json), [decode golden](external-twolame-joint-pink-b192.decode.json), [measurements](external-twolame-joint-pink-b192.measure.json).
+- [`external-twolame-joint-pink-side-12-db-b128.mp2`](external-twolame-joint-pink-side-12-db-b128.mp2): MPEG audio Layer II; encoder: `twolame --quiet -b 128 -m j`.
+  - twolame --quiet -b 128 -m j on 2 s of stereo pink noise, a mid signal and a side signal 12 dB lower, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-twolame-joint-pink-side-12-db-b128.expected.json), [report](external-twolame-joint-pink-side-12-db-b128.report.json), [decode golden](external-twolame-joint-pink-side-12-db-b128.decode.json), [measurements](external-twolame-joint-pink-side-12-db-b128.measure.json).
+- [`external-twolame-joint-pink-side-12-db-b192.mp2`](external-twolame-joint-pink-side-12-db-b192.mp2): MPEG audio Layer II; encoder: `twolame --quiet -b 192 -m j`.
+  - twolame --quiet -b 192 -m j on 2 s of stereo pink noise, a mid signal and a side signal 12 dB lower, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-twolame-joint-pink-side-12-db-b192.expected.json), [report](external-twolame-joint-pink-side-12-db-b192.report.json), [decode golden](external-twolame-joint-pink-side-12-db-b192.decode.json), [measurements](external-twolame-joint-pink-side-12-db-b192.measure.json).
+- [`external-twolame-mpeg2-mono.mp2`](external-twolame-mpeg2-mono.mp2): MPEG audio Layer II; encoder: `twolame --quiet -b 64 -m m`.
+  - twolame --quiet -b 64 -m m on 0.5 s of a 440/660 Hz tone, 24000 Hz, 1 channels.
+  - Alongside: [manifest](external-twolame-mpeg2-mono.expected.json), [report](external-twolame-mpeg2-mono.report.json), [decode golden](external-twolame-mpeg2-mono.decode.json).
+- [`external-twolame-music.mp2`](external-twolame-music.mp2): MPEG audio Layer II; encoder: `twolame --quiet -b 192 -m s`.
+  - twolame --quiet -b 192 -m s on 2 s of tones, noise with clicks and a chord, 48000 Hz, 2 channels.
+  - Alongside: [manifest](external-twolame-music.expected.json), [report](external-twolame-music.report.json), [decode golden](external-twolame-music.decode.json).
+- [`external-xing-layer2.mp2`](external-xing-layer2.mp2): MPEG audio Layer II; encoder: `tompg -L2 -B96 -M0`.
+  - tompg -L2 -B96 -M0 on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.
+  - Alongside: [manifest](external-xing-layer2.expected.json), [report](external-xing-layer2.report.json), [decode golden](external-xing-layer2.decode.json).
 
-## Origin not recorded (41)
+## Origin not recorded (45)
 
 - [`ancillary-not-multichannel.mp2`](ancillary-not-multichannel.mp2): MPEG audio Layer II; origin not recorded.
   - MPEG-1 Layer II at 48000 Hz and 384 kbps whose ancillary data is text: no multichannel CRC holds, so no multichannel extension is reported.
@@ -223,6 +274,18 @@ Back to the [index of the folders](../../README.md).
 - [`mc-unverified.mp2`](mc-unverified.mp2): MPEG audio Layer II; origin not recorded.
   - MPEG-1 Layer II at 48000 Hz and 128 kbps whose multichannel side information (3/2 + LFE) continues in an extension bitstream in every frame: 255 bytes of MPEG-1 ancillary data, the most n_ad_bytes can announce, leave too little room in the base frame. Without the extension bitstream no multichannel CRC can be checked, so the extension is reported as possible, not as fact, and the stream as its stereo base.
   - Alongside: [manifest](mc-unverified.expected.json), [report](mc-unverified.report.json), [decode golden](mc-unverified.decode.json).
+- [`mpeg1-layer2-mode-not-allowed.mp2`](mpeg1-layer2-mode-not-allowed.mp2): MPEG audio Layer II; origin not recorded.
+  - MPEG-1 Layer II at 32 kbps in stereo, a combination the standard allows only for single channel: frames are kept, reported once.
+  - Alongside: [manifest](mpeg1-layer2-mode-not-allowed.expected.json), [report](mpeg1-layer2-mode-not-allowed.report.json), [decode golden](mpeg1-layer2-mode-not-allowed.decode.json).
+- [`mpeg1-layer2-stereo.mp2`](mpeg1-layer2-stereo.mp2): MPEG audio Layer II; origin not recorded.
+  - Ten frames: MPEG-1 Layer II, 192 kbps, 48000 Hz, Stereo.
+  - Alongside: [manifest](mpeg1-layer2-stereo.expected.json), [report](mpeg1-layer2-stereo.report.json), [decode golden](mpeg1-layer2-stereo.decode.json).
+- [`mpeg2-layer2-mono.mp2`](mpeg2-layer2-mono.mp2): MPEG audio Layer II; origin not recorded.
+  - Ten frames: MPEG-2 Layer II, 64 kbps, 24000 Hz, Mono.
+  - Alongside: [manifest](mpeg2-layer2-mono.expected.json), [report](mpeg2-layer2-mono.report.json), [decode golden](mpeg2-layer2-mono.decode.json).
+- [`mpeg25-layer2-mono.mp2`](mpeg25-layer2-mono.mp2): MPEG audio Layer II; origin not recorded.
+  - MPEG-2.5 Layer II mono at 8000 Hz and 64 kbps. MPEG 2.5 is Fraunhofer's extension of Layer III only, so no standard defines these frames; decoders play them, and they are reported.
+  - Alongside: [manifest](mpeg25-layer2-mono.expected.json), [report](mpeg25-layer2-mono.report.json), [decode golden](mpeg25-layer2-mono.decode.json).
 - [`scalefactor-overflow.mp2`](scalefactor-overflow.mp2): MPEG audio Layer II; origin not recorded.
   - MPEG-2 Layer II stereo at 24000 Hz and 8 kbps with CRC: 48-byte frames whose bit allocation and scfsi fit, but whose scalefactors run past the frame. mpg123 and libmad reject them; the analyzer reports the overflow and still verifies the CRC, which covers only the allocation and scfsi, and fails in the third frame.
   - Alongside: [manifest](scalefactor-overflow.expected.json), [report](scalefactor-overflow.report.json), [decode golden](scalefactor-overflow.decode.json).

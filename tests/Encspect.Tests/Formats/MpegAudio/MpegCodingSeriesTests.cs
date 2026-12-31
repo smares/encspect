@@ -150,7 +150,7 @@ public class MpegCodingSeriesTests
     [Fact]
     public void A_granule_whose_last_quadruple_starts_at_line_574_codes_up_to_line_574()
     {
-        Report report = Fixtures.AnalyzeMpeg("mpeg-audio/external-fhg-mono-cbr.mp3");
+        Report report = Fixtures.AnalyzeMpeg("mpeg-audio/layer3/external-fhg-mono-cbr.mp3");
         Series bandwidth = report.Streams[0].Series.First(s => s.Name == "Coded Bandwidth");
         int index = bandwidth.X.Span.IndexOf(1040);
 
@@ -316,7 +316,7 @@ public class MpegCodingSeriesTests
     [Fact]
     public void A_layer_III_joint_stereo_stream_has_its_series_under_the_shared_concepts()
     {
-        Report report = Fixtures.AnalyzeMpeg("mpeg-audio/external-lame-cbr128-joint.mp3");
+        Report report = Fixtures.AnalyzeMpeg("mpeg-audio/layer3/external-lame-cbr128-joint.mp3");
         StreamInfo stream = Assert.Single(report.Streams);
 
         Assert.Equal(["Channel Modes", "Stereo Coding", "Joint Stereo Modes", "Block Usage", "Block Sizes", "Scalefactor Scaling"], stream.CategorySeries.Select(s => s.Name));
@@ -365,7 +365,7 @@ public class MpegCodingSeriesTests
     [Fact]
     public void A_layer_II_stream_has_a_coded_bandwidth_and_intensity_stereo_bounds_in_place_of_block_usage()
     {
-        Report report = Fixtures.AnalyzeMpeg("mpeg-audio/external-ffmpeg-mp2.mp2");
+        Report report = Fixtures.AnalyzeMpeg("mpeg-audio/layer2/external-ffmpeg-mp2.mp2");
         StreamInfo stream = Assert.Single(report.Streams);
 
         Assert.DoesNotContain(stream.CategorySeries, s => s.Name is "Block Usage" or "Block Sizes" or "Joint Stereo Modes");
@@ -384,7 +384,7 @@ public class MpegCodingSeriesTests
     [Fact]
     public void A_mono_stream_has_no_channel_bit_share()
     {
-        Report report = Fixtures.AnalyzeMpeg("mpeg-audio/external-ffmpeg-mono.mp3");
+        Report report = Fixtures.AnalyzeMpeg("mpeg-audio/layer3/external-ffmpeg-mono.mp3");
         StreamInfo stream = Assert.Single(report.Streams);
 
         Assert.DoesNotContain(stream.Series, s => s.Name.StartsWith("Channel Bit Share", StringComparison.Ordinal));
@@ -395,7 +395,7 @@ public class MpegCodingSeriesTests
     [Fact]
     public void A_stream_that_changes_between_mono_and_stereo_leaves_the_second_channel_without_a_value()
     {
-        Report report = Fixtures.AnalyzeMpeg("mpeg-audio/channel-mode-change.mp3");
+        Report report = Fixtures.AnalyzeMpeg("mpeg-audio/layer3/channel-mode-change.mp3");
         StreamInfo stream = Assert.Single(report.Streams);
         CategorySeries blocks = Series(stream, "Block Usage")!;
 

@@ -255,7 +255,7 @@ public class MpegDecoderTests
 
     // ---- Damage to real audio: what is written after the withheld span equals what the intact file decodes to (docs/design/lossy-decoders.md, "Withheld output") ----
 
-    private const string Music = "mpeg-audio/external-lame-stereo-music.mp3";
+    private const string Music = "mpeg-audio/layer3/external-lame-stereo-music.mp3";
 
     private static byte[] MusicBytes() => File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, Music));
 

@@ -38,6 +38,7 @@ sys.path.insert(0, str(HERE))
 import mctoolamed_tool  # noqa: E402
 import make_dcc_studio_fixtures  # noqa: E402
 import minimp3_tool  # noqa: E402
+import mpeg_audio_layers  # noqa: E402
 import work_folder  # noqa: E402
 
 ROOT = HERE.parents[1]
@@ -775,7 +776,7 @@ def main(argv=None):
     decoder = None
     mixed_directory = work_folder.temporary("mixed-")
     if not args.files:
-        variants = [(name, mixed_variant(FIXTURES / "mpeg-audio" / name, mixed_directory, binary)) for name in MIXED_SOURCES]
+        variants = [(name, mixed_variant(mpeg_audio_layers.find(name), mixed_directory, binary)) for name in MIXED_SOURCES]
         for name in [n for n, m in variants if m is None]:
             print(f"FAIL {name}: no mixed-block variant can be built (the source has no short granule of an MPEG-1 Layer III frame)")
             failed += 1
