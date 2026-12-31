@@ -21,6 +21,8 @@
 
 ### Step 2, only its seam here
 
+Designed in [dts-xll-core.md](dts-xll-core.md):
+
 - The core's bit-exact integers, for channels whose residual flag is 0.
 - The reversal of an embedded downmix (8.6.2, C.9, D.11).
 - All three real files need step 2. They have residual flag 0 on every channel, except the rear pair of the 7.1 file, and two of them embed a downmix.
@@ -59,6 +61,7 @@
 | Second set with an embedded downmix | the first set's channels change: reversal, step 2 | |
 | A core beside sets with residual flags 1 | the core is not used | |
 | Residual flag 0 without a core | FFmpeg refuses the frame | |
+| Residual flags where original and coded order differ | they count original channels ([dts-xll-core.md](dts-xll-core.md#which-core-channel-belongs-to-which-lossless-channel)) | |
 
 **The real files as an oracle for step 1.** A script rewrote each frame of the three real files as a core-less one: residual flags 1, no downmix coefficients, new header CRCs, and the band data and navigation index untouched. FFmpeg's output of the derived streams is then what step 1 has to produce.
 
@@ -146,7 +149,7 @@ Per frame. "Folded" means the mapping of C.8: an unsigned u is u >> 1 where even
   - else w - 1 + a where both are above 0; else w + a.
 - sample = (sample << shift) + (least significant value << a).
 
-The result is the plane of the set: integers at the source resolution. This is [the seam](#the-seam-for-step-2).
+The result is the plane of the set: integers at the source resolution. [The seam](#the-seam-for-step-2) lies around this stage.
 
 ### 6. Output
 
@@ -155,14 +158,16 @@ The result is the plane of the set: integers at the source resolution. This is [
 
 ## The seam for step 2
 
-- **Where:** between stages 5 and 6. Step 1 gives, per set, planes in the original channel order at the source resolution, before the empty bits and the clamp.
+- **Where:** around stage 5. After it, step 1 gives, per set, planes in the original channel order at the source resolution, before the empty bits and the clamp.
 - **Why there:** the derived streams above show the planes to be right for all three real files. So whatever still differs in step 2 comes from the core, the scale or the reversal, never from the stages before.
-- **Form:** `XllFrameDecoder` calls one method, `Combine(planes, sets)`. In step 1 it does nothing, since the parser hands over only frames that need nothing there. Step 2 fills it; no interface is made for it now.
+- **Settled by step 2's experiments** ([dts-xll-core.md](dts-xll-core.md#combining-core-and-residual)): two things happen, at two places.
+  - **The core enters before stage 5,** rounded to the unit of the most significant part. The planes before stage 5 are therefore part of the seam too.
+  - **The downmix is reversed between stages 5 and 6.**
+- **Form:** `XllFrameDecoder` has two places for a call, before stage 5 and between stages 5 and 6. In step 1 nothing stands there, since the parser hands over only frames that need nothing. Step 2 adds `AddCore` and `Reverse`; no interface is made for them now.
 - **What step 2 brings:**
   - the integer core as further planes, reconstructed in the same namespace from the core's walked values. `XllLentLayout` puts the lossless planes first, so the core's `LentLayout` planes can follow them;
-  - the reversal over all sets, from the last to the first, with the coefficients read by the parser;
+  - the reversal of the second set's embedded downmix, with the coefficients read by the parser (over more sets the order would be ascending, 8.6.2.4);
   - fewer refusals in `XllSupport`, and with them the switch of the session from `dts` to `dts-xll`.
-- **Left to step 2:** whether the core enters before or after stage 5's shift for a scalable channel, at which scale, and its order against the reversal. This design assumes nothing about them. If the core has to enter before stage 5, `Combine` moves up by one call; the kernels stay.
 
 ### What a stream with a core reports until then
 
@@ -314,7 +319,7 @@ Sizes are estimates in lines of code without fixtures and goldens.
 2. **Figures and graphs** (parser 350, tests 200). The survey rows, series and article. After 1.
 3. **The decoder** (parser 250, decoder 450, tests 450, scripts 150). Feed, support rules, `XllDecoder`, tallies and verdict, `dts.lossless-not-decoded`, work tests, cross-checks, format page. After 1; it can be written beside 2.
 
-Then step 2, if its experiments find an arithmetic that reproduces FFmpeg to the bit.
+Then step 2, whose experiments found an arithmetic that reproduces FFmpeg to the bit in all three real files: [its three pull requests](dts-xll-core.md#pull-requests).
 
 ## Decisions of the lead
 
@@ -332,7 +337,6 @@ The lead followed the design's recommendation in all seven questions (2026-12-31
 ## Not verified
 
 - The byte range of the band CRC-16 (decision 5).
-- Whether residual flags count original or coded channels where they differ inside a set. Table 8-4's position before the order suggests original. No real set mixes them. Step 1 needs all flags 1, so only step 2 depends on it.
 - Reused parameters in a real encoder's stream: FFmpeg's reading is the only witness.
 - Storage of more than 24 bits, more than eight channels in a frame, segments of fewer than 64 samples, and frames of more than 4,096 samples.
 - FFmpeg's results on invalid values beyond the runs above.
