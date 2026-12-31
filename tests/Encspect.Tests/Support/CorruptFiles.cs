@@ -5,9 +5,9 @@ namespace Encspect.Tests.Support;
 
 // The check behind the CorruptTagFileTests classes: truncated, byte-flipped and garbage-prefixed variants of a
 // fixture must yield a report, never an exception or a hang, and every node must stay inside the file and its
-// parent. The hang guard is per variant: a variant takes milliseconds, so the limit is far from anything CPU
-// contention on a slow runner causes, where a limit on a fixture's 1,300 or so variants together was not
-// (macOS on x64 once took over a minute for one fixture's).
+// parent. The hang guard is per variant: a variant takes milliseconds, so only a runner that stalls crosses
+// the limit without a hang, and the second try covers that. A limit on a fixture's 1,300 or so variants together
+// was too close to a slow runner's time (macOS on x64 once took over a minute for one fixture's).
 internal static class CorruptFiles
 {
     private const int FlipsPerFixture = 300;
@@ -201,7 +201,14 @@ internal static class CorruptFiles
         {
             lock (SummaryLock)
             {
-                File.AppendAllText(summary, $"- {text}\n");
+                try
+                {
+                    File.AppendAllText(summary, $"- {text}\n");
+                }
+                catch (IOException)
+                {
+                    // Another test class can be writing its summary; the log above has the note.
+                }
             }
         }
     }
