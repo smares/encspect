@@ -18,6 +18,8 @@ internal sealed class BlockCache(ByteReader reader)
 
     public ByteReader Reader => reader;
 
+    public long ZeroRunEnd(long start, long end) => reader.ZeroRunEnd(start, end);
+
     // The byte at offset, or -1 outside the reader.
     public int ByteAt(long offset)
     {

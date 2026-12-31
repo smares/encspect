@@ -163,6 +163,8 @@ internal sealed class BlockReader(ByteReader reader)
         return true;
     }
 
+    public long ZeroRunEnd(long start, long end) => reader.ZeroRunEnd(start, end);
+
     public byte ByteAt(long offset)
     {
         if (offset < _blockStart || offset >= _blockStart + _block.Length)
