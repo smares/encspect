@@ -55,14 +55,14 @@ The Coding Summary: the count and share of channel modes, joint stereo modes, st
 
 ## Status
 
-Encspect is a pre-release in development. This README describes the main branch, which can be ahead of the last release, 0.5.5; what that release contains is in [its own README](https://github.com/smares/encspect/blob/v0.5.5/README.md). Download builds for Windows, macOS and Linux from the [releases page](https://github.com/smares/encspect/releases); they are not signed (see the release notes). The plan is in [docs/plan.md](docs/plan.md).
+Encspect is a pre-release in development. This README describes the main branch, which can be ahead of the last release, 0.6.0; what that release contains is in [its own README](https://github.com/smares/encspect/blob/v0.6.0/README.md). Download builds for Windows, macOS and Linux from the [releases page](https://github.com/smares/encspect/releases); they are not signed (see the release notes). The plan is in [docs/plan.md](docs/plan.md).
 
 Formats read so far ([details](docs/formats/README.md)):
 
 - DCC-Studio (`.mpp`), the MPEG-1 Layer I files of the Digital Compact Cassette's PC program, read and decoded as MPEG audio.
-- MPEG audio: MP1, MP2 and MP3, with VBR headers, mp3PRO, MP3+V, MP3 Surround (its spatial data read and CRC-checked, and applied to decode 5.1, without the coherence values), mp3HD (decoded to the original audio; its checks cover the coded data only) and MPEG-2 multichannel, also in MP4, Matroska, ASF and WAV; decoded for `--measure` (Layers I to III, the MPEG-2 multichannel extension where it rides in the base frames, mp3PRO's band replication at twice the core's rate and MP3+V's sines and noise bands)
+- MPEG audio: MP1, MP2 and MP3, with VBR headers, mp3PRO, MP3+V, MP3 Surround (its spatial data read and CRC-checked, and applied to decode 5.1, without the coherence values), mp3HD (decoded to the original audio; its checks cover the coded data only) and MPEG-2 multichannel, also in MP4, Matroska, ASF and WAV; decoded for `--measure` (Layers I to III, the MPEG-2 multichannel channels from the base frames and the `.ext` extension bitstream, its multilingual channels in Layer II, mp3PRO and MP3+V at twice the core's rate, MP3 Surround as 5.1 and mp3HD's lossless layer)
 - MP4, M4A, M4B, 3GP and QuickTime files
-- AAC in MP4, ADTS and ADIF, including HE-AAC, HE-AAC v2 and xHE-AAC; AAC LC, HE-AAC and HE-AAC v2, AAC Main and LTP, and ER AAC LC, LTP, LD and ELD are decoded for `--measure`, and so is xHE-AAC (USAC) but for its time-warped MDCT, a frame of PVC mode 3 and MPEG Surround 2-1-2 of a configuration without SBR, with more than 28 bands that carry residual or phase data, or with stereoConfigIndex 3 over harmonic SBR, and the DFT-based harmonic transposer (what is not decoded is in [aac.md](docs/formats/aac.md))
+- AAC in MP4, ADTS and ADIF, including HE-AAC, HE-AAC v2 and xHE-AAC; AAC LC, HE-AAC and HE-AAC v2, AAC Main and LTP, and ER AAC LC, LTP, LD and ELD are decoded for `--measure`, and so is xHE-AAC (USAC), but for time-warped MDCT, which its profiles forbid, and a few configurations the standard forbids or leaves undefined (what is not decoded is in [aac.md](docs/formats/aac.md#decoding))
 - Ogg, with Speex, Vorbis and Opus (Opus also in MP4 and Matroska); Speex, Vorbis and Opus are decoded for `--measure`
 - Musepack SV4 to SV8, decoded for `--measure` (SV4 to SV6 as libmpcdec 1.2.6 decodes them)
 - AC-3 and E-AC-3, raw and in MP4, with the object audio (JOC) that Dolby Atmos adds; both are decoded for `--measure`
@@ -77,16 +77,18 @@ Formats read so far ([details](docs/formats/README.md)):
 - Apple Lossless (ALAC) frame by frame in MP4 and M4A and in Matroska, with its elements, filters and residual codes walked, and decoded for `--measure` (ALAC stores no checksum to verify)
 - Dolby TrueHD and MLP (`.thd`, `.mlp`, and in MP4 and Matroska), with an optional decode that verifies the lossless checks of the audio
 - ASF (`.wma`, `.wmv`, `.asf`) with Windows Media Audio (versions 1 and 2, Professional, Lossless and Voice frame by frame, each decoded for `--measure`), and MPEG audio, AC-3, PCM, A-law and mu-law read by their parsers
-- WAV (`.wav`; RIFF, RIFX, RF64 and BW64), Wave64 (`.w64`) and AIFF (`.aif`, `.aiff`, `.aifc`) with all their chunks; PCM, floating-point and compressed formats at header level (PCM, floating-point, A-law and mu-law samples and Microsoft ADPCM, IMA ADPCM and GSM 6.10 are decoded for `--measure`), and MPEG audio, AC-3, E-AC-3 and DTS in WAV read by their parsers, and AC-3, E-AC-3, DTS, AAC and MPEG audio also as IEC 61937 bursts in the samples
+- WAV (`.wav`; RIFF, RIFX, RF64 and BW64), Wave64 (`.w64`) and AIFF (`.aif`, `.aiff`, `.aifc`) with all their chunks; PCM, floating-point and compressed formats at header level (PCM, floating-point, A-law and mu-law samples and Microsoft ADPCM, IMA ADPCM and GSM 6.10 are decoded for `--measure`), and MPEG audio, AC-3, E-AC-3, DTS and Windows Media Audio in WAV read by their parsers, and AC-3, E-AC-3, DTS, AAC and MPEG audio also as IEC 61937 bursts in the samples
 - Matroska and WebM (`.mka`, `.mkv`, `.webm`) with MPEG audio, AAC, AC-3, E-AC-3, DTS, Vorbis, Opus, FLAC, WavPack, Dolby TrueHD, MLP, Apple Lossless, TTA and PCM audio read by their parsers, and the codings that `A_MS/ACM` carries (Windows Media Audio, PCM, A-law, mu-law, MPEG audio, AC-3, E-AC-3 and DTS)
 
 Tags ([details](docs/tags/README.md)): ID3v1, ID3v2, APEv1, APEv2, Lyrics3 v1, Lyrics3 v2 and Vorbis comments, and the containers' own metadata: ASF and WMA, MP4 (iTunes, QuickTime and Nero), Matroska, WAV and AIFF.
 
 Protection: streams that a container encrypts or locks are reported with their scheme and DRM systems, without decrypting: Common Encryption in MP4, iTunes protection and Audible entries, Windows Media DRM in ASF, and ContentEncryption in Matroska.
 
+Stated gain and loudness: what a file or its tags state is listed per stream, apart from what is measured ([details](docs/cli.md#stated-gain-and-loudness)).
+
 Measurements: with `--measure`, the formats that have a decoder (FLAC, WavPack, Monkey's Audio, ALAC, TTA, TAK, Dolby TrueHD and MLP, MPEG audio Layers I to III, Vorbis, Opus, Musepack, Speex, AC-3, E-AC-3, the DTS core, AAC (LC, HE-AAC, HE-AAC v2, Main, LTP and ER AAC) and xHE-AAC (USAC), Windows Media Audio (versions 1 and 2, Professional, Lossless and Voice), WavPack's DSD converted to PCM, and the samples of WAV, Wave64 and AIFF, with Microsoft ADPCM, IMA ADPCM and GSM 6.10) get the average spectrum, the spectral cutoff and its companions (spectral bandwidth, spectral slope, partial cutoff, mid and side spectra, the inter-channel coherence, the replicated bands, spectral holes, the Nyquist edge and the ultrasonic band power, for streams whose spectrum reaches 40 kHz) of their decoded audio, the spectrogram and waveform behind them, the levels (sample peak, RMS level, DC offset, clipping runs, digital silence and bit-depth usage), the loudness (integrated, range, maxima; ITU-R BS.1770-5 and EBU R 128) and the true peak ([details](docs/cli.md)). The GUI's detail window decodes and measures a file with Decode Audio and draws the waveform, the spectrogram, the spectrum and the loudness under the heading Audio of its Graphs tab ([details](docs/gui.md)).
 
-Version 0.5 adds the AAC decoders (AAC LC, HE-AAC and HE-AAC v2, Main, LTP, ER AAC and xHE-AAC), the Windows Media Audio decoders (versions 1 and 2, Professional, Lossless and Voice) and the Microsoft ADPCM, IMA ADPCM and GSM 6.10 decoders, routes PCM, A-law, mu-law and MPEG Layer I and II in ASF, and converts WavPack's DSD to PCM for the measurements. Version 0.5.5 is the GUI's release: Avalonia 12.2.1 with the Fluent 2 theme, a new file list, and a NativeAOT program that starts faster, with its native libraries beside it in the archive; the analysis and the reports are those of 0.5.0, apart from the work allowance of the Windows Media Audio Voice decoder. Next: 0.6, what files state about their gain and loudness, and the MP3 extensions ([plan](docs/plan.md#milestones); what each format reads by depth is in [formats](docs/formats/README.md#depth-by-format)).
+Version 0.6 adds what files state about their gain and loudness, the MP3 extensions (mp3PRO, MP3 Surround, mp3HD and MP3+V) and DCC-Studio's files, and leaves more out of the measurements where damage could have changed the audio. Next: 0.7, the gaps in the formats already read ([plan](docs/plan.md#milestones); what each format reads by depth is in [formats](docs/formats/README.md#depth-by-format)).
 
 The decoders exist for analysis only: Encspect does not play or convert audio, and users are responsible for the laws where they live ([details](docs/cli.md#what-the-decoders-are-for)).
 
@@ -101,7 +103,7 @@ The decoders exist for analysis only: Encspect does not play or convert audio, a
 - [Using Encspect from other programs](docs/library.md): the JSON output today, NuGet packages and a native library later
 - [Plan](docs/plan.md): goals, decisions, the milestones and what is not planned
 - [History](docs/history.md): the phases and gates passed, and what each built
-- [Release notes](docs/releases/0.5.5.md)
+- [Release notes](docs/releases/0.6.0.md)
 
 ## Quick start
 
