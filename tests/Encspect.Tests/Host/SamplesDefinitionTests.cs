@@ -295,10 +295,6 @@ public class SamplesDefinitionTests
         ["truehd/external-truehd-stereo-48k-24-odd-length.decode.json"] = Reasons.truehd,
         #endregion
 
-        #region TAK
-        ["tak/built-cut-metadata.decode.json"] = Reasons.tak,
-        #endregion
-
         #region WavPack
         ["wavpack/built-block-size-too-large.decode.json"] = Reasons.wavpack,
         ["wavpack/built-channel-info-after-bad-block.decode.json"] = Reasons.wavpack,
@@ -362,9 +358,6 @@ public class SamplesDefinitionTests
 
         public const string tta =
             "the frames of the hand-built files hold bytes in place of coded samples, so the decoder refuses the frames the parser reads (their CRC-32s hold) and decodes none, or only the ones that happen to read";
-
-        public const string tak =
-            "the metadata ends inside an object before any frame, so no unit is in the file: the samples are those the stream info states, which are missing samples and not declared ones (samples-definition.md, \"Missing samples\" and \"Stated samples\"), and the decoder has no frame to decode";
 
         public const string truehd =
             "the decoder refuses units that the parser reads without flagging them (a change of the stream's parameters, an odd-length end trimmed from the samples)";
@@ -843,10 +836,10 @@ public class SamplesDefinitionTests
     {
         #region MPEG audio
         // Rule 2: a frame cut by the end of the data or by the next frame counts its declared 1,152 samples and is lost.
-        { "mpeg-audio/truncated-last-frame.mp3", 6912, 1152 },
+        { "mpeg-audio/layer3/truncated-last-frame.mp3", 6912, 1152 },
         { "mpeg-audio/vbr/lame-truncated-last-frame.mp3", 9216, 1152 },
-        { "mpeg-audio/cut-frame-stream-change.mp3", 6912, 1152 },
-        { "mpeg-audio/damaged-bitrate.mp3", 9216, 1152 },
+        { "mpeg-audio/layer3/cut-frame-stream-change.mp3", 6912, 1152 },
+        { "mpeg-audio/layer3/damaged-bitrate.mp3", 9216, 1152 },
         #endregion
 
         #region AC-3 and E-AC-3
@@ -1030,7 +1023,7 @@ public class SamplesDefinitionTests
     [Fact]
     public void AStreamChangeAfterACutFrameLeavesTheNextStreamWhole()
     {
-        Report report = Analyzer.CreateDefault().AnalyzeFile(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio", "cut-frame-stream-change.mp3"));
+        Report report = Analyzer.CreateDefault().AnalyzeFile(Fixtures.Mpeg("cut-frame-stream-change.mp3"));
         Assert.Equal([(6912L, 1152L), (11520L, 0L)], report.Streams.Select(s => (s.Samples, s.LostSamples)));
     }
 

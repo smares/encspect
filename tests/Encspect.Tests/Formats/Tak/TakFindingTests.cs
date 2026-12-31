@@ -691,4 +691,26 @@ public class TakFindingTests
 
         Assert.Contains(report.Findings, f => f.Code == "tak.writer-claim-differs");
     }
+
+    // The samples of a cut file are those of the frames it holds a byte of, not the stream info's: here the metadata alone, and a file without its last frame.
+    [Fact]
+    public void TheSamplesOfACutFileAreThoseOfTheFramesItHolds()
+    {
+        byte[] metadata = System.IO.File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "tak", "built-cut-metadata.tak"));
+        StreamInfo none = Analyze(metadata).Streams.Single();
+        Assert.Equal((0L, 0.0), (none.Samples, none.Duration));
+
+        byte[] whole = Builder.Standard();
+        StreamInfo full = Analyze(whole).Streams.Single();
+        StreamInfo cut = Analyze(whole[..^Builder.Frame(1, 300, isLast: true).Length]).Streams.Single();
+        Assert.True(cut.Samples > 0 && cut.Samples < full.Samples);
+
+        // A frame cut in its middle counts once, as lost.
+        StreamInfo inFrame = Analyze(System.IO.File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "tak", "built-cut-audio.tak"))).Streams.Single();
+        Assert.Equal((11024L, 5512L), (inFrame.Samples, inFrame.LostSamples));
+
+        // Without a last frame info object, only the flag of the last frame is missing.
+        byte[] unmarked = System.IO.File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "tak", "built-no-last-frame-info.tak"));
+        Assert.Equal(5512, Analyze(unmarked[..4209]).Streams.Single().Samples);
+    }
 }

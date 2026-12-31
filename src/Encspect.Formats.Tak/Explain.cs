@@ -101,6 +101,7 @@ internal static class Explain
     public const string StatPreset = "The preset as Takc writes it: -p and the level, then e for the evaluation Extra or m for Max. Without an encoder info object it is the profile with the evaluation shown as unknown.";
     public const string StatFrameLength = "The samples of each channel in a frame, from the stream info.";
     public const string StatSamples = "The samples of each channel the stream info states.";
+    public const string StatSamplesCut = "The samples of each channel of the frames a cut file holds a byte of; the stream info states what the whole file held.";
     public const string StatDuration = "The duration of the samples at the sample rate.";
     public const string StatRate = "The sample rate of the audio, from the stream info.";
     public const string StatChannels = "The number of channels, from the stream info.";

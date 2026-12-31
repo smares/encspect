@@ -164,7 +164,7 @@ internal sealed class DecodeFeed
     }
 
     // The settings a unit does not state are those of the units before it, and a lost or failed unit may have taken a change of them with it (docs/design/measured-bound.md): after it the
-    // units wait for the next statement of the settings, and where that one differs, or after a failed unit whatever it states, they are handed over in doubt. record: the unit's values, which the store holds; Record is null then.
+    // units wait for the next statement of the settings, and where that one differs, or, after a failed unit, whatever it states of a header that had recurred, they are handed over in doubt. record: the unit's values, which the store holds; Record is null then.
     private void Submit(Held unit, ReadOnlySpan<int> record)
     {
         if (unit.FollowsGap)
@@ -177,7 +177,7 @@ internal sealed class DecodeFeed
         _ahead.Count(record, !unit.IsLost && !isFailed);
         if (_ahead.IsWaiting && !isFailed && _ahead.Ask(record) is { } differs)
         {
-            Release(differs ? 0 : null);
+            Release(differs ? _ahead.Doubted : ..0);
         }
 
         if (_ahead.IsWaiting)
@@ -192,7 +192,7 @@ internal sealed class DecodeFeed
             if (_ahead.IsFull)
             {
                 // Units in doubt by what they read as are handed over and the wait goes on: the doubt lasts until a statement, or until units that read to their end take it back.
-                Release(_ahead.DoubtedAtEnd, _ahead.DoubtedFrom is null);
+                Release(_ahead.DoubtedAtEnd, !_ahead.IsDoubtedByReading);
             }
 
             return;
@@ -210,16 +210,18 @@ internal sealed class DecodeFeed
         }
     }
 
-    // Hands over the units that waited, those from doubtedFrom on in doubt. ends: nothing waits after them.
-    private void Release(int? doubtedFrom, bool ends = true)
+    // Hands over the units that waited, those in the doubted range in doubt. ends: nothing waits after them.
+    private void Release(Range doubted, bool ends = true)
     {
         // Read before Take, which forgets what the wait followed.
         int flag = _ahead.DoubtFlag;
-        foreach ((int at, (Held held, byte[]? packed)) in _ahead.Take(ends).Index())
+        (Held Unit, byte[]? Record)[] units = _ahead.Take(ends);
+        (int from, int count) = doubted.GetOffsetAndLength(units.Length);
+        foreach ((int at, (Held held, byte[]? packed)) in units.Index())
         {
             // Unpacked one at a time.
             Held unit = held with { Record = packed is null ? null : RecordPacking.Unpack(packed) };
-            if (at >= doubtedFrom && unit.Record is { } values)
+            if (at >= from && at < from + count && unit.Record is { } values)
             {
                 values[BlockRecord.BlockFlags] |= flag;
             }

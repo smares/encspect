@@ -120,8 +120,8 @@ FIXTURE_BOUNDED = {
         "MPEG Surround 2-1-2: the set added at the frame's end writes its phase resolution, which the threshold of the phase smoothing reads; libxaac leaves that entry as it was, "
         "and FDK AAC's output, as a black box, is the analyzer's (docs/design/usac.md, \"Where libxaac departs from the standard\")", 171, 5.7),
     "usac-gain-span-harmonic-sbr.m4a": (
-        "outside the samples of LIBXAAC_START_UP: in units 8, 9, 27 and 28, behind a linear prediction unit of 33 bytes, the band the harmonic transposer builds (6 to 16 kHz) differs, about 40 dB below the signal "
-        "there; the core is within 1 LSB", 20, 1.2),
+        "outside the samples of LIBXAAC_START_UP: behind a nearly silent unit the envelope adjuster lifts the nearly silent patch by about 61 dB, and with it the rounding by which the two "
+        "decoders' QMF low bands differ; given Encspect's low band, libxaac agrees within 1.02 LSB in every unit (docs/design/usac.md, \"Where libxaac departs from the standard\")", 20, 1.2),
 }
 
 

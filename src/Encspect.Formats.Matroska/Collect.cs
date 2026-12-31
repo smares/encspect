@@ -309,7 +309,7 @@ internal sealed partial class FileReader
 
             if (track.SamplingFrequency is { } rate)
             {
-                parts.Add($"{rate.ToString("#,0.###", System.Globalization.CultureInfo.InvariantCulture)} Hz");
+                parts.Add($"{Values.Frequency(rate)} Hz");
             }
         }
         else if (track.PixelWidth is { } width && track.PixelHeight is { } height)

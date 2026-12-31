@@ -33,7 +33,7 @@ public sealed class Ac3Parser : IFormatParser
     {
         ByteReader reader = context.Reader;
         var cache = new BlockCache(reader);
-        long start = ZeroRunEnd(cache, reader.Start, reader.End);
+        long start = cache.ZeroRunEnd(reader.Start, reader.End);
         long found = FindChain(cache, start, Math.Min(reader.End, start + SniffLimit), reader.End);
         if (found < 0)
         {
@@ -300,16 +300,5 @@ public sealed class Ac3Parser : IFormatParser
         }
 
         return 0;
-    }
-
-    private static long ZeroRunEnd(BlockCache cache, long start, long end)
-    {
-        long position = start;
-        while (position < end && cache.ByteAt(position) == 0)
-        {
-            position++;
-        }
-
-        return position;
     }
 }

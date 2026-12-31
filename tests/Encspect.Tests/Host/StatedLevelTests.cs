@@ -8,7 +8,7 @@ namespace Encspect.Tests.Host;
 
 public class StatedLevelTests
 {
-    private static readonly string Lame = Fixture("mpeg-audio/external-lame-v0-replaygain.mp3");
+    private static readonly string Lame = Fixture("mpeg-audio/layer3/external-lame-v0-replaygain.mp3");
     private static readonly string Bext = Fixture("wav/built-bext-v2-loudness.wav");
 
     private static string Fixture(string name) => Path.Combine(Fixtures.FixtureDirectory, name);
@@ -42,7 +42,7 @@ public class StatedLevelTests
     [Fact]
     public void TheLameTagStatesItsTrackGainAndPeak()
     {
-        StreamInfo stream = Stream("mpeg-audio/external-lame-v0-replaygain.mp3");
+        StreamInfo stream = Stream("mpeg-audio/layer3/external-lame-v0-replaygain.mp3");
 
         StatedLevel gain = Assert.Single(stream.StatedLevels, l => l.Quantity == StatedQuantity.Gain);
         Assert.Equal(StatedScope.Track, gain.Scope);

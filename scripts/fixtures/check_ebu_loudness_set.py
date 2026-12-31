@@ -5,7 +5,7 @@ range, the maxima of the momentary and short-term loudness and the true peak to 
 The set is the EBU's download (https://tech.ebu.ch/loudness), version 5 of 30 March 2016: 70 WAV files at 48 kHz and a readme. The readme allows the material
 to be used "only for technical testing purposes", so it is fetched at a pinned SHA-256 and never committed. The EBU's site serves the zip to a browser and
 answers scripted requests with 403, so its only address here is the private repository's copy, which needs ENCSPECT_PRIVATE_TOKEN. The expected values are those of the documents' Table 1
-(read from tech.ebu.ch on 2026-10-28); LoudnessEbuTests synthesizes every case that can be synthesized, so these files add the two authentic programmes
+(read from tech.ebu.ch on 2026-10-28); LoudnessEbuTests synthesizes every case that can be synthesized, so these files add the two authentic programs
 (Tech 3341 cases 7 and 8, Tech 3342 cases 5 and 6) and the EBU's own rendering of the rest.
 
     python3 scripts/fixtures/check_ebu_loudness_set.py [--analyzer PATH] [--directory EXTRACTED]

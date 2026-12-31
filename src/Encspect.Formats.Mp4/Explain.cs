@@ -135,19 +135,19 @@ internal static class Explain
 
     public const string DescriptorTag = "The descriptor's tag, which says what kind of descriptor it is: 3 an ES_Descriptor, 4 a DecoderConfigDescriptor, 5 a DecoderSpecificInfo, 6 an SLConfigDescriptor (ISO/IEC 14496-1).";
     public const string DescriptorLength = "The descriptor's length in bytes, in one to four bytes of seven bits each, the top bit set on all but the last (ISO/IEC 14496-1).";
-    public const string EsDescriptor = "The elementary stream descriptor: the stream's ID and the decoder's configuration (ISO/IEC 14496-1 7.2.6.5).";
-    public const string DecoderConfigDescriptor = "What decoder the stream needs: its object type, the stream type, the decoder's buffer size and the bitrates (ISO/IEC 14496-1 7.2.6.6).";
-    public const string DecoderSpecificInfo = "The configuration only the decoder reads. For MPEG-4 audio it holds the AudioSpecificConfig (ISO/IEC 14496-1 7.2.6.7; ISO/IEC 14496-3 1.6.2.1).";
+    public const string EsDescriptor = "The elementary stream descriptor: the stream's ID and the decoder's configuration (ISO/IEC 14496-1 6.2.6.5).";
+    public const string DecoderConfigDescriptor = "What decoder the stream needs: its object type, the stream type, the decoder's buffer size and the bitrates (ISO/IEC 14496-1 6.2.6.6).";
+    public const string DecoderSpecificInfo = "The configuration only the decoder reads. For MPEG-4 audio it holds the AudioSpecificConfig (ISO/IEC 14496-1 6.2.6.7; ISO/IEC 14496-3 1.6.2.1).";
     public const string SlConfigDescriptor = "The sync layer configuration, which MP4 files fix to the predefined value 2 (ISO/IEC 14496-1; ISO/IEC 14496-14).";
-    public const string OtherDescriptor = "A descriptor the analyzer does not read (ISO/IEC 14496-1 7.2).";
+    public const string OtherDescriptor = "A descriptor the analyzer does not read (ISO/IEC 14496-1 6.2).";
     public const string DescriptorData = "The descriptor's contents, which the analyzer does not read further.";
-    public const string EsId = "The elementary stream's ID (ISO/IEC 14496-1 7.2.6.5).";
-    public const string EsFlags = "Flags of the elementary stream descriptor: whether a dependency, a URL or an OCR stream follows, and the stream's priority (ISO/IEC 14496-1 7.2.6.5).";
-    public const string DependsOnEsId = "The ID of the stream this stream depends on (ISO/IEC 14496-1 7.2.6.5).";
-    public const string UrlLength = "The length of the URL that follows (ISO/IEC 14496-1 7.2.6.5).";
-    public const string Url = "A URL where the stream's data is (ISO/IEC 14496-1 7.2.6.5).";
-    public const string OcrEsId = "The ID of the stream whose clock this stream follows (ISO/IEC 14496-1 7.2.6.5).";
-    public const string ObjectTypeIndication = "The coding of the stream: 0x40 for MPEG-4 audio, with the object type in its AudioSpecificConfig, 0x66 to 0x68 for MPEG-2 AAC, 0x69 and 0x6B for MPEG-2 and MPEG-1 audio (ISO/IEC 14496-1 7.2.6.6; MP4 registration authority).";
+    public const string EsId = "The elementary stream's ID (ISO/IEC 14496-1 6.2.6.5).";
+    public const string EsFlags = "Flags of the elementary stream descriptor: whether a dependency, a URL or an OCR stream follows, and the stream's priority (ISO/IEC 14496-1 6.2.6.5).";
+    public const string DependsOnEsId = "The ID of the stream this stream depends on (ISO/IEC 14496-1 6.2.6.5).";
+    public const string UrlLength = "The length of the URL that follows (ISO/IEC 14496-1 6.2.6.5).";
+    public const string Url = "A URL where the stream's data is (ISO/IEC 14496-1 6.2.6.5).";
+    public const string OcrEsId = "The ID of the stream whose clock this stream follows (ISO/IEC 14496-1 6.2.6.5).";
+    public const string ObjectTypeIndication = "The coding of the stream: 0x40 for MPEG-4 audio, with the object type in its AudioSpecificConfig, 0x66 to 0x68 for MPEG-2 AAC, 0x69 and 0x6B for MPEG-2 and MPEG-1 audio (ISO/IEC 14496-1 6.2.6.6; MP4 registration authority).";
     public const string SchemeType = "The protection scheme, a four-character code such as cenc for Common Encryption's AES-CTR (ISO/IEC 14496-12 13.4.6; the MP4 registration authority lists the codes).";
     public const string SchemeVersion = "The version of the scheme; Common Encryption files write 0x00010000 (ISO/IEC 14496-12 13.4.6).";
     public const string SchemeUri = "A URI where more about the scheme can be found, present where flag 1 is set (ISO/IEC 14496-12 13.4.6).";
@@ -191,10 +191,10 @@ internal static class Explain
     public const string ScatteredStream = "The stream of a track of MPEG audio whose samples do not lie in one stretch of the file, described by its sample entry and sample tables; its frames are not read, since the analyzer reads MPEG audio only where its samples are contiguous.";
     public const string SourceBitDepth = "The bit depth of the source audio as afconvert's files spell it: I for integer samples and the number of bits (I16 in the files seen).";
 
-    public const string StreamType = "The kind of stream, 5 for audio, whether it flows upstream, and a reserved bit that ISO/IEC 14496-1 7.2.6.6 sets to 1 (afconvert's files have 0).";
-    public const string DecoderBufferSize = "The size of the decoder's input buffer the stream needs, in bytes (ISO/IEC 14496-1 7.2.6.6).";
-    public const string DecoderMaxBitrate = "The highest bitrate of the stream over any one-second window, as the writer states it (ISO/IEC 14496-1 7.2.6.6).";
-    public const string DecoderAverageBitrate = "The stream's average bitrate as the writer states it; 0 marks a variable bitrate (ISO/IEC 14496-1 7.2.6.6).";
+    public const string StreamType = "The kind of stream, 5 for audio, whether it flows upstream, and a reserved bit that ISO/IEC 14496-1 6.2.6.6 sets to 1 (afconvert's files have 0).";
+    public const string DecoderBufferSize = "The size of the decoder's input buffer the stream needs, in bytes (ISO/IEC 14496-1 6.2.6.6).";
+    public const string DecoderMaxBitrate = "The highest bitrate of the stream over any one-second window, as the writer states it (ISO/IEC 14496-1 6.2.6.6).";
+    public const string DecoderAverageBitrate = "The stream's average bitrate as the writer states it; 0 marks a variable bitrate (ISO/IEC 14496-1 6.2.6.6).";
     public const string SlPredefined = "Which predefined sync layer configuration applies: 2 is the one reserved for MP4 files (ISO/IEC 14496-1; ISO/IEC 14496-14).";
 
     public const string ChanLayoutTag = "mChannelLayoutTag: a layout Core Audio defines, named by Apple's constant with its channels in order (CoreAudioBaseTypes.h, AudioChannelLayoutTag); UseChannelBitmap and UseChannelDescriptions defer to the fields after it. The lower 16 bits give the channel count.";
@@ -408,7 +408,7 @@ internal static class Explain
         "sgpd" => "Sample group description: the properties a group of samples shares, such as the roll distance of AAC access units (ISO/IEC 14496-12 8.9.3).",
         "sbgp" => "Sample to group: which samples belong to which group description (ISO/IEC 14496-12 8.9.2).",
         "csgp" => "Compact sample to group: a compact form of the sample-to-group table (ISO/IEC 14496-12 8.9.5).",
-        "esds" => "Elementary stream descriptor box: the MPEG-4 descriptors of the stream, with the decoder's configuration, for AAC the AudioSpecificConfig (ISO/IEC 14496-14 5.6).",
+        "esds" => "Elementary stream descriptor box: the MPEG-4 descriptors of the stream, with the decoder's configuration, for AAC the AudioSpecificConfig (ISO/IEC 14496-14 6.7).",
         "sbtd" => "Source bit depth box: a box in the audio sample entries of afconvert's M4A files, with the bit depth of the audio that was encoded as text (\"I16\" for 16-bit integers). It is not part of ISO/IEC 14496-12 or 14496-14.",
         "btrt" => "Bitrate box: the decoder's buffer size and the stream's maximum and average bitrate (ISO/IEC 14496-12 8.5.2.2).",
         "chan" => "QuickTime channel layout: which speaker each channel feeds, as Core Audio's AudioChannelLayout: a layout tag, a channel bitmap or a description per channel (QuickTime File Format, Audio channel layout atom).",
@@ -443,7 +443,7 @@ internal static class Explain
         "name" => "Name atom: the name of a freeform metadata item (Apple iTunes metadata).",
         "ID32" => "ID3v2 box: a whole ID3v2 tag stored in a meta box, with its language (ID3v2 in ISO base media files, as the MP4 registration authority lists it).",
         "chpl" => "Nero's chapter list: chapter start times and titles, as Nero's tools write them.",
-        "iods" => "Initial object descriptor: the MPEG-4 systems description of the presentation, mostly profile levels (ISO/IEC 14496-14 5.1).",
+        "iods" => "Initial object descriptor: the MPEG-4 systems description of the presentation, mostly profile levels (ISO/IEC 14496-14 6.2).",
         "uuid" => "Extension box: a box of a type that a UUID names instead of a registered four-character code (ISO/IEC 14496-12 4.2).",
         "schm" => "Scheme type box: the protection scheme, a four-character code such as cenc, its version and optionally a URI (ISO/IEC 14496-12 13.4.6).",
         "tenc" => "Track encryption box: the track's default encryption parameters: whether its samples are protected, the size of their initialization vectors, the default key ID and, where samples carry no vector, a constant one (ISO/IEC 23001-7).",
@@ -470,7 +470,7 @@ internal static class Explain
         "sinf" => "Protection scheme information: how a protected track's samples are encrypted and what their original format was (ISO/IEC 14496-12 13.4.2).",
         "schi" => "Scheme information box: the data of a protection scheme (ISO/IEC 14496-12 13.4).",
         "pdin" => "Progressive download information: download rates and the initial delays they need for playback (ISO/IEC 14496-12 8.1.3).",
-        "mp4a" => "MPEG-4 audio sample entry: audio coded by an MPEG audio codec, usually AAC, whose configuration its esds box holds (ISO/IEC 14496-14 5.6).",
+        "mp4a" => "MPEG-4 audio sample entry: audio coded by an MPEG audio codec, usually AAC, whose configuration its esds box holds (ISO/IEC 14496-14 6.7).",
         "ac-3" => "AC-3 sample entry: Dolby Digital audio, one syncframe per sample, configured by its dac3 box (ETSI TS 102 366 F.3).",
         "ec-3" => "E-AC-3 sample entry: Dolby Digital Plus audio, the syncframes of six blocks of every substream per sample, configured by its dec3 box (ETSI TS 102 366 F.5).",
         "dOps" => "OpusSpecificBox: the identification header of the Opus stream as RFC 7845 section 5.1 defines it, in big-endian fields and without the magic: the version, the channel count, the pre-skip, the input sample rate, the output gain and the channel mapping (Xiph.Org's encapsulation of Opus in ISO base media files, 4.3.2).",

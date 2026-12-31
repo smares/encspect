@@ -29,7 +29,7 @@ public class MpegWeakChainTests
     [MemberData(nameof(Streams))]
     public void AStreamAfterOtherDataIsFound(string name)
     {
-        byte[] stream = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio", name));
+        byte[] stream = File.ReadAllBytes(Fixtures.Mpeg(name));
         foreach (int length in new[] { 1, 300, 100_000 })
         {
             SniffResult result = Sniff([.. Junk(length), .. stream]);
@@ -57,7 +57,7 @@ public class MpegWeakChainTests
     [InlineData("unprotected-weak-chain-layer3.mp3")]
     public void FramesThatAreNotWellFormedIdentifyNothingAndAreNamed(string name)
     {
-        byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio", name));
+        byte[] data = File.ReadAllBytes(Fixtures.Mpeg(name));
         SniffResult result = Sniff(data);
         Assert.Equal((SniffResult.WeakClass, "frames not well-formed"), (result.Class, result.Note));
 
@@ -66,7 +66,7 @@ public class MpegWeakChainTests
         Assert.Equal(["format.unrecognized", "format.weak-candidate"], report.Findings.Select(f => f.Code));
     }
 
-    private static byte[] Fixture(string name) => File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio", name));
+    private static byte[] Fixture(string name) => File.ReadAllBytes(Fixtures.Mpeg(name));
 
     // Frames of one header over zero bytes, with bytes of their own from an offset in the frame.
     private static byte[] Frames(string header, int length, params (int At, byte[] Bytes)[] fields)
@@ -267,7 +267,7 @@ public class MpegWeakChainTests
     [Fact]
     public void ChainsAtTheStartOfTheDataAreTaken()
     {
-        byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio", "unprotected-weak-chain-layer1.mp1"));
+        byte[] data = File.ReadAllBytes(Fixtures.Mpeg("unprotected-weak-chain-layer1.mp1"));
         Assert.Equal(90, Sniff(data[300..]).Class);
         Assert.Equal(90, Sniff([0, 0, 0, .. data[300..]]).Class);
     }

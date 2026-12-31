@@ -48,7 +48,7 @@ internal static class Mp3Hd
         {
             // mp3PRO and half-rate MP3+V state twice the core's rate, above what MPEG-2 Layer III goes to.
             int coreRate = audio.Codec == "MPEG-2 Layer III" && audio.SampleRate > 24000 ? audio.SampleRate / 2 : audio.SampleRate;
-            string actual = format == "MPEG Audio" ? $"{audio.Codec} at {Counts.Number(coreRate)} Hz" : format == audio.Codec ? audio.Codec : $"{audio.Codec} in {(format is "AIFF" or "ASF" or "Ogg" ? "an" : "a")} {format} file";
+            string actual = format == "MPEG Audio" ? $"{audio.Codec} at {Counts.Number(coreRate)} Hz" : format == audio.Codec ? audio.Codec : $"{audio.Codec} in {(format is "AAC" or "AC-3" or "AIFF" or "ASF" or "MP4" or "MPEG-2 Extension Bitstream" or "Ogg" or "OptimFROG" ? "an" : "a")} {format} file";
             findings.Add(new Finding(Severity.Warning, "mp3hd.unexpected-stream",
                 $"The tag holds mp3HD data of {Counts.Of(bytes, "byte", "bytes")} in {where}, but the file's audio is {actual}; the mp3HD encoder writes them only for MP3 at 32, 44.1 or 48 kHz, so they probably do not belong to this audio.",
                 first));

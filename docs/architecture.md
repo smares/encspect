@@ -258,7 +258,7 @@ Parsers never reference each other; they reach other parsers only through routes
     - `IsEndOfStream` on the last packet of a stream the container says has ended;
     - `FollowsGap` on the first packet after packets the container lost;
     - `IsCut` on a packet the file ends inside.
-    - `IsSyncSample` where the container marks a packet as one a decoder can start at (MP4's stss box, or the sample flags of a track fragment), null where it says nothing; the AAC parser compares it with USAC's usacIndependencyFlag (`aac.usac-sync-sample-dependent`). Matroska does not set it yet (queued: [plan.md](plan.md));
+    - `IsSyncSample` where the container marks a packet as one a decoder can start at (MP4's stss box, or the sample flags of a track fragment), null where it says nothing; the AAC parser compares it with USAC's usacIndependencyFlag (`aac.usac-sync-sample-dependent`). Matroska does not set it yet (queued for 0.7: [plan.md](plan.md#07-gaps-in-the-formats-already-read), "Coding figures and fields left from 0.6");
     - `RollDistance` where the container gives the sample a roll distance, the number of samples a decoder decodes beside it, positive in the conformance streams (MP4's audio pre-roll group `prol`, set for a track whose sample table has one, 0 for a sample in none of its runs), null where it says nothing; the AAC parser reports a member whose unit is dependent (`aac.usac-preroll-group-differs`).
 
 ## Format detection

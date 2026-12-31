@@ -14,7 +14,7 @@ import json
 import pathlib
 
 FIXTURES = pathlib.Path(__file__).resolve().parents[2] / "tests" / "fixtures" / "mpeg-audio"
-SOURCE = "external-fhg-surround-cbr.mp3"
+SOURCE = "layer3/external-fhg-surround-cbr.mp3"
 OUT = FIXTURES / "mp3-surround"
 
 

@@ -18,6 +18,7 @@ import hashlib
 import json
 import pathlib
 
+import mpeg_audio_layers
 import stream_stats
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -120,8 +121,8 @@ FLAG_FIXTURES = [
 
 
 def derive_flags(spec):
-    source = FIXTURES / (spec["source"] + ".mp3")
-    manifest = json.loads((FIXTURES / (spec["source"] + ".expected.json")).read_text(encoding="utf-8"))
+    source = mpeg_audio_layers.find(spec["source"] + ".mp3")
+    manifest = json.loads(mpeg_audio_layers.find(spec["source"] + ".expected.json").read_text(encoding="utf-8"))
     data = bytearray(source.read_bytes())
     for offset, _ in manifest["ffprobe_packets"]:
         assert data[offset + 1] & 1, "a protected frame's CRC covers the flag bits"

@@ -3,13 +3,13 @@ using Encspect.Formats.Aac.Decoding;
 
 namespace Encspect.Tests.Formats.Aac;
 
-// The parametric stereo decoder's parameter mapping and resets (ISO/IEC 14496-3 8.6.4.6.1, 8.A.3), on their own and without a file.
+// The parametric stereo decoder's parameter mapping and resets (ISO/IEC 14496-3 8.6.5.6.1, 8.A.3), on their own and without a file.
 public class AacPsDecoderTests
 {
     private const int Slots = 32;
     private const int Bands = 64;
 
-    // Table 8.45: the 34 bands take the 20-band parameters, bands 1 and 4 the integer averages of two (8.6.4.6.1), division truncating toward zero as in ANSI C.
+    // Table 8.45: the 34 bands take the 20-band parameters, bands 1 and 4 the integer averages of two (8.6.5.6.1), division truncating toward zero as in ANSI C.
     [Fact]
     public void Parameters_of_20_bands_map_to_34_with_the_averages_of_Table_8_45()
     {
@@ -94,7 +94,7 @@ public class AacPsDecoderTests
         Assert.True(decoder.HasDecorrelatorState);
     }
 
-    // Table 8.47 and 8.6.4.6.1: a change of the number of stereo bands resets the state variables, the delay lines included.
+    // Table 8.47 and 8.6.5.6.1: a change of the number of stereo bands resets the state variables, the delay lines included.
     [Fact]
     public void The_decorrelator_is_reset_when_the_number_of_stereo_bands_changes()
     {

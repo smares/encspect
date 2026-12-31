@@ -448,7 +448,7 @@ public class MeasurementOutputTests
     [Fact]
     public void TheStatedIntensityStereoBoundStandsBesideTheStart()
     {
-        string path = Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio", "external-xing-mpeg2.mp3");
+        string path = Fixtures.Mpeg("external-xing-mpeg2.mp3");
         (_, string text, _) = Run("--measure", "--hide", "frames,tags,statistics,side-info", path);
         (_, string json, _) = Run("--measure", "--json", path);
 

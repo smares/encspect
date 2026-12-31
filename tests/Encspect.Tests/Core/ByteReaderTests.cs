@@ -255,4 +255,22 @@ public class ByteReaderTests
         Assert.False(reader.MatchesAt(2, "TAG"u8));
         Assert.False(reader.MatchesAt(-1, "TAG"u8));
     }
+
+    // Across the short first read and several blocks.
+    [Theory]
+    [InlineData(0)]
+    [InlineData(5)]
+    [InlineData(64)]
+    [InlineData(65)]
+    [InlineData(70000)]
+    [InlineData(200000)]
+    public void A_run_of_zero_bytes_ends_at_the_first_other_byte_or_at_the_limit(int zeros)
+    {
+        var data = new byte[200001];
+        data[zeros] = 1;
+        var reader = new ByteReader(new MemoryStream(data));
+
+        Assert.Equal(zeros, reader.ZeroRunEnd(0, data.Length));
+        Assert.Equal(zeros / 2, reader.ZeroRunEnd(0, zeros / 2));
+    }
 }

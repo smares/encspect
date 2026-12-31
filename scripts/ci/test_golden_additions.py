@@ -34,7 +34,7 @@ OLD_STATS = [node("Frames", value=10), node("Bandwidth", value=16000), node("Ste
 
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-REAL = ROOT / "tests" / "fixtures" / "mpeg-audio" / "channel-mode-change.report.json"
+REAL = ROOT / "tests" / "fixtures" / "mpeg-audio" / "layer3" / "channel-mode-change.report.json"
 
 
 class CheckTests(unittest.TestCase):

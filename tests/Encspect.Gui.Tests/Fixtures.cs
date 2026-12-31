@@ -4,7 +4,9 @@ internal static class Fixtures
 {
     public static string Directory { get; } = Path.Combine(FindRepositoryRoot(), "tests", "fixtures");
 
-    public static string Mpeg(string name) => Path.Combine(Directory, "mpeg-audio", name);
+    public static string Mpeg(string name) =>
+        new[] { string.Empty, "layer1", "layer2", "layer3" }.Select(folder => Path.Combine(Directory, "mpeg-audio", folder, name)).FirstOrDefault(File.Exists)
+            ?? Path.Combine(Directory, "mpeg-audio", name);
 
     public static string Stats(string name) => Path.Combine(Directory, "mpeg-audio", "stats", name);
 

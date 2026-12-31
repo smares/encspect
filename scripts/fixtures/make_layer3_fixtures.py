@@ -1669,9 +1669,10 @@ def bladeenc_habits_full_reservoir():
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
+    kept = {build().name for build in mpeg.FIXTURES}
     for path in OUT.glob("*"):
-        # The files of make_layer3_derived_fixtures.py (derived-*) stay.
-        if not path.name.endswith((".report.json", ".decode.json", ".measure.json")) and path.name not in ("golden-changes.json", "README.md") and not path.name.startswith("derived-"):
+        # The files of make_layer3_derived_fixtures.py (derived-*), of the encoders (external-*) and of make_mpeg_fixtures.py stay.
+        if not path.name.endswith((".report.json", ".decode.json", ".measure.json")) and path.name not in ("golden-changes.json", "README.md") and not path.name.startswith(("derived-", "external-")) and path.name.split(".")[0] not in kept:
             path.unlink()
     names = set()
     for build in FIXTURES:

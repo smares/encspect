@@ -19,7 +19,7 @@ An MPEG-1 Layer II frame can carry the MPEG-2 multichannel extension (ISO/IEC 13
 
 The rewrite supplies, for each subband, which allocations of T2, T3 and T4 the bitstream carries and which are copied or absent. Inputs per subband:
 
-- The configuration: `center` (0 none, 1 present, 2 reserved, 3 phantom) and `surround` (0 none, 1 mono, 2 stereo, 3 second stereo programme). Center values 1 and 3 count as a coded center; 0 and 2 as none.
+- The configuration: `center` (0 none, 1 present, 2 reserved, 3 phantom) and `surround` (0 none, 1 mono, 2 stereo, 3 second stereo program). Center values 1 and 3 count as a coded center; 0 and 2 as none.
 - The subband's group (see the table below) and that group's `tc_allocation`, `dyn_cross_mode` and `dyn_second_stereo`, plus the frame's `dyn_cross_LR`. Without dynamic crosstalk (`dyn_cross_on` 0) every mode and every `dyn_second_stereo` is 0.
 - The allocation index of T0 (left base channel) and T1 (right base channel) in the subband, from the base frame; 0 where the base frame has fewer subbands.
 - A way to read one allocation field of the subband's width; each field read is recorded as a node.
@@ -58,7 +58,7 @@ Twelve subband groups (13818-3 2.5.2.15, the table of `tc_sbgr_select`, which `t
 | 3/0, 2/1, 3/0 + 2/0 | 2, 0 |
 | 2/0, 2/0 + 2/0 | 0 |
 
-A cross-check of the table: it is two per additional channel that carries its own samples (by the mode tables below) and is not itself the source of another additional channel's copy; the second stereo programme is never predicted.
+A cross-check of the table: it is two per additional channel that carries its own samples (by the mode tables below) and is not itself the source of another additional channel's copy; the second stereo program is never predicted.
 
 ### What each transmission channel carries
 
@@ -69,7 +69,7 @@ A cross-check of the table: it is two per additional channel that carries its ow
 | 3/2 | 0: C, Ls, Rs; 1: L, Ls, Rs; 2: R, Ls, Rs; 3: C, L, Rs; 4: C, Ls, R; 5: C, L, R; 6: R, L, Rs; 7: L, Ls, R |
 | 3/1 | 0: C, S; 1: L, S; 2: R, S; 3: C, L; 4: C, R; 5: L, R; 6 and 7: not assigned |
 | 2/2 | 0: Ls, Rs; 1: L, Rs; 2: Ls, R; 3: L, R |
-| 3/0, 3/0 + 2/0 | T2: 0: C; 1: L; 2: R; 3: not assigned (T3 and T4 are the second programme) |
+| 3/0, 3/0 + 2/0 | T2: 0: C; 1: L; 2: R; 3: not assigned (T3 and T4 are the second program) |
 | 2/1 | T2: 0: S; 1: L; 2: R; 3: not assigned |
 
 ### Allocation rules
@@ -83,7 +83,7 @@ Common to every mode:
 Mode 0 (every group without dynamic crosstalk, and groups whose mode is 0):
 
 - Every additional channel is read.
-- With surround 3 and the group's `dyn_second_stereo` 1, the second programme's right channel copies its left channel instead of being read: with a coded center T4 copies T3, without one T3 copies T2.
+- With surround 3 and the group's `dyn_second_stereo` 1, the second program's right channel copies its left channel instead of being read: with a coded center T4 copies T3, without one T3 copies T2.
 
 Configurations with a 1-bit mode (3/0, 2/1, 3/0 + 2/0), mode 1:
 
@@ -143,18 +143,18 @@ The removed code's chain for 3/1 and 2/2 differed from the text in these cases:
 
 The text is silent on what a `tc_allocation` value carries that assigns no channel (3/1: 6 and 7; 3/0 and 2/1: 3); such a copy follows the flag, as a center or surround channel does.
 
-One more difference: the removed code let the reserved center value 2 count as a coded center in the second-programme copy of mode 0. With center 2 and surround 3 the shape is 2/0 + 2/0, so it never copied and read T3. This document treats center 2 as no center throughout (13818-3 2.5.2.13 calls the value "not defined"), so T3 copies T2 when `dyn_second_stereo` is 1.
+One more difference: the removed code let the reserved center value 2 count as a coded center in the second-program copy of mode 0. With center 2 and surround 3 the shape is 2/0 + 2/0, so it never copied and read T3. This document treats center 2 as no center throughout (13818-3 2.5.2.13 calls the value "not defined"), so T3 copies T2 when `dyn_second_stereo` is 1.
 
 Fixtures: `mc-3-1-crosstalk-decided` (`dyn_cross_LR` 0, channel allocations 0 to 3), `mc-3-1-crosstalk-side` (`dyn_cross_LR` 1, 0 to 7), `mc-2-2-crosstalk-side` (`dyn_cross_LR` alternating), all by the text, and `mc-3-1-crosstalk-flag`, `mc-3-1-crosstalk-flag-right` and `mc-2-2-crosstalk-flag` by the software's reading, with the warning, `mc-second-stereo-crosstalk` and `mc-center-reserved-second-stereo` (`dyn_second_stereo` with a coded and with a reserved center). In the two "side" fixtures the base channels carry different allocations, so a copy from the wrong base channel changes the number of scfsi fields and fails the multichannel CRC.
 
 ### The fixture writer
 
-`make_layer2_fixtures.py` needs, per configuration (surround, center coded), the additional channels, the `tc_allocation` bits and the number of `predsi` fields at mode 0, all from the tables above. It writes dynamic crosstalk for 3/1, 2/2 and the second stereo programme (`Dynamic`, `Multichannel.allocate`), following the tables above and, for the open cases, either reading; without dynamic crosstalk its output is unchanged.
+`make_layer2_fixtures.py` needs, per configuration (surround, center coded), the additional channels, the `tc_allocation` bits and the number of `predsi` fields at mode 0, all from the tables above. It writes dynamic crosstalk for 3/1, 2/2 and the second stereo program (`Dynamic`, `Multichannel.allocate`), following the tables above and, for the open cases, either reading; without dynamic crosstalk its output is unchanged.
 
 ### Checks
 
-- Golden reports and manifests of `tests/fixtures/mpeg-audio/layer2/mc-*` (prediction in `mc-3-2-lfe`, phantom center, second programme, reserved center, and the `mc-*-crosstalk-*` fixtures), through `MpegFixtureTests` and the golden-report comparison (`dotnet test tests/Encspect.Tests -c Release --filter "FullyQualifiedName~Mpeg|FullyQualifiedName~ChannelLayout"`).
-- The 35 ISO/IEC 13818-4 conformance streams: `python3 scripts/fixtures/conformance_mpeg_audio.py --analyzer <encspect>` (downloads them; test08, test18, test19 and test20 use dynamic crosstalk, test09, test15 and test16 prediction, test04 and test13 phantom coding, test06 and test07 the second programme). For test18 the analyzer must verify 27 of 27 frames.
+- Golden reports and manifests of `tests/fixtures/mpeg-audio/layer2/mc-*` (prediction in `mc-3-2-lfe`, phantom center, second program, reserved center, and the `mc-*-crosstalk-*` fixtures), through `MpegFixtureTests` and the golden-report comparison (`dotnet test tests/Encspect.Tests -c Release --filter "FullyQualifiedName~Mpeg|FullyQualifiedName~ChannelLayout"`).
+- The 35 ISO/IEC 13818-4 conformance streams: `python3 scripts/fixtures/conformance_mpeg_audio.py --analyzer <encspect>` (downloads them; test08, test18, test19 and test20 use dynamic crosstalk, test09, test15 and test16 prediction, test04 and test13 phantom coding, test06 and test07 the second program). For test18 the analyzer must verify 27 of 27 frames.
 - mctoolamed as a black box: the same script checks that it decodes every multichannel stream without a CRC error; it runs no Encspect code.
 - Record the tables' sources (13818-3 and the conformance check) in [`docs/development.md`](../development.md), as [`CLAUDE.md`](../../CLAUDE.md) asks for format tables.
 

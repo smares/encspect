@@ -21,12 +21,17 @@ internal static class Fixtures
 
     public static string FixtureDirectory { get; } = Path.Combine(FindRepositoryRoot(), "tests", "fixtures");
 
+    // A fixture of tests/fixtures/mpeg-audio, named by its file or by a path below that folder; a bare name is looked up in the folders of the layers too.
+    public static string Mpeg(string name) =>
+        new[] { string.Empty, "layer1", "layer2", "layer3" }.Select(folder => Path.Combine(FixtureDirectory, "mpeg-audio", folder, name)).FirstOrDefault(File.Exists)
+            ?? Path.Combine(FixtureDirectory, "mpeg-audio", name);
+
     // Paths relative to tests/fixtures of the MPEG audio, Layer III, Layer II, VBR header, statistics and music fixtures.
     public static TheoryData<string> MpegFixtures()
     {
         var data = new TheoryData<string>();
         string[] extensions = [".mp1", ".mp2", ".mp3"];
-        foreach (string directory in new[] { "mpeg-audio", "mpeg-audio/layer3", "mpeg-audio/mp3pro", "mpeg-audio/mp3v", "mpeg-audio/layer2", "mpeg-audio/vbr", "mpeg-audio/stats", "mpeg-audio/music", "mpeg-audio/emphasis", "mpeg-audio/mp3hd" })
+        foreach (string directory in new[] { "mpeg-audio", "mpeg-audio/layer1", "mpeg-audio/layer3", "mpeg-audio/mp3pro", "mpeg-audio/mp3v", "mpeg-audio/layer2", "mpeg-audio/vbr", "mpeg-audio/stats", "mpeg-audio/music", "mpeg-audio/emphasis", "mpeg-audio/mp3hd" })
         {
             foreach (string path in Directory.EnumerateFiles(Path.Combine(FixtureDirectory, directory))
                 .Where(p => extensions.Contains(Path.GetExtension(p), StringComparer.Ordinal)).Order(StringComparer.Ordinal))

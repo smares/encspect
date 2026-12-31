@@ -363,7 +363,7 @@ The rule ([plan.md](../plan.md), "One bound for measured audio after damage"): a
 ## Cost
 
 - **Work units,** first weights that `DecoderWorkTests` settles: the core's 41 per core sample and channel; 48 per output sample and channel for the synthesis (8 transforms of 1,024 points, the windows, averages and gains of a set come to about 135,000 for its 3,456 output samples); 22 for the write. A frame costs about 578,000.
-- **Per byte:** the smallest frames, 32 kbit/s at 48 kHz (96 bytes), need 6,030 units per byte. `WorkPerInputByte` is **8,192**.
+- **Per byte:** the smallest frames, 32 kbit/s at 48 kHz (96 bytes), need 6,024 units per byte. `WorkPerInputByte` is **8,192**.
 - **Memory:** constant, about 200 KB per stream: the input overlap, five averages per bin, the overlap of six channels, the back pair's delay, the weights.
 - **Parser:** an element has at most 255 bytes and its reader at most 9 layers, so nothing a file states makes it allocate or loop further. A record keeps the element's bytes (as today) and a few bytes of decisions; the values before it, about 400 bytes, are kept only for an element that refers to them, which no known encoder writes.
 
@@ -406,7 +406,7 @@ In `tests/fixtures/mpeg-audio/mp3-surround/`, from signals the project makes.
 
 - **Reader:** round trip with the writer, every fixture's elements against the script's reader (`expected.json`), a mutation test like `Mp3ProMutationTests`.
 - **Synthesis, as tests without a reference:** an off frame gives the downmix 576 samples later within rounding; equal levels in all channels keep the total power; one active channel leaves the others silent; the delays, by a click.
-- **Damage:** `SurroundDamageTests` loses or fails one unit at many places of the encoder's fixtures and holds every measured sample to the 4 LSB; since the bounds promise more, it also expects identical samples.
+- **Damage:** `Mp3SurroundDamageTests` loses or fails one unit at many places of the encoder's fixtures and holds every measured sample to the 4 LSB; since the bounds promise more, it also expects identical samples.
 - **The usual ones:** report and decode goldens, determinism hashes, `DecoderWorkTests`, `MemoryTests`, `DescriptionTests`, the findings' coverage.
 
 ### Cross-check

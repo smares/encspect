@@ -12,7 +12,7 @@ Some fixtures carry the MPEG-2 multichannel extension (ISO/IEC 13818-3) in the a
 their MPEG-1 frames: the multichannel header, its CRC, the composite status information, the LFE
 allocation, the allocation and scfsi of the additional channels (which the CRC covers), then
 their prediction coefficients, scalefactors and zero samples. Dynamic crosstalk is written for
-3/1, 2/2 and the second stereo programme (docs/design/mpeg-clean-room-rules.md, section 1), in
+3/1, 2/2 and the second stereo program (docs/design/mpeg-clean-room-rules.md, section 1), in
 the two readings of the cases the conformance streams leave open. Multilingual channels and
 extension bitstreams in their full form are left to the ISO conformance streams (see
 conformance_mpeg_audio.py), which the cross-check runs too.
@@ -61,7 +61,7 @@ GROUPED = {3: 5, 5: 7, 9: 10}  # three samples in one codeword
 SCALEFACTORS_PER_SCFSI = {0: 3, 1: 2, 2: 1, 3: 2}
 
 CENTER = ["None", "Present", "Reserved", "Phantom"]
-SURROUND = ["None", "Mono", "Stereo", "Second stereo programme"]
+SURROUND = ["None", "Mono", "Stereo", "Second stereo program"]
 # (surround, center coded) -> (additional channels, tc_allocation bits, dyn_cross_mode bits, 2-bit
 # predsi fields per group at dyn_cross_mode 0); ISO/IEC 13818-3 2.5.1.15 and 2.5.2.15, mc_composite_status_info.
 MC_SHAPE = {
@@ -630,7 +630,7 @@ class Layer2Fixture(Fixture):
         manifest = super().manifest()
         # A multichannel extension the analyzer accepts gives the stream its configuration's
         # speakers: left and right from the base, the center, the surround channels or the second
-        # stereo programme's two discrete channels, then the LFE (a reserved center counts as none).
+        # stereo program's two discrete channels, then the LFE (a reserved center counts as none).
         mc = next((frame.mc for frame in self.layer2_frames if frame.mc is not None), None)
         if mc is not None and self.mc_accepted:
             layout = ["front left", "front right"] + (["front center"] if mc.center in (1, 3) else [])
@@ -831,7 +831,7 @@ def mc_21():
 def mc_second_stereo():
     f = Layer2Fixture(
         "mc-second-stereo",
-        "MPEG-1 Layer II at 48000 Hz and 384 kbps carrying 3/0 + 2/0: a center channel and a second stereo programme.",
+        "MPEG-1 Layer II at 48000 Hz and 384 kbps carrying 3/0 + 2/0: a center channel and a second stereo program.",
         mctoolamed={"crc_errors": 0}, guessenc=guessenc(False, False, 3, 0, "3/0 and 2/0"),
     )
     return f.add_frames(mc_stream(6, 384, 48000, lambda i: Multichannel(center=1, surround=3, tc_alloc=(i % 4,), seed=i + 2)))
@@ -1120,7 +1120,7 @@ def mc_second_stereo_crosstalk():
     f = Layer2Fixture(
         "mc-second-stereo-crosstalk",
         "MPEG-1 Layer II at 48000 Hz and 384 kbps carrying 3/0 + 2/0 with dynamic crosstalk: dyn_cross_mode 0 and 1 "
-        "in the subband groups and dyn_second_stereo set in some, where the second programme's right channel copies "
+        "in the subband groups and dyn_second_stereo set in some, where the second program's right channel copies "
         "its left.",
     )
     return f.add_frames(crosstalk_stream(1, 3, lambda i, g: (g + i) % 4, lambda i, g: (g + i) % 2, "side", lambda i: i % 2, False, lambda i, g: (g + i // 2) % 2))
@@ -1130,8 +1130,8 @@ def mc_second_stereo_crosstalk():
 def mc_center_reserved_second_stereo():
     f = Layer2Fixture(
         "mc-center-reserved-second-stereo",
-        "Multichannel at 48000 Hz whose header uses the reserved center value 2 with a second stereo programme and "
-        "dyn_second_stereo set in some subband groups: read as no center, so 2/0 + 2/0, and the second programme's "
+        "Multichannel at 48000 Hz whose header uses the reserved center value 2 with a second stereo program and "
+        "dyn_second_stereo set in some subband groups: read as no center, so 2/0 + 2/0, and the second program's "
         "right channel copies its left where the bit is set. The multichannel CRCs hold.",
     )
     f.add_frames(mc_stream(6, 384, 48000, lambda i: Multichannel(
@@ -1251,9 +1251,10 @@ FORBIDDEN_VALUE = {
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
+    kept = {build().name for build in mpeg.FIXTURES}
     for path in OUT.glob("*"):
         # external-* fixtures are written by the encoder tools (mctoolame_tool.py, philips_mc_tool.py), not here.
-        if path.name.startswith("external-") or path.name.endswith((".report.json", ".decode.json", ".measure.json")) or path.name in ("golden-changes.json", "README.md"):
+        if path.name.split(".")[0] in kept or path.name.startswith("external-") or path.name.endswith((".report.json", ".decode.json", ".measure.json")) or path.name in ("golden-changes.json", "README.md"):
             continue
         path.unlink()
     names = set()

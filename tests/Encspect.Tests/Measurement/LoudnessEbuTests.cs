@@ -4,7 +4,7 @@ using static Encspect.Tests.Measurement.LoudnessSignals;
 namespace Encspect.Tests.Measurement;
 
 // The minimum-requirements signals of EBU Tech 3341 (Table 1) and Tech 3342 (Table 1), synthesized from the documents' descriptions at
-// 48 kHz, as the EBU's own files are (the authentic programmes 7 and 8 of Tech 3341 and 5 and 6 of Tech 3342 cannot be synthesized and are
+// 48 kHz, as the EBU's own files are (the authentic programs 7 and 8 of Tech 3341 and 5 and 6 of Tech 3342 cannot be synthesized and are
 // only in the CI cross-check, which downloads the EBU's set). Tolerances are the documents' own.
 public class LoudnessEbuTests
 {

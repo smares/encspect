@@ -20,7 +20,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import tool_versions  # noqa: E402
 import vbr_tags  # noqa: E402
 
-SOURCE = pathlib.Path(__file__).resolve().parents[2] / "tests" / "fixtures" / "mpeg-audio" / "external-lame3101-cbr.mp3"
+SOURCE = pathlib.Path(__file__).resolve().parents[2] / "tests" / "fixtures" / "mpeg-audio" / "layer3" / "external-lame3101-cbr.mp3"
 FRAMES = 78
 SAMPLES = FRAMES * 1152
 INFO = 36  # the Info header in an MPEG-1 stereo frame

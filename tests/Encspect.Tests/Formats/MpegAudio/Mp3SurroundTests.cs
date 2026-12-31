@@ -25,7 +25,7 @@ public class Mp3SurroundTests
     [MemberData(nameof(Encoded))]
     public void Every_element_of_the_encoders_files_is_read_and_its_crc_holds(string name)
     {
-        Report report = Fixtures.AnalyzeMpeg($"mpeg-audio/external-fhg-surround-{name}.mp3");
+        Report report = Fixtures.AnalyzeMpeg($"mpeg-audio/layer3/external-fhg-surround-{name}.mp3");
 
         ChecksumTally tally = Tally(report);
         Assert.Equal((22L, 22L, 0L), (tally.Stored, tally.Checked, tally.Failed));
@@ -43,7 +43,7 @@ public class Mp3SurroundTests
     [Fact]
     public void The_size_series_and_rate_leave_out_the_padding()
     {
-        Report report = Fixtures.AnalyzeMpeg("mpeg-audio/external-fhg-surround-cbr.mp3");
+        Report report = Fixtures.AnalyzeMpeg("mpeg-audio/layer3/external-fhg-surround-cbr.mp3");
 
         StreamInfo stream = Assert.Single(report.Streams);
         Series size = stream.Series.Single(s => s.Name == "Surround Data Size");
@@ -279,7 +279,7 @@ public class Mp3SurroundTests
     public void A_short_stream_is_named_where_every_frame_has_an_element(int frames, int broken, bool named)
     {
         const int FrameBytes = 626;
-        byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio", "external-fhg-surround-cbr.mp3"))[..(frames * FrameBytes)];
+        byte[] data = File.ReadAllBytes(Fixtures.Mpeg("external-fhg-surround-cbr.mp3"))[..(frames * FrameBytes)];
         if (broken >= 0)
         {
             int at = broken * FrameBytes;

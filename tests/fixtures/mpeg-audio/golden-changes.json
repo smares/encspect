@@ -1,16 +1,15 @@
 {
  "goldens": [
-  "tests/fixtures/mpeg-audio/external-fhg-acm19-mpeg2.measure.json",
-  "tests/fixtures/mpeg-audio/external-plugger-flags.decode.json",
-  "tests/fixtures/mpeg-audio/external-shine-joint.measure.json",
-  "tests/fixtures/mpeg-audio/mp3pro/derived-musicmatch10-mp3pro-44k-cbr64-border-mismatches.report.json",
-  "tests/fixtures/mpeg-audio/mp3pro/derived-musicmatch10-mp3pro-44k-cbr64-two-border-mismatches.report.json",
-  "tests/fixtures/mpeg-audio/mp3pro/derived-nero-rom-mp3pro-cbr64-stop-band-down-later-leading-border.report.json"
+  "tests/fixtures/mpeg-audio/layer1/mpeg1-layer1-allocation-overflow.decode.json",
+  "tests/fixtures/mpeg-audio/layer1/mpeg1-layer1-overflow.decode.json",
+  "tests/fixtures/mpeg-audio/layer2/mc-center-reserved-second-stereo.report.json",
+  "tests/fixtures/mpeg-audio/layer2/mc-configuration-change.report.json",
+  "tests/fixtures/mpeg-audio/layer2/mc-second-stereo-crosstalk.report.json",
+  "tests/fixtures/mpeg-audio/layer2/mc-second-stereo.report.json",
+  "tests/fixtures/mpeg-audio/layer2/scalefactor-overflow.decode.json"
  ],
  "changed": [
-  {"scope": "decode", "fields": ["lostSamples"], "reason": "Lost frames count where everything written is withheld; the reason names the frames not decoded alone."},
-  {"scope": "measurement", "path": [], "fields": ["reason"], "to": "1 frame was not decoded", "goldens": ["tests/fixtures/mpeg-audio/external-fhg-acm19-mpeg2.measure.json"], "reason": "Lost frames count where everything written is withheld; the reason names the frames not decoded alone."},
-  {"scope": "measurement", "path": [], "fields": ["reason"], "to": "1 frame was not decoded", "goldens": ["tests/fixtures/mpeg-audio/external-shine-joint.measure.json"], "reason": "Lost frames count where everything written is withheld; the reason names the frames not decoded alone."},
-  {"scope": "finding", "code": "mpeg-audio.mp3pro-border-mismatch", "fields": ["message"], "reason": "The message names what happens to each kind of mismatched border."}
+  {"scope": "decode", "fields": ["lostSamples"], "reason": "A stream whose frames were all lost or refused has a measurement record, with its lost samples."},
+  {"path": ["MPEG Audio", "Frame", "Multichannel", "Header", "Surround"], "fields": ["value"], "reason": "American spelling: \"Second stereo program\"."}
  ]
 }

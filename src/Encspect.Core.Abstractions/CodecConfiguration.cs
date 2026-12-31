@@ -23,7 +23,7 @@ public sealed record CodecConfiguration
 
     // What the container says about the bitrate: true for a variable bitrate, false for a constant
     // one, null when it says nothing (MP4's DecoderConfigDescriptor sets avgBitrate to 0 for a
-    // variable bitrate, ISO/IEC 14496-1 7.2.6.6.2).
+    // variable bitrate, ISO/IEC 14496-1 6.2.6.6.2).
     public bool? IsVbr { get; init; }
 
     // What the container read about this stream's coding that says something about the encoder (MP4's layout of one track), in addition to the claims

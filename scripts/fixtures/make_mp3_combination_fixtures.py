@@ -18,7 +18,7 @@ OUT = FIXTURES / "mp3-combinations"
 MP3PRO = "mp3pro/external-impload-mp3pro-44k-cbr64.mp3"
 HALF_RATE = "mp3v/external-plusv-44k-stereo-cbr64.mp3"
 FULL_RATE = "mp3v/external-plusv-44k-full-rate.mp3"
-SURROUND = "external-fhg-surround-cbr.mp3"
+SURROUND = "layer3/external-fhg-surround-cbr.mp3"
 MONO_CORE = "mp3v/external-plusv-44k-stereo-input-mono-core.mp3"
 
 # kbit/s of Layer III by bitrate index, and the sample rates, for MPEG-1 and MPEG-2.

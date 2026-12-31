@@ -115,6 +115,20 @@ public class TakDecoderFixtureTests
         }
     }
 
+    // Cut after its first frame, the file does not hold all the audio its MD5 is of.
+    [Fact]
+    public void TheMd5OfAFileCutAtAFrameBorderIsNotCompared()
+    {
+        using var stream = new MemoryStream(File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "tak", "external-md5.tak"))[..4247]);
+        Report report = Analyzer.CreateDefault().Analyze("cut.tak", stream, new AnalysisOptions { Decoding = new DecodeOptions() });
+
+        StreamInfo cut = report.Streams.Single();
+        Assert.Equal(cut.Samples, cut.Verification!.DecodedSamples);
+        Assert.Null(cut.Verification.IsVerified);
+        Assert.Equal((0, 0), cut.Verification.Checksums.Where(c => c.Name == "MD5").Select(c => (c.Checked, c.Failed)).Single());
+        Assert.DoesNotContain(report.Findings, f => f.Code == "tak.md5-mismatch");
+    }
+
     [Fact]
     public void TheMd5ObjectOfTheFileThatHasOneHoldsForTheDecodedAudio()
     {

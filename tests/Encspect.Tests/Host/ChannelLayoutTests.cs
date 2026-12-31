@@ -228,7 +228,7 @@ public class ChannelLayoutTests
     }
 
     [Theory]
-    [InlineData("mpeg-audio/mpeg1-layer3-dual.mp3", 2, null, "discrete, discrete")]
+    [InlineData("mpeg-audio/layer3/mpeg1-layer3-dual.mp3", 2, null, "discrete, discrete")]
     [InlineData("mpeg-audio/layer2/mc-3-2-lfe.mp2", 6, "5.1", "5.1 (front left, front right, front center, back left, back right, LFE)")]
     [InlineData("mpeg-audio/layer2/mc-2-1.mp2", 3, null, "front left, front right, back center")]
     [InlineData("mpeg-audio/layer2/mc-second-stereo.mp2", 5, null, "front left, front right, front center, discrete, discrete")]

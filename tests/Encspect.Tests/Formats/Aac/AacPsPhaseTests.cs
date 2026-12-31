@@ -6,7 +6,7 @@ using Encspect.Host;
 
 namespace Encspect.Tests.Formats.Aac;
 
-// The full parametric stereo decoder's additions to the baseline (ISO/IEC 14496-3 8.4.2, 8.6.4.6.2.2 and 8.6.4.6.3.2): the IPD and OPD codebooks, the phases the matrices take and mixing procedure Rb,
+// The full parametric stereo decoder's additions to the baseline (ISO/IEC 14496-3 8.4.2, 8.6.5.6.2.2 and 8.6.5.6.3.2): the IPD and OPD codebooks, the phases the matrices take and mixing procedure Rb,
 // on signals whose result follows from the formulas.
 public class AacPsPhaseTests
 {
@@ -270,7 +270,7 @@ public class AacPsPhaseTests
     }
 
     // Until parametric stereo starts the output is the mono signal in both channels (8.6.6.2), and the first stereo frame's matrices are interpolated from those of that output: nothing fades in from
-    // silence. This departs on purpose from 8.6.4.6.4 a's zero start (the lead, 2026-12-21).
+    // silence. This departs on purpose from 8.6.5.6.4 a's zero start (the lead, 2026-12-21).
     [Fact]
     public void TheMatricesOfTheFirstFrameStartAtTheMonoOutput()
     {
@@ -286,7 +286,7 @@ public class AacPsPhaseTests
         Assert.Equal(1f, ps.LeftRe[(31 * 64) + 20], 0.05f);
     }
 
-    // The Type A filters of QMF channel 0 (8.6.4.3: G_q[n] = g0[n] exp(j 2 pi / Q (q + 1/2) (n - 6))) with the prototypes of Table 8.37 (Q = 8, the 10 and 20 band configurations) and Table 8.38 (Q = 12, the 34 band one).
+    // The Type A filters of QMF channel 0 (8.6.5.3: G_q[n] = g0[n] exp(j 2 pi / Q (q + 1/2) (n - 6))) with the prototypes of Table 8.37 (Q = 8, the 10 and 20 band configurations) and Table 8.38 (Q = 12, the 34 band one).
     private static readonly double[] PrototypeQ8 =
     [
         0.00746082949812, 0.02270420949825, 0.04546865930473, 0.07266113929591, 0.09885108575264, 0.11793710567217, 0.125,
@@ -302,7 +302,7 @@ public class AacPsPhaseTests
     // A tone in QMF channel 0 as a complex exponential of baseband frequency f (the QMF rate is 689.06 Hz at 44,100 Hz, so f lies within 344.5 Hz of 0), and the phases of one index each in every band. A steady tone has
     // the real response sum g0[m] cos((w_q - theta)(m - 6)) in sub subband q, with theta = 2 pi f / rate. The sub subbands at negative frequencies are the ones Table 8.48 (k = 0 and 1, the sub subbands q = 6 and 7) and
     // Table 8.49 (k = 9 to 11, q = 9 to 11) mark with the complex conjugate; the others (Q = 8: q = 0 to 5, the sub subbands 4 and 5 added to 3 and 2, Figure 8.20) do not. The matrices h11 = h12 = 1 (procedure Rb,
-    // intensity difference 0, coherence 1) take exp(j phi1) and exp(j phi2) (8.6.4.6.3.2: phi1 = opd, phi2 = opd - ipd), conjugated in the marked sub subbands, so that the left channel is exp(j phi1) P + exp(-j phi1) N
+    // intensity difference 0, coherence 1) take exp(j phi1) and exp(j phi2) (8.6.5.6.3.2: phi1 = opd, phi2 = opd - ipd), conjugated in the marked sub subbands, so that the left channel is exp(j phi1) P + exp(-j phi1) N
     // and the right exp(j phi2) P + exp(-j phi2) N for P the response of the sub subbands without the conjugate and N that of the marked ones. Returns the right channel's phase against the left, in degrees.
     private static double ExpectedRightAgainstLeft(bool wide, double theta, int ipd, int opd)
     {

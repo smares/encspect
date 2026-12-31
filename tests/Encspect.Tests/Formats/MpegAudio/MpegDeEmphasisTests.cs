@@ -62,7 +62,7 @@ public class MpegDeEmphasisTests
     // The positions skipped by withheld samples are zero in the result; firstAfterGap is where the samples after the skip begin.
     private static float[][] Decode(string fixture, out Report report, out long firstAfterGap, bool requireContiguous)
     {
-        string path = Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio", fixture);
+        string path = Fixtures.Mpeg(fixture);
         var sink = new Collector();
         var options = new AnalysisOptions { Decoding = new DecodeOptions { Output = _ => sink } };
         using FileStream stream = File.OpenRead(path);

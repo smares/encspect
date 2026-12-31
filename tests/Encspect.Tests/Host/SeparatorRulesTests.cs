@@ -20,6 +20,7 @@ public partial class SeparatorRulesTests
         + @"|\b0[01]{3,}\b" // bits, which no count begins with a 0
         + @"|\bfill bytes [01]{8}\b" // bits
         + @"|\bdescription \d+" // the index of a sample description
+        + @"|\bsamples? in group \d+" // the index of a sample group's description
         + @"|\bcompression level \d{4}\b" // a setting, named by its number
         + @"|\b1000 \(fast\) to 5000 \(insane\)" // the settings' range
         + @"|\b\d{4}-\d\d-\d\d|\b\d\d/\d\d/\d{4}|\b(\d{1,2} )?(January|February|March|April|May|June|July|August|September|October|November|December) \d{4}\b|\b[A-Z][a-z]{2} +\d{1,2} \d{4}" // dates

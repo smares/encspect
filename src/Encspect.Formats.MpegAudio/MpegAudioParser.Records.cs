@@ -258,7 +258,7 @@ public sealed partial class MpegAudioParser
     {
         var filling = Entry.Filling(from, to - from);
         state.Build.Frames.Add(filling);
-        if (ZeroRunEnd(state.Blocks, from, to) != to)
+        if (state.Blocks.ZeroRunEnd(from, to) != to)
         {
             FindingCollector findings = state.Findings;
             findings.Add(Severity.Warning, "dcc-studio.filling-not-zero", GapNode(filling, null), count =>

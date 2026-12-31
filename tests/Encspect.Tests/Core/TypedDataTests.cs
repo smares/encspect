@@ -232,7 +232,7 @@ public class TypedJsonTests
     [Fact]
     public void FixtureValuesAreTypedInJson()
     {
-        string json = Fixtures.ToJson(Fixtures.AnalyzeMpeg("mpeg-audio/external-lame-tagged.mp3"));
+        string json = Fixtures.ToJson(Fixtures.AnalyzeMpeg("mpeg-audio/layer3/external-lame-tagged.mp3"));
 
         Assert.Contains("\"name\": \"Sample Rate\",\n", json);
         Assert.Contains("\"value\": 44100,\n", json);
@@ -270,7 +270,7 @@ public class StreamTests
     [Fact]
     public void StreamEndsWhereTheSampleRateChanges()
     {
-        Report report = Fixtures.AnalyzeMpeg("mpeg-audio/sample-rate-change.mp3");
+        Report report = Fixtures.AnalyzeMpeg("mpeg-audio/layer3/sample-rate-change.mp3");
 
         Assert.Equal(2, report.Streams.Count);
         Assert.NotEqual(report.Streams[0].SampleRate, report.Streams[1].SampleRate);
@@ -378,7 +378,7 @@ public class FindingPathTests
     [Fact]
     public void FindingsPointAtTheFieldThatCausedThem()
     {
-        Report report = Fixtures.AnalyzeMpeg("mpeg-audio/mpeg1-layer3-reserved-emphasis.mp3");
+        Report report = Fixtures.AnalyzeMpeg("mpeg-audio/layer3/mpeg1-layer3-reserved-emphasis.mp3");
 
         Finding emphasis = report.Findings.Single(f => f.Code == "mpeg-audio.emphasis-reserved");
         Assert.Equal("Emphasis", emphasis.Node!.Name);
@@ -549,7 +549,7 @@ public class KindFilterTests
     [Fact]
     public void ApeItemsNamedLikeSectionsStay()
     {
-        byte[] audio = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio", "mpeg1-layer3-mono.mp3"));
+        byte[] audio = File.ReadAllBytes(Fixtures.Mpeg("mpeg1-layer3-mono.mp3"));
         byte[] data = [.. audio, .. ApeTag(("Frame", "one"), ("Statistics", "two"), ("Title", "three"))];
         Report report = Analyzer.CreateDefault().Analyze("ape-names.mp3", new MemoryStream(data));
         Assert.Contains(report.Root.Children, c => c is { Name: "APE", Kind: NodeKind.Tag });

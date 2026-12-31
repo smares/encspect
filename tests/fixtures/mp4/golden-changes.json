@@ -1,12 +1,29 @@
 {
  "goldens": [
-  "tests/fixtures/mp4/he-aac-backward.report.json",
-  "tests/fixtures/mp4/he-aac-hierarchical.report.json",
-  "tests/fixtures/mp4/he-aac-mono.report.json",
-  "tests/fixtures/mp4/he-aac-v2-backward.report.json",
-  "tests/fixtures/mp4/he-aac-v2-hierarchical.report.json"
+  "tests/fixtures/mp4/cenc-fragmented-fragment-group-v0.report.json",
+  "tests/fixtures/mp4/cenc-fragmented-fragment-group-v2.report.json",
+  "tests/fixtures/mp4/cenc-fragmented-fragment-group.report.json",
+  "tests/fixtures/mp4/cenc-fragmented-misplaced-group.report.json",
+  "tests/fixtures/mp4/eld-ld-sbr-1.decode.json",
+  "tests/fixtures/mp4/eld-ld-sbr-2.decode.json",
+  "tests/fixtures/mp4/eld-ld-sbr-3.decode.json",
+  "tests/fixtures/mp4/eld-ld-sbr-4.decode.json",
+  "tests/fixtures/mp4/eld-ld-sbr-5.decode.json",
+  "tests/fixtures/mp4/eld-ld-sbr-6.decode.json",
+  "tests/fixtures/mp4/eld-ld-sbr-7.decode.json",
+  "tests/fixtures/mp4/usac-extension-past-end.decode.json",
+  "tests/fixtures/mp4/usac-fac-invalid.decode.json",
+  "tests/fixtures/mp4/usac-lpd-mode-reserved.decode.json",
+  "tests/fixtures/mp4/usac-max-sfb-invalid.decode.json",
+  "tests/fixtures/mp4/usac-mps-data-invalid.decode.json",
+  "tests/fixtures/mp4/usac-preroll-config-unreadable.decode.json",
+  "tests/fixtures/mp4/usac-preroll-invalid.decode.json",
+  "tests/fixtures/mp4/usac-sbr-data-invalid.decode.json",
+  "tests/fixtures/mp4/usac-sbr-envelope-borders.decode.json",
+  "tests/fixtures/mp4/usac-spectral-value-invalid.decode.json"
  ],
  "changed": [
-  {"scope": "finding", "code": "aac.sbr-signaled-without-payload", "fields": ["message"], "reason": "The message says what the decoder does with such a stream."}
+  {"scope": "decode", "fields": ["lostSamples"], "reason": "A stream whose frames were all lost or refused has a measurement record, with its lost samples."},
+  {"path": ["MP4", "moof", "traf", "sbgp", "Entry"], "fields": ["value"], "reason": "The index of a sample group has no separators."}
  ]
 }

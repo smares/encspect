@@ -176,7 +176,7 @@ internal sealed partial class BlockReader
         }
     }
 
-    // Mps212Data (Table 41): the frame's parameters after the SBR data of the pair element, which a skeleton cuts. The data has no length: it ends where its syntax does.
+    // Mps212Data (Table 56): the frame's parameters after the SBR data of the pair element, which a skeleton cuts. The data has no length: it ends where its syntax does.
     private void UsacMps212Data(ref AacBits bits, Node? parent, UsacElementLayout layout, int elementIndex)
     {
         UsacMpsConfig config = layout.Mps ?? throw new System.Diagnostics.UnreachableException("A channel pair element with MPEG Surround data has no Mps212Config: the configuration reader builds one whenever stereoConfigIndex is above 0.");
@@ -232,7 +232,7 @@ internal sealed partial class BlockReader
     }
 
 
-    // lpd_channel_stream (ISO/IEC 23003-3 Table 34; libxaac ixheaacd_lpd_channel_stream): the ACELP core mode, lpd_mode (how the four quarters of the frame split into ACELP frames and
+    // lpd_channel_stream (ISO/IEC 23003-3 Table 35; libxaac ixheaacd_lpd_channel_stream): the ACELP core mode, lpd_mode (how the four quarters of the frame split into ACELP frames and
     // TCX frames of one, two or four quarters), the bass postfilter flag, core_mode_last and fac_data_present, then the frames, the LPC data and the closing FAC data.
     private void UsacLpdChannelStream(ref AacBits bits, Node? parent, int channel, UsacIcs ics)
     {
@@ -972,7 +972,7 @@ internal sealed partial class BlockReader
         return true;
     }
 
-    // AudioPreRoll (ISO/IEC 23003-3 Table 33; libxaac ixheaacd_audio_preroll_parsing): a UsacConfig, the crossfade flag, and access units that rebuild the decoder's state where playback
+    // AudioPreRoll (ISO/IEC 23003-3 Table 71; libxaac ixheaacd_audio_preroll_parsing): a UsacConfig, the crossfade flag, and access units that rebuild the decoder's state where playback
     // starts. Its access units are read after the configuration's own, each as an access unit of its own with a context of its own, and are not counted.
     private void UsacAudioPreRoll(ref AacBits bits, Node? parent, int length)
     {
@@ -1144,7 +1144,7 @@ internal sealed partial class BlockReader
         bits.MoveTo(end);
     }
 
-    // An escapedValue (ISO/IEC 23003-3 Table 2): bits1 bits, and bits2 more where they are all ones, and bits3 more where those are too.
+    // An escapedValue (ISO/IEC 23003-3 Table 19): bits1 bits, and bits2 more where they are all ones, and bits3 more where those are too.
     private int UsacEscaped(ref AacBits bits, Node? n, string name, string description, int bits1, int bits2, int bits3)
     {
         int at = bits.Original;
