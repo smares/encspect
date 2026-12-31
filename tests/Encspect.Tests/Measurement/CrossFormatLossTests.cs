@@ -43,4 +43,34 @@ public class CrossFormatLossTests
         Assert.Equal((24000L, 2048L, 576L), (stream.Samples, stream.LostSamples, m.TrimmedSamples));
         Assert.Equal(stream.Samples, m.Samples + m.LostSamples);
     }
+
+    // A wrong CRC-32 of the Tracks puts the Audio element's figures in doubt, which nothing else checks for native PCM.
+    [Fact]
+    public void NativePcmUnderAFailingCrcOverTracksIsWithheld()
+    {
+        string path = Directory.GetFiles(Path.Combine(Fixtures.FixtureDirectory, "matroska"), "external-ffmpeg-pcm-*.mka").Order(StringComparer.Ordinal).First();
+        byte[] file = File.ReadAllBytes(path);
+        int tracks = file.AsSpan().LastIndexOf<byte>([0x16, 0x54, 0xAE, 0x6B]);
+        int crc = tracks + file.AsSpan(tracks).IndexOf<byte>([0xBF, 0x84]);
+        file[crc + 2] ^= 1;
+        Report report = Measure(file, "damaged.mka");
+
+        StreamMeasurements m = report.Streams.Single().Measurements!;
+        Assert.Contains(report.Findings, f => f.Code == "matroska.crc-mismatch");
+        Assert.Equal(0, m.Samples);
+        Assert.True(m.WithheldByReason[WithholdReason.ChecksumFailed] > 0);
+    }
+
+    [Fact]
+    public void AHugeSamplingFrequencyIsNotPrintedInHundredsOfDigits()
+    {
+        string path = Directory.GetFiles(Path.Combine(Fixtures.FixtureDirectory, "matroska"), "external-ffmpeg-pcm-*.mka").Order(StringComparer.Ordinal).First();
+        byte[] file = File.ReadAllBytes(path);
+        int rate = file.AsSpan().IndexOf<byte>([0xB5, 0x88]);
+        System.Buffers.Binary.BinaryPrimitives.WriteDoubleBigEndian(file.AsSpan(rate + 2), -1e200);
+        Report report = Measure(file, "rate.mka");
+
+        Assert.Contains(report.Findings, f => f.Message.Contains("-1E+200 Hz", StringComparison.Ordinal));
+        Assert.All(report.Findings, f => Assert.True(f.Message.Length < 500));
+    }
 }
