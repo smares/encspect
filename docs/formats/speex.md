@@ -21,7 +21,7 @@ Speex in [Ogg](ogg.md).
   - speexdec writes a different count where its trimming, which uses the decoder's lookahead, does not cancel out; the cross-check models it;
 - the samples of each packet, from the header's frames per packet and the frame size: an empty packet, a packet whose frames break the syntax and a packet the container cut count them and are counted again as Lost Samples; a packet with fewer frames than the header gives, and no fault, counts the frames it holds;
 - the sizes and bitrates cover the packets the container hands over whole; a cut packet counts in the samples only;
-- the comments, through the [Vorbis comment](../tags/vorbis-comments.md) parser.
+- the comments, through the [Vorbis comment](../tags/vorbis-comments.md) parser. Where the comment's page is lost (the second packet follows a gap in the page sequence), that packet is read as audio, which follows the gap, and `speex.comment-missing` says so.
 
 ## Reported
 
