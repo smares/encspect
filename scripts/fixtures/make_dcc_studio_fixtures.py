@@ -121,7 +121,7 @@ def built():
     write("built-padding-bit-set", bytes(padded), "A 48 kHz .mpp whose second frame sets its padding bit, for which its record has no room.", ["dcc-studio.padding-bit-set"], shows_frames=True)
 
     # A .mp1 as DCCU (DCCU/DCCU/DCCU.c, MIT) lays it out in a .mpp: every frame unchanged, four zero bytes after the 416-byte ones.
-    stream = (ROOT / "tests" / "fixtures" / "mpeg-audio" / "external-cro2-stereo.mp1").read_bytes()
+    stream = (ROOT / "tests" / "fixtures" / "mpeg-audio" / "layer1" / "external-cro2-stereo.mp1").read_bytes()
     kept = bytearray(b"\x2c\x00")
     position = 0
     for _ in range(BUILT_RECORDS):

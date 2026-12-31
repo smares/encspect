@@ -16,7 +16,7 @@ public class Mp3ProChannelSpanTests
 
     private static byte[][] FramesOf(string name, int count)
     {
-        byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio/" + name));
+        byte[] data = File.ReadAllBytes(Fixtures.Mpeg(name));
         Report report = Analyzer.CreateDefault().Analyze(name, new MemoryStream(data));
         Node[] frames = report.Root.Children.Single(n => n.Name == "MPEG Audio").Children.Where(n => n.Name == "Frame").Take(count).ToArray();
         return [.. frames.Select(f => data.AsSpan((int)f.Offset, (int)f.Length).ToArray())];

@@ -1251,9 +1251,10 @@ FORBIDDEN_VALUE = {
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
+    kept = {build().name for build in mpeg.FIXTURES}
     for path in OUT.glob("*"):
         # external-* fixtures are written by the encoder tools (mctoolame_tool.py, philips_mc_tool.py), not here.
-        if path.name.startswith("external-") or path.name.endswith((".report.json", ".decode.json", ".measure.json")) or path.name in ("golden-changes.json", "README.md"):
+        if path.name.split(".")[0] in kept or path.name.startswith("external-") or path.name.endswith((".report.json", ".decode.json", ".measure.json")) or path.name in ("golden-changes.json", "README.md"):
             continue
         path.unlink()
     names = set()

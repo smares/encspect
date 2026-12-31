@@ -1,7 +1,7 @@
 {
  "description": "One byte of the fifth MP3 Surround element's data changed, so its CRC-12 fails; the stereo downmix is intact.",
  "derived": {
-  "from": "mpeg-audio/external-fhg-surround-cbr.mp3",
+  "from": "mpeg-audio/layer3/external-fhg-surround-cbr.mp3",
   "tool": "make_mp3_surround_fixtures.py"
  },
  "findings": [

@@ -12,7 +12,7 @@ public class MpegAudioDamagedUnitsTests
     // files with one frame's stored CRC changed (make_mpeg_ac3_damaged_units_fixtures.py).
     public static TheoryData<string, long> Names => new()
     {
-        { "mpeg-audio/mpeg1-layer3-crc-mismatch.mp3", 1152 + 1056 },
+        { "mpeg-audio/layer3/mpeg1-layer3-crc-mismatch.mp3", 1152 + 1056 },
         { "mpeg-audio/layer2/crc-mismatch.mp2", 1152 + 480 },
         { "mpeg-audio/damaged-units/layer1-crc-changed.mp1", 384 + 480 },
         { "mpeg-audio/damaged-units/external-twolame-crc-stereo-crc-changed.mp2", 1152 + 480 },
@@ -48,9 +48,9 @@ public class MpegAudioDamagedUnitsTests
 
     // The file is the undamaged one with a frame's stored CRC changed, which the parser alone sees: the decoded PCM is the undamaged file's.
     [Theory]
-    [InlineData("mpeg-audio/external-lame-crc.mp3", "mpeg-audio/damaged-units/external-lame-crc-crc-changed.mp3")]
-    [InlineData("mpeg-audio/external-twolame-crc-stereo.mp2", "mpeg-audio/damaged-units/external-twolame-crc-stereo-crc-changed.mp2")]
-    [InlineData("mpeg-audio/mpeg1-layer1-crc.mp1", "mpeg-audio/damaged-units/layer1-crc-changed.mp1")]
+    [InlineData("mpeg-audio/layer3/external-lame-crc.mp3", "mpeg-audio/damaged-units/external-lame-crc-crc-changed.mp3")]
+    [InlineData("mpeg-audio/layer2/external-twolame-crc-stereo.mp2", "mpeg-audio/damaged-units/external-twolame-crc-stereo-crc-changed.mp2")]
+    [InlineData("mpeg-audio/layer1/mpeg1-layer1-crc.mp1", "mpeg-audio/damaged-units/layer1-crc-changed.mp1")]
     public void ChangingACrcChangesNeitherTheDecodedPcmNorTheSamplesDecoded(string undamaged, string damaged)
     {
         (Report before, string beforePcm) = Analyze(undamaged);
@@ -95,9 +95,9 @@ public class MpegAudioDamagedUnitsTests
 
     // A protected frame that holds its CRC, and an unprotected stream, withhold nothing.
     [Theory]
-    [InlineData("mpeg-audio/external-lame-crc.mp3")]
-    [InlineData("mpeg-audio/external-lame-cbr128-joint.mp3")]
-    [InlineData("mpeg-audio/mpeg1-layer1-crc.mp1")]
+    [InlineData("mpeg-audio/layer3/external-lame-crc.mp3")]
+    [InlineData("mpeg-audio/layer3/external-lame-cbr128-joint.mp3")]
+    [InlineData("mpeg-audio/layer1/mpeg1-layer1-crc.mp1")]
     public void FramesWithoutAFailedCheckWithholdNothing(string name)
     {
         (Report report, _) = Analyze(name);
@@ -113,7 +113,7 @@ public class MpegAudioDamagedUnitsTests
     [Fact]
     public void AFailedFrameRightAfterAGapWithholdsTheLargerOfTheTwoSpansNotTheirSum()
     {
-        byte[] source = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio/mpeg1-layer1-crc.mp1"));
+        byte[] source = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio/layer1/mpeg1-layer1-crc.mp1"));
         byte[] data = [.. source, .. Enumerable.Repeat((byte)0x11, 100), .. source];
         data[source.Length + 100 + 4] ^= 0x55;
         (Report report, _) = Analyze("gap.mp1", data);
@@ -188,7 +188,7 @@ public class MpegAudioDamagedUnitsTests
     private static byte[][] Layer3Frames(string name, int count)
     {
         ReadOnlySpan<int> kilobits = [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320];
-        byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio", name));
+        byte[] data = File.ReadAllBytes(Fixtures.Mpeg(name));
         var frames = new byte[count][];
         int offset = 0;
         for (int i = 0; i < count; i++)
@@ -297,7 +297,7 @@ public class MpegAudioDamagedUnitsTests
     [InlineData("external-lame380w-cbr.mp3", 2, 50, 2 * 1152)]
     public void AFrameWhoseEndNoHeaderFollowsIsLeftOut(string name, int index, int at, int left)
     {
-        byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio", name));
+        byte[] data = File.ReadAllBytes(Fixtures.Mpeg(name));
         using var undamaged = new MemoryStream(data);
         Node frame = Analyzer.CreateDefault().Analyze(name, undamaged, new AnalysisOptions()).Streams[0].Nodes.SelectMany(n => n.Children).Where(n => n.Kind == NodeKind.Frame).ElementAt(index);
         int offset = (int)frame.Offset + (at >= 0 ? at : (int)frame.Length / 2);
@@ -317,7 +317,7 @@ public class MpegAudioDamagedUnitsTests
     public void LostHeadersDoNotMakeAFreeFormatFrameLonger(params int[] lost)
     {
         const string name = "external-lame-free-format.mp3";
-        byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio", name));
+        byte[] data = File.ReadAllBytes(Fixtures.Mpeg(name));
         using var undamaged = new MemoryStream(data);
         Node[] frames = [.. Analyzer.CreateDefault().Analyze(name, undamaged, new AnalysisOptions()).Streams[0].Nodes.SelectMany(n => n.Children).Where(n => n.Kind == NodeKind.Frame)];
         foreach (int index in lost)
@@ -341,7 +341,7 @@ public class MpegAudioDamagedUnitsTests
     [InlineData("external-lame380w-cbr.mp3", 24, 1, 1152)]
     public void AShortRunOfAnotherChannelCountWithoutACrcIsLeftOut(string name, int index, int count, int samples)
     {
-        byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio", name));
+        byte[] data = File.ReadAllBytes(Fixtures.Mpeg(name));
         using var undamaged = new MemoryStream(data);
         Node[] frames = [.. Analyzer.CreateDefault().Analyze(name, undamaged, new AnalysisOptions()).Streams[0].Nodes.SelectMany(n => n.Children).Where(n => n.Kind == NodeKind.Frame)];
         foreach (Node frame in frames.Skip(index).Take(count))
@@ -361,7 +361,7 @@ public class MpegAudioDamagedUnitsTests
     [InlineData("mp3-surround/external-fhg-moving-voices-48k-vbr.mp3", 0)]
     public void AStreamThatStartsBehindDamagedFramesLeavesItsStartOut(string name, int index)
     {
-        byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio", name));
+        byte[] data = File.ReadAllBytes(Fixtures.Mpeg(name));
         using var undamaged = new MemoryStream(data);
         Node[] frames = [.. Analyzer.CreateDefault().Analyze(name, undamaged, new AnalysisOptions()).Streams[0].Nodes.SelectMany(n => n.Children).Where(n => n.Kind == NodeKind.Frame)];
         data.AsSpan((int)frames[0].Offset, (int)(frames[index].Offset + frames[index].Length - frames[0].Offset)).Clear();
@@ -378,7 +378,7 @@ public class MpegAudioDamagedUnitsTests
     [InlineData("external-lame3995-vbr.mp3")]
     public void AStreamThatStartsWithItsVbrHeaderFrameStartsWhole(string name)
     {
-        byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio", name));
+        byte[] data = File.ReadAllBytes(Fixtures.Mpeg(name));
         using var undamaged = new MemoryStream(data);
         Node first = Walk(Analyzer.CreateDefault().Analyze(name, undamaged, new AnalysisOptions()).Root).First(n => n.Kind == NodeKind.Frame);
 
@@ -391,7 +391,7 @@ public class MpegAudioDamagedUnitsTests
     [Fact]
     public void AFrameWhoseMainDataStartBeyondADamagedHeaderIsInDoubt()
     {
-        byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio", "external-lame3995-vbr.mp3"));
+        byte[] data = File.ReadAllBytes(Fixtures.Mpeg("external-lame3995-vbr.mp3"));
         using var undamaged = new MemoryStream(data);
         Node damaged = Walk(Analyzer.CreateDefault().Analyze("lame.mp3", undamaged, new AnalysisOptions()).Root).Where(n => n.Kind == NodeKind.Frame).ElementAt(69);
         data[damaged.Offset + 3] |= 0xC0;
@@ -408,7 +408,7 @@ public class MpegAudioDamagedUnitsTests
     [InlineData(2)]
     public void ZeroBytesAfterTheLastFrameTakeNothingFromIt(int zeros)
     {
-        byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio", "external-lame3995-vbr.mp3"));
+        byte[] data = File.ReadAllBytes(Fixtures.Mpeg("external-lame3995-vbr.mp3"));
 
         (Report report, _) = Analyze("lame.mp3", [.. data, .. new byte[zeros]]);
         (Report undamaged, _) = Analyze("lame.mp3", data);
@@ -436,7 +436,7 @@ public class MpegAudioDamagedUnitsTests
     public void AFrameThatABitrateBitMakesHoldTheNextOneIsCut()
     {
         const string name = "external-lame380w-cbr.mp3";
-        byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio", name));
+        byte[] data = File.ReadAllBytes(Fixtures.Mpeg(name));
         using var undamaged = new MemoryStream(data);
         Node[] frames = [.. Analyzer.CreateDefault().Analyze(name, undamaged, new AnalysisOptions()).Streams[0].Nodes.SelectMany(n => n.Children).Where(n => n.Kind == NodeKind.Frame)];
         data[frames[10].Offset + 2] ^= 0x40;
@@ -467,8 +467,8 @@ public class MpegAudioDamagedUnitsTests
     [Fact]
     public void AFirstFrameOfALaterStreamThatHoldsTheNextOneIsCut()
     {
-        byte[] first = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio", "external-twolame-mpeg2-mono.mp2"));
-        byte[] data = [.. first, .. File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio", "external-lame-no-reservoir.mp3"))];
+        byte[] first = File.ReadAllBytes(Fixtures.Mpeg("external-twolame-mpeg2-mono.mp2"));
+        byte[] data = [.. first, .. File.ReadAllBytes(Fixtures.Mpeg("external-lame-no-reservoir.mp3"))];
         long[] intact = Offsets(Analyze("joined.mp3", data).Report);
         data[first.Length + 2] ^= 0x40;
 
@@ -535,7 +535,7 @@ public class MpegAudioDamagedUnitsTests
     // A frame the parser hands over as in doubt (main data from a frame that cannot be read or across lost sync): the decoders that build on the core leave out what
     // depends on it as "damaged data", not as "checksum failed".
     [Theory]
-    [InlineData("mpeg-audio/external-lame-nogap-second.mp3")]
+    [InlineData("mpeg-audio/layer3/external-lame-nogap-second.mp3")]
     [InlineData("mpeg-audio/sample-kit/external-nero-rom-mp3pro-cbr64.mp3")]
     [InlineData("mpeg-audio/mp3v/external-plusv-44k-stereo-cbr64.mp3")]
     [InlineData("mpeg-audio/mp3-surround/external-fhg-channels-in-turn.mp3")]

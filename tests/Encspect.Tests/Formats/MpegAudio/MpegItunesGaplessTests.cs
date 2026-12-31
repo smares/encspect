@@ -9,7 +9,7 @@ public class MpegItunesGaplessTests
     [Fact]
     public void CommentOfTheTagIsReportedAsGaplessFigures()
     {
-        Report report = Fixtures.AnalyzeMpeg("mpeg-audio/itunsmpb-no-lame-tag.mp3");
+        Report report = Fixtures.AnalyzeMpeg("mpeg-audio/layer3/itunsmpb-no-lame-tag.mp3");
 
         Node region = Assert.Single(report.Root.Children, c => c.Name == "MPEG Audio");
         Node gapless = Assert.Single(Assert.Single(region.Children, c => c.Name == "Statistics").Children, c => c.Name == "Gapless");
@@ -21,7 +21,7 @@ public class MpegItunesGaplessTests
     [Fact]
     public void FiguresThatAddUpToTheFramesRaiseNoWarning()
     {
-        Report report = Fixtures.AnalyzeMpeg("mpeg-audio/itunsmpb-no-lame-tag.mp3");
+        Report report = Fixtures.AnalyzeMpeg("mpeg-audio/layer3/itunsmpb-no-lame-tag.mp3");
 
         Assert.DoesNotContain(report.Findings, f => f.Code is "mpeg-audio.itunsmpb-total" or "mpeg-audio.gapless-disagree");
     }
@@ -29,7 +29,7 @@ public class MpegItunesGaplessTests
     [Fact]
     public void FiguresThatDoNotAddUpToTheFramesAreAWarning()
     {
-        Report report = Fixtures.AnalyzeMpeg("mpeg-audio/itunsmpb-total-mismatch.mp3");
+        Report report = Fixtures.AnalyzeMpeg("mpeg-audio/layer3/itunsmpb-total-mismatch.mp3");
 
         Assert.Single(report.Findings, f => f.Code == "mpeg-audio.itunsmpb-total");
     }
@@ -37,7 +37,7 @@ public class MpegItunesGaplessTests
     [Fact]
     public void AMalformedCommentGivesNoFiguresAndTheTagParsersWarning()
     {
-        Report report = Fixtures.AnalyzeMpeg("mpeg-audio/itunsmpb-malformed.mp3");
+        Report report = Fixtures.AnalyzeMpeg("mpeg-audio/layer3/itunsmpb-malformed.mp3");
 
         Assert.Single(report.Findings, f => f.Code == "id3v2.itunsmpb-invalid");
         Node region = Assert.Single(report.Root.Children, c => c.Name == "MPEG Audio");

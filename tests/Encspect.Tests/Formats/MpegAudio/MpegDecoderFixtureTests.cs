@@ -74,23 +74,23 @@ public class MpegDecoderFixtureTests
     // mid/side stereo and its plain stereo, and for Shine's joint stereo (docs/design/spectral-analysis.md, "As built: step 7, second change").
     public static TheoryData<string> MeasuredNames => new()
     {
-        "mpeg-audio/external-lame-joint-music.mp3",
-        "mpeg-audio/external-lame-stereo-music.mp3",
-        "mpeg-audio/external-lame-forced-ms.mp3",
-        "mpeg-audio/external-shine-joint.mp3",
+        "mpeg-audio/layer3/external-lame-joint-music.mp3",
+        "mpeg-audio/layer3/external-lame-stereo-music.mp3",
+        "mpeg-audio/layer3/external-lame-forced-ms.mp3",
+        "mpeg-audio/layer3/external-shine-joint.mp3",
 
         // The streams that state an intensity stereo bound (docs/design/spectral-analysis.md, Step 8): tompg 3.0 and l3codeca 1.9, whose inter-channel coherence starts near the stated
         // bound, and l3codecp 3.4, whose bound is stated in frames with little above it and whose figure is not found.
-        "mpeg-audio/external-xing-mpeg2.mp3",
-        "mpeg-audio/external-xing-joint.mp3",
-        "mpeg-audio/external-fhg-acm19-mpeg2.mp3",
-        "mpeg-audio/external-fhg-acm34-mpeg2.mp3",
+        "mpeg-audio/layer3/external-xing-mpeg2.mp3",
+        "mpeg-audio/layer3/external-xing-joint.mp3",
+        "mpeg-audio/layer3/external-fhg-acm19-mpeg2.mp3",
+        "mpeg-audio/layer3/external-fhg-acm34-mpeg2.mp3",
 
         // TwoLAME's joint stereo (intensity stereo in Layer II) on the measurement fixtures' pink noise: its stated bounds beside the measured start.
-        "mpeg-audio/external-twolame-joint-pink-b128.mp2",
-        "mpeg-audio/external-twolame-joint-pink-b192.mp2",
-        "mpeg-audio/external-twolame-joint-pink-side-12-db-b128.mp2",
-        "mpeg-audio/external-twolame-joint-pink-side-12-db-b192.mp2",
+        "mpeg-audio/layer2/external-twolame-joint-pink-b128.mp2",
+        "mpeg-audio/layer2/external-twolame-joint-pink-b192.mp2",
+        "mpeg-audio/layer2/external-twolame-joint-pink-side-12-db-b128.mp2",
+        "mpeg-audio/layer2/external-twolame-joint-pink-side-12-db-b192.mp2",
 
         // A whole recording: the spectral cutoff and the levels of real music.
         "mpeg-audio/music/external-lame-magic-flute-v4.mp3",
@@ -128,12 +128,12 @@ public class MpegDecoderFixtureTests
     // The Helix encoder's A1 re-coding changes global_gain and the scalefactors against each other for the same step sizes (the fixtures' encoder is
     // docs/development.md, "Encoder-written fixtures"): the step of a band is one power of two of both together, so the decoded floats are the stock encode's.
     [Theory]
-    [InlineData("mpeg-audio/external-helix-a1-vbr.mp3")]
-    [InlineData("mpeg-audio/external-helix-a1-keep-gain-vbr.mp3")]
-    [InlineData("mpeg-audio/external-helix-a1-no-tag-vbr.mp3")]
+    [InlineData("mpeg-audio/layer3/external-helix-a1-vbr.mp3")]
+    [InlineData("mpeg-audio/layer3/external-helix-a1-keep-gain-vbr.mp3")]
+    [InlineData("mpeg-audio/layer3/external-helix-a1-no-tag-vbr.mp3")]
     public void AnA1ReCodingOfAStreamDecodesToTheSameFloatsAsTheStockEncode(string name)
     {
-        string stock = Assert.Single(Decode("mpeg-audio/external-helix-vbr.mp3").Sinks).Hash();
+        string stock = Assert.Single(Decode("mpeg-audio/layer3/external-helix-vbr.mp3").Sinks).Hash();
 
         Assert.Equal(stock, Assert.Single(Decode(name).Sinks).Hash());
     }

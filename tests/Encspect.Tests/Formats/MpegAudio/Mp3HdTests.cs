@@ -55,9 +55,9 @@ public class Mp3HdTests
 
     // The encoder writes its data only for MPEG-1 Layer III; before other audio they probably belong to something else.
     [Theory]
-    [InlineData("mpeg-audio/mpeg2-layer1-stereo.mp1", "MPEG-2 Layer I at")]
+    [InlineData("mpeg-audio/layer1/mpeg2-layer1-stereo.mp1", "MPEG-2 Layer I at")]
     [InlineData("mpeg-audio/layer2/external-mctoolame-2-1.mp2", "MPEG-1 Layer II at")]
-    [InlineData("mpeg-audio/external-fhg-acm19-mpeg2.mp3", "MPEG-2 Layer III at")]
+    [InlineData("mpeg-audio/layer3/external-fhg-acm19-mpeg2.mp3", "MPEG-2 Layer III at")]
     [InlineData("mpeg-audio/mp3pro/external-audition3-mp3pro-44k-cbr64.mp3", "MPEG-2 Layer III at")]
     [InlineData("mpeg-audio/mp3v/external-plusv-32k-stereo-cbr56.mp3", "MPEG-2 Layer III at")]
     [InlineData("flac/external-11025-stereo.flac", "FLAC")]
@@ -72,7 +72,7 @@ public class Mp3HdTests
     }
 
     [Theory]
-    [InlineData("mpeg-audio/external-fhg-surround-cbr.mp3", "MP3 Surround")]
+    [InlineData("mpeg-audio/layer3/external-fhg-surround-cbr.mp3", "MP3 Surround")]
     [InlineData("mpeg-audio/mp3v/external-plusv-44k-full-rate.mp3", "MP3+V (PlusV)")]
     public void A_frame_before_another_extension_is_a_warning_that_no_encoder_writes_both(string name, string extension)
     {
@@ -121,7 +121,7 @@ public class Mp3HdTests
     [Fact]
     public void Junk_before_the_first_frame_does_not_hide_another_extension()
     {
-        byte[] audio = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio/external-fhg-surround-cbr.mp3"));
+        byte[] audio = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio/layer3/external-fhg-surround-cbr.mp3"));
 
         Report report = Tagged(Tag(4, Frame(new byte[300])), [.. Enumerable.Repeat((byte)0x55, 3000), .. audio]);
 

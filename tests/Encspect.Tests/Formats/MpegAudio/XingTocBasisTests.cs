@@ -33,7 +33,7 @@ public class XingTocBasisTests
     [MemberData(nameof(Fixtures))]
     public void TheTocFitsTheOffsetsOfItsBasis(string name, bool includesHeaderFrame)
     {
-        byte[] data = File.ReadAllBytes(Path.Combine(Support.Fixtures.FixtureDirectory, "mpeg-audio", name + ".mp3"));
+        byte[] data = File.ReadAllBytes(Support.Fixtures.Mpeg(name + ".mp3"));
         List<(int Offset, int Length)> frames = ReadFrames(data);
         (int headerOffset, int headerLength) = frames[0];
         int xing = headerOffset + 4 + 32;

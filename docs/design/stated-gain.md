@@ -298,7 +298,7 @@ One group, placed right before `Sample Peak (dBFS)` and the measured columns aft
 
 ### Committed files that carry a field already
 
-- **LAME tag:** `mpeg-audio/external-lame-v0-replaygain` (gain and peak), `external-lame394b-clipdetect` (peak), `vbr/lame-every-field` (both gains, peak), `vbr/lame-old-gain-reference` (83 dB).
+- **LAME tag:** `mpeg-audio/layer3/external-lame-v0-replaygain` (gain and peak), `external-lame394b-clipdetect` (peak), `vbr/lame-every-field` (both gains, peak), `vbr/lame-old-gain-reference` (83 dB).
 - **Musepack:** `external-mpcenc-replaygain` (SV8 by `mpcgain`: loudness 68.00 dB, gain -3.18 dB, peak 84.13 dB, so -6.18 dBFS); `external-mpp-1.7.9c` (SV7 Max Level 11975, its gains 0).
 - **WAV:** `built-bext-v2-loudness` (one value not used), `built-bext-v2-out-of-range`, versions 0, 1 and unknown.
 - **AC-3:** many with a constant dialnorm, `ac3/gain-words-1plus1` (two programs), `ac3/reserved-values`; `ac3/emdf-payloads` holds an EMDF payload 1, whose bytes were made for the container and need values that mean something.

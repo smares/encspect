@@ -342,6 +342,23 @@ LONE_HEADER = Frame(version="1", layer=3, bitrate=128, rate=44100, mode="Stereo"
 # --- Fixture assembly -------------------------------------------------------------------------
 
 
+# The fixtures that stay at the top: several layers, or no stream that the analyzer reports.
+AT_THE_TOP = {
+    "free-format-period-4",
+    "free-format-weak-chain",
+    "free-format-weak-chain-layer2",
+    "layer-change",
+    "lone-frame-overflow",
+    "lone-frames-forbidden-allocation",
+    "no-frames",
+    "protected-weak-chain",
+    "stream-change-after-gap",
+    "unprotected-weak-chain-layer1",
+    "unprotected-weak-chain-layer2",
+    "unprotected-weak-chain-layer3",
+}
+
+
 class Fixture:
     out = OUT
 
@@ -355,6 +372,7 @@ class Fixture:
         # Per frame, what the statistics need beyond the manifest entry; "header" is set for a
         # frame that holds a VBR header.
         self.layout = []
+        self.layers = set()
         # The encoder the analyzer must name, when the fixture states one.
         self.encoder = None
         # The report sections the golden report leaves out ("golden_hides" in the manifest, see docs/development.md).
@@ -389,6 +407,7 @@ class Fixture:
                 entry["truncated"] = True
             self.frames.append(entry)
             self.layout.append(frame_layout(frame, len(data)))
+            self.layers.add(frame.layer)
             self.data += data
         return self
 
@@ -457,10 +476,14 @@ class Fixture:
 
     def write(self):
         self.end_audio()
-        path = self.out / f"{self.name}{self.extension}"
+        out = self.out
+        if out == OUT and len(self.layers) == 1 and self.name not in AT_THE_TOP:
+            out = OUT / f"layer{min(self.layers)}"
+        out.mkdir(exist_ok=True)
+        path = out / f"{self.name}{self.extension}"
         path.write_bytes(bytes(self.data))
         text = json.dumps(self.manifest(), indent=1, ensure_ascii=False) + "\n"
-        (self.out / f"{self.name}.expected.json").write_text(text, encoding="utf-8", newline="\n")
+        (out / f"{self.name}.expected.json").write_text(text, encoding="utf-8", newline="\n")
 
 
 def frame_layout(frame, available):

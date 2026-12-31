@@ -74,7 +74,7 @@ public sealed class MemoryTests(ITestOutputHelper output) : MemoryTestBase(outpu
     [Fact]
     public void ALongPairWithAnExtensionBitstreamStaysCompact()
     {
-        string folder = Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio", "extension");
+        string folder = Fixtures.Mpeg("extension");
         static byte[] Repeated(string path, int times)
         {
             byte[] group = File.ReadAllBytes(path);
@@ -1459,7 +1459,7 @@ public sealed class MemoryTests(ITestOutputHelper output) : MemoryTestBase(outpu
     // them again from the file, so what it keeps and what it holds at its peak do not grow with the bytes of the frames (a copy of them would).
     private static byte[] Mp3InChunks(int frames, bool isPlainFile = false)
     {
-        byte[] source = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio", "external-ffmpeg-cbr.mp3"));
+        byte[] source = File.ReadAllBytes(Fixtures.Mpeg("external-ffmpeg-cbr.mp3"));
         var sizes = new List<int>();
         int first = source.AsSpan().IndexOf(new byte[] { 0xFF, 0xFB });
         int[] offsets = new int[40];

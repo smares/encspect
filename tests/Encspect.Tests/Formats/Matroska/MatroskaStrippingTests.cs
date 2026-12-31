@@ -56,8 +56,8 @@ public class MatroskaStrippingTests
     // The files old releases of mkvmerge wrote (old_mkvmerge_tool.py; 4.5.0 to 5.9.0 strip the headers of MP3 and DTS, 5.4.0 to 5.9.0 also of AC-3) are read as the
     // elementary stream they were made from is: the same figures and the same decoded audio.
     [Theory]
-    [InlineData("matroska/external-mkvmerge450-mp3-header-stripped.mka", "mpeg-audio/external-ffmpeg-cbr.mp3")]
-    [InlineData("matroska/external-mkvmerge590-mp3-header-stripped.mka", "mpeg-audio/external-ffmpeg-cbr.mp3")]
+    [InlineData("matroska/external-mkvmerge450-mp3-header-stripped.mka", "mpeg-audio/layer3/external-ffmpeg-cbr.mp3")]
+    [InlineData("matroska/external-mkvmerge590-mp3-header-stripped.mka", "mpeg-audio/layer3/external-ffmpeg-cbr.mp3")]
     [InlineData("matroska/external-mkvmerge450-dts-header-stripped.mka", "dts/external-ffmpeg-5.1-48k-768k.dts")]
     [InlineData("matroska/external-mkvmerge590-dts-header-stripped.mka", "dts/external-ffmpeg-5.1-48k-768k.dts")]
     [InlineData("matroska/external-mkvmerge540-ac3-header-stripped.mka", "ac3/external-ffmpeg-stereo-192k.ac3")]

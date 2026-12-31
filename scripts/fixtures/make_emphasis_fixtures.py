@@ -28,6 +28,7 @@ import pathlib
 import sys
 
 import make_mpeg_fixtures as mpeg
+import mpeg_audio_layers
 from make_mpeg_fixtures import Fixture, Frame, Layer1Audio, cbr_padding, junk
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -136,8 +137,8 @@ EMPHASIS_NAMES = {NONE: "None", MICROSECONDS_5015: "50/15 µs", RESERVED: "Reser
 
 def derive(spec):
     extension = spec.get("extension", ".mp3")
-    source = SOURCES / (spec["source"] + extension)
-    manifest = json.loads((SOURCES / (spec["source"] + ".expected.json")).read_text(encoding="utf-8"))
+    source = mpeg_audio_layers.find(spec["source"] + extension)
+    manifest = json.loads(mpeg_audio_layers.find(spec["source"] + ".expected.json").read_text(encoding="utf-8"))
     data = bytearray(source.read_bytes())
     for offset, _ in manifest["ffprobe_packets"]:
         assert data[offset + 1] & 1, "a protected frame's CRC covers the emphasis field"

@@ -188,7 +188,7 @@ public class Mp4ReadAlikeTests
     [Fact]
     public void Mp3AfterLeftOutSamplesDoesNotReachBackAcrossThem()
     {
-        List<byte[]> frames = Frames("mpeg-audio/external-lame-cbr128-no-info.mp3");
+        List<byte[]> frames = Frames("mpeg-audio/layer3/external-lame-cbr128-no-info.mp3");
         byte[] mp3 = Box(".mp3", new byte[6], [0, 1], new byte[8], [0, 2, 0, 16, 0, 0, 0, 0, 0xAC, 0x44, 0, 0]);
         int half = frames.Count / 2;
 

@@ -1036,7 +1036,7 @@ FIXTURE_ROOT = OUT.parent
 
 def mp3_frames(count):
     """The first frames of an MPEG-1 Layer III file, each at its length (144 x bit rate / sampling rate, plus the padding bit)."""
-    data = (FIXTURE_ROOT / "mpeg-audio" / "external-ffmpeg-cbr.mp3").read_bytes()
+    data = (FIXTURE_ROOT / "mpeg-audio" / "layer3" / "external-ffmpeg-cbr.mp3").read_bytes()
     rates = [44100, 48000, 32000]
     bitrates = [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320]
     frames = []

@@ -9,7 +9,7 @@ public class MpegLostSamplesTests
     [Fact]
     public void The_time_of_lost_samples_after_leading_junk_is_at_the_frames_sample_rate()
     {
-        byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio", "leading-junk.mp3"));
+        byte[] file = File.ReadAllBytes(Fixtures.Mpeg("leading-junk.mp3"));
         using var bytes = new MemoryStream(file[..(file.Length * 7 / 10)]);
         Report report = Analyzer.CreateDefault().Analyze("leading-junk.mp3", bytes);
 
@@ -26,7 +26,7 @@ public class MpegLostSamplesTests
     [InlineData(70)]
     public void A_frame_the_container_lost_among_the_held_frames_withholds_the_audio_after_it(int lost)
     {
-        byte[] mp3 = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio", "external-shine-music.mp3"));
+        byte[] mp3 = File.ReadAllBytes(Fixtures.Mpeg("external-shine-music.mp3"));
         var frames = new List<byte[]?>();
         for (int at = 0; at < mp3.Length;)
         {
@@ -52,7 +52,7 @@ public class MpegLostSamplesTests
     [Fact]
     public void A_frame_lost_where_every_written_sample_is_withheld_counts_as_lost()
     {
-        byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio", "external-plugger-flags.mp3"));
+        byte[] file = File.ReadAllBytes(Fixtures.Mpeg("external-plugger-flags.mp3"));
         int at = 0;
         using (var intact = new MemoryStream(file))
         {

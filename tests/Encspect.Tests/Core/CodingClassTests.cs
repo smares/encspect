@@ -193,7 +193,7 @@ public class CodingClassTests
     [Fact]
     public void LowBitsUnusedOfAFloatDecoderOutputSaysItIsNotDefinedForFloats()
     {
-        string evidence = Evidence(Measure(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio", "external-lame-cbr128-joint.mp3")));
+        string evidence = Evidence(Measure(Fixtures.Mpeg("external-lame-cbr128-joint.mp3")));
 
         Assert.Contains("Spectral Cutoff: ", evidence, StringComparison.Ordinal);
         Assert.EndsWith("Low Bits Unused: not defined for floating-point samples", evidence, StringComparison.Ordinal);

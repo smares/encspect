@@ -45,10 +45,10 @@ public partial class MeasuredBoundTests(ITestOutputHelper output)
         new("DTS", "dts", [DamageKind.LostUnit, DamageKind.ZeroedUnit], ["dts/external-ffmpeg-stereo-44k-256k.dts", "dts/external-*.dts", "dts/subframes-*.dts", "dts/core-*.dts", "dts/amode-*.dts"]),
         new("DTS in Matroska", "dts", [DamageKind.LostPacket, DamageKind.FailedPacket], ["matroska/external-mkvmerge-dts.mka", "matroska/external-ffmpeg-dts-51.mka", "matroska/dts-frames.mka"]),
         new("Musepack", "musepack", [DamageKind.LostUnit], ["musepack/external-mpcenc-standard.mpc", "musepack/external-*.mpc", "musepack/derived-*.mpc"]),
-        new("Layer I", "mpeg-audio", OwnChecks, ["mpeg-audio/external-cro2-stereo.mp1", "mpeg-audio/external-*.mp1", "dcc-studio/*.mpp"]),
-        new("Layer II", "mpeg-audio", OwnChecks, ["mpeg-audio/external-ffmpeg-mp2.mp2", "mpeg-audio/external-*.mp2", "mpeg-audio/layer2/external-philips-*.mp2", "mpeg-audio/layer2/external-mctoolame-*.mp2"]),
-        new("Layer III", "mpeg-audio", OwnChecks, ["mpeg-audio/external-lame-crc.mp3", "mpeg-audio/external-*.mp3"]),
-        new("Layer III in free format", "mpeg-audio", OwnChecks, ["mpeg-audio/external-lame-free-format.mp3"]),
+        new("Layer I", "mpeg-audio", OwnChecks, ["mpeg-audio/layer1/external-cro2-stereo.mp1", "mpeg-audio/layer1/external-*.mp1", "dcc-studio/*.mpp"]),
+        new("Layer II", "mpeg-audio", OwnChecks, ["mpeg-audio/layer2/external-ffmpeg-mp2.mp2", "mpeg-audio/layer2/external-*.mp2", "mpeg-audio/layer2/external-philips-*.mp2", "mpeg-audio/layer2/external-mctoolame-*.mp2"]),
+        new("Layer III", "mpeg-audio", OwnChecks, ["mpeg-audio/layer3/external-lame-crc.mp3", "mpeg-audio/layer3/external-*.mp3"]),
+        new("Layer III in free format", "mpeg-audio", OwnChecks, ["mpeg-audio/layer3/external-lame-free-format.mp3"]),
         new("AAC", "aac", Packets, ["aac/ffmpeg-lc.m4a", "aac/apple-lc-*.m4a", "aac/faac-3.0*.m4a", "aac/fdkaac-lc*.m4a", "aac/ffmpeg-*.m4a", "aac/windows-lc-*.m4a"]),
         new("AAC in ADTS", "aac", OwnChecks, ["aac/adts/crc-blocks.aac", "aac/adts/ltp*.aac", "aac/adts/main-prediction*.aac", "aac/adts/crc-*.aac", "aac/adts/coupling*.aac", "aac/adts/intensity-noise.aac"]),
         new("HE-AAC", "aac", Packets, ["aac/windows-he-m4a-cbr-st44.m4a", "aac/apple-he*.m4a", "aac/fdkaac-he*.m4a", "aac/windows-he*.m4a", "aac/faac-*-he*.m4a"]),
@@ -149,9 +149,9 @@ public partial class MeasuredBoundTests(ITestOutputHelper output)
     // The same for SILK: noise with level steps under a switched voice, 50 LSB off with one.
     [InlineData("ogg/external-libopus-mono-silk-wb-level-steps.opus", "opus", DamageKind.LostUnit, 238, -1)]
     // The padding bit: the frame is one byte short, and the frames after it reach back over the byte that is left over.
-    [InlineData("mpeg-audio/external-lame-nogap-second.mp3", "mpeg-audio", DamageKind.FlippedUnit, 16, 22)]
+    [InlineData("mpeg-audio/layer3/external-lame-nogap-second.mp3", "mpeg-audio", DamageKind.FlippedUnit, 16, 22)]
     // A lost frame makes its predecessor look twice as long.
-    [InlineData("mpeg-audio/external-lame-free-format.mp3", "mpeg-audio", DamageKind.ZeroedUnit, 18, -1)]
+    [InlineData("mpeg-audio/layer3/external-lame-free-format.mp3", "mpeg-audio", DamageKind.ZeroedUnit, 18, -1)]
     // xHE-AAC without SBR, the unit before one with an audio pre-roll lost: the linear prediction core's filter and memory (unit 13) and the ACELP gain threshold (unit 41) stay unknown behind it.
     [InlineData("aac/xaac-switched-random-access-no-sbr.m4a", "usac", DamageKind.LostPacket, 13, -1)]
     [InlineData("aac/xaac-switched-random-access-no-sbr.m4a", "usac", DamageKind.LostPacket, 41, -1)]
@@ -178,11 +178,11 @@ public partial class MeasuredBoundTests(ITestOutputHelper output)
     // Damages by their seed, which picks the bits flipped, and the second unit where two are damaged: the lines the random run prints.
     // Layer III frames after a damaged one that read main data out of its bytes: one that fails its CRC-16 and one that cannot be read. The seeds are flips of several bits.
     [Theory]
-    [InlineData("mpeg-audio/external-lame-crc-tag.mp3", "mpeg-audio", DamageKind.FlippedUnit, 12, 378)]
-    [InlineData("mpeg-audio/external-lame380w-cbr.mp3", "mpeg-audio", DamageKind.FlippedUnit, 50, 1557)]
+    [InlineData("mpeg-audio/layer3/external-lame-crc-tag.mp3", "mpeg-audio", DamageKind.FlippedUnit, 12, 378)]
+    [InlineData("mpeg-audio/layer3/external-lame380w-cbr.mp3", "mpeg-audio", DamageKind.FlippedUnit, 50, 1557)]
     // Layer I: a damaged header splits the stream, which starts again after frames that fail their CRC-16.
-    [InlineData("mpeg-audio/external-xing-layer1.mp1", "mpeg-audio", DamageKind.FlippedUnit, 166, 7878)]
-    [InlineData("mpeg-audio/external-xing-layer1.mp1", "mpeg-audio", DamageKind.FlippedUnit, 168, 81052)]
+    [InlineData("mpeg-audio/layer1/external-xing-layer1.mp1", "mpeg-audio", DamageKind.FlippedUnit, 166, 7878)]
+    [InlineData("mpeg-audio/layer1/external-xing-layer1.mp1", "mpeg-audio", DamageKind.FlippedUnit, 168, 81052)]
     // mp3HD: lines that damage changed can pass their check, where another check fails over bytes of the same or a neighboring frame.
     [InlineData("mpeg-audio/mp3hd/external-mp3hd-opposite-st44.mp3", "mp3hd", DamageKind.FlippedUnit, 6, 49257)]
     [InlineData("mpeg-audio/mp3hd/external-mp3hd-mo48-cbr64.mp3", "mp3hd", DamageKind.FlippedUnit, 5, 32045)]
@@ -208,9 +208,9 @@ public partial class MeasuredBoundTests(ITestOutputHelper output)
     [InlineData("mpeg-audio/mp3hd/built-mp3hd-block-types-st48.mp3", "mp3hd", DamageKind.ZeroedUnit, 2, 0, 5)]
     [InlineData("mpeg-audio/mp3hd/built-mp3hd-block-types-st48.mp3", "mp3hd", DamageKind.ZeroedUnit, 4, 0, 5)]
     // Free format: a zeroed frame before the last one, which the frame before it took in, is no change of the frame length.
-    [InlineData("mpeg-audio/external-lame-free-format.mp3", "mpeg-audio", DamageKind.ZeroedUnit, 18, 0, 20)]
+    [InlineData("mpeg-audio/layer3/external-lame-free-format.mp3", "mpeg-audio", DamageKind.ZeroedUnit, 18, 0, 20)]
     // The same a frame earlier: three headers are left at the new spacing, and the frame of the last is cut at the end.
-    [InlineData("mpeg-audio/external-lame-free-format-640.mp3", "mpeg-audio", DamageKind.ZeroedUnit, 17, 0, 19)]
+    [InlineData("mpeg-audio/layer3/external-lame-free-format-640.mp3", "mpeg-audio", DamageKind.ZeroedUnit, 17, 0, 19)]
     // Positions a damaged frame wrote, read by a later granule.
     [InlineData("mpeg-audio/mp3hd/built-mp3hd-block-types-st48.mp3", "mp3hd", DamageKind.FlippedUnit, 6, 1062)]
     [InlineData("mpeg-audio/mp3hd/built-mp3hd-block-types-st48.mp3", "mp3hd", DamageKind.FlippedUnit, 6, 249)]
@@ -251,10 +251,10 @@ public partial class MeasuredBoundTests(ITestOutputHelper output)
     // A file whose start is cut off, inside a frame or at its end, with bytes that are no audio before the rest: the stream starts late, and what is measured is still the undamaged decode's.
     // Formats whose decoding starts from a header at the file's start (Musepack, TTA, ADIF and the like) cannot start late.
     [Theory]
-    [InlineData("mpeg-audio/external-lame-crc.mp3", "mpeg-audio")]
-    [InlineData("mpeg-audio/external-ffmpeg-mp2.mp2", "mpeg-audio")]
-    [InlineData("mpeg-audio/external-cro2-stereo.mp1", "mpeg-audio")]
-    [InlineData("mpeg-audio/external-lame-free-format.mp3", "mpeg-audio")]
+    [InlineData("mpeg-audio/layer3/external-lame-crc.mp3", "mpeg-audio")]
+    [InlineData("mpeg-audio/layer2/external-ffmpeg-mp2.mp2", "mpeg-audio")]
+    [InlineData("mpeg-audio/layer1/external-cro2-stereo.mp1", "mpeg-audio")]
+    [InlineData("mpeg-audio/layer3/external-lame-free-format.mp3", "mpeg-audio")]
     [InlineData("mpeg-audio/mp3pro/external-lamex-mp3pro-vbr-v2-stereo.mp3", "mp3pro")]
     [InlineData("mpeg-audio/mp3v/external-plusv-44k-stereo-cbr64.mp3", "mp3v")]
     [InlineData("mpeg-audio/mp3-surround/external-fhg-channels-in-turn.mp3", "mp3surround")]
@@ -320,7 +320,7 @@ public partial class MeasuredBoundTests(ITestOutputHelper output)
     [InlineData("external-xing-layer1.mp1")]
     public void WhatIsMeasuredAfterAFirstFrameThatHoldsTheNextIsTheUndamagedDecode(string file)
     {
-        string path = Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio", file);
+        string path = Fixtures.Mpeg(file);
         var bench = new DamageBench(path, File.ReadAllBytes(path), "mpeg-audio") { Bits = [17] };
 
         DamageOutcome outcome = bench.Apply(new Damage(DamageKind.FlippedUnit, 0, 0));
@@ -332,7 +332,7 @@ public partial class MeasuredBoundTests(ITestOutputHelper output)
     [Fact]
     public void WhatIsMeasuredAfterASplitThatNoCheckShowsIsTheUndamagedDecode()
     {
-        byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio/external-xing-layer1.mp1"));
+        byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio/layer1/external-xing-layer1.mp1"));
         for (int i = 0; i + 1 < file.Length; i++)
         {
             if (file[i] == 0xFF && file[i + 1] == 0xFE)

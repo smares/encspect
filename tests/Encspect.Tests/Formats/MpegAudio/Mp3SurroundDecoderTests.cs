@@ -90,8 +90,8 @@ public class Mp3SurroundDecoderTests
     [InlineData(false)]
     public void The_decision_on_the_first_frames_holds_for_the_report_and_the_decoder(bool surroundFirst)
     {
-        byte[] surround = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio/external-fhg-surround-cbr.mp3"))[..(8 * 626)];
-        byte[] plain = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio/external-lame-stereo-music.mp3"));
+        byte[] surround = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio/layer3/external-fhg-surround-cbr.mp3"))[..(8 * 626)];
+        byte[] plain = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio/layer3/external-lame-stereo-music.mp3"));
 
         // 35 times 231 frames: the 8 elements are fewer than one in 1,000 of all frames.
         byte[] tail = [.. Enumerable.Repeat(plain, 35).SelectMany(b => b)];
@@ -147,7 +147,7 @@ public class Mp3SurroundDecoderTests
     [Fact]
     public void Elements_that_begin_late_leave_the_stream_stereo()
     {
-        byte[] file = [.. File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio/external-lame-stereo-music.mp3")),
+        byte[] file = [.. File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio/layer3/external-lame-stereo-music.mp3")),
             .. File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, Folder + "external-mp3sx-lame-v2-xing.mp3"))];
 
         (Report report, VorbisStreams.RecordingSink sink) = VorbisStreams.Decode(file, "late.mp3");

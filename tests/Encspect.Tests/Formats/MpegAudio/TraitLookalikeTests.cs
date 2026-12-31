@@ -24,8 +24,8 @@ public class TraitLookalikeTests
 
     private static readonly Dictionary<string, string> Owned = new(StringComparer.Ordinal)
     {
-        ["external-ffmpeg-shine.mp3"] = "Shine",
-        ["external-ffmpeg-remux-blade.mp3"] = "BladeEnc or 8hz-MP3",
+        ["layer3/external-ffmpeg-shine.mp3"] = "Shine",
+        ["layer3/external-ffmpeg-remux-blade.mp3"] = "BladeEnc or 8hz-MP3",
         ["mp3pro/derived-nero-rom-mp3pro-cbr64-level-out-of-range-then-blocks.mp3"] = "Xing",
         ["mp3pro/derived-nero-rom-mp3pro-cbr64-unbuildable-header-then-previous.mp3"] = "Xing",
     };
@@ -33,9 +33,9 @@ public class TraitLookalikeTests
     // What the table of the docs lists, as "rule: fixture" in order.
     private static readonly string[] Listed =
     [
-        "Fraunhofer: external-flame-cbr128.mp3",
-        "Fraunhofer: external-flame-cbr64.mp3",
-        "Fraunhofer: external-uzura-mixed-48k.mp3",
+        "Fraunhofer: layer3/external-flame-cbr128.mp3",
+        "Fraunhofer: layer3/external-flame-cbr64.mp3",
+        "Fraunhofer: layer3/external-uzura-mixed-48k.mp3",
     ];
 
     [Fact]
@@ -48,7 +48,7 @@ public class TraitLookalikeTests
             MpegAudioParser.TraitRuleProbe = names => matched.AddRange(names);
             try
             {
-                using FileStream stream = File.OpenRead(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio", rel));
+                using FileStream stream = File.OpenRead(Fixtures.Mpeg(rel));
                 Analyzer.CreateDefault().Analyze(Path.GetFileName(rel), stream, null);
             }
             finally

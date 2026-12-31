@@ -93,7 +93,7 @@ def crafted_variants(folder):
 
 
 def files(variants):
-    found = sorted(FIXTURES.glob("external-fhg-surround-*.mp3")) + sorted((FIXTURES / "mp3-surround").glob("*.mp3"))
+    found = sorted(FIXTURES.glob("layer3/external-fhg-surround-*.mp3")) + sorted((FIXTURES / "mp3-surround").glob("*.mp3"))
     return found + (sorted(variants.glob("*.mp3")) if variants else [])
 
 

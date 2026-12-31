@@ -38,12 +38,13 @@ Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. Every fol
 - [`monkeys-audio/hydrogenaudio`](monkeys-audio/hydrogenaudio/README.md): 2 fixtures. Files of the HydrogenAudio decoder test packs (MIT; copyright HydrogenAudio) whose cases no other fixture covers.
 - [`mp4`](mp4/README.md): 408 fixtures. MP4 and AAC.
 - [`mp4/hydrogenaudio`](mp4/hydrogenaudio/README.md): 4 fixtures. Files of the HydrogenAudio decoder test packs (MIT; copyright HydrogenAudio) whose cases no other fixture covers.
-- [`mpeg-audio`](mpeg-audio/README.md): 279 fixtures. MPEG audio.
+- [`mpeg-audio`](mpeg-audio/README.md): 12 fixtures. MPEG audio.
 - [`mpeg-audio/damaged-units`](mpeg-audio/damaged-units/README.md): 3 fixtures. Files whose stored checksum of one unit was changed, so that unit fails its check while its data stays intact (docs/design/damaged-units.md).
 - [`mpeg-audio/emphasis`](mpeg-audio/emphasis/README.md): 19 fixtures. MPEG audio.
 - [`mpeg-audio/extension`](mpeg-audio/extension/README.md): 20 fixtures. MPEG audio.
-- [`mpeg-audio/layer2`](mpeg-audio/layer2/README.md): 76 fixtures. MPEG audio.
-- [`mpeg-audio/layer3`](mpeg-audio/layer3/README.md): 50 fixtures. MPEG audio.
+- [`mpeg-audio/layer1`](mpeg-audio/layer1/README.md): 18 fixtures. MPEG audio.
+- [`mpeg-audio/layer2`](mpeg-audio/layer2/README.md): 97 fixtures. MPEG audio.
+- [`mpeg-audio/layer3`](mpeg-audio/layer3/README.md): 278 fixtures. MPEG audio.
 - [`mpeg-audio/mp3-combinations`](mpeg-audio/mp3-combinations/README.md): 8 fixtures. A topic folder of `mpeg-audio`; its scripts are those of that format.
 - [`mpeg-audio/mp3-surround`](mpeg-audio/mp3-surround/README.md): 20 fixtures. MPEG audio.
 - [`mpeg-audio/mp3hd`](mpeg-audio/mp3hd/README.md): 34 fixtures. MPEG audio.
