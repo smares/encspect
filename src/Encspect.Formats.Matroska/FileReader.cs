@@ -41,6 +41,9 @@ internal sealed partial class FileReader(ParseContext context)
     private SegmentState? _segment;
     private DocumentInfo _document = new();
     private int _nodes;
+
+    // The data a CRC-32 element that does not match covers: what a CodecPrivate that lies there says is in doubt.
+    private readonly List<(long Start, long End)> _failedCrc = [];
     private bool _budgetReported;
     private long _records;
     private bool _recordsReported;

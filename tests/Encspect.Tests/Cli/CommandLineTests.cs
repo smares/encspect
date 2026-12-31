@@ -86,6 +86,18 @@ public class CommandLineTests
         Assert.Contains("spectrum", errors, StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData]
+    [InlineData("--")]
+    public void AnEmptyArgumentIsWrongUsage(params string[] before)
+    {
+        (int code, string output, string errors) = Run([.. before, "", Tagged]);
+
+        Assert.Equal(CommandLine.UsageError, code);
+        Assert.Empty(output);
+        Assert.Contains("is empty", errors, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void ExplainIsNotForCsv()
     {

@@ -104,6 +104,7 @@ public sealed partial class SpeexParser
         private long? _firstDelay;
         private long? _delay;
         private bool _afterGap;
+        private bool _isCommentLost;
         private long? _lastPosition;
         private long _lastPositionCoded;
         private bool _lastIsEnd;
@@ -127,9 +128,15 @@ public sealed partial class SpeexParser
             {
                 AddHeader(packet);
             }
-            else if (index == 1)
+            else if (index == 1 && !packet.FollowsGap)
             {
                 AddComment(packet);
+            }
+            else if (index == 1)
+            {
+                // The comment's page is lost: this is the first audio packet the file still holds.
+                _isCommentLost = true;
+                AddAudio(packet);
             }
             else if (_header is { } header && index < 2 + (long)Math.Max(0, header.ExtraHeaders))
             {
@@ -496,6 +503,11 @@ public sealed partial class SpeexParser
             {
                 _findings.Add(Severity.Warning, "speex.comment-missing", anchor, _ =>
                     "The stream ends after its header, without the comment packet Speex in Ogg requires.");
+            }
+            else if (_isCommentLost)
+            {
+                _findings.Add(Severity.Warning, "speex.comment-missing", anchor, _ =>
+                    "The comment packet Speex in Ogg requires is lost: the second packet follows a gap in the stream, so it is read as audio.");
             }
             else if (_header is { ExtraHeaders: > 0 } header && _seen < 2 + (long)header.ExtraHeaders)
             {

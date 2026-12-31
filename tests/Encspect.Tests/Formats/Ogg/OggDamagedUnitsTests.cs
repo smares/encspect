@@ -148,4 +148,60 @@ public class OggDamagedUnitsTests
         Assert.Equal(intact.Streams[0].Measurements!.Samples, m.WithheldSamples);
         Assert.DoesNotContain(report.Findings, f => f.Code is "decode.failed" or "measure.failed");
     }
+
+    // A page that another page starts inside has lost bytes (3 of them, inside the second audio page) or has a wrong segment table (one bit, in the first audio page): every
+    // packet after the lost place starts at a wrong byte. Without the flag those packets are measured, far above the undamaged file's peak.
+    [Theory]
+    [InlineData(9321, 3, -1)]
+    [InlineData(4402, 0, 6)]
+    public void WhatAPageCutByAnotherPageHoldsIsNotMeasured(int at, int removed, int bit)
+    {
+        const string name = "ogg/external-libvorbis-1.1.0-q5.ogg";
+        byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, name));
+        if (bit >= 0)
+        {
+            data[at] ^= (byte)(1 << bit);
+        }
+
+        data = [.. data[..at], .. data[(at + removed)..]];
+        (Report undamaged, _) = Analyze(name);
+        (Report report, _) = Analyze("cut-by-a-page.ogg", data);
+        StreamMeasurements m = report.Streams[0].Measurements!;
+
+        Assert.Single(report.Findings, f => f.Code == "ogg.page-truncated");
+        Assert.True(m.WithheldByReason[WithholdReason.ChecksumFailed] > 0);
+        Assert.True(m.Levels!.Stream.SamplePeakTenths <= undamaged.Streams[0].Measurements!.Levels!.Stream.SamplePeakTenths);
+    }
+
+    // One bit of the setup header flipped, on a page that then fails its CRC: every audio page holds its own, and what a wrong codebook decodes them to is not measured.
+    [Fact]
+    public void NothingDecodedWithASetupHeaderThatFailsItsPageIsMeasured()
+    {
+        const string name = "ogg/external-aotuv-b6.03-2020-q3.ogg";
+        byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, name));
+        data[3850] ^= 8;
+        (Report report, _) = Analyze("setup-damaged.ogg", data);
+        StreamMeasurements m = report.Streams[0].Measurements!;
+
+        Assert.Equal(1, FailedPages(report));
+        Assert.Equal(0, m.Samples);
+        // The samples the end trimming cuts are trimmed, not lost.
+        Assert.Equal((0L, 986L), (m.LostSamples, m.TrimmedSamples));
+        Assert.True(m.WithheldByReason[WithholdReason.ChecksumFailed] > 0);
+    }
+
+    // The same in Matroska: a bit flipped in the CodecPrivate, under the CRC-32 of the Tracks element; every Cluster holds its own.
+    [Fact]
+    public void NothingDecodedWithACodecPrivateThatFailsItsCrcIsMeasured()
+    {
+        const string name = "matroska/external-ffmpeg-vorbis.mka";
+        byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, name));
+        data[data.AsSpan().IndexOf("\u0005vorbis"u8) + 4000] ^= 8;
+        (Report report, _) = Analyze("setup-damaged.mka", data);
+        StreamMeasurements m = report.Streams[0].Measurements!;
+
+        Assert.Single(report.Findings, f => f.Code == "matroska.crc-mismatch");
+        Assert.Equal(0, m.Samples);
+        Assert.True(m.WithheldByReason[WithholdReason.ChecksumFailed] > 0);
+    }
 }

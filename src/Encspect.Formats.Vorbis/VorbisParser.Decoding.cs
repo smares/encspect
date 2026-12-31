@@ -73,7 +73,7 @@ public sealed partial class VorbisParser
 
             if (isDecoding)
             {
-                session.Decode(new CodedFrame(packet, "Packet", first, (int)samples) { IsWalked = !lent.IsEmpty, FollowsGap = followsGap, FailsChecksum = packet.FailsChecksum });
+                session.Decode(new CodedFrame(packet, "Packet", first, (int)samples) { IsWalked = !lent.IsEmpty, FollowsGap = followsGap, FailsChecksum = packet.FailsChecksum || _isSetupFailed });
             }
 
             ushort end = (ushort)Math.Min(facts.CodedEnd, ushort.MaxValue - 1);
