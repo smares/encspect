@@ -1,6 +1,6 @@
 # DTS-HD lossless extension (XLL): the integer core and the downmix reversal (step 2)
 
-**Status:** designed on 2026-12-31, for milestone 0.7 (decided by the lead, 2026-12-31). It builds on step 1 ([dts-xll-decoding.md](dts-xll-decoding.md)), whose [seam](dts-xll-decoding.md#the-seam-for-step-2) it fills.
+**Status:** designed on 2026-12-31 and built, for milestone 0.7 (decided by the lead, 2026-12-31). It builds on step 1 ([dts-xll-decoding.md](dts-xll-decoding.md)), whose [seam](dts-xll-decoding.md#the-seam-for-step-2) it fills.
 
 - **What it is for:** in a stream with a core, most lossless channels are coded as a residual against the lossy core. The sum is only right where the core's integers are the encoder's to the bit. The specification does not give that arithmetic ([scoping](dts-xll-scoping.md#the-residual-against-the-core)).
 - **Specification:** ETSI TS 102 114 V1.6.1 (2019-08). Clause and table numbers below are its.
@@ -281,6 +281,11 @@ All in `Encspect.Formats.Dts.Decoding.Lossless`, integers only.
 - The session of the stream is `dts-xll` where the first frame with an XLL component is supported. It gets the unit's core frame and lossless frame together, as one `CodedFrame`.
 - The core frame comes first in the unit, so its walk runs before the lossless frame is read. The number of lossless planes is the stream's, known from its first frame. A unit with other channel counts is unreadable.
 - **Lengths:** the lossless frame must have as many samples as the core frame, or twice as many on the 64-band path. Otherwise the unit is unreadable.
+
+## As built
+
+- **Source resolution:** it changes from frame to frame in a real file (14 and 16 bits in the stereo one), so the stream's shape does not include it; the report lists every value.
+- **Units passed by** before a lossless session is chosen: their core frames go to it as state only, so what follows is exact.
 
 ## State, loss and damage
 
