@@ -2,11 +2,11 @@ using Encspect.Core;
 
 namespace Encspect.Formats.Dts;
 
-// The walk over a unit's subframes, the core's and XCh's, and the stream's core session (docs/design/lossy-decoders.md, "DTS XCh").
+// The walk over a unit's subframes, the core's, XCh's and X96's, and the stream's core session (docs/design/lossy-decoders.md, "DTS XCh"; docs/design/dts-extension-decoders.md).
 internal sealed partial class DtsAnalysis
 {
     // The units a stream waits at most, before it takes its core's decoder, for what its session is chosen by: lossless headers that can be read, and XCh that can be
-    // read where the frame headers say XCh.
+    // read where the frame headers say XCh, or X96 likewise.
     private const int MaxWaitingUnits = 4;
 
     private readonly SubframeWalker _walker = new();
@@ -16,7 +16,7 @@ internal sealed partial class DtsAnalysis
     // The unit being added lies in a packet that fails the container's checksum (MappedBytes.FailsChecksum): the core frame is handed to the decoder as failing its check.
     public bool FailsContainerCheck { get; set; }
 
-    // The entropy pass over the subframes of the unit's core frame and of its XCh extension, in every analysis; what it finds wrong is a finding on the audio data.
+    // The entropy pass over the subframes of the unit's core frame and of its XCh or X96 extension, in every analysis; what it finds wrong is a finding on the audio data.
     // lossless: the lent planes of a lossless session whose core was walked into them, empty otherwise; isCoreRead: the walk filled its planes with the whole frame.
     private void WalkSubframes(UnitFacts facts, byte[]? packed, UnitLayout layout, Region region, out SampleBuffers lossless, out bool isCoreRead)
     {
@@ -30,13 +30,13 @@ internal sealed partial class DtsAnalysis
 
         if (stream.Feed is null && stream.LosslessFeed is null && stream.Key.HasCore && facts.HasCore)
         {
-            // The session starts with the stream's first core frame, whether or not its header can be read: the channels are those of the key. Where the headers say XCh
-            // and no frame so far holds XCh that can be read, the choice waits for one that does, so that the channels do not depend on one damaged frame.
-            bool hasPair = HasSurroundPair(stream.Key.Amode);
-            bool readsUnit = hasPair && CanReadXch(facts, packed);
-            bool readsXch = readsUnit || stream.Passed.Any(unit => unit.ReadsXch);
-            bool lacksXch = hasPair && stream.Key.ClaimsXch && !readsXch;
-            if ((lacksXch || stream.IsAwaitingLossless) && stream.Passed.Count < MaxWaitingUnits)
+            // The session starts with the stream's first core frame, whether or not its header can be read: the channels and the rate are those of the key. Where the
+            // headers say XCh or X96 and no frame so far holds one that can be read, the choice waits for one that does, so that neither depends on one damaged frame.
+            CoreExtension claim = stream.Key.Claim == CoreExtension.Xch && !HasSurroundPair(stream.Key.Amode) ? CoreExtension.None : stream.Key.Claim;
+            bool readsUnit = claim != CoreExtension.None && CanAdd(claim, facts, packed);
+            bool reads = readsUnit || stream.Passed.Any(unit => unit.ReadsExtension);
+            bool lacks = claim != CoreExtension.None && !reads;
+            if ((lacks || stream.IsAwaitingLossless) && stream.Passed.Count < MaxWaitingUnits)
             {
                 bool followsGap = stream.IsLossPending || (stream.Passed.Count == 0 && StartsAfterLoss);
                 stream.Passed.Add(new PassedUnit(facts, packed, layout, region, FailsContainerCheck, followsGap, readsUnit));
@@ -44,12 +44,12 @@ internal sealed partial class DtsAnalysis
             }
             else
             {
-                stream.IsCoreOnly = lacksXch;
-                stream.Feed = CoreFeed(stream, StreamNode(region, layout), layout.Offset, facts.PrimaryChannels, readsXch);
+                stream.IsCoreOnly = lacks;
+                stream.Feed = CoreFeed(stream, StreamNode(region, layout), layout.Offset, facts.PrimaryChannels, reads ? claim : CoreExtension.None);
             }
         }
 
-        (SubframeWalk? walk, SubframeWalk? extension) = stream.LosslessFeed is { IsDecoding: true, Core: not null } session
+        (SubframeWalk? walk, SubframeWalk? extension, SubframeWalk? x96) = stream.LosslessFeed is { IsDecoding: true, Core: not null } session
             ? WalkSessionCore(session, facts, packed, layout, FailsContainerCheck, LosslessSamples(facts, session.SampleRate), out lossless, out isCoreRead)
             : WalkCore(stream.Feed, facts, packed, layout, FailsContainerCheck);
         if (walk is null)
@@ -64,6 +64,11 @@ internal sealed partial class DtsAnalysis
         }
 
         Report(walk, "Core Audio Data", facts.CoreDataStart, facts.CoreDataEnd, "subframe");
+        if (x96 is not null)
+        {
+            Report(x96, "Extension Audio Data", facts.X96DataStart, facts.X96DataEnd, "X96 subframe");
+        }
+
         if (extension is not null)
         {
             Report(extension, "Extension Audio Data", facts.XchDataStart, facts.XchDataEnd, "XCh subframe");
@@ -74,10 +79,10 @@ internal sealed partial class DtsAnalysis
         }
     }
 
-    // Walks the unit's core frame and its XCh, into the planes of feed where it decodes, and hands the unit to it. Returns null for a core frame whose walk cannot start
-    // (the header runs past the data), which is lost to the decoder; a unit without a core has no audio to decode. Without a session of the core's, planes are those
+    // Walks the unit's core frame and its XCh or X96, into the planes of feed where it decodes, and hands the unit to it. Returns null for a core frame whose walk cannot
+    // start (the header runs past the data), which is lost to the decoder; a unit without a core has no audio to decode. Without a session of the core's, planes are those
     // the core channels are walked into, empty where nothing takes them.
-    private (SubframeWalk? Core, SubframeWalk? Extension) WalkCore(DecodeFeed? feed, UnitFacts facts, byte[]? packed, UnitLayout layout, bool failsContainerCheck,
+    private (SubframeWalk? Core, SubframeWalk? Xch, SubframeWalk? X96) WalkCore(DecodeFeed? feed, UnitFacts facts, byte[]? packed, UnitLayout layout, bool failsContainerCheck,
         SampleBuffers planes = default)
     {
         if (packed is null || facts.Audio is not { } audio || facts.CoreDataEnd <= facts.CoreDataStart)
@@ -87,7 +92,7 @@ internal sealed partial class DtsAnalysis
                 feed?.Frame(layout.Offset, layout.Length, facts.Core.Samples, false);
             }
 
-            return (null, null);
+            return (null, null, null);
         }
 
         bool isWhole = !layout.IsCut && !layout.IsTruncated;
@@ -97,6 +102,7 @@ internal sealed partial class DtsAnalysis
         SampleBuffers lent = feed is { IsDecoding: true } && isWhole ? feed.Lend(header) : planes;
         SubframeWalk walk = _walker.Walk(packed, facts.CoreDataStart, facts.CoreDataEnd, header, lent, audio.Channels, Cancellation);
         SubframeWalk? extension = null;
+        SubframeWalk? x96 = null;
         if (walk.IsComplete && walk.Samples == audio.Blocks && withXch is not null)
         {
             extension = _walker.WalkExtension(packed, facts.XchDataStart, facts.XchDataEnd, withXch, header == withXch ? lent : default, audio.Channels, Cancellation);
@@ -108,14 +114,36 @@ internal sealed partial class DtsAnalysis
             }
         }
 
-        // The decoder reads what the walk stored, whole frames only: the subframes' samples must be those the header counts.
+        // X96's subframes follow the core's (6.2.4), which set their lengths.
+        if (walk.IsComplete && walk.Samples == audio.Blocks && facts.X96 is { } highBand)
+        {
+            x96 = _walker.WalkX96(packed, facts.X96DataStart, facts.X96DataEnd, audio, highBand, feed is { HasX96: true } ? lent : default, Cancellation);
+            if (x96.IsComplete)
+            {
+                walk.Subbands = Math.Max(walk.Subbands, x96.Subbands);
+                walk.ActiveSubbands = x96.ActiveSubbands;
+                walk.NoiseSubbands = x96.NoiseSubbands;
+            }
+        }
+
+        // The decoder reads what the walk stored, whole frames only: the subframes' samples must be those the header counts. A frame whose X96 cannot be read is decoded
+        // from its core, and left out of the measurements.
         bool isWalked = !lent.IsEmpty && walk.IsComplete && walk.Samples == audio.Blocks && (feed is not { HasCenterSurround: true } || extension is { IsComplete: true });
         feed?.Frame(layout.Offset, layout.Length, facts.Core.Samples, isWalked, failsContainerCheck);
-        return (walk, extension);
+        return (walk, extension, x96);
     }
 
+    // Whether the frame's extension can be read: the choice of the session waits for such a frame, not for its sync word alone. X96 counts with a header a decoder reads,
+    // which is what the stream's rate is made of.
+    private bool CanAdd(CoreExtension extension, UnitFacts facts, byte[]? packed) => extension switch
+    {
+        CoreExtension.Xch => CanReadXch(facts, packed),
+        CoreExtension.X96 => facts.X96 is not null,
+        _ => false,
+    };
+
     // The core of a lossless session: walked into the planes that follow its channels' (lossless). isRead: they hold the whole frame.
-    private (SubframeWalk? Core, SubframeWalk? Extension) WalkSessionCore(XllFeed channels, UnitFacts facts, byte[]? packed, UnitLayout layout, bool failsContainerCheck,
+    private (SubframeWalk? Core, SubframeWalk? Xch, SubframeWalk? X96) WalkSessionCore(XllFeed channels, UnitFacts facts, byte[]? packed, UnitLayout layout, bool failsContainerCheck,
         int samples, out SampleBuffers lossless, out bool isRead)
     {
         lossless = default;
@@ -127,9 +155,9 @@ internal sealed partial class DtsAnalysis
             planes = channels.CorePlanes(lossless);
         }
 
-        (SubframeWalk? walk, SubframeWalk? extension) = WalkCore(null, facts, packed, layout, failsContainerCheck, planes);
+        (SubframeWalk? walk, SubframeWalk? extension, SubframeWalk? x96) = WalkCore(null, facts, packed, layout, failsContainerCheck, planes);
         isRead = !planes.IsEmpty && walk is { IsComplete: true } && walk.Samples == facts.Audio!.Blocks;
-        return (walk, extension);
+        return (walk, extension, x96);
     }
 
     // Whether the frame's XCh can be read to its end: the choice of the session waits for such a frame, not for its sync word alone.
@@ -165,18 +193,21 @@ internal sealed partial class DtsAnalysis
     // The surround pair that XCh's center surround is taken out of (AMODE 8 and 9, Table 5-4).
     private static bool HasSurroundPair(int amode) => amode is 8 or 9;
 
-    // A stream that ends while it waits is decoded as its core, with XCh where a unit it passed by holds one that can be read.
+    // A stream that ends while it waits is decoded as its core, with its extension where a unit it passed by holds one that can be read.
     private void StartPassedCore(DtsStream stream)
     {
         PassedUnit first = stream.Passed[0];
-        stream.Feed = CoreFeed(stream, StreamNode(first.Region, first.Layout), first.Layout.Offset, 0, stream.Passed.Any(unit => unit.ReadsXch));
+        stream.Feed = CoreFeed(stream, StreamNode(first.Region, first.Layout), first.Layout.Offset, 0, PassedExtension(stream));
     }
 
+    // The extension that a unit the stream passed by holds, which its session then decodes.
+    private static CoreExtension PassedExtension(DtsStream stream) => stream.Passed.Any(unit => unit.ReadsExtension) ? stream.Key.Claim : CoreExtension.None;
+
     // The core's session, with the units that passed before it taken over: their frames are walked again, into the session's planes.
-    private DecodeFeed CoreFeed(DtsStream stream, Node streamNode, long offset, int primaryChannels, bool hasCenterSurround)
+    private DecodeFeed CoreFeed(DtsStream stream, Node streamNode, long offset, int primaryChannels, CoreExtension extension)
     {
         int primary = Tables.CoreChannels(stream.Key.Amode) is > 0 and var channels ? channels : Math.Max(1, primaryChannels > 0 ? primaryChannels : stream.Passed.LastOrDefault()?.Facts.PrimaryChannels ?? 0);
-        var feed = new DecodeFeed(_context, streamNode, stream.Key.Amode, Math.Min(primary, 8), hasCenterSurround, stream.Key.HasLfe, stream.Key.SampleRate);
+        var feed = new DecodeFeed(_context, streamNode, stream.Key.Amode, Math.Min(primary, 8), extension == CoreExtension.Xch, extension == CoreExtension.X96, stream.Key.HasLfe, stream.Key.SampleRate);
         if (stream.Passed.Count == 0 && StartsAfterLoss)
         {
             feed.Gap();
