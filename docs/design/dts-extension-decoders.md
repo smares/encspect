@@ -248,7 +248,7 @@ Decided on 2027-01-01.
 
 1. **A frame whose X96 or XBR cannot be read** decodes its core, keeps the rate and is left out of the measurements. An unreadable XXCH frame is a gap.
 2. **X96's noise** is generated with a fixed generator whose seed is set anew for each unit, so that a loss does not shift it, as the other formats' generated noise. Where that cannot be done, it counts as generated noise outside the [4 LSB rule](damaged-units.md).
-   - Built: the seed is a hash (FNV-1a) of the unit's own X96 bytes. A seed that is the same number in every unit would repeat the noise frame after frame, which puts lines into its spectrum.
+   - Decided: the seed is a hash (FNV-1a) of the unit's own X96 bytes. It depends on nothing before the unit, so a loss does not shift it. A seed that is the same number in every unit would repeat the noise frame after frame, which puts lines into its spectrum.
 3. **Where FFmpeg departs from the text** (sum/difference coding beside XCh or XXCH, the LFE channel at 96 kHz), the analyzer follows the text, and the difference is documented.
 4. **Combinations with no second decoder or real file** (XBR above subband 32, XBR or XXCH in the substream beside X96 in the core frame), and **lossless over one of the three**, wait for a real file ([the plan](../plan.md)).
 5. **Order:** X96, XBR, XXCH, then the substream forms.
