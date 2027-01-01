@@ -63,7 +63,7 @@ internal sealed class DecodeFeed
     public bool IsDecoding => _session.IsDecoding;
 
     // The lent planes for a frame of this audio header, empty where nothing is decoded or the frame has other channels than the stream.
-    public SampleBuffers Lend(CoreAudioHeader a)
+    public SampleBuffers Lend(CoreAudioHeader a, bool hasXbr)
     {
         int channels = a.Channels + (a.Lff > 0 ? 1 : 0);
         if (!_session.IsDecoding || channels != Channels)
@@ -71,7 +71,7 @@ internal sealed class DecodeFeed
             return default;
         }
 
-        SampleBuffers lent = _session.Lend(LentLayout.Stride(a.Subframes, HasX96), channels);
+        SampleBuffers lent = _session.Lend(LentLayout.Stride(a.Subframes, HasX96, hasXbr && !HasX96), channels);
         // Nothing of X96 is there until its walk reaches the end.
         for (int channel = 0; HasX96 && channel < a.Channels; channel++)
         {

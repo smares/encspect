@@ -52,7 +52,8 @@ internal readonly record struct StreamKey(bool HasCore, int SampleRate, int Amod
             foreach (AssetFacts asset in substream.Assets)
             {
                 isPartial |= !asset.AreFiguresKnown;
-                structure = HashCode.Combine(structure, asset.Components, asset.CodingMode);
+                // XBR changes neither channels nor rate, so its beginning or end splits no stream.
+                structure = HashCode.Combine(structure, asset.Components & ~Tables.ExtensionXbr, asset.CodingMode);
                 figures = asset.AreFiguresKnown ? HashCode.Combine(figures, asset.Channels, asset.MaxSampleRate, asset.SpeakerMask) : figures;
             }
         }
@@ -150,6 +151,9 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
             LosslessLost[at] = (reason, LosslessLost[at].Count + count, LosslessLost[at].Offset);
         }
     }
+
+    // Frames whose XBR is left out because the stream's X96 is in the core frame.
+    public int XbrNotAdded { get; set; }
 
     public int FirstFrame => firstFrame;
 

@@ -1,0 +1,84 @@
+{
+ "description": "Twelve units of a 3/2 core frame and XBR with content: every quantizer of XBR (block codes and linear samples), both scale factor tables, transient modes taken from the core (the flag clear in every third unit) and residuals in subbands the core leaves empty.",
+ "length": 89764,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   7349
+  ],
+  [
+   7349,
+   6977
+  ],
+  [
+   14326,
+   7473
+  ],
+  [
+   21799,
+   7637
+  ],
+  [
+   29436,
+   7605
+  ],
+  [
+   37041,
+   7621
+  ],
+  [
+   44662,
+   7613
+  ],
+  [
+   52275,
+   7337
+  ],
+  [
+   59612,
+   7193
+  ],
+  [
+   66805,
+   7773
+  ],
+  [
+   74578,
+   7513
+  ],
+  [
+   82091,
+   7673
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS-HD High Resolution Audio",
+   "sample_rate": 48000,
+   "channels": 6,
+   "channel_mode": "3/2",
+   "channel_layout": [
+    "front center",
+    "front left",
+    "front right",
+    "back left",
+    "back right",
+    "LFE"
+   ],
+   "samples": 12288,
+   "is_vbr": true
+  }
+ ],
+ "fields": {},
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": true,
+  "libdca": false,
+  "skip": {
+   "libdca": "libdca 0.0.7 reads the core alone"
+  }
+ }
+}

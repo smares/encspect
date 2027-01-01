@@ -114,7 +114,7 @@ internal sealed partial class FrameDecoder : IFrameDecoder
         int primary = header[0];
         int subframes = header[1];
         bool hasLfe = header[14] != 0;
-        if (primary + (hasLfe ? 1 : 0) != _channels || subframes < 1 || lent.Stride < LentLayout.Stride(subframes, _highBand is not null))
+        if (primary + (hasLfe ? 1 : 0) != _channels || subframes < 1 || lent.Stride < LentLayout.Stride(subframes, _highBand is not null, header[15] == LentLayout.XbrRead))
         {
             throw new InvalidDataException("The frame's channels are not the stream's");
         }
@@ -157,13 +157,22 @@ internal sealed partial class FrameDecoder : IFrameDecoder
         }
 
         JointIntensity(lent, primary, subframes);
+        int xbr = header[15];
+        // XBR may add to subbands above those the core codes.
+        Span<int> residualBands = stackalloc int[CoreAudioHeader.MaxChannels];
+        residualBands.Clear();
+        if (xbr == LentLayout.XbrRead)
+        {
+            AddResiduals(lent, primary, subframes, residualBands);
+        }
+
         bool hasHighBand = _highBand is null || AddHighBand(lent, primary, subframes, header[10] != 0);
         LeaveOutPredicted(lent, subframes);
         float[][] bands = _highBand?.Subbands ?? _subbands;
         SumDifference(header, bands, primary, blocks);
         for (int channel = 0; channel < primary; channel++)
         {
-            int active = Math.Max(lent.Channel(channel)[2], lent.Channel(channel)[13]);
+            int active = Math.Max(Math.Max(lent.Channel(channel)[2], lent.Channel(channel)[13]), residualBands[channel]);
             _synthesis[channel].Run(bands[channel], MaxBlocks, blocks, _highBand is null ? active : 32 * _factor, header[5] != 0, _planar.AsSpan(channel * _stride, samples));
         }
 
@@ -180,7 +189,8 @@ internal sealed partial class FrameDecoder : IFrameDecoder
         }
 
         // A frame whose X96 cannot be read is its core alone: left out of the measurements, with what the filter bank keeps of it.
-        if (!hasHighBand)
+        // A frame whose XBR cannot be read is coarser than the stream: left out likewise.
+        if (!hasHighBand || xbr == LentLayout.XbrUnread)
         {
             _dependentLeft = Math.Max(_dependentLeft, samples + (WithheldAfterGap * _factor));
             _dependentReason = WithholdReason.DamagedData;
@@ -243,6 +253,50 @@ internal sealed partial class FrameDecoder : IFrameDecoder
         Array.Clear(_lfeHistory);
         _highBand?.Reset();
         _dependentLeft = 0;
+    }
+
+    // XBR's residuals (6.3.8), added to the subbands after prediction and joint intensity coding, and never part of the prediction history: the values times the lossless step size
+    // of their ABITS and the scale factor before or after the transient.
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+    private void AddResiduals(SampleBuffers lent, int primary, int subframes, Span<int> bands)
+    {
+        int added = 0;
+        for (int channel = 0; channel < primary; channel++)
+        {
+            ReadOnlySpan<int> plane = lent.Channel(channel);
+            int start = 0;
+            for (int sf = 0; sf < subframes; sf++)
+            {
+                int count = plane[LentLayout.Subframe(sf)] * 8;
+                for (int n = 0; n < 32; n++)
+                {
+                    int meta = LentLayout.XbrMetaAt(subframes, sf, n);
+                    int abits = plane[meta];
+                    if (abits <= 0)
+                    {
+                        continue;
+                    }
+
+                    float step = (float)(SubframeTables.StepSizeLossless[Math.Min(abits, 26)] / 4194304.0);
+                    int transient = plane[meta + 3] == 0 ? count / 8 : plane[meta + 3];
+                    float first = step * plane[meta + 1];
+                    float second = step * plane[meta + 2];
+                    ReadOnlySpan<int> values = plane.Slice(LentLayout.XbrSamplesAt(subframes, sf, n), count);
+                    Span<float> samples = _subbands[channel].AsSpan((n * MaxBlocks) + start, count);
+                    for (int m = 0; m < count; m++)
+                    {
+                        samples[m] += values[m] * (m / 8 < transient ? first : second);
+                    }
+
+                    bands[channel] = Math.Max(bands[channel], n + 1);
+                    added += count;
+                }
+
+                start += count;
+            }
+        }
+
+        _context.AddWork(SubbandSampleUnits * added);
     }
 
     // The subband samples of one channel: the indexes times the step size of their quantizer, the scale factor of their part of the subframe and ADJ (5.6), then the prediction (C.3.3).

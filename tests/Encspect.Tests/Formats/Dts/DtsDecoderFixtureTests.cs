@@ -43,6 +43,12 @@ public class DtsDecoderFixtureTests
         "dts/x96-coded-highres.dts",
         "dts/x96-unreadable.dts",
         "dts/x96-lost-frame.dts",
+        "dts/xbr-tones.dts",
+        "dts/xbr-coded.dts",
+        "dts/xbr-coded-xch.dts",
+        "dts/xbr-unreadable.dts",
+        "dts/xbr-lost-frame.dts",
+        "dts/xbr-x96.dts",
     };
 
     private static (Report Report, List<PcmHashSink> Sinks) Decode(string name)
@@ -257,6 +263,64 @@ public class DtsDecoderFixtureTests
         // Each frame is 2,048 samples at 96 kHz; the measurements count each span left out as a gap.
         Assert.Equal((0, frames, frames * (2048 + 960)), ((int)m.LostSamples, (int)m.Gaps, (int)m.WithheldSamples));
         Assert.Equal(info.Samples, m.Samples + m.WithheldSamples);
+    }
+
+    // XBR adds residuals to the core's subbands, also above those the core codes: each primary channel has one tone of the core (subbands 1, 3, 5, 7 and 9) and one only XBR
+    // carries (12, 14, 16, 18 and 20), each 750 Hz wide.
+    [Fact]
+    public void EachChannelOfAStreamWithXbrCarriesTheTonesOfItsResidual()
+    {
+        var sink = new VorbisStreams.RecordingSink();
+        using FileStream stream = File.OpenRead(Path.Combine(Fixtures.FixtureDirectory, "dts/xbr-tones.dts"));
+        Analyzer.CreateDefault().Analyze("tones.dts", stream, new AnalysisOptions { Decoding = new DecodeOptions { Output = _ => sink } });
+
+        double[] core = [1125, 2625, 4125, 5625, 7125];
+        double[] added = [9375, 10875, 12375, 13875, 15375];
+        for (int channel = 0; channel < 5; channel++)
+        {
+            float[] samples = [.. sink.Blocks.SelectMany(b => b.Channels[channel]).Skip(1024)];
+            foreach (double[] frequencies in new[] { core, added })
+            {
+                double[] levels = [.. frequencies.Select(f => Level(samples, f))];
+                Assert.True(levels[channel] > 5e-4, $"channel {channel} has no tone of its own at {frequencies[channel]} Hz");
+                Assert.All(levels.Where((_, i) => i != channel), level => Assert.True(level < levels[channel] / 100, $"channel {channel} holds another channel's tone"));
+            }
+        }
+    }
+
+    // A unit whose XBR cannot be read is decoded from its core, and left out of the measurements with the filter bank's history after it.
+    [Theory]
+    [InlineData("dts/xbr-unreadable.dts", 1)]
+    [InlineData("dts/xbr-lost-frame.dts", 3)]
+    public void AUnitWhoseXbrCannotBeReadIsNotMeasured(string name, int units)
+    {
+        using FileStream stream = File.OpenRead(Path.Combine(Fixtures.FixtureDirectory, name));
+        var options = new AnalysisOptions { Decoding = new DecodeOptions { Measure = new MeasureOptions() } };
+        StreamInfo info = Assert.Single(Analyzer.CreateDefault().Analyze(Path.GetFileName(name), stream, options).Streams);
+        StreamMeasurements m = Assert.IsType<StreamMeasurements>(info.Measurements);
+        Assert.Equal((0, units, units * (1024 + 480)), ((int)m.LostSamples, (int)m.Gaps, (int)m.WithheldSamples));
+        Assert.Equal(info.Samples, m.Samples + m.WithheldSamples);
+    }
+
+    // Beside X96 in the core frame XBR is not added: the samples are those of the core and X96, and the report says so.
+    [Fact]
+    public void XbrBesideX96InTheCoreFrameIsNotDecodedAndSaidSo()
+    {
+        static float[][] Samples(string name, out Report report)
+        {
+            var sink = new VorbisStreams.RecordingSink();
+            using FileStream stream = File.OpenRead(Path.Combine(Fixtures.FixtureDirectory, name));
+            report = Analyzer.CreateDefault().Analyze(Path.GetFileName(name), stream, new AnalysisOptions { Decoding = new DecodeOptions { Output = _ => sink } });
+            return [.. Enumerable.Range(0, 6).Select(channel => sink.Blocks.SelectMany(b => b.Channels[channel]).ToArray())];
+        }
+
+        float[][] with = Samples("dts/xbr-x96.dts", out Report report);
+        float[][] without = Samples("dts/x96-tones.dts", out _);
+        Assert.Single(report.Findings, f => f.Code == "dts.xbr-not-decoded");
+        for (int channel = 0; channel < 6; channel++)
+        {
+            Assert.Equal(without[channel].Take(4 * 2048), with[channel]);
+        }
     }
 
     private static double Level(float[] samples, double frequency, int rate = 48000)

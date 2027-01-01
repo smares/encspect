@@ -502,6 +502,7 @@ public sealed class DecoderWorkTests(ITestOutputHelper output, DecoderWorkTests.
             ("reconstruct-surround-51", "subframes-reconstruct-five-one.dts"),
             ("surround-61-xch", "xch-coded.dts"),
             ("surround-51-x96", "x96-coded-highres.dts"),
+            ("surround-51-xbr", "xbr-coded.dts"),
         })
         {
             Add("dts-" + label, () => new Case("dts-" + label, DtsCases.Repeated(file)));

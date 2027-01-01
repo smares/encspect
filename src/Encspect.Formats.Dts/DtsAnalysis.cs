@@ -376,7 +376,7 @@ internal sealed partial class DtsAnalysis
 
         _current.Regions.Add(region);
         ChooseLosslessSession(facts, layout, region);
-        WalkSubframes(facts, packed, layout, region);
+        WalkSubframes(facts, packed, layout, region, source);
         WalkLossless(facts, layout, source);
         _current.Add(layout.Offset, layout.Length, Samples(facts), facts, layout);
     }

@@ -1,0 +1,60 @@
+{
+ "description": "Six units of a 3/2 core frame with an LFE channel and XBR in the extension substream: each primary channel has one tone of the core and one that only XBR's residual adds, in subbands 12, 14, 16, 18 and 20.",
+ "length": 4254,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   709
+  ],
+  [
+   709,
+   709
+  ],
+  [
+   1418,
+   709
+  ],
+  [
+   2127,
+   709
+  ],
+  [
+   2836,
+   709
+  ],
+  [
+   3545,
+   709
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS-HD High Resolution Audio",
+   "sample_rate": 48000,
+   "channels": 6,
+   "channel_mode": "3/2",
+   "channel_layout": [
+    "front center",
+    "front left",
+    "front right",
+    "back left",
+    "back right",
+    "LFE"
+   ],
+   "samples": 6144,
+   "is_vbr": false
+  }
+ ],
+ "fields": {},
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": true,
+  "libdca": false,
+  "skip": {
+   "libdca": "libdca 0.0.7 reads the core alone"
+  }
+ }
+}

@@ -26,6 +26,7 @@ import random
 import struct
 import sys
 
+import dts_coded
 import dts_model as m
 import mp4_boxes as mp4
 
@@ -825,6 +826,104 @@ def build_x96():
             b"".join(parts), rows(parts), [stream("DTS 96/24", 96000, SURROUND_5_1_LEFT_RIGHT, "3/2", 8 * 2048)], [("dts.extension-missing", "X96")], crosscheck=alone)
 
 
+def xbr_unit(core, sets, channels=6, mask=0x0F, tmode_used=1, **damage):
+    """A core frame and the extension substream with XBR after it (dts_model.xbr_coded)."""
+    component = m.xbr_coded(sets, tmode_used, **damage)
+    return core + m.exss([dict(components=["xbr"], channels=channels, mask=mask, sizes={"xbr": len(component)}, raw={"xbr": component})])
+
+
+def xbr_set(bands, ssc, rows, aspf=0, dsync=0xFFFF):
+    """An XBR channel set for xbr_unit: the active subbands of its channels and its data."""
+    bits = m.Bits()
+    dts_coded.write_xbr_set(bits, bands, ssc, rows, aspf, dsync)
+    return bands, bits.align().bytes()
+
+
+def xbr_tone_set(dsync=0xFFFF):
+    """One tone of XBR for each of five channels, in the subbands 12, 14, 16, 18 and 20, which the core leaves empty."""
+    rows = []
+    for ch in range(5):
+        subband = 12 + 2 * ch
+        row = dict(abits=[0] * 22, scale0=[0] * 22, scale1=[0] * 22, transient=[0] * 22, samples=[[] for _ in range(22)])
+        row["abits"][subband], row["scale0"][subband] = 15, 72
+        row["samples"][subband] = [300, 300, -300, -300] * 8
+        rows.append(row)
+    return xbr_set([22] * 5, [4], [rows], dsync=dsync)
+
+
+def xbr_tones(frames, unreadable=(), damage=None):
+    """Frames of a 3/2 + LFE stream: a core whose primary channels each carry one tone and XBR that adds another one to each."""
+    def channel(subband):
+        row = {name: [0] * 32 for name in ("abits", "tmode", "scale0", "scale1", "pmode", "pvq", "join", "vq")}
+        row["samples"] = [[0] * 32 for _ in range(32)]
+        row["abits"][subband], row["scale0"][subband] = 15, 72
+        row["samples"][subband] = [1200, 1200, -1200, -1200] * 8
+        return row
+
+    core = [channel(1 + 2 * ch) for ch in range(5)]
+    parts = []
+    for i in range(frames):
+        lfe = [40, 40, 40, 40, -40, -40, -40, -40] * 2
+        description = dict(amode=9, lff=2, filts=0, hflag=1, rate=None, subs=[14] * 5, vqsub=[14] * 5, joinx=[0] * 5, subframes=[dict(ssc=4, channels=core, lfe=lfe, lfe_index=72)])
+        parts.append(xbr_unit(m.values_frame(description, ext=0), [xbr_tone_set(0x1234 if i in unreadable else 0xFFFF)], **((damage or {}).get(i, {}))))
+    return parts
+
+
+def xbr_coded_frames(count, ssc, xch, aspf, used):
+    """Frames whose core and XBR have content of every coding, with XCh where xch is set."""
+    selects = [[0, 1, 0, 2, 1, 0, 3, 5, 7, 1], [1, 3, 2, 0, 3, 7, 7, 6, 2, 7]]
+    core_subs = [30] * 5
+    shuff = [6, 2, 6, 4, 1]
+    parts = []
+    for i in range(count):
+        rng = random.Random(70 + i)
+        core_modes, extension_modes, extensions = [], [], []
+        if xch:
+            extensions = [m.xch(p=m.defaults(amode=9, aspf=aspf), subs=16, vqsub=15, ssc=ssc, core_subs=core_subs, channel=dict(bhuff=[1], shuff=[6], thuff=[1], sel=[selects[i % 2]]),
+                                coded=dict(seed=20 + i, adpcm=True, scale_range=(10, 60), tmode_out=extension_modes))]
+        frame = m.core_frame(coded=True, seed=1 + i, amode=9, nch=5, rate=29, lff=2, pcmr=0b101 if xch else 0b000, filts=0, ext_id=0, ext=1 if xch else 0, extensions=extensions,
+                             subs=[28] * 5, vqsub=[26] * 5, bhuff=[1, 2, 5, 6, 0], shuff=shuff, thuff=[0, 1, 2, 3, 0], sel=[selects[0], selects[1], selects[0], selects[1], selects[0]],
+                             ssc=ssc, nblks=8 * sum(ssc) - 1, aspf=aspf, adpcm=True, scale_range=(10, 30), tmode_out=core_modes)
+        bands = [32, 20, 32, 25, 12]
+        flag = used(i)
+        sets = [xbr_set(bands, ssc, [dts_coded.xbr_rows(rng, bands, n, core_modes[sf], shuff, flag) for sf, n in enumerate(ssc)], aspf)]
+        if xch:
+            sets.append(xbr_set([24], ssc, [dts_coded.xbr_rows(rng, [24], n, extension_modes[sf], [6], flag) for sf, n in enumerate(ssc)], aspf))
+        parts.append(xbr_unit(frame, sets, channels=7 if xch else 6, mask=0x1F if xch else 0x0F, tmode_used=flag))
+    return parts
+
+
+def build_xbr():
+    """Streams with XBR whose subbands carry audio, and streams in which it cannot be read or is not decoded (docs/design/dts-extension-decoders.md)."""
+    ffmpeg_decodes = cc(libdca=False, skip={"libdca": "libdca 0.0.7 reads the core alone"})
+    hr = "DTS-HD High Resolution Audio"
+    parts = xbr_tones(6)
+    fixture("xbr-tones", ".dts", "Six units of a 3/2 core frame with an LFE channel and XBR in the extension substream: each primary channel has one tone of the core and one that only XBR's residual adds, in subbands 12, 14, 16, 18 and 20.",
+            b"".join(parts), rows(parts), [stream(hr, 48000, SURROUND_5_1, "3/2", 6 * 1024)], [], crosscheck=ffmpeg_decodes)
+
+    # The transient flag is clear in every third frame.
+    parts = xbr_coded_frames(12, [2, 1, 1], False, 0, lambda i: 0 if i % 3 == 2 else 1)
+    fixture("xbr-coded", ".dts", "Twelve units of a 3/2 core frame and XBR with content: every quantizer of XBR (block codes and linear samples), both scale factor tables, transient modes taken from the core (the flag clear in every third unit) and "
+            "residuals in subbands the core leaves empty.", b"".join(parts), rows(parts), [stream(hr, 48000, SURROUND_5_1, "3/2", 12 * 1024, vbr=True)], [], crosscheck=ffmpeg_decodes)
+
+    parts = xbr_coded_frames(8, [4, 2, 2], True, 1, lambda i: 1)
+    fixture("xbr-coded-xch", ".dts", "Eight units of a 6.1 stream: a core frame with XCh and XBR whose two channel sets hold the core's channels and XCh's, with a synchronization word after every subsubframe.",
+            b"".join(parts), rows(parts), [stream(hr, 48000, SURROUND_6_1, "3/2", 8 * 2048, vbr=True)], [], crosscheck=ffmpeg_decodes)
+
+    alone = {"ffprobe": False, "decode": False, "libdca": False, "skip": {key: "ffmpeg and libdca treat a damaged XBR extension differently." for key in ("ffprobe", "decode", "libdca")}}
+    parts = xbr_tones(8, unreadable={3})
+    fixture("xbr-unreadable", ".dts", "Eight units of xbr-tones, the fourth with a subframe of XBR that does not end with the word 0xFFFF: that unit is decoded from its core and left out of the measurements.",
+            b"".join(parts), rows(parts), [stream(hr, 48000, SURROUND_5_1, "3/2", 8 * 1024)], [("dts.subframe-sync", "XBR subframe 1")], crosscheck=alone)
+
+    parts = xbr_tones(8, damage={0: {"bad_sync": True}, 2: {"bad_crc": True}, 4: {"bad_sync": True}})
+    fixture("xbr-lost-frame", ".dts", "Eight units of xbr-tones, the first and the fifth with a damaged XBR sync word and the third with a header CRC-16 that fails: one stream, whose three units are decoded from their core.",
+            b"".join(parts), rows(parts), [stream(hr, 48000, SURROUND_5_1, "3/2", 8 * 1024)], [("dts.component-sync", "XBR"), ("dts.crc-mismatch", "XBR frame header's CRC-16")], crosscheck=alone)
+
+    parts = [xbr_unit(frame, [xbr_tone_set()]) for frame in x96_tones(4)]
+    fixture("xbr-x96", ".dts", "Four units of x96-tones with XBR in the extension substream: XBR is not decoded beside X96 in the core frame, and the report says so.",
+            b"".join(parts), rows(parts), [stream(hr, 96000, SURROUND_5_1_LEFT_RIGHT, "3/2", 4 * 2048)], [], crosscheck=alone)
+
+
 def patch_xch(frame, bit, width, value):
     """The frame with a field of XCh's audio header (Table 6-18) overwritten: bit counts from the sync word."""
     at = frame.rindex(bytes([0x5A, 0x5A, 0x5A, 0x5A]))
@@ -1357,6 +1456,7 @@ def main():
     build_coded()
     build_xch()
     build_x96()
+    build_xbr()
     import dts_lossless_fixtures
     api = dict(fixture=fixture, rows=rows, cc=cc, stream=stream, xch_tones=xch_tones)
     dts_lossless_fixtures.build(api)
