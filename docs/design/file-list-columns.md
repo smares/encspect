@@ -92,7 +92,7 @@ Read from the source of `TableView` in Avalonia 12.2.2 (MIT) and its package doc
 - Name takes the room left over, until you drag it. That stays.
 - A width you drag is saved, and comes back with the next start. Today it is lost when the window closes.
 - **Fit Columns to Window** (View menu and header menu) shrinks or widens the shown columns in proportion to fill the list's width, never below what a header needs. If that is not enough, the list still scrolls.
-- **The default set fits the default window.** Name, Format, Codec, Duration, Bitrate, Sample Rate, Channel Layout, Encoder and Findings take 1,128 px of 1,179, so Name gets the other 51 or what a scroll bar leaves of them. Channel Mode, Written by, Tags and Protection are left out (462 px). See [decision 1](#decisions-of-the-lead).
+- **The default set fits the default window.** Name, Format, Codec, Duration, Bitrate, Sample Rate, Channel Layout, Encoder and Findings take 1,175 px of 1,179 with the default font, so Name gets the other 4. Step 1 narrowed Format, Codec, Encoder and the spacing of the findings counts for it, since several headers need more than their set widths. Channel Mode, Written by, Tags and Protection are left out. See [decision 1](#decisions-of-the-lead).
 - With a wider system font the headers' needs can be larger, and the list scrolls. That is the rule of today.
 
 ### Keyboard and screen readers
@@ -117,7 +117,7 @@ In `settings.json`, a new field:
 ```
 
 - **Absent** while the user has changed nothing, so a later version's default set reaches them.
-- **IDs are fixed** (`sample-rate`, `tag-artist`), in kebab case, and never the header's text. `Width` stands only where the user dragged.
+- **IDs are fixed** (`sample-rate`, `tag-artist`), in kebab case, and never the header's text. `Width` stands only where the user dragged, or on every shown column after Fit Columns to Window.
 - **Settings written by another version:**
   - A new column appears under Available Columns. It is never added to a list the user made.
   - A renamed column keeps its ID, so nothing happens but the new header.
@@ -454,7 +454,24 @@ Decided on 2027-01-01, each as recommended:
 
 ## What is not known
 
-- How smoothly the grid scrolls with 50 or more columns: nothing was built for this design. Step 1 measures it.
-- How long a cache of 150,000 entries takes to read, and its memory. Step 1 measures both.
+- How smoothly the grid scrolls with 50 or more columns: step 1 measured 35 (below). Steps 3 and 5 add the rest.
 - Whether four files at a time is best on machines with more cores, and on hard disks.
 - How often tags disagree in real libraries; the 73 files looked at are samples.
+
+## Measured in step 1
+
+Taken in the headless tests, with software drawing, on a busy 4-core Linux machine, so the times are upper figures.
+
+- **Scrolling,** 3,000 rows in a window of 1,400 by 800 px:
+
+  | | 9 columns | all 35 columns |
+  |---|---|---|
+  | A page at once (layout) | 37 to 39 ms | 120 to 155 ms |
+  | Three rows, as a wheel step (layout and drawing) | about 23 ms | about 31 ms |
+
+  A page jump with every column shown can be noticed; scrolling by wheel stays smooth.
+- **A cache of 150,000 entries** (paths of about 76 characters, no stated levels):
+  - 53 MB on disk, about 350 bytes a file;
+  - read in 0.4 to 0.7 s, once, when first needed;
+  - about 150 MB of memory while the window is open, about 1 kB a file;
+  - written in 0.5 s, so the delay before a write grows to 3.4 minutes.
