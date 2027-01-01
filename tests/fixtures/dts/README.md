@@ -132,7 +132,7 @@ Back to the [index of the folders](../README.md).
   - Alongside: [manifest](core-crc-words.expected.json), [report](core-crc-words.report.json).
 - [`core-joint-xch.dts`](core-joint-xch.dts): DTS; origin not recorded.
   - Four 3/2 core frames with joint intensity coding and the XCh extension, whose own audio header has none.
-  - Alongside: [manifest](core-joint-xch.expected.json), [report](core-joint-xch.report.json).
+  - Alongside: [manifest](core-joint-xch.expected.json), [report](core-joint-xch.report.json), [decode golden](core-joint-xch.decode.json).
 - [`core-mono-11k.dts`](core-mono-11k.dts): DTS; origin not recorded.
   - Eight mono core frames of 256 samples at 11.025 kHz.
   - Alongside: [manifest](core-mono-11k.expected.json), [report](core-mono-11k.report.json).
@@ -525,7 +525,7 @@ Back to the [index of the folders](../README.md).
   - Alongside: [manifest](xbr-bad-crc.expected.json), [report](xbr-bad-crc.report.json).
 - [`xch.dts`](xch.dts): DTS; origin not recorded.
   - Four 3/2 core frames with an XCh extension for a back center channel (DTS-ES 6.1).
-  - Alongside: [manifest](xch.expected.json), [report](xch.report.json).
+  - Alongside: [manifest](xch.expected.json), [report](xch.report.json), [decode golden](xch.decode.json).
 - [`xch-begins.dts`](xch-begins.dts): DTS; origin not recorded.
   - Three 3/2 frames, then three 6.1 frames: two streams.
   - Alongside: [manifest](xch-begins.expected.json), [report](xch-begins.report.json).

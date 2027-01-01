@@ -425,6 +425,11 @@ MEDIAINFO_READS_OTHERWISE["stereo-coding-dual-mono"] = {"channel layout": "Media
 MEDIAINFO_READS_OTHERWISE["stereo-coding-left-total"] = {"channel layout": "MediaInfo gives AMODE 4 (left total, right total) no channel layout, as it gives the Lt/Rt lossless asset none; the analyzer reports front left and "
     "front right for the pair (" + MEASURED + ")"}
 
+MEDIAINFO_READS_OTHERWISE["xch-lost-long-start"] = dict.fromkeys(["commercial name", "channels", "channel layout"], "MediaInfo reports one 6.1 stream by the frame header, where the analyzer's "
+    "first stream is the core of the frames without XCh (" + MEASURED + ")")
+MEDIAINFO_READS_OTHERWISE["xch-lost-start"] = {"commercial name": "MediaInfo names the file DTS-ES by the header flags where the first frame's XCh cannot be read (" + MEASURED + ")"}
+MEDIAINFO_READS_OTHERWISE["xch-sync-word"] = {"channel layout": "MediaInfo gives a stereo core with XCh no channel layout (" + MEASURED + ")"}
+
 # MediaInfo's commercial names (File_Dts.cpp, Streams_Fill) for the analyzer's codec names.
 COMMERCIAL = {"DTS": "DTS", "DTS-ES": "DTS-ES Discrete", "DTS 96/24": "DTS 96/24", "DTS Express": "DTS Express",
               "DTS-HD Master Audio + DTS:X": "DTS-HD MA + DTS:X", "DTS-HD Master Audio + DTS:X IMAX": "DTS-HD MA + IMAX Enhanced"}
