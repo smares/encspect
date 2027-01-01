@@ -591,10 +591,10 @@ public sealed class ColumnsTests : IDisposable
     [AvaloniaFact]
     public void RendersTheListWithSubfolders()
     {
-        const string album = "The Beatles/1969 - Abbey Road (Remastered 2019)";
-        _folder.Copy(Fixtures.Mpeg("external-lame-cbr128-joint.mp3"), album + "/01 - Come Together.mp3");
-        _folder.Copy(Fixtures.Mpeg("external-lame-vbr-v2.mp3"), album + "/07 - Here Comes the Sun.mp3");
-        _folder.Copy(Fixtures.Mpeg("damaged-bitrate.mp3"), "Nirvana/Nevermind/01 - Smells Like Teen Spirit.mp3");
+        const string album = "The Harbor Lamps/1974 - Paper Lanterns (Remastered 2020)";
+        _folder.Copy(Fixtures.Mpeg("external-lame-cbr128-joint.mp3"), album + "/01 - Morning Ferry.mp3");
+        _folder.Copy(Fixtures.Mpeg("external-lame-vbr-v2.mp3"), album + "/07 - Before the Tide Turns.mp3");
+        _folder.Copy(Fixtures.Mpeg("damaged-bitrate.mp3"), "Quillon/Undertow/01 - Salt on the Window Panes.mp3");
         _folder.Copy(Fixtures.Flac("external-16-6ch.flac"), "surround.flac");
         var main = new MainWindow(Analyzer.CreateDefault(), new Settings(), new MainViewModel(Analyzer.CreateDefault(), roots: [])) { Width = 1400, Height = 400 };
         _main = main;
