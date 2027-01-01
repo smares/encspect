@@ -138,12 +138,8 @@ internal sealed partial class DtsAnalysis
             return;
         }
 
-        DecodeFeed? feed = stream.Feed;
-        SampleBuffers lent = feed is { IsDecoding: true } && !layout.IsCut && !layout.IsTruncated ? feed.Lend(audio) : default;
-        SubframeWalk walk = _walker.Walk(packed, facts.CoreDataStart, facts.CoreDataEnd, audio, lent, Cancellation);
+        SubframeWalk walk = WalkCore(stream.Feed, facts, audio, packed, layout, FailsContainerCheck);
         facts.Walk = walk;
-        // The decoder reads what the walk stored, whole frames only: the subframes' samples must be those the header counts.
-        feed?.Frame(layout.Offset, layout.Length, facts.Core.Samples, !lent.IsEmpty && walk.IsComplete && walk.Samples == audio.Blocks && !layout.IsCut && !layout.IsTruncated, FailsContainerCheck);
         if (walk.Problem == WalkProblem.None || layout.IsCut || layout.IsTruncated)
         {
             return;
@@ -159,21 +155,55 @@ internal sealed partial class DtsAnalysis
         OnIssue(issue, "Core Audio Data", facts.CoreDataStart, facts.CoreDataEnd, $"subframe {Counts.Number(walk.ProblemSubframe + 1)}: {walk.ProblemDetail}", false);
     }
 
-    // The core's session, with the units that passed before it handed over as not read.
+    private SubframeWalk WalkCore(DecodeFeed? feed, UnitFacts facts, CoreAudioHeader audio, byte[] packed, UnitLayout layout, bool failsContainerCheck)
+    {
+        bool isWhole = !layout.IsCut && !layout.IsTruncated;
+        SampleBuffers lent = feed is { IsDecoding: true } && isWhole ? feed.Lend(audio) : default;
+        SubframeWalk walk = _walker.Walk(packed, facts.CoreDataStart, facts.CoreDataEnd, audio, lent, Cancellation);
+        // The decoder reads what the walk stored, whole frames only: the subframes' samples must be those the header counts.
+        feed?.Frame(layout.Offset, layout.Length, facts.Core.Samples, !lent.IsEmpty && walk.IsComplete && walk.Samples == audio.Blocks && isWhole, failsContainerCheck);
+        return walk;
+    }
+
+    private void StartPassedCore(DtsStream stream)
+    {
+        PassedUnit first = stream.Passed[0];
+        stream.Feed = CoreFeed(stream, StreamNode(first.Region, first.Layout), first.Layout.Offset);
+    }
+
+    // The core's session, with the units that passed before it taken over: their core frames are walked again, into the session's planes.
     private DecodeFeed CoreFeed(DtsStream stream, Node streamNode, long offset, int primaryChannels = 0)
     {
-        int primary = Tables.CoreChannels(stream.Key.Amode) is > 0 and var channels ? channels : Math.Max(1, primaryChannels > 0 ? primaryChannels : stream.UnreadCore.PrimaryChannels);
+        int primary = Tables.CoreChannels(stream.Key.Amode) is > 0 and var channels ? channels : Math.Max(1, primaryChannels > 0 ? primaryChannels : stream.Passed.LastOrDefault()?.Facts.PrimaryChannels ?? 0);
         var feed = new DecodeFeed(_context, streamNode, stream.Key.Amode, Math.Min(primary, 8), stream.Key.HasLfe, stream.Key.SampleRate);
-        if (_hasLoss || _streams.Count > 1)
+        if (stream.Passed.Count == 0 && (_hasLoss || _streams.Count > 1))
         {
             feed.Gap();
         }
 
-        for (int unit = 0; unit < stream.UnreadUnits; unit++)
+        foreach (PassedUnit unit in stream.Passed)
         {
-            feed.Frame(offset, 0, stream.UnreadCore.Samples, false);
+            if (unit.FollowsGap)
+            {
+                feed.Gap();
+            }
+
+            if (unit.Packed is { } packed && unit.Facts.Audio is { } audio && unit.Facts.CoreDataEnd > unit.Facts.CoreDataStart)
+            {
+                WalkCore(feed, unit.Facts, audio, packed, unit.Layout, unit.FailsContainerCheck);
+            }
+            else
+            {
+                feed.Frame(unit.Layout.Offset, unit.Layout.Length, unit.Facts.Core.Samples, false);
+            }
         }
 
+        if (stream.IsLossPending)
+        {
+            feed.Gap();
+        }
+
+        stream.Passed.Clear();
         return feed;
     }
 
@@ -199,6 +229,10 @@ internal sealed partial class DtsAnalysis
         _hasLoss = true;
         _current?.Feed?.Gap();
         _current?.LosslessFeed?.Gap();
+        if (_current is not null)
+        {
+            _current.IsLossPending = true;
+        }
     }
 
     // Set from the first unit that is missing on: a decoding that starts after it, or after a stream of another configuration, does not start at the stream's beginning.
@@ -409,6 +443,12 @@ internal sealed partial class DtsAnalysis
             return;
         }
 
+        if (_current is { IsAwaitingLossless: true } awaiting && changed)
+        {
+            // The stream ends while it waits: its core session takes over what it passed by, before the next stream's session starts.
+            StartPassedCore(awaiting);
+        }
+
         if (_current is null || changed)
         {
             _current = new DtsStream(key, index);
@@ -420,7 +460,7 @@ internal sealed partial class DtsAnalysis
         }
 
         _current.Regions.Add(region);
-        ChooseLosslessSession(facts, layout, region, Samples(facts));
+        ChooseLosslessSession(facts, packed, layout, region);
         WalkSubframes(facts, packed, layout, region);
         WalkLossless(facts, layout, source);
         _current.Add(layout.Offset, layout.Length, Samples(facts), facts, layout);

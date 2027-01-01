@@ -111,6 +111,7 @@ public class DtsLosslessDecoderTests
     [InlineData("dts/xll-coded/residual-coded.dts", "coded against the lossy core")]
     [InlineData("dts/xll-coded/sets-differ.dts", "differ in sampling frequency, resolution or storage width")]
     [InlineData("dts/xll-coded/nine-channels.dts", "more than three channel sets or more than eight channels")]
+    [InlineData("dts/xll-coded/no-channel-mask.dts", "a channel set has no channel mask")]
     public void AStreamTheDecoderRefusesSaysWhy(string name, string reason)
     {
         (Report report, _) = Decode(name);
@@ -128,11 +129,39 @@ public class DtsLosslessDecoderTests
     {
         (Report report, _) = Decode(name);
 
-        Assert.DoesNotContain(report.Findings, f => f.Code is "dts.lossless-not-decoded" or "decode.not-possible" or "decode.failed");
+        Assert.DoesNotContain(report.Findings, f => f.Code is "decode.not-possible" or "decode.failed");
+        // The unit passed by is counted with its reason, as one the running decoder cannot take is.
+        Finding passed = Assert.Single(report.Findings, f => f.Code == "dts.lossless-not-decoded");
+        Assert.Contains("A lossless frame is not decoded (the lossless headers cannot be read", passed.Message, StringComparison.Ordinal);
         StreamInfo stream = Assert.Single(report.Streams);
         Assert.False(stream.Verification!.IsLossy);
         Assert.Equal(2560, stream.Verification.DecodedSamples);
         Assert.Equal(512, stream.Measurements!.LostSamples);
+    }
+
+    // A stream with a core waits at most four units for lossless headers it can read. What it passes by goes to the decoder it then takes: the core's session gets the
+    // core frames, the lossless session counts them lost, at its own sampling frequency.
+    [Theory]
+    [InlineData("headers-damaged-all-beside-core", true, 1536, 0)]
+    [InlineData("headers-damaged-five-beside-core", true, 4096, 0)]
+    [InlineData("first-header-damaged-residual-beside-core", true, 3072, 0)]
+    [InlineData("headers-damaged-two-beside-core", false, 2048, 1024)]
+    [InlineData("first-header-damaged-96k-beside-core", false, 5120, 1024)]
+    [InlineData("first-set-header-damaged", false, 2560, 512)]
+    public void TheUnitsPassedByGoToTheDecoderThatIsChosen(string name, bool isLossy, long decoded, long lost)
+    {
+        (Report report, _) = Decode($"dts/xll-coded/{name}.dts");
+
+        StreamInfo stream = Assert.Single(report.Streams);
+        Assert.Equal(isLossy, stream.Verification!.IsLossy);
+        Assert.Equal(decoded, stream.Verification.DecodedSamples);
+        Assert.Equal(lost, stream.Measurements!.LostSamples);
+        Finding[] findings = [.. report.Findings.Where(f => f.Code == "dts.lossless-not-decoded")];
+        Assert.Equal(isLossy || lost > 0 ? 1 : 0, findings.Length);
+        if (lost > 0)
+        {
+            Assert.Contains("lossless headers cannot be read", findings[0].Message, StringComparison.Ordinal);
+        }
     }
 
     // A change from the fourth of six units on that the running decoder cannot take: those units are lost, and one finding counts them and says why.

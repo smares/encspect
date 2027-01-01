@@ -76,6 +76,8 @@ class ChannelSet:
         # What the header states where it differs from what the residuals were made with (damage).
         self.stated_orig = None
         self.stated_adaptive = None
+        # Without a channel mask the sub-header states a position for each channel in its place (25 bits each, left at 0 here).
+        self.states_mask = True
 
     @property
     def channels(self):
@@ -259,8 +261,11 @@ def _set_header(s, hier_offset, mask_bits, size_bits, lsb_size, scalable):
         count = m.DMIX_PRIMARY_CHANNELS[s.dmix.get("type", 1)] * n if s.primary else hier_offset * (n + 1)
         for _ in range(count):
             bits.put(0, 9)
-    bits.put(1, 1)  # bChMaskEnabled
-    bits.put(s.mask, mask_bits)
+    bits.put(1 if s.states_mask else 0, 1)  # bChMaskEnabled
+    if s.states_mask:
+        bits.put(s.mask, mask_bits)
+    else:
+        bits.put(0, 25 * n)
     assert s.rate <= 96000
     orig = s.stated_orig or s.orig
     pairwise = orig is not None or any(s.pairs)

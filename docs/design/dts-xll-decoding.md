@@ -193,7 +193,7 @@ The result is the plane of the set: integers at the source resolution. [The seam
 9. a decoding delay above 0, or a frame that does not start in its unit;
 10. storage other than 16, 20 or 24 bits: no run has checked it (as built; the design said above 24).
 
-Added in the review of the built decoder, checked after line 3: more than one primary set; a first set that is not primary; several sets of which one is not hierarchical (FFmpeg's decoder, run as a program, gives no samples of such streams); two sets whose channel masks name the same loudspeaker.
+Added in the review of the built decoder, checked after line 3: more than one primary set; a first set that is not primary; several sets of which one is not hierarchical (FFmpeg's decoder, run as a program, gives no samples of such streams); two sets whose channel masks name the same loudspeaker; a loudspeaker feed set without a channel mask (FFmpeg gives no samples of it either).
 
 As built, the reason for line 9 is the delay alone: a frame that does not start in its unit has no sync word there, and the parser reports that.
 
@@ -272,7 +272,7 @@ They go into the DTS table of [coding-graphs.md](coding-graphs.md#the-survey) as
 | `dts.lossless-data-invalid` (new) | warning | a segment's codes run past its end, do not fill it, or hold an impossible value; names set and segment |
 | `dts.lossless-inconsistent` (exists) | as now | also an original order that is no permutation, a reflection index without an entry |
 | `dts.crc-mismatch` (exists) | as now | also a band CRC |
-| `dts.lossless-not-decoded` (new) | info | a stream with a core whose extension step 1 refuses |
+| `dts.lossless-not-decoded` (new) | info; warning | info: a stream with a core whose extension step 1 refuses. Warning: lossless frames the running lossless decoder does not take, those passed by before it was chosen included, counted per reason |
 | `decode.not-possible` (host) | info | the same without a core |
 
 - One finding per kind and frame, folded by the parser's existing counting for repeated issues.

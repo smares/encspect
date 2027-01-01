@@ -24,15 +24,16 @@ internal sealed partial class DtsAnalysis
         return refusal ?? (isReadable ? null : UnreadableHeaders);
     }
 
-    private const string UnreadableHeaders = "its lossless headers cannot be read or state values that no frame can have";
+    private const string UnreadableHeaders = "the lossless headers cannot be read or state values that no frame can have";
 
     // The units a stream with a core waits at most for lossless headers that can be read before it takes the core's decoder.
     private const int MaxDeferredUnits = 4;
 
-    // A stream has one session, chosen at the first unit whose lossless headers can be read (their CRC-16 words hold); the units before count as not read. A stream
-    // without a core takes the lossless session then, which decodes or says why it cannot. A stream with a core takes the lossless session where that frame can be
-    // decoded, and the core's otherwise, also where no headers can be read in its first MaxDeferredUnits units.
-    private void ChooseLosslessSession(UnitFacts facts, UnitLayout layout, Region region, int samples)
+    // A stream has one session, chosen at the first unit whose lossless headers can be read (their CRC-16 words hold). A stream without a core takes the lossless
+    // session then, which decodes or says why it cannot, and the units before count as not read. A stream with a core takes the lossless session where that frame
+    // can be decoded, and the core's otherwise, also where no headers can be read in its first MaxDeferredUnits units; the core's session takes the core frames of the
+    // units passed by, the lossless session counts them lost.
+    private void ChooseLosslessSession(UnitFacts facts, byte[]? packed, UnitLayout layout, Region region)
     {
         DtsStream stream = _current!;
         AssetFacts? asset = LosslessAsset(facts);
@@ -52,9 +53,10 @@ internal sealed partial class DtsAnalysis
 
             if (!isReadable && stream.UnreadUnits < MaxDeferredUnits)
             {
-                stream.UnreadUnits++;
-                stream.UnreadSamples = samples;
-                stream.UnreadCore = (facts.Core.Samples, facts.PrimaryChannels);
+                bool followsGap = stream.IsLossPending || (stream.Passed.Count == 0 && (_hasLoss || _streams.Count > 1));
+                stream.Passed.Add(new PassedUnit(facts, packed, layout, region, FailsContainerCheck, followsGap));
+                stream.IsLossPending = false;
+                Pass();
                 return;
             }
 
@@ -69,8 +71,7 @@ internal sealed partial class DtsAnalysis
 
         if (!isReadable)
         {
-            stream.UnreadUnits++;
-            stream.UnreadSamples = samples;
+            Pass();
             return;
         }
 
@@ -78,18 +79,33 @@ internal sealed partial class DtsAnalysis
             ? XllFeed.Decoding(_context, StreamNode(region, layout), asset!.XllSets, asset.SpeakerMask)
             : XllFeed.Refused(_context, StreamNode(region, layout), asset!.XllSets.Sum(s => s.Channels), reason));
 
+        void Pass()
+        {
+            stream.UnreadUnits++;
+            stream.UnreadFacts = facts;
+            if (!layout.IsCut && !layout.IsTruncated)
+            {
+                stream.UnreadOffset = stream.UnreadWhole == 0 ? layout.Offset : stream.UnreadOffset;
+                stream.UnreadWhole++;
+            }
+        }
+
         void Start(XllFeed feed)
         {
             stream.LosslessFeed = feed;
-            if (_hasLoss || _streams.Count > 1)
-            {
-                feed.Gap();
-            }
-
             for (int unit = 0; unit < stream.UnreadUnits; unit++)
             {
-                feed.Frame(layout.Offset, 0, stream.UnreadSamples, false);
+                // At the session's sampling frequency, which a core stream's sets may double.
+                UnitFacts passed = unit < stream.Passed.Count ? stream.Passed[unit].Facts : stream.UnreadFacts!;
+                feed.Frame(layout.Offset, 0, feed.SampleRate > 0 ? LosslessSamples(passed, feed.SampleRate) : Samples(passed), false);
             }
+
+            if (feed.IsDecoding && stream.UnreadWhole > 0)
+            {
+                stream.CountLosslessLost(UnreadableHeaders, stream.UnreadOffset, stream.UnreadWhole);
+            }
+
+            stream.Passed.Clear();
         }
     }
 

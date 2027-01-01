@@ -207,6 +207,34 @@ def build(api):
         coded(name, f"Six units{extra} whose first lossless common header fails its CRC-16 with a version bit flipped.", lambda u: [stereo(u)], count=6, core=core, patch=flip_version,
               md5=False, findings=[("dts.crc-mismatch", "header CRC-16 (8.3.1) fails"), ("dts.reserved-value", "XLL version")], check=lambda s, manifest=starts: manifest)
 
+    # Lossless headers that fail their CRC-16 in the first units of a stream with a core: the stream waits at most four units for headers it can read, and what
+    # it passes by goes to the decoder it then takes (the core's session gets the core frames, the lossless session counts them lost).
+    def flip_in(units, set_crc=False):
+        def patch(unit, frame):
+            if unit not in units:
+                return frame
+            # The common header's version bit, or the last byte of the CRC-16 of the first channel set sub-header, which follows it.
+            start = (((frame[4] & 0x0F) << 4) | (frame[5] >> 4)) + 1
+            at = start + ((frame[start] << 2) | (frame[start + 1] >> 6)) if set_crc else 4
+            return frame[:at] + bytes([frame[at] ^ 0x40]) + frame[at + 1:]
+        return patch
+
+    damaged_findings = [("dts.crc-mismatch", "header CRC-16 (8.3.1) fails"), ("dts.reserved-value", "XLL version")]
+    for name, description, count, units, options, more in (
+            ("headers-damaged-all-beside-core", "Three units beside a core whose lossless common headers all fail their CRC-16.", 3, range(3), {}, {}),
+            ("headers-damaged-two-beside-core", "Six units beside a core whose first two lossless common headers fail their CRC-16.", 6, range(2), {}, {}),
+            ("headers-damaged-five-beside-core", "Eight units beside a core whose first five lossless common headers fail their CRC-16.", 8, range(5), {}, {}),
+            ("first-header-damaged-96k-beside-core", "Six units of 96 kHz lossless sets beside a 48 kHz core whose first lossless common header fails its CRC-16.", 6, range(1),
+             dict(rate=96000, samples=1024), dict(samples=9)),
+            ("first-header-damaged-residual-beside-core", "Six units beside a core whose sets are coded against it and whose first lossless common header fails its CRC-16.",
+             6, range(1), dict(residual=0), {})):
+        manifest = crosscheck(cc, core=True, decode=False, ffprobe=False, skip={"decode": "headers are damaged", "ffprobe": "headers are damaged"})
+        coded(name, description, lambda u, options=options: [stereo(u, **options)], count=count, core=True, patch=flip_in(units), md5=False,
+              findings=damaged_findings, check=lambda s, manifest=manifest: manifest, **more)
+    manifest = crosscheck(cc, core=False, decode=False, ffprobe=False, skip={"decode": "a header is damaged", "ffprobe": "a header is damaged"})
+    coded("first-set-header-damaged", "Six units whose first channel set sub-header fails its CRC-16 with a bit of the CRC-16 flipped.", lambda u: [stereo(u)], count=6,
+          patch=flip_in(range(1), set_crc=True), md5=False, findings=[("dts.crc-mismatch", "sub-header CRC-16 (8.3.2) fails")], check=lambda s, manifest=manifest: manifest)
+
     # What the running lossless decoder cannot take from the fourth of six units on: those units are lost, and a finding says why.
     changed = crosscheck(cc, decode=False, ffprobe=False, skip={"decode": "the units change in mid-stream", "ffprobe": "the units change in mid-stream"})
     for name, description, options, later, more in (
@@ -276,6 +304,15 @@ def build(api):
     coded("nine-channels", "Three units of two lossless sets without a core, of eight channels and of one: more channels than the analyzer decodes.",
           lambda u: [xll.ChannelSet([xll.signal(512, 24, u * 9 + c) for c in range(8)], 0x627 | 0x180),
                      xll.ChannelSet([xll.signal(512, 24, u * 9 + 8)], 1 << 6, primary=False)], md5=False, check=nine_channels_check())
+    def unmasked(u):
+        sets = [stereo(u)]
+        sets[0].states_mask = False
+        return sets
+
+    coded("no-channel-mask", "Three units without a core whose channel set states no channel mask.", unmasked, md5=False,
+          check=crosscheck(cc, decode=False, ffprobe=False, skip={"decode": "ffmpeg decodes no sample of a set without a channel mask",
+                                                                  "ffprobe": "ffmpeg decodes no sample of a set without a channel mask"}),
+          findings=[])
     coded("decoding-delay", "Three units whose asset descriptor states a decoding delay of one frame for the lossless decoder.", lambda u: [stereo(u)], core=True, md5=False, delay=1)
 
     # Damage.

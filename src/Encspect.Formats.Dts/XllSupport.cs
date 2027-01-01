@@ -41,6 +41,12 @@ internal static class XllSupport
             return "it has several channel sets and one of them is not hierarchical";
         }
 
+        // A loudspeaker feed without a mask would take its speakers from the asset's; FFmpeg gives no sample of such a set.
+        if (sets.Any(s => s.IsLoudspeaker && !s.HasChannelMask))
+        {
+            return "a channel set has no channel mask";
+        }
+
         uint named = 0;
         foreach (XllSetFacts set in sets.Where(s => s.HasChannelMask))
         {
