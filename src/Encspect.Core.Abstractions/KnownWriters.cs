@@ -1,3 +1,4 @@
+using System.Globalization;
 namespace Encspect.Core;
 
 // The software whose output formats the project has seen, to tell a writer claim that cannot be true of the format it stands in
@@ -47,12 +48,33 @@ public static class KnownWriters
         ["flac"] = (Flac, "FLAC"),
     };
 
-    // FAAC 3.2 added an xHE-AAC encoder (its release notes); the earlier releases write AAC only. version is the text after "faac".
-    private static bool IsFaacWithUsac(ReadOnlySpan<char> version)
+    // FAAC 3.2 added an xHE-AAC encoder (its release notes), so a text that names FAAC contradicts xHE-AAC only when it states an earlier version. rest is the text
+    // after "faac": the version is the first run of digits and dots after an optional ".exe", white space and "v"; a lone major number counts as its ".0".
+    private static bool IsFaacBeforeUsac(ReadOnlySpan<char> rest)
     {
-        ReadOnlySpan<char> rest = version.TrimStart();
+        if (rest.StartsWith(".exe", StringComparison.OrdinalIgnoreCase))
+        {
+            rest = rest[4..];
+        }
+
+        rest = rest.TrimStart();
+        if (rest.StartsWith("v", StringComparison.OrdinalIgnoreCase))
+        {
+            rest = rest[1..];
+        }
+
         int end = rest.IndexOfAnyExcept("0123456789.");
-        return Version.TryParse(end < 0 ? rest : rest[..end], out Version? stated) && stated >= new Version(3, 2);
+        ReadOnlySpan<char> digits = (end < 0 ? rest : rest[..end]).TrimEnd('.');
+        int dot = digits.IndexOf('.');
+        if (!int.TryParse(dot < 0 ? digits : digits[..dot], NumberStyles.None, CultureInfo.InvariantCulture, out int major))
+        {
+            return false;
+        }
+
+        ReadOnlySpan<char> after = dot < 0 ? default : digits[(dot + 1)..];
+        int next = after.IndexOf('.');
+        int minor = int.TryParse(next < 0 ? after : after[..next], NumberStyles.None, CultureInfo.InvariantCulture, out int value) ? value : 0;
+        return major < 3 || (major == 3 && minor < 2);
     }
 
     // What the software named by a writer's text writes, as a label such as "MPEG audio", when it is listed and writes another kind
@@ -70,7 +92,7 @@ public static class KnownWriters
         {
             if (text.StartsWith(name, StringComparison.OrdinalIgnoreCase) && EndsName(text.AsSpan(name.Length)))
             {
-                return rowKind != kind && !(kind == Usac && name == "faac" && IsFaacWithUsac(text.AsSpan(name.Length))) ? label : null;
+                return rowKind != kind && (kind != Usac || name != "faac" || IsFaacBeforeUsac(text.AsSpan(name.Length))) ? label : null;
             }
         }
 
