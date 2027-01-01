@@ -303,7 +303,8 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
                 }
             }
 
-            foreach (AssetFacts asset in facts.Substreams.SelectMany(s => s.Assets))
+            // As above: a header that fails its CRC-16 states no sampling frequency either.
+            foreach (AssetFacts asset in facts.Substreams.Where(s => s.IsCrcValid).SelectMany(s => s.Assets))
             {
                 _extensionRate = Math.Max(_extensionRate, StreamKey.RateOf(asset));
             }

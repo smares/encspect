@@ -258,6 +258,30 @@ public class DtsLosslessDecoderTests
     }
 
     // Where the extension substreams of a stream of these start.
+    // The sampling frequency of a stream is not taken from a substream header whose CRC-16 fails: every bit of one header's first 12 bytes after the sync word, flipped alone.
+    [Fact]
+    public void ASubstreamHeaderThatFailsItsCrcStatesNoSamplingFrequency()
+    {
+        const string name = "dts/xll-coded/core-residual-long.dts";
+        byte[] intact = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, name));
+        int header = Units(intact)[3];
+        List<int> wrong = [];
+        for (int bit = 32; bit < 128; bit++)
+        {
+            byte[] data = [.. intact];
+            data[header + (bit / 8)] ^= (byte)(0x80 >> (bit % 8));
+
+            (Report report, _) = Decode(name, data);
+
+            if (report.Streams.Any(s => s.SampleRate != 48000))
+            {
+                wrong.Add(bit);
+            }
+        }
+
+        Assert.Empty(wrong);
+    }
+
     private static int[] Units(byte[] data) => [.. Enumerable.Range(0, data.Length - 3).Where(i => data.AsSpan(i, 4).SequenceEqual(new byte[] { 0x64, 0x58, 0x20, 0x25 }))];
 
     // A stream with a core whose sets are not decoded keeps the core's session and says that the audio is the core's.

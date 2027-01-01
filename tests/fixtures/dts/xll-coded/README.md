@@ -6,15 +6,15 @@ A topic folder of `dts`; its scripts are those of that format.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_dts_fixtures.py`, `dts_lossless_fixtures.py`, `dts_xll_fixtures.py`, `dts_xll_encoder.py`, `make_external_dts_fixtures.py`.
 
-- Fixtures: 72.
-- With a manifest: 72, of which without a description: 0.
+- Fixtures: 75.
+- With a manifest: 75, of which without a description: 0.
 - Without a manifest: 0.
 
 Parent folder: [`dts`](../README.md).
 
 Back to the [index of the folders](../../README.md).
 
-## Origin not recorded (72)
+## Origin not recorded (75)
 
 - [`16-bit-in-16.dts`](16-bit-in-16.dts): DTS; origin not recorded.
   - Three units of a stereo set of 16 bits stored in 16, at 44100 Hz.
@@ -66,7 +66,7 @@ Back to the [index of the folders](../../README.md).
   - Alongside: [manifest](clipped-prediction.expected.json), [report](clipped-prediction.report.json).
 - [`core-overflow.dts`](core-overflow.dts): DTS; origin not recorded.
   - Six units of a loud stereo core frame and two sets of 16 bits, whose downmix codes scale the core of the first set by 100.
-  - Alongside: [manifest](core-overflow.expected.json).
+  - Alongside: [manifest](core-overflow.expected.json), [report](core-overflow.report.json).
 - [`core-residual.dts`](core-residual.dts): DTS; origin not recorded.
   - Six units of a stereo core frame with content and a lossless set of 24 bits coded against it.
   - Alongside: [manifest](core-residual.expected.json), [report](core-residual.report.json).
@@ -79,6 +79,15 @@ Back to the [index of the folders](../../README.md).
 - [`core-residual-downmix.dts`](core-residual-downmix.dts): DTS; origin not recorded.
   - Six units of a 5.1 core frame and two lossless sets for 7.1, the first coded against the core and holding the second's rear pair mixed into its side pair, which the downmix codes of the second undo; the first unit is silent.
   - Alongside: [manifest](core-residual-downmix.expected.json), [report](core-residual-downmix.report.json).
+- [`core-residual-long.dts`](core-residual-long.dts): DTS; origin not recorded.
+  - Twenty-four units of a stereo core frame with subband prediction, joint intensity coding in one and frames without predictor history or prediction among them, and a lossless set of 24 bits coded against it.
+  - Alongside: [manifest](core-residual-long.expected.json).
+- [`core-residual-long-96k.dts`](core-residual-long-96k.dts): DTS; origin not recorded.
+  - Twenty-four units of a stereo core frame with subband prediction at 48 kHz and a lossless set at 96 kHz coded against it.
+  - Alongside: [manifest](core-residual-long-96k.expected.json).
+- [`core-residual-long-in-mp4.mp4`](core-residual-long-in-mp4.mp4): MP4; origin not recorded.
+  - The units of core-residual-long in MP4 with a dtsh sample entry.
+  - Alongside: [manifest](core-residual-long-in-mp4.expected.json).
 - [`cut-last-unit.dts`](cut-last-unit.dts): DTS; origin not recorded.
   - Thirty-three silent units of which the file ends inside the last one.
   - Alongside: [manifest](cut-last-unit.expected.json), [report](cut-last-unit.report.json).

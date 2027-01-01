@@ -518,7 +518,7 @@ def build(api):
             crosscheck=crosscheck(cc, decode=False, skip={"decode": "ffmpeg rejects the cut frame", "ffprobe": "ffprobe lists the cut frame as a packet"}, ffprobe=False))
 
     # The long stream with a core in MP4, whose packets a container's checksum can fail.
-    entry = mp4.mp4a(2, 48000, mp4.box("ddts", m.ddts(48000, 2637000, 2637000, construction=17, core_layout=2, core_size=512, layout=0x0002)), format=b"dtsh")
+    entry = mp4.mp4a(2, 48000, mp4.box("ddts", m.ddts(48000, 2637000, 2478625, construction=17, core_layout=2, core_size=328, layout=0x0002)), format=b"dtsh")
     data, boxes, chunks = mp4.movie([mp4.Track(1, long_units, 48000, 2, entry, durations=[512] * len(long_units))])
     at, sample_rows = chunks[0][0], []
     for sample in long_units:
@@ -526,7 +526,7 @@ def build(api):
         at += len(sample)
     fixture(f"{FOLDER}/core-residual-long-in-mp4", ".mp4", "The units of core-residual-long in MP4 with a dtsh sample entry.", data, sample_rows,
             [api["stream"](NAME, 48000, lossless.STEREO, "2/0", 24 * 512, vbr=True)], [], fmt="MP4", boxes=[[p, o, s] for p, o, s in boxes],
-            crosscheck=crosscheck(cc, core=True, skip={"libdca": "libdca reads raw DTS only."}, decode=False, ffprobe=False) | {"libdca": False})
+            crosscheck=crosscheck(cc, core=True, skip={"libdca": "libdca reads raw DTS only."}, pcm_md5=pcm_md5([[stereo(u)] for u in range(24)])) | {"libdca": False})
 
     # The same stream in MP4 (dtsh, a core beside the lossless set).
     samples = [xll.unit(xll.frame([stereo(u)], 1, 8, lambda s, i: "rice"), 2, STEREO_ASSET, 48000, 24, 512, core=m.core_frame(size=512)) for u in range(3)]
