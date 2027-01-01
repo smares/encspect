@@ -395,6 +395,14 @@ def build_damage():
             crosscheck={"ffprobe": False, "decode": False, "libdca": False,
                         "skip": {"ffprobe": "ffmpeg drops the truncated frame.", "decode": "ffmpeg drops the truncated frame.", "libdca": "libdca's tool reads whole frames only."}})
 
+    # A last unit cut inside its substream's header, where no CRC-16 can say that a substream starts there: still the stream's last unit, cut.
+    data = with_substream * 3 + with_substream[:len(frame) + 12]
+    fixture("truncated-substream-header", ".dts", "Three stereo core frames, each with an extension substream (an XBR asset), then a fourth core frame and the first 12 bytes of its "
+            "substream: the data ends inside the substream's header, and the cut unit belongs to the stream.", data, rows([with_substream] * 3 + [with_substream[:len(frame) + 12]]),
+            [stream("DTS-HD High Resolution Audio", 48000, STEREO, "2/0", 4 * 512, lost=512)], [("dts.frame-truncated", "inside the extension substream")],
+            crosscheck={"ffprobe": False, "decode": False, "libdca": False,
+                        "skip": {"ffprobe": "ffmpeg drops the truncated unit's substream.", "decode": "ffmpeg drops the truncated unit's substream.", "libdca": "libdca's tool reads whole frames only."}})
+
     # Junk before, between and after frames.
     junk_bytes = junk(100)
     data = junk_bytes[:30] + frame * 3 + junk_bytes[:50] + frame * 3 + junk_bytes[:20]

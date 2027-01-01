@@ -93,7 +93,11 @@ internal sealed class DtsAnalysis
         Node UnitAt() => new("Frame", layout.Offset, layout.Length) { Kind = NodeKind.Frame };
         if (layout.IsTruncated)
         {
-            Findings.AddNow(Severity.Warning, "dts.frame-truncated", $"The last frame at {At(layout.Offset)} has {Counts.Of(layout.Length, "byte", "bytes")}, fewer than its header says.", UnitAt());
+            // A whole core frame with bytes after it that no substream accounts for is cut in the substream's header.
+            string what = layout.CoreLength > 0 && layout.Length > layout.CoreLength && layout.Substreams.Count == 0
+                ? $"The data ends inside the extension substream that follows the last core frame, at {At(layout.Offset)}."
+                : $"The last frame at {At(layout.Offset)} has {Counts.Of(layout.Length, "byte", "bytes")}, fewer than its header says.";
+            Findings.AddNow(Severity.Warning, "dts.frame-truncated", what, UnitAt());
         }
 
         if (layout.IsCut)
