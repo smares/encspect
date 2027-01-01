@@ -132,6 +132,13 @@ internal static class Explain
     public const string StatMidSide = "Mid and side: the first channel as the mid, rounded down, and the second as the difference of the channels.";
     public const string StatScaledPrediction = "One channel coded as the difference from a scaled copy of the other (the stereo modes that scale one channel by a gain).";
     public const string StatFilterPrediction = "One channel coded as the difference from a filter of 8 or 16 taps over the other (the stereo modes that predict one channel by a filter).";
+    public const string StatTableEntries = "How the channels of the frames of codec 4 are coded, one count for each entry of the frames' channel tables: a channel by itself, or a channel paired with another by one of four kinds (tak-format.md section 6.2). A frame without a table holds each channel by itself.";
+    public const string StatEntryUnpaired = "A channel coded by itself, with no partner.";
+    public const string StatEntryDifference = "A channel coded as its difference from the partner channel (paired type 0, add).";
+    public const string StatEntryMidSide = "Two channels coded as their mid and side (paired type 1).";
+    public const string StatEntryScaled = "A channel coded as the difference from a scaled copy of its partner (paired type 2).";
+    public const string StatEntryFilter = "A channel coded as the difference from a filter of 8 or 16 taps over its partner (paired type 3).";
+    public const string TableEntriesSeries = "The entries of the channel table of each frame of codec 4, drawn over the frames.";
     public const string StereoCodingSeries = "The stereo mode of each frame of two channels, drawn over the frames.";
 
     public const string StatSubframeTypes = "How each subframe of each channel is coded: its values as residuals only, or predicted by a filter of 4 to 256 taps from the values before it (section 5). A channel has 1 to 8 subframes.";
