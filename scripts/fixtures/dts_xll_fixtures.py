@@ -235,13 +235,16 @@ def build(api):
     coded("first-set-header-damaged", "Six units whose first channel set sub-header fails its CRC-16 with a bit of the CRC-16 flipped.", lambda u: [stereo(u)], count=6,
           patch=flip_in(range(1), set_crc=True), md5=False, findings=[("dts.crc-mismatch", "sub-header CRC-16 (8.3.2) fails")], check=lambda s, manifest=manifest: manifest)
 
+    # A stream's source resolution may change from frame to frame while its storage width stays: real encoders write such streams, and the decoder follows.
+    coded("mid-resolution", "Six units whose lossless set states a source resolution of 24 bits and, from the fourth on, of 16, in a storage width of 24.",
+          lambda u: [stereo(u, resolution=16 if u >= 3 else 24)], count=6)
+
     # What the running lossless decoder cannot take from the fourth of six units on: those units are lost, and a finding says why.
     changed = crosscheck(cc, decode=False, ffprobe=False, skip={"decode": "the units change in mid-stream", "ffprobe": "the units change in mid-stream"})
     for name, description, options, later, more in (
             ("mid-residual", "whose channels are coded against a core", {}, dict(residual=0), {}),
             ("mid-residual-beside-core", "whose channels are coded against a core, beside a core", {}, dict(residual=0), dict(core=True)),
-            ("mid-resolution", "with a resolution of 16 bits in place of 24", {}, dict(resolution=16), {}),
-            ("mid-storage", "with a storage width of 16 bits in place of 24", dict(resolution=16), dict(resolution=16, storage=16), {}),
+                        ("mid-storage", "with a storage width of 16 bits in place of 24", dict(resolution=16), dict(resolution=16, storage=16), {}),
             ("mid-sample-count", "whose units state 1024 samples and hold 512", {}, {}, dict(declared=lambda u: 1024 if u >= 3 else 512))):
         core = more.get("core", False)
         start = crosscheck(cc, core=core, decode=False, ffprobe=False, skip={"decode": "the units change in mid-stream", "ffprobe": "the units change in mid-stream"}) if core else changed

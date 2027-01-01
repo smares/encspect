@@ -1,5 +1,5 @@
 {
- "description": "Six units with a change from the fourth on: lossless frames with a resolution of 16 bits in place of 24.",
+ "description": "Six units whose lossless set states a source resolution of 24 bits and, from the fourth on, of 16, in a storage width of 24.",
  "length": 14348,
  "format": "DTS",
  "frames": [
@@ -46,15 +46,14 @@
  "fields": {},
  "findings": [],
  "crosscheck": {
-  "ffprobe": false,
-  "decode": false,
+  "ffprobe": true,
+  "decode": true,
   "libdca": false,
   "ffprobe_bitrate": false,
+  "pcm_md5": "7928fb4c6ee203d5360e00aa8caf19d7",
   "skip": {
    "libdca": "libdca reads raw DTS with a core only.",
-   "ffprobe_bitrate": "ffmpeg's lossless decoder sets the bit rate to 0 so ffprobe lists none",
-   "decode": "the units change in mid-stream",
-   "ffprobe": "the units change in mid-stream"
+   "ffprobe_bitrate": "ffmpeg's lossless decoder sets the bit rate to 0 so ffprobe lists none"
   }
  }
 }

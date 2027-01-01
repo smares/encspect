@@ -168,7 +168,6 @@ public class DtsLosslessDecoderTests
     [Theory]
     [InlineData("mid-residual", "against the lossy core")]
     [InlineData("mid-residual-beside-core", "against the lossy core")]
-    [InlineData("mid-resolution", "differ from those the stream started with")]
     [InlineData("mid-storage", "differ from those the stream started with")]
     [InlineData("mid-sample-count", "does not hold the samples the unit has")]
     public void UnitsTheRunningDecoderCannotTakeAreLostWithAReason(string name, string reason)

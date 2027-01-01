@@ -229,7 +229,7 @@ internal sealed partial class DtsAnalysis
 
         if (!feed.Matches(asset.XllSets, asset.SpeakerMask))
         {
-            return "its channel sets differ from those the stream started with in number, channels, sampling frequency, resolution or storage width";
+            return "its channel sets differ from those the stream started with in number, channels, sampling frequency or storage width";
         }
 
         if (XllSupport.UsesCore(asset.XllSets) && !feed.FitsCore(core!.Value, asset.XllSets))

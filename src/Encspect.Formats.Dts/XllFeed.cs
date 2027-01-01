@@ -4,7 +4,8 @@ using Encspect.Core;
 namespace Encspect.Formats.Dts;
 
 // The feeding of the decoder of the lossless extension for one stream (docs/design/dts-xll-decoding.md), beside DecodeFeed: a stream has one of the two sessions. The
-// channel sets' figures are those of the stream's first decodable frame; a frame with others is handed unreadable. Positions count samples at the sets' sampling frequency.
+// channel sets' figures are those of the stream's first decodable frame; a frame with others is handed unreadable. The source resolution is none of them: it changes
+// from frame to frame in real streams, and only the shift to the storage width follows it. Positions count samples at the sets' sampling frequency.
 internal sealed class XllFeed
 {
     public const string CodecId = "dts-xll";
@@ -126,7 +127,7 @@ internal sealed class XllFeed
 }
 
 // The channels a decoded stream has: the sets' channels in the order of the sets, each at its place in the output, with the figures all sets share.
-internal sealed record XllShape(int SampleRate, int Resolution, int StorageWidth, IReadOnlyList<int> SetChannels, IReadOnlyList<int> Output, IReadOnlyList<Speaker>? Layout)
+internal sealed record XllShape(int SampleRate, int StorageWidth, IReadOnlyList<int> SetChannels, IReadOnlyList<int> Output, IReadOnlyList<Speaker>? Layout)
 {
     public XllCoreShape? Core { get; init; }
 
@@ -172,10 +173,10 @@ internal sealed record XllShape(int SampleRate, int Resolution, int StorageWidth
             }
         }
 
-        return new XllShape(sets[0].SampleRate, sets[0].Resolution, sets[0].StorageWidth, [.. sets.Select(s => s.Channels)], output, layout);
+        return new XllShape(sets[0].SampleRate, sets[0].StorageWidth, [.. sets.Select(s => s.Channels)], output, layout);
     }
 
     public bool Matches(XllShape other) =>
-        SampleRate == other.SampleRate && Resolution == other.Resolution && StorageWidth == other.StorageWidth
+        SampleRate == other.SampleRate && StorageWidth == other.StorageWidth
         && SetChannels.SequenceEqual(other.SetChannels) && Output.SequenceEqual(other.Output);
 }
