@@ -25,7 +25,7 @@ public class ListCsvTests
         Assert.All(shared, header => Assert.Equal((header, expected[header]), (header, list[header])));
 
         // The list's own columns are few: the rest of it is shared.
-        Assert.Equal(["Name", "Folder", "Size (bytes)", "Modified", "Compression Ratio (%)", "Bit Depth (bits)", "Title", "Artist", "Album", "Album Artist", "Composer", "Genre", "Track", "Disc", "Year", "Tag Differences"], list.Keys.Except(shared));
+        Assert.Equal(["Name", "Folder", "Size (bytes)", "Modified", "Compression Ratio (%)", "Bit Depth (bits)", "Title", "Artist", "Album", "Album Artist", "Composer", "Genre", "Track", "Disc", "Year", "Tag Differences", "Decoded on"], list.Keys.Except(shared));
     }
 
     [Fact]

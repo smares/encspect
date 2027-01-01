@@ -146,8 +146,9 @@ public sealed record ReportSummary(
             [.. streams.Select(s => s.Protection?.Scheme).OfType<string>().Distinct()],
             [.. streams.SelectMany(s => s.Protection?.Systems ?? []).Distinct()])
         {
-            // A verdict over coded data alone is one too: the command line writes it for --verify. NoDecoder and NotRequested are what every analysis has.
-            Decoded = audio.Any(s => s.Measurements is not null || s.Verification is { IsVerified: not null } or { Decoding: not (DecodeStatus.NotRequested or DecodeStatus.NoDecoder) })
+            // NotRequested and NoDecoder are what every analysis has; one that asked for decoding says in a finding that a coding has no decoder.
+            Decoded = audio.Any(s => s.Measurements is not null || s.Verification is { Decoding: not (DecodeStatus.NotRequested or DecodeStatus.NoDecoder) })
+                || report.Findings.Any(f => f.Code == "decode.no-decoder")
                 ? DecodedSummary.From(report)
                 : null,
             MergedTags = TagMerge.Merge(report.TagFields, report.Root.Value?.ToString()),

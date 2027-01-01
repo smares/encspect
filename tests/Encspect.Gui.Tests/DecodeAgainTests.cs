@@ -1,0 +1,206 @@
+using Avalonia.Controls;
+using Avalonia.Headless.XUnit;
+using Avalonia.Input;
+using Encspect.Core;
+using Encspect.Gui.Cache;
+using Encspect.Gui.ViewModels;
+using Encspect.Gui.Views;
+using Encspect.Host;
+
+namespace Encspect.Gui.Tests;
+
+// Decode Again for one file: the decoded columns' cells, and the cache that keeps the figures.
+public sealed class DecodeAgainTests : IDisposable
+{
+    private readonly TempFolder _folder = new();
+
+    public void Dispose() => _folder.Dispose();
+
+    [AvaloniaFact]
+    public async Task Decode_Again_fills_the_decoded_columns()
+    {
+        _folder.Copy(Path.Combine(Fixtures.Directory, "flac", "external-16-stereo-l5.flac"), "good.flac");
+        _folder.Copy(Path.Combine(Fixtures.Directory, "flac", "built-md5-mismatch-stored.flac"), "bad.flac");
+        _folder.Copy(Path.Combine(Fixtures.Directory, "measurement", "synthetic-short-1000-samples.wav"), "short.wav");
+        using MainViewModel model = Open(decoded: null);
+        FileRow good = Row(model, "good.flac");
+        Assert.Null(Cell(good, "verified"));
+
+        await model.DecodeAgainAsync(good);
+        await model.DecodeAgainAsync(Row(model, "bad.flac"));
+        await model.DecodeAgainAsync(Row(model, "short.wav"));
+
+        Assert.Equal("Yes", Cell(good, "verified"));
+        Assert.EndsWith($"by Encspect {AboutWindow.ShortVersion(ReportJsonWriter.ToolVersion)}.", Tip(good, "verified"), StringComparison.Ordinal);
+        Assert.StartsWith("The decoded audio matches the stored checksums", Tip(good, "verified"), StringComparison.Ordinal);
+        Assert.EndsWith(" LUFS", Cell(good, "integrated-loudness"), StringComparison.Ordinal);
+        Assert.NotNull(Cell(good, "spectral-bandwidth"));
+        Assert.Contains(AboutWindow.ShortVersion(ReportJsonWriter.ToolVersion), Cell(good, "decoded-on"), StringComparison.Ordinal);
+
+        FileRow bad = Row(model, "bad.flac");
+        Assert.Equal("No", Cell(bad, "verified"));
+        Assert.Equal(1, bad.Warnings);
+
+        FileRow brief = Row(model, "short.wav");
+        Assert.Equal("No checksum", Cell(brief, "verified"));
+        Assert.Equal("none", Cell(brief, "integrated-loudness"));
+        Assert.Contains("400 ms", Tip(brief, "integrated-loudness"), StringComparison.Ordinal);
+
+        // The figure that does not exist sorts after the others, whatever the direction.
+        foreach (System.ComponentModel.ListSortDirection direction in Enum.GetValues<System.ComponentModel.ListSortDirection>())
+        {
+            model.RowsView.SortBy("integrated-loudness", direction);
+            Assert.Equal("short.wav", model.RowsView.Last().Name);
+        }
+    }
+
+    [AvaloniaFact]
+    public async Task The_figures_are_there_again_after_a_restart_and_an_update_until_the_file_or_a_companion_changes()
+    {
+        string file = _folder.Copy(Path.Combine(Fixtures.Directory, "wavpack", "external-hybrid-24-b8-correction.wv"), "pair.wv");
+        string correction = _folder.Copy(Path.Combine(Fixtures.Directory, "wavpack", "external-hybrid-24-b8-correction-wvc.wvc"), "pair.wvc");
+        File.SetLastWriteTimeUtc(file, DateTime.UtcNow.AddMinutes(-1));
+        File.SetLastWriteTimeUtc(correction, DateTime.UtcNow.AddMinutes(-1));
+        using (MainViewModel model = Open(Decoded()))
+        {
+            await model.DecodeAgainAsync(Row(model, "pair.wv"));
+            model.DecodedCache!.Flush();
+        }
+
+        // Another version of the analyzer analyzes the file again and shows the figures it has.
+        using (MainViewModel later = Open(Decoded(), new SummaryCache(_folder["store/summaries.bin"], "another version")))
+        {
+            FileRow row = Row(later, "pair.wv");
+            Assert.False(row.IsCached);
+            Assert.Equal("Yes", Cell(row, "verified"));
+        }
+
+        File.SetLastWriteTimeUtc(correction, DateTime.UtcNow);
+        using (MainViewModel changed = Open(Decoded()))
+        {
+            Assert.Null(Cell(Row(changed, "pair.wv"), "verified"));
+        }
+
+        File.SetLastWriteTimeUtc(correction, DateTime.UtcNow.AddMinutes(-1));
+        File.SetLastWriteTimeUtc(file, DateTime.UtcNow);
+        using MainViewModel touched = Open(Decoded());
+        Assert.Null(Cell(Row(touched, "pair.wv"), "verified"));
+    }
+
+    [AvaloniaFact]
+    public async Task A_torn_store_is_empty_and_is_written_again_and_Clear_Summary_Cache_empties_both()
+    {
+        _folder.Copy(Path.Combine(Fixtures.Directory, "flac", "external-16-stereo-l5.flac"), "good.flac");
+        using (MainViewModel model = Open(Decoded()))
+        {
+            await model.DecodeAgainAsync(Row(model, "good.flac"));
+            model.DecodedCache!.Flush();
+        }
+
+        string store = _folder["store/decoded.bin"];
+        byte[] whole = File.ReadAllBytes(store);
+        File.WriteAllBytes(store, whole[..(whole.Length / 2)]);
+        using MainViewModel torn = Open(Decoded(), new SummaryCache(_folder["store/summaries.bin"], "1"));
+        Assert.Null(Cell(Row(torn, "good.flac"), "verified"));
+
+        await torn.DecodeAgainAsync(Row(torn, "good.flac"));
+        torn.DecodedCache!.Flush();
+        Assert.Equal(1, Decoded().Count);
+
+        torn.ClearCache();
+        await torn.Completion;
+        Assert.False(File.Exists(store));
+        Assert.Null(Cell(Row(torn, "good.flac"), "verified"));
+    }
+
+    [AvaloniaFact]
+    public async Task A_file_that_changes_while_it_is_decoded_gets_no_figures()
+    {
+        string file = _folder.Write("changing.bin", ChangingParser.File);
+        var parser = new ChangingParser(file);
+        using var model = new MainViewModel(parser.Analyzer(), action => action(), parallelism: 1, roots: [], decodedCache: Decoded());
+        model.Open(FileSource.ForFolder(_folder.Path));
+        await model.Completion;
+        FileRow row = Row(model, "changing.bin");
+
+        await model.DecodeAgainAsync(row);
+
+        Assert.Equal("Changed while it was read", Cell(row, "verified"));
+        Assert.Equal(0, model.DecodedCache!.Count);
+        Assert.True(MainViewModel.CanDecode(row));
+    }
+
+    [AvaloniaFact]
+    public async Task A_file_that_cannot_be_read_says_why()
+    {
+        string file = _folder.Copy(Path.Combine(Fixtures.Directory, "flac", "external-16-stereo-l5.flac"), "gone.flac");
+        using MainViewModel model = Open(decoded: null);
+        FileRow row = Row(model, "gone.flac");
+        File.Delete(file);
+
+        await model.DecodeAgainAsync(row);
+
+        Assert.Equal("Not read", Cell(row, "verified"));
+        Assert.NotEmpty(Tip(row, "verified")!);
+    }
+
+    [AvaloniaFact]
+    public void The_rows_menu_offers_Decode_Again_for_an_analyzed_file_only()
+    {
+        _folder.Copy(Path.Combine(Fixtures.Directory, "flac", "external-16-stereo-l5.flac"), "good.flac");
+        var main = new MainWindow(Analyzer.CreateDefault(), new Settings(), new MainViewModel(Analyzer.CreateDefault(), roots: []));
+        main.Show();
+        main.Model.Open(FileSource.ForFolder(_folder.Path));
+        UiPump.Until(() => main.Model.Rows.Count == 1 && !main.Model.IsRunning);
+        MenuItem item = main.Files.ContextMenu!.Items.OfType<MenuItem>().Single(i => (string?)i.Header == "Decode Again");
+
+        OpenMenu();
+        Assert.False(item.IsEnabled);
+        main.Files.ContextMenu.Close();
+        main.Model.SelectedRow = main.Model.Rows[0];
+        OpenMenu();
+        Assert.True(item.IsEnabled);
+        main.Files.ContextMenu.Close();
+        main.Close();
+
+        // The request of the menu key or of a right click, which asks the menu whether it opens.
+        void OpenMenu()
+        {
+            main.Files.RaiseEvent(new ContextRequestedEventArgs());
+            UiPump.Until(() => main.Files.ContextMenu!.IsOpen);
+        }
+    }
+
+    private DecodedCache Decoded() => new(_folder["store/decoded.bin"]);
+
+    // A model whose rows are handed over where they are made, so a finished task has them.
+    private MainViewModel Open(DecodedCache? decoded, SummaryCache? cache = null)
+    {
+        var model = new MainViewModel(Analyzer.CreateDefault(), action => action(), parallelism: 1, roots: [], cache: cache, decodedCache: decoded);
+        model.Open(FileSource.ForFolder(_folder.Path));
+        model.Completion.Wait(TimeSpan.FromSeconds(30));
+        return model;
+    }
+
+    private static FileRow Row(MainViewModel model, string name) => model.Rows.Single(r => r.Name == name);
+
+    private static string? Cell(FileRow row, string column) => ColumnText.Of(SummaryColumns.Find(column)!, row);
+
+    private static string? Tip(FileRow row, string column) => ColumnText.DecodedTip(SummaryColumns.Find(column)!, row);
+
+    // A format of files that start with "CHANGE", whose parser touches the file it reads, as a program that writes it would.
+    private sealed class ChangingParser(string path) : IFormatParser
+    {
+        private int _calls;
+
+        public static byte[] File => "CHANGE and some bytes"u8.ToArray();
+
+        public string Name => "Changing";
+
+        public SniffResult Sniff(SniffContext context) => context.Reader.Length >= 6 && context.Reader.MatchesAt(context.Reader.Start, "CHANGE"u8) ? new(100, context.Reader.Start) : SniffResult.None;
+
+        public void Parse(ParseContext context) => System.IO.File.SetLastWriteTimeUtc(path, DateTime.UnixEpoch.AddDays(Interlocked.Increment(ref _calls)));
+
+        public Analyzer Analyzer() => new(DefaultParsers.Tags, [this, .. DefaultParsers.Formats], DefaultParsers.Codecs);
+    }
+}

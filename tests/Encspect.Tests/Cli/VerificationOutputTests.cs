@@ -314,8 +314,8 @@ public class VerificationOutputTests
     [Fact]
     public void TheSummaryCarriesTheVerdict()
     {
-        Assert.True(ReportSummary.From(ReportWith(Holds)).IsVerified);
-        Assert.Null(ReportSummary.From(ReportWith((StreamVerification?)null)).IsVerified);
+        Assert.True(ReportSummary.From(ReportWith(Holds)).Decoded?.IsVerified);
+        Assert.Null(ReportSummary.From(ReportWith((StreamVerification?)null)).Decoded?.IsVerified);
     }
 
     // The command line.
