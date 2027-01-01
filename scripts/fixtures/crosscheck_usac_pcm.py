@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Compares the PCM that Encspect's decoder of xHE-AAC (USAC) delivers with ISO's reference waveforms and with libxaac's test decoder
-(docs/design/usac.md, "Checks"; docs/design/lossy-decoders.md, "The PCM cross-checks"; docs/development.md, "xHE-AAC decoding").
+"""Compares the PCM that Encspect's decoder of Extended HE-AAC (USAC) delivers with ISO's reference waveforms and with libxaac's test decoder
+(docs/design/usac.md, "Checks"; docs/design/lossy-decoders.md, "The PCM cross-checks"; docs/development.md, "Extended HE-AAC decoding").
 
     crosscheck_usac_pcm.py [--pcmdump CMD] [--only PREFIX] [--every N] [--always PREFIX]... [--xaacdec PATH | --libxaac] [--no-conformance] [--no-fixtures] [--keep DIR]
 
@@ -12,7 +12,7 @@ CMD runs a built tests/Encspect.PcmDump (the default is its Release build in the
   the largest magnitude at most 2^-14). The reference starts at the media time of the stream's edit list, which is where the analyzer's untrimmed positions are matched. A stream the analyzer
   does not decode whole fails the run unless it is in NOT_DECODED_WHOLE (empty: it decodes all 265). --only takes a name prefix, --every N every Nth stream.
   For the `Lpd_*` and `Cct_*` streams the conformance criterion of ISO/IEC 23003-7:2022 is computed as well (4.4.3, 4.4.4: a segmental SNR of at least 50 dB over segments of 256 samples, 40 dB for the Lpc streams, and for the Cct streams an RMS/LSB of 7 bits); a stream that fails it fails the run, whatever its float-bound entry says.
-- **Fixtures** (the xHE-AAC files of tests/fixtures/aac and tests/fixtures/mp4; ANALYZER_NOTHING and LIBXAAC_NOTHING name those one side decodes nothing of): with libxaac's test decoder (`xaacdec`, built from the pinned commit by
+- **Fixtures** (the Extended HE-AAC files of tests/fixtures/aac and tests/fixtures/mp4; ANALYZER_NOTHING and LIBXAAC_NOTHING name those one side decodes nothing of): with libxaac's test decoder (`xaacdec`, built from the pinned commit by
   libxaac_tool.py, or --xaacdec), 16 bits, peak limiter off, compared from position 0 as crosscheck_aac_pcm.py compares AAC (the analyzer's floats rounded to nearest, an RMS of 1 LSB and 32 LSB at most).
 - DIFFERENCES (conformance streams) and FIXTURE_DIFFERENCES and FIXTURE_BOUNDED (fixtures, against libxaac) list the streams that miss a bound with the reason (the stale-entry rule of docs/development.md: an entry that meets its bound again fails the run).
 
@@ -110,6 +110,7 @@ FIXTURE_DIFFERENCES = {
     "xaac-switched-cut-preroll.m4a": "libxaac takes the SBR mode of a pair's second channel from the frame before (noise index one frame behind in every frame); the first channel is within 2 LSB (as in xaac-switched-random-access.m4a, which it is cut from)",
     "xaac-switched-preroll-ends-fd-lpd.m4a": "libxaac takes the SBR mode of a pair's second channel from the frame before (noise index one frame behind in every frame); outside the samples of LIBXAAC_START_UP the first channel is within 7 LSB (derived from xaac-switched-random-access.m4a)",
     "xaac-switched-preroll-ends-fd-fd.m4a": "libxaac takes the SBR mode of a pair's second channel from the frame before (noise index one frame behind in every frame); the first channel is within 7 LSB (derived from xaac-switched-random-access.m4a)",
+    "xaac-switched-crossfade.m4a": "libxaac takes the SBR mode of a pair's second channel from the frame before (noise index one frame behind in every frame); outside the samples of LIBXAAC_START_UP the first channel is within 3 LSB",
     "xaac-esbr-tools.m4a": "libxaac takes the SBR mode of a pair's second channel from the frame before (noise index one frame behind in every frame); the first channel is within 1 LSB, with bs_sbr_preprocessing and inter-TES in use",
 }
 
@@ -147,12 +148,15 @@ ANALYZER_NOTHING = {
 }
 
 # The positions of a fixture that rest on the stand-in filter of ISO/IEC 23003-3 7.13.12, which libxaac does not apply (docs/design/usac.md, "Where libxaac departs from the standard"):
-# and those of a first unit where libxaac windows the pre-roll's last unit with the next one's window slope, not its own (7.9.3.2, 7.9.3.3): name -> FIRST:END, left out of the comparison (the stale-entry rule: a file whose first channel meets the bound with them in fails the run). UsacLpdWithheldTests checks the filter itself.
+# and those of a first unit where libxaac windows the pre-roll's last unit with the next one's window slope, not its own (7.9.3.2, 7.9.3.3), and the 128 samples of a crossfade (applyCrossfade, 7.18.3.3), which libxaac does not apply: name -> FIRST:END, left out of the comparison (the stale-entry rule: a file whose first channel meets the bound with them in fails the run). UsacLpdWithheldTests checks the filter itself.
 LIBXAAC_START_UP = {
     "xaac-switched-cut-preroll-one.m4a": "0:2048",
     "xaac-switched-preroll-ends-fd-lpd.m4a": "0:4096",
     "xaac-fd-preroll-cut-fill.m4a": "0:1024",
     "usac-gain-span-harmonic-sbr.m4a": "0:16384",
+    "xaac-switched-crossfade.m4a": "92160:92288",
+    "xaac-lpd-crossfade-no-sbr.m4a": "28672:28800",
+    "xhe-fdk-mono-switch.m4a": "90112:90240",
 }
 
 # The fixtures libxaac decodes nothing of where the analyzer decodes some, each with the reason. A listed file libxaac decodes, and an unlisted file it does not, fails the run.
@@ -327,7 +331,7 @@ def conformance_run(args, base, dump_command):
 
 
 def fixture_run(args, base, dump_command, xaacdec):
-    # The ELD v2 files of libxaac's encoder (xaac-eld-v2-*) are ER AAC ELD, not xHE-AAC.
+    # The ELD v2 files of libxaac's encoder (xaac-eld-v2-*) are ER AAC ELD, not Extended HE-AAC.
     files = sorted(p for folder in ("aac", "mp4") for p in (FIXTURES / folder).glob("*.m4a")
                    if p.name.startswith(("xaac-", "exhale", "usac-", "xhe-", "faac-3.2-xhe-")) and not p.name.startswith("xaac-eld-v2-"))
     dump = base / "dump"

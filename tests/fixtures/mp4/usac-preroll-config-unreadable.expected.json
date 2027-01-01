@@ -1,5 +1,5 @@
 {
- "description": "xHE-AAC whose audio pre-roll element carries a UsacConfig of 33 channel pair elements, which the walk reads and cannot walk (66 channel streams): libxaac rebuilds the decoder with it, so the unit and those after it are not read.",
+ "description": "Extended HE-AAC whose audio pre-roll element carries a UsacConfig of 33 channel pair elements, which the walk reads and cannot walk (66 channel streams): libxaac rebuilds the decoder with it, so the unit and those after it are not read.",
  "length": 695,
  "format": "MP4",
  "boxes": [
@@ -116,7 +116,7 @@
  ],
  "streams": [
   {
-   "codec": "xHE-AAC (USAC)",
+   "codec": "Extended HE-AAC (USAC)",
    "sample_rate": 44100,
    "channels": 1,
    "channel_mode": "Mono",

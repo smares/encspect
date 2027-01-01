@@ -1,5 +1,5 @@
 {
- "description": "xHE-AAC of frequency domain units with one unit of the linear prediction domain core between them (core_mode 1, acelp_core_mode 0, lpd_mode 0, all values zero): valid, and not decoded by the frequency domain decoder, which withholds its samples.",
+ "description": "Extended HE-AAC of frequency domain units with one unit of the linear prediction domain core between them (core_mode 1, acelp_core_mode 0, lpd_mode 0, all values zero): valid, and not decoded by the frequency domain decoder, which withholds its samples.",
  "length": 710,
  "format": "MP4",
  "boxes": [
@@ -116,7 +116,7 @@
  ],
  "streams": [
   {
-   "codec": "xHE-AAC (USAC)",
+   "codec": "Extended HE-AAC (USAC)",
    "sample_rate": 44100,
    "channels": 1,
    "channel_mode": "Mono",

@@ -86,6 +86,7 @@ internal sealed partial class FrameDecoder : IFrameDecoder
     private readonly int[] _tnsMaxBandsLong;
     private readonly int _channels;
     private readonly int _outputChannels;
+    private float[] _ordered = [];
     private readonly bool _isSbr;
     private readonly bool _isPs;
     private PsDecoder? _ps;
@@ -605,6 +606,7 @@ internal sealed partial class FrameDecoder : IFrameDecoder
         }
 
         _sink ??= _context.DeclareOutput(new PcmFormat(_isSbr && !_isDownsampledSbr ? 2 * _config.SampleRate : _config.SampleRate, _outputChannels, 32, SampleFormat.Float32) { ChannelLayout = _config.Layout });
+        pcm = InProgramOrder(record, pcm, stride, count);
         if (skip > 0)
         {
             DelayedOutput.DropStart(pcm, _outputChannels, stride, count, skip);
@@ -632,6 +634,51 @@ internal sealed partial class FrameDecoder : IFrameDecoder
 
             _mpsAnalysis!.Analyze(block[.._mpsBands], _mpsRe.AsSpan(t * 64, _mpsBands), _mpsIm.AsSpan(t * 64, _mpsBands));
         }
+    }
+
+    // The block's channels in the order of the program config element's lists, each matched with its element by kind and instance tag (ISO/IEC 13818-7:2006 8.5.3.2): an element
+    // may stand in the block in another order than the lists name it. A block whose elements are not those listed keeps its own order.
+    private float[] InProgramOrder(ReadOnlySpan<int> record, float[] pcm, int stride, int count)
+    {
+        int[]? elements = _config.Elements;
+        if (elements is null || _isPs || _isMps || elements.Length != _outputChannels || record[BlockRecord.Slots] != _outputChannels)
+        {
+            return pcm;
+        }
+
+        Span<int> targets = stackalloc int[_outputChannels];
+        bool isMoved = false;
+        ulong taken = 0;
+        for (int slot = 0; slot < _outputChannels; slot++)
+        {
+            int at = slot * BlockRecord.Stride;
+            int target = Array.IndexOf(elements, (record[at + BlockRecord.Kind] << 8) | record[at + BlockRecord.Tag]);
+            if (target < 0 || (taken & (1UL << target)) != 0)
+            {
+                return pcm;
+            }
+
+            taken |= 1UL << target;
+            targets[slot] = target;
+            isMoved |= target != slot;
+        }
+
+        if (!isMoved)
+        {
+            return pcm;
+        }
+
+        if (_ordered.Length < _outputChannels * stride)
+        {
+            _ordered = new float[_outputChannels * stride];
+        }
+
+        for (int slot = 0; slot < _outputChannels; slot++)
+        {
+            pcm.AsSpan(slot * stride, count).CopyTo(_ordered.AsSpan(targets[slot] * stride, count));
+        }
+
+        return _ordered;
     }
 
     // The two channels of the block's upmix. Returns whether it is withheld as after a gap (its upmix data are missing or broken, so the matrices of the unit before are kept, or depend on

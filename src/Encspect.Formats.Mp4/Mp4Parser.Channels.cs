@@ -202,7 +202,7 @@ public sealed partial class Mp4Parser
             }
 
             IReadOnlyList<Speaker>? coded = stream.ChannelLayout;
-            if (coded is not null && ChannelLayouts.HaveSameSpeakers(stated, coded))
+            if (coded is not null && (ChannelLayouts.HaveSameSpeakers(stated, coded) || AreSameBesideBackCenter(stated, coded)))
             {
                 continue;
             }
@@ -219,6 +219,17 @@ public sealed partial class Mp4Parser
                 + "; players that follow the container place the channels differently from the coding. The report gives the stream's channels.",
                 node);
         }
+    }
+
+    // Beside a back center, a layout's one surround pair is named side by these boxes' tables and back by the list of an AAC program config element that holds it (the lead,
+    // 2027-01-01): the same speakers. Where a layout holds both pairs they stay apart.
+    private static bool AreSameBesideBackCenter(IReadOnlyList<Speaker> stated, IReadOnlyList<Speaker> coded)
+    {
+        return stated.Contains(Speaker.BackCenter) && !HasBothPairs(stated) && !HasBothPairs(coded) && ChannelLayouts.HaveSameSpeakers(AtTheBack(stated), AtTheBack(coded));
+
+        static bool HasBothPairs(IReadOnlyList<Speaker> layout) => layout.Contains(Speaker.SideLeft) && layout.Contains(Speaker.BackLeft);
+
+        static Speaker[] AtTheBack(IReadOnlyList<Speaker> layout) => [.. layout.Select(s => s switch { Speaker.SideLeft => Speaker.BackLeft, Speaker.SideRight => Speaker.BackRight, _ => s })];
     }
 
     internal static IReadOnlyList<Speaker> FromAbbreviations(string[] channels) => CoreAudioLayouts.FromAbbreviations(channels);

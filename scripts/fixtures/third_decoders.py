@@ -10,7 +10,7 @@ For the files the cross-checks list against a reference decoder, runs a third de
 each reference's: the RMS of the difference in LSB of 16 bits, the RMS of the signal, and the distance over the signal in dB. The distance is taken at the lag (in samples) at which the
 two outputs agree best, found within LAG_LIMIT, over the samples both have. Nothing here is a bound: agreement with a third decoder is weak evidence, and the script exits 0 whatever it finds.
 
-- usac: FDK AAC 2.0.2 (fdk_third_pcm.c, built from the commit fdk_tool.py pins, a black box) and libxaac's test decoder on the xHE-AAC fixtures of crosscheck_usac_pcm.py's FIXTURE_DIFFERENCES.
+- usac: FDK AAC 2.0.2 (fdk_third_pcm.c, built from the commit fdk_tool.py pins, a black box) and libxaac's test decoder on the Extended HE-AAC fixtures of crosscheck_usac_pcm.py's FIXTURE_DIFFERENCES.
 - aac: oxideav-aac (OxideAV, MIT; a commit pinned below, driven by its aac_tool example) and libxaac's test decoder on the files of crosscheck_aac_pcm.py's LIBXAAC_DIFFERENCES, LIBXAAC_ER_DIFFERENCES and LIBXAAC_CUT_SHORT.
 - dts: oxideav-dts (OxideAV, MIT; a commit pinned below, built with oxideav_dts_pcm.rs) and libdca (dca_pcm.c) on the files of crosscheck_dts_pcm.py's HAND_BUILT_SKIP and LIBDCA_STEP_MARGIN (--variants: the variants of subframes-huffman instead).
 - usac-conformance: FDK and libxaac on the conformance streams of CONFORMANCE (or the names given), against ISO's waveforms.

@@ -855,7 +855,7 @@
                                                         },
                                                         {
                                                           "name": "AudioSpecificConfig",
-                                                          "value": "xHE-AAC (USAC)",
+                                                          "value": "Extended HE-AAC (USAC)",
                                                           "offset": 488,
                                                           "length": 23,
                                                           "children": [
@@ -5501,7 +5501,7 @@
             0
           ]
         ],
-        "codec": "xHE-AAC (USAC)",
+        "codec": "Extended HE-AAC (USAC)",
         "codingClass": "lossy",
         "sampleRate": 48000,
         "channels": 2,
@@ -6879,6 +6879,25 @@
         ]
       }
     ],
-    "findings": []
+    "findings": [
+      {
+        "severity": "Warning",
+        "code": "aac.usac-short-fac-differs",
+        "message": "The access unit at 0xEF5 holds a linear prediction frame whose short_fac_flag does not match the window of the frame before (ISO/IEC 23003-3 8.3.5.2 asks for 1 after eight short windows and 0 after any other).",
+        "offset": 3829,
+        "length": 1,
+        "path": [
+          0,
+          2,
+          3,
+          0,
+          4,
+          2,
+          2,
+          13
+        ],
+        "count": 1
+      }
+    ]
   }
 ]

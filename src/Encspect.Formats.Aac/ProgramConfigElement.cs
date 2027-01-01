@@ -3,6 +3,10 @@ using Encspect.Core;
 
 namespace Encspect.Formats.Aac;
 
+// What a program config element says about the channels, both in its own order: the speaker of each, and the element that carries it (its kind as BlockRecord states it in the
+// upper byte, its instance tag in the lower).
+internal sealed record PceChannels(IReadOnlyList<Speaker> Speakers, int[] Elements);
+
 // program_config_element (ISO/IEC 14496-3 4.4.1.1, Table 4.2): the channel layout a channel
 // configuration of 0 leaves to it, in an AudioSpecificConfig or at the start of a raw data block.
 internal static class ProgramConfigElement
@@ -13,16 +17,17 @@ internal static class ProgramConfigElement
     public static int Read(BitFields f, Node node, int anchor, Action<Severity, string, string, Node> report) => Read(f, node, anchor, report, out _);
 
     // As Read, with the speakers the element's lists give, in its own order: the front elements,
-    // then the side, back and LFE elements. The lists name no speakers, only where each element is:
-    // the front list runs from the center outward, so a single channel element first is the center
-    // and its pairs are the left and right fronts, beside the center first where there are two or
-    // more (as in channel configuration 7) and wide third; the side list runs from front to back and
-    // the back list from the sides to the center, so a back single channel element is the back
-    // center, and two back pairs without side elements are the side and back pairs (as in channel
-    // configuration 12), and one back pair beside a back center, without side pairs, is the side pair
-    // (as in configuration 11). Elements beyond those positions are discrete, and so is a front single
-    // channel element after the first element.
-    public static int Read(BitFields f, Node node, int anchor, Action<Severity, string, string, Node> report, out IReadOnlyList<Speaker> layout)
+    // then the side, back and LFE elements. The lists name no speakers, only where each element is
+    // (ISO/IEC 13818-7:2006 8.5.3.2, to which ISO/IEC 14496-3 4.5.1.2.1.2 refers). Two neighboring
+    // single channel elements are a pair, left first, as a channel pair element is one. The front list
+    // runs from the center outward, so a single channel element first is the center where the list
+    // holds an odd number of them, and its pairs are the left and right fronts, beside the center first
+    // where there are two or more (as in channel configuration 7) and wide third; a pair of the side
+    // list is side left and right; the back list runs from the outside in, so a pair of it is back left
+    // and right and a last single channel element the back center. Two back pairs without side pairs
+    // are the side and back pairs (as in channel configuration 12). Elements beyond those positions are
+    // discrete, and so is a single channel element that pairs with no neighbor.
+    public static int Read(BitFields f, Node node, int anchor, Action<Severity, string, string, Node> report, out PceChannels channelMap)
     {
         f.Read(node, "Element Instance Tag", 4, Explain.PceTag);
         f.Read(node, "Object Type", 2, Explain.PceObjectType, v => $"{v} ({AacTables.ObjectTypeName((int)v + 1)})");
@@ -50,28 +55,29 @@ internal static class ProgramConfigElement
         }
 
         int channels = lfe;
-        var pairs = new List<bool>[3];
+        var lists = new List<(bool IsPair, int Tag)>[3];
         foreach ((string position, int count, int list) in new[] { ("Front", front, 0), ("Side", side, 1), ("Back", back, 2) })
         {
-            pairs[list] = [];
+            lists[list] = [];
             for (int i = 0; i < count; i++)
             {
                 int start = f.Position;
                 var element = new Node("Element", 0, 0);
                 bool isPair = f.Flag(element, "IsChannelPair", Explain.IsChannelPair);
-                f.Read(element, "Tag", 4, Explain.ElementTag);
+                int tag = (int)f.Read(element, "Tag", 4, Explain.ElementTag);
                 channels += isPair ? 2 : 1;
-                pairs[list].Add(isPair);
+                lists[list].Add((isPair, tag));
                 node.Add(f.Span($"{position} Element", start, isPair ? "CPE" : "SCE", Explain.PceChannelElement, element));
             }
         }
 
-        layout = Speakers(pairs[0], pairs[1], pairs[2], lfe);
-
+        var lfeTags = new List<int>();
         for (int i = 0; i < lfe; i++)
         {
-            f.Read(node, "LFE Element Tag", 4, Explain.LfeTag);
+            lfeTags.Add((int)f.Read(node, "LFE Element Tag", 4, Explain.LfeTag));
         }
+
+        channelMap = Channels(lists[0], lists[1], lists[2], lfeTags);
 
         for (int i = 0; i < data; i++)
         {
@@ -109,32 +115,69 @@ internal static class ProgramConfigElement
         return channels;
     }
 
+    // The channels the element's front, side, back and LFE lists give.
+    public static PceChannels Channels(List<(bool IsPair, int Tag)> front, List<(bool IsPair, int Tag)> side, List<(bool IsPair, int Tag)> back, List<int> lfeTags)
+    {
+        var elements = new List<int>();
+        foreach ((bool isPair, int tag) in front.Concat(side).Concat(back))
+        {
+            if (isPair)
+            {
+                elements.Add((BlockRecord.KindPairFirst << 8) | tag);
+                elements.Add((BlockRecord.KindPairSecond << 8) | tag);
+            }
+            else
+            {
+                elements.Add((BlockRecord.KindSingle << 8) | tag);
+            }
+        }
+
+        elements.AddRange(lfeTags.Select(tag => (BlockRecord.KindLfe << 8) | tag));
+        return new PceChannels(Speakers([.. front.Select(e => e.IsPair)], [.. side.Select(e => e.IsPair)], [.. back.Select(e => e.IsPair)], lfeTags.Count), [.. elements]);
+    }
+
     private static List<Speaker> Speakers(List<bool> front, List<bool> side, List<bool> back, int lfe)
     {
         var speakers = new List<Speaker>();
-        Speaker[] frontPairs = front.Count(p => p) >= 2
+        bool hasCenter = front is [false, ..] && (front.Count(p => !p) % 2 == 1 || front is not [_, false, ..]);
+        List<bool> frontUnits = Pairs(front, hasCenter ? 1 : 0), sideUnits = Pairs(side, 0), backUnits = Pairs(back, 0);
+        Speaker[] frontPairs = frontUnits.Count(p => p) >= 2
             ? [Speaker.FrontLeftOfCenter, Speaker.FrontRightOfCenter, Speaker.FrontLeft, Speaker.FrontRight, Speaker.FrontLeftWide, Speaker.FrontRightWide]
             : [Speaker.FrontLeft, Speaker.FrontRight];
-        Add(front, i => i == 0 ? Speaker.FrontCenter : Speaker.Discrete, frontPairs);
-        Add(side, _ => Speaker.Discrete, [Speaker.SideLeft, Speaker.SideRight]);
-        bool hasBackCenter = back.Count > 1 && !back[^1] && back.Take(back.Count - 1).All(p => p);
-        Speaker[] backPairs = (back.Count(p => p) >= 2 || hasBackCenter) && !side.Any(p => p)
+        Add(front, frontUnits, i => i == 0 && hasCenter ? Speaker.FrontCenter : Speaker.Discrete, frontPairs);
+        Add(side, sideUnits, _ => Speaker.Discrete, [Speaker.SideLeft, Speaker.SideRight]);
+        Speaker[] backPairs = backUnits.Count(p => p) >= 2 && !sideUnits.Any(p => p)
             ? [Speaker.SideLeft, Speaker.SideRight, Speaker.BackLeft, Speaker.BackRight]
             : [Speaker.BackLeft, Speaker.BackRight];
-        Add(back, i => i == back.Count - 1 && back.Take(i).All(p => p) ? Speaker.BackCenter : Speaker.Discrete, backPairs);
+        Add(back, backUnits, i => i == backUnits.Count - 1 && backUnits.Take(i).All(p => p) ? Speaker.BackCenter : Speaker.Discrete, backPairs);
         speakers.AddRange(Enumerable.Range(0, lfe).Select(i => i switch { 0 => Speaker.LowFrequency, 1 => Speaker.LowFrequency2, _ => Speaker.Discrete }));
         return speakers;
 
-        // single gives a single channel element's speaker by its index in the list; pairs the
-        // speakers of the list's pairs in order.
-        void Add(List<bool> list, Func<int, Speaker> single, Speaker[] pairs)
+        // The list's elements from first on as pairs (a channel pair element, or two neighboring single channel elements) and single elements; those before first are single.
+        static List<bool> Pairs(List<bool> list, int first)
         {
-            int pair = 0;
-            for (int i = 0; i < list.Count; i++)
+            var units = new List<bool>(list.Take(first));
+            for (int i = first; i < list.Count; i++)
             {
-                if (!list[i])
+                bool isTwo = !list[i] && i + 1 < list.Count && !list[i + 1];
+                units.Add(list[i] || isTwo);
+                i += isTwo ? 1 : 0;
+            }
+
+            return units;
+        }
+
+        // The speakers of the list's channels in element order. single gives a single element's speaker by its index in units; pairs the speakers of the pairs in order.
+        void Add(List<bool> list, List<bool> units, Func<int, Speaker> single, Speaker[] pairs)
+        {
+            int element = 0;
+            int pair = 0;
+            for (int i = 0; i < units.Count; i++)
+            {
+                if (!units[i])
                 {
                     speakers.Add(single(i));
+                    element++;
                     continue;
                 }
 
@@ -142,6 +185,9 @@ internal static class ProgramConfigElement
                 speakers.Add(named ? pairs[2 * pair] : Speaker.Discrete);
                 speakers.Add(named ? pairs[(2 * pair) + 1] : Speaker.Discrete);
                 pair++;
+
+                // A pair is one channel pair element, or two single channel elements.
+                element += list[element] ? 1 : 2;
             }
         }
     }

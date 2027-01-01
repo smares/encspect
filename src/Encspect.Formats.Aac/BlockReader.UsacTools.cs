@@ -407,6 +407,13 @@ internal sealed partial class BlockReader
                 at = bits.Original;
                 bool shortFac = bits.ReadBit();
                 Field(n, "HasShortFac", at, at + 1, NodeValue.Boolean(shortFac), Explain.UsacShortFac, Topics.Fac);
+                int window = _usacState!.Windows[channel];
+                // One finding a unit, whichever of its channel streams state it.
+                if (window >= 0 && shortFac != (window == 2) && !_soft.Exists(finding => finding.Code == "aac.usac-short-fac-differs"))
+                {
+                    Soft("aac.usac-short-fac-differs", "a linear prediction frame whose short_fac_flag does not match the window of the frame before (ISO/IEC 23003-3 8.3.5.2 asks for 1 after eight short windows and 0 after any other)", at, at + 1, "HasShortFac");
+                }
+
                 if (!header.IsEmpty)
                 {
                     header[BlockRecord.FacPresent - BlockRecord.LpdHeader] = 1;
@@ -416,6 +423,7 @@ internal sealed partial class BlockReader
                 UsacFacData(ref bits, n, shortFac ? usac.CoreFrameLength / 16 : usac.CoreFrameLength / 8, true, UsacSlot(ics, BlockRecord.FacGain, 129));
             }
 
+            _usacState!.Windows[channel] = -1;
             if (_tally is not null)
             {
                 _tally.ChannelStreams++;
@@ -905,9 +913,11 @@ internal sealed partial class BlockReader
             return;
         }
 
-        // ISO/IEC 23003-3 6.1.15.2: a new configuration is compared with the active one in all its bits up to and including the stream ID extension.
-        byte[] active = _activeUsacConfig ?? _setup.Usac!.Layout.ComparedBits;
-        bool changed = !layout.ComparedBits.AsSpan().SequenceEqual(active);
+        // ISO/IEC 23003-3 6.1.15.2: a new configuration is compared with the active one in all its bits up to and including the stream ID extension. What follows it (loudness
+        // data) need not be compared; where only that differs the decoder is rebuilt too, as libxaac, FDK AAC and FAAC 3.2's decoder do, but from no unit that fails its checksum.
+        UsacLayout active = _activeUsacLayout ?? _setup.Usac!.Layout;
+        bool changed = !layout.ComparedBits.AsSpan().SequenceEqual(active.ComparedBits);
+        bool differs = changed || (!IsFailedUnit && !layout.AllBits.AsSpan().SequenceEqual(active.AllBits));
         // No other configuration is taken from a unit that fails its checksum: the units after it would be read with the damage's syntax. Nothing tells a damaged one from a real change,
         // so the configuration is unknown from here on.
         if (changed && IsFailedUnit)
@@ -917,11 +927,11 @@ internal sealed partial class BlockReader
             return;
         }
 
-        // A configuration that has not changed in the compared bits rebuilds nothing but at the start of decoding, so it cannot fail a running stream either.
-        StreamSetup? next = (!changed && !_usacFirstUnit) || layout.Equals(_setup.Usac!.Layout) ? _setup : _setup.WithUsacLayout(layout);
+        // A configuration that has not changed rebuilds nothing but at the start of decoding, so it cannot fail a running stream either.
+        StreamSetup? next = (!differs && !_usacFirstUnit) || layout.Equals(_setup.Usac!.Layout) ? _setup : _setup.WithUsacLayout(layout);
         if (changed)
         {
-            bool idAlone = DiffersInStreamIdOnly(active, layout.ComparedBits, layout.StreamIdBit);
+            bool idAlone = DiffersInStreamIdOnly(active.ComparedBits, layout.ComparedBits, layout.StreamIdBit);
             Soft("aac.usac-preroll-config-differs", "an audio pre-roll element whose UsacConfig differs from the one the stream is read with", configStart, bits.Original, null,
                 alone: idAlone ? "an audio pre-roll element whose UsacConfig differs in its stream ID alone from the one the stream is read with" : null,
                 ofFirst: idAlone ? "in its stream ID alone" : null);
@@ -935,17 +945,25 @@ internal sealed partial class BlockReader
 
         // ISO/IEC 23003-3 6.1.15.2 and 7.18.3.3: a decoder that is already running skips the pre-roll where the configuration has not changed, also the first pre-roll element the stream
         // holds. Before an access unit has been read, as at the start of the stream, it primes the decoder. The layouts only choose the setup: they leave out the stream ID and more.
-        if (!_usacFirstUnit && !changed)
+        if (!_usacFirstUnit && !differs)
         {
             return;
         }
 
-        _activeUsacConfig = layout.ComparedBits;
+        _keepsOutput = KeepsOutput(active, layout);
+        _activeUsacLayout = layout;
 
         _setup = next;
         _usacState = null;
         _prerollSwitch = true;
     }
+
+    // Whether a decoder goes on with the same output after the change: the sampling rate, the frame lengths (coreSbrFrameLengthIndex) and the channel elements. Where one of them
+    // changes there is nothing to crossfade with (ISO/IEC 23003-3 7.18.3.3 names no case; B.26.6 asks for one output rate in an adaptation set).
+    private static bool KeepsOutput(UsacLayout from, UsacLayout to) =>
+        from.SampleRate == to.SampleRate && from.CoreSbrFrameLengthIndex == to.CoreSbrFrameLengthIndex
+        && from.Elements.Where(static e => e.Kind != "EXT").Select(static e => (e.Kind, e.StereoConfigIndex))
+            .SequenceEqual(to.Elements.Where(static e => e.Kind != "EXT").Select(static e => (e.Kind, e.StereoConfigIndex)));
 
     // Whether two compared configurations (UsacLayout.ComparedBits) differ in the 16 bits of the streamIdentifier alone.
     private static bool DiffersInStreamIdOnly(byte[] active, byte[] read, int idBit)
@@ -1005,7 +1023,7 @@ internal sealed partial class BlockReader
             }
         }
 
-        UsacFlag(ref bits, n, "HasCrossfade", Explain.UsacPreRollCrossfade, Topics.PreRoll);
+        _hasCrossfade = UsacFlag(ref bits, n, "HasCrossfade", Explain.UsacPreRollCrossfade, Topics.PreRoll);
         UsacInt(ref bits, n, "Reserved", 1, Explain.UsacPreRollReserved);
         int units = UsacEscaped(ref bits, n, "Pre-Roll Access Units", Explain.UsacPreRollCount, 2, 4, 0);
         if (_tally is not null)
@@ -1114,6 +1132,7 @@ internal sealed partial class BlockReader
             {
                 _store?.Truncate(slots);
                 _isPreRollLost = true;
+                Array.Fill(preRollState.Windows, -1);
             }
 
             if (!bits.IsSkeleton)

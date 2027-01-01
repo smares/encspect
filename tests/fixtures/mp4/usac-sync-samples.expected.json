@@ -1,5 +1,5 @@
 {
- "description": "xHE-AAC whose stss box lists exactly the access units that start with usacIndependencyFlag 1.",
+ "description": "Extended HE-AAC whose stss box lists exactly the access units that start with usacIndependencyFlag 1.",
  "length": 681,
  "format": "MP4",
  "boxes": [
@@ -121,7 +121,7 @@
  ],
  "streams": [
   {
-   "codec": "xHE-AAC (USAC)",
+   "codec": "Extended HE-AAC (USAC)",
    "sample_rate": 44100,
    "channels": 1,
    "channel_mode": "Mono",

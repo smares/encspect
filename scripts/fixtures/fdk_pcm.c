@@ -69,7 +69,7 @@ int main(int argc, char **argv) {
         if (error == AAC_DEC_OK && valid != 0) {
             code = 0xffff; /* the decoder's buffer took only part of the unit: reported as 0xffff */
         }
-        /* One call per unit: a second call after a good frame returns 0x4004 on xHE-AAC and derails the units after it. */
+        /* One call per unit: a second call after a good frame returns 0x4004 on Extended HE-AAC and derails the units after it. */
         if (code == AAC_DEC_OK) {
             code = (unsigned)aacDecoder_DecodeFrame(decoder, pcm, sizeof pcm / sizeof pcm[0], 0);
         }
