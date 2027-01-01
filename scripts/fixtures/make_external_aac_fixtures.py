@@ -303,9 +303,9 @@ FIXTURES = [
     # mono at 16 kHz and 24 kbit/s is its speech mode (the linear prediction domain core); --drc adds MPEG-D DRC.
     # FAAC 3.2's layouts that its program config element states: a side pair beside a back center (6.0) and two back pairs (7.1).
     ("faac-3.2-6.0-adts", ".aac", ["{faac 3.2}", "--profile", "lc", "-b", "384", "--channels", "6.0", "-o", "{out}", "{six}"],
-     [stream("AAC LC", 44100, 6, "6.0", 1024, True, None, "LC", layout=["front center", "front left", "front right", "side left", "side right", "back center"])], {}, [], {"faad": "adts"}),
+     [stream("AAC LC", 44100, 6, "6 channels", 1024, True, None, "LC", layout=["front center", "front left", "front right", "side left", "side right", "back center"])], {}, [], {"faad": "adts"}),
     ("faac-3.2-7.1-adts", ".aac", ["{faac 3.2}", "--profile", "lc", "-b", "384", "--channels", "7.1", "-o", "{out}", "{eight}"],
-     [stream("AAC LC", 44100, 8, "7.1", 1024, True, None, "LC", layout=["front center", "front left", "front right", "side left", "side right", "back left", "back right", "LFE"])], {}, [], {"faad": "adts"}),
+     [stream("AAC LC", 44100, 8, "8 channels", 1024, True, None, "LC", layout=["front center", "front left", "front right", "side left", "side right", "back left", "back right", "LFE"])], {}, [], {"faad": "adts"}),
     ("faac-3.2-xhe-8khz", ".m4a", ["{faac 3.2-usac}", "--profile", "xhe-aac", "-b", "32", "--rate", "8000", "-o", "{out}", "{mix}"],
      [stream("xHE-AAC (USAC)", 8000, 2, "Joint stereo", 1024, True, None, writer=(FAAC_3_2 + ", ABR 32kbps, 44100Hz->8000Hz, cutoff 4000Hz, xHE", "Low"))], {ASC + "/Audio Object Type": "42 (USAC)"},
      [MOOV_AFTER, ["mp4.duration-mismatch", "tkhd box of track 1"]], FAAC_XHE),

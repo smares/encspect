@@ -1,38 +1,6 @@
 {
- "goldens": ["tests/fixtures/aac/"],
- "added": [
-  {"scope": "stream", "array": "series", "name": "SBR Data Size"},
-  {"scope": "stream", "array": "series", "name": "SBR Data Size Over Time"},
-  {"scope": "stream", "array": "series", "name": "SBR Crossover"},
-  {"scope": "stream", "array": "series", "name": "SBR Upper Edge"},
-  {"scope": "stream", "array": "series", "name": "SBR Delta Coding"},
-  {"scope": "stream", "array": "categorySeries", "name": "SBR Coupling"},
-  {"scope": "stream", "array": "categorySeries", "name": "SBR Inverse Filtering"},
-  {"scope": "node", "parent": ["MP4", "mdat", "Track 1 Samples", "AAC", "Statistics", "SBR"], "name": "SBR Data Rate"},
-  {"scope": "node", "parent": ["MP4", "mdat", "Track 1 Samples", "AAC", "Statistics", "SBR"], "name": "SBR Data Size"},
-  {"scope": "node", "parent": ["MP4", "mdat", "Track 1 Samples", "AAC", "Statistics", "SBR", "SBR Data Size"], "name": "Smallest"},
-  {"scope": "node", "parent": ["MP4", "mdat", "Track 1 Samples", "AAC", "Statistics", "SBR", "SBR Data Size"], "name": "Most Common"},
-  {"scope": "node", "parent": ["MP4", "mdat", "Track 1 Samples", "AAC", "Statistics", "SBR", "SBR Data Size"], "name": "Largest"},
-  {"scope": "node", "parent": ["MP4", "mdat", "Track 1 Samples", "AAC", "Statistics", "SBR"], "name": "SBR Inverse Filtering"},
-  {"scope": "node", "parent": ["MP4", "mdat", "Track 1 Samples", "AAC", "Statistics", "SBR", "SBR Inverse Filtering"], "name": "Inverse filtering mode 0"},
-  {"scope": "node", "parent": ["MP4", "mdat", "Track 1 Samples", "AAC", "Statistics", "SBR", "SBR Inverse Filtering"], "name": "Inverse filtering mode 1"},
-  {"scope": "node", "parent": ["MP4", "mdat", "Track 1 Samples", "AAC", "Statistics", "SBR", "SBR Inverse Filtering"], "name": "Inverse filtering mode 2"},
-  {"scope": "node", "parent": ["MP4", "mdat", "Track 1 Samples", "AAC", "Statistics", "SBR", "SBR Inverse Filtering"], "name": "Inverse filtering mode 3"},
-  {"scope": "node", "parent": ["MP4", "mdat", "Track 1 Samples", "AAC", "Statistics", "SBR"], "name": "SBR Coupling"},
-  {"scope": "node", "parent": ["MP4", "mdat", "Track 1 Samples", "AAC", "Statistics", "SBR", "SBR Coupling"], "name": "Uncoupled"},
-  {"scope": "node", "parent": ["MP4", "mdat", "Track 1 Samples", "AAC", "Statistics", "SBR"], "name": "SBR Delta Coding"},
-  {"scope": "node", "parent": ["MP4", "mdat", "Track 1 Samples", "AAC", "Statistics", "SBR"], "name": "Replicated Range"},
-  {"scope": "node", "parent": ["MP4", "mdat", "Track 1 Samples", "AAC", "Statistics", "SBR", "Replicated Range"], "name": "Patches"},
-  {"scope": "node", "parent": ["MP4", "mdat", "Track 1 Samples", "AAC", "Statistics", "SBR", "Replicated Range", "Patches"], "name": "Patch 1"},
-  {"scope": "node", "parent": ["MP4", "mdat", "Track 1 Samples", "AAC", "Statistics", "SBR", "Replicated Range", "Patches", "Patch 1"], "name": "Source QMF Band"},
-  {"scope": "node", "parent": ["MP4", "mdat", "Track 1 Samples", "AAC", "Statistics", "SBR", "Replicated Range", "Patches"], "name": "Patch 2"},
-  {"scope": "node", "parent": ["MP4", "mdat", "Track 1 Samples", "AAC", "Statistics", "SBR", "Replicated Range", "Patches", "Patch 2"], "name": "Source QMF Band"},
-  {"scope": "node", "parent": ["MP4", "mdat", "Track 1 Samples", "AAC", "Statistics", "SBR", "Replicated Range", "Patches"], "name": "Patch 3"},
-  {"scope": "node", "parent": ["MP4", "mdat", "Track 1 Samples", "AAC", "Statistics", "SBR", "Replicated Range", "Patches", "Patch 3"], "name": "Source QMF Band"},
-  {"scope": "node", "parent": ["MP4", "mdat", "Track 1 Samples", "AAC", "Statistics", "SBR", "SBR Coupling"], "name": "Coupled"},
-  {"scope": "node", "parent": ["MP4", "mdat", "Track 1 Samples", "AAC", "Statistics", "SBR", "Replicated Range", "Patches"], "name": "Patch 4"},
-  {"scope": "node", "parent": ["MP4", "mdat", "Track 1 Samples", "AAC", "Statistics", "SBR", "Replicated Range", "Patches", "Patch 4"], "name": "Source QMF Band"},
-  {"scope": "node", "parent": ["MP4", "mdat", "Track 1 Samples", "AAC", "Statistics", "SBR", "Replicated Range", "Patches"], "name": "Patch 5"},
-  {"scope": "node", "parent": ["MP4", "mdat", "Track 1 Samples", "AAC", "Statistics", "SBR", "Replicated Range", "Patches", "Patch 5"], "name": "Source QMF Band"}
+ "goldens": ["tests/fixtures/aac/adts/pce-6-1.report.json"],
+ "changed": [
+  {"scope": "stream", "fields": ["channelLayout"], "reason": "A pair of a program config element's back list is back left and back right, also beside a back center (ISO/IEC 13818-7:2006 8.5.3.2, to which ISO/IEC 14496-3 4.5.1.2.1.2 refers); it was named side left and side right."}
  ]
 }
