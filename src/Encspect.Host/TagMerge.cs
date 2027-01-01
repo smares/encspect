@@ -23,8 +23,6 @@ public static class TagMerge
     // The tags whose writers have only one byte for a character, in a code page that the tag does not state.
     private static readonly string[] ByteTags = [Id3v1, "RIFF INFO", "AIFF text", "Lyrics3 v2"];
 
-    private static readonly System.Buffers.SearchValues<char> Separators = System.Buffers.SearchValues.Create(";/");
-
     public static string Name(TagFieldKind kind) => kind == TagFieldKind.AlbumArtist ? "Album Artist" : kind.ToString();
 
     // The fields in the order of TagFieldKind. Tags of one kind count as one: several comment blocks of one Ogg chain, or two ID3v2 tags.
@@ -35,7 +33,7 @@ public static class TagMerge
         {
             List<Carried> carried = [.. field.GroupBy(f => f.Carrier, StringComparer.Ordinal)
                 .OrderBy(g => Rank(g.Key, format))
-                .Select(g => new Carried(g.Key, Join(g), g.All(f => f.IsFull)))];
+                .Select(g => new Carried(g.Key, Join(field.Key, g), g.All(f => f.IsFull)))];
             bool differs = field.Key != TagFieldKind.Genre && carried.Any(a => carried.Any(b => a != b && !Agree(field.Key, a, b)));
             merged.Add(new MergedTag(field.Key, [.. carried.Select(c => new TagValue(c.Carrier, c.Text))], differs));
         }
@@ -55,17 +53,43 @@ public static class TagMerge
         _ => 6,
     };
 
-    private static string Join(IEnumerable<TagField> fields)
+    private static string Join(TagFieldKind kind, IEnumerable<TagField> fields)
     {
-        string text = string.Join("; ", fields.Select(f => f.Text).Distinct(StringComparer.Ordinal).Take(8));
+        IEnumerable<string> values = fields.Select(f => f.Text).Distinct(StringComparer.Ordinal);
+        string text = string.Join("; ", (kind == TagFieldKind.Year ? Fullest(values) : values).Take(8));
         return TagFieldList.Clean(text);
+    }
+
+    // One tag can state a date twice, as a year and as a full date: where they are one date, the longer text stands for both.
+    private static List<string> Fullest(IEnumerable<string> dates)
+    {
+        var kept = new List<string>();
+        foreach (string date in dates)
+        {
+            int same = kept.FindIndex(k => AreOneDate(Key(k), Key(date)));
+            if (same < 0)
+            {
+                kept.Add(date);
+            }
+            else if (date.Length > kept[same].Length)
+            {
+                kept[same] = date;
+            }
+        }
+
+        return kept;
     }
 
     private static bool Agree(TagFieldKind kind, Carried a, Carried b)
     {
         string first = Key(a.Text);
         string second = Key(b.Text);
-        if (Plain(first) == Plain(second) || Stands(a, first, second) || Stands(b, second, first))
+
+        // "/" joins a list as ";" does only where names are listed: a title or an album may hold either as itself.
+        bool isList = kind is TagFieldKind.Artist or TagFieldKind.AlbumArtist or TagFieldKind.Composer;
+        string one = isList ? first.Replace('/', ';') : first;
+        string other = isList ? second.Replace('/', ';') : second;
+        if (Plain(one) == Plain(other) || Stands(a, one, other) || Stands(b, other, one))
         {
             return true;
         }
@@ -79,19 +103,27 @@ public static class TagMerge
         };
     }
 
-    // The text as it is compared: one space for each run of spaces, ";" for the separators of a list with the spaces around them, and without
-    // the zero-width characters, which nobody sees.
+    // The text as it is compared: one space for each run of spaces, none around the separators of a list, and no zero-width characters, which
+    // nobody sees.
     private static string Key(string text)
     {
+        string shown = string.Concat(text.Split('\u200B', '\u200C', '\u200D', '\u2060'));
         var key = new StringBuilder();
-        foreach (string part in string.Concat(text.Split('\u200B', '\u200C', '\u200D', '\u2060')).Split([';', '/']))
+        int from = 0;
+        for (int i = 0; i <= shown.Length; i++)
         {
-            if (key.Length > 0)
+            if (i < shown.Length && shown[i] is not (';' or '/'))
             {
-                key.Append(';');
+                continue;
             }
 
-            key.AppendJoin(' ', part.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+            key.AppendJoin(' ', shown[from..i].Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+            if (i < shown.Length)
+            {
+                key.Append(shown[i]);
+            }
+
+            from = i + 1;
         }
 
         return key.ToString();
@@ -157,9 +189,10 @@ public static class TagMerge
         return tag.IsFull || at == other.Length;
     }
 
-    // "Alpha" beside "Alpha;Beta": a tag that holds one value of a list holds the first.
+    // "Alpha" beside "Alpha;Beta": a tag that holds one value of a list holds the first. Only ";" (and separate values, which are joined with it)
+    // ends that first entry here, so that "AC" is not the first of "AC/DC".
     private static bool IsFirstOf(string one, string list) =>
-        !one.AsSpan().ContainsAny(Separators) && list.Length > one.Length && list[one.Length] == ';' && list.StartsWith(one, StringComparison.Ordinal);
+        !one.Contains(';') && list.Length > one.Length && list[one.Length] == ';' && list.StartsWith(one, StringComparison.Ordinal);
 
     // A year agrees with a date of that year, and a date with a longer form of itself.
     private static bool AreOneDate(string a, string b)

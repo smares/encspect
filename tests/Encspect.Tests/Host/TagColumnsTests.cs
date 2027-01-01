@@ -82,6 +82,12 @@ public class TagColumnsTests
     // One value of a list, and the separators writers join it with.
     [InlineData(TagFieldKind.Artist, "Alpha; Beta", "Alpha", false, false)]
     [InlineData(TagFieldKind.Artist, "Alpha; Beta", "Alpha/Beta", false, false)]
+    [InlineData(TagFieldKind.Artist, "AC/DC", "AC", false, true)]
+    [InlineData(TagFieldKind.Artist, "AC/DC; Guest", "AC/DC", false, false)]
+    [InlineData(TagFieldKind.AlbumArtist, "Alpha; Beta", "Alpha", false, false)]
+    [InlineData(TagFieldKind.Composer, "Alpha; Beta", "Alpha", false, false)]
+    [InlineData(TagFieldKind.Title, "Either/Or", "Either; Or", false, true)]
+    [InlineData(TagFieldKind.Album, "Either / Or", "Either/Or", false, false)]
     [InlineData(TagFieldKind.Artist, "Alpha; Beta", "Beta", false, true)]
     [InlineData(TagFieldKind.Title, "Intro; Outro", "Intro", false, true)]
     // Genre is not compared.
@@ -105,6 +111,15 @@ public class TagColumnsTests
         Assert.Equal(["ID3v2", "APEv2", "Lyrics3 v2", "ID3v1"], Assert.Single(TagMerge.Merge(fields, "MPEG Audio")).Values.Select(v => v.Carrier));
         Assert.Equal(["APEv2", "ID3v2", "Lyrics3 v2", "ID3v1"], Assert.Single(TagMerge.Merge(fields, "WavPack")).Values.Select(v => v.Carrier));
         Assert.Equal("four; five", Assert.Single(TagMerge.Merge(fields, "MPEG Audio")).Text);
+    }
+
+    [Fact]
+    public void A_year_and_a_full_date_of_it_in_one_tag_show_once()
+    {
+        TagField[] fields = [Field(TagFieldKind.Year, "2004-05-17", "ID3v2"), Field(TagFieldKind.Year, "2004", "ID3v2"), Field(TagFieldKind.Year, "2005", "ID3v2")];
+
+        Assert.Equal("2004-05-17; 2005", Assert.Single(TagMerge.Merge(fields, "MPEG Audio")).Text);
+        Assert.Equal("2004-05-17", Assert.Single(TagMerge.Merge([fields[1], fields[0]], "MPEG Audio")).Text);
     }
 
     [Fact]
