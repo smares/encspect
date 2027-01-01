@@ -1,7 +1,154 @@
 {
-  "goldens": ["tests/fixtures/dts/core-5-1.report.json", "tests/fixtures/dts/subframes-five-one.report.json"],
+  "goldens": [
+    "tests/fixtures/dts/"
+  ],
   "added": [
-    {"scope": "stream", "array": "series", "name": "DRC Gain", "key": "declaredRange"},
-    {"scope": "stream", "array": "series", "name": "DRC Gain"}
+    {
+      "scope": "node",
+      "parent": [
+        "DTS",
+        "Frame",
+        "Extension Substream",
+        "Asset 1 Data",
+        "XLL",
+        "Channel Set 1"
+      ],
+      "name": "Reserved"
+    },
+    {
+      "scope": "node",
+      "parent": [
+        "DTS",
+        "Frame",
+        "Extension Substream",
+        "Asset 1 Data",
+        "XLL",
+        "Channel Set 2"
+      ],
+      "name": "Reserved"
+    },
+    {
+      "scope": "node",
+      "parent": [
+        "DTS",
+        "Frame",
+        "Extension Substream",
+        "Asset 1 Data",
+        "XLL",
+        "Channel Set 1"
+      ],
+      "name": "Extension Band 1 Parameters"
+    },
+    {
+      "scope": "node",
+      "parent": [
+        "STRMDATA",
+        "DTS",
+        "Frame",
+        "Extension Substream",
+        "Asset 1 Data",
+        "XLL",
+        "Channel Set 1"
+      ],
+      "name": "Reserved"
+    },
+    {
+      "scope": "node",
+      "parent": [
+        "STRMDATA",
+        "DTS",
+        "Frame",
+        "Extension Substream",
+        "Asset 1 Data",
+        "XLL",
+        "Channel Set 2"
+      ],
+      "name": "Reserved"
+    },
+    {
+      "scope": "node",
+      "parent": [
+        "STRMDATA",
+        "DTS",
+        "Frame",
+        "Extension Substream",
+        "Asset 1 Data",
+        "XLL",
+        "Channel Set 1"
+      ],
+      "name": "Extension Band 1 Parameters"
+    }
+  ],
+  "changed": [
+    {
+      "path": [
+        "DTS",
+        "Frame",
+        "Extension Substream",
+        "Asset 1 Data",
+        "XLL",
+        "Channel Set 1",
+        "Band Parameters"
+      ],
+      "fields": [
+        "value",
+        "unit",
+        "bitLength",
+        "children"
+      ]
+    },
+    {
+      "path": [
+        "DTS",
+        "Frame",
+        "Extension Substream",
+        "Asset 1 Data",
+        "XLL",
+        "Channel Set 2",
+        "Band Parameters"
+      ],
+      "fields": [
+        "value",
+        "unit",
+        "bitLength",
+        "children"
+      ]
+    },
+    {
+      "path": [
+        "STRMDATA",
+        "DTS",
+        "Frame",
+        "Extension Substream",
+        "Asset 1 Data",
+        "XLL",
+        "Channel Set 1",
+        "Band Parameters"
+      ],
+      "fields": [
+        "value",
+        "unit",
+        "bitLength",
+        "children"
+      ]
+    },
+    {
+      "path": [
+        "STRMDATA",
+        "DTS",
+        "Frame",
+        "Extension Substream",
+        "Asset 1 Data",
+        "XLL",
+        "Channel Set 2",
+        "Band Parameters"
+      ],
+      "fields": [
+        "value",
+        "unit",
+        "bitLength",
+        "children"
+      ]
+    }
   ]
 }
