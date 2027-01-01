@@ -153,6 +153,8 @@ class Synthesis:
         self.wide = wide
         n = 64 if wide else 32
         self.history = [([0] * n, [0] * n) for _ in range(16)]
+        # The odd taps' sum for the next slot, formed with this slot's filter (C.3.6 carries the second half of its sums to the next slot).
+        self.carried = [0] * n
 
     def slot(self, subbands, filts):
         taps = tables()["Wide" if self.wide else "Perfect" if filts else "NonPerfect"]
@@ -162,8 +164,8 @@ class Synthesis:
         out = []
         for i in range(n):
             even = sum(taps[r * n + i] * self.history[r][0][i] for r in range(0, 16, 2))
-            odd = sum(taps[r * n + i] * self.history[r][1][i] for r in range(1, 16, 2))
-            out.append(clip24(round_shift(even, shift) + round_shift(odd, shift)))
+            out.append(clip24(round_shift(even, shift) + round_shift(self.carried[i], shift)))
+        self.carried = [sum(taps[r * n + i] * self.history[r - 1][1][i] for r in range(1, 16, 2)) for i in range(n)]
         return out
 
 
@@ -239,7 +241,7 @@ class Core:
         factors = tables()["JointFactor"]
         for channel in range(self.channels):
             source = frame["joinx"][channel] - 1
-            if not 0 <= source < channel:
+            if not 0 <= source < self.channels or source == channel:
                 continue
             for s, sf in enumerate(frame["subframes"]):
                 for n in range(frame["subs"][channel], frame["subs"][source]):

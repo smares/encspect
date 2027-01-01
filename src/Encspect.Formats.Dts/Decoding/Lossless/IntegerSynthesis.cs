@@ -4,7 +4,8 @@ namespace Encspect.Formats.Dts.Decoding.Lossless;
 
 // The two synthesis filter banks of the integer core (docs/design/dts-xll-core.md, sections 5 and 6): the transform of one slot of 32 subbands into the vectors D and E,
 // and the filter over the last 16 of them. 32 subbands give 32 samples a slot (D.8), 64 (the upper 32 zero) give 64 (D.9). The history holds 16 slots of D then E, the
-// newest at the slot index given, the one r slots before it at index + r.
+// newest at the slot index given, the one r slots before it at index + r. As in C.3.6, the sum over the odd taps for a slot is formed with the filter of the slot
+// before it and carried (the two differ only where FILTS changes between frames).
 internal static class IntegerSynthesis
 {
     public const int Slots = 16;
@@ -29,7 +30,7 @@ internal static class IntegerSynthesis
 
     // One slot: the subbands (32) to samples of 32 or 64, by the length of output, over the history of 16 slots of that length and the taps of D.8 or D.9.
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
-    public static void Run(ReadOnlySpan<int> subbands, Span<int> history, int slot, ReadOnlySpan<int> taps, Span<int> output)
+    public static void Run(ReadOnlySpan<int> subbands, Span<int> history, Span<long> carried, int slot, ReadOnlySpan<int> taps, Span<int> output)
     {
         int n = output.Length;
         bool isWide = n == 64;
@@ -78,11 +79,11 @@ internal static class IntegerSynthesis
             e[n - 1 - i] = e[i];
         }
 
-        Filter(history, slot, taps, output);
+        Filter(history, carried, slot, taps, output);
     }
 
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
-    private static void Filter(ReadOnlySpan<int> history, int slot, ReadOnlySpan<int> taps, Span<int> output)
+    private static void Filter(ReadOnlySpan<int> history, Span<long> carried, int slot, ReadOnlySpan<int> taps, Span<int> output)
     {
         int n = output.Length;
         // Units of 2^-21 for D.8's taps, 2^-20 for D.9's.
@@ -90,21 +91,20 @@ internal static class IntegerSynthesis
         for (int i = 0; i < n; i++)
         {
             long even = 0;
-            long odd = 0;
-            for (int r = 0; r < Slots; r++)
+            for (int r = 0; r < Slots; r += 2)
             {
-                int at = (((slot + r) % Slots) * 2 * n) + i;
-                if ((r & 1) == 0)
-                {
-                    even += (long)taps[(n * r) + i] * history[at];
-                }
-                else
-                {
-                    odd += (long)taps[(n * r) + i] * history[at + n];
-                }
+                even += (long)taps[(n * r) + i] * history[(((slot + r) % Slots) * 2 * n) + i];
             }
 
-            output[i] = Clip24(R(even, shift) + R(odd, shift));
+            output[i] = Clip24(R(even, shift) + R(carried[i], shift));
+            long odd = 0;
+            for (int r = 1; r < Slots; r += 2)
+            {
+                // The next slot's r is this slot's r - 1.
+                odd += (long)taps[(n * r) + i] * history[(((slot + r - 1) % Slots) * 2 * n) + n + i];
+            }
+
+            carried[i] = odd;
         }
     }
 

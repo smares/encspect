@@ -45,6 +45,7 @@ internal sealed class IntegerCore
     private readonly int[] _subbands;
     private readonly int[] _predictionHistory;
     private readonly int[] _synthesisHistory;
+    private readonly long[] _carried;
     private readonly int[] _lfeHistory = new int[LfeHistory];
     private int _lfePrevious;
     private int _slot;
@@ -58,6 +59,7 @@ internal sealed class IntegerCore
         _subbands = new int[primary * Bands * MaxBlocks];
         _predictionHistory = new int[primary * Bands * Order];
         _synthesisHistory = new int[primary * Slots * 2 * _size];
+        _carried = new long[primary * _size];
     }
 
     // Whether the last frame held a slot of 64 subbands beyond the range its arithmetic is known in.
@@ -67,6 +69,7 @@ internal sealed class IntegerCore
     {
         Array.Clear(_predictionHistory);
         Array.Clear(_synthesisHistory);
+        Array.Clear(_carried);
         Array.Clear(_lfeHistory);
         _lfePrevious = 0;
         _slot = 0;
@@ -113,7 +116,7 @@ internal sealed class IntegerCore
                 }
 
                 IsOverflowing |= _isDoubled && Sum(slot) > WideOverflowSum;
-                Run(slot, _synthesisHistory.AsSpan(channel * Slots * 2 * _size, Slots * 2 * _size), _slot, taps, output.Slice((channel * stride) + (t * _size), _size));
+                Run(slot, _synthesisHistory.AsSpan(channel * Slots * 2 * _size, Slots * 2 * _size), _carried.AsSpan(channel * _size, _size), _slot, taps, output.Slice((channel * stride) + (t * _size), _size));
             }
         }
 
@@ -273,7 +276,7 @@ internal sealed class IntegerCore
         {
             ReadOnlySpan<int> plane = lent.Channel(channel);
             int source = plane[4] - 1;
-            if (source < 0 || source >= channel)
+            if (source < 0 || source >= _primary || source == channel)
             {
                 continue;
             }
