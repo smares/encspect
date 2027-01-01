@@ -170,6 +170,7 @@ internal sealed partial class UnitSyntax
         _pos = syncBit;
         int depth = _tree?.Depth ?? 0;
         Facts.Extension = found.Kind;
+        Facts.CoreExtensionSize = (endBit - syncBit) / 8;
         string name = found.Kind switch { CoreExtension.Xch => "XCh Extension", CoreExtension.X96 => "X96 Extension", _ => "XXCH Extension" };
         _tree?.Open(name, syncBit, found.Kind switch { CoreExtension.Xch => Explain.Xch, CoreExtension.X96 => Explain.X96, _ => Explain.Xxch }, Topics.CoreExtensions);
         try

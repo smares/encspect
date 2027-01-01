@@ -103,6 +103,26 @@ internal sealed class UnitFacts
 
     public int XxchCoreMask { get; set; }
 
+    // The bytes of the core frame's extension, from its sync word to the end of the frame.
+    public int CoreExtensionSize { get; set; }
+
+    // The bytes of each component of the unit, in the bit-packed stream: the core without its extension, XCh, X96, XBR and XXCH (those of the first asset of the extension substream where they lie there).
+    public ComponentSizes Sizes
+    {
+        get
+        {
+            if (!HasCore)
+            {
+                return default;
+            }
+
+            int Extended(CoreExtension kind) => Extension == kind ? CoreExtensionSize : 0;
+            AssetFacts? first = FirstAsset;
+            return new ComponentSizes(CorePackedLength - (Extension == CoreExtension.None ? 0 : CoreExtensionSize), Extended(CoreExtension.Xch),
+                Extended(CoreExtension.X96) + (first?.X96Size ?? 0), first?.XbrSize ?? 0, Extended(CoreExtension.Xxch) + (first?.XxchSize ?? 0));
+        }
+    }
+
     public List<SubstreamFacts> Substreams { get; } = [];
 
     // The first asset of the first extension substream, which names the stream and whose XBR extends the core.
@@ -186,6 +206,8 @@ internal sealed class UnitFacts
     }
 }
 
+internal readonly record struct ComponentSizes(int Core, int Xch, int X96, int Xbr, int Xxch);
+
 internal enum CoreExtension : byte
 {
     None,
@@ -214,6 +236,13 @@ internal sealed class SubstreamFacts
 
 internal sealed class AssetFacts
 {
+    // The bytes the descriptor gives the asset's XBR, X96 and XXCH components.
+    public int XbrSize { get; set; }
+
+    public int X96Size { get; set; }
+
+    public int XxchSize { get; set; }
+
     public int Index { get; set; }
 
     // The asset's dialog normalization gain in dB (nuDialNormCode, 7.5.3.3), or null where its descriptor states none.

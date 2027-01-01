@@ -403,6 +403,7 @@ internal static class Explain
     public const string CodedBandwidthOverTimeSeries = "The highest coded bandwidth of the core frames that start in each second of audio.";
     public const string StatSubframesRead = "Subframes of core frames that were read to their end, each ending with the synchronization word 5.6 requires (5.5, 5.6).";
     public const string StatBlockSwitching = "Subframes read to their end in which some subband of some channel has a transient (TMODE above 0, 5.5.1): its scale factor changes at a subsubframe, which is DTS's way of limiting pre-echo.";
+    public const string ComponentSizeSeries = "The bytes of one component of each unit, in the bit-packed stream: the core frame without its extension, and XCh, X96, XBR or XXCH, each by the size its headers give (5, 6 and 7.5).";
     public const string BlockSwitchingSeries = "Whether each subframe read has a transient in any subband of any channel, as the Subframes with Block Switching statistics count them (5.5.1). A frame the analyzer does not read has no values.";
     public const string CategoryBlockSwitched = "A subframe in which at least one subband of one channel has TMODE above 0: two scale factors, one for the subsubframes before the transient and one from it (5.5.1).";
     public const string CategoryBlockLong = "A subframe in which no subband has a transient: one scale factor for each subband (5.5.1), or transients are not coded because the subframe has a single subsubframe.";

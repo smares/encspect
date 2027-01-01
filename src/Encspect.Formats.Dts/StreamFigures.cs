@@ -24,6 +24,16 @@ internal sealed class StreamFigures(int sampleRate)
     // X96's noise per frame that was read: where it starts and the share of its subbands that carry something which are noise, in percent.
     private readonly ChunkedList<(double Offset, double Share)> _noise = new();
 
+    // The bytes of the components of each unit that has a core, and which of the extensions some unit holds.
+    private readonly ChunkedList<(double Offset, ComponentSizes Sizes)> _sizes = new();
+    private bool _hasExtensions;
+
+    public void AddSizes(long offset, ComponentSizes sizes)
+    {
+        _sizes.Add((offset, sizes));
+        _hasExtensions |= sizes.Xch + sizes.X96 + sizes.Xbr + sizes.Xxch > 0;
+    }
+
     // The subbands of X96 that carry something, and those of them that are noise, over all frames read.
     public long ActiveSubbands { get; private set; }
 
@@ -78,6 +88,8 @@ internal sealed class StreamFigures(int sampleRate)
     public long SubframesRead { get; private set; }
 
     public long SubframesSwitched { get; private set; }
+
+    private static readonly string[] ComponentNames = ["Core Data Size", "XCh Data Size", "X96 Data Size", "XBR Data Size", "XXCH Data Size"];
 
     // The node of the coded bandwidth figures and of the block switching tally, once Statistics has made them.
     public Node? BandwidthNode { get; private set; }
@@ -344,6 +356,36 @@ internal sealed class StreamFigures(int sampleRate)
             double[] starts = Enumerable.Range(0, _seconds.Count).Select(s => (double)s).ToArray();
             double[] values = _seconds.Select(s => s.Samples > 0 ? Math.Round(s.Bits * (double)sampleRate / s.Samples / 1000, MidpointRounding.ToEven) : 0).ToArray();
             series.Add(new("Bitrate Over Time", "kbps", SeriesAxis.Seconds, starts, values, anchor) { Description = Explain.BitrateOverTimeSeries, Concept = GraphConcept.BitDistribution, Quantity = "Bitrate" });
+        }
+
+        // Bytes by component, in a stream some unit of which has an extension: one series for the core and one for each extension the stream holds.
+        if (_hasExtensions)
+        {
+            var x = new double[_sizes.Count];
+            var values = new double[5][];
+            for (int component = 0; component < values.Length; component++)
+            {
+                values[component] = new double[x.Length];
+            }
+
+            for (int i = 0; i < x.Length; i++)
+            {
+                if (i % 4096 == 0)
+                {
+                    cancellation.ThrowIfCancellationRequested();
+                }
+
+                (x[i], ComponentSizes sizes) = _sizes[i];
+                (values[0][i], values[1][i], values[2][i], values[3][i], values[4][i]) = (sizes.Core, sizes.Xch, sizes.X96, sizes.Xbr, sizes.Xxch);
+            }
+
+            for (int component = 0; component < values.Length; component++)
+            {
+                if (component == 0 || values[component].Any(v => v > 0))
+                {
+                    series.Add(new Series(ComponentNames[component], "bytes", SeriesAxis.FrameOffset, x, values[component]) { Description = Explain.ComponentSizeSeries, Concept = GraphConcept.BitDistribution, Quantity = ComponentNames[component] });
+                }
+            }
         }
 
         if (_range.Count > 0)

@@ -126,6 +126,19 @@ internal sealed partial class UnitSyntax
         _pos = startBit;
         int depth = _tree?.Depth ?? 0;
         bool isCore = bit == Tables.ComponentCore;
+        switch (bit)
+        {
+            case Tables.ComponentXbr:
+                asset.XbrSize = end - at;
+                break;
+            case Tables.ComponentX96:
+                asset.X96Size = end - at;
+                break;
+            case Tables.ComponentXxch:
+                asset.XxchSize = end - at;
+                break;
+        }
+
         EnsureBytes(at, Math.Min(end - at, 512));
         if (!isCore)
         {
