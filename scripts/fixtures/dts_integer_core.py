@@ -246,7 +246,10 @@ class Core:
             for s, sf in enumerate(frame["subframes"]):
                 for n in range(frame["subs"][channel], frame["subs"][source]):
                     factor = factors[sf["channels"][channel]["join"][n]]
-                    subband_samples[channel][s][n] = [clip24(round_shift(v * factor, 17)) for v in subband_samples[source][s][n]]
+                    row = [clip24(round_shift(v * factor, 17)) for v in subband_samples[source][s][n]]
+                    subband_samples[channel][s][n] = row
+                    # The copied samples are the history a later frame predicts the subband from.
+                    self.history[channel][n] = row[-1:-5:-1]
 
     def decode(self, frame):
         steps = tables()["StepSizeLossless" if frame["rate"] == 31 else "StepSizeLossy"]

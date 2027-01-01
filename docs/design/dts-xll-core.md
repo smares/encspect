@@ -84,6 +84,7 @@ For a subband with ABITS above 0, per part of the subframe (before and after a t
 - prediction = clip24(R(c1 * h1 + c2 * h2 + c3 * h3 + c4 * h4, 13)), h1 the newest earlier sample of the subband. **[measured]**
 - sample = clip24(sample + prediction). **[measured]** The next samples are predicted from the clipped value.
 - The history of 4 crosses subframes. It crosses frames where HFLAG is 1 and is 0 where it is 0. **[spec]**
+- A subband that joint intensity coding copies leaves its copied samples as the history (section 4). **[measured]**
 - A subband with ABITS 0 and a prediction mode is predicted. **[measured]**
 - **A vector coded subband with a prediction mode is predicted too. [measured]** The float decoder does not do that: it follows Table 5-29, and says so in `FrameDecoder`. The integer core has to be the core the residual was formed against, FFmpeg is the only witness of that, and none of the three real files sets such a mode. So the two decoders differ on purpose here, and a comment in the code says so.
 
@@ -92,6 +93,7 @@ For a subband with ABITS above 0, per part of the subframe (before and after a t
 - sample = clip24(R(source * factor, 17)). **[measured]**
 - factor = round(n / 15625 * 2^17), with n = 15625 * 10^((index - 64) / 40) rounded to an integer, for the 129 indexes 0 to 128. D.3 prints n / 15625, from index 65 on to six significant digits only. The half at index 24 (1562.5) goes down: n = 1562. **[measured]**
 - A channel copies from the channel JOINX names whether that channel comes before or after it: after it, it copies the source's subbands as they are after prediction. **[measured]** The float decoder does the same.
+- The last four copied samples of a subband are its history for the next frame's prediction. **[measured]**
 - The parser lends the factor as the bits of a float today. It will lend the index, and the float decoder looks the factor up; its output does not change.
 
 ### 5. The filter bank for 32 subbands (C.3.6)

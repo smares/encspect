@@ -300,6 +300,12 @@ internal sealed class IntegerCore
                     {
                         _subbands[to + m] = Clip24(R(_subbands[from + m] * factor, 17));
                     }
+
+                    // The copied samples are what a later frame predicts the subband from (C.3.3 and C.3.4 work on the same array).
+                    for (int k = 0; k < Order; k++)
+                    {
+                        _predictionHistory[(((channel * Bands) + n) * Order) + k] = _subbands[to + count - 1 - k];
+                    }
                 }
 
                 start += count;
