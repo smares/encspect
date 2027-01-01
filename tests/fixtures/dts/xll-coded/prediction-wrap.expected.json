@@ -1,19 +1,19 @@
 {
  "description": "Three units of a full-scale signal predicted with order 15 and the largest reflection coefficients, so that predictions pass 32 bits (8.5.4).",
- "length": 9864,
+ "length": 9876,
  "format": "DTS",
  "frames": [
   [
    0,
-   3288
+   3292
   ],
   [
-   3288,
-   3288
+   3292,
+   3292
   ],
   [
-   6576,
-   3288
+   6584,
+   3292
   ]
  ],
  "gaps": [],
@@ -38,7 +38,7 @@
   "decode": true,
   "libdca": false,
   "ffprobe_bitrate": false,
-  "pcm_md5": "31d86d8507a42d99a02ba47cf3f90485",
+  "pcm_md5": "fe897596514b882d9fb18a155af6c1bb",
   "skip": {
    "libdca": "libdca reads raw DTS with a core only.",
    "ffprobe_bitrate": "ffmpeg's lossless decoder sets the bit rate to 0 so ffprobe lists none"

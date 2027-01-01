@@ -78,7 +78,8 @@ def build(api):
     def stereo(unit, **options):
         resolution = options.get("resolution", 24)
         count = options.pop("samples", 512)
-        pcm = [xll.signal(count, resolution, unit * 2 + c, **options.pop("signal", {})) for c in range(2)]
+        shape = options.pop("signal", {})
+        pcm = [xll.signal(count, resolution, unit * 2 + c, **shape) for c in range(2)]
         return xll.ChannelSet(pcm, STEREO_MASK, **options)
 
     set_path = "DTS/Frame[0]/Extension Substream/Asset 1 Data/XLL/Channel Set 1"

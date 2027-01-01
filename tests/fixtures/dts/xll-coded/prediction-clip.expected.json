@@ -1,19 +1,19 @@
 {
  "description": "Three units of a full-scale signal whose predictions leave the 24-bit range and are clipped to it (8.5.4).",
- "length": 7700,
+ "length": 7960,
  "format": "DTS",
  "frames": [
   [
    0,
-   2608
+   2696
   ],
   [
-   2608,
-   2564
+   2696,
+   2644
   ],
   [
-   5172,
-   2528
+   5340,
+   2620
   ]
  ],
  "gaps": [],
@@ -38,7 +38,7 @@
   "decode": true,
   "libdca": false,
   "ffprobe_bitrate": false,
-  "pcm_md5": "31d86d8507a42d99a02ba47cf3f90485",
+  "pcm_md5": "fe897596514b882d9fb18a155af6c1bb",
   "skip": {
    "libdca": "libdca reads raw DTS with a core only.",
    "ffprobe_bitrate": "ffmpeg's lossless decoder sets the bit rate to 0 so ffprobe lists none"

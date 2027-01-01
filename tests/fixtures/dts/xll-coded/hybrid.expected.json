@@ -1,19 +1,19 @@
 {
  "description": "Three units whose lossless set is coded with hybrid Rice codes: large samples every 50 are listed and coded linearly.",
- "length": 6748,
+ "length": 4772,
  "format": "DTS",
  "frames": [
   [
    0,
-   2248
+   1592
   ],
   [
-   2248,
-   2248
+   1592,
+   1588
   ],
   [
-   4496,
-   2252
+   3180,
+   1592
   ]
  ],
  "gaps": [],
@@ -38,7 +38,7 @@
   "decode": true,
   "libdca": false,
   "ffprobe_bitrate": false,
-  "pcm_md5": "3d6070e6fc67648dc79cb295c9f8903f",
+  "pcm_md5": "99d3d6abad6a3a2c5bcac925b2c637de",
   "skip": {
    "libdca": "libdca reads raw DTS with a core only.",
    "ffprobe_bitrate": "ffmpeg's lossless decoder sets the bit rate to 0 so ffprobe lists none"
