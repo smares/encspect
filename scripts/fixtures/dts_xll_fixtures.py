@@ -348,7 +348,7 @@ def build(api):
             ("beside-xch-core-residual-late", "Six units beside a core with XCh whose sets are coded against it and whose first two lossless common headers fail their CRC-16.",
              6, range(2), (), 0),
             ("beside-xch-core-residual-unreadable", "Eight units beside a core with XCh whose sets are coded against it, the first five XCh subframes ending with a wrong synchronization word: "
-             "those five are not decoded, in one stream.", 8, (), range(5), 0)):
+             "the core alone is decoded, in one stream.", 8, (), range(5), 0)):
         tones = api["xch_tones"](count, unreadable=unreadable)
         decoded = residual is None and not headers and not unreadable
         reason = ("the sets are coded against a core they were not made with" if residual is not None else "ffmpeg rejects the damaged XCh subframes of the core" if unreadable
@@ -444,9 +444,9 @@ def build(api):
     cored("core-residual-6-1-long", "Twenty units of a 6.1 core frame with XCh, subband prediction in every subband of most of them, and a lossless 6.1 set coded against it.",
           six_one_source, 9, 2, [0, 1, 2, 3, 4, 6, 5], "3/2", core_channels=6, xch=True, count=20, pattern=every_subband)
 
-    cored("core-residual-6-1-mixed", "Twenty units like core-residual-6-1-long, of which the seventh and the thirteenth code every channel as it is, without the core, as real "
+    cored("core-residual-6-1-mixed", "Twenty units like core-residual-6-1-long, of which the first, the seventh and the thirteenth code every channel as it is, without the core, as real "
           "streams change from unit to unit.", six_one_source, 9, 2, [0, 1, 2, 3, 4, 6, 5], "3/2", core_channels=6, xch=True, count=20, pattern=every_subband,
-          alone=lambda unit: set(range(7)) if unit in (6, 12) else set())
+          alone=lambda unit: set(range(7)) if unit in (0, 6, 12) else set())
     cored("core-residual-6-1-center-alone", "Twenty units like core-residual-6-1-long whose center surround is coded as it is, without the core.", six_one_source, 9, 2,
           [0, 1, 2, 3, 4, 6, 5], "3/2", core_channels=6, xch=True, count=20, pattern=every_subband, alone=lambda unit: {6})
 

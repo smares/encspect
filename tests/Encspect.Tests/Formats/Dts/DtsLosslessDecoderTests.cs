@@ -337,20 +337,95 @@ public class DtsLosslessDecoderTests
     }
 
     // A unit that needs no core is decoded although its XCh is lost, in a session over an XCh core: it is written, the decoder raises nothing, and of the next unit, which
-    // takes the center surround, the 480 samples that its filter's history reaches into are not written.
-    [Fact]
-    public void ACorelessUnitWithALostXchIsDecoded()
+    // takes the center surround, the 480 samples that its filter's history reaches into are not written. The first unit of this fixture needs no core: the session takes
+    // XCh's channel from the header's statement all the same.
+    [Theory]
+    [InlineData(0)]
+    [InlineData(6)]
+    public void ACorelessUnitWithALostXchIsDecoded(int unit)
     {
-        const string name = "dts/xll-coded/core-residual-6-1-mixed.dts";
-        byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, name));
-        int core = Enumerable.Range(0, data.Length - 3).Where(i => data.AsSpan(i, 4).SequenceEqual(new byte[] { 0x7F, 0xFE, 0x80, 0x01 })).ElementAt(6);
-        data[core + data.AsSpan(core).IndexOf(new byte[] { 0x5A, 0x5A, 0x5A, 0x5A })] = 0;
-
-        (Report report, _) = Decode(name, data);
+        (Report report, _) = DecodeWithoutXch("core-residual-6-1-mixed", unit, unit);
 
         StreamInfo stream = Assert.Single(report.Streams);
         Assert.Equal(((20L * 512) - 480, 0L), (stream.Verification!.DecodedSamples, stream.Measurements!.LostSamples));
         Assert.DoesNotContain(report.Findings, f => f.Code is "decode.frame-invalid" or "dts.lossless-not-decoded");
+    }
+
+    // A unit whose sets take the center surround is lost with its XCh, and the units at the start that wait for it are too; each is counted once under that reason.
+    [Theory]
+    [InlineData(0, 2)]
+    [InlineData(5, 5)]
+    public void AUnitThatNeedsTheCenterSurroundIsLostWithItsXch(int first, int last)
+    {
+        (Report report, _) = DecodeWithoutXch("core-residual-6-1-long", first, last);
+
+        StreamInfo stream = Assert.Single(report.Streams);
+        int lost = last - first + 1;
+        Assert.False(stream.Verification!.IsLossy);
+        // What follows a loss at the start is written; elsewhere the first 480 samples after it are not.
+        Assert.Equal((512L * lost, (512L * (20 - lost)) - (first == 0 ? 0 : 480)), (stream.Measurements!.LostSamples, stream.Verification.DecodedSamples));
+        Finding finding = Assert.Single(report.Findings, f => f.Code == "dts.lossless-not-decoded");
+        Assert.Contains("the core's XCh extension is missing or cannot be read", finding.Message, StringComparison.Ordinal);
+    }
+
+    // With no XCh that can be read among the first five units, the core's decoder takes the stream and decodes all of it.
+    [Fact]
+    public void AStreamWhoseXchIsNeverThereIsDecodedAsItsCore()
+    {
+        (Report report, _) = DecodeWithoutXch("core-residual-6-1-long", 0, 19);
+
+        StreamInfo stream = Assert.Single(report.Streams);
+        Assert.True(stream.Verification!.IsLossy);
+        Assert.Equal(20L * 512, stream.Verification.DecodedSamples);
+        Finding finding = Assert.Single(report.Findings, f => f.Code == "dts.lossless-not-decoded");
+        Assert.Contains("the core's XCh extension is missing or cannot be read", finding.Message, StringComparison.Ordinal);
+    }
+
+    // Sets that code the center surround without the core need no XCh: the stream is lossless without any.
+    [Theory]
+    [InlineData(0, 19)]
+    [InlineData(5, 5)]
+    public void ACenterSurroundCodedAsItIsNeedsNoXch(int first, int last)
+    {
+        (Report report, WaveOrderSink sink) = DecodeWithoutXch("core-residual-6-1-center-alone", first, last);
+        (_, WaveOrderSink whole) = Decode("dts/xll-coded/core-residual-6-1-center-alone.dts");
+
+        StreamInfo stream = Assert.Single(report.Streams);
+        Assert.False(stream.Verification!.IsLossy);
+        Assert.Equal((20L * 512, 0L), (stream.Verification.DecodedSamples, stream.Measurements!.LostSamples));
+        Assert.Equal(whole.Hash(), sink.Hash());
+        Assert.DoesNotContain(report.Findings, f => f.Code is "decode.frame-invalid" or "dts.lossless-not-decoded");
+    }
+
+    // A unit whose core cannot be read is not said to lack XCh.
+    [Fact]
+    public void ADamagedCoreIsNotReportedAsALostXch()
+    {
+        const string name = "dts/xll-coded/core-residual-6-1-long.dts";
+        byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, name));
+        data.AsSpan(CoreStart(data, 5) + 24, 16).Fill(0xFF);
+
+        (Report report, _) = Decode(name, data);
+
+        Assert.Contains(report.Findings, f => f.Code.StartsWith("dts.subframe", StringComparison.Ordinal));
+        Assert.DoesNotContain(report.Findings, f => f.Message.Contains("XCh extension is missing", StringComparison.Ordinal));
+    }
+
+    private static int CoreStart(byte[] data, int unit) =>
+        Enumerable.Range(0, data.Length - 3).Where(i => data.AsSpan(i, 4).SequenceEqual(new byte[] { 0x7F, 0xFE, 0x80, 0x01 })).ElementAt(unit);
+
+    // The fixture with XCh's synchronization word of the units first to last broken.
+    private static (Report Report, WaveOrderSink Sink) DecodeWithoutXch(string fixture, int first, int last)
+    {
+        string name = $"dts/xll-coded/{fixture}.dts";
+        byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, name));
+        for (int unit = first; unit <= last; unit++)
+        {
+            int core = CoreStart(data, unit);
+            data[core + data.AsSpan(core).IndexOf(new byte[] { 0x5A, 0x5A, 0x5A, 0x5A })] = 0;
+        }
+
+        return Decode(name, data);
     }
 
     // Where the extension substreams of a stream of these start.
@@ -388,24 +463,34 @@ public class DtsLosslessDecoderTests
         Assert.DoesNotContain(report.Findings, f => f.Message.Contains("of the DTS core", StringComparison.Ordinal));
     }
 
-    // Sets coded against an XCh core are decoded over the 6.1 core. The units that wait at the start, for lossless headers or for XCh that can be read, wait once for
-    // both, four units at most; one whose XCh cannot be read is lost, and the samples behind it that the core's history reaches into are left out of the measurements.
-    // The sets of these fixtures were not made with the core, so their samples are compared with nothing.
-    [Theory]
-    [InlineData("beside-xch-core-residual-late", 4 * 1024, 2 * 1024, 0, "the lossless headers cannot be read")]
-    [InlineData("beside-xch-core-residual-unreadable", (3 * 1024) - 480, 5 * 1024, 480, "the core's XCh extension is missing or cannot be read")]
-    public void AStreamOverAnXchCoreWhoseSetsNeedTheCoreIsDecodedOverIt(string name, long measured, long lost, long withheld, string reason)
+    // Sets coded against an XCh core are decoded over the 6.1 core. The units that wait at the start for lossless headers count as lost, once each. The sets of this
+    // fixture were not made with the core, so their samples are compared with nothing.
+    [Fact]
+    public void AStreamOverAnXchCoreWhoseSetsNeedTheCoreIsDecodedOverIt()
     {
-        (Report report, WaveOrderSink sink) = Decode($"dts/xll-coded/{name}.dts");
+        (Report report, WaveOrderSink sink) = Decode("dts/xll-coded/beside-xch-core-residual-late.dts");
 
         StreamInfo stream = Assert.Single(report.Streams);
         Assert.Equal(7, stream.Channels);
         Assert.False(stream.Verification!.IsLossy);
         StreamMeasurements m = stream.Measurements!;
-        Assert.Equal((7, measured, lost, withheld), (m.Channels, m.Samples, m.LostSamples, m.WithheldSamples));
+        Assert.Equal((7, 4 * 1024L, 2 * 1024L), (m.Channels, m.Samples, m.LostSamples));
         Assert.Equal(1, sink.Sessions);
-        Assert.All(report.Findings.Where(f => f.Code == "dts.lossless-not-decoded"), f => Assert.Contains(reason, f.Message, StringComparison.Ordinal));
-        Assert.Contains(report.Findings, f => f.Code == "dts.lossless-not-decoded");
+        Assert.All(report.Findings.Where(f => f.Code == "dts.lossless-not-decoded"), f => Assert.Contains("the lossless headers cannot be read", f.Message, StringComparison.Ordinal));
+    }
+
+    // Where no frame among the first five holds XCh that can be read, the core's decoder takes a stream whose sets need the center surround, and says why.
+    [Fact]
+    public void AStreamWhoseSetsNeedAnXchThatNeverComesInTimeIsDecodedAsItsCore()
+    {
+        (Report report, WaveOrderSink sink) = Decode("dts/xll-coded/beside-xch-core-residual-unreadable.dts");
+
+        StreamInfo stream = Assert.Single(report.Streams);
+        Assert.True(stream.Verification!.IsLossy);
+        Assert.Equal(8 * 1024L, stream.Verification.DecodedSamples);
+        Assert.Equal(1, sink.Sessions);
+        Finding finding = Assert.Single(report.Findings, f => f.Code == "dts.lossless-not-decoded");
+        Assert.Contains("the core's XCh extension is missing or cannot be read", finding.Message, StringComparison.Ordinal);
     }
 
     // A stream with a core takes one session, the lossless one or the core's, never both.

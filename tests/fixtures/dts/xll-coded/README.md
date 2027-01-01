@@ -68,7 +68,7 @@ Back to the [index of the folders](../../README.md).
   - Six units beside a core with XCh whose sets are coded against it and whose first two lossless common headers fail their CRC-16.
   - Alongside: [manifest](beside-xch-core-residual-late.expected.json), [report](beside-xch-core-residual-late.report.json).
 - [`beside-xch-core-residual-unreadable.dts`](beside-xch-core-residual-unreadable.dts): DTS; origin not recorded.
-  - Eight units beside a core with XCh whose sets are coded against it, the first five XCh subframes ending with a wrong synchronization word: those five are not decoded, in one stream.
+  - Eight units beside a core with XCh whose sets are coded against it, the first five XCh subframes ending with a wrong synchronization word: the core alone is decoded, in one stream.
   - Alongside: [manifest](beside-xch-core-residual-unreadable.expected.json), [report](beside-xch-core-residual-unreadable.report.json).
 - [`beside-xch-core-unreadable.dts`](beside-xch-core-unreadable.dts): DTS; origin not recorded.
   - Eight units beside a core with XCh whose first five XCh subframes end with a wrong synchronization word.
@@ -102,13 +102,13 @@ Back to the [index of the folders](../../README.md).
   - Alongside: [manifest](core-residual-6-1-16-bit.expected.json), [report](core-residual-6-1-16-bit.report.json).
 - [`core-residual-6-1-center-alone.dts`](core-residual-6-1-center-alone.dts): DTS; origin not recorded.
   - Twenty units like core-residual-6-1-long whose center surround is coded as it is, without the core.
-  - Alongside: [manifest](core-residual-6-1-center-alone.expected.json).
+  - Alongside: [manifest](core-residual-6-1-center-alone.expected.json), [report](core-residual-6-1-center-alone.report.json).
 - [`core-residual-6-1-long.dts`](core-residual-6-1-long.dts): DTS; origin not recorded.
   - Twenty units of a 6.1 core frame with XCh, subband prediction in every subband of most of them, and a lossless 6.1 set coded against it.
   - Alongside: [manifest](core-residual-6-1-long.expected.json), [report](core-residual-6-1-long.report.json).
 - [`core-residual-6-1-mixed.dts`](core-residual-6-1-mixed.dts): DTS; origin not recorded.
-  - Twenty units like core-residual-6-1-long, of which the seventh and the thirteenth code every channel as it is, without the core, as real streams change from unit to unit.
-  - Alongside: [manifest](core-residual-6-1-mixed.expected.json).
+  - Twenty units like core-residual-6-1-long, of which the first, the seventh and the thirteenth code every channel as it is, without the core, as real streams change from unit to unit.
+  - Alongside: [manifest](core-residual-6-1-mixed.expected.json), [report](core-residual-6-1-mixed.report.json).
 - [`core-residual-band-crc.dts`](core-residual-band-crc.dts): DTS; origin not recorded.
   - Six units like core-residual whose band data holds a CRC-16: it holds, and covers only the coded residual.
   - Alongside: [manifest](core-residual-band-crc.expected.json), [report](core-residual-band-crc.report.json).

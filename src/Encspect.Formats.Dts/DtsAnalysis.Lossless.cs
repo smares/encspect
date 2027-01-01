@@ -18,8 +18,10 @@ internal sealed partial class DtsAnalysis
             return null;
         }
 
-        // XCh is decoded where its audio header is there and the core has the surround pair its channel belongs to (6.4.1).
-        bool hasCenterSurround = facts.Extension == CoreExtension.Xch && facts.XchAudio is { Channels: 1 } && HasSurroundPair(facts.Core.Amode);
+        // XCh is decoded where the core has the surround pair its channel belongs to (6.4.1). A frame whose header states it has the channel whether or not its XCh can be
+        // read: the session and its units keep their channels, and what is lost is told apart (isExtensionLost).
+        bool hasCenterSurround = HasSurroundPair(facts.Core.Amode)
+            && ((facts.Extension == CoreExtension.Xch && facts.XchAudio is { Channels: 1 }) || (facts.ClaimsXch && facts.Extension is CoreExtension.None or CoreExtension.Xch));
         string? extension = facts.Extension switch
         {
             CoreExtension.Xch when !hasCenterSurround => "XCh",
@@ -73,14 +75,16 @@ internal sealed partial class DtsAnalysis
                 return;
             }
 
-            bool lacksXch = asset is not null && XllSupport.UsesCore(asset.XllSets) && stream.Key.ClaimsXch && HasSurroundPair(stream.Key.Amode) && !CanReadXch(facts, packed);
+            // Only sets that take the center surround need XCh's frames.
+            bool lacksXch = asset is not null && XllSupport.UsesCenter(core, asset.XllSets) && !CanReadXch(facts, packed);
             if ((!isReadable || lacksXch) && stream.Passed.Count < MaxWaitingUnits)
             {
                 Pass(isReadable);
                 return;
             }
 
-            stream.LosslessRefusal = reason;
+            // Where XCh is still not there after the wait, the core's decoder takes the stream.
+            stream.LosslessRefusal = reason ?? (lacksXch ? UnreadableXch : null);
             if (stream.LosslessRefusal is null)
             {
                 Start(XllFeed.Decoding(_context, StreamNode(region, layout), asset!.XllSets, asset.SpeakerMask, XllSupport.CoreShape(core, asset.XllSets)));
@@ -267,7 +271,7 @@ internal sealed partial class DtsAnalysis
             return "the unit has no lossless component in its first asset";
         }
 
-        if (isExtensionLost && XllSupport.UsesCore(asset.XllSets))
+        if (isExtensionLost && XllSupport.UsesCenter(core, asset.XllSets))
         {
             return UnreadableXch;
         }
