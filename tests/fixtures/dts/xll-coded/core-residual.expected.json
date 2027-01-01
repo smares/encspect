@@ -1,0 +1,59 @@
+{
+ "description": "Six units of a stereo core frame with content and a lossless set of 24 bits coded against it.",
+ "length": 19768,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   3308
+  ],
+  [
+   3308,
+   3308
+  ],
+  [
+   6616,
+   3296
+  ],
+  [
+   9912,
+   3296
+  ],
+  [
+   13208,
+   3292
+  ],
+  [
+   16500,
+   3268
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS-HD Master Audio",
+   "sample_rate": 48000,
+   "channels": 2,
+   "channel_mode": "2/0",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 3072,
+   "is_vbr": true
+  }
+ ],
+ "fields": {},
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": true,
+  "libdca": true,
+  "ffprobe_bitrate": false,
+  "libdca_channels": 2,
+  "pcm_md5": "08d65e89f73de2942a21ba8ccb0c90e6",
+  "skip": {
+   "ffprobe_bitrate": "ffmpeg's lossless decoder sets the bit rate to 0 so ffprobe lists none"
+  }
+ }
+}

@@ -54,6 +54,29 @@ public static class Format
             : $"{(whole / 60).ToString(Invariant)}:{(whole % 60).ToString("00", Invariant)}{fraction}";
     }
 
+    // "740 bytes", "12.3 MB": powers of 1,000, as macOS and GNOME count; the cell's tooltip states the bytes.
+    public static string Size(long bytes)
+    {
+        if (bytes < 1000)
+        {
+            return Counts.Bytes(bytes);
+        }
+
+        string[] units = ["kB", "MB", "GB", "TB", "PB", "EB"];
+        double value = bytes / 1000.0;
+        int unit = 0;
+        while (value >= 999.95 && unit < units.Length - 1)
+        {
+            value /= 1000;
+            unit++;
+        }
+
+        return value.ToString("0.0", Invariant) + " " + units[unit];
+    }
+
+    // The user's local date and time, "2027-01-01 08:53".
+    public static string Date(DateTime time) => time.ToLocalTime().ToString("yyyy-MM-dd HH:mm", Invariant);
+
     public static string Bitrate(double kbps, bool? isVbr)
     {
         string text = Math.Round(kbps).ToString("#,0", Invariant) + " kbps";

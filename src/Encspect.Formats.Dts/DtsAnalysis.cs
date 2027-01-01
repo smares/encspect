@@ -140,6 +140,10 @@ internal sealed partial class DtsAnalysis
     // Set from the first unit that is missing on: a decoding that starts after it, or after a stream of another configuration, does not start at the stream's beginning.
     private bool _hasLoss;
 
+    // A session that starts now, core or lossless, starts at no beginning of the audio: its first frame follows a gap, where it takes no units passed by, which say
+    // so themselves (PassedUnit.FollowsGap).
+    private bool StartsAfterLoss => _hasLoss || _streams.Count > 1;
+
     public void AddGap(long start, long end, bool leading, bool trailing, ISource source)
     {
         NoteLoss();
@@ -349,7 +353,7 @@ internal sealed partial class DtsAnalysis
             long length = layout.Length;
             Findings.Add(Severity.Warning, "dts.streams-limited", () => new Node("Frame", offset, length) { Kind = NodeKind.Frame }, count =>
                 $"{(count == 1 ? "A unit is" : $"{Counts.Number(count)} units are")} in no stream and left out of the figures: the analyzer keeps at most {MaxStreams} streams, one per run of one configuration, and the unit at {At(offset)} is the first to start another.");
-            WalkLossless(facts, layout, source);
+            WalkLossless(facts, layout, source, default, false);
             return;
         }
 
@@ -376,8 +380,8 @@ internal sealed partial class DtsAnalysis
 
         _current.Regions.Add(region);
         ChooseLosslessSession(facts, layout, region);
-        WalkSubframes(facts, packed, layout, region);
-        WalkLossless(facts, layout, source);
+        WalkSubframes(facts, packed, layout, region, out SampleBuffers lossless, out bool isCoreRead);
+        WalkLossless(facts, layout, source, lossless, isCoreRead);
         _current.Add(layout.Offset, layout.Length, Samples(facts), facts, layout);
     }
 

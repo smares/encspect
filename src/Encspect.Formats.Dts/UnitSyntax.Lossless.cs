@@ -239,6 +239,7 @@ internal sealed partial class UnitSyntax
         bool hasMapping = false;
         bool hasMask = false;
         uint mask = 0;
+        ushort[] codes = [];
         bool read = true;
         if (asset.IsOneToOne)
         {
@@ -288,7 +289,14 @@ internal sealed partial class UnitSyntax
                 // 8.3.2 DownmixCoeffs, C.9: a primary set mixes to the channels its downmix type names; any other set has a column for each
                 // channel of the sets before it in the hierarchy, each with a scale and a coefficient for every channel of this set (9 bits each).
                 int count = primary ? DownmixChannels[Math.Clamp(type, 0, 7)] * channels : hierChannels * (channels + 1);
-                Skip("Downmix Coefficients", count * 9, Explain.XllDownmixCoefficients, NodeValue.Integer(count, "coefficients", "coefficient"));
+                if (isEmbedded && !primary)
+                {
+                    codes = ReadXllDownmix(count, channels);
+                }
+                else
+                {
+                    Skip("Downmix Coefficients", count * 9, Explain.XllDownmixCoefficients, NodeValue.Integer(count, "coefficients", "coefficient"));
+                }
             }
 
             hasMask = Flag("HasChannelMask", Explain.XllHasMask, Topics.Lossless);
@@ -374,11 +382,37 @@ internal sealed partial class UnitSyntax
             HasRoleFlags = asset.IsOneToOne,
             IsHierarchical = isHierarchical,
             IsDownmixEmbedded = isEmbedded,
+            DownmixCodes = codes,
             HasInterpolation = hasInterpolation,
             Replacement = replacement,
             IsLoudspeaker = isLoudspeaker,
             HasMappingCoefficients = hasMapping,
         };
+    }
+
+    // C.9: rows of a scale and channels coefficients; a scale's reciprocal is in D.11 only from index 40 on.
+    private ushort[] ReadXllDownmix(int count, int channels)
+    {
+        int start = _pos;
+        var codes = new ushort[count];
+        for (int i = 0; i < count; i++)
+        {
+            codes[i] = (ushort)Read(9);
+        }
+
+        _tree?.Field("Downmix Coefficients", start, _pos, NodeValue.Integer(count, "coefficients", "coefficient"), Explain.XllDownmixCoefficients);
+        for (int i = 0; i < count; i++)
+        {
+            bool isScale = i % (channels + 1) == 0;
+            int index = (codes[i] & 0xFF) - 1;
+            if ((isScale && index >= 0 && index < XllDownmixCode.FirstScaleIndex) || index > XllDownmixCode.LastIndex)
+            {
+                Report(Issue.LosslessInconsistent, "Downmix Coefficients", start, _pos, $"a downmix {(isScale ? "scale" : "coefficient")} code names index {Counts.Number(index)}, which D.11 has no {(isScale ? "reciprocal" : "entry")} for");
+                break;
+            }
+        }
+
+        return codes;
     }
 
     // 8.3.2, Table 8-4: the parameters of each frequency band, of which those of band 0 are kept for the walk.

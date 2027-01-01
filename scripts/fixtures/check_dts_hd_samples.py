@@ -13,11 +13,9 @@ channel layout names, channel_layouts.py; MediaInfo's channels, sampling rate, b
 analyzer's report (encspect --ndjson --hide frames) must match instead: the first stream, of a Master Audio file the lossless statistics and the DTS:X flags, and exactly
 the warnings "findings" and the infos "info_findings" list.
 
-With --pcmdump (and --analyzer), the lossless decoder is also compared with FFmpeg's, sample for sample, on real coded data. The analyzer does not decode
-these files losslessly: their channels are coded against the lossy core. So the script takes each Master Audio file's first 300 frames and, in every channel
-set sub-header, sets the residual flags to "coded as the original" and clears the embedded downmix flag (and remakes the CRC-16), at the places the
-analyzer's report names. The band data stays as it is; both decoders then give the channels after prediction, pairwise decorrelation and assembly. The
-derived files are FFmpeg's input only and stay in a temporary folder.
+With --pcmdump (and --analyzer), the analyzer's decoding of each Master Audio file, core and lossless extension together, is also compared with FFmpeg's,
+sample for sample. FFmpeg gives only the core for the first frame of some streams ("Forcing XLL recovery mode"); in these files that frame is digital
+silence, so nothing is excepted.
 
 Needs curl, ffprobe and mediainfo. Usage:
 
@@ -35,7 +33,6 @@ import types
 import channel_layouts
 import crosscheck_dts_pcm
 import downloads
-import dts_model
 import mediainfo_tool as mi
 import tool_versions
 
@@ -95,7 +92,7 @@ def statistic(report, name):
 def lossless_problems(report, sample):
     problems = []
     for name, expected in (("Lossless Channel Sets", sample["channel_sets"]), ("Lossless Channels", sample["channels"]), ("Lossless Sample Rate", sample["sample_rate"]),
-                           ("Lossless Source PCM Resolution", sample["bits_per_sample"]), ("Lossless Storage Bit Width", sample["storage_width"])):
+                           ("Lossless Source PCM Resolution", sample.get("lossless_resolutions", sample["bits_per_sample"])), ("Lossless Storage Bit Width", sample["storage_width"])):
         if statistic(report, name) != expected:
             problems.append(f"the analyzer's {name} is {statistic(report, name)}, the manifest {expected}")
     for name in ("HasDtsX", "HasDtsXImax"):
@@ -127,46 +124,15 @@ def analyzer_problems(analyzer, path, sample):
     return problems
 
 
-LOSSLESS_FRAMES = 300
-
-
-def without_residual(analyzer, path):
-    """The file with every channel set's channels stated as coded as the original audio and no embedded downmix."""
-    report = json.loads(subprocess.run([analyzer, "--ndjson", str(path)], capture_output=True, text=True, check=True).stdout)
-    data = bytearray(path.read_bytes())
-
-    def put(node, value):
-        for i in range(node["bitLength"]):
-            at = node["offset"] * 8 + node["bitOffset"] + i
-            mask = 0x80 >> (at % 8)
-            data[at // 8] = data[at // 8] | mask if (value >> (node["bitLength"] - 1 - i)) & 1 else data[at // 8] & ~mask
-
-    count = 0
-    for node in mi.walk(report["root"]):
-        fields = {child["name"]: child for child in node.get("children", [])}
-        if not node["name"].startswith("Channel Set ") or "Residual Channel Encoding" not in fields:
-            continue
-        put(fields["Residual Channel Encoding"], (1 << fields["Residual Channel Encoding"]["bitLength"]) - 1)
-        if "IsDownmixEmbedded" in fields:
-            put(fields["IsDownmixEmbedded"], 0)
-        start, size = fields["Header Size"]["offset"], fields["Header Size"]["value"]
-        data[start + size - 2:start + size] = dts_model.crc16(data[start:start + size - 2]).to_bytes(2, "big")
-        count += 1
-    assert count > LOSSLESS_FRAMES // 2, f"{path.name}: only {count} channel set sub-headers in {LOSSLESS_FRAMES} frames"
-    return bytes(data)
-
-
 def pcm_problems(analyzer, pcmdump, path, work):
+    report = json.loads(subprocess.run([analyzer, "--ndjson", "--hide", "frames", str(path)], capture_output=True, text=True, check=True).stdout)
     data = path.read_bytes()
-    sync = bytes.fromhex("7FFE8001")
-    end = data.index(sync)
-    for _ in range(LOSSLESS_FRAMES):
-        end = data.index(sync, end + 4)
+    # A file that ends inside a frame is compared up to it: FFmpeg writes that frame's core as well.
+    truncated = [f["offset"] for f in report["findings"] if f["code"] == "dts.frame-truncated"]
     cut = work / (path.stem.replace(" ", "-") + ".dts")
-    cut.write_bytes(data[:end])
-    cut.write_bytes(without_residual(analyzer, cut))
+    cut.write_bytes(data[:truncated[0]] if truncated else data)
     difference = crosscheck_dts_pcm.compare_lossless(cut, types.SimpleNamespace(pcmdump=pcmdump, ffmpeg="ffmpeg"), work)
-    return [f"the lossless decoding of the first {LOSSLESS_FRAMES} frames, residual flags set: {difference}"] if difference else []
+    return [f"the lossless decoding: {difference}"] if difference else []
 
 
 def main():

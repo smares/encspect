@@ -88,7 +88,7 @@ def channel_values(rng, o, k, subs, vqsub, joinx, ssc):
     for n in range(vqsub[k], subs[k]):
         row["vq"][n], row["scale0"][n] = rng.randrange(1024), rng.randrange(*o["scale"])
     for n in range(subs[k]):
-        if o["adpcm"] and rng.random() < 0.5:
+        if o["adpcm"] and rng.random() < o.get("share", 0.5):
             row["pmode"][n], row["pvq"][n] = 1, rng.randrange(4096)
     if joinx[k]:
         # The codes of JOIN_SHUFF 5 (6 bits) and 6 (7 bits) start at the index 64.
