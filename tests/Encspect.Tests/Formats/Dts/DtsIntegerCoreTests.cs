@@ -2,7 +2,7 @@ using System.Security.Cryptography;
 using Encspect.Core;
 using Encspect.Formats.Dts;
 using Encspect.Formats.Dts.Decoding.Lossless;
-using Encspect.Host;
+using Encspect.PcmDump;
 
 namespace Encspect.Tests.Formats.Dts;
 
@@ -211,70 +211,7 @@ public class DtsIntegerCoreTests
         Assert.Throws<InvalidDataException>(() => lff1.Decode(new IntegerCore(2, true, false), 16 * 32));
     }
 
-    // Runs the integer core on the planes the parser lends a decoder of the core and hashes the samples, channel by channel in each frame's order of samples.
-    private sealed class CoreProbe : IDecoder
-    {
-        private readonly MemoryStream _output = new();
-
-        public string Id => "dts";
-
-        public bool DeclaresChecksums => false;
-
-        public long WorkPerInputByte => 9216;
-
-        public List<string> Problems { get; } = [];
-
-        public IFrameDecoder Open(DecodeContext context) => new Frames(context, this);
-
-        public ReadOnlySpan<int> Samples => System.Runtime.InteropServices.MemoryMarshal.Cast<byte, int>(_output.GetBuffer().AsSpan(0, (int)_output.Length));
-
-        private sealed class Frames(DecodeContext context, CoreProbe probe) : IFrameDecoder
-        {
-            private readonly int[] _planes = new int[6 * IntegerCore.MaxBlocks * 32];
-            private IntegerCore? _core;
-
-            public IReadOnlyList<ChecksumResult> Finish(DecodeEnd end) => [];
-
-            public int Decode(in CodedFrame frame)
-            {
-                context.AddWork(1);
-                SampleBuffers lent = context.LentBuffers;
-                if (frame.IsUnreadable)
-                {
-                    return 0;
-                }
-
-                ReadOnlySpan<int> header = lent.Channel(0);
-                _core ??= new IntegerCore(header[0], header[14] != 0, false);
-                int stride = IntegerCore.MaxBlocks * 32;
-                try
-                {
-                    int samples = _core.Decode(lent, _planes, stride);
-                    for (int s = 0; s < samples; s++)
-                    {
-                        for (int c = 0; c < context.Setup.Channels; c++)
-                        {
-                            probe._output.Write(BitConverter.GetBytes(_planes[(c * stride) + s]));
-                        }
-                    }
-                }
-                catch (Exception e) when (e is not InvalidDataException)
-                {
-                    probe.Problems.Add(e.ToString());
-                }
-
-                return 0;
-            }
-        }
-    }
-
-    private static CoreProbe Probe(byte[] data)
-    {
-        var probe = new CoreProbe();
-        var analyzer = new Analyzer(DefaultParsers.Tags, DefaultParsers.Formats, DefaultParsers.Codecs, [probe]);
-        analyzer.Analyze("core.dts", new MemoryStream(data), new AnalysisOptions { Decoding = new DecodeOptions { Output = _ => null } });
-        return probe;
-    }
+    private static IntegerCoreProbe Probe(byte[] data) => IntegerCoreProbe.Run(new MemoryStream(data));
 
     private static byte[] Fixture(string name) => File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "dts", name));
 
@@ -290,7 +227,7 @@ public class DtsIntegerCoreTests
     [InlineData("external-ffmpeg-stereo-44k-256k.dts", "5a4233784b831fb5cdd8bfd771b13ed7b9e627323dcae4827af93cdad2cc82d3")]
     public void TheCoreOfAFixtureIsFFmpegs(string name, string hash)
     {
-        CoreProbe probe = Probe(Fixture(name));
+        IntegerCoreProbe probe = Probe(Fixture(name));
 
         Assert.Empty(probe.Problems);
         Assert.Equal(hash, Hash(probe.Samples));

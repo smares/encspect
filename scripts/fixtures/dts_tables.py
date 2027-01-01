@@ -338,6 +338,9 @@ def write_core(lines):
            + "// measure_dts_core.py; docs/development.md).\n"]
     out.append("namespace Encspect.Formats.Dts.Decoding.Lossless;\n")
     out.append("internal static class CoreTableData\n{")
+    lfe = json.loads(MEASURED.read_text(encoding="utf-8"))["lfe"]
+    out.append("    // The step of the LFE channel's decimated samples (0.035 * 16) and the two taps that double the channel, in units of 2^-23, measured (dts_core_tables.json).")
+    out.append(f"    public const long LfeStep = {lfe['step']};\n    public const long DoublingNear = {lfe['doubling'][0]};\n    public const long DoublingFar = {lfe['doubling'][1]};\n")
     for name, values in tables.items():
         out.append(f"    // {comments[name]}")
         out.append(f"    public static ReadOnlySpan<int> {name} => new int[]\n    {{\n" + format_ints(values) + "\n    };\n")

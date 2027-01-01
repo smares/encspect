@@ -156,7 +156,9 @@ def formatted(committed):
     taps = committed["lfe64"]["taps"]
     rows = ",\n".join("    " + ", ".join(str(v) for v in taps[i:i + 16]) for i in range(0, len(taps), 16))
     synthesis = committed["synthesis"]
-    return ("{\n" + f'  "description": {json.dumps(committed["description"])},\n  "lfe64": {{\n    "description": {json.dumps(committed["lfe64"]["description"])},\n    "taps": [\n{rows}\n    ]\n  }},\n'
+    lfe = committed["lfe"]
+    head = (f'  "lfe": {{\n    "description": {json.dumps(lfe["description"])},\n    "step": {lfe["step"]},\n    "doubling": {json.dumps(lfe["doubling"])}\n  }},\n')
+    return ("{\n" + f'  "description": {json.dumps(committed["description"])},\n' + head + f'  "lfe64": {{\n    "description": {json.dumps(committed["lfe64"]["description"])},\n    "taps": [\n{rows}\n    ]\n  }},\n'
             + f'  "synthesis": {{\n    "description": {json.dumps(synthesis["description"])},\n    "perfectReconstruction": {json.dumps(synthesis["perfectReconstruction"])},\n'
             + f'    "nonPerfectReconstruction": {json.dumps(synthesis["nonPerfectReconstruction"])}\n  }}\n}}\n')
 

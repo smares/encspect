@@ -8,6 +8,11 @@ namespace Encspect.Formats.Dts.Decoding.Lossless;
 
 internal static class CoreTableData
 {
+    // The step of the LFE channel's decimated samples (0.035 * 16) and the two taps that double the channel, in units of 2^-23, measured (dts_core_tables.json).
+    public const long LfeStep = 4697620;
+    public const long DoublingNear = 6291137;
+    public const long DoublingFar = 2097471;
+
     // D.8, the 32-band filter of FILTS 1 in units of 2^-21: round(tap x 2^28.5), with the measured exceptions.
     public static ReadOnlySpan<int> Perfect => new int[]
     {

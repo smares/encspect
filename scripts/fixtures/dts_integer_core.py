@@ -9,6 +9,7 @@ samples (the quantization indexes, 8 for each subsubframe). Output is a list of 
 The constants are the generated integers of CoreTableData.cs and the vectors of VectorData.cs (data, not code); the cosines are computed here from math.cos.
 """
 
+import json
 import math
 import pathlib
 import re
@@ -17,8 +18,9 @@ DECODING = pathlib.Path(__file__).resolve().parents[2] / "src" / "Encspect.Forma
 PARSER_TABLES = DECODING.parent / "SubframeTables.cs"
 
 ADJUSTMENTS = [16, 18, 20, 23]
-LFE_STEP = 4697620
-DOUBLING_NEAR, DOUBLING_FAR = 6291137, 2097471
+_LFE = json.loads(pathlib.Path(__file__).with_name("dts_core_tables.json").read_text(encoding="utf-8"))["lfe"]
+LFE_STEP = _LFE["step"]
+DOUBLING_NEAR, DOUBLING_FAR = _LFE["doubling"]
 
 _TABLES = {}
 

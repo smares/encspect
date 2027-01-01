@@ -28,13 +28,6 @@ internal sealed class IntegerCore
     // Steps of D.2 are used up to ABITS 26, the highest the walker takes (Table 5-26).
     private const int MaxAbits = 26;
 
-    // round(v) of the step 0.035 * 16 in units of 2^-23, truncated.
-    private const long LfeStep = 4697620;
-
-    // The two taps of the doubling of the LFE channel, in units of 2^-23.
-    private const long DoublingNear = 6291137;
-    private const long DoublingFar = 2097471;
-
     private readonly int _primary;
     private readonly bool _hasLfe;
     private readonly bool _isDoubled;
@@ -314,7 +307,7 @@ internal sealed class IntegerCore
         {
             int ssc = plane[LentLayout.Subframe(sf)];
             int index = Math.Clamp(plane[LentLayout.Subframe(sf) + 3], 0, SubframeTables.ScaleFactor7.Length - 4);
-            long scale = R(SubframeTables.ScaleFactor7[index] * LfeStep, 23);
+            long scale = R(SubframeTables.ScaleFactor7[index] * CoreTableData.LfeStep, 23);
             // 4 decimated samples in each subsubframe (LFF 2).
             for (int d = 0; d < 4 * ssc; d++)
             {
@@ -342,8 +335,8 @@ internal sealed class IntegerCore
     {
         if (_isDoubled)
         {
-            output[written++] = Clip24(R((DoublingFar * sample) + (DoublingNear * _lfePrevious), 23));
-            output[written++] = Clip24(R((DoublingNear * sample) + (DoublingFar * _lfePrevious), 23));
+            output[written++] = Clip24(R((CoreTableData.DoublingFar * sample) + (CoreTableData.DoublingNear * _lfePrevious), 23));
+            output[written++] = Clip24(R((CoreTableData.DoublingNear * sample) + (CoreTableData.DoublingFar * _lfePrevious), 23));
             _lfePrevious = sample;
         }
         else
