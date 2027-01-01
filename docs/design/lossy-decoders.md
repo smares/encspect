@@ -595,15 +595,28 @@ The first DTS extension decoder, a follow-up of the core's. From ETSI TS 102 114
 
 - **Parser today:** finds XCh and reads its frame header and audio header; its subframes are not read. It reports the stream as DTS-ES with seven channels, the surround pair as the side pair.
 - **Parser added:** the subframe walk reads XCh's subframes after the core's, with the same code and one channel more in the lent buffers. Its side information joins "Coded Bandwidth", "Block Switching" and the other per-channel figures, and the survey of [coding-graphs.md](coding-graphs.md#the-survey) is updated.
+- **Lossless:** the integer core and DTS-HD Master Audio over an XCh core are the next step.
 - **Decoder added:** the core's reconstruction for the extension channel (its own synthesis history and prediction state), then the downmix is taken out of the surround pair: Ls = Lsdm - Cs / √2 and Rs = Rsdm - Cs / √2, on the floats, before they reach the sink.
 - **Output:** seven channels (six without LFE) in the order and with the speaker names the stream reports today: the arrangement's channels, Cs, then LFE.
 
 ### Matrixed and discrete DTS-ES
 
 - **Discrete (XCh present):** the surround channels of the core hold the downmix above, and Cs is taken out of them. The specification makes the downmix a condition of a valid XCh stream, so this does not depend on the ES flag of PCMR (Table 5-17) or on the ES downmix metadata of the Rev2 auxiliary data (the Rev2 auxiliary data chunk), which serves mixing with secondary audio.
-- **XCh over an arrangement without a surround pair** (6.4.1 assumes 5.1): open; proposed is to decode the core alone, since there is no pair to take Cs out of.
+- **XCh over an arrangement without a surround pair** (6.4.1 assumes 5.1): the core alone is decoded, since there is no pair to take Cs out of; the measurements say that the decoder outputs fewer channels than the stream has.
 - **Matrixed (the ES flag without XCh):** the stream stays 5.1. The specification gives no way to derive Cs, and deriving a channel is a player's upmix, not decoding.
 - **Black-box observation:** FFmpeg's 6.1 output on three real files is its core-only output with the extension channel taken out of the pair at 1/√2 (residual at most 5e-7 RMS).
+
+### Streams, and where XCh begins or ends
+
+- **The header's statement** (EXT_AUDIO with EXT_AUDIO_ID 0) is what a stream is grouped by, beside the channel itself. A frame whose header says XCh and that holds none belongs to the stream around it (`dts.extension-missing` names it, and the decoder loses it); one damaged frame does not split the stream.
+- **A change of the statement** in mid-stream ends the stream and starts another, with `dts.stream-changed`, as any change of configuration does: XCh that begins or ends this way is a new stream and a new decode session.
+- **XCh that ends in mid-stream while the header still claims it** leaves the stream at seven channels: its later frames are lost, each named by the finding.
+- **A start that cannot be read:** where the first frames claim XCh and hold none that can be read, the choice of the session waits for up to four frames. The first XCh found gives a 6.1 session, and the frames before it are lost. Where none is found, the core's session takes those frames and decodes them; XCh found after that is a change. The same rule settles the stream's channels and speaker names, so they do not depend on one damaged frame.
+
+### Loudness
+
+- The speakers are those the stream reports: Cs is the back center, weight 1.00 (behind, BS.1770-5, as for the back center of every format), and the surround pair beside it is the side pair, weight 1.41.
+- What is measured is the pair after Cs / √2 was taken out, so a sound placed in Cs counts once.
 
 ### Damage and withheld samples
 
@@ -619,12 +632,13 @@ The first DTS extension decoder, a follow-up of the core's. From ETSI TS 102 114
 ### Lossless and high resolution streams with an XCh core
 
 - **Which streams change:** every stream whose core frames carry XCh decodes to 5.1 (or less) today and to 6.1 after: DTS-ES, DTS-HD High Resolution with XCh and XBR (XBR stays undecoded), and DTS-HD Master Audio over a 6.1 core.
-- **DTS-HD Master Audio:** the integer core still refuses an XCh core ([dts-xll-core.md](dts-xll-core.md#decisions-of-the-lead), decision 2), so `dts.lossless-not-decoded` stays and the decoded audio is the lossy 6.1 core. Lossless decoding over XCh is the next step: the integer core gains the channel, and whether anything is subtracted there is settled with FFmpeg as a black box (the note of that decision says FFmpeg subtracts nothing there).
+- **DTS-HD Master Audio:** lossless decoding over an XCh core is the next step: the integer core gains the channel, and whether anything is subtracted there is settled with FFmpeg as a black box (decision 2 of [dts-xll-core.md](dts-xll-core.md#decisions-of-the-lead) says FFmpeg subtracts nothing there). Until then the decoded audio of such a stream is its lossy core, now 6.1.
 - **The integer core** is not used by this step.
 
 ### Checks
 
 - FFmpeg as a black box on the real 6.1 files (downloaded, never committed) within the core's float bounds.
+- One fixture with a tone of its own on every channel, which fixes the output order and the speaker names against FFmpeg's.
 - Hand-built fixtures with a non-silent extension channel (plain, Huffman, block codes, prediction, vector quantization, joint intensity from a core channel), which the generator writes only as silence today; damaged and cut variants.
 - libdca reads no XCh output to compare with and is left out for the sixth channel.
 
