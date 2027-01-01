@@ -168,6 +168,9 @@ def build(api):
     coded("pairs-lsb-7-1", "Three units of eight channels in four decorrelated pairs with least significant parts of 4 bits.",
           lambda u: eight(u, lambda c: xll.signal(512, 24, u * 8 + c), pairs=[7, -4, 3, 5], lsb=[4] * 8))
 
+    coded("long-band-crc", "Sixteen units of a stereo set with CRC-16 words after the most significant part, for the sweeps of the damage harness.", lambda u: [stereo(u)],
+          count=16, band_crc=1)
+
     # Several sets add a bit to the width of the coding parameters (8.3.2), which shows where the storage width is 16 bits or less.
     def two_sets_16(u):
         options = dict(resolution=16, storage=16)

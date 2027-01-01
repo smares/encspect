@@ -229,6 +229,7 @@ public sealed class DecoderWorkTests(ITestOutputHelper output, DecoderWorkTests.
         _ when name.StartsWith("opus", StringComparison.Ordinal) => new OpusDecoder(),
         _ when name.StartsWith("musepack", StringComparison.Ordinal) => new MusepackDecoder(),
         _ when name.StartsWith("speex", StringComparison.Ordinal) => new SpeexDecoder(),
+        _ when name.StartsWith("dts-xll", StringComparison.Ordinal) => new Encspect.Formats.Dts.Decoding.Lossless.XllDecoder(),
         _ when name.StartsWith("dts", StringComparison.Ordinal) => new Encspect.Formats.Dts.Decoding.DtsDecoder(),
         _ when name.StartsWith("ac3", StringComparison.Ordinal) => new Ac3Decoder(),
         _ when name.StartsWith("eac3", StringComparison.Ordinal) => new Eac3Decoder(),
@@ -502,6 +503,18 @@ public sealed class DecoderWorkTests(ITestOutputHelper output, DecoderWorkTests.
         })
         {
             Add("dts-" + label, () => new Case("dts-" + label, DtsCases.Repeated(file)));
+        }
+
+        // The lossless extension of DTS-HD (docs/design/dts-xll-decoding.md, "Work units and bounds"): silence in eight channels, which takes the fewest bytes a sample, adaptive
+        // predictors of the order 15 in eight channels, and decorrelated pairs with least significant parts.
+        foreach ((string label, string file) in new[]
+        {
+            ("silence", "xll-coded/silence-7-1.dts"),
+            ("order-15", "xll-coded/order-15-7-1.dts"),
+            ("pairs-lsb", "xll-coded/pairs-lsb-7-1.dts"),
+        })
+        {
+            Add("dts-xll-" + label, () => new Case("dts-xll-" + label, DtsCases.Repeated(file, decoder: () => new Encspect.Formats.Dts.Decoding.Lossless.XllDecoder())));
         }
 
         // Vorbis: stereo and mono music, 5.1, high quality, long blocks of 8,192 samples (the stereo file with its long block size raised, which its floors then do not fit but still
@@ -1797,17 +1810,17 @@ public sealed class DecoderWorkTests(ITestOutputHelper output, DecoderWorkTests.
     // The bytes of a DTS fixture repeated until the decoding charges about Target units.
     internal static class DtsCases
     {
-        public static byte[] Repeated(string fixture, long target = Target)
+        public static byte[] Repeated(string fixture, long target = Target, Func<IDecoder>? decoder = null)
         {
             byte[] one = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "dts", fixture));
-            long perCopy = Math.Max(1, Units(one));
+            long perCopy = Math.Max(1, Units(one, decoder));
             int copies = (int)Math.Clamp(target / perCopy, 2, 1 << 20);
             return Unpooled.Repeat(one, copies);
         }
 
-        public static long Units(byte[] file)
+        public static long Units(byte[] file, Func<IDecoder>? decoder = null)
         {
-            var counting = new CountingDecoder(new Encspect.Formats.Dts.Decoding.DtsDecoder());
+            var counting = new CountingDecoder(decoder?.Invoke() ?? new Encspect.Formats.Dts.Decoding.DtsDecoder());
             var analyzer = new Analyzer(DefaultParsers.Tags, DefaultParsers.Formats, DefaultParsers.Codecs, [counting]);
             using var stream = new MemoryStream(file, writable: false);
             analyzer.Analyze("probe.dts", stream, new AnalysisOptions { Decoding = new DecodeOptions { MaxWork = long.MaxValue, Output = _ => new NullSink() } });
