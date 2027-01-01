@@ -6,7 +6,10 @@ reports of their failures rest on the encoder and the text alone.
 
 import array
 import hashlib
+import random
 
+import crosscheck_dts_core as core_streams
+import dts_integer_core
 import dts_lossless_fixtures as lossless
 import dts_model as m
 import dts_xll_encoder as xll
@@ -21,9 +24,9 @@ SKIP_LIBDCA = {"libdca": "libdca reads raw DTS with a core only."}
 CRC_NOTE = "ffmpeg does not compare the band data CRC-16 words, so it decodes the frames without an error"
 
 
-def crosscheck(cc, core=False, **extra):
+def crosscheck(cc, core=False, core_channels=2, **extra):
     skip = {**({} if core else SKIP_LIBDCA), "ffprobe_bitrate": "ffmpeg's lossless decoder sets the bit rate to 0 so ffprobe lists none", **extra.pop("skip", {})}
-    options = {"libdca_channels": 2} if core else {"libdca": False}
+    options = {"libdca_channels": core_channels} if core else {"libdca": False}
     return cc(ffprobe_bitrate=False, skip=skip, **options, **extra)
 
 
@@ -40,6 +43,72 @@ def pcm_md5(units_sets):
     return hashlib.md5(out.tobytes()).hexdigest()
 
 
+class CoredSets:
+    """Lossless channel sets coded against a core with content: the core frames, and for each unit the sets that code the sources' difference from the core.
+
+    The first set's channels are coded against the core; a second set is coded as the original and, with downmix codes, is mixed into the first set's channels
+    (docs/design/dts-xll-core.md, "Where the core enters")."""
+
+    def __init__(self, source, amode, lff, core_map, codes=None, seed=11, is_first_silent=False):
+        """source(unit) gives the sets of the decoded samples; core_map[i] is the core channel of the first set's channel i; is_first_silent leaves the first core frame
+        without content."""
+        self.source, self.amode, self.lff, self.core_map, self.codes, self.is_first_silent = source, amode, lff, core_map, codes, is_first_silent
+        channels = m.primary_channels(amode)
+        self.rng = random.Random(seed)
+        self.core = dts_integer_core.Core(channels, lff > 0)
+        self.options = dict(abits=[0, 1, 2, 3, 5, 8], adpcm=True, transient=False, scale=(20, 60), spread=6, sel=[[1] * 10 for _ in range(channels)], shuff=[5] * channels)
+        self.units = {}
+
+    def _unit(self, unit):
+        if unit in self.units:
+            return self.units[unit]
+        assert unit == len(self.units), "units are made in order, since the core's state crosses them"
+        channels = m.primary_channels(self.amode)
+        subs, vqsub, joinx = [20] * channels, [18] * channels, [0] * channels
+        silent = unit == 0 and self.is_first_silent
+        options = dict(self.options, abits=[0], adpcm=False) if silent else self.options
+        vq = subs if silent else vqsub
+        subframe = dict(ssc=2, channels=[core_streams.channel_values(self.rng, options, c, subs, vq, joinx, 2) for c in range(channels)])
+        if self.lff:
+            subframe["lfe"] = [0 if silent else self.rng.randrange(-128, 128) for _ in range(8)]
+            subframe["lfe_index"] = self.rng.randrange(124)
+        description = dict(amode=self.amode, lff=self.lff, filts=1, hflag=1, rate=15, subs=subs, vqsub=vq, joinx=joinx, adj={}, subframes=[subframe])
+        frame = m.values_frame(description, sel=self.options["sel"], thuff=[0] * channels)
+        self.units[unit] = (frame, self._coded(self.source(unit), self.core.decode(description)))
+        return self.units[unit]
+
+    def _coded(self, sources, planes):
+        tables = dts_integer_core.tables()
+        first = sources[0]
+        pcm = []
+        for i, samples in enumerate(first.pcm):
+            core = planes[self.core_map[i]]
+            mixed = []
+            if self.codes:
+                row = self.codes[i * (len(sources[1].pcm) + 1):][:len(sources[1].pcm) + 1]
+                inverse = tables["InverseDownmix"][(row[0] & 0xFF) - 1 - 40]
+                core = [dts_integer_core.round_shift(v * inverse, 16) for v in core]
+                for j, code in enumerate(row[1:]):
+                    if code & 0xFF:
+                        factor = dts_integer_core.round_shift(inverse * tables["Downmix"][(code & 0xFF) - 1], 16)
+                        mixed.append((factor if code & 0x100 else -factor, sources[1].pcm[j]))
+            shift = 24 - first.resolution
+            pcm.append([v + sum(dts_integer_core.round_shift(f * other[n], 15) for f, other in mixed) - dts_integer_core.round_shift(core[n], shift)
+                        for n, v in enumerate(samples)])
+        coded = [xll.ChannelSet(pcm, first.mask, resolution=first.resolution, storage=first.storage, residual=0)]
+        if len(sources) > 1:
+            second = sources[1]
+            coded.append(xll.ChannelSet(second.pcm, second.mask, resolution=second.resolution, storage=second.storage, primary=False,
+                                        dmix=dict(embedded=True, codes=self.codes) if self.codes else None))
+        return coded
+
+    def sets(self, unit):
+        return self._unit(unit)[1]
+
+    def frame(self, unit):
+        return self._unit(unit)[0]
+
+
 def build(api):
     fixture, rows, cc = api["fixture"], api["rows"], api["cc"]
 
@@ -50,8 +119,9 @@ def build(api):
         return lossless.layout_of(mask)
 
     def coded(name, description, make, plan="rice", count=3, segments=1, samples=8, band_crc=0, fixed_width=0, core=False, findings=(), fields=None,
-              md5=True, check=None, damage=None, container=None, delay=0, patch=None, declared=None):
-        """make(unit) gives the channel sets of a unit; plan is a name or a function of (segment, set)."""
+              md5=True, check=None, damage=None, container=None, delay=0, patch=None, declared=None, expected=None, mode="2/0", core_channels=2):
+        """make(unit) gives the channel sets of a unit; plan is a name or a function of (segment, set). core is True for a silent stereo core frame beside each unit, or a
+        function of the unit that gives its frame; mode is the core's channel mode. expected(unit) gives the sets a decoder's samples are, where they differ from make's."""
         units, sources, total = [], [], 0
         choose = plan if callable(plan) else lambda segment, i: plan
         for unit in range(count):
@@ -66,15 +136,15 @@ def build(api):
             samples_of_unit = declared(unit) if declared else per_frame
             total += samples_of_unit
             units.append(xll.unit(frame, sum(s.channels for s in sets), m_speakers(sets), first.rate, first.resolution, samples_of_unit,
-                                  core=m.core_frame(size=512) if core else None, delay=delay))
+                                  core=core(unit) if callable(core) else m.core_frame(size=512) if core else None, delay=delay))
         first = sources[0][0]
         per_frame = 1 << (segments + samples)
         names = layout(sources[0])
-        streams = [api["stream"](NAME, first.rate, names, "2/0" if core else None, total, vbr=True)]
+        streams = [api["stream"](NAME, first.rate, names, mode if core else None, total, vbr=True)]
         data = b"".join(units)
         if callable(check):
             check = check([start for start, _ in rows(units)])
-        manifest = check or crosscheck(cc, core=core, **({"pcm_md5": pcm_md5(sources)} if md5 else {}))
+        manifest = check or crosscheck(cc, core=core, core_channels=core_channels, **({"pcm_md5": pcm_md5([expected(u) for u in range(count)] if expected else sources)} if md5 else {}))
         fixture(f"{FOLDER}/{name}", ".dts", description, data, rows(units), streams, list(findings), fields=fields, crosscheck=manifest)
         return units
 
@@ -294,6 +364,38 @@ def build(api):
                                           skip={"decode": refused, "ffprobe": "ffprobe gives no channels for a stream ffmpeg's decoder refuses"}))
     coded("residual-coded-beside-core", "Three units of a stereo core frame and a lossless set whose channels are coded against the core.", lambda u: [stereo(u, residual=0)],
           core=True, md5=False)
+    # The core with content beside the residual: what the sets code is the source less the core's 24 bits rounded to the resolution, so a decoder that adds its own core
+    # back gives the source, which FFmpeg does too.
+    def cored(name, description, source, amode, lff, core_map, mode, codes=None, count=6, core_channels=2, **options):
+        made = CoredSets(source, amode, lff, core_map, codes, **options)
+        coded(name, description, made.sets, core=made.frame, mode=mode, count=count, expected=source, core_channels=core_channels)
+
+    cored("core-residual", "Six units of a stereo core frame with content and a lossless set of 24 bits coded against it.", lambda u: [stereo(u)], 2, 0, [0, 1], "2/0")
+    cored("core-residual-16-bit", "Six units of a stereo core frame with content and a lossless set of 16 bits coded against it.",
+          lambda u: [stereo(u, resolution=16, storage=16)], 2, 0, [0, 1], "2/0")
+
+    def five_one(unit, mask=0x3F):
+        return xll.ChannelSet([xll.signal(512, 24, unit * 6 + c) for c in range(6)], mask)
+
+    cored("core-residual-5-1", "Six units of a 5.1 core frame with content and a lossless 5.1 set coded against it.", lambda u: [five_one(u)], 9, 2, list(range(6)),
+          "3/2", core_channels=6)
+
+    # The first unit is digital silence, as in real files: FFmpeg gives the core alone for the first frame of such a stream ("Forcing XLL recovery mode").
+    def seven_one(unit):
+        sets = [five_one(unit, 0x627), xll.ChannelSet([xll.signal(512, 24, unit * 2 + c + 40) for c in range(2)], 0x180, primary=False)]
+        if unit == 0:
+            for s in sets:
+                s.pcm = [[0] * 512 for _ in s.pcm]
+        return sets
+
+    # Rows of a scale and one code per channel of the second set, for each channel of the first: C, L, R, LFE, Lss, Rss. The rear pair is mixed into the side pair.
+    def code(index):
+        return 0x100 | (index + 1)
+
+    one, mix = code(240), code(200)
+    downmix = [one, 0, 0, code(220), 0, 0, code(220), 0, 0, one, 0, 0, one, mix, 0, one, 0, mix]
+    cored("core-residual-downmix", "Six units of a 5.1 core frame and two lossless sets for 7.1, the first coded against the core and holding the second's rear pair mixed "
+          "into its side pair, which the downmix codes of the second undo; the first unit is silent.", seven_one, 9, 2, [0, 1, 2, 5, 3, 4], "3/2", codes=downmix, is_first_silent=True, core_channels=6)
     coded("sets-differ", "Three units of two lossless sets without a core, the first of 24 bits and the second of 20.",
           lambda u: [stereo(u), xll.ChannelSet([xll.signal(512, 20, u * 2 + c + 4) for c in range(2)], 0x180, resolution=20, primary=False)], md5=False,
           check=lambda starts: crosscheck(cc, decode=False, ffprobe=False, decode_errors={str(s): "No valid DCA sub-stream found" for s in starts},

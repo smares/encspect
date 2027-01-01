@@ -11,7 +11,14 @@ public class DtsLosslessSupportTests
 
     private static XllSetFacts Primary(int channels = 2, int first = 0) => Set(channels, first: first, primary: true);
 
-    private static string? Refusal(int version = 1, int delay = 0, params XllSetFacts[] sets) => XllSupport.Refusal(version, sets.Length, sets, delay);
+    private static string? Refusal(int version = 1, int delay = 0, params XllSetFacts[] sets) => XllSupport.Refusal(version, sets.Length, sets, delay, null);
+
+    // A 48 kHz 5.1 core, and a 5.1 set whose channels are all coded against it.
+    private static XllCoreFacts Core(int amode = 9, bool sumDifference = false, int lff = 2, string? extension = null) => new(amode, sumDifference, lff, extension, 48000);
+
+    private static XllSetFacts Residual(int rate = 48000) => Set(6, rate: rate, primary: true) with { Residual = 0, ChannelMask = 0x3F };
+
+    private static string? CoreRefusal(XllCoreFacts core, XllSetFacts? set = null) => XllSupport.Refusal(1, 1, [set ?? Residual()], 0, core);
 
     [Fact]
     public void AStreamOfPlainSetsIsDecoded()
@@ -28,7 +35,7 @@ public class DtsLosslessSupportTests
     public void EachRefusalNamesItsReason()
     {
         Assert.Equal("its version is 2", Refusal(version: 2, sets: [Primary()]));
-        Assert.Contains("lossy core", Refusal(sets: [Primary() with { Residual = 1 }]), StringComparison.Ordinal);
+        Assert.Contains("does not have", Refusal(sets: [Primary() with { Residual = 1 }]), StringComparison.Ordinal);
         Assert.Contains("embedded downmix", Refusal(sets: [Primary(), Set(first: 2) with { IsDownmixEmbedded = true }]), StringComparison.Ordinal);
         Assert.Contains("more than one", Refusal(sets: [Primary(), Primary(first: 2)]), StringComparison.Ordinal);
         Assert.Contains("first channel set is not", Refusal(sets: [Set(), Set(first: 2)]), StringComparison.Ordinal);
@@ -47,5 +54,21 @@ public class DtsLosslessSupportTests
         Assert.Contains("eight channels", Refusal(sets: [Primary(8), Set(1, first: 8)]), StringComparison.Ordinal);
         Assert.Contains("decoding delay", Refusal(delay: 1, sets: [Primary()]), StringComparison.Ordinal);
         Assert.Equal("its samples are stored in 18 bits", Refusal(sets: [Set(resolution: 18, storage: 18, primary: true)]));
+    }
+
+    // Channels coded against the core (docs/design/dts-xll-core.md, "What is refused").
+    [Fact]
+    public void ChannelsCodedAgainstTheCoreNeedACoreThatIsDecoded()
+    {
+        Assert.Null(CoreRefusal(Core()));
+        Assert.Null(CoreRefusal(Core(), Residual(rate: 96000)));
+        Assert.Contains("arrangement", CoreRefusal(Core(amode: 10)), StringComparison.Ordinal);
+        Assert.Contains("sum and difference", CoreRefusal(Core(amode: 3)), StringComparison.Ordinal);
+        Assert.Contains("sum and difference", CoreRefusal(Core(sumDifference: true)), StringComparison.Ordinal);
+        Assert.Contains("extension (XCh)", CoreRefusal(Core(extension: "XCh")), StringComparison.Ordinal);
+        Assert.Contains("twice", CoreRefusal(Core(), Residual(rate: 44100)), StringComparison.Ordinal);
+        Assert.Contains("decimated by 128", CoreRefusal(Core(lff: 1)), StringComparison.Ordinal);
+        Assert.Contains("does not exist", CoreRefusal(Core(lff: 0)), StringComparison.Ordinal);
+        Assert.Contains("does not exist", CoreRefusal(Core(amode: 2)), StringComparison.Ordinal);
     }
 }
