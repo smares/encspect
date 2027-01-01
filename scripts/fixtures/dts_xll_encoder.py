@@ -381,7 +381,7 @@ def frame(sets, segments_log, samples_log, plan, band_crc=0, fixed_width=0, alte
     return out + bytes(total - len(out))
 
 
-def unit(xll, channels, speakers, rate, resolution, samples, core=None):
+def unit(xll, channels, speakers, rate, resolution, samples, core=None, delay=0):
     """One unit: an extension substream whose asset holds the lossless frame, alone (coding mode 1, Table 7-14) or beside a core component and a core frame.
 
     speakers is the asset's activity mask (Table 7-10)."""
@@ -391,7 +391,7 @@ def unit(xll, channels, speakers, rate, resolution, samples, core=None):
     if core is None:
         asset.update(mode=1)
     else:
-        asset.update(components=["core", "xll"], sizes={"core": 96, "xll": len(xll)})
+        asset.update(components=["core", "xll"], sizes={"core": 96, "xll": len(xll)}, xll_delay=delay)
     return (core or b"") + m.exss([asset], wide=True, ref_clock=1 if reference == 44100 else 2, duration_code=duration)
 
 

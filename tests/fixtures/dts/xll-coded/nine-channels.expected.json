@@ -1,0 +1,53 @@
+{
+ "description": "Three units of two lossless sets without a core, of eight channels and of one: more channels than the analyzer decodes.",
+ "length": 38576,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   12872
+  ],
+  [
+   12872,
+   12856
+  ],
+  [
+   25728,
+   12848
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS-HD Master Audio",
+   "sample_rate": 48000,
+   "channels": 9,
+   "channel_mode": null,
+   "channel_layout": [
+    "front center",
+    "front left",
+    "front right",
+    "LFE",
+    "back left",
+    "back right",
+    "side left",
+    "side right",
+    "top front left"
+   ],
+   "samples": 1536,
+   "is_vbr": true
+  }
+ ],
+ "fields": {},
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": true,
+  "libdca": false,
+  "ffprobe_bitrate": false,
+  "skip": {
+   "libdca": "libdca reads raw DTS with a core only.",
+   "ffprobe_bitrate": "ffmpeg's lossless decoder sets the bit rate to 0 so ffprobe lists none"
+  }
+ }
+}

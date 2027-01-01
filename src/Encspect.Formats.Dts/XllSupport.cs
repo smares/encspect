@@ -13,7 +13,7 @@ internal static class XllSupport
     {
         if (version > 1)
         {
-            return $"the lossless extension is of version {version}";
+            return $"its version is {version}";
         }
 
         if (sets.Any(s => (s.Residual & ((1u << s.Channels) - 1)) != (1u << s.Channels) - 1))

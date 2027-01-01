@@ -47,7 +47,7 @@ def build(api):
         return lossless.layout_of(sum(s.mask for s in sets))
 
     def coded(name, description, make, plan="rice", count=3, segments=1, samples=8, band_crc=0, fixed_width=0, core=False, findings=(), fields=None,
-              md5=True, check=None, damage=None, container=None):
+              md5=True, check=None, damage=None, container=None, delay=0):
         """make(unit) gives the channel sets of a unit; plan is a name or a function of (segment, set)."""
         units, sources = [], []
         choose = plan if callable(plan) else lambda segment, i: plan
@@ -59,7 +59,7 @@ def build(api):
             first = sets[0]
             per_frame = 1 << (segments + samples)
             units.append(xll.unit(frame, sum(s.channels for s in sets), m_speakers(sets), first.rate, first.resolution, per_frame,
-                                  core=m.core_frame(size=512) if core else None))
+                                  core=m.core_frame(size=512) if core else None, delay=delay))
         first = sources[0][0]
         per_frame = 1 << (segments + samples)
         names = layout(sources[0])
@@ -169,6 +169,17 @@ def build(api):
 
     # A core beside sets whose residual flags are 1: the core is not needed.
     coded("beside-core", "Three units of a stereo core frame and a lossless set whose channels are all coded without the core.", lambda u: [stereo(u)], core=True)
+
+    # What the analyzer's decoder does not decode (docs/design/dts-xll-decoding.md, "What step 1 refuses"), of the reasons no other fixture gives.
+    coded("residual-coded", "Three units without a core whose lossless set states that its channels are coded against a core.", lambda u: [stereo(u, residual=0)], md5=False)
+    coded("residual-coded-beside-core", "Three units of a stereo core frame and a lossless set whose channels are coded against the core.", lambda u: [stereo(u, residual=0)],
+          core=True, md5=False)
+    coded("sets-differ", "Three units of two lossless sets without a core, the first of 24 bits and the second of 20.",
+          lambda u: [stereo(u), xll.ChannelSet([xll.signal(512, 20, u + 4)], 0x01 << 7, resolution=20, primary=False)], md5=False)
+    coded("nine-channels", "Three units of two lossless sets without a core, of eight channels and of one: more channels than the analyzer decodes.",
+          lambda u: [xll.ChannelSet([xll.signal(512, 24, u * 9 + c) for c in range(8)], 0x627 | 0x180),
+                     xll.ChannelSet([xll.signal(512, 24, u * 9 + 8)], 1 << 13, primary=False)], md5=False)
+    coded("decoding-delay", "Three units whose asset descriptor states a decoding delay of one frame for the lossless decoder.", lambda u: [stereo(u)], core=True, md5=False, delay=1)
 
     # Damage.
     def flip_bit(segment_number, offset):

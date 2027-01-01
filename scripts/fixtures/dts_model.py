@@ -510,7 +510,13 @@ def asset_descriptor(a, wide, static, mix_enabled=False):
             bits.put(0, 2)
         if mask & 0x200:
             bits.put(sizes.get("xll", 0) - 1, fsize_bits)
-            bits.put(0, 1)  # no XLL sync offset
+            delay = a.get("xll_delay", 0)
+            bits.put(1 if delay else 0, 1)  # no XLL sync offset without a decoding delay
+            if delay:
+                bits.put(0, 4)  # peak bit rate smoothing buffer of no kB
+                bits.put(delay.bit_length() - 1, 5)
+                bits.put(delay, delay.bit_length())
+                bits.put(0, fsize_bits)  # the frame starts the asset's data
         if mask & 0x400:
             bits.put(0, 16)
         if mask & 0x800:
@@ -519,6 +525,7 @@ def asset_descriptor(a, wide, static, mix_enabled=False):
             bits.put(a.get("hd_stream_id", 0), 3)
     elif mode == 1:
         bits.put(sizes.get("xll", 0) - 1, fsize_bits)
+        assert not a.get("xll_delay"), "a decoding delay is written for mode 0 only"
         bits.put(0, 1)
         bits.put(a.get("hd_stream_id", 0), 3)
     elif mode == 2:

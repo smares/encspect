@@ -6,15 +6,15 @@ A topic folder of `dts`; its scripts are those of that format.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_dts_fixtures.py`, `dts_lossless_fixtures.py`, `dts_xll_fixtures.py`, `dts_xll_encoder.py`, `make_external_dts_fixtures.py`.
 
-- Fixtures: 34.
-- With a manifest: 34, of which without a description: 0.
+- Fixtures: 39.
+- With a manifest: 39, of which without a description: 0.
 - Without a manifest: 0.
 
 Parent folder: [`dts`](../README.md).
 
 Back to the [index of the folders](../../README.md).
 
-## Origin not recorded (34)
+## Origin not recorded (39)
 
 - [`16-bit-in-16.dts`](16-bit-in-16.dts): DTS; origin not recorded.
   - Three units of a stereo set of 16 bits stored in 16, at 44100 Hz.
@@ -61,6 +61,9 @@ Back to the [index of the folders](../../README.md).
 - [`cut-last-unit.dts`](cut-last-unit.dts): DTS; origin not recorded.
   - Thirty-three silent units of which the file ends inside the last one.
   - Alongside: [manifest](cut-last-unit.expected.json), [report](cut-last-unit.report.json).
+- [`decoding-delay.dts`](decoding-delay.dts): DTS; origin not recorded.
+  - Three units whose asset descriptor states a decoding delay of one frame for the lossless decoder.
+  - Alongside: [manifest](decoding-delay.expected.json), [report](decoding-delay.report.json).
 - [`fixed-prediction.dts`](fixed-prediction.dts): DTS; origin not recorded.
   - Three units of three channels predicted with fixed predictors of the orders 1, 2 and 3.
   - Alongside: [manifest](fixed-prediction.expected.json), [report](fixed-prediction.report.json).
@@ -91,6 +94,9 @@ Back to the [index of the folders](../../README.md).
 - [`mono-44k.dts`](mono-44k.dts): DTS; origin not recorded.
   - Three units of one channel at 44.1 kHz.
   - Alongside: [manifest](mono-44k.expected.json), [report](mono-44k.report.json).
+- [`nine-channels.dts`](nine-channels.dts): DTS; origin not recorded.
+  - Three units of two lossless sets without a core, of eight channels and of one: more channels than the analyzer decodes.
+  - Alongside: [manifest](nine-channels.expected.json), [report](nine-channels.report.json).
 - [`pairs.dts`](pairs.dts): DTS; origin not recorded.
   - Three units of four channels in two pairs decorrelated with a positive coefficient (7 eighths) and a negative one (-4 eighths).
   - Alongside: [manifest](pairs.expected.json), [report](pairs.report.json).
@@ -103,6 +109,12 @@ Back to the [index of the folders](../../README.md).
 - [`reflection-index-invalid.dts`](reflection-index-invalid.dts): DTS; origin not recorded.
   - Three units; the second states a reflection coefficient index of -128, which the table of 8.5.4 does not hold.
   - Alongside: [manifest](reflection-index-invalid.expected.json), [report](reflection-index-invalid.report.json).
+- [`residual-coded.dts`](residual-coded.dts): DTS; origin not recorded.
+  - Three units without a core whose lossless set states that its channels are coded against a core.
+  - Alongside: [manifest](residual-coded.expected.json), [report](residual-coded.report.json).
+- [`residual-coded-beside-core.dts`](residual-coded-beside-core.dts): DTS; origin not recorded.
+  - Three units of a stereo core frame and a lossless set whose channels are coded against the core.
+  - Alongside: [manifest](residual-coded-beside-core.expected.json), [report](residual-coded-beside-core.report.json).
 - [`rice.dts`](rice.dts): DTS; origin not recorded.
   - Three units without a core, each a lossless frame of a stereo 24-bit set coded with Rice codes in two segments of 256 samples.
   - Alongside: [manifest](rice.expected.json), [report](rice.report.json).
@@ -115,6 +127,9 @@ Back to the [index of the folders](../../README.md).
 - [`segment-types.dts`](segment-types.dts): DTS; origin not recorded.
   - Three units of eight segments of 64 samples, each segment with another code: linear, Rice, hybrid Rice, and both with one parameter set for all channels.
   - Alongside: [manifest](segment-types.expected.json), [report](segment-types.report.json).
+- [`sets-differ.dts`](sets-differ.dts): DTS; origin not recorded.
+  - Three units of two lossless sets without a core, the first of 24 bits and the second of 20.
+  - Alongside: [manifest](sets-differ.expected.json), [report](sets-differ.report.json).
 - [`two-sets-16-bit.dts`](two-sets-16-bit.dts): DTS; origin not recorded.
   - Three units of two channel sets of 16 bits, 5.1 and the rear pair, with each code in one of four segments: the parameters are one bit wider than in a frame of one set.
   - Alongside: [manifest](two-sets-16-bit.expected.json), [report](two-sets-16-bit.report.json).
