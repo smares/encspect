@@ -115,8 +115,13 @@ internal sealed partial class DtsAnalysis
             for (int unit = 0; unit < stream.UnreadUnits; unit++)
             {
                 // At the session's sampling frequency, which a core stream's sets may double.
-                UnitFacts passed = unit < stream.Passed.Count ? stream.Passed[unit].Facts : stream.UnreadFacts!;
-                feed.Frame(layout.Offset, 0, feed.SampleRate > 0 ? LosslessSamples(passed, feed.SampleRate) : Samples(passed), false);
+                PassedUnit? held = unit < stream.Passed.Count ? stream.Passed[unit] : null;
+                UnitFacts passed = held?.Facts ?? stream.UnreadFacts!;
+                int samples = feed.SampleRate > 0 ? LosslessSamples(passed, feed.SampleRate) : Samples(passed);
+                if (held is null || !HandPassedCore(feed, held, samples))
+                {
+                    feed.Frame(layout.Offset, 0, samples, false);
+                }
             }
 
             if (feed.IsDecoding && stream.UnreadWhole > 0)
@@ -126,6 +131,25 @@ internal sealed partial class DtsAnalysis
 
             stream.Passed.Clear();
         }
+    }
+
+    // A unit passed by before a session that reconstructs the core was chosen: its lossless samples are lost, its core frame still carries the session's state on.
+    private bool HandPassedCore(XllFeed feed, PassedUnit unit, int samples)
+    {
+        if (unit.FollowsGap)
+        {
+            feed.Gap();
+        }
+
+        if (unit.Packed is not { } packed || unit.Facts.Audio is not { } audio || unit.Facts.CoreDataEnd <= unit.Facts.CoreDataStart
+            || !WalkSessionCore(feed, unit.Facts, audio, packed, unit.Layout, samples, out SampleBuffers lossless, out _))
+        {
+            return false;
+        }
+
+        feed.SetCore(lossless, null, true, unit.FailsContainerCheck);
+        feed.Frame(unit.Layout.Offset, 0, samples, false, isStateOnly: true);
+        return true;
     }
 
     private Node StreamNode(Region region, UnitLayout layout) =>

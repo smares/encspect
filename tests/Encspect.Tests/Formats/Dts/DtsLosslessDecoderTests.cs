@@ -36,7 +36,7 @@ public class DtsLosslessDecoderTests
     }
 
     // The samples of every block in the WAVE channel order, hashed as little-endian 32-bit integers (pcm_md5 of the manifests).
-    private sealed class WaveOrderSink : IPcmSink
+    private sealed class WaveOrderSink(long from = 0) : IPcmSink
     {
         private readonly IncrementalHash _hash = IncrementalHash.CreateHash(HashAlgorithmName.MD5);
         private int[] _order = [];
@@ -51,7 +51,7 @@ public class DtsLosslessDecoderTests
         public void Write(PcmBlock block)
         {
             // The core's decoder, which a stream that is not decoded losslessly gets, writes floats.
-            if (block.Format != SampleFormat.Integer)
+            if (block.Format != SampleFormat.Integer || block.Position < from)
             {
                 return;
             }
@@ -77,9 +77,9 @@ public class DtsLosslessDecoderTests
         public string Hash() => Convert.ToHexStringLower(_hash.GetHashAndReset());
     }
 
-    private static (Report Report, WaveOrderSink Sink) Decode(string name, byte[]? data = null)
+    private static (Report Report, WaveOrderSink Sink) Decode(string name, byte[]? data = null, long from = 0)
     {
-        var sink = new WaveOrderSink();
+        var sink = new WaveOrderSink(from);
         var options = new AnalysisOptions { Decoding = new DecodeOptions { Measure = new MeasureOptions(), Output = sink.Declare } };
         data ??= File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, name));
         return (Analyzer.CreateDefault().Analyze(Path.GetFileName(name), new MemoryStream(data), options), sink);
@@ -108,7 +108,7 @@ public class DtsLosslessDecoderTests
 
     // The fixtures whose sets the decoder does not decode (XllSupport): a stream of extension substreams only says why it is not decoded.
     [Theory]
-    [InlineData("dts/xll-coded/residual-coded.dts", "coded against the lossy core")]
+    [InlineData("dts/xll-coded/residual-coded.dts", "coded against a core the stream does not have")]
     [InlineData("dts/xll-coded/sets-differ.dts", "differ in sampling frequency, resolution or storage width")]
     [InlineData("dts/xll-coded/nine-channels.dts", "more than three channel sets or more than eight channels")]
     [InlineData("dts/xll-coded/no-channel-mask.dts", "a channel set has no channel mask")]
@@ -144,7 +144,7 @@ public class DtsLosslessDecoderTests
     [Theory]
     [InlineData("headers-damaged-all-beside-core", true, 1536, 0)]
     [InlineData("headers-damaged-five-beside-core", true, 4096, 0)]
-    [InlineData("first-header-damaged-residual-beside-core", true, 3072, 0)]
+    [InlineData("first-header-damaged-residual-beside-core", false, 2560, 512)]
     [InlineData("headers-damaged-two-beside-core", false, 2048, 1024)]
     [InlineData("first-header-damaged-96k-beside-core", false, 5120, 1024)]
     [InlineData("first-set-header-damaged", false, 2560, 512)]
@@ -164,10 +164,34 @@ public class DtsLosslessDecoderTests
         }
     }
 
+    // The core frames of the units passed by carry the core's state into the lossless session: what follows them is what an undamaged file gives.
+    [Theory]
+    [InlineData("core-residual", 1)]
+    [InlineData("core-residual", 3)]
+    [InlineData("core-residual-5-1", 2)]
+    public void TheCoreOfTheUnitsPassedByCarriesItsStateOn(string name, int damaged)
+    {
+        string file = $"dts/xll-coded/{name}.dts";
+        byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, file));
+        int[] headers = [.. Enumerable.Range(0, data.Length - 3).Where(i => data.AsSpan(i, 4).SequenceEqual(new byte[] { 0x41, 0xA2, 0x95, 0x47 }))];
+        foreach (int header in headers.Take(damaged))
+        {
+            data[header + 4] ^= 0x80;
+        }
+
+        (Report report, WaveOrderSink sink) = Decode(file, data);
+
+        StreamInfo stream = Assert.Single(report.Streams);
+        Assert.False(stream.Verification!.IsLossy);
+        Assert.Equal(damaged * 512, stream.Measurements!.LostSamples);
+        Assert.Equal(0, stream.Measurements.WithheldSamples);
+        (_, WaveOrderSink whole) = Decode(file, from: damaged * 512);
+        Assert.Equal(whole.Hash(), sink.Hash());
+    }
+
     // A change from the fourth of six units on that the running decoder cannot take: those units are lost, and one finding counts them and says why.
     [Theory]
-    [InlineData("mid-residual", "against the lossy core")]
-    [InlineData("mid-residual-beside-core", "against the lossy core")]
+    [InlineData("mid-residual", "against a core the stream does not have")]
     [InlineData("mid-storage", "differ from those the stream started with")]
     [InlineData("mid-sample-count", "does not hold the samples the unit has")]
     public void UnitsTheRunningDecoderCannotTakeAreLostWithAReason(string name, string reason)
@@ -227,7 +251,6 @@ public class DtsLosslessDecoderTests
 
     // A stream with a core whose sets are not decoded keeps the core's session and says that the audio is the core's.
     [Theory]
-    [InlineData("dts/xll-coded/residual-coded-beside-core.dts", "coded against the lossy core")]
     [InlineData("dts/xll-coded/decoding-delay.dts", "decoding delay")]
     public void AStreamWithACoreThatIsNotDecodedLosslesslySaysSo(string name, string reason)
     {

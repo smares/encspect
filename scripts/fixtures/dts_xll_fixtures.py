@@ -313,13 +313,16 @@ def build(api):
     changed = crosscheck(cc, decode=False, ffprobe=False, skip={"decode": "the units change in mid-stream", "ffprobe": "the units change in mid-stream"})
     for name, description, options, later, more in (
             ("mid-residual", "whose channels are coded against a core", {}, dict(residual=0), {}),
-            ("mid-residual-beside-core", "whose channels are coded against a core, beside a core", {}, dict(residual=0), dict(core=True)),
-                        ("mid-storage", "with a storage width of 16 bits in place of 24", dict(resolution=16), dict(resolution=16, storage=16), {}),
+            ("mid-storage", "with a storage width of 16 bits in place of 24", dict(resolution=16), dict(resolution=16, storage=16), {}),
             ("mid-sample-count", "whose units state 1024 samples and hold 512", {}, {}, dict(declared=lambda u: 1024 if u >= 3 else 512))):
         core = more.get("core", False)
         start = crosscheck(cc, core=core, decode=False, ffprobe=False, skip={"decode": "the units change in mid-stream", "ffprobe": "the units change in mid-stream"}) if core else changed
         coded(name, f"Six units with a change from the fourth on: lossless frames {description}.", lambda u, options=options, later=later: [stereo(u, **(later if u >= 3 else options))],
               count=6, md5=False, check=lambda s, manifest=start: manifest, **more)
+
+    # Beside a core the same change is followed: the decoder has the core from the first unit on and adds it from the fourth.
+    coded("mid-residual-beside-core", "Six units beside a core whose sets are coded as the original and, from the fourth on, against the core.",
+          lambda u: [stereo(u, residual=0 if u >= 3 else None)], count=6, core=True)
 
     # Sets that the text alone would let a decoder read and FFmpeg gives no sample of.
     for name, description, options in (("two-primary-sets", "both of whose channel sets are primary sets", dict(mask=0x180)),
@@ -363,7 +366,7 @@ def build(api):
           check=lambda starts: crosscheck(cc, decode=False, ffprobe=False, decode_errors={str(s): "Residual encoded channels are present without core" for s in starts},
                                           skip={"decode": refused, "ffprobe": "ffprobe gives no channels for a stream ffmpeg's decoder refuses"}))
     coded("residual-coded-beside-core", "Three units of a stereo core frame and a lossless set whose channels are coded against the core.", lambda u: [stereo(u, residual=0)],
-          core=True, md5=False)
+          core=True)
     # The core with content beside the residual: what the sets code is the source less the core's 24 bits rounded to the resolution, so a decoder that adds its own core
     # back gives the source, which FFmpeg does too.
     def cored(name, description, source, amode, lff, core_map, mode, codes=None, count=6, core_channels=2, **options):

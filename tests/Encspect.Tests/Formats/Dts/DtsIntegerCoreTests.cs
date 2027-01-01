@@ -203,7 +203,7 @@ public class DtsIntegerCoreTests
         var core = new IntegerCore(2, false, false);
         Assert.Throws<InvalidDataException>(() => core.Decode(default, new int[4096], 2048));
         Assert.Throws<InvalidDataException>(() => new Planes(1, false, 2).Decode(core, 16 * 32));
-        Assert.Throws<InvalidDataException>(() => new Planes(2, true, 2).Decode(core, 16 * 32));
+        Assert.Throws<InvalidDataException>(() => new Planes(2, false, 2).Decode(new IntegerCore(2, true, false), 16 * 32));
         Assert.Throws<InvalidDataException>(() => new Planes(2, false, 5).Decode(core, 40 * 32));
         Assert.Throws<InvalidDataException>(() => new Planes(2, false, 4, 4, 4, 4, 4).Decode(core, 160 * 32));
         var lff1 = new Planes(2, true, 2);

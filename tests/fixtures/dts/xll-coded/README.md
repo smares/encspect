@@ -149,7 +149,7 @@ Back to the [index of the folders](../../README.md).
   - Six units with a change from the fourth on: lossless frames whose channels are coded against a core.
   - Alongside: [manifest](mid-residual.expected.json), [report](mid-residual.report.json).
 - [`mid-residual-beside-core.dts`](mid-residual-beside-core.dts): DTS; origin not recorded.
-  - Six units with a change from the fourth on: lossless frames whose channels are coded against a core, beside a core.
+  - Six units beside a core whose sets are coded as the original and, from the fourth on, against the core.
   - Alongside: [manifest](mid-residual-beside-core.expected.json), [report](mid-residual-beside-core.report.json).
 - [`mid-resolution.dts`](mid-resolution.dts): DTS; origin not recorded.
   - Six units whose lossless set states a source resolution of 24 bits and, from the fourth on, of 16, in a storage width of 24.

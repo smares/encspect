@@ -143,13 +143,9 @@ internal sealed partial class DtsAnalysis
 
         SubframeWalk walk;
         XllFeed? channels = stream.LosslessFeed;
-        if (!layout.IsCut && !layout.IsTruncated && channels is { IsDecoding: true, Core: { } core } && audio.Channels == core.Primary)
+        if (channels is { IsDecoding: true, Core: { } core } && audio.Channels == core.Primary && !layout.IsCut && !layout.IsTruncated)
         {
-            // The core of a lossless session: walked into the planes that follow its channels'.
-            lossless = channels.Lend(LosslessSamples(facts, channels.SampleRate), audio.Subframes);
-            SampleBuffers lent = channels.CorePlanes(lossless);
-            walk = _walker.Walk(packed, facts.CoreDataStart, facts.CoreDataEnd, audio, lent, Cancellation);
-            isCoreRead = !lent.IsEmpty && walk.IsComplete && walk.Samples == audio.Blocks;
+            isCoreRead = WalkSessionCore(channels, facts, audio, packed, layout, LosslessSamples(facts, channels.SampleRate), out lossless, out walk);
         }
         else
         {
@@ -180,6 +176,15 @@ internal sealed partial class DtsAnalysis
         // The decoder reads what the walk stored, whole frames only: the subframes' samples must be those the header counts.
         feed?.Frame(layout.Offset, layout.Length, facts.Core.Samples, !lent.IsEmpty && walk.IsComplete && walk.Samples == audio.Blocks && isWhole, failsContainerCheck);
         return walk;
+    }
+
+    // The core of a lossless session: walked into the planes that follow its channels' (lossless). True where they hold the whole frame.
+    private bool WalkSessionCore(XllFeed channels, UnitFacts facts, CoreAudioHeader audio, byte[] packed, UnitLayout layout, int samples, out SampleBuffers lossless, out SubframeWalk walk)
+    {
+        lossless = channels.Core is { } core && audio.Channels == core.Primary && !layout.IsCut && !layout.IsTruncated ? channels.Lend(samples, audio.Subframes) : default;
+        SampleBuffers lent = channels.CorePlanes(lossless);
+        walk = _walker.Walk(packed, facts.CoreDataStart, facts.CoreDataEnd, audio, lent, Cancellation);
+        return !lent.IsEmpty && walk.IsComplete && walk.Samples == audio.Blocks;
     }
 
     private void StartPassedCore(DtsStream stream)
