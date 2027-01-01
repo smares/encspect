@@ -102,7 +102,7 @@ Back to the [index of the folders](../../README.md).
   - Alongside: [manifest](core-residual-6-1-16-bit.expected.json), [report](core-residual-6-1-16-bit.report.json).
 - [`core-residual-6-1-long.dts`](core-residual-6-1-long.dts): DTS; origin not recorded.
   - Twenty units of a 6.1 core frame with XCh, subband prediction in every subband of most of them, and a lossless 6.1 set coded against it.
-  - Alongside: [manifest](core-residual-6-1-long.expected.json).
+  - Alongside: [manifest](core-residual-6-1-long.expected.json), [report](core-residual-6-1-long.report.json).
 - [`core-residual-band-crc.dts`](core-residual-band-crc.dts): DTS; origin not recorded.
   - Six units like core-residual whose band data holds a CRC-16: it holds, and covers only the coded residual.
   - Alongside: [manifest](core-residual-band-crc.expected.json), [report](core-residual-band-crc.report.json).
