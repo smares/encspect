@@ -29,16 +29,11 @@ internal sealed partial class UnitSyntax
     private readonly ISource? _source;
     private readonly bool _isBuilding;
     private readonly StaticState?[]? _staticStates;
-    private readonly XllWalker? _walker;
-    private readonly CancellationToken _cancellation;
     private int _pos;
 
-    // The analysis, which also needs the file's bytes where the syntax follows sizes to other parts of a unit, and walks the band data
-    // of the lossless extension.
-    public UnitSyntax(UnitView view, UnitLayout layout, ISource source, IssueSink issues, StaticState?[] staticStates, XllWalker walker, CancellationToken cancellation)
+    // The analysis, which also needs the file's bytes where the syntax follows sizes to other parts of a unit.
+    public UnitSyntax(UnitView view, UnitLayout layout, ISource source, IssueSink issues, StaticState?[] staticStates)
     {
-        _walker = walker;
-        _cancellation = cancellation;
         _staticStates = staticStates;
         _view = view;
         _layout = layout;

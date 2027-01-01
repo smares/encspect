@@ -4,7 +4,7 @@ using Encspect.Core;
 namespace Encspect.Formats.Dts;
 
 // What the common header of the lossless extension (8.3.1) says that the rest of the frame needs.
-internal readonly record struct XllCommon(int Sets, int FrameSize, int SegmentsLog, int SamplesLog, int SegmentBits, int BandCrc, bool IsScalable, int MaskBits, int FrameSizeStart, int FrameSizeEnd, bool IsHeaderSound, bool IsRefused = false);
+internal readonly record struct XllCommon(int Sets, int FrameSize, int SegmentsLog, int SamplesLog, int SegmentBits, int BandCrc, bool IsScalable, int MaskBits, int FrameSizeStart, int FrameSizeEnd, bool IsHeaderSound, bool IsRefused = false, int FixedLsbWidth = 0);
 
 internal sealed partial class UnitSyntax
 {
@@ -100,6 +100,7 @@ internal sealed partial class UnitSyntax
 
         asset.XllSets.AddRange(sets);
         asset.IsXllComplete = allFacts;
+        asset.AreXllHeadersSound = common.IsHeaderSound && asset.XllCrcsFailed == 0;
         ReadXllNavigation(at, endBit, asset, setAt, common, bandsOf, allFacts && !_isXllRefused, allFacts ? sets : null);
     }
 
@@ -157,6 +158,7 @@ internal sealed partial class UnitSyntax
 
                 int crcStart = _pos;
                 Crc("Header CRC", Explain.XllSetCrc, verdict, "not checked");
+                asset.CountXllCrc(verdict);
                 if (verdict == 0)
                 {
                     Report(Issue.CrcMismatch, "Header CRC", crcStart, _pos, $"The lossless extension's channel set {index + 1} sub-header CRC-16 (8.3.2) fails");
@@ -216,7 +218,8 @@ internal sealed partial class UnitSyntax
             _isXllRefused = true;
         }
 
-        if (Num("Sampling Frequency Interpolation", 2, Explain.XllInterpolation, v => NodeValue.Integer(1 << v), Topics.Lossless) != 0)
+        int interpolation = Num("Sampling Frequency Interpolation", 2, Explain.XllInterpolation, v => NodeValue.Integer(1 << v), Topics.Lossless);
+        if (interpolation != 0)
         {
             _isXllRefused = true;
         }
@@ -228,10 +231,15 @@ internal sealed partial class UnitSyntax
             Flag("IsActiveReplacementSet", Explain.XllActiveReplacement, Topics.Lossless);
         }
 
+        bool hasInterpolation = interpolation != 0;
         bool primary = true;
+        bool isHierarchical = true;
         bool isEmbedded = false;
+        bool isLoudspeaker = true;
+        bool hasMapping = false;
         bool hasMask = false;
         uint mask = 0;
+        ushort[] codes = [];
         bool read = true;
         if (asset.IsOneToOne)
         {
@@ -269,7 +277,7 @@ internal sealed partial class UnitSyntax
                 }
             }
 
-            bool isHierarchical = Flag("IsHierarchicalChannelSet", Explain.XllHierarchical, Topics.Lossless);
+            isHierarchical = Flag("IsHierarchicalChannelSet", Explain.XllHierarchical, Topics.Lossless);
             hierAdd = isHierarchical ? channels : 0;
             if (!isHierarchical && common.Sets != 1)
             {
@@ -281,7 +289,14 @@ internal sealed partial class UnitSyntax
                 // 8.3.2 DownmixCoeffs, C.9: a primary set mixes to the channels its downmix type names; any other set has a column for each
                 // channel of the sets before it in the hierarchy, each with a scale and a coefficient for every channel of this set (9 bits each).
                 int count = primary ? DownmixChannels[Math.Clamp(type, 0, 7)] * channels : hierChannels * (channels + 1);
-                Skip("Downmix Coefficients", count * 9, Explain.XllDownmixCoefficients, NodeValue.Integer(count, "coefficients", "coefficient"));
+                if (isEmbedded && !primary)
+                {
+                    codes = ReadXllDownmix(count, channels);
+                }
+                else
+                {
+                    Skip("Downmix Coefficients", count * 9, Explain.XllDownmixCoefficients, NodeValue.Integer(count, "coefficients", "coefficient"));
+                }
             }
 
             hasMask = Flag("HasChannelMask", Explain.XllHasMask, Topics.Lossless);
@@ -317,7 +332,8 @@ internal sealed partial class UnitSyntax
         }
         else
         {
-            bool hasMapping = Flag("HasMappingCoefficients", Explain.XllHasMapping, Topics.Lossless);
+            hasMapping = Flag("HasMappingCoefficients", Explain.XllHasMapping, Topics.Lossless);
+            isLoudspeaker = false;
             if (hasMapping || channels != 2 || common.Sets != 1)
             {
                 _isXllRefused = true;
@@ -349,7 +365,7 @@ internal sealed partial class UnitSyntax
                 Skip("Mapping Coefficients and Band Parameters", crcBit - _pos, Explain.XllMappingParameters, NodeValue.Integer((crcBit - _pos + 7) / 8, "bytes"));
             }
 
-            return new XllSetFacts(channels, resolution, width, rate, bands, 0, false, true);
+            return new XllSetFacts(channels, resolution, width, rate, bands, 0, false, true) { IsLoudspeaker = false, HasMappingCoefficients = true, Residual = residual, HasInterpolation = hasInterpolation, Replacement = replacement };
         }
 
         XllBandParameters parameters = ReadXllBandParameters(channels, common, bands, isEmbedded);
@@ -360,7 +376,43 @@ internal sealed partial class UnitSyntax
             return null;
         }
 
-        return new XllSetFacts(channels, resolution, width, rate, bands, mask, hasMask, primary, parameters);
+        return new XllSetFacts(channels, resolution, width, rate, bands, mask, hasMask, primary, parameters)
+        {
+            Residual = residual,
+            HasRoleFlags = asset.IsOneToOne,
+            IsHierarchical = isHierarchical,
+            IsDownmixEmbedded = isEmbedded,
+            DownmixCodes = codes,
+            HasInterpolation = hasInterpolation,
+            Replacement = replacement,
+            IsLoudspeaker = isLoudspeaker,
+            HasMappingCoefficients = hasMapping,
+        };
+    }
+
+    // C.9: rows of a scale and channels coefficients; a scale's reciprocal is in D.11 only from index 40 on.
+    private ushort[] ReadXllDownmix(int count, int channels)
+    {
+        int start = _pos;
+        var codes = new ushort[count];
+        for (int i = 0; i < count; i++)
+        {
+            codes[i] = (ushort)Read(9);
+        }
+
+        _tree?.Field("Downmix Coefficients", start, _pos, NodeValue.Integer(count, "coefficients", "coefficient"), Explain.XllDownmixCoefficients);
+        for (int i = 0; i < count; i++)
+        {
+            bool isScale = i % (channels + 1) == 0;
+            int index = (codes[i] & 0xFF) - 1;
+            if ((isScale && index >= 0 && index < XllDownmixCode.FirstScaleIndex) || index > XllDownmixCode.LastIndex)
+            {
+                Report(Issue.LosslessInconsistent, "Downmix Coefficients", start, _pos, $"a downmix {(isScale ? "scale" : "coefficient")} code names index {Counts.Number(index)}, which D.11 has no {(isScale ? "reciprocal" : "entry")} for");
+                break;
+            }
+        }
+
+        return codes;
     }
 
     // 8.3.2, Table 8-4: the parameters of each frequency band, of which those of band 0 are kept for the walk.
@@ -370,19 +422,28 @@ internal sealed partial class UnitSyntax
         for (int band = 0; band < bands; band++)
         {
             _tree?.Open(band == 0 ? "Band Parameters" : $"Extension Band {band} Parameters", _pos, Explain.XllBandParameters, Topics.Lossless);
-            byte[] adaptive = ReadXllPrediction(channels);
+            XllBandParameters prediction = ReadXllPrediction(channels);
             int lsbSize = 0;
             var widths = new byte[channels];
+            var adjustments = new byte[channels];
             if (band == 0)
             {
                 if (common.IsScalable)
                 {
                     lsbSize = Num("LSB Part Size", common.SegmentBits, Explain.XllLsbSize, Topics.Lossless, "bytes");
                     ReadXllPerChannel("LSB Width", 4, Explain.XllLsbWidths, widths, "bits");
-                    ReadXllPerChannel("Bit Width Adjustment", 4, Explain.XllAdjustment, new byte[channels], "bits");
+                    ReadXllPerChannel("Bit Width Adjustment", 4, Explain.XllAdjustment, adjustments, "bits");
                 }
 
-                baseBand = new XllBandParameters(adaptive, lsbSize, widths);
+                baseBand = new XllBandParameters(prediction.AdaptiveOrders, lsbSize, widths)
+                {
+                    FixedOrders = prediction.FixedOrders,
+                    Reflections = prediction.Reflections,
+                    Pairs = prediction.Pairs,
+                    Order = prediction.Order,
+                    Adjustments = adjustments,
+                    IsValid = prediction.IsValid,
+                };
             }
             else
             {
@@ -409,18 +470,27 @@ internal sealed partial class UnitSyntax
         return baseBand!;
     }
 
-    // The pairwise channel decorrelation, the predictor orders and the reflection coefficient indexes of a band; returns the adaptive
-    // predictor orders.
-    private byte[] ReadXllPrediction(int channels)
+    // The pairwise channel decorrelation, the predictor orders and the reflection coefficient indexes of a band; the parameters returned hold
+    // those and no least significant part.
+    private XllBandParameters ReadXllPrediction(int channels)
     {
+        var order = new byte[channels];
+        for (int ch = 0; ch < channels; ch++)
+        {
+            order[ch] = (byte)ch;
+        }
+
+        var pairs = new int[channels / 2];
+        bool isValid = true;
         if (Flag("HasPairwiseDecorrelation", Explain.XllPairwise, Topics.Lossless))
         {
-            ReadXllOrder(channels);
+            isValid = ReadXllOrder(channels, order);
             _tree?.Open("Pairwise Coefficients", _pos, Explain.XllPairs, Topics.Lossless);
             for (int pair = 0; pair < channels / 2; pair++)
             {
                 int start = _pos;
                 int coefficient = Read(1) != 0 ? Unfold(Read(7)) : 0;
+                pairs[pair] = coefficient;
                 _tree?.Field($"Pair {pair + 1}", start, _pos, NodeValue.Integer(coefficient), Explain.XllPairs, Topics.Lossless);
             }
 
@@ -428,6 +498,7 @@ internal sealed partial class UnitSyntax
         }
 
         var adaptive = new byte[channels];
+        var fixedOrders = new byte[channels];
         ReadXllPerChannel("Adaptive Predictor Order", 4, Explain.XllAdaptiveOrder, adaptive, null);
         if (adaptive.Contains((byte)0))
         {
@@ -436,14 +507,15 @@ internal sealed partial class UnitSyntax
             {
                 if (adaptive[ch] == 0)
                 {
-                    Num($"Channel {ch + 1}", 2, Explain.XllFixedOrder, Topics.Lossless);
+                    fixedOrders[ch] = (byte)Num($"Channel {ch + 1}", 2, Explain.XllFixedOrder, Topics.Lossless);
                 }
             }
 
             _tree?.Close(Here);
         }
 
-        if (adaptive.Any(order => order > 0))
+        var reflections = new sbyte[channels * XllBandParameters.MaxOrder];
+        if (adaptive.Any(taps => taps > 0))
         {
             _tree?.Open("Reflection Coefficient Indexes", _pos, Explain.XllReflection, Topics.Lossless);
             for (int ch = 0; ch < channels; ch++)
@@ -458,9 +530,11 @@ internal sealed partial class UnitSyntax
                 {
                     int start = _pos;
                     int index = Unfold(Read(8));
+                    reflections[(ch * XllBandParameters.MaxOrder) + n] = (sbyte)index;
                     _tree?.Field($"Index {n + 1}", start, _pos, NodeValue.Integer(index), Explain.XllReflection, Topics.Lossless);
                     if (index == -128)
                     {
+                        isValid = false;
                         Report(Issue.LosslessInconsistent, $"Index {n + 1}", start, _pos, "a reflection coefficient index of -128 has no entry in the table of 8.5.4");
                     }
                 }
@@ -471,16 +545,16 @@ internal sealed partial class UnitSyntax
             _tree?.Close(Here);
         }
 
-        return adaptive;
+        return new XllBandParameters(adaptive, 0, new byte[channels]) { FixedOrders = fixedOrders, Reflections = reflections, Pairs = pairs, Order = order, IsValid = isValid };
     }
 
     // The original position of each coded channel (nOrigChanOrder), in as many bits as the channel numbers need.
-    private void ReadXllOrder(int channels)
+    private bool ReadXllOrder(int channels, byte[] order)
     {
         int width = channels > 1 ? BitOperations.Log2((uint)channels - 1) + 1 : 0;
         if (width == 0)
         {
-            return;
+            return true;
         }
 
         _tree?.Open("Original Channel Order", _pos, Explain.XllOriginalOrder, Topics.Lossless);
@@ -489,16 +563,20 @@ internal sealed partial class UnitSyntax
         for (int ch = 0; ch < channels; ch++)
         {
             int at = _pos;
-            int order = (int)Read(width);
-            _tree?.Field($"Channel {ch + 1}", at, _pos, NodeValue.Integer(order + 1), Explain.XllOriginalOrder, Topics.Lossless);
-            seen |= order < channels ? 1u << order : 0;
+            int original = (int)Read(width);
+            order[ch] = (byte)original;
+            _tree?.Field($"Channel {ch + 1}", at, _pos, NodeValue.Integer(original + 1), Explain.XllOriginalOrder, Topics.Lossless);
+            seen |= original < channels ? 1u << original : 0;
         }
 
         _tree?.Close(Here);
         if (seen != (1u << channels) - 1)
         {
             ReportGroup(Issue.LosslessInconsistent, "Original Channel Order", start, _pos, "the original channel order is no permutation of the set's channels");
+            return false;
         }
+
+        return true;
     }
 
     private void ReadXllPerChannel(string name, int width, string description, byte[] values, string? unit)
@@ -542,12 +620,13 @@ internal sealed partial class UnitSyntax
         int naviBytes = (int)((entries * common.SegmentBits + 7) / 8) + 2;
         EnsureBytes(naviAt, naviBytes);
         int verdict = CrcVerdict(naviAt, naviBytes);
+        asset.CountXllCrc(verdict);
         _tree?.Open("Navigation Index", _pos, Explain.XllNavigation, Topics.Lossless);
         long total = 0;
         int depth = (_tree?.Depth ?? 1) - 1;
         int sizesStart = _pos;
-        bool isWalked = _walker is not null && walkable is not null && common.IsHeaderSound && !common.IsRefused && !IsIncomplete && verdict == 1 && bandsOf.All(b => b > 0);
-        _walker?.Sizes.Clear();
+        bool isWalked = !_isBuilding && walkable is not null && common.IsHeaderSound && !common.IsRefused && !IsIncomplete && verdict == 1 && bandsOf.All(b => b > 0);
+        var baseSizes = new List<int>();
         long baseBandBytes = 0;
         try
         {
@@ -563,7 +642,7 @@ internal sealed partial class UnitSyntax
                             total += size + 1;
                             if (band == 0 && isWalked)
                             {
-                                _walker!.Sizes.Add((int)Math.Min(size + 1, int.MaxValue / 2));
+                                baseSizes.Add((int)Math.Min(size + 1, int.MaxValue / 2));
                                 baseBandBytes += size + 1;
                             }
                         }
@@ -616,7 +695,7 @@ internal sealed partial class UnitSyntax
 
         if (isWalked && dataAt + baseBandBytes <= dataLimit)
         {
-            WalkXllBandData(walkable!, common, dataAt, dataLimit, (int)baseBandBytes);
+            asset.XllPlan = new XllWalkPlan(walkable!, common, dataAt, dataLimit, (int)baseBandBytes, [.. baseSizes]);
         }
 
         // The word is not looked for after a navigation index whose CRC-16 fails. A band data size of the frame's size or more puts the end
@@ -624,28 +703,6 @@ internal sealed partial class UnitSyntax
         if (verdict == 1)
         {
             ReadXllExtensionData(at, endBit, asset, dataEnd, common, areSetsAccepted);
-        }
-    }
-
-    // 8.4.4: the walk over the segments of band 0, which compares the byte counts and, where nBandDataCRCEn says there are any, the
-    // CRC-16 words.
-    private void WalkXllBandData(List<XllSetFacts> sets, XllCommon common, int dataAt, int dataLimit, int length)
-    {
-        ReadOnlySpan<byte> data = _walker!.Load(_source!, _layout.Offset, _layout.Form, _layout.Length, dataAt, length);
-        if (data.Length < length)
-        {
-            return;
-        }
-
-        XllWalk walk = _walker.Walk(data, sets, 1 << common.SegmentsLog, 1 << common.SamplesLog, common.BandCrc, _cancellation);
-        if (walk.Invalid is { } invalid)
-        {
-            ReportData(Issue.LosslessDataInvalid, dataAt * 8, dataLimit * 8, $"in segment {invalid.Segment + 1} of channel set {invalid.Set + 1} {invalid.Detail}");
-        }
-
-        if (walk.CrcFailure is { } failure)
-        {
-            ReportData(Issue.CrcMismatch, dataAt * 8, dataLimit * 8, $"The lossless extension's band data CRC-16 (8.4.4) fails in segment {failure.Segment + 1} of channel set {failure.Set + 1}");
         }
     }
 

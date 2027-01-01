@@ -3,7 +3,10 @@ namespace Encspect.Formats.Dts;
 // What the primary audio coding header (5.4.3) and the frame header state that the syntax of the subframes (5.5, 5.6) depends on, kept while the analysis reads the headers.
 internal sealed class CoreAudioHeader
 {
-    public const int MaxChannels = 5;
+    // The core has up to 5 primary channels; XCh adds one behind them.
+    public const int MaxCoreChannels = 5;
+
+    public const int MaxChannels = 6;
 
     public int Channels { get; private init; }
 
@@ -53,6 +56,33 @@ internal sealed class CoreAudioHeader
     public bool IsSumDifferenceFront { get; private init; }
 
     public bool IsSumDifferenceSurround { get; private init; }
+
+    // The core's channels followed by the channels of XCh's audio header (6.4.3), whose JOINX counts on from the core's.
+    public CoreAudioHeader With(CoreAudioHeader extension) => new()
+    {
+        Channels = Channels + extension.Channels,
+        Subframes = Subframes,
+        Subs = [.. Subs, .. extension.Subs],
+        VqSub = [.. VqSub, .. extension.VqSub],
+        Joinx = [.. Joinx, .. extension.Joinx],
+        Thuff = [.. Thuff, .. extension.Thuff],
+        Shuff = [.. Shuff, .. extension.Shuff],
+        Bhuff = [.. Bhuff, .. extension.Bhuff],
+        Sel = [.. Sel, .. extension.Sel],
+        Adj = [.. Adj, .. extension.Adj],
+        HasCrc = HasCrc,
+        HasDynamicRange = HasDynamicRange,
+        SyncPerSubsubframe = SyncPerSubsubframe,
+        Lff = Lff,
+        Blocks = Blocks,
+        Amode = Amode,
+        Sfreq = Sfreq,
+        Rate = Rate,
+        IsPerfectReconstruction = IsPerfectReconstruction,
+        HasPredictorHistory = HasPredictorHistory,
+        IsSumDifferenceFront = IsSumDifferenceFront,
+        IsSumDifferenceSurround = IsSumDifferenceSurround,
+    };
 
     public static CoreAudioHeader Of(int channels, int subframes, int[] subs, int[] vqsub, int[] joinx, int[] thuff, int[] shuff, int[] bhuff, int[][] sel, int[][] adj, CoreHeader header, UnitFacts facts) => new()
     {

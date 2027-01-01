@@ -76,6 +76,8 @@ class ChannelSet:
         # What the header states where it differs from what the residuals were made with (damage).
         self.stated_orig = None
         self.stated_adaptive = None
+        # Without a channel mask the sub-header states a position for each channel in its place (25 bits each, left at 0 here).
+        self.states_mask = True
 
     @property
     def channels(self):
@@ -98,6 +100,7 @@ def _predict(samples, indexes, order):
         out = list(samples)
         for n in range(len(lp), len(samples)):
             x = (sum(lp[k] * samples[n - 1 - k] for k in range(len(lp))) + (1 << 15)) >> 16
+            x = ((x + (1 << 31)) & 0xFFFFFFFF) - (1 << 31)  # 8.5.4 casts to 32 bits before it limits.
             out[n] = samples[n] + max(-(1 << 23), min((1 << 23) - 1, x))
         return out
     out = list(samples)
@@ -256,10 +259,14 @@ def _set_header(s, hier_offset, mask_bits, size_bits, lsb_size, scalable):
     bits.put(1 if s.hier else 0, 1)
     if s.dmix:
         count = m.DMIX_PRIMARY_CHANNELS[s.dmix.get("type", 1)] * n if s.primary else hier_offset * (n + 1)
-        for _ in range(count):
-            bits.put(0, 9)
-    bits.put(1, 1)  # bChMaskEnabled
-    bits.put(s.mask, mask_bits)
+        # The codes are all 0 unless the set names them (9 bits each: the sign, 1 for positive, and the table's index plus 1).
+        for code in s.dmix.get("codes", [0] * count):
+            bits.put(code, 9)
+    bits.put(1 if s.states_mask else 0, 1)  # bChMaskEnabled
+    if s.states_mask:
+        bits.put(s.mask, mask_bits)
+    else:
+        bits.put(0, 25 * n)
     assert s.rate <= 96000
     orig = s.stated_orig or s.orig
     pairwise = orig is not None or any(s.pairs)
@@ -381,7 +388,7 @@ def frame(sets, segments_log, samples_log, plan, band_crc=0, fixed_width=0, alte
     return out + bytes(total - len(out))
 
 
-def unit(xll, channels, speakers, rate, resolution, samples, core=None):
+def unit(xll, channels, speakers, rate, resolution, samples, core=None, delay=0):
     """One unit: an extension substream whose asset holds the lossless frame, alone (coding mode 1, Table 7-14) or beside a core component and a core frame.
 
     speakers is the asset's activity mask (Table 7-10)."""
@@ -391,7 +398,7 @@ def unit(xll, channels, speakers, rate, resolution, samples, core=None):
     if core is None:
         asset.update(mode=1)
     else:
-        asset.update(components=["core", "xll"], sizes={"core": 96, "xll": len(xll)})
+        asset.update(components=["core", "xll"], sizes={"core": 96, "xll": len(xll)}, xll_delay=delay)
     return (core or b"") + m.exss([asset], wide=True, ref_clock=1 if reference == 44100 else 2, duration_code=duration)
 
 

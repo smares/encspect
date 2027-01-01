@@ -326,7 +326,7 @@ internal static class Explain
     public const string XllXImaxSync = "A word ffprobe takes as the start of DTS:X IMAX data (0xF14000D0 or 0xF14000D1); MediaInfo's File_Dts.cpp reads 0xF14000D0 as IMAX and 0xF14000D1 as DTS:X.";
     public const string XllTrailing = "Bytes after the band data up to the end of the lossless frame, whose first word is neither of the sync words that MediaInfo's File_Dts.cpp looks for. Not read.";
     public const string XllExtensionPayload = "The bytes after the sync word up to the end of the lossless frame. Not described by any source, not read.";
-    public const string StatLosslessResolution = "The source PCM resolution the channel sets of the lossless extension state in their sub-headers (nBitResolution, 8.3.2), the same concept as the core's and the stream's bits per sample.";
+    public const string StatLosslessResolution = "The source PCM resolution the channel sets of the lossless extension state in their sub-headers (nBitResolution, 8.3.2), the same concept as the core's and the stream's bits per sample; every value the frames state, where it changes.";
     public const string StatLosslessWidth = "The storage bit width the channel sets of the lossless extension state in their sub-headers (8.3.2).";
     public const string StatLosslessRate = "The sampling frequency the channel sets of the lossless extension state in their sub-headers (8.3.2).";
     public const string StatLosslessChannels = "The channels of the lossless extension: all its channel sets together.";

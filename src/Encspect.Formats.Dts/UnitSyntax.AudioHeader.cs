@@ -104,9 +104,16 @@ internal sealed partial class UnitSyntax
         }
 
         // The walk of the subframes is the core stream's: the header of a core component inside an extension substream does not replace it.
-        if (isCore && !inSubstream && !_isBuilding)
+        if (!inSubstream && !_isBuilding)
         {
-            Facts.Audio = CoreAudioHeader.Of(channels, subframes, _subs, _vqsub, _joinx, _thuff, _shuff, _bhuff, _sel, _adj, header, Facts);
+            if (isCore)
+            {
+                Facts.Audio = CoreAudioHeader.Of(channels, subframes, _subs, _vqsub, _joinx, _thuff, _shuff, _bhuff, _sel, _adj, header, Facts);
+            }
+            else if (Facts.Audio is { } core)
+            {
+                Facts.XchAudio = CoreAudioHeader.Of(channels, core.Subframes, _subs, _vqsub, _joinx, _thuff, _shuff, _bhuff, _sel, _adj, header, Facts);
+            }
         }
 
         _tree?.Close(Here);

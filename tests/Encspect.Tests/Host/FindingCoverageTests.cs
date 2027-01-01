@@ -341,6 +341,12 @@ public partial class FindingCoverageTests
             }
         }
 
+        // The codes only a decoding analysis raises, which no manifest's plain analysis lists.
+        foreach (Match m in DtsCode().Matches(File.ReadAllText(Path.Combine(root, "tests", "Encspect.Tests", "Formats/Dts/DtsLosslessDecoderTests.cs"))))
+        {
+            asserted.Add(m.Groups[1].Value);
+        }
+
         string[] missing = [.. emitted.Where(code => !asserted.Contains(code)).Order(StringComparer.Ordinal)];
         Assert.True(missing.Length == 0, $"No fixture's manifest lists: {string.Join(", ", missing)}");
     }
