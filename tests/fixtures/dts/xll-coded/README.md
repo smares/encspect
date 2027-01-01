@@ -6,15 +6,15 @@ A topic folder of `dts`; its scripts are those of that format.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_dts_fixtures.py`, `dts_lossless_fixtures.py`, `dts_xll_fixtures.py`, `dts_xll_encoder.py`, `make_external_dts_fixtures.py`.
 
-- Fixtures: 75.
-- With a manifest: 75, of which without a description: 0.
+- Fixtures: 81.
+- With a manifest: 81, of which without a description: 0.
 - Without a manifest: 0.
 
 Parent folder: [`dts`](../README.md).
 
 Back to the [index of the folders](../../README.md).
 
-## Origin not recorded (75)
+## Origin not recorded (81)
 
 - [`16-bit-in-16.dts`](16-bit-in-16.dts): DTS; origin not recorded.
   - Three units of a stereo set of 16 bits stored in 16, at 44100 Hz.
@@ -55,6 +55,24 @@ Back to the [index of the folders](../../README.md).
 - [`beside-core.dts`](beside-core.dts): DTS; origin not recorded.
   - Three units of a stereo core frame and a lossless set whose channels are all coded without the core.
   - Alongside: [manifest](beside-core.expected.json), [report](beside-core.report.json).
+- [`beside-xch-core.dts`](beside-xch-core.dts): DTS; origin not recorded.
+  - Six units of a lossless 6.1 set beside a 6.1 core with XCh.
+  - Alongside: [manifest](beside-xch-core.expected.json), [report](beside-xch-core.report.json).
+- [`beside-xch-core-both-late.dts`](beside-xch-core-both-late.dts): DTS; origin not recorded.
+  - Six units beside a core with XCh: the first four lossless common headers fail their CRC-16 and the first two XCh subframes a wrong synchronization word.
+  - Alongside: [manifest](beside-xch-core-both-late.expected.json), [report](beside-xch-core-both-late.report.json).
+- [`beside-xch-core-headers-late.dts`](beside-xch-core-headers-late.dts): DTS; origin not recorded.
+  - Six units beside a core with XCh whose first two lossless common headers fail their CRC-16.
+  - Alongside: [manifest](beside-xch-core-headers-late.expected.json), [report](beside-xch-core-headers-late.report.json).
+- [`beside-xch-core-residual-late.dts`](beside-xch-core-residual-late.dts): DTS; origin not recorded.
+  - Six units beside a core with XCh whose sets are coded against it and whose first two lossless common headers fail their CRC-16.
+  - Alongside: [manifest](beside-xch-core-residual-late.expected.json), [report](beside-xch-core-residual-late.report.json).
+- [`beside-xch-core-residual-unreadable.dts`](beside-xch-core-residual-unreadable.dts): DTS; origin not recorded.
+  - Eight units beside a core with XCh whose sets are coded against it, the first five XCh subframes ending with a wrong synchronization word: the core alone is decoded, in one stream.
+  - Alongside: [manifest](beside-xch-core-residual-unreadable.expected.json), [report](beside-xch-core-residual-unreadable.report.json).
+- [`beside-xch-core-unreadable.dts`](beside-xch-core-unreadable.dts): DTS; origin not recorded.
+  - Eight units beside a core with XCh whose first five XCh subframes end with a wrong synchronization word.
+  - Alongside: [manifest](beside-xch-core-unreadable.expected.json), [report](beside-xch-core-unreadable.report.json).
 - [`channel-order.dts`](channel-order.dts): DTS; origin not recorded.
   - Three units of five channels whose coded order is a permutation that is not its own inverse.
   - Alongside: [manifest](channel-order.expected.json), [report](channel-order.report.json).
@@ -81,13 +99,13 @@ Back to the [index of the folders](../../README.md).
   - Alongside: [manifest](core-residual-downmix.expected.json), [report](core-residual-downmix.report.json).
 - [`core-residual-long.dts`](core-residual-long.dts): DTS; origin not recorded.
   - Twenty-four units of a stereo core frame with subband prediction, joint intensity coding in one and frames without predictor history or prediction among them, and a lossless set of 24 bits coded against it.
-  - Alongside: [manifest](core-residual-long.expected.json).
+  - Alongside: [manifest](core-residual-long.expected.json), [report](core-residual-long.report.json).
 - [`core-residual-long-96k.dts`](core-residual-long-96k.dts): DTS; origin not recorded.
   - Twenty-four units of a stereo core frame with subband prediction at 48 kHz and a lossless set at 96 kHz coded against it.
-  - Alongside: [manifest](core-residual-long-96k.expected.json).
+  - Alongside: [manifest](core-residual-long-96k.expected.json), [report](core-residual-long-96k.report.json).
 - [`core-residual-long-in-mp4.mp4`](core-residual-long-in-mp4.mp4): MP4; origin not recorded.
   - The units of core-residual-long in MP4 with a dtsh sample entry.
-  - Alongside: [manifest](core-residual-long-in-mp4.expected.json).
+  - Alongside: [manifest](core-residual-long-in-mp4.expected.json), [report](core-residual-long-in-mp4.report.json).
 - [`cut-last-unit.dts`](cut-last-unit.dts): DTS; origin not recorded.
   - Thirty-three silent units of which the file ends inside the last one.
   - Alongside: [manifest](cut-last-unit.expected.json), [report](cut-last-unit.report.json).

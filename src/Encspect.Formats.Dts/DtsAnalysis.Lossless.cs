@@ -44,14 +44,11 @@ internal sealed partial class DtsAnalysis
 
     private const string UnreadableHeaders = "the lossless headers cannot be read or state values that no frame can have";
 
-    // The units a stream with a core waits at most for lossless headers that can be read before it takes the core's decoder.
-    private const int MaxDeferredUnits = 4;
-
     // A stream has one session, chosen at the first unit whose lossless headers can be read (their CRC-16 words hold). A stream without a core takes the lossless
     // session then, which decodes or says why it cannot, and the units before count as not read. A stream with a core takes the lossless session where that frame
-    // can be decoded, and the core's otherwise, also where no headers can be read in its first MaxDeferredUnits units; the core's session takes the core frames of the
-    // units passed by, the lossless session counts them lost.
-    private void ChooseLosslessSession(UnitFacts facts, byte[]? packed, UnitLayout layout, Region region)
+    // can be decoded, and the core's otherwise, also where no headers can be read in its first MaxWaitingUnits units; the core's session takes the
+    // core frames of the units passed by (DtsAnalysis.Xch), the lossless session counts them lost.
+    private void ChooseLosslessSession(UnitFacts facts, UnitLayout layout, Region region)
     {
         DtsStream stream = _current!;
         AssetFacts? asset = LosslessAsset(facts);
@@ -65,22 +62,20 @@ internal sealed partial class DtsAnalysis
         string? reason = asset is null ? UnreadableHeaders : LosslessRefusal(asset, core, out isReadable);
         if (stream.Key.HasCore)
         {
-            if (stream.Feed is not null || !facts.HasCore || stream.LosslessRefusal is not null)
+            // Units that passed before the stream's first lossless component, while it waited for XCh, make it a stream of the core's session, as it would be without the wait.
+            if (stream.Feed is not null || !facts.HasCore || stream.LosslessRefusal is not null || stream.Passed.Count > stream.UnreadUnits)
             {
                 return;
             }
 
-            if (!isReadable && stream.UnreadUnits < MaxDeferredUnits)
+            if (!isReadable && stream.Passed.Count < MaxWaitingUnits)
             {
-                bool followsGap = stream.IsLossPending || (stream.Passed.Count == 0 && StartsAfterLoss);
-                stream.Passed.Add(new PassedUnit(facts, packed, layout, region, FailsContainerCheck, followsGap));
-                stream.IsLossPending = false;
                 Pass();
                 return;
             }
 
             stream.LosslessRefusal = reason;
-            if (reason is null)
+            if (stream.LosslessRefusal is null)
             {
                 Start(XllFeed.Decoding(_context, StreamNode(region, layout), asset!.XllSets, asset.SpeakerMask, XllSupport.CoreShape(core, asset.XllSets)));
             }
@@ -146,8 +141,8 @@ internal sealed partial class DtsAnalysis
             feed.Gap();
         }
 
-        if (unit.Packed is not { } packed || unit.Facts.Audio is not { } audio || unit.Facts.CoreDataEnd <= unit.Facts.CoreDataStart
-            || !WalkSessionCore(feed, unit.Facts, audio, packed, unit.Layout, samples, out SampleBuffers lossless, out _))
+        WalkSessionCore(feed, unit.Facts, unit.Packed, unit.Layout, unit.FailsContainerCheck, samples, out SampleBuffers lossless, out bool isRead);
+        if (!isRead)
         {
             return false;
         }
@@ -313,9 +308,9 @@ internal sealed partial class DtsAnalysis
         }
 
         // A stream that ended while it waited for headers it could read gets the core's session all the same, whose frames are gone by.
-        if (stream.Feed is null && stream.IsAwaitingLossless)
+        if (stream.Feed is null && stream.Passed.Count > 0)
         {
-            stream.Feed = CoreFeed(stream, streamNode, streamNode.Offset);
+            stream.Feed = CoreFeed(stream, streamNode, streamNode.Offset, 0, stream.Passed.Any(unit => unit.ReadsXch));
         }
 
         IReadOnlyList<ChecksumTally> tallies = stream.Crcs.Tallies(stream, _hasLoss, "the lossless extension was not decoded");

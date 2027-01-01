@@ -3,7 +3,7 @@ using Encspect.Core;
 
 namespace Encspect.Formats.Dts;
 
-// The entropy pass over the subframes of a core frame (ETSI TS 102 114 5.5 and 5.6, with the pseudo-code of C.2): each subframe's side information, the vector quantized
+// The entropy pass over the subframes of a core frame and of its XCh extension (ETSI TS 102 114 5.5, 5.6 and 6.4.4, with the pseudo-code of C.2): each subframe's side information, the vector quantized
 // high-frequency subbands, the LFE samples and the samples of every other subband in its coding (plain, Huffman or block code). Run in every analysis, it finds the figures the
 // reports need and the damage the headers cannot show; where a decode session lends buffers it also stores the values in the layout of LentLayout. An instance belongs to one
 // analysis and serves one frame at a time.
@@ -50,6 +50,14 @@ internal sealed class SubframeWalker
     private readonly int[] _joinShuff = new int[CoreAudioHeader.MaxChannels];
     private readonly int[] _samples = new int[8];
 
+    // SSC of each subframe of the last core frame walked, which XCh's subframes take (6.4.4 codes none of their own).
+    private readonly int[] _ssc = new int[16];
+
+    // The channels the walk in hand reads: the core's, or XCh's behind them.
+    private int _first;
+    private int _end;
+    private bool _isExtension;
+
     private byte[] _data = [];
     private int _pos;
     private int _limit;
@@ -58,22 +66,34 @@ internal sealed class SubframeWalker
     private static int[][] NewRows(int rows, int columns) => [.. Enumerable.Range(0, rows).Select(_ => new int[columns])];
 
     // Walks the subframes whose bits start at startBit of data (the frame's bytes in the 16-bit big endian form, with at least 8 spare bytes after them) and end at endBit. lent
-    // holds the planes to fill, or is empty.
-    public SubframeWalk Walk(byte[] data, int startBit, int endBit, CoreAudioHeader a, SampleBuffers lent, CancellationToken cancellation)
+    // holds the planes to fill, or is empty. a holds the core's channels, and XCh's behind them where the lent planes have them; coreChannels counts the former.
+    public SubframeWalk Walk(byte[] data, int startBit, int endBit, CoreAudioHeader a, SampleBuffers lent, int coreChannels, CancellationToken cancellation)
+    {
+        (_first, _end, _isExtension) = (0, coreChannels, false);
+        return WalkChannels(data, startBit, endBit, a, lent, coreChannels is < 1 or > CoreAudioHeader.MaxCoreChannels, cancellation);
+    }
+
+    // Walks XCh's subframes (6.4.4, Tables 6-19 and 6-20), which follow its audio header, after a whole walk of the same frame's core. a holds the core's channels and XCh's.
+    public SubframeWalk WalkExtension(byte[] data, int startBit, int endBit, CoreAudioHeader a, SampleBuffers lent, int coreChannels, CancellationToken cancellation)
+    {
+        (_first, _end, _isExtension) = (coreChannels, a.Channels, true);
+        return WalkChannels(data, startBit, endBit, a, lent, a.Channels > CoreAudioHeader.MaxChannels, cancellation);
+    }
+
+    private SubframeWalk WalkChannels(byte[] data, int startBit, int endBit, CoreAudioHeader a, SampleBuffers lent, bool isOutOfRange, CancellationToken cancellation)
     {
         var walk = new SubframeWalk();
         _data = data;
         _pos = startBit;
         _limit = endBit;
         _isOverrun = false;
-        int channels = a.Channels;
-        if (channels is < 1 or > CoreAudioHeader.MaxChannels || a.Lff == 3)
+        if (isOutOfRange || a.Lff == 3)
         {
-            Fail(walk, WalkProblem.Invalid, a.Lff == 3 ? "LFF 3 is reserved" : $"{channels} primary channels", 0);
+            Fail(walk, WalkProblem.Invalid, a.Lff == 3 ? "LFF 3 is reserved" : $"{_end - _first} channels", 0);
             return walk;
         }
 
-        if (!lent.IsEmpty)
+        if (!lent.IsEmpty && !_isExtension)
         {
             StoreHeader(lent, a);
         }
@@ -117,9 +137,11 @@ internal sealed class SubframeWalker
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private bool Subframe(SubframeWalk walk, CoreAudioHeader a, int sf, SampleBuffers lent)
     {
-        int channels = a.Channels;
-        int ssc = (int)Read(2) + 1;
-        int psc = (int)Read(3);
+        int first = _first;
+        int channels = _end;
+        int ssc = _isExtension ? _ssc[sf] : (int)Read(2) + 1;
+        int psc = _isExtension ? 0 : (int)Read(3);
+        _ssc[sf] = ssc;
 
         if (psc != 0)
         {
@@ -129,7 +151,7 @@ internal sealed class SubframeWalker
 
         bool store = !lent.IsEmpty;
         // PMODE, then the vectors of the prediction coefficients.
-        for (int ch = 0; ch < channels; ch++)
+        for (int ch = first; ch < channels; ch++)
         {
             for (int n = 0; n < a.Subs[ch]; n++)
             {
@@ -139,7 +161,7 @@ internal sealed class SubframeWalker
             Array.Clear(_pmode[ch], a.Subs[ch], 32 - a.Subs[ch]);
         }
 
-        for (int ch = 0; ch < channels; ch++)
+        for (int ch = first; ch < channels; ch++)
         {
             Array.Clear(_pvq[ch]);
             for (int n = 0; n < a.Subs[ch]; n++)
@@ -152,7 +174,7 @@ internal sealed class SubframeWalker
         }
 
         // Bit allocation of the subbands that are not vector quantized.
-        for (int ch = 0; ch < channels; ch++)
+        for (int ch = first; ch < channels; ch++)
         {
             Array.Clear(_abits[ch]);
             int vq = Math.Min(a.VqSub[ch], 32);
@@ -182,7 +204,7 @@ internal sealed class SubframeWalker
         }
 
         // Transient modes.
-        for (int ch = 0; ch < channels; ch++)
+        for (int ch = first; ch < channels; ch++)
         {
             Array.Clear(_tmode[ch]);
             if (ssc > 1)
@@ -205,7 +227,7 @@ internal sealed class SubframeWalker
         }
 
         // Scale factors.
-        for (int ch = 0; ch < channels; ch++)
+        for (int ch = first; ch < channels; ch++)
         {
             Array.Clear(_scale0[ch]);
             Array.Clear(_scale1[ch]);
@@ -246,7 +268,7 @@ internal sealed class SubframeWalker
         }
 
         // Joint intensity coding.
-        for (int ch = 0; ch < channels; ch++)
+        for (int ch = first; ch < channels; ch++)
         {
             Array.Clear(_join[ch]);
             _joinShuff[ch] = 0;
@@ -256,7 +278,7 @@ internal sealed class SubframeWalker
             }
         }
 
-        for (int ch = 0; ch < channels; ch++)
+        for (int ch = first; ch < channels; ch++)
         {
             int source = a.Joinx[ch] - 1;
             if (source < 0 || source >= channels)
@@ -292,7 +314,7 @@ internal sealed class SubframeWalker
         }
 
         int range = -1;
-        if (a.HasDynamicRange)
+        if (a.HasDynamicRange && !_isExtension)
         {
             range = (int)Read(8);
             walk.RangeLowest = Math.Min(walk.RangeLowest, range - 127);
@@ -305,7 +327,7 @@ internal sealed class SubframeWalker
 
         // The side information is complete: the figures that need only it.
         int transients = 0;
-        for (int ch = 0; ch < channels; ch++)
+        for (int ch = first; ch < channels; ch++)
         {
             int vq = Math.Min(a.VqSub[ch], 32);
             for (int n = 0; n < vq; n++)
@@ -341,7 +363,7 @@ internal sealed class SubframeWalker
             StoreSide(lent, a, sf, ssc, range);
         }
 
-        for (int ch = 0; ch < channels; ch++)
+        for (int ch = first; ch < channels; ch++)
         {
             int vq = Math.Min(a.VqSub[ch], 32);
             for (int n = vq; n < a.Subs[ch]; n++)
@@ -355,7 +377,7 @@ internal sealed class SubframeWalker
         }
 
         // The LFE channel.
-        if (a.Lff > 0)
+        if (a.Lff > 0 && !_isExtension)
         {
             int count = 2 * a.Lff * ssc;
             for (int i = 0; i < count; i++)
@@ -363,7 +385,7 @@ internal sealed class SubframeWalker
                 int value = SignExtend((int)Read(8), 8);
                 if (store)
                 {
-                    lent.Channel(channels)[LentLayout.LfeAt(sf) + i] = value;
+                    lent.Channel(a.Channels)[LentLayout.LfeAt(sf) + i] = value;
                 }
             }
 
@@ -376,8 +398,8 @@ internal sealed class SubframeWalker
 
             if (store)
             {
-                lent.Channel(channels)[LentLayout.Subframe(sf) + 3] = scaleIndex;
-                lent.Channel(channels)[LentLayout.Subframe(sf)] = ssc;
+                lent.Channel(a.Channels)[LentLayout.Subframe(sf) + 3] = scaleIndex;
+                lent.Channel(a.Channels)[LentLayout.Subframe(sf)] = ssc;
             }
         }
 
@@ -389,7 +411,7 @@ internal sealed class SubframeWalker
         // The subsubframes.
         for (int sub = 0; sub < ssc; sub++)
         {
-            for (int ch = 0; ch < channels; ch++)
+            for (int ch = first; ch < channels; ch++)
             {
                 int vq = Math.Min(a.VqSub[ch], 32);
                 for (int n = 0; n < vq; n++)
@@ -554,8 +576,8 @@ internal sealed class SubframeWalker
 
     private void StoreSide(SampleBuffers lent, CoreAudioHeader a, int sf, int ssc, int range)
     {
-        int channels = a.Channels;
-        for (int ch = 0; ch < channels; ch++)
+        int channels = _end;
+        for (int ch = _first; ch < channels; ch++)
         {
             Span<int> plane = lent.Channel(ch);
             int header = LentLayout.Subframe(sf);

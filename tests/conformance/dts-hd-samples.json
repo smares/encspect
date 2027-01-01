@@ -227,6 +227,42 @@
    "format": "DTS"
   },
   {
+   "file": "ES 6.1 - 5.1 16bit.dts",
+   "url": "https://samples.ffmpeg.org/A-codecs/DTS/dts/ES%206.1%20-%205.1%2016bit.dts",
+   "sha256": "57469d05109a39bdc48fc3af77ad873822844d4a90686e58e794f1e2237fc2d4",
+   "size": 5233800,
+   "codec": "DTS-ES",
+   "sample_rate": 48000,
+   "channels": 7,
+   "layout": [
+    "front center",
+    "front left",
+    "front right",
+    "side left",
+    "side right",
+    "back center",
+    "LFE"
+   ],
+   "bits_per_sample": 16,
+   "findings": [],
+   "info_findings": [
+    "dts.extension-size-legacy"
+   ],
+   "ffprobe": {
+    "profile": "DTS-ES",
+    "channel_layout": "6.1"
+   },
+   "mediainfo": {
+    "Channels": "7",
+    "SamplingRate": "48000",
+    "BitDepth": "16",
+    "Compression_Mode": "Lossy",
+    "Format_Commercial_IfAny": "DTS-ES Discrete"
+   },
+   "source": "ffmpeg",
+   "format": "DTS"
+  },
+  {
    "file": "ES 6.1 16bit.dts",
    "url": "https://samples.ffmpeg.org/A-codecs/DTS/dts/ES%206.1%2016bit.dts",
    "sha256": "a04708ac58c70b0da9c0bf63b24c74c4039a398eb2916de715019b1e1f809452",

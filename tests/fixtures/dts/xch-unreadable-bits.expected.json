@@ -1,0 +1,72 @@
+{
+ "description": "Six 6.1 frames whose XCh audio headers state BHUFF 7: the core is decoded.",
+ "length": 3336,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   556
+  ],
+  [
+   556,
+   556
+  ],
+  [
+   1112,
+   556
+  ],
+  [
+   1668,
+   556
+  ],
+  [
+   2224,
+   556
+  ],
+  [
+   2780,
+   556
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS-ES",
+   "sample_rate": 48000,
+   "channels": 7,
+   "channel_mode": "3/2",
+   "channel_layout": [
+    "front center",
+    "front left",
+    "front right",
+    "side left",
+    "side right",
+    "back center",
+    "LFE"
+   ],
+   "samples": 6144,
+   "is_vbr": false
+  }
+ ],
+ "fields": {},
+ "findings": [
+  [
+   "dts.subframe-invalid",
+   "XCh"
+  ],
+  [
+   "dts.reserved-value",
+   ""
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": false,
+  "decode": false,
+  "libdca": false,
+  "skip": {
+   "ffprobe": "ffmpeg and libdca treat a damaged XCh channel differently.",
+   "decode": "ffmpeg and libdca treat a damaged XCh channel differently.",
+   "libdca": "ffmpeg and libdca treat a damaged XCh channel differently."
+  }
+ }
+}

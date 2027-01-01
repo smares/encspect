@@ -54,7 +54,7 @@ internal sealed partial class UnitSyntax
             return false;
         }
 
-        SubframeWalk walk = new SubframeWalker().Walk(data, headerEnd, dataEnd, audio, default, CancellationToken.None);
+        SubframeWalk walk = new SubframeWalker().Walk(data, headerEnd, dataEnd, audio, default, audio.Channels, CancellationToken.None);
         return walk.EndBit > 0 && at * 8 >= walk.EndBit;
     }
 
