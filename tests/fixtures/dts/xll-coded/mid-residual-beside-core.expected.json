@@ -1,0 +1,60 @@
+{
+ "description": "Six units with a change from the fourth on: lossless frames whose channels are coded against a core, beside a core.",
+ "length": 21088,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   3516
+  ],
+  [
+   3516,
+   3516
+  ],
+  [
+   7032,
+   3516
+  ],
+  [
+   10548,
+   3516
+  ],
+  [
+   14064,
+   3512
+  ],
+  [
+   17576,
+   3512
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS-HD Master Audio",
+   "sample_rate": 48000,
+   "channels": 2,
+   "channel_mode": "2/0",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 3072,
+   "is_vbr": true
+  }
+ ],
+ "fields": {},
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": false,
+  "decode": false,
+  "libdca": true,
+  "ffprobe_bitrate": false,
+  "libdca_channels": 2,
+  "skip": {
+   "ffprobe_bitrate": "ffmpeg's lossless decoder sets the bit rate to 0 so ffprobe lists none",
+   "decode": "the units change in mid-stream",
+   "ffprobe": "the units change in mid-stream"
+  }
+ }
+}

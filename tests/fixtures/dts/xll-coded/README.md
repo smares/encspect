@@ -6,15 +6,15 @@ A topic folder of `dts`; its scripts are those of that format.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_dts_fixtures.py`, `dts_lossless_fixtures.py`, `dts_xll_fixtures.py`, `dts_xll_encoder.py`, `make_external_dts_fixtures.py`.
 
-- Fixtures: 34.
-- With a manifest: 34, of which without a description: 0.
+- Fixtures: 67.
+- With a manifest: 67, of which without a description: 0.
 - Without a manifest: 0.
 
 Parent folder: [`dts`](../README.md).
 
 Back to the [index of the folders](../../README.md).
 
-## Origin not recorded (34)
+## Origin not recorded (67)
 
 - [`16-bit-in-16.dts`](16-bit-in-16.dts): DTS; origin not recorded.
   - Three units of a stereo set of 16 bits stored in 16, at 44100 Hz.
@@ -49,6 +49,9 @@ Back to the [index of the folders](../../README.md).
 - [`band-crc-mismatch.dts`](band-crc-mismatch.dts): DTS; origin not recorded.
   - Three units with a CRC-16 after each most significant part, one bit flipped inside a sample of the second unit's second segment.
   - Alongside: [manifest](band-crc-mismatch.expected.json), [report](band-crc-mismatch.report.json).
+- [`band-crc-not-in-all.dts`](band-crc-not-in-all.dts): DTS; origin not recorded.
+  - Three units whose band data CRC-16 words end every segment, but for the second unit, which has none.
+  - Alongside: [manifest](band-crc-not-in-all.expected.json), [report](band-crc-not-in-all.report.json).
 - [`beside-core.dts`](beside-core.dts): DTS; origin not recorded.
   - Three units of a stereo core frame and a lossless set whose channels are all coded without the core.
   - Alongside: [manifest](beside-core.expected.json), [report](beside-core.report.json).
@@ -58,12 +61,45 @@ Back to the [index of the folders](../../README.md).
 - [`channel-order-invalid.dts`](channel-order-invalid.dts): DTS; origin not recorded.
   - Three units; the second's original channel order names channel 1 twice, so it is no permutation.
   - Alongside: [manifest](channel-order-invalid.expected.json), [report](channel-order-invalid.report.json).
+- [`clipped-prediction.dts`](clipped-prediction.dts): DTS; origin not recorded.
+  - Three units of a full-scale signal in both channels whose predictions leave the 24-bit range and are clipped to it (8.5.4).
+  - Alongside: [manifest](clipped-prediction.expected.json), [report](clipped-prediction.report.json).
 - [`cut-last-unit.dts`](cut-last-unit.dts): DTS; origin not recorded.
   - Thirty-three silent units of which the file ends inside the last one.
   - Alongside: [manifest](cut-last-unit.expected.json), [report](cut-last-unit.report.json).
+- [`decoding-delay.dts`](decoding-delay.dts): DTS; origin not recorded.
+  - Three units whose asset descriptor states a decoding delay of one frame for the lossless decoder.
+  - Alongside: [manifest](decoding-delay.expected.json), [report](decoding-delay.report.json).
+- [`first-header-damaged.dts`](first-header-damaged.dts): DTS; origin not recorded.
+  - Six units whose first lossless common header fails its CRC-16 with a version bit flipped.
+  - Alongside: [manifest](first-header-damaged.expected.json), [report](first-header-damaged.report.json).
+- [`first-header-damaged-96k-beside-core.dts`](first-header-damaged-96k-beside-core.dts): DTS; origin not recorded.
+  - Six units of 96 kHz lossless sets beside a 48 kHz core whose first lossless common header fails its CRC-16.
+  - Alongside: [manifest](first-header-damaged-96k-beside-core.expected.json), [report](first-header-damaged-96k-beside-core.report.json).
+- [`first-header-damaged-beside-core.dts`](first-header-damaged-beside-core.dts): DTS; origin not recorded.
+  - Six units beside a core whose first lossless common header fails its CRC-16 with a version bit flipped.
+  - Alongside: [manifest](first-header-damaged-beside-core.expected.json), [report](first-header-damaged-beside-core.report.json).
+- [`first-header-damaged-residual-beside-core.dts`](first-header-damaged-residual-beside-core.dts): DTS; origin not recorded.
+  - Six units beside a core whose sets are coded against it and whose first lossless common header fails its CRC-16.
+  - Alongside: [manifest](first-header-damaged-residual-beside-core.expected.json), [report](first-header-damaged-residual-beside-core.report.json).
+- [`first-set-header-damaged.dts`](first-set-header-damaged.dts): DTS; origin not recorded.
+  - Six units whose first channel set sub-header fails its CRC-16 with a bit of the CRC-16 flipped.
+  - Alongside: [manifest](first-set-header-damaged.expected.json), [report](first-set-header-damaged.report.json).
+- [`first-set-not-primary.dts`](first-set-not-primary.dts): DTS; origin not recorded.
+  - Three units without a core whose first channel set is not a primary set.
+  - Alongside: [manifest](first-set-not-primary.expected.json), [report](first-set-not-primary.report.json).
 - [`fixed-prediction.dts`](fixed-prediction.dts): DTS; origin not recorded.
   - Three units of three channels predicted with fixed predictors of the orders 1, 2 and 3.
   - Alongside: [manifest](fixed-prediction.expected.json), [report](fixed-prediction.report.json).
+- [`headers-damaged-all-beside-core.dts`](headers-damaged-all-beside-core.dts): DTS; origin not recorded.
+  - Three units beside a core whose lossless common headers all fail their CRC-16.
+  - Alongside: [manifest](headers-damaged-all-beside-core.expected.json), [report](headers-damaged-all-beside-core.report.json).
+- [`headers-damaged-five-beside-core.dts`](headers-damaged-five-beside-core.dts): DTS; origin not recorded.
+  - Eight units beside a core whose first five lossless common headers fail their CRC-16.
+  - Alongside: [manifest](headers-damaged-five-beside-core.expected.json), [report](headers-damaged-five-beside-core.report.json).
+- [`headers-damaged-two-beside-core.dts`](headers-damaged-two-beside-core.dts): DTS; origin not recorded.
+  - Six units beside a core whose first two lossless common headers fail their CRC-16.
+  - Alongside: [manifest](headers-damaged-two-beside-core.expected.json), [report](headers-damaged-two-beside-core.report.json).
 - [`hybrid.dts`](hybrid.dts): DTS; origin not recorded.
   - Three units whose lossless set is coded with hybrid Rice codes: large samples every 50 are listed and coded linearly.
   - Alongside: [manifest](hybrid.expected.json), [report](hybrid.report.json).
@@ -76,6 +112,9 @@ Back to the [index of the folders](../../README.md).
 - [`linear.dts`](linear.dts): DTS; origin not recorded.
   - Three units whose lossless set is coded with linear codes, the left channel silent (codes of 0 bits), in four segments.
   - Alongside: [manifest](linear.expected.json), [report](linear.report.json).
+- [`long-band-crc.dts`](long-band-crc.dts): DTS; origin not recorded.
+  - Sixteen units of a stereo set with CRC-16 words after the most significant part, for the sweeps of the damage harness.
+  - Alongside: [manifest](long-band-crc.expected.json), [report](long-band-crc.report.json).
 - [`lsb-adjustment.dts`](lsb-adjustment.dts): DTS; origin not recorded.
   - Three units whose channels had bits removed in authoring: 2 of a least significant part of 4 bits, and 3 of a channel without one.
   - Alongside: [manifest](lsb-adjustment.expected.json), [report](lsb-adjustment.report.json).
@@ -85,24 +124,72 @@ Back to the [index of the folders](../../README.md).
 - [`lsb-fixed-width.dts`](lsb-fixed-width.dts): DTS; origin not recorded.
   - Three units with least significant parts of the fixed width of 4 bits the common header gives.
   - Alongside: [manifest](lsb-fixed-width.expected.json), [report](lsb-fixed-width.report.json).
+- [`lsb-fixed-width-adjusted.dts`](lsb-fixed-width-adjusted.dts): DTS; origin not recorded.
+  - Three units with the fixed width of 4 bits of the common header and an adjustment of 2 and 1 bits, which the fixed width does not count.
+  - Alongside: [manifest](lsb-fixed-width-adjusted.expected.json), [report](lsb-fixed-width-adjusted.report.json).
+- [`lsb-some-units.dts`](lsb-some-units.dts): DTS; origin not recorded.
+  - Three units of which the second has no least significant parts and the others have them in both channels.
+  - Alongside: [manifest](lsb-some-units.expected.json), [report](lsb-some-units.report.json).
 - [`lsb-widths.dts`](lsb-widths.dts): DTS; origin not recorded.
   - Three units with least significant parts of 3 bits in one channel and 1 bit in the other.
   - Alongside: [manifest](lsb-widths.expected.json), [report](lsb-widths.report.json).
+- [`mid-residual.dts`](mid-residual.dts): DTS; origin not recorded.
+  - Six units with a change from the fourth on: lossless frames whose channels are coded against a core.
+  - Alongside: [manifest](mid-residual.expected.json), [report](mid-residual.report.json).
+- [`mid-residual-beside-core.dts`](mid-residual-beside-core.dts): DTS; origin not recorded.
+  - Six units with a change from the fourth on: lossless frames whose channels are coded against a core, beside a core.
+  - Alongside: [manifest](mid-residual-beside-core.expected.json), [report](mid-residual-beside-core.report.json).
+- [`mid-resolution.dts`](mid-resolution.dts): DTS; origin not recorded.
+  - Six units with a change from the fourth on: lossless frames with a resolution of 16 bits in place of 24.
+  - Alongside: [manifest](mid-resolution.expected.json), [report](mid-resolution.report.json).
+- [`mid-sample-count.dts`](mid-sample-count.dts): DTS; origin not recorded.
+  - Six units with a change from the fourth on: lossless frames whose units state 1024 samples and hold 512.
+  - Alongside: [manifest](mid-sample-count.expected.json), [report](mid-sample-count.report.json).
+- [`mid-storage.dts`](mid-storage.dts): DTS; origin not recorded.
+  - Six units with a change from the fourth on: lossless frames with a storage width of 16 bits in place of 24.
+  - Alongside: [manifest](mid-storage.expected.json), [report](mid-storage.report.json).
 - [`mono-44k.dts`](mono-44k.dts): DTS; origin not recorded.
   - Three units of one channel at 44.1 kHz.
   - Alongside: [manifest](mono-44k.expected.json), [report](mono-44k.report.json).
+- [`nine-channels.dts`](nine-channels.dts): DTS; origin not recorded.
+  - Three units of two lossless sets without a core, of eight channels and of one: more channels than the analyzer decodes.
+  - Alongside: [manifest](nine-channels.expected.json), [report](nine-channels.report.json).
+- [`no-channel-mask.dts`](no-channel-mask.dts): DTS; origin not recorded.
+  - Three units without a core whose channel set states no channel mask.
+  - Alongside: [manifest](no-channel-mask.expected.json), [report](no-channel-mask.report.json).
+- [`order-15-7-1.dts`](order-15-7-1.dts): DTS; origin not recorded.
+  - Three units of eight channels, each with an adaptive predictor of the order 15.
+  - Alongside: [manifest](order-15-7-1.expected.json), [report](order-15-7-1.report.json).
+- [`out-of-range.dts`](out-of-range.dts): DTS; origin not recorded.
+  - Three units whose 16-bit set states samples beyond 16 bits, which a decoder confines to the storage width.
+  - Alongside: [manifest](out-of-range.expected.json), [report](out-of-range.report.json).
+- [`overlapping-masks.dts`](overlapping-masks.dts): DTS; origin not recorded.
+  - Three units without a core whose two channel sets name the same loudspeakers.
+  - Alongside: [manifest](overlapping-masks.expected.json), [report](overlapping-masks.report.json).
 - [`pairs.dts`](pairs.dts): DTS; origin not recorded.
   - Three units of four channels in two pairs decorrelated with a positive coefficient (7 eighths) and a negative one (-4 eighths).
   - Alongside: [manifest](pairs.expected.json), [report](pairs.report.json).
+- [`pairs-lsb-7-1.dts`](pairs-lsb-7-1.dts): DTS; origin not recorded.
+  - Three units of eight channels in four decorrelated pairs with least significant parts of 4 bits.
+  - Alongside: [manifest](pairs-lsb-7-1.expected.json), [report](pairs-lsb-7-1.report.json).
 - [`parameter-reuse.dts`](parameter-reuse.dts): DTS; origin not recorded.
   - Three units of eight segments in which most reuse the parameters of the one before, those of segment 0 with the first samples coded with the parameter of part 1 (adaptive orders 3 and 5).
   - Alongside: [manifest](parameter-reuse.expected.json), [report](parameter-reuse.report.json).
 - [`prediction-clip.dts`](prediction-clip.dts): DTS; origin not recorded.
-  - Three units of a full-scale signal whose predictions leave the 24-bit range and are clipped to it (8.5.4).
+  - Three units with a full-scale left channel and adaptive predictors of order 2, whose predictions come close to the 24-bit range and stay inside it.
   - Alongside: [manifest](prediction-clip.expected.json), [report](prediction-clip.report.json).
+- [`prediction-wrap.dts`](prediction-wrap.dts): DTS; origin not recorded.
+  - Three units of a full-scale signal predicted with order 15 and the largest reflection coefficients, so that predictions pass 32 bits (8.5.4).
+  - Alongside: [manifest](prediction-wrap.expected.json), [report](prediction-wrap.report.json).
 - [`reflection-index-invalid.dts`](reflection-index-invalid.dts): DTS; origin not recorded.
   - Three units; the second states a reflection coefficient index of -128, which the table of 8.5.4 does not hold.
   - Alongside: [manifest](reflection-index-invalid.expected.json), [report](reflection-index-invalid.report.json).
+- [`residual-coded.dts`](residual-coded.dts): DTS; origin not recorded.
+  - Three units without a core whose lossless set states that its channels are coded against a core.
+  - Alongside: [manifest](residual-coded.expected.json), [report](residual-coded.report.json).
+- [`residual-coded-beside-core.dts`](residual-coded-beside-core.dts): DTS; origin not recorded.
+  - Three units of a stereo core frame and a lossless set whose channels are coded against the core.
+  - Alongside: [manifest](residual-coded-beside-core.expected.json), [report](residual-coded-beside-core.report.json).
 - [`rice.dts`](rice.dts): DTS; origin not recorded.
   - Three units without a core, each a lossless frame of a stereo 24-bit set coded with Rice codes in two segments of 256 samples.
   - Alongside: [manifest](rice.expected.json), [report](rice.report.json).
@@ -115,6 +202,18 @@ Back to the [index of the folders](../../README.md).
 - [`segment-types.dts`](segment-types.dts): DTS; origin not recorded.
   - Three units of eight segments of 64 samples, each segment with another code: linear, Rice, hybrid Rice, and both with one parameter set for all channels.
   - Alongside: [manifest](segment-types.expected.json), [report](segment-types.report.json).
+- [`set-not-hierarchical.dts`](set-not-hierarchical.dts): DTS; origin not recorded.
+  - Three units without a core whose second channel set is not hierarchical.
+  - Alongside: [manifest](set-not-hierarchical.expected.json), [report](set-not-hierarchical.report.json).
+- [`sets-differ.dts`](sets-differ.dts): DTS; origin not recorded.
+  - Three units of two lossless sets without a core, the first of 24 bits and the second of 20.
+  - Alongside: [manifest](sets-differ.expected.json), [report](sets-differ.report.json).
+- [`silence-7-1.dts`](silence-7-1.dts): DTS; origin not recorded.
+  - Three units of eight silent channels coded with linear codes of 0 bits.
+  - Alongside: [manifest](silence-7-1.expected.json), [report](silence-7-1.report.json).
+- [`two-primary-sets.dts`](two-primary-sets.dts): DTS; origin not recorded.
+  - Three units without a core both of whose channel sets are primary sets.
+  - Alongside: [manifest](two-primary-sets.expected.json), [report](two-primary-sets.report.json).
 - [`two-sets-16-bit.dts`](two-sets-16-bit.dts): DTS; origin not recorded.
   - Three units of two channel sets of 16 bits, 5.1 and the rear pair, with each code in one of four segments: the parameters are one bit wider than in a frame of one set.
   - Alongside: [manifest](two-sets-16-bit.expected.json), [report](two-sets-16-bit.report.json).

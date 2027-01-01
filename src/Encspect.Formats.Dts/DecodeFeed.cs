@@ -43,11 +43,16 @@ internal sealed class DecodeFeed
             IsLossy = true,
             Shared = new DecodeShared(sampleRate, Positions, amode),
         });
+        WasDecoding = _session.IsDecoding;
     }
 
     public int Channels { get; }
 
+    // The session's channels include XCh's center surround.
     public bool HasCenterSurround { get; }
+
+    // Decoding was asked for and the session started: there is output.
+    public bool WasDecoding { get; }
 
     private List<Position> Positions { get; }
 
@@ -87,7 +92,8 @@ internal sealed class DecodeFeed
         _pendingGap = false;
     }
 
-    public StreamVerification? Finish() => _session.Finish([]);
+    // stored: the checksum words of the stream's lossless frames, which the core's decoder does not look at.
+    public StreamVerification? Finish(IReadOnlyList<ChecksumTally> stored) => _session.Finish(stored);
 }
 
 // What the parser tells the decoder that no frame carries: the core's sampling frequency, the speakers of the channels it outputs, in order, and the stream's channel arrangement (AMODE).

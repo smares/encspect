@@ -390,6 +390,9 @@ for fixture_name in ("le16-exss-high-resolution", "xbr-bad-crc"):
 MEDIAINFO_READS_OTHERWISE["xll-future-version"] = dict.fromkeys(
     MIXED, "MediaInfo's XLL() returns at once for a lossless extension whose version is not 0 (File_Dts.cpp: Version=Begin>>12, if (Version) return), so it finds no lossless "
            "extension and reports the core: the format of the core, its bitrate, constant")
+MEDIAINFO_READS_OTHERWISE["headers-damaged-all-beside-core"] = dict.fromkeys(
+    MIXED, CORE_ONLY.format(why="every lossless common header of this file fails its CRC-16, which the analyzer reports as dts.crc-mismatch and still names the stream from the "
+                                 "asset descriptor's component mask (" + MEASURED + ")"))
 MEDIAINFO_READS_OTHERWISE["xll-lt-rt"] = {"channel layout": "MediaInfo reads the channel mask of a lossless channel set only where each channel feeds a loudspeaker (File_Dts.cpp, XLL(): "
                                                           "One2OneMapChannels2Speakers), so it gives an Lt/Rt asset no channel layout (measured with MediaInfo 26.01)"}
 MEDIAINFO_READS_OTHERWISE["xll-x-imax-d1"] = dict.fromkeys(
@@ -416,6 +419,8 @@ MEDIAINFO_READS_OTHERWISE["exss-only-static-first-only"] = {"bitrate": "MediaInf
 MEDIAINFO_READS_OTHERWISE["exss-static-never-5-1"] = dict.fromkeys(["channels", "channel layout", "samples per frame"],
     "MediaInfo gives a stream whose extension substream headers never state the static fields, with a lossless asset, no channels and no layout and a frame of 130,560 samples, "
     "where the analyzer reports the core's two channels and 512 samples (measured with MediaInfo 24.01)")
+MEDIAINFO_READS_OTHERWISE["overlapping-masks"] = {"channels": "the two channel sets name the same two loudspeakers; MediaInfo counts the asset's four channels, where the analyzer counts "
+    "the loudspeakers the asset's activity mask names (measured with MediaInfo 26.01)"}
 MEDIAINFO_READS_OTHERWISE["rate-lossless"] = {"bitrate": MEDIAINFO_READS_OTHERWISE["rate-code"]["bitrate"]}
 for amode in range(10, 16):
     MEDIAINFO_READS_OTHERWISE[f"amode-{amode}"] = {"channel layout": "MediaInfo's speaker positions for the arrangements above 9 differ from Table 5-4's (" + MEASURED + "); the analyzer's rest on the table"}

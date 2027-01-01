@@ -13,19 +13,29 @@ channel layout names, channel_layouts.py; MediaInfo's channels, sampling rate, b
 analyzer's report (encspect --ndjson --hide frames) must match instead: the first stream, of a Master Audio file the lossless statistics and the DTS:X flags, and exactly
 the warnings "findings" and the infos "info_findings" list.
 
+With --pcmdump (and --analyzer), the lossless decoder is also compared with FFmpeg's, sample for sample, on real coded data. The analyzer does not decode
+these files losslessly: their channels are coded against the lossy core. So the script takes each Master Audio file's first 300 frames and, in every channel
+set sub-header, sets the residual flags to "coded as the original" and clears the embedded downmix flag (and remakes the CRC-16), at the places the
+analyzer's report names. The band data stays as it is; both decoders then give the channels after prediction, pairwise decorrelation and assembly. The
+derived files are FFmpeg's input only and stay in a temporary folder.
+
 Needs curl, ffprobe and mediainfo. Usage:
 
     python3 scripts/fixtures/check_dts_hd_samples.py [cache directory]
-    python3 scripts/fixtures/check_dts_hd_samples.py --analyzer path/to/encspect [cache directory]
+    python3 scripts/fixtures/check_dts_hd_samples.py --analyzer path/to/encspect [--pcmdump CMD] [cache directory]
 """
 
 import json
 import pathlib
 import subprocess
 import sys
+import tempfile
+import types
 
 import channel_layouts
+import crosscheck_dts_pcm
 import downloads
+import dts_model
 import mediainfo_tool as mi
 import tool_versions
 
@@ -117,11 +127,56 @@ def analyzer_problems(analyzer, path, sample):
     return problems
 
 
+LOSSLESS_FRAMES = 300
+
+
+def without_residual(analyzer, path):
+    """The file with every channel set's channels stated as coded as the original audio and no embedded downmix."""
+    report = json.loads(subprocess.run([analyzer, "--ndjson", str(path)], capture_output=True, text=True, check=True).stdout)
+    data = bytearray(path.read_bytes())
+
+    def put(node, value):
+        for i in range(node["bitLength"]):
+            at = node["offset"] * 8 + node["bitOffset"] + i
+            mask = 0x80 >> (at % 8)
+            data[at // 8] = data[at // 8] | mask if (value >> (node["bitLength"] - 1 - i)) & 1 else data[at // 8] & ~mask
+
+    count = 0
+    for node in mi.walk(report["root"]):
+        fields = {child["name"]: child for child in node.get("children", [])}
+        if not node["name"].startswith("Channel Set ") or "Residual Channel Encoding" not in fields:
+            continue
+        put(fields["Residual Channel Encoding"], (1 << fields["Residual Channel Encoding"]["bitLength"]) - 1)
+        if "IsDownmixEmbedded" in fields:
+            put(fields["IsDownmixEmbedded"], 0)
+        start, size = fields["Header Size"]["offset"], fields["Header Size"]["value"]
+        data[start + size - 2:start + size] = dts_model.crc16(data[start:start + size - 2]).to_bytes(2, "big")
+        count += 1
+    assert count > LOSSLESS_FRAMES // 2, f"{path.name}: only {count} channel set sub-headers in {LOSSLESS_FRAMES} frames"
+    return bytes(data)
+
+
+def pcm_problems(analyzer, pcmdump, path, work):
+    data = path.read_bytes()
+    sync = bytes.fromhex("7FFE8001")
+    end = data.index(sync)
+    for _ in range(LOSSLESS_FRAMES):
+        end = data.index(sync, end + 4)
+    cut = work / (path.stem.replace(" ", "-") + ".dts")
+    cut.write_bytes(data[:end])
+    cut.write_bytes(without_residual(analyzer, cut))
+    difference = crosscheck_dts_pcm.compare_lossless(cut, types.SimpleNamespace(pcmdump=pcmdump, ffmpeg="ffmpeg"), work)
+    return [f"the lossless decoding of the first {LOSSLESS_FRAMES} frames, residual flags set: {difference}"] if difference else []
+
+
 def main():
     arguments = sys.argv[1:]
     analyzer = None
     if arguments[:1] == ["--analyzer"]:
         analyzer, arguments = arguments[1], arguments[2:]
+    pcmdump = None
+    if analyzer and arguments[:1] == ["--pcmdump"]:
+        pcmdump, arguments = arguments[1], arguments[2:]
     cache = pathlib.Path(arguments[0] if arguments else ROOT / ".cache" / "dts-hd")
     manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
     mi.require()
@@ -132,6 +187,9 @@ def main():
     for sample in manifest["samples"]:
         path = cache / sample["file"]
         found = analyzer_problems(analyzer, path, sample) if analyzer else tool_problems(path, sample)
+        if pcmdump and "channel_sets" in sample:
+            with tempfile.TemporaryDirectory() as work:
+                found += pcm_problems(analyzer, pcmdump, path, pathlib.Path(work))
         for problem in found:
             problems += 1
             print(f"{sample['file']}: {problem}")
