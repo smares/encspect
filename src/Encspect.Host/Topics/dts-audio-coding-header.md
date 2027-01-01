@@ -11,7 +11,7 @@ references: ETSI TS 102 114 V1.6.1 (2019-08), 5.4.3 and Tables 5-21 to 5-27
 
 - SUBS: the number of active subbands, from 2 to 32. Samples above them are zero, unless joint intensity coding fills them.
 - VQSUB: the first subband whose samples are vector quantized, one 10-bit address per subband and subframe.
-- JOINX: whether the channel copies the subbands above its own from an earlier channel by joint intensity coding, and from which.
+- JOINX: whether the channel copies the subbands above its own from another channel by joint intensity coding, and from which.
 - THUFF, SHUFF and BHUFF: the codebooks of the transient positions, the scale factors and the bit allocation indexes (ABITS), which select the quantizer of each subband.
 - SEL: for each ABITS from 1 to 10, the codebook of the quantization indexes; ADJ then scales the scale factors where SEL names a Huffman code.
 

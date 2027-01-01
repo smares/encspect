@@ -283,7 +283,7 @@ internal sealed class SubframeWalker
                 index += 64;
                 if (index is < 0 or > 128)
                 {
-                    Fail(walk, WalkProblem.Invalid, $"the joint scale factor index {index - 64} is outside the table (D.3)", sf);
+                    Fail(walk, WalkProblem.Invalid, $"the joint scale factor index {index} is outside the table (D.3)", sf);
                     return false;
                 }
 

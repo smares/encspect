@@ -588,6 +588,13 @@ def build_joint(probe_cc):
         "and C.3.4 copies from whichever channel JOINX names.", [joint_frame([2, 0], [8, 32], join=(64,), seed=k) for k in range(4)], [("dts.joint-source", "copies a later channel")], probe_cc)
     add("subframes-joint-prediction", "Six stereo core frames with HFLAG 1, in turn: channel 2 copies the subbands above 7 of channel 1, then codes subband 10 itself with prediction, which predicts from the copied samples.",
         [joint_frame([0, 1], [32, 8], join=(64,), seed=k) if k % 2 == 0 else joint_frame([0, 0], [32, 32], predicted=[(1, 10)], seed=k) for k in range(6)], [], probe_cc)
+    # The third frame is zeros, so the prediction history is unknown after it. Only channel 1 predicts in the next frame, which channel 2 copies from; later only channel 2 does.
+    before = [joint_frame([0, 0], [32, 32], seed=k) for k in range(4)]
+    after = [joint_frame([0, 1], [32, 8], join=(64,), predicted=[(0, 10)], seed=4)] + [joint_frame([0, 0], [32, 32], predicted=[(1, 10)], seed=k) for k in range(5, 9)]
+    data = b"".join(before) + bytes(512) + b"".join(after)
+    fixture("subframes-joint-lost-prediction", ".dts", "Nine stereo core frames with HFLAG 1 and 512 zero bytes after the fourth: in the first frame after the gap channel 1 predicts subband 10 from a history "
+            "the gap left unknown, and channel 2 copies it; in the four frames after, only channel 2 predicts it, from the copied history, which is as unknown as its source, so the measurements leave those samples out too.",
+            data, rows(before) + rows(after, 2560), [stream("DTS", 48000, STEREO, "2/0", 9 * 512)], [("dts.sync-lost", "Sync is lost for 512 bytes")], gaps=[(2048, 512)], crosscheck=probe_cc)
     plain = [joint_frame([0, 1], [32, 8], join=(64,), seed=k) for k in range(3)]
     plain.insert(2, joint_frame([0, 1], [32, 8], join=(129,), shuff=6, seed=3))
     add("subframe-invalid-joint-scale", "Four stereo core frames with joint intensity coding, the third with the 7-bit joint scale factor code 65 (JOIN_SHUFF 6), whose index 129 is beyond the table of D.3.", plain,
