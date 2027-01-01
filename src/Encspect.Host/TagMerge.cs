@@ -164,10 +164,20 @@ public static class TagMerge
     // A year agrees with a date of that year, and a date with a longer form of itself.
     private static bool AreOneDate(string a, string b)
     {
+        a = Spaced(a);
+        b = Spaced(b);
         string? year = YearOf(a);
         return year is not null && year == YearOf(b)
             && (a == year || b == year || a.StartsWith(b, StringComparison.Ordinal) || b.StartsWith(a, StringComparison.Ordinal));
     }
+
+    // "20040517" as "2004-05-17": eight digits at the start with a month and a day among them.
+    private static string Spaced(string date) =>
+        date.Length >= 8 && date.AsSpan(0, 8).IndexOfAnyExceptInRange('0', '9') < 0 && (date.Length == 8 || !char.IsAsciiDigit(date[8]))
+            && date.AsSpan(4, 2) is var month && month.CompareTo("01", StringComparison.Ordinal) >= 0 && month.CompareTo("12", StringComparison.Ordinal) <= 0
+            && date.AsSpan(6, 2) is var day && day.CompareTo("01", StringComparison.Ordinal) >= 0 && day.CompareTo("31", StringComparison.Ordinal) <= 0
+            ? $"{date[..4]}-{date[4..6]}-{date[6..]}"
+            : date;
 
     // The first run of exactly four digits.
     private static string? YearOf(string date)
@@ -200,16 +210,17 @@ public static class TagMerge
         return first is { } x && second is { } y && x.Number == y.Number && (x.Total is null || y.Total is null || x.Total == y.Total);
     }
 
-    // A number and the total after "/" (";" in a compared text), each without leading zeros; null for any other text, such as "A1".
+    // A number and the total after "/" (or ";"), each without leading zeros; no total where it is empty or 0, and null for any other text, such as "A1".
     private static (string Number, string? Total)? NumberOf(string text)
     {
-        string[] parts = text.Split(';');
-        if (parts.Length > 2 || parts.Any(p => p.Length == 0 || !p.All(char.IsAsciiDigit)))
+        string[] parts = text.Split(';', '/');
+        if (parts.Length > 2 || parts[0].Length == 0 || parts.Any(p => !p.All(char.IsAsciiDigit)))
         {
             return null;
         }
 
-        return (parts[0].TrimStart('0'), parts.Length > 1 ? parts[1].TrimStart('0') : null);
+        string total = parts.Length > 1 ? parts[1].TrimStart('0') : "";
+        return (parts[0].TrimStart('0'), total.Length > 0 ? total : null);
     }
 
     private sealed record Carried(string Carrier, string Text, bool IsFull);

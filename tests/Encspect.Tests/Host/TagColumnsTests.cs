@@ -65,11 +65,18 @@ public class TagColumnsTests
     [InlineData(TagFieldKind.Year, "2004-05-17T08:00:00Z", "2004-05-17", false, false)]
     [InlineData(TagFieldKind.Year, "2004-05-17", "2004-06-01", false, true)]
     [InlineData(TagFieldKind.Year, "2004", "2005", false, true)]
+    [InlineData(TagFieldKind.Year, "20040517", "2004", false, false)]
+    [InlineData(TagFieldKind.Year, "20040517", "2004-05-17", false, false)]
+    [InlineData(TagFieldKind.Year, "20040517", "2005", false, true)]
+    [InlineData(TagFieldKind.Year, "20040517T08", "2004-05-17", false, false)]
     // "3" beside "3/12" and "03".
     [InlineData(TagFieldKind.Track, "3/12", "3", false, false)]
     [InlineData(TagFieldKind.Track, "03", "3", false, false)]
     [InlineData(TagFieldKind.Disc, "1/2", "01/02", false, false)]
     [InlineData(TagFieldKind.Track, "3/12", "3/10", false, true)]
+    [InlineData(TagFieldKind.Track, "3/0", "3/12", false, false)]
+    [InlineData(TagFieldKind.Track, "3/", "3", false, false)]
+    [InlineData(TagFieldKind.Disc, "1/00", "1/2", false, false)]
     [InlineData(TagFieldKind.Track, "3", "4", false, true)]
     [InlineData(TagFieldKind.Track, "A1", "A2", false, true)]
     // One value of a list, and the separators writers join it with.
