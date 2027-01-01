@@ -2800,6 +2800,42 @@
    ],
    "name": "Text",
    "reason": "Samples in an imda box of this file are read."
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "MP4",
+    "moov",
+    "trak",
+    "tref",
+    "adda"
+   ],
+   "name": "Track ID",
+   "reason": "Track references list their track IDs."
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "MP4",
+    "moov",
+    "trak",
+    "tref",
+    "cdsc"
+   ],
+   "name": "Track ID",
+   "reason": "Track references list their track IDs."
+  },
+  {
+   "scope": "node",
+   "parent": [
+    "MP4",
+    "moov",
+    "trak",
+    "tref",
+    "mpod"
+   ],
+   "name": "Track ID",
+   "reason": "Track references list their track IDs."
   }
  ],
  "removed": [
@@ -2835,6 +2871,39 @@
     "tests/fixtures/mp4/data-reference-snim.report.json"
    ],
    "reason": "Samples in an imda box of this file are read."
+  },
+  {
+   "parent": [
+    "MP4",
+    "moov",
+    "trak",
+    "tref",
+    "adda"
+   ],
+   "name": "Data",
+   "reason": "Track references list their track IDs."
+  },
+  {
+   "parent": [
+    "MP4",
+    "moov",
+    "trak",
+    "tref",
+    "cdsc"
+   ],
+   "name": "Data",
+   "reason": "Track references list their track IDs."
+  },
+  {
+   "parent": [
+    "MP4",
+    "moov",
+    "trak",
+    "tref",
+    "mpod"
+   ],
+   "name": "Data",
+   "reason": "Track references list their track IDs."
   }
  ],
  "changed": [
@@ -2873,6 +2942,45 @@
     "message"
    ],
    "reason": "The message says that a track without an stss box counts."
+  },
+  {
+   "path": [
+    "MP4",
+    "moov",
+    "trak",
+    "tref",
+    "adda"
+   ],
+   "fields": [
+    "value"
+   ],
+   "reason": "The value names the tracks."
+  },
+  {
+   "path": [
+    "MP4",
+    "moov",
+    "trak",
+    "tref",
+    "cdsc"
+   ],
+   "fields": [
+    "value"
+   ],
+   "reason": "The value names the tracks."
+  },
+  {
+   "path": [
+    "MP4",
+    "moov",
+    "trak",
+    "tref",
+    "mpod"
+   ],
+   "fields": [
+    "value"
+   ],
+   "reason": "The value names the tracks."
   }
  ]
 }
