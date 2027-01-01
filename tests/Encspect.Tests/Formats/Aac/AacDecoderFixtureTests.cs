@@ -146,6 +146,8 @@ public class AacDecoderFixtureTests
     {
         "aac/faac-1.40-pink-equal-adts.aac",
         "aac/faac-1.40-pink-side-12-db-adts.aac",
+        // ADTS with a program config element: the positions are stated, so the loudness is measured.
+        "aac/faac-3.2-6.0-adts.aac",
     };
 
     [Theory]

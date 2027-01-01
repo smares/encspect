@@ -210,7 +210,7 @@ Back to the [index of the folders](../README.md).
   - Alongside: [manifest](faac-3.0-vbr-adts.expected.json), [report](faac-3.0-vbr-adts.report.json), [decode golden](faac-3.0-vbr-adts.decode.json).
 - [`faac-3.2-6.0-adts.aac`](faac-3.2-6.0-adts.aac): AAC; encoder: `{faac 3.2} --profile lc -b 384 --channels 6.0 -o {out} {six}`.
   - {faac 3.2} --profile lc -b 384 --channels 6.0 -o {out} {six} on 1.5 s of one tone per input channel (write_surround).
-  - Alongside: [manifest](faac-3.2-6.0-adts.expected.json), [report](faac-3.2-6.0-adts.report.json), [decode golden](faac-3.2-6.0-adts.decode.json).
+  - Alongside: [manifest](faac-3.2-6.0-adts.expected.json), [report](faac-3.2-6.0-adts.report.json), [decode golden](faac-3.2-6.0-adts.decode.json), [measurements](faac-3.2-6.0-adts.measure.json).
 - [`faac-3.2-7.1-adts.aac`](faac-3.2-7.1-adts.aac): AAC; encoder: `{faac 3.2} --profile lc -b 384 --channels 7.1 -o {out} {eight}`.
   - {faac 3.2} --profile lc -b 384 --channels 7.1 -o {out} {eight} on 1.5 s of one tone per input channel (write_surround).
   - Alongside: [manifest](faac-3.2-7.1-adts.expected.json), [report](faac-3.2-7.1-adts.report.json), [decode golden](faac-3.2-7.1-adts.decode.json).
