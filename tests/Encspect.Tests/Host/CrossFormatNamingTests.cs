@@ -21,7 +21,7 @@ public partial class CrossFormatNamingTests
     // "xHE-AAC" is a registered trademark of Fraunhofer: the analyzer's strings, articles and comments call the format Extended HE-AAC, and write the mark only in Fraunhofer's
     // product names and in the sentence that says it is the same format.
     private static readonly string[] AllowedTrademarkUses =
-        ["Fraunhofer FDK xHE-AAC encoder", "Fraunhofer's xHE-AAC encoder", "fdk-aac 3.0.0's xHE-AAC encoder", "also known as xHE-AAC, a registered trademark of Fraunhofer"];
+        ["Fraunhofer FDK xHE-AAC encoder", "fdk-aac 3.0.0's xHE-AAC encoder", "also known as xHE-AAC, a registered trademark of Fraunhofer"];
 
     [GeneratedRegex(@"[^a-z0-9]")]
     private static partial Regex NotAlphanumeric();

@@ -10,7 +10,7 @@ namespace Encspect.Formats.Aac;
 // channel; its first block, the priming, is such an element, so a whole stream holds one and a stream cut past that block may not be named. The window shapes alone fit other
 // encoders too. Coding Technologies' aacPlus writes the same gain for the silent channel of a pair whose other channel sounds, so one such channel names nothing.
 //
-// The Extended HE-AAC encoder's UsacConfig holds an audio pre-roll element, a DRC element, one single channel or channel pair element and a fill element, and its DRC element's
+// The UsacConfig of fdk-aac 3.0.0 holds an audio pre-roll element, a DRC element, one single channel or channel pair element and a fill element, and its DRC element's
 // uniDrcConfig() is the same bytes for every bitrate and mode, one for mono and one for stereo (four DRC sets, and a downmix to mono for stereo). Another application that turns
 // DRC off (EZ CD) leaves a stream that is not named.
 internal static class FdkEncoder
