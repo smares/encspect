@@ -594,7 +594,9 @@ def build_joint(probe_cc):
     data = b"".join(before) + bytes(512) + b"".join(after)
     fixture("subframes-joint-lost-prediction", ".dts", "Nine stereo core frames with HFLAG 1 and 512 zero bytes after the fourth: in the first frame after the gap channel 1 predicts subband 10 from a history "
             "the gap left unknown, and channel 2 copies it; in the four frames after, only channel 2 predicts it, from the copied history, which is as unknown as its source, so the measurements leave those samples out too.",
-            data, rows(before) + rows(after, 2560), [stream("DTS", 48000, STEREO, "2/0", 9 * 512)], [("dts.sync-lost", "Sync is lost for 512 bytes")], gaps=[(2048, 512)], crosscheck=probe_cc)
+            data, rows(before) + rows(after, 2560), [stream("DTS", 48000, STEREO, "2/0", 9 * 512)], [("dts.sync-lost", "Sync is lost for 512 bytes")], gaps=[(2048, 512)],
+            crosscheck={**probe_cc, "ffprobe_packets": [[0, 512], [512, 512], [1024, 512], [1536, 1024]] + [[2560 + 512 * k, 512] for k in range(5)],
+                        "ffprobe_packets_reason": "ffmpeg's parser ends a packet at the next sync word, so the zero bytes belong to the fourth packet"})
     plain = [joint_frame([0, 1], [32, 8], join=(64,), seed=k) for k in range(3)]
     plain.insert(2, joint_frame([0, 1], [32, 8], join=(129,), shuff=6, seed=3))
     add("subframe-invalid-joint-scale", "Four stereo core frames with joint intensity coding, the third with the 7-bit joint scale factor code 65 (JOIN_SHUFF 6), whose index 129 is beyond the table of D.3.", plain,
