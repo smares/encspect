@@ -47,11 +47,8 @@ internal sealed class XllFeed
 
     public bool Matches(IReadOnlyList<XllSetFacts> sets, int speakers) => _shape is not null && _shape.Matches(XllShape.Of(sets, speakers));
 
-    // Whether the core the session reconstructs serves these sets, which the core's own checks (XllSupport) have passed: at the same sampling frequency, with the planes
-    // the channels coded against it ask for.
-    public bool FitsCore(XllCoreFacts core, IReadOnlyList<XllSetFacts> sets) =>
-        _shape?.Core is { } mine && XllSupport.CoreShape(core, sets) is { } other && mine.Primary == other.Primary && mine.IsDoubled == other.IsDoubled
-        && XllSupport.CoreChannels(core, sets) is { } map && map.All(c => c < mine.Primary || mine.HasLfe);
+    // Whether the core the session reconstructs serves these sets.
+    public bool FitsCore(XllCoreFacts core, IReadOnlyList<XllSetFacts> sets) => _shape?.Core is { } mine && XllSupport.Fits(mine, core, sets);
 
     // The lent planes for a frame of samples per channel, empty where nothing is decoded: those of the lossless channels, then, where the session has a core and
     // coreSubframes is above 0, those of the core's channels.

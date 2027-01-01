@@ -134,7 +134,7 @@ What the file states is listed in the stream's Stated block ([cli.md](../cli.md#
   - a band data CRC-16 that fails keeps the frame in the output and withholds it from the measurements ("checksum failed");
   - without band data CRCs, a damaged code can keep its segment's size, and the frame is then measured as it is;
   - with channels coded against the core, a lost lossless frame beside a readable core costs that frame only; after a lost core frame the first 480 samples (960 at twice the core's frequency) are not written, and the measurements leave out what follows until every subband's history is known again. That is mostly caution, so that no wrong sample is measured: in 250 losses in a real 7.1 file of 24 bits it came to a median of 0.9 s and at most 2.13 s of audio, where the wrong samples after a cut ended within 0.26 s;
-  - damaged core data that still parse are written and measured, and no finding shows them: the core has no checksum that is compared;
+  - damaged core data that still parse are written and measured, and no finding shows them: the core has no checksum that is compared. Where they give samples outside the storage width, the frame is left out of the measurements, and so is what its core's state reaches into, as after a failed container check;
 - **Cross-check:** the decoder's output on the hand-built streams equals the source signal, and FFmpeg's decoder, run as a program by `crosscheck_dts_fixtures.py`, gives the same samples. Real files are compared by `check_dts_hd_samples.py`.
 
 ## Header CRCs

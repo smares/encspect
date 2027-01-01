@@ -1,0 +1,65 @@
+{
+ "description": "Six units like core-residual-downmix with one downmix coefficient negative.",
+ "length": 62364,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   872
+  ],
+  [
+   872,
+   12284
+  ],
+  [
+   13156,
+   12312
+  ],
+  [
+   25468,
+   12348
+  ],
+  [
+   37816,
+   12284
+  ],
+  [
+   50100,
+   12264
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS-HD Master Audio",
+   "sample_rate": 48000,
+   "channels": 8,
+   "channel_mode": "3/2",
+   "channel_layout": [
+    "front center",
+    "front left",
+    "front right",
+    "LFE",
+    "back left",
+    "back right",
+    "side left",
+    "side right"
+   ],
+   "samples": 3072,
+   "is_vbr": true
+  }
+ ],
+ "fields": {},
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": true,
+  "libdca": true,
+  "ffprobe_bitrate": false,
+  "libdca_channels": 6,
+  "pcm_md5": "a979950729c852af17ea3adadf2f9ae8",
+  "skip": {
+   "ffprobe_bitrate": "ffmpeg's lossless decoder sets the bit rate to 0 so ffprobe lists none"
+  }
+ }
+}

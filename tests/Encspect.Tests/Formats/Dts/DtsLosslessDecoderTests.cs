@@ -281,12 +281,13 @@ public class DtsLosslessDecoderTests
         Assert.Equal(1024 + 480, Assert.Single(report.Streams).Measurements!.WithheldSamples);
     }
 
-    // Where the extension substreams of a stream of these start.
-    // The sampling frequency of a stream is not taken from a substream header whose CRC-16 fails: every bit of one header's first 12 bytes after the sync word, flipped alone.
-    [Fact]
-    public void ASubstreamHeaderThatFailsItsCrcStatesNoSamplingFrequency()
+    // The sampling frequency of a stream is not taken from a substream header whose CRC-16 fails, and in MP4 the ddts box is not held against one taken from it: every bit of one
+    // header's first 12 bytes after the sync word, flipped alone.
+    [Theory]
+    [InlineData("dts/xll-coded/core-residual-long.dts")]
+    [InlineData("dts/xll-coded/core-residual-long-in-mp4.mp4")]
+    public void ASubstreamHeaderThatFailsItsCrcStatesNoSamplingFrequency(string name)
     {
-        const string name = "dts/xll-coded/core-residual-long.dts";
         byte[] intact = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, name));
         int header = Units(intact)[3];
         List<int> wrong = [];
@@ -297,7 +298,7 @@ public class DtsLosslessDecoderTests
 
             (Report report, _) = Decode(name, data);
 
-            if (report.Streams.Any(s => s.SampleRate != 48000))
+            if (report.Streams.Any(s => s.SampleRate != 48000) || report.Findings.Any(f => f.Code == "dts.config-differs" && (f.Message.Contains("highest rate", StringComparison.Ordinal) || f.Message.Contains("FrameDuration", StringComparison.Ordinal))))
             {
                 wrong.Add(bit);
             }
@@ -306,6 +307,36 @@ public class DtsLosslessDecoderTests
         Assert.Empty(wrong);
     }
 
+    // No checksum covers the core that channels are built on, so a verdict of such a stream says that it is not about all of the audio.
+    [Fact]
+    public void AStreamBuiltOnTheCoreSaysSoInItsVerdict()
+    {
+        (Report report, _) = Decode("dts/xll-coded/core-residual-band-crc.dts");
+
+        ChecksumTally[] partial = [.. Assert.Single(report.Streams).Verification!.Checksums.Where(c => c.PartialReason is not null)];
+        Assert.NotEmpty(partial);
+        Assert.All(partial, c => Assert.Contains("built on the DTS core", c.PartialReason, StringComparison.Ordinal));
+        Assert.Null(Assert.Single(report.Streams).Verification!.IsVerified);
+    }
+
+    // A stream whose first bytes are no audio starts a session after a loss: every sample is written, and those the core's history reaches into are left out of the
+    // measurements as following a gap.
+    [Fact]
+    public void ASessionThatStartsAfterALossWritesEverySample()
+    {
+        const string name = "dts/xll-coded/core-residual-long.dts";
+        byte[] data = [.. Enumerable.Repeat((byte)0x55, 100), .. File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, name))];
+
+        (Report report, _) = Decode(name, data);
+
+        StreamInfo stream = Assert.Single(report.Streams);
+        Assert.Equal(stream.Samples, stream.Verification!.DecodedSamples);
+        StreamMeasurements m = stream.Measurements!;
+        Assert.Equal((m.WithheldSamples, m.WithheldSamples), (m.WithheldByReason.AfterGap, m.LeadingWithheldSamples));
+        Assert.True(m.WithheldSamples > 0);
+    }
+
+    // Where the extension substreams of a stream of these start.
     private static int[] Units(byte[] data) => [.. Enumerable.Range(0, data.Length - 3).Where(i => data.AsSpan(i, 4).SequenceEqual(new byte[] { 0x64, 0x58, 0x20, 0x25 }))];
 
     // A stream with a core whose sets are not decoded keeps the core's session and says that the audio is the core's.

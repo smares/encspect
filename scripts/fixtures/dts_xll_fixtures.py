@@ -402,13 +402,17 @@ def build(api):
           core=True)
     # The core with content beside the residual: what the sets code is the source less the core's 24 bits rounded to the resolution, so a decoder that adds its own core
     # back gives the source, which FFmpeg does too.
-    def cored(name, description, source, amode, lff, core_map, mode, codes=None, count=6, core_channels=2, segments=1, samples=8, **options):
+    def cored(name, description, source, amode, lff, core_map, mode, codes=None, count=6, core_channels=2, segments=1, samples=8, band_crc=0, **options):
         made = CoredSets(source, amode, lff, core_map, codes, **options)
-        return coded(name, description, made.sets, core=made.frame, mode=mode, count=count, expected=source, core_channels=core_channels, segments=segments, samples=samples)
+        return coded(name, description, made.sets, core=made.frame, mode=mode, count=count, expected=source, core_channels=core_channels, segments=segments, samples=samples,
+                     band_crc=band_crc)
 
     cored("core-residual", "Six units of a stereo core frame with content and a lossless set of 24 bits coded against it.", lambda u: [stereo(u)], 2, 0, [0, 1], "2/0")
     cored("core-residual-16-bit", "Six units of a stereo core frame with content and a lossless set of 16 bits coded against it.",
           lambda u: [stereo(u, resolution=16, storage=16)], 2, 0, [0, 1], "2/0")
+
+    cored("core-residual-band-crc", "Six units like core-residual whose band data holds a CRC-16: it holds, and covers only the coded residual.", lambda u: [stereo(u)],
+          2, 0, [0, 1], "2/0", band_crc=1)
 
     def five_one(unit, mask=0x3F):
         return xll.ChannelSet([xll.signal(512, 24, unit * 6 + c) for c in range(6)], mask)
@@ -449,6 +453,10 @@ def build(api):
     downmix = [one, 0, 0, code(220), 0, 0, code(220), 0, 0, one, 0, 0, one, mix, 0, one, 0, mix]
     cored("core-residual-downmix", "Six units of a 5.1 core frame and two lossless sets for 7.1, the first coded against the core and holding the second's rear pair mixed "
           "into its side pair, which the downmix codes of the second undo; the first unit is silent.", seven_one, 9, 2, [0, 1, 2, 5, 3, 4], "3/2", codes=downmix, is_first_silent=True, core_channels=6)
+    # The same with one coefficient negative: a code without its sign bit (C.9).
+    signs = [*downmix[:13], mix & 0xFF, *downmix[14:]]
+    cored("core-residual-downmix-signs", "Six units like core-residual-downmix with one downmix coefficient negative.", seven_one, 9, 2, [0, 1, 2, 5, 3, 4], "3/2",
+          codes=signs, is_first_silent=True, core_channels=6)
     # A downmix scale of a hundredth (D.11 index 40) on a loud core: the scaled core passes 24 bits, where the integer core's arithmetic is no longer known.
     def loud_pair(unit):
         options = dict(resolution=16, storage=16)
