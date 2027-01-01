@@ -119,6 +119,10 @@ def build(api):
     loud = lambda u: [stereo(u, adaptive=[[127, -127], [-127, 127]], signal=dict(amplitude=(1 << 23) - 200, noise=100))]
     coded("prediction-clip", "Three units of a full-scale signal whose predictions leave the 24-bit range and are clipped to it (8.5.4).", loud, plan="rice")
 
+    # Order 15 with the largest reflection coefficients and full-scale samples: the shifted sum passes 32 bits, which 8.5.4 cuts off before it limits the prediction.
+    coded("prediction-wrap", "Three units of a full-scale signal predicted with order 15 and the largest reflection coefficients, so that predictions pass 32 bits (8.5.4).",
+          lambda u: [stereo(u, adaptive=[[127] * 15, [-127] * 15], signal=dict(amplitude=(1 << 23) - 200, noise=100))], plan="linear")
+
     # Pairwise decorrelation and channel order (8.5.5).
     def four(u, **options):
         a = xll.signal(512, 24, u * 2)

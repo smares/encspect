@@ -6,15 +6,15 @@ A topic folder of `dts`; its scripts are those of that format.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_dts_fixtures.py`, `dts_lossless_fixtures.py`, `dts_xll_fixtures.py`, `dts_xll_encoder.py`, `make_external_dts_fixtures.py`.
 
-- Fixtures: 51.
-- With a manifest: 51, of which without a description: 0.
+- Fixtures: 52.
+- With a manifest: 52, of which without a description: 0.
 - Without a manifest: 0.
 
 Parent folder: [`dts`](../README.md).
 
 Back to the [index of the folders](../../README.md).
 
-## Origin not recorded (51)
+## Origin not recorded (52)
 
 - [`16-bit-in-16.dts`](16-bit-in-16.dts): DTS; origin not recorded.
   - Three units of a stereo set of 16 bits stored in 16, at 44100 Hz.
@@ -139,6 +139,9 @@ Back to the [index of the folders](../../README.md).
 - [`prediction-clip.dts`](prediction-clip.dts): DTS; origin not recorded.
   - Three units of a full-scale signal whose predictions leave the 24-bit range and are clipped to it (8.5.4).
   - Alongside: [manifest](prediction-clip.expected.json), [report](prediction-clip.report.json).
+- [`prediction-wrap.dts`](prediction-wrap.dts): DTS; origin not recorded.
+  - Three units of a full-scale signal predicted with order 15 and the largest reflection coefficients, so that predictions pass 32 bits (8.5.4).
+  - Alongside: [manifest](prediction-wrap.expected.json), [report](prediction-wrap.report.json).
 - [`reflection-index-invalid.dts`](reflection-index-invalid.dts): DTS; origin not recorded.
   - Three units; the second states a reflection coefficient index of -128, which the table of 8.5.4 does not hold.
   - Alongside: [manifest](reflection-index-invalid.expected.json), [report](reflection-index-invalid.report.json).

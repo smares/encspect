@@ -66,7 +66,8 @@ internal static class XllPrediction
                 sum += (long)coefficients[k] * samples[i - 1 - k];
             }
 
-            samples[i] -= (int)Math.Clamp(sum >> 16, -(ClipMaximum + 1L), ClipMaximum);
+            // 8.5.4 takes the shifted sum into 32 bits before it limits it, which matters for coefficients far beyond any encoder's.
+            samples[i] -= Math.Clamp((int)(sum >> 16), -(ClipMaximum + 1), ClipMaximum);
         }
     }
 }

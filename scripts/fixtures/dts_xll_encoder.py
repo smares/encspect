@@ -98,6 +98,7 @@ def _predict(samples, indexes, order):
         out = list(samples)
         for n in range(len(lp), len(samples)):
             x = (sum(lp[k] * samples[n - 1 - k] for k in range(len(lp))) + (1 << 15)) >> 16
+            x = ((x + (1 << 31)) & 0xFFFFFFFF) - (1 << 31)  # 8.5.4 casts to 32 bits before it limits.
             out[n] = samples[n] + max(-(1 << 23), min((1 << 23) - 1, x))
         return out
     out = list(samples)
