@@ -1,0 +1,131 @@
+{
+ "description": "Twenty-four units of a stereo core frame with subband prediction, joint intensity coding in one and frames without predictor history or prediction among them, and a lossless set of 24 bits coded against it.",
+ "length": 79316,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   3332
+  ],
+  [
+   3332,
+   3328
+  ],
+  [
+   6660,
+   3340
+  ],
+  [
+   10000,
+   3372
+  ],
+  [
+   13372,
+   3300
+  ],
+  [
+   16672,
+   3292
+  ],
+  [
+   19964,
+   3252
+  ],
+  [
+   23216,
+   3300
+  ],
+  [
+   26516,
+   3272
+  ],
+  [
+   29788,
+   3340
+  ],
+  [
+   33128,
+   3332
+  ],
+  [
+   36460,
+   3268
+  ],
+  [
+   39728,
+   3248
+  ],
+  [
+   42976,
+   3264
+  ],
+  [
+   46240,
+   3296
+  ],
+  [
+   49536,
+   3276
+  ],
+  [
+   52812,
+   3316
+  ],
+  [
+   56128,
+   3304
+  ],
+  [
+   59432,
+   3352
+  ],
+  [
+   62784,
+   3300
+  ],
+  [
+   66084,
+   3292
+  ],
+  [
+   69376,
+   3344
+  ],
+  [
+   72720,
+   3324
+  ],
+  [
+   76044,
+   3272
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS-HD Master Audio",
+   "sample_rate": 48000,
+   "channels": 2,
+   "channel_mode": "2/0",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 12288,
+   "is_vbr": true
+  }
+ ],
+ "fields": {},
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": true,
+  "libdca": true,
+  "ffprobe_bitrate": false,
+  "libdca_channels": 2,
+  "pcm_md5": "7d72929bf0337cd7382bdbaec48b4c43",
+  "skip": {
+   "ffprobe_bitrate": "ffmpeg's lossless decoder sets the bit rate to 0 so ffprobe lists none"
+  }
+ }
+}

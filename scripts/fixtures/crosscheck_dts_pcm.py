@@ -90,13 +90,27 @@ def default_files():
     return sorted(p for p in FIXTURES.glob("*.dts") if p.with_suffix(".decode.json").exists())
 
 
+def core_frames(data):
+    """The core frames of a stream alone, its extension substreams left out."""
+    out, at = bytearray(), data.find(bytes.fromhex("7FFE8001"))
+    while at >= 0:
+        size = ((int.from_bytes(data[at:at + 12].ljust(12, b"\0"), "big") >> 36) & 0x3FFF) + 1
+        out += data[at:at + size]
+        at = data.find(bytes.fromhex("7FFE8001"), at + size)
+    return bytes(out)
+
+
 def real_files(work):
-    """The first 3 MB of each real file in the cache, where they are; the two WAVE files hold their stream in the samples."""
+    """The first 3 MB of each real file in the cache, where they are; the two WAVE files hold their stream in the samples. Of a Master Audio file, which the analyzer
+    decodes losslessly (check_dts_hd_samples.py compares that), the core frames alone are taken."""
+    samples = json.loads((ROOT / "tests" / "conformance" / "dts-hd-samples.json").read_text(encoding="utf-8"))["samples"]
+    lossless = {sample["file"] for sample in samples if "channel_sets" in sample}
     files = []
     cache = ROOT / ".cache" / "dts-hd"
     for path in sorted([*cache.glob("*.dts"), *cache.glob("*.wav")]):
         cut = work / ("real-" + path.name.replace(" ", "-"))
-        cut.write_bytes(path.read_bytes()[: 3 * 1024 * 1024])
+        data = path.read_bytes()[: 3 * 1024 * 1024]
+        cut.write_bytes(core_frames(data) if path.name in lossless else data)
         files.append(cut)
     return files
 

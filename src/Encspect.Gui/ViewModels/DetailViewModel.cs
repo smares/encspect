@@ -807,46 +807,12 @@ public sealed class DetailViewModel : ObservableObject, IDisposable
         return Task.Run(() => ReportExport.Write(report, output, format));
     }
 
-    // Writes the report to a temporary file next to the target, which then replaces it, so a
-    // failed export leaves no half-written file. A target that exists and is not a regular file,
-    // such as a device, is written directly.
+    // Writes the report to the file at the path.
     public Task ExportAsync(string path, ReportFormat format)
     {
         ArgumentException.ThrowIfNullOrEmpty(path);
         Report report = _report ?? throw new InvalidOperationException("No report is loaded.");
-        return Task.Run(() =>
-        {
-            string target = System.IO.Path.GetFullPath(path);
-            if (!IsRegularOrMissing(target))
-            {
-                using var direct = new FileStream(target, FileMode.Open, FileAccess.Write);
-                ReportExport.Write(report, direct, format);
-                return;
-            }
-
-            string temporary = System.IO.Path.Join(System.IO.Path.GetDirectoryName(target), $".{System.IO.Path.GetFileName(target)}.{Guid.NewGuid():N}.tmp");
-            try
-            {
-                using (var output = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None))
-                {
-                    ReportExport.Write(report, output, format);
-                }
-
-                File.Move(temporary, target, overwrite: true);
-            }
-            catch
-            {
-                try
-                {
-                    File.Delete(temporary);
-                }
-                catch (Exception cleanup) when (cleanup is IOException or UnauthorizedAccessException)
-                {
-                }
-
-                throw;
-            }
-        });
+        return Task.Run(() => ExportFile.Write(path, output => ReportExport.Write(report, output, format)));
     }
 
     // Runs an export and shows why it failed. The report is never changed by an export, so any
@@ -1056,24 +1022,6 @@ public sealed class DetailViewModel : ObservableObject, IDisposable
     {
         int index = row?.RootIndex ?? 0;
         return index < _documents.Count ? _documents[index] : null;
-    }
-
-    private static bool IsRegularOrMissing(string path)
-    {
-        if (!File.Exists(path))
-        {
-            return true;
-        }
-
-        try
-        {
-            using FileStream? stream = FileType.Open(path, out string? notRegular);
-            return notRegular is null;
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            return true;
-        }
     }
 
     private static bool IsBelow(TreeRow? row, TreeRow ancestor)

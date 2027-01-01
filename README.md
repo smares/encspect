@@ -64,7 +64,7 @@ Encspect is a pre-release in development. This README describes the main branch,
   - [DCC-Studio](docs/formats/dcc-studio.md) (`.mpp`)
   - [AAC](docs/formats/aac.md), including HE-AAC and Extended HE-AAC
   - [AC-3 and E-AC-3](docs/formats/ac3.md)
-  - [DTS and DTS-HD](docs/formats/dts.md) (the core is decoded, and the lossless extension where it needs no core), also in [`.dtshd` files](docs/formats/dtshd.md)
+  - [DTS and DTS-HD](docs/formats/dts.md) (the core is decoded; DTS-HD Master Audio too, losslessly, except over a core with extensions such as 6.1, where the core alone is), also in [`.dtshd` files](docs/formats/dtshd.md)
   - [Vorbis](docs/formats/vorbis.md), [Opus](docs/formats/opus.md) and [Speex](docs/formats/speex.md)
   - [Musepack](docs/formats/musepack.md)
   - [Windows Media Audio](docs/formats/asf-wma.md): Standard, Professional, Lossless and Voice

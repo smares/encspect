@@ -346,8 +346,8 @@ public class FileListTests
     }
 
     [Theory]
-    [InlineData(nameof(FileRow.Duration))]
-    [InlineData(nameof(FileRow.Bitrate))]
+    [InlineData("duration")]
+    [InlineData("bitrate")]
     public void Durations_and_bitrates_sort_as_numbers(string column)
     {
         var model = new MainViewModel(Analyzer.CreateDefault(), new TestDispatcher().Post, roots: []);
@@ -367,7 +367,7 @@ public class FileListTests
         Assert.Equal([1000, 100, 10, 9.5, 2], Order(model.RowsView, column));
 
         // The text the cells show would sort differently: "10" before "2", "1:40" before "0:09.5".
-        string[] byText = model.Rows.OrderBy(r => column == nameof(FileRow.Duration) ? r.DurationText : r.BitrateText, StringComparer.Ordinal).Select(r => column == nameof(FileRow.Duration) ? r.Duration!.Value : r.Bitrate!.Value).Select(v => v.ToString()).ToArray();
+        string[] byText = model.Rows.OrderBy(r => column == "duration" ? r.DurationText : r.BitrateText, StringComparer.Ordinal).Select(r => column == "duration" ? r.Duration!.Value : r.Bitrate!.Value).Select(v => v.ToString()).ToArray();
         Assert.NotEqual(new[] { 2.0, 9.5, 10, 100, 1000 }.Select(v => v.ToString()), byText);
     }
 
@@ -383,7 +383,7 @@ public class FileListTests
             model.Rows.Add(row);
         }
 
-        model.RowsView.SortBy(nameof(FileRow.FindingsRank), ListSortDirection.Descending);
+        model.RowsView.SortBy("findings", ListSortDirection.Descending);
 
         Assert.Equal(["100", "020", "015", "009"], model.RowsView.Cast<FileRow>().Select(r => r.Name));
     }
@@ -399,7 +399,7 @@ public class FileListTests
             model.Rows.Add(row);
         }
 
-        model.RowsView.SortBy(nameof(FileRow.Duration), ListSortDirection.Ascending);
+        model.RowsView.SortBy("duration", ListSortDirection.Ascending);
         FileRow first = model.RowsView.GetItemAt(0);
 
         Assert.Equal("1", first.Name);
@@ -410,7 +410,7 @@ public class FileListTests
     }
 
     private static double[] Order(FileListView view, string column) =>
-        view.Select(r => column == nameof(FileRow.Duration) ? r.Duration!.Value : r.Bitrate!.Value).ToArray();
+        view.Select(r => column == "duration" ? r.Duration!.Value : r.Bitrate!.Value).ToArray();
 
     private static FileSummary Summary(double value) => new(
         new ReportSummary("x", "MPEG Audio", 1, "MPEG-1 Layer III", value, 1152, value, 44100, "Stereo", ChannelLayouts.Stereo, null, null, null, null, [], 0, 0, 0),

@@ -68,7 +68,8 @@ public sealed class CapitalizationTests
         }
 
         Assert.Contains("Include Subfolders", labels);
-        Assert.Contains("Written by", labels);
+        Assert.Contains("Channel Layout", labels);
+        Assert.Contains("Fit Columns to Window", labels);
         AssertTitleCase(labels);
         main.Close();
     }
