@@ -33,8 +33,8 @@ internal static class UnicodeComposition
     private static char? Join(char first, char second) => (first, second) switch
     {
         // A leading consonant and a vowel, then a syllable without a final consonant and one.
-        (>= '\u1100' and <= '\u1112', >= '\u1161' and <= '\u1175') => (char)(0xAC00 + (first - 0x1100) * 588 + (second - 0x1161) * 28),
-        (>= '\uAC00' and <= '\uD7A3', >= '\u11A8' and <= '\u11C2') when (first - 0xAC00) % 28 == 0 => (char)(first + (second - 0x11A7)),
+        ( >= '\u1100' and <= '\u1112', >= '\u1161' and <= '\u1175') => (char)(0xAC00 + (first - 0x1100) * 588 + (second - 0x1161) * 28),
+        ( >= '\uAC00' and <= '\uD7A3', >= '\u11A8' and <= '\u11C2') when (first - 0xAC00) % 28 == 0 => (char)(first + (second - 0x11A7)),
         _ => Composed.TryGetValue((first, second), out char pair) ? pair : null,
     };
 
