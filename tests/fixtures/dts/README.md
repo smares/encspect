@@ -6,8 +6,8 @@ DTS and DTS-HD files.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_dts_fixtures.py`, `dts_lossless_fixtures.py`, `make_external_dts_fixtures.py`.
 
-- Fixtures: 243.
-- With a manifest: 243, of which without a description: 0.
+- Fixtures: 244.
+- With a manifest: 244, of which without a description: 0.
 - Without a manifest: 0.
 
 Back to the [index of the folders](../README.md).
@@ -437,6 +437,9 @@ Back to the [index of the folders](../README.md).
 - [`subframes-joint-linear.dts`](subframes-joint-linear.dts): DTS; origin not recorded.
   - Six stereo core frames in which channel 2 copies the subbands above 7 of channel 1 with joint scale factors in the linear codes: JOIN_SHUFF 5 (6 bits, indexes 64, 96 and 127) and JOIN_SHUFF 6 (7 bits, indexes 64, 96 and 128). The codes are unsigned, as those of SCALES (5.5.1, Table 5-24), and the index is the value plus 64 (Table 5-28).
   - Alongside: [manifest](subframes-joint-linear.expected.json), [report](subframes-joint-linear.report.json), [decode golden](subframes-joint-linear.decode.json).
+- [`subframes-joint-lost-prediction.dts`](subframes-joint-lost-prediction.dts): DTS; origin not recorded.
+  - Nine stereo core frames with HFLAG 1 and 512 zero bytes after the fourth: in the first frame after the gap channel 1 predicts subband 10 from a history the gap left unknown, and channel 2 copies it; in the four frames after, only channel 2 predicts it, from the copied history, which is as unknown as its source, so the measurements leave those samples out too.
+  - Alongside: [manifest](subframes-joint-lost-prediction.expected.json), [report](subframes-joint-lost-prediction.report.json).
 - [`subframes-joint-prediction.dts`](subframes-joint-prediction.dts): DTS; origin not recorded.
   - Six stereo core frames with HFLAG 1, in turn: channel 2 copies the subbands above 7 of channel 1, then codes subband 10 itself with prediction, which predicts from the copied samples.
   - Alongside: [manifest](subframes-joint-prediction.expected.json), [report](subframes-joint-prediction.report.json), [decode golden](subframes-joint-prediction.decode.json).

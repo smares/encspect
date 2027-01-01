@@ -111,6 +111,19 @@ public class DtsDecoderFixtureTests
         Assert.Equal(info.Samples, m.Samples + m.LostSamples + m.WithheldSamples);
     }
 
+    // The history a copied subband leaves is as unknown as its source's after a gap (C.3.3, C.3.4): channel 2 predicts from it in the last four frames, so all five frames
+    // after the gap are withheld. Without that, only the first of them and less than one more would be.
+    [Fact]
+    public void ACopiedHistoryStaysUnknownAfterAGap()
+    {
+        using FileStream stream = File.OpenRead(Path.Combine(Fixtures.FixtureDirectory, "dts/subframes-joint-lost-prediction.dts"));
+        var options = new AnalysisOptions { Decoding = new DecodeOptions { Measure = new MeasureOptions() } };
+        StreamInfo info = Assert.Single(Analyzer.CreateDefault().Analyze("lost.dts", stream, options).Streams);
+        StreamMeasurements m = Assert.IsType<StreamMeasurements>(info.Measurements);
+        Assert.Equal(4 * 512, m.Samples);
+        Assert.Equal(5 * 512, m.WithheldSamples);
+    }
+
     // A frame the decoder cannot use is a gap: the frames after it are withheld for the filter bank's history, and the three counts still add up.
     [Fact]
     public void AFrameThatIsCutLeavesAGapTheCountsKeep()

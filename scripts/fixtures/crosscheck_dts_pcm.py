@@ -106,7 +106,7 @@ HAND_BUILT_SKIP = {name: SKIP_REASON for name in (
     "14le-subframes.dts", "subframes-five-one.dts", "subframes-huffman.dts", "subframes-linear.dts",
     "subframes-reconstruct-five-one.dts", "subframes-reconstruct-stereo.dts", "zero-bytes-subframes.dts")}
 HAND_BUILT_SKIP |= {name: "joint intensity coding (libdca 0.0.7 does not decode it and rejects every frame)" for name in (
-    "subframes-joint-linear.dts", "subframes-joint-later-source.dts", "subframes-joint-prediction.dts")}
+    "subframes-joint-linear.dts", "subframes-joint-later-source.dts", "subframes-joint-prediction.dts", "subframes-joint-lost-prediction.dts")}
 
 
 # The hand-built files where FFmpeg's decoder differs from the analyzer's, each as (the reason, the largest RMS per channel, the largest magnitude per channel, both in full scale): the file is held
