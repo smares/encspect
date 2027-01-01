@@ -475,3 +475,12 @@ Taken in the headless tests, with software drawing, on a busy 4-core Linux machi
   - read in 0.4 to 0.7 s, once, when first needed;
   - about 150 MB of memory while the window is open, about 1 kB a file;
   - written in 0.5 s, so the delay before a write grows to 3.4 minutes.
+
+## Measured in step 3
+
+- **A cache of 150,000 entries** (paths of about 110 characters; seven fields, each but the album artist in an ID3v2 and an ID3v1 tag):
+  - 98 MB on disk against 59 MB without tag fields, about 260 bytes a file more;
+  - read in 1.9 s against 1.3 s;
+  - about 220 MB of memory against 170 MB, with equal fields of different files held once.
+- **Rules added while building,** beyond "Merged tag columns" above: genre numbers are shown as names; an artist list agrees with its first entry; tags of one kind count as one; a Matroska title at the album's level that repeats the segment's title is the track's.
+

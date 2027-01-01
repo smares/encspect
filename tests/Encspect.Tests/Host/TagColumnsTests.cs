@@ -1,0 +1,180 @@
+using System.Text;
+using Encspect.Core;
+using Encspect.Host;
+
+namespace Encspect.Tests.Host;
+
+// The merged tag columns (docs/design/file-list-columns.md, "Merged tag columns"; docs/gui.md, "Tag columns").
+public class TagColumnsTests
+{
+    private static readonly Analyzer Analyzer = Analyzer.CreateDefault();
+
+    [Theory]
+    [InlineData("tags/lyrics3v2-basic.mp3", "Lyrics3 v2", "Title", "Extended Track Title That Runs Past Thirty Characters")]
+    [InlineData("tags/ape-v2-full.mp3", "APEv2", "Artist", "First Artist; Second Artist")]
+    [InlineData("aac/external-neroaactag-unicode.m4a", "MP4", "Artist", "Тест")]
+    [InlineData("asf/metadata.asf", "ASF", "Track", "7")]
+    [InlineData("matroska/external-mkvmerge-metadata.mka", "Matroska", "Artist", "An artist")]
+    [InlineData("wav/built-info-list.wav", "RIFF INFO", "Year", "2026-10-24")]
+    [InlineData("wav/built-info-list.wav", "RIFF INFO", "Track", "3")]
+    public void Each_carriers_fields_are_read(string fixture, string carrier, string field, string value)
+    {
+        MergedTag tag = Assert.Single(Of(Find(fixture)).MergedTags, t => TagMerge.Name(t.Kind) == field);
+
+        Assert.Equal(value, Assert.Single(tag.Values, v => v.Carrier == carrier).Text);
+    }
+
+    [Fact]
+    public void Three_tags_give_each_ones_value_and_the_first_by_rank()
+    {
+        ReportSummary summary = Of(Find("tags/stack-id3v2-ape-id3v1-lyrics3.mp3"));
+
+        MergedTag title = summary.MergedTags[0];
+        Assert.Equal(TagFieldKind.Title, title.Kind);
+        Assert.Equal(["ID3v2", "APEv2", "ID3v1"], title.Values.Select(v => v.Carrier));
+        Assert.Equal("ID3 Title", title.Text);
+        Assert.True(title.Differs);
+        Assert.Equal("Title, Artist", Value(summary, "tag-differences"));
+        Assert.Equal("ID3 Title", Value(summary, "title"));
+    }
+
+    [Theory]
+    // An ID3v1 field cut at its length.
+    [InlineData(TagFieldKind.Title, "The quick brown fox jumps over the lazy dog", "The quick brown fox jumps over", true, false)]
+    [InlineData(TagFieldKind.Title, "The quick brown fox jumps over the lazy dog", "The quick brown fox", false, true)]
+    // "?" for a character Latin-1 has not.
+    [InlineData(TagFieldKind.Title, "Song ✓ and 𝄞", "Song ? and ?", false, false)]
+    [InlineData(TagFieldKind.Title, "Café", "Caf?", false, true)]
+    // Spaces and Unicode form.
+    [InlineData(TagFieldKind.Title, "  Two   words\u00A0here ", "Two words here", false, false)]
+    [InlineData(TagFieldKind.Title, "Cafe\u0301 \u30AB\u3099 \u1100\u1161\u11A8", "Café ガ 각", false, false)]
+    [InlineData(TagFieldKind.Title, "Song", "song", false, true)]
+    // A year beside a full date.
+    [InlineData(TagFieldKind.Year, "2004-05-17", "2004", false, false)]
+    [InlineData(TagFieldKind.Year, "17.05.2004", "2004", false, false)]
+    [InlineData(TagFieldKind.Year, "2004-05-17T08:00:00Z", "2004-05-17", false, false)]
+    [InlineData(TagFieldKind.Year, "2004-05-17", "2004-06-01", false, true)]
+    [InlineData(TagFieldKind.Year, "2004", "2005", false, true)]
+    // "3" beside "3/12" and "03".
+    [InlineData(TagFieldKind.Track, "3/12", "3", false, false)]
+    [InlineData(TagFieldKind.Track, "03", "3", false, false)]
+    [InlineData(TagFieldKind.Disc, "1/2", "01/02", false, false)]
+    [InlineData(TagFieldKind.Track, "3/12", "3/10", false, true)]
+    [InlineData(TagFieldKind.Track, "3", "4", false, true)]
+    [InlineData(TagFieldKind.Track, "A1", "A2", false, true)]
+    // One value of a list, and the separators writers join it with.
+    [InlineData(TagFieldKind.Artist, "Alpha; Beta", "Alpha", false, false)]
+    [InlineData(TagFieldKind.Artist, "Alpha; Beta", "Alpha/Beta", false, false)]
+    [InlineData(TagFieldKind.Artist, "Alpha; Beta", "Beta", false, true)]
+    [InlineData(TagFieldKind.Title, "Intro; Outro", "Intro", false, true)]
+    // Genre is not compared.
+    [InlineData(TagFieldKind.Genre, "Synthpop", "Pop", false, false)]
+    public void Values_count_as_different_only_where_they_are(TagFieldKind kind, string id3v2, string id3v1, bool isFull, bool differs)
+    {
+        TagField[] fields = [Field(kind, id3v2, "ID3v2"), Field(kind, id3v1, "ID3v1", isFull)];
+
+        Assert.Equal(differs, Assert.Single(TagMerge.Merge(fields, "MPEG Audio")).Differs);
+    }
+
+    [Fact]
+    public void The_formats_own_metadata_comes_first_and_tags_of_one_kind_count_as_one()
+    {
+        TagField[] fields =
+        [
+            Field(TagFieldKind.Title, "one", "ID3v1"), Field(TagFieldKind.Title, "two", "Lyrics3 v2"), Field(TagFieldKind.Title, "three", "APEv2"),
+            Field(TagFieldKind.Title, "four", "ID3v2"), Field(TagFieldKind.Title, "five", "ID3v2"), Field(TagFieldKind.Title, "five", "ID3v2"),
+        ];
+
+        Assert.Equal(["ID3v2", "APEv2", "Lyrics3 v2", "ID3v1"], Assert.Single(TagMerge.Merge(fields, "MPEG Audio")).Values.Select(v => v.Carrier));
+        Assert.Equal(["APEv2", "ID3v2", "Lyrics3 v2", "ID3v1"], Assert.Single(TagMerge.Merge(fields, "WavPack")).Values.Select(v => v.Carrier));
+        Assert.Equal("four; five", Assert.Single(TagMerge.Merge(fields, "MPEG Audio")).Text);
+    }
+
+    [Fact]
+    public void A_value_is_one_line_without_controls_or_direction_overrides_and_is_cut()
+    {
+        Assert.Equal("a b c d שלום", TagFieldList.Clean("\uFEFF a\r\nb\t\u0007c\u2028d \u202Eשלום\u2069\0"));
+
+        string cut = TagFieldList.Clean(new string('x', 10_000));
+        Assert.Equal(TagFieldList.MaxLength, cut.Length);
+        Assert.EndsWith("…", cut, StringComparison.Ordinal);
+
+        // No half of a character is left before the mark.
+        Assert.DoesNotContain(TagFieldList.Clean(new string('x', TagFieldList.MaxLength - 2) + "𝄞𝄞").EnumerateRunes(), r => r.Value == 0xFFFD);
+
+        var fields = new TagFieldList();
+        for (int i = 0; i < 100; i++)
+        {
+            fields.Add(TagFieldKind.Artist, "A" + i, "ID3v2", Node());
+        }
+
+        fields.Add(TagFieldKind.Title, " \u0000 ", "ID3v2", Node());
+        Assert.Equal(TagFieldList.MaxPerTag, fields.Items.Count);
+    }
+
+    [Theory]
+    [InlineData("(17)", "Rock")]
+    [InlineData("17", "Rock")]
+    [InlineData("(17)Hard Rock", "Hard Rock")]
+    [InlineData("(4)(17)", "Disco; Rock")]
+    [InlineData("((17) is my genre", "(17) is my genre")]
+    [InlineData("RX", "Remix")]
+    [InlineData("200", "200")]
+    public void Id3v2_genre_numbers_are_named(string stored, string shown)
+    {
+        byte[] frame = [.. "TCON"u8, 0, 0, 0, (byte)(stored.Length + 1), 0, 0, 0, .. Encoding.ASCII.GetBytes(stored)];
+        byte[] tag = [.. "ID3"u8, 3, 0, 0, 0, 0, 0, (byte)frame.Length, .. frame];
+
+        Assert.Equal(shown, Value(Of(tag), "genre"));
+    }
+
+    [Fact]
+    public void Mp4_numbers_and_genre_numbers_are_read()
+    {
+        static byte[] Item(string type, uint dataType, byte[] value) => Mp4Builder.Box(type, Mp4Builder.Box("data", Mp4Builder.U32(dataType), new byte[4], value));
+        byte[] ilst = Mp4Builder.Box("ilst", Item("trkn", 0, [0, 0, 0, 3, 0, 12, 0, 0]), Item("disk", 0, [0, 0, 0, 1, 0, 0]), Item("gnre", 0, [0, 18]));
+        byte[] meta = Mp4Builder.FullBox("meta", Mp4Builder.FullBox("hdlr", new byte[4], "mdir"u8.ToArray(), new byte[13]), ilst);
+        ReportSummary summary = Of(Mp4Builder.Join(Mp4Builder.Ftyp(), Mp4Builder.Box("moov", Mp4Builder.Mvhd(), Mp4Builder.Box("udta", meta))));
+
+        Assert.Equal("3/12", Value(summary, "track"));
+        Assert.Equal(3, SummaryColumns.Find("track")!.ValueOf(summary).Number);
+        Assert.Equal("1", Value(summary, "disc"));
+        Assert.Equal("Rock", Value(summary, "genre"));
+    }
+
+    // A Tag at the track's level states the track's fields and one at the album's the album's; without the former, the album's artist is the track's.
+    [Theory]
+    [InlineData(true, "Track Title", "Track Artist", "Album Title", "Album Artist", "3")]
+    [InlineData(false, "Segment Title", "Album Artist", "Album Title", null, "7")]
+    public void Matroska_levels_say_what_a_tag_is_about(bool hasTrackTag, string title, string artist, string album, string? albumArtist, string track)
+    {
+        static byte[] Simple(string name, string value) => MatroskaBuilder.Element(0x67C8, MatroskaBuilder.Text(0x45A3, name), MatroskaBuilder.Text(0x4487, value));
+        static byte[] Tag(ulong level, params byte[][] simple) => MatroskaBuilder.Element(0x7373, [MatroskaBuilder.Element(0x63C0, MatroskaBuilder.Unsigned(0x68CA, level)), .. simple]);
+        byte[] info = MatroskaBuilder.Element(0x1549A966, MatroskaBuilder.Unsigned(0x2AD7B1, 1_000_000), MatroskaBuilder.Text(0x7BA9, "Segment Title"));
+        byte[] albumTag = Tag(50, Simple("TITLE", "Album Title"), Simple("ARTIST", "Album Artist"), Simple("PART_NUMBER", "7"));
+        byte[] trackTag = Tag(30, Simple("TITLE", "Track Title"), Simple("ARTIST", "Track Artist"), Simple("PART_NUMBER", "3"));
+        byte[] tags = MatroskaBuilder.Element(0x1254C367, hasTrackTag ? [albumTag, trackTag] : [albumTag]);
+        ReportSummary summary = Of(MatroskaBuilder.File(info, tags));
+
+        Assert.Equal(title, Value(summary, "title"));
+        Assert.Equal(artist, Value(summary, "artist"));
+        Assert.Equal(album, Value(summary, "album"));
+        Assert.Equal(albumArtist, Value(summary, "album-artist"));
+        Assert.Equal(track, Value(summary, "track"));
+    }
+
+    private static Node Node() => new("Text", 0, 1);
+
+    private static TagField Field(TagFieldKind kind, string text, string carrier, bool isFull = false) => new(kind, text, carrier, Node()) { IsFull = isFull };
+
+    // A fixture by its folder and name, wherever the folder holds it.
+    private static byte[] Find(string fixture)
+    {
+        string folder = Path.Combine(Fixtures.FixtureDirectory, Path.GetDirectoryName(fixture)!);
+        return File.ReadAllBytes(Assert.Single(Directory.GetFiles(folder, Path.GetFileName(fixture), SearchOption.AllDirectories)));
+    }
+
+    private static ReportSummary Of(byte[] file) => ReportSummary.From(Analyzer.Analyze("test", new MemoryStream(file)));
+
+    private static string? Value(ReportSummary summary, string column) => SummaryColumns.Find(column)!.ValueOf(summary).Text;
+}

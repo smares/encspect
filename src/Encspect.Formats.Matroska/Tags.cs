@@ -67,7 +67,8 @@ internal sealed partial class FileReader
         }
 
         Add(TagFieldKind.Title, track, "TITLE");
-        Add(TagFieldKind.Album, album, "TITLE", "ALBUM");
+        // A title at the album's level that repeats the Segment's is the track's, from a writer that states no levels.
+        Add(TagFieldKind.Album, [.. album.Where(t => t.Name != "TITLE" || t.Text != segment.Title)], "TITLE", "ALBUM");
         Add(TagFieldKind.Album, track, "ALBUM");
         Add(TagFieldKind.Artist, hasTrackArtist ? track : album, "ARTIST");
         Add(TagFieldKind.AlbumArtist, hasTrackArtist ? album : [], "ARTIST");

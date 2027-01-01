@@ -27,7 +27,8 @@ What the columns show:
 - findings by severity;
 - of the file: its folder below the opened one, its size (in steps of 1,000, with the exact bytes in the tooltip) and the time it was last modified;
 - of the first audio stream: coding class, samples, lost samples, compression ratio (where the report states one: not for PCM, DTS-HD Master Audio or most lossy codings), object audio, correction file, extension bitstream, processor and lossy part; and the number of streams;
-- what the file states about its gain and loudness: track and album gain with their reference, peak, true peak, integrated loudness, loudness range and dialogue level.
+- what the file states about its gain and loudness: track and album gain with their reference, peak, true peak, integrated loudness, loudness range and dialogue level;
+- from the file's tags: title, artist, album, album artist, composer, genre, track, disc and year, and Tag Differences ([Tag columns](#tag-columns)).
 
 - **Name:** its tooltip has the full text. With Include Subfolders a narrow column shortens the folders first, not the file name.
 - **Columns window** (View, Columns…, or the menu of a column header):
@@ -69,6 +70,37 @@ What the columns show:
   - Stop cancels, and choosing another folder cancels the run before it.
   - "Include Subfolders" walks the whole tree as the CLI does. In the View menu, Include Subfolders and Show Only Audio are check items: each shows a checkmark while its setting is on and is bound to the same setting as the checkbox above the list, so a change in either shows in the other; Include Subfolders is dimmed while nothing is open.
   - Rows keep a file's summary, not its report.
+
+## Tag columns
+
+Each column shows one value over all of a file's tags.
+
+- **What is read:**
+  - ID3v1 (title, artist, album, year, track, genre) and ID3v2 (the title, artist, album, album artist, composer, genre, track, disc and year frames);
+  - APEv1 and APEv2 items of those names, Vorbis comments, MP4's iTunes items, ASF's description and attributes;
+  - Matroska's Tags about the whole file, with the segment's title;
+  - a WAV file's INFO list (name, artist, product, genre, ITRK and creation date), AIFF's name and author chunks, and the extended title, artist and album of Lyrics3 v2.
+  - Not read: an Enhanced TAG, Lyrics3 v2's author field (AUT names the author of the lyrics or of the music), a tag or metadata of one track or chapter only, and an APE item that is not text.
+- **Matroska:** a Tag at the track's level states the track's fields; one at the album's level (which a Tag without a level has) states the album's, so a title there is the album. Where no Tag states the track's level, the artist and part number of the album's level are the track's.
+- **Which tag's value shows,** the first that has the field:
+  1. the format's own metadata (a Vorbis comment, MP4, ASF, Matroska, and APEv2 in Monkey's Audio, Musepack, WavPack, OptimFROG and TAK);
+  2. ID3v2;
+  3. APEv2, then APEv1;
+  4. RIFF INFO and AIFF's text chunks;
+  5. Lyrics3 v2;
+  6. ID3v1.
+- **Tags of one kind count as one** (two ID3v2 tags, or the comments of a chained Ogg file); their different values are joined with "; ".
+- **"≠" after a value** says that two tags disagree on the field. The cell's tooltip lists each tag's value, Tag Differences names the fields, and sorting by it brings those files together. A field only one kind of tag has is no difference, and genre is not compared, since ID3v1 stores a number from a fixed list.
+- **Values that are the same:**
+  - they differ only in spaces (leading, trailing or repeated) or in Unicode form (an accent stored with its letter or after it);
+  - an ID3v1 title, artist or album that fills its 30 characters (or all but the last) and is the start of the other value;
+  - an ID3v1 text with "?" where the other has a character that Latin-1 lacks;
+  - a year and a date of that year ("2004" and "2004-05-17"), or a date and a longer form of it;
+  - a track or disc with and without its total or leading zeros ("3", "03" and "3/12"); two different totals differ;
+  - for artist, album artist and composer, a list and its first entry ("Alpha; Beta" and "Alpha"), with "/" and ";" as the same separator.
+  - A genre number is shown as its name.
+- **Text from a tag** is shown as one line: control characters and line breaks become spaces, the characters that override the direction of text are removed (right-to-left text itself is kept), and a value past 256 characters is cut and ends with "…". A field keeps at most 64 values of one tag.
+- **Exported,** the columns hold the value shown, without "≠"; Tag Differences says which fields differ.
 
 ## Export List
 
@@ -113,6 +145,7 @@ Only the other files are analyzed.
 - **The build** is the host's informational version, which names the commit, plus the module version IDs of the host's, the parsers' and the GUI's assemblies (the GUI derives parts of the summary). A deterministic build changes them exactly when their code changes, so uncommitted changes miss the cache too.
 - **The store:** one binary file, read whole when first needed and ending in a SHA-256 of its contents, so a corrupt or truncated store reads as empty and is replaced. No SQLite, whose e_sqlite3 is a bundled native library.
 - **Writes** are batched off the UI thread. Each rewrites the store, so the wait after a change grows with it: 2 seconds, or a second for every 256 KiB where that is more (about 3 minutes for a full store). Closing the window writes at once; a crash loses at most that stretch. Each merges the store on disk with the process's changes and renames a temporary file over it, so two GUI instances at once never corrupt it and at worst lose a batch of each other's entries.
+- **Size:** for 150,000 files with paths of about 110 characters, about 60 MB without tags and 100 MB with title, artist, album, album artist, genre, track and year in two tags each.
 - **Least recently used** entries are dropped past 150,000. A cache hit only notes the time of use in memory, written with the next new entry or when the GUI closes, so a warm folder does not rewrite the store.
 - **Forced formats:** a forced analysis is never cached; the file list, which fills the cache, never forces.
 
