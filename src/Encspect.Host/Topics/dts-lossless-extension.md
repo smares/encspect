@@ -19,6 +19,6 @@ Channel sets form a hierarchy. The 7.1 stream of the FFmpeg sample archive ("Mas
 
 **What you see.** Each sub-header, the navigation index, every CRC-16 verdict, and the source resolution, sampling frequency and layout.
 
-**What the decoder does.** It undoes the prediction and pairwise decorrelation and adds the core, decoded in integers, where a channel is coded against it. The specification gives the core's arithmetic in floating point only; the integer form was found by comparison with FFmpeg, run as a program. A stream cut out of a longer one is not exact in its first frames.
+**What the decoder does.** It undoes the prediction and pairwise decorrelation and adds the core, decoded in integers, where a channel is coded against it. The specification gives the core's arithmetic in floating point only; the integer form was found by comparison with FFmpeg, run as a program. Where channels are coded against the core, a stream cut out of a longer one is not exact at its start: up to about a quarter of a second in the cuts checked.
 
 **DTS:X.** No specification describes DTS:X. MediaInfo reads 0x02000850 and 0xF14000D1 as DTS:X and 0xF14000D0 as IMAX; ffprobe 6.1.1 reads 0xF14000D0 and 0xF14000D1 as IMAX. The analyzer reads the word after the band data, at a 32-bit boundary.

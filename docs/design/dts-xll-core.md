@@ -1,6 +1,6 @@
 # DTS-HD lossless extension (XLL): the integer core and the downmix reversal (step 2)
 
-**Status:** designed on 2026-12-31 and built, for milestone 0.7 (decided by the lead, 2026-12-31). It builds on step 1 ([dts-xll-decoding.md](dts-xll-decoding.md)), whose [seam](dts-xll-decoding.md#the-seam-for-step-2) it fills.
+**Status:** designed on 2026-12-31 and built, for milestone 0.7; what is not built is marked as planned (decided by the lead, 2026-12-31). It builds on step 1 ([dts-xll-decoding.md](dts-xll-decoding.md)), whose [seam](dts-xll-decoding.md#the-seam-for-step-2) it fills.
 
 - **What it is for:** in a stream with a core, most lossless channels are coded as a residual against the lossy core. The sum is only right where the core's integers are the encoder's to the bit. The specification does not give that arithmetic ([scoping](dts-xll-scoping.md#the-residual-against-the-core)).
 - **Specification:** ETSI TS 102 114 V1.6.1 (2019-08). Clause and table numbers below are its.
@@ -266,8 +266,7 @@ All in `Encspect.Formats.Dts.Decoding.Lossless`, integers only.
 - **`CoreTables`:** the integer tables: taps of D.8 and D.9, joint factors, cosine tables, measured exceptions and LFE taps. Cosines come from `DetMath`, once, when the type is first used. A test pins the hashes [below](#check-values).
 - **`IntegerCore`:** per channel the prediction history and the 16 slots of D and E, and the LFE history. `Decode` turns a frame's planes into 24-bit planes.
 - **`IntegerSynthesis`:** the two filter banks, as static kernels over spans.
-- **`DownmixReversal`:** the factors of a frame's sets and the reversal over planes.
-- **`XllFrameDecoder`:** two calls at the seam: `AddCore` before stage 5, `Reverse` between stages 5 and 6. Without a channel with flag 0 and without an embedded downmix neither does anything.
+- **`XllFrameDecoder`:** two steps at the seam: `AddCore` before stage 5, and `ReverseDownmix`, the factors of a frame's sets and the reversal over the planes, between stages 5 and 6. Without a channel with flag 0 and without an embedded downmix neither does anything.
 
 ### Generated data
 
@@ -318,10 +317,11 @@ What the core carries from frame to frame:
 | 5.0, 96 kHz | 60 | 1, 4 | 0, 3 | 0 |
 | 7.1 | 100 | 5, 18 | 9, more than 60 | 0 |
 
-  - The rule is never too short. It is sometimes long, up to more than half a second. That costs measured time, not correctness.
-- **A file cut at its start:** the first frames are wrong in the same way, and nothing shows it. All three real files set HFLAG in every frame, the first one too, so the flag tells nothing. The first samples are written and measured, as the float decoder does. The format's page says that a stream cut out of a longer one is not lossless in its first frames.
-  - **Checked again with the decoder as built** on two real files: cut at eight places, the wrong samples of the core channels ended within 16 frames, and the channels coded as they are were exact from the first sample; with a frame damaged at seven places per file, no sample outside the withheld span differed from the whole file.
-- **FFmpeg's first frame:** at the start of some streams of several channel sets FFmpeg logs "Forcing XLL recovery mode" and writes only the core, with silence in the added channels (observed; its reason is not known, and its source was not consulted). The analyzer decodes the frame. In the one real file where this shows, the added channels, which depend on no core, hold the values the analyzer's core channels hold there.
+  - The rule is never too short. It is often long: in 250 lost frames of a 7.1 file of 24 bits it left out a median of 0.9 s and at most 2.13 s. That costs measured time, not correctness.
+- **A file cut at its start:** the first samples are wrong in the same way. Cut exactly at the start of a unit, nothing shows it: all seven real files decoded set HFLAG in every frame, the first one too. Those samples are written and measured, as the float decoder does, and the format's page says that a stream cut out of a longer one is not lossless at its start.
+- **A session that starts after a loss** (bytes in front of the first unit that are no audio, or a stream that damage started anew) is told so, like the float core's: the samples are written, and left out of the measurements until every subband is known.
+  - **Measured** on random cuts at unit starts of seven real files: the wrong samples ended within 12,992 (25 frames of 512, 0.27 s; 9,087 at 96 kHz), with medians of 960 to 4,682. The filter bank accounts for 480 of them, the subband prediction for the rest: where no subband was predicted in the first subframe, no more than 480 were wrong. FFmpeg needs as long.
+- **FFmpeg's first frame:** at the start of some streams of several channel sets FFmpeg logs "Forcing XLL recovery mode" and writes only the core, with silence in the added channels (observed; its reason is not known, and its source was not consulted). The analyzer decodes the frame. In the one real file where this shows, the added channels, which depend on no core, hold the values the analyzer's core channels hold there, but for a difference of 1 in a few samples of one file.
 - **A unit whose band CRC fails:** written and left out of the measurements as "checksum failed", itself alone, since the band CRC does not cover the core.
 - **A unit whose container check fails:** the same, and also the output after it that depends on the core's state, by the two rules above.
 
@@ -395,26 +395,21 @@ These values come from the experiment's model, whose samples were compared with 
 - **Encoder:** step 1's `dts_xll_encoder.py` gains a core. The core frames come from `dts_coded.py`. The residual needs the integer core, so the scripts get their own in Python (`dts_integer_core.py`), written from this design and sharing nothing with the C# code.
 - **Two witnesses:** the source samples, which the lossless output must equal, and FFmpeg's output. The script asserts both when it makes a fixture; the manifest carries the MD5 of the samples.
 - **A second kind,** with residuals of 0: the output is the core itself, so an error in the scripts' own core cannot cancel.
-- **Fixtures** (`tests/fixtures/dts/xll-core/`, 2 to 8 frames each):
-  - the core alone: each ABITS, RATE 31, ADJ, transients, prediction across frames with HFLAG 0 and 1, prediction on a subband without bits and on a vector, joint intensity coding, both FILTS, loud slots, clipping;
-  - 96 kHz with and without an LFE channel;
-  - AMODE 0, 2, 5, 8 and 9, a set of two channels of a 3/2 core, the side pair, mixed residual flags under an order that is not its own inverse;
-  - 16, 20 and 24 bits, 14 in 16, least significant parts with an adjustment;
-  - two sets with an embedded downmix: random coefficients and scales, a coefficient of 0, the tie of [the table above](#where-ffmpeg-and-c9-differ), three sets without a downmix;
-  - one stream for each line of [Refused](#refused);
-  - damage: a bad lossless frame between good ones, a lost core frame with and without a prediction after it, a stream cut at its start.
+- **Fixtures built** (`tests/fixtures/dts/xll-coded/`): stereo of 24 and 16 bits, 5.1, 7.1 with an embedded downmix, a core past 24 bits, units with damaged headers, a core with subband prediction, joint intensity coding and frames with HFLAG 0 at 48 and 96 kHz (also in MP4), and streams the decoder refuses.
+- **Fixtures planned:** the core alone for each ABITS, RATE 31, ADJ, transients, both FILTS, loud slots and clipping (`crosscheck_dts_core.py` covers random frames); an LFE channel at 96 kHz; AMODE 0, 2, 8 and 9 and mixed residual flags; 20 bits, 14 in 16 and least significant parts beside a core; the tie of [the table above](#where-ffmpeg-and-c9-differ) and three sets; one stream for each line of [Refused](#refused) (`DtsLosslessSupportTests` covers the conditions).
 
 ### Unit tests
 
-- The [check values](#check-values).
-- `IntegerCore` against the fixtures with residuals of 0.
-- The rule for a known history, on hand-built planes.
-- `DecoderWorkTests`: 7.1 with silence, 5.1 with prediction in every subband, 96 kHz.
+- The [check values](#check-values), and the core of committed fixtures against FFmpeg's samples (`DtsIntegerCoreTests`).
+- The rules after a loss (`MeasuredBoundTests`): lost units, a damaged core header, a failed container check and a cut start, with the number of samples left out.
+- `DecoderWorkTests`: 7.1 with silence, and streams with a 5.1 core.
+- Planned there: prediction in every subband and 96 kHz.
 - `DecoderDeterminismTests` does not apply (no floating point in the kernels), but the hashes above run on every platform and in the NativeAOT build.
 
 ### Real files, private
 
-- `check_dts_hd_samples.py` compares the three files with FFmpeg bit for bit, from the first sample to the last whole frame, and two cuts of each for the rule after a loss.
+- `check_dts_hd_samples.py` compares the real files with FFmpeg bit for bit, from the first sample to the last whole frame.
+- Planned: cuts of each, for the rule after a loss.
 - Neither the files nor their samples enter a repository.
 
 ### CI
@@ -430,7 +425,7 @@ After step 1's third pull request. Lines without fixtures and goldens.
 
 1. **The integer core** (decoder 550, tests 350, scripts 500). `CoreTables`, `IntegerSynthesis`, `IntegerCore`, the generated tables with D.9 and D.11, `measure_dts_core.py`, the scripts' own core, the lent index of the joint factor. Nothing uses the core yet but tests.
 2. **Core and residual** (parser 250, decoder 250, host 40, tests 400, scripts 300). Feeding, `AddCore`, channel mapping, the new refusals, state and loss, verification, work units, findings, the [format's page](../formats/dts.md), the article. The 16-bit and the 96 kHz file become exact. This changes what a stream with a core reports, so its goldens move.
-3. **The downmix reversal** (parser 100, decoder 200, tests 250, scripts 150). `DownmixReversal` and its fixtures. The 7.1 file becomes exact.
+3. **The downmix reversal** (parser 100, decoder 200, tests 250, scripts 150). The reversal and its fixtures. The 7.1 file becomes exact.
 
 ## Decisions of the lead
 
