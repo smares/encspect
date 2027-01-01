@@ -6,8 +6,8 @@ MP4 and AAC.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_mp4_fixtures.py`, `aac_block_fixtures.py`, `make_protection_fixtures.py`, `make_external_aac_fixtures.py`, `make_external_protection_fixtures.py`, `make_external_mp4_fixtures.py`, `make_external_mpeg_in_mp4_fixtures.py`, `make_ffmpeg91_aac_fixtures.py`, `import_macos_aac_fixtures.py`, `import_windows_aac_fixtures.py`.
 
-- Fixtures: 408.
-- With a manifest: 408, of which without a description: 0.
+- Fixtures: 410.
+- With a manifest: 410, of which without a description: 0.
 - Without a manifest: 0.
 
 Subfolders: [`hydrogenaudio`](hydrogenaudio/README.md).
@@ -119,7 +119,7 @@ Back to the [index of the folders](../README.md).
   - MP4Box -quiet -crypt {crypt} {clear} -out {out} on 1.5 s of a 440/660 Hz tone, with the test key and key ID of this script.
   - Alongside: [manifest](mp4box-cens-aac.expected.json), [report](mp4box-cens-aac.report.json), [decode golden](mp4box-cens-aac.decode.json).
 
-## Origin not recorded (374)
+## Origin not recorded (376)
 
 - [`aac-too-lavc.m4a`](aac-too-lavc.m4a): MP4; origin not recorded.
   - AAC LC with ffmpeg's signature in a fill element of its first access unit, laid out as the first access unit of tests/fixtures/aac/ffmpeg-adts.aac shows it, and a tool atom set to a libavcodec encoder ID: the atom adds to the encoder's evidence and names no writer.
@@ -397,6 +397,9 @@ Back to the [index of the folders](../README.md).
 - [`chan-mono-core.m4a`](chan-mono-core.m4a): MP4; origin not recorded.
   - AAC LC mono with a chan atom that says stereo: its access units carry no parametric stereo, so they stay mono, with a warning.
   - Alongside: [manifest](chan-mono-core.expected.json), [report](chan-mono-core.report.json), [decode golden](chan-mono-core.decode.json).
+- [`chan-pce-6-1.m4a`](chan-pce-6-1.m4a): MP4; origin not recorded.
+  - AAC LC 6.1 whose program config element holds the surround pair in the back list, so that the pair is back left and back right, with a chan atom of Core Audio's tag AAC_6_1, which names the pair beside the back center side left and side right: with a back center and one pair, both are the same pair, and no finding follows.
+  - Alongside: [manifest](chan-pce-6-1.expected.json), [report](chan-pce-6-1.report.json), [decode golden](chan-pce-6-1.decode.json).
 - [`channel-configuration-11.m4a`](channel-configuration-11.m4a): MP4; origin not recorded.
   - AAC LC at 44100 Hz in an MP4 file whose AudioSpecificConfig states channel configuration 11 (6.1, ISO/IEC 14496-3 Table 1.23 as amended): a single channel element (center), two channel pair elements (left and right, left and right surround), a single channel element (rear center) and an LFE element. The surround pair at 110 degrees is named side left and side right, as in configuration 12 (the lead's decision of 2026-12-19); FFmpeg and MediaInfo name it back.
   - Alongside: [manifest](channel-configuration-11.expected.json), [report](channel-configuration-11.report.json), [decode golden](channel-configuration-11.decode.json).
@@ -409,6 +412,9 @@ Back to the [index of the folders](../README.md).
 - [`chnl-omitted.m4a`](chnl-omitted.m4a): MP4; origin not recorded.
   - AAC LC 5.1 with a chnl box that gives ChannelConfiguration 6 but omits its sixth channel, the LFE: 5.0 against the configuration's 5.1, a warning.
   - Alongside: [manifest](chnl-omitted.expected.json), [report](chnl-omitted.report.json), [decode golden](chnl-omitted.decode.json).
+- [`chnl-pce-6-1.m4a`](chnl-pce-6-1.m4a): MP4; origin not recorded.
+  - AAC LC 6.1 whose program config element holds the surround pair in the back list, so that the pair is back left and back right, with a chnl box of ISO/IEC 23091-3's ChannelConfiguration 11, which names the pair beside the back center side left and side right: with a back center and one pair, both are the same pair, and no finding follows.
+  - Alongside: [manifest](chnl-pce-6-1.expected.json), [report](chnl-pce-6-1.report.json), [decode golden](chnl-pce-6-1.decode.json).
 - [`chnl-positions.m4a`](chnl-positions.m4a): MP4; origin not recorded.
   - AAC LC stereo with a chnl box that lists a speaker position per channel (0, left front, and 1, right front) and an object count of 0.
   - Alongside: [manifest](chnl-positions.expected.json), [report](chnl-positions.report.json), [decode golden](chnl-positions.decode.json).

@@ -40,7 +40,7 @@ import zlib
 import joint_stereo
 from mp4_boxes import (
     Bits, Box, Track, asc, box, chan, chnl, cpe, data_atom, dinf, elst, esds, freeform, fullbox, ftyp, hdlr, ilst_meta, interleave, item, mdhd, meta_hdlr, movie, mp4a,
-    mvhd, pce_5_1, raw_data_block, rate_index, sbgp, sgpd_roll, stco, stsc, stsd, stsz, stts, text_item, tkhd, u8, u16, u32, u64, udta, units, write,
+    mvhd, pce_5_1, pce_6_1, raw_data_block, rate_index, sbgp, sgpd_roll, stco, stsc, stsd, stsz, stts, text_item, tkhd, u8, u16, u32, u64, udta, units, write,
 )
 
 ROOT = pathlib.Path(__file__).resolve().parents[2] / "tests" / "fixtures"
@@ -130,6 +130,12 @@ def plain(name, description, config, layout, codec, rate, channels, mode, sample
         manifest["crosscheck"]["ffprobe"] = "ffprobe" not in skip
         manifest["crosscheck"]["mp4box"] = "mp4box" not in skip
     return name, data, manifest
+
+
+def with_layout(layout, fixture):
+    """A fixture of plain() whose stream names other speakers than its layout name does."""
+    fixture[2]["streams"][0]["channel_layout"] = layout
+    return fixture
 
 
 def he_aac_configs():
@@ -234,6 +240,14 @@ def channel_layouts():
               fields={CHAN: "6.1 (front center, front left, front right, side left, side right, back center, LFE)",
                       ASC + "/Channel Configuration": "11 (6.1: center, left/right, left/right surround, rear center, LFE)"},
               skip={"faad": "faad 2.11.2 decodes no raw data block of a channel configuration 11 file and prints nothing (observed as a black box).", "faad_trace": "faad 2.11.2 decodes no raw data block of a channel configuration 11 file and prints nothing (observed as a black box)."}),
+        *[with_layout(FFPROBE_6_1, plain(f"{kind}-pce-6-1", "AAC LC 6.1 whose program config element holds the surround pair in the back list, so that the pair is back left and back right, "
+                f"with {box_text}, which names the pair beside the back center side left and side right: with a back center and one pair, both are the same pair, and no "
+                "finding follows.", asc(2, 44100, 0, pce=pce_6_1), "6.1", lc, 44100, 7, "7 channels", samples=units("6.1", 20), findings=[], extra=[box],
+                fields={path: AAC_6_1, ASC + "/Program Config Element": "7 channels"}, faad="LC AAC", faad_channels=0, skip=skip))
+          for kind, box_text, box, path, skip in (
+              ("chan", "a chan atom of Core Audio's tag AAC_6_1", chan(TAG_AAC_6_1), CHAN, None),
+              ("chnl", "a chnl box of ISO/IEC 23091-3's ChannelConfiguration 11", chnl(defined=11), CHNL,
+               {"mp4box": "MP4Box 2.2 reports \"not enough bytes in box chnl\" and skips the box (observed), so its box list lacks it."}))],
         plain("chnl-defined", "AAC LC 5.1 with a chnl box that gives ISO/IEC 23091-3's ChannelConfiguration 6 (C L R Ls Rs LFE) and omits "
               "no channel.", five, "5.1", lc, 48000, 6, "5.1", samples=units("5.1", 20), findings=[], extra=[chnl(defined=6)],
               fields={CHNL: AAC_5_1, CHNL + "/Defined Layout": "6 (" + AAC_5_1 + ")", CHNL + "/Omitted Channels": "0x0000000000000000"},
