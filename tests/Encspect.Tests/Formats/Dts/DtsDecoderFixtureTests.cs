@@ -165,6 +165,69 @@ public class DtsDecoderFixtureTests
         Assert.DoesNotContain(report.Findings, f => f.Code is "decode.frame-invalid" or "decode.failed" or "parse.failed");
     }
 
+    // One tone per channel: the order and names of the seven channels, and a surround pair from which the center surround is taken out (docs/design/lossy-decoders.md, "DTS XCh").
+    // The fixture's PCMR has the ES flag clear or set; the analyzer takes it out either way.
+    [Theory]
+    [InlineData("dts/xch-tones.dts")]
+    [InlineData("dts/xch-not-es.dts")]
+    public void EachChannelOfA61StreamCarriesItsOwnTone(string name)
+    {
+        var sink = new VorbisStreams.RecordingSink();
+        using FileStream stream = File.OpenRead(Path.Combine(Fixtures.FixtureDirectory, name));
+        Report report = Analyzer.CreateDefault().Analyze(Path.GetFileName(name), stream, new AnalysisOptions { Decoding = new DecodeOptions { Output = _ => sink } });
+
+        Assert.Equal(
+            [Speaker.FrontCenter, Speaker.FrontLeft, Speaker.FrontRight, Speaker.SideLeft, Speaker.SideRight, Speaker.BackCenter, Speaker.LowFrequency],
+            Assert.Single(report.Streams).ChannelLayout!);
+        // The subbands 1, 3, 5, 7, 9 and 11 of 750 Hz each; the first frame is the filter bank's start.
+        double[] frequencies = [1125, 2625, 4125, 5625, 7125, 8625];
+        for (int channel = 0; channel < frequencies.Length; channel++)
+        {
+            float[] samples = [.. sink.Blocks.SelectMany(b => b.Channels[channel]).Skip(1024)];
+            double[] levels = [.. frequencies.Select(f => Level(samples, f))];
+            Assert.True(levels[channel] > 5e-3, $"channel {channel} has no tone of its own");
+            Assert.All(levels.Where((_, i) => i != channel), level => Assert.True(level < levels[channel] / 1000, $"channel {channel} holds another channel's tone"));
+        }
+    }
+
+    private static double Level(float[] samples, double frequency)
+    {
+        double cosine = 0;
+        double sine = 0;
+        for (int i = 0; i < samples.Length; i++)
+        {
+            cosine += samples[i] * Math.Cos(2 * Math.PI * frequency * i / 48000);
+            sine += samples[i] * Math.Sin(2 * Math.PI * frequency * i / 48000);
+        }
+
+        return 2 * Math.Sqrt((cosine * cosine) + (sine * sine)) / samples.Length;
+    }
+
+    // A damaged XCh frame is a gap in a stream that keeps its seven channels, also at the start of the file; where none of the first four frames holds XCh, the core is decoded.
+    [Theory]
+    [InlineData("dts/xch-lost-frame.dts", 7, 1024)]
+    [InlineData("dts/xch-lost-start.dts", 7, 2048)]
+    public void AFrameWithoutItsXchIsAGapOfASixOneStream(string name, int channels, int lost)
+    {
+        using FileStream stream = File.OpenRead(Path.Combine(Fixtures.FixtureDirectory, name));
+        var options = new AnalysisOptions { Decoding = new DecodeOptions { Measure = new MeasureOptions() } };
+        StreamInfo info = Assert.Single(Analyzer.CreateDefault().Analyze(Path.GetFileName(name), stream, options).Streams);
+        Assert.Equal(channels, info.Channels);
+        StreamMeasurements m = Assert.IsType<StreamMeasurements>(info.Measurements);
+        Assert.Equal(lost, m.LostSamples);
+        Assert.Equal(info.Samples, m.Samples + m.LostSamples + m.WithheldSamples);
+    }
+
+    [Fact]
+    public void AStreamThatFindsNoXchAtItsStartIsDecodedAsItsCore()
+    {
+        using FileStream stream = File.OpenRead(Path.Combine(Fixtures.FixtureDirectory, "dts/xch-lost-long-start.dts"));
+        var options = new AnalysisOptions { Decoding = new DecodeOptions { Measure = new MeasureOptions() } };
+        IReadOnlyList<StreamInfo> streams = Analyzer.CreateDefault().Analyze("long.dts", stream, options).Streams;
+        Assert.Equal([6, 7], streams.Select(s => s.Channels));
+        Assert.Equal(5 * 1024, streams[0].Measurements!.Samples);
+    }
+
     [Theory]
     [MemberData(nameof(Names))]
     public void DecodingAddsWhatTheDecodeGoldenHolds(string name)
