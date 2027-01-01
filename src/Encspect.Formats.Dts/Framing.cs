@@ -204,10 +204,10 @@ internal static class Framing
     }
 
     // The largest distance from one core frame's start to the next that zero padding can fill: the largest frame (FSIZE + 1, 5.4.2) in the 16-bit forms.
-    public const int MaxPaddedSpacing = 16384;
+    public const int MaxFrameSpacing = 16384;
 
     // Where the unit after unit starts when only zero bytes, more than a chain takes between frames (MaxZeroBytesBetweenFrames), lie between them: the next core frame of
-    // the stream, at most MaxPaddedSpacing after unit starts, or -1. Streams that keep their frames at a constant distance pad them with zeros, which a chain and
+    // the stream, at most MaxFrameSpacing after unit starts, or -1. Streams that keep their frames at a constant distance pad them with zeros, which a chain and
     // the stream accept only where that distance holds; a unit with extension substreams has its own sizes and is not padded. The zeros read count against budget.
     public static long PaddedNext(BlockCache cache, long position, UnitInfo unit, long end, CrcBudget? budget = null)
     {
@@ -217,8 +217,8 @@ internal static class Framing
             return -1;
         }
 
-        long next = cache.ZeroRunEnd(after, Math.Min(end, position + MaxPaddedSpacing + 1));
-        if (next - after <= MaxZeroBytesBetweenFrames || next - position > MaxPaddedSpacing || next >= end || (budget is not null && !budget.TryCharge((int)(next - after)))
+        long next = cache.ZeroRunEnd(after, Math.Min(end, position + MaxFrameSpacing + 1));
+        if (next - after <= MaxZeroBytesBetweenFrames || next - position > MaxFrameSpacing || next >= end || (budget is not null && !budget.TryCharge((int)(next - after)))
             || UnitAt(cache, next, end, true, budget) is not { } following || following.Count != 0 || !following.First.Continues(unit.First))
         {
             return -1;

@@ -147,12 +147,23 @@ public class Iec61937Tests
     }
 
     [Fact]
+    public void ASampleStartInsideABurstIsSkippedToTheNextBurst()
+    {
+        Report report = Analyze(Fixture("built-iec61937-ac3-after-cut-burst.wav"));
+        Assert.Equal("AC-3", Assert.Single(report.Streams).Codec);
+        Node bursts = Fixtures.Resolve(report.Root, "RIFF/Data Chunk/IEC 61937 Bursts").Single();
+        Assert.Equal(5, bursts.Value?.AsInteger());
+    }
+
+    [Fact]
     public void SilenceBeforeTheFirstBurstIsSkippedUpToABound()
     {
         byte[] bursts = Samples("built-iec61937-ac3.wav");
         Assert.Equal("AC-3", Assert.Single(Analyze(Wave([.. new byte[4000], .. bursts])).Streams).Codec);
         Assert.Equal("PCM", Assert.Single(Analyze(Wave([.. new byte[(1 << 20) + 4096], .. bursts])).Streams).Codec);
-        Assert.Equal("PCM", Assert.Single(Analyze(Wave([1, 0, 0, 0, .. bursts])).Streams).Codec);
+        // Samples that are not zero are the rest of a burst up to 64 KiB of them, and no further.
+        Assert.Equal("AC-3", Assert.Single(Analyze(Wave([1, 0, 0, 0, .. bursts])).Streams).Codec);
+        Assert.Equal("PCM", Assert.Single(Analyze(Wave([.. Enumerable.Repeat((byte)1, (1 << 16) + 4096), .. bursts])).Streams).Codec);
     }
 
     [Fact]

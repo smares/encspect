@@ -54,13 +54,14 @@ public sealed class DtsParser : IFormatParser
         return new SniffResult(found == start ? 93 : 50, found, units, verified, End: chainEnd);
     }
 
-    // Whether a chain of frames starts at the start of the data, after any zero bytes (a stream in the samples of a PCM file, perhaps after silence):
-    // the evidence of class 93, looked for at that one place and nowhere further in.
+    // Whether a chain of frames starts at the start of the data (a stream in the samples of a PCM file): after any zero bytes, up to SniffLimit of them (silence before the
+    // stream), and at most the largest core frame after those (the rest of a frame that a capture or a cut starts inside). Nowhere further in, so that samples that
+    // hold a stream later on stay samples.
     internal static bool StartsWithChain(ByteReader reader)
     {
         var cache = new BlockCache(reader);
         long start = cache.ZeroRunEnd(reader.Start, Math.Min(reader.End, reader.Start + SniffLimit));
-        return start < reader.End && FindChain(cache, start, start + 1, reader.End, new CrcBudget()) == start;
+        return start < reader.End && FindChain(cache, start, Math.Min(reader.End, start + Framing.MaxFrameSpacing), reader.End, new CrcBudget()) >= 0;
     }
 
     private static (int Units, int Verified, long End) CountChain(BlockCache cache, long position, long end)

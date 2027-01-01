@@ -65,7 +65,7 @@ Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. Every fol
 - [`tak`](tak/README.md): 58 fixtures, 55 without a description. TAK.
 - [`truehd`](truehd/README.md): 91 fixtures, 39 without a description. Dolby TrueHD and MLP.
 - [`tta`](tta/README.md): 75 fixtures, 28 without a description. TTA.
-- [`wav`](wav/README.md): 304 fixtures, 253 without a description. WAV, Wave64 and AIFF.
+- [`wav`](wav/README.md): 307 fixtures, 253 without a description. WAV, Wave64 and AIFF.
 - [`wav/hydrogenaudio`](wav/hydrogenaudio/README.md): 2 fixtures. Files of the HydrogenAudio decoder test packs (MIT; copyright HydrogenAudio) whose cases no other fixture covers.
 - [`wavpack`](wavpack/README.md): 205 fixtures, 101 without a description. WavPack.
 - [`wavpack/damaged-units`](wavpack/damaged-units/README.md): 2 fixtures. Files whose stored checksum of one unit was changed, so that unit fails its check while its data stays intact (docs/design/damaged-units.md).

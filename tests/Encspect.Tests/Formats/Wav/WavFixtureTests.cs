@@ -303,6 +303,7 @@ public class WavFixtureTests
     [InlineData("wav/built-dts-in-pcm-14le.wav")]
     [InlineData("wav/built-dts-in-pcm-16be.wav")]
     [InlineData("wav/built-dts-in-pcm-after-silence.wav")]
+    [InlineData("wav/built-dts-in-pcm-after-cut-frame.wav")]
     public void ADtsStreamInPcmSamplesIsReadAsDts(string name)
     {
         Report report = Fixtures.AnalyzeMpeg(name);
@@ -316,6 +317,15 @@ public class WavFixtureTests
         Node data = report.Root.Children.Single().Children.Single(c => c.Name == "Data Chunk");
         Assert.Equal(NodeKind.Detail, data.Kind);
         Assert.Contains(data.Children, c => c.Name == "DTS" && c.Kind == NodeKind.Stream);
+    }
+
+    // Samples that hold DTS frames further in than a core frame is long after their start are samples.
+    [Fact]
+    public void PcmWithDtsFramesFurtherInStaysPcm()
+    {
+        Report report = Fixtures.AnalyzeMpeg("wav/built-pcm-with-late-dts.wav");
+        Assert.Equal("PCM", Assert.Single(report.Streams).Codec);
+        Assert.DoesNotContain(report.Findings, f => f.Code == "wav.dts-in-pcm");
     }
 
     // The sync rule: a sync word alone is no stream.
