@@ -595,7 +595,7 @@ The first DTS extension decoder, a follow-up of the core's. From ETSI TS 102 114
 
 - **Parser today:** finds XCh and reads its frame header and audio header; its subframes are not read. It reports the stream as DTS-ES with seven channels, the surround pair as the side pair.
 - **Parser added:** the subframe walk reads XCh's subframes after the core's, with the same code and one channel more in the lent buffers. Its side information joins "Coded Bandwidth", "Block Switching" and the other per-channel figures, and the survey of [coding-graphs.md](coding-graphs.md#the-survey) is updated.
-- **Lossless:** the integer core and DTS-HD Master Audio over an XCh core are the next step.
+- **Lossless:** the integer core decodes XCh's channel for DTS-HD Master Audio over a 6.1 core ([dts-xll-core.md](dts-xll-core.md#decisions-of-the-lead)).
 - **Decoder added:** the core's reconstruction for the extension channel (its own synthesis history and prediction state), then the downmix is taken out of the surround pair: Ls = Lsdm - Cs / √2 and Rs = Rsdm - Cs / √2, on the floats, before they reach the sink.
 - **Output:** seven channels (six without LFE) in the order and with the speaker names the stream reports today: the arrangement's channels, Cs, then LFE.
 
@@ -633,7 +633,7 @@ The first DTS extension decoder, a follow-up of the core's. From ETSI TS 102 114
 ### Lossless and high resolution streams with an XCh core
 
 - **Which streams change:** every stream whose core frames carry XCh decodes to 5.1 (or less) today and to 6.1 after: DTS-ES, DTS-HD High Resolution with XCh and XBR (XBR stays undecoded), and DTS-HD Master Audio over a 6.1 core.
-- **DTS-HD Master Audio:** lossless decoding over an XCh core is the next step: the integer core gains the channel. Until then a stream whose sets are coded against the core is decoded as its 6.1 core, with `dts.lossless-not-decoded`; sets that need no core are decoded losslessly.
+- **DTS-HD Master Audio:** sets coded against an XCh core are decoded over the integer core, which holds the center surround as one more channel; sets that need no core are decoded without it.
 - **The integer core** keeps Cs in the surround pair, as the lossless extension was coded against it; only the float output takes it out.
 
 ### Checks
