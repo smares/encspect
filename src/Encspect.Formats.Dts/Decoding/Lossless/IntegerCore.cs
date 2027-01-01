@@ -59,6 +59,14 @@ internal sealed class IntegerCore
         _slot = 0;
     }
 
+    // The histories of one primary channel back to 0, for a channel that a frame did not hold.
+    public void Forget(int channel)
+    {
+        Array.Clear(_predictionHistory, channel * Bands * Order, Bands * Order);
+        Array.Clear(_synthesisHistory, channel * Slots * 2 * _size, Slots * 2 * _size);
+        Array.Clear(_carried, channel * _size, _size);
+    }
+
     // The work of a frame of blocks slots, to be charged before Decode.
     public long Units(int blocks)
     {
@@ -68,30 +76,32 @@ internal sealed class IntegerCore
     }
 
     // Reconstructs the frame of lent into output, channel c at c * stride, and returns the samples of each channel: 32 for each slot, 64 at twice the sampling frequency.
+    // channels: the primary channels the frame holds, the first ones, where it does not hold them all; the others are left as they are, and so is their output.
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
-    public int Decode(SampleBuffers lent, Span<int> output, int stride)
+    public int Decode(SampleBuffers lent, Span<int> output, int stride, int? channels = null)
     {
+        int held = channels ?? _primary;
         int planes = _primary + (_hasLfe ? 1 : 0);
-        (int subframes, int blocks) = Check(lent);
+        (int subframes, int blocks) = Check(lent, held);
         int samples = blocks * _size;
         if (stride < samples || output.Length < planes * stride)
         {
             throw new ArgumentException("The output does not hold the frame", nameof(output));
         }
 
-        for (int channel = 0; channel < _primary; channel++)
+        for (int channel = 0; channel < held; channel++)
         {
             Reconstruct(lent, channel, subframes);
         }
 
-        JointIntensity(lent, subframes);
+        JointIntensity(lent, held, subframes);
         ReadOnlySpan<int> header = lent.Channel(0)[..LentLayout.HeaderInts];
         ReadOnlySpan<int> taps = _isDoubled ? CoreTableData.Wide : header[5] != 0 ? CoreTableData.Perfect : CoreTableData.NonPerfect;
         Span<int> slot = stackalloc int[Bands];
         for (int t = 0; t < blocks; t++)
         {
             _slot = (_slot + Slots - 1) % Slots;
-            for (int channel = 0; channel < _primary; channel++)
+            for (int channel = 0; channel < held; channel++)
             {
                 for (int n = 0; n < Bands; n++)
                 {
@@ -104,18 +114,19 @@ internal sealed class IntegerCore
 
         if (_hasLfe)
         {
-            Lfe(lent.Channel(_primary), subframes, output.Slice(_primary * stride, samples));
+            // The walk puts the LFE channel's values behind the channels its header counts.
+            Lfe(lent.Channel(header[0]), subframes, output.Slice(_primary * stride, samples));
         }
 
         return samples;
     }
 
     // The slots of the frame in lent, for Units.
-    public int Blocks(SampleBuffers lent) => Check(lent).Blocks;
+    public int Blocks(SampleBuffers lent, int? channels = null) => Check(lent, channels ?? _primary).Blocks;
 
     // The frame is the stream's: its channels, its planes' size and its subframe lengths, which the walker writes alike to every plane. The other values it stores are within
     // their tables, since it refuses a frame that has one outside (ABITS, the scale factor indexes), so nothing is checked again.
-    private (int Subframes, int Blocks) Check(SampleBuffers lent)
+    private (int Subframes, int Blocks) Check(SampleBuffers lent, int held)
     {
         int planes = _primary + (_hasLfe ? 1 : 0);
         if (lent.IsEmpty || lent.Channels < planes || lent.Stride < LentLayout.HeaderInts)
@@ -126,7 +137,7 @@ internal sealed class IntegerCore
         ReadOnlySpan<int> header = lent.Channel(0)[..LentLayout.HeaderInts];
         int subframes = header[1];
         bool hasLfe = header[14] != 0;
-        if (header[0] != _primary || (_hasLfe && !hasLfe) || subframes < 1 || lent.Stride < LentLayout.Stride(subframes))
+        if (header[0] < held || header[0] > _primary || (_hasLfe && !hasLfe) || subframes < 1 || lent.Stride < LentLayout.Stride(subframes))
         {
             throw new InvalidDataException("The frame's channels are not the stream's");
         }
@@ -258,13 +269,13 @@ internal sealed class IntegerCore
 
     // C.3.4: the subbands above a channel's own that it copies from its source channel, scaled by the factor of the index (D.3).
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
-    private void JointIntensity(SampleBuffers lent, int subframes)
+    private void JointIntensity(SampleBuffers lent, int held, int subframes)
     {
-        for (int channel = 0; channel < _primary; channel++)
+        for (int channel = 0; channel < held; channel++)
         {
             ReadOnlySpan<int> plane = lent.Channel(channel);
             int source = plane[4] - 1;
-            if (source < 0 || source >= _primary || source == channel)
+            if (source < 0 || source >= held || source == channel)
             {
                 continue;
             }

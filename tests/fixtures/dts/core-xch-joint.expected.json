@@ -42,7 +42,12 @@
  "fields": {
   "DTS/Statistics/Stereo Coding/Intensity stereo": "4 frames (100.0%)"
  },
- "findings": [],
+ "findings": [
+  [
+   "dts.xch-without-es-flag",
+   "PCMR"
+  ]
+ ],
  "crosscheck": {
   "ffprobe": true,
   "decode": true,

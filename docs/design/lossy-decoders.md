@@ -50,7 +50,7 @@ Status: approved by the project lead on 2026-11-08, with every recommendation of
 | `opus` | SILK, CELT and hybrid, mono, stereo and the multistream mappings of RFC 7845, output at 48 kHz | packet loss concealment and forward error correction (the lead's rule); the transitions of decision 6 |
 | `ac-3` and `e-ac-3` | step 1: AC-3 (A/52); step 2: E-AC-3 (spectral extension, adaptive hybrid transform, enhanced coupling; the independent substreams, [as built](#as-built-e-ac-3)) | E-AC-3 frames at a reduced sample rate (fscod2) and AC-3 with bsid 9 and 10 (half and quarter rate): the parser notes that A/52 does not specify their bit allocation (`Ac3Analysis.cs` line 262), and no free source for it is known; the decoder-side gains of decision 9 |
 | `musepack` (new; the format parser starts no session today) | SV7 and SV8; SV4 to SV6 as libmpcdec 1.2.6 decodes them | the SV4 to SV6 streams that libmpcdec 1.2.6 refuses (the parser reads their header only) |
-| `dts` | the core, at the core rate, in all four bitstream forms | every extension (XCh, XXCH, X96, XBR, LBR, XLL): follow-ups |
+| `dts` | the core, at the core rate, in all four bitstream forms, and [XCh](#dts-xch-the-sixth-channel-of-dts-es-61) | every other extension (XXCH, X96, XBR, LBR, XLL): follow-ups |
 | `speex` | narrowband, wideband and ultra-wideband, in-band stereo | nothing |
 | `aac` and `aac-adts` | step 1: AAC LC; step 2: SBR (HE-AAC) and parametric stereo (HE-AAC v2); step 3: AAC Main and LTP (built, [As built](#as-built-aac-main-and-ltp)), ER AAC LC, LTP and LD (built, [As built](#as-built-aac-er)), ER AAC ELD with low-delay SBR (built, [As built](#as-built-aac-eld)) and frames of 960 samples (built, [As built](#as-built-aac-frames-of-960-samples)), designed in [aac-main-ltp-er.md](aac-main-ltp-er.md); step 4: USAC (Extended HE-AAC; its walk built, #447, the frequency domain core built, #453, [As built](#as-built-extended-he-aac-the-frequency-domain-core), the other tools in [usac.md](usac.md)) | SSR gain control (FDK refuses it); AAC Main with frames of 960 samples (its predictor limit is given for 1,024 lines); MPEG Surround beyond USAC's 2-1-2; DRC and loudness normalization (decision 9) |
 | `wma`, `wma-pro`, `wma-voice` | versions 1 and 2, Professional, Voice | what the parsers leave open: version 1 with variable block lengths and scale factor exponents, and version 2 at 49,048 Hz and above ([asf-wma.md](../formats/asf-wma.md): the description leaves their band lists open); Professional frames that span three packets or exceed the 32,768 bytes a decoder buffers, and what the extended header, the postprocessing transform and the dynamic range gain carry ([As built](#as-built-wma-professional), [asf-wma.md](../formats/asf-wma.md)); music superframes inside Voice and its denoise strengths 12 to 15 ([As built](#as-built-wma-voice)). Each supplement (decision 12) states whether it closes these |
@@ -577,6 +577,72 @@ A frame past a ceiling is `decode.frame-too-large`, and `MemoryTests` gets a lon
   - A decoder above it gets a speed pass before the next one starts.
 - **In absolute terms:** an hour of stereo MP3 at 44.1 kHz is about 2 × 10^10 units at the drafted weights, about 12 s at 0.6 ns a unit (**estimate**); the MPEG pull request measures it.
   - The budget counts units, not time, so those units fit under its floor of 2^35 at any speed; a decoder at the work tests' factor of 2 is slower (about 24 s), never cut.
+
+## DTS XCh: the sixth channel of DTS-ES 6.1
+
+The first DTS extension decoder, a follow-up of the core's. From ETSI TS 102 114 V1.6.1, clauses 6.1 and 6.4.
+
+### What the specification says
+
+- **Content (6.4.1):** one more channel, the center surround (Cs, directly behind), coded "using exactly the same technology as the core audio channels". The core holds a 5.1 downmix of the 6.1 signal: Cs is mixed into left surround and right surround at -3 dB "exclusively" (6.1: Lsdm = Ls + 0.7071 Cs, Rsdm = Rs + 0.7071 Cs).
+- **Place (6.4.2, Table 6-17):** at the end of the core frame, after any other extension, found by its sync word and the distance to the frame's end (XChFSIZE + 1, or XChFSIZE in old streams).
+- **Audio header (6.4.3, Table 6-18):** as the core's without SUBFS: PCHS, SUBS, VQSUB, JOINX, THUFF, SHUFF, BHUFF, SEL, ADJ, AHCRC.
+- **Subframes (6.4.4, Tables 6-19 and 6-20):** the core's side information and data arrays for the extension channel, with no SSC, PSC, DYNF or LFE of its own. The text gives no subframe or subsubframe counts for XCh; those of the core frame apply (checked by the words 0xFFFF on real files before anything is built on it).
+- **Joint intensity:** JOINX may name a channel of the core, whose subband samples the extension channel then copies.
+- **Checksums:** none over audio. AHCRC and SICRC "shall not be applied", as for the core, so the verdict does not change.
+
+### What exists, and what is added
+
+- **Parser today:** finds XCh and reads its frame header and audio header; its subframes are not read. It reports the stream as DTS-ES with seven channels, the surround pair as the side pair.
+- **Parser added:** the subframe walk reads XCh's subframes after the core's, with the same code and one channel more in the lent buffers. Its side information joins "Coded Bandwidth", "Block Switching" and the other per-channel figures, and the survey of [coding-graphs.md](coding-graphs.md#the-survey) is updated.
+- **Lossless:** the integer core decodes XCh's channel for DTS-HD Master Audio over a 6.1 core ([dts-xll-core.md](dts-xll-core.md#decisions-of-the-lead)).
+- **Decoder added:** the core's reconstruction for the extension channel (its own synthesis history and prediction state), then the downmix is taken out of the surround pair: Ls = Lsdm - Cs / √2 and Rs = Rsdm - Cs / √2, on the floats, before they reach the sink.
+- **Output:** seven channels (six without LFE) in the order and with the speaker names the stream reports today: the arrangement's channels, Cs, then LFE.
+
+### Matrixed and discrete DTS-ES
+
+- **Discrete (XCh present):** the surround channels of the core hold the downmix above, and Cs is taken out of them. The specification makes the downmix a condition of a valid XCh stream, so this does not depend on the ES flag of PCMR (Table 5-17) or on the ES downmix metadata of the Rev2 auxiliary data, which serves mixing with secondary audio. A frame with XCh and a clear ES flag has the info finding `dts.xch-without-es-flag`.
+- **XCh over an arrangement without a surround pair** (6.4.1 assumes 5.1): the core alone is decoded, since there is no pair to take Cs out of; the measurements say that the decoder outputs fewer channels than the stream has.
+- **Matrixed (the ES flag without XCh):** the stream stays 5.1. The specification gives no way to derive Cs, and deriving a channel is a player's upmix, not decoding.
+- **Black-box observation:** FFmpeg's 6.1 output on three real files is its core-only output with the extension channel taken out of the pair at 1/√2 (residual at most 5e-7 RMS).
+
+### Streams, and where XCh begins or ends
+
+- **The header's statement** (EXT_AUDIO with EXT_AUDIO_ID 0) is what a stream is grouped by, beside the channel itself. A frame whose header says XCh and that holds none belongs to the stream with XCh around it (`dts.extension-missing` names it, and the decoder loses it); one damaged frame does not split the stream.
+- **A change of the statement** in mid-stream ends the stream and starts another, with `dts.stream-changed`, as any change of configuration does: XCh that begins or ends this way is a new stream and a new decode session, also where the first frame of the new one is damaged and holds no XCh.
+- **XCh that ends in mid-stream while the header still claims it** leaves the stream at seven channels: its later frames are lost, each named by the finding.
+- **A start that cannot be read:** where the first frames claim XCh and hold none that can be **read** (not only found by its sync word), the choice of the session waits for up to four units. XCh read within them gives a 6.1 session, and the units before it are lost. Where none is read, the core's session takes those units and decodes them; XCh read after that is a change, except in a stream with a lossless extension, whose verdict and counts stay those of one stream. The same rule settles the stream's channels and speaker names, so they do not depend on one damaged frame.
+- **One wait:** the units that wait for lossless headers that can be read ([dts-xll-decoding.md](dts-xll-decoding.md)) are the same list, with one limit of four.
+
+### Loudness
+
+- The speakers are those the stream reports: Cs is the back center, weight 1.00 (behind, BS.1770-5, as for the back center of every format), and the surround pair beside it is the side pair, weight 1.41.
+- What is measured is the pair after Cs / √2 was taken out, so a sound placed in Cs counts once.
+
+### Damage and withheld samples
+
+- **XCh that cannot be read** in a frame of a 6.1 stream (no sync word where its size puts it, a header or subframe that overruns, a wrong end word): the whole frame is not decoded (a gap, with the parser's finding). The surround pair cannot be given without Cs, and a silent Cs would be concealment.
+- **A cut last frame** stays as it is today: a truncated unit gets no output.
+- **After a gap:** as for the core, 480 samples of synthesis history withheld on every channel; `PredictionBound` follows the extension channel's subbands too, and the bound of Ls and Rs adds that of Cs / √2.
+
+### Work and memory
+
+- One channel more: 22 + 112 units a sample, and 2 for the subtraction on each of the pair. `WorkPerInputByte` (9,216) covers it: a frame that holds XCh is over 96 bytes (XChFSIZE is at least 95), so at 512 samples at most about 4,600 units a byte.
+- The decoder accepts up to seven channels; one more 512-sample history.
+
+### Lossless and high resolution streams with an XCh core
+
+- **Which streams change:** every stream whose core frames carry XCh decodes to 5.1 (or less) today and to 6.1 after: DTS-ES, DTS-HD High Resolution with XCh and XBR (XBR stays undecoded), and DTS-HD Master Audio over a 6.1 core.
+- **DTS-HD Master Audio:** sets coded against an XCh core are decoded over the integer core, which holds the center surround as one more channel; sets that need no core are decoded without it.
+- **The integer core** keeps Cs in the surround pair, as the lossless extension was coded against it; only the float output takes it out.
+
+### Checks
+
+- FFmpeg as a black box on the real 6.1 files (downloaded, never committed) within the core's float bounds.
+- One fixture with a tone of its own on every channel, which fixes the output order and the speaker names against FFmpeg's.
+- Hand-built fixtures with a non-silent extension channel (plain, Huffman, block codes, prediction, vector quantization, joint intensity from a core channel), which the generator writes only as silence today; damaged and cut variants.
+- libdca reads no XCh: its output, the core's down-mix, is compared with the down-mix made again from the analyzer's channels, which checks the five core channels and that the subtraction matches 6.4.1, not Cs itself.
+- FFmpeg 8.0.1 takes Cs out of the pair only where PCMR's ES flag is set (`xch-tones` against `xch-not-es`); the analyzer always does.
 
 ## Consequences and churn
 

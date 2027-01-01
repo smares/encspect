@@ -41,8 +41,14 @@ public class DtsLosslessDecoderTests
         private readonly IncrementalHash _hash = IncrementalHash.CreateHash(HashAlgorithmName.MD5);
         private int[] _order = [];
 
+        // The channels of each session that declared itself, in order.
+        public List<int> Channels { get; } = [];
+
+        public int Sessions => Channels.Count;
+
         public IPcmSink Declare(DecodedStream stream)
         {
+            Channels.Add(stream.Format.Channels);
             IReadOnlyList<Speaker>? layout = stream.Format.ChannelLayout;
             _order = [.. Enumerable.Range(0, stream.Format.Channels).OrderBy(c => layout is null ? c : Array.IndexOf(WaveOrder, layout[c]))];
             return this;
@@ -257,6 +263,79 @@ public class DtsLosslessDecoderTests
         Assert.Equal(512, stream.Measurements!.WithheldSamples);
     }
 
+    // A unit that waits at the start keeps its container's failed check: the first Matroska cluster fails its CRC-32, and its frame is decoded once the choice is made.
+    [Fact]
+    public void AWaitingUnitKeepsItsContainersFailedCheck()
+    {
+        byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "dts/xch-unreadable.dts"));
+        int[] units = [.. Enumerable.Range(0, data.Length - 3).Where(i => data.AsSpan(i, 4).SequenceEqual(new byte[] { 0x7F, 0xFE, 0x80, 0x01 })), data.Length];
+        byte[] tracks = MatroskaBuilder.Element(0x1654AE6B, MatroskaBuilder.Element(0xAE, MatroskaBuilder.Unsigned(0xD7, 1), MatroskaBuilder.Unsigned(0x73C5, 1),
+            MatroskaBuilder.Unsigned(0x83, 2), MatroskaBuilder.Text(0x86, "A_DTS")));
+        byte[][] blocks = [.. Enumerable.Range(0, units.Length - 1).Select(i => MatroskaBuilder.SimpleBlock(1, i * 11, data[units[i]..units[i + 1]]))];
+        byte[] damaged = MatroskaBuilder.Element(0x1F43B675, MatroskaBuilder.Element(0xBF, [1, 2, 3, 4]), MatroskaBuilder.Unsigned(0xE7, 0), blocks[0]);
+        byte[] file = MatroskaBuilder.File(tracks, damaged, MatroskaBuilder.Cluster(0, blocks[1..]));
+
+        (Report report, _) = Decode("failing.mka", file);
+
+        // The frame, and the output that still depends on its state.
+        Assert.Equal(1024 + 480, Assert.Single(report.Streams).Measurements!.WithheldSamples);
+    }
+
+    // The sampling frequency of a stream is not taken from a substream header whose CRC-16 fails, and in MP4 the ddts box is not held against one taken from it: every bit of one
+    // header's first 12 bytes after the sync word, flipped alone.
+    [Theory]
+    [InlineData("dts/xll-coded/core-residual-long.dts")]
+    [InlineData("dts/xll-coded/core-residual-long-in-mp4.mp4")]
+    public void ASubstreamHeaderThatFailsItsCrcStatesNoSamplingFrequency(string name)
+    {
+        byte[] intact = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, name));
+        int header = Units(intact)[3];
+        List<int> wrong = [];
+        for (int bit = 32; bit < 128; bit++)
+        {
+            byte[] data = [.. intact];
+            data[header + (bit / 8)] ^= (byte)(0x80 >> (bit % 8));
+
+            (Report report, _) = Decode(name, data);
+
+            if (report.Streams.Any(s => s.SampleRate != 48000) || report.Findings.Any(f => f.Code == "dts.config-differs" && (f.Message.Contains("highest rate", StringComparison.Ordinal) || f.Message.Contains("FrameDuration", StringComparison.Ordinal))))
+            {
+                wrong.Add(bit);
+            }
+        }
+
+        Assert.Empty(wrong);
+    }
+
+    // No checksum covers the core that channels are built on, so a verdict of such a stream says that it is not about all of the audio.
+    [Fact]
+    public void AStreamBuiltOnTheCoreSaysSoInItsVerdict()
+    {
+        (Report report, _) = Decode("dts/xll-coded/core-residual-band-crc.dts");
+
+        ChecksumTally[] partial = [.. Assert.Single(report.Streams).Verification!.Checksums.Where(c => c.PartialReason is not null)];
+        Assert.NotEmpty(partial);
+        Assert.All(partial, c => Assert.Contains("built on the DTS core", c.PartialReason, StringComparison.Ordinal));
+        Assert.Null(Assert.Single(report.Streams).Verification!.IsVerified);
+    }
+
+    // A stream whose first bytes are no audio starts a session after a loss: every sample is written, and those the core's history reaches into are left out of the
+    // measurements as following a gap.
+    [Fact]
+    public void ASessionThatStartsAfterALossWritesEverySample()
+    {
+        const string name = "dts/xll-coded/core-residual-long.dts";
+        byte[] data = [.. Enumerable.Repeat((byte)0x55, 100), .. File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, name))];
+
+        (Report report, _) = Decode(name, data);
+
+        StreamInfo stream = Assert.Single(report.Streams);
+        Assert.Equal(stream.Samples, stream.Verification!.DecodedSamples);
+        StreamMeasurements m = stream.Measurements!;
+        Assert.Equal((m.WithheldSamples, m.WithheldSamples), (m.WithheldByReason.AfterGap, m.LeadingWithheldSamples));
+        Assert.True(m.WithheldSamples > 0);
+    }
+
     // Where the extension substreams of a stream of these start.
     private static int[] Units(byte[] data) => [.. Enumerable.Range(0, data.Length - 3).Where(i => data.AsSpan(i, 4).SequenceEqual(new byte[] { 0x64, 0x58, 0x20, 0x25 }))];
 
@@ -270,6 +349,71 @@ public class DtsLosslessDecoderTests
         Finding finding = Assert.Single(report.Findings, f => f.Code == "dts.lossless-not-decoded");
         Assert.Contains(reason, finding.Message, StringComparison.Ordinal);
         Assert.Equal(DecodeStatus.Decoded, Assert.Single(report.Streams).Verification!.Decoding);
+    }
+
+    // A core with XCh changes nothing for sets that need no core: they are decoded losslessly, and the units that waited for headers count as lost.
+    [Theory]
+    [InlineData("beside-xch-core", 6 * 1024, 0)]
+    [InlineData("beside-xch-core-headers-late", 4 * 1024, 2 * 1024)]
+    [InlineData("beside-xch-core-both-late", 2 * 1024, 4 * 1024)]
+    [InlineData("beside-xch-core-unreadable", 8 * 1024, 0)]
+    public void ALosslessStreamOverAnXchCoreIsDecodedLosslessly(string name, long measured, long lost)
+    {
+        (Report report, WaveOrderSink sink) = Decode($"dts/xll-coded/{name}.dts");
+
+        StreamInfo stream = Assert.Single(report.Streams);
+        Assert.False(stream.Verification!.IsLossy);
+        StreamMeasurements m = stream.Measurements!;
+        Assert.Equal((7, measured, lost), (m.Channels, m.Samples, m.LostSamples));
+        Assert.Equal(1, sink.Sessions);
+        // Only the units lost before the headers could be read are counted.
+        Assert.Equal(lost > 0, report.Findings.Any(f => f.Code == "dts.lossless-not-decoded"));
+        Assert.DoesNotContain(report.Findings, f => f.Message.Contains("of the DTS core", StringComparison.Ordinal));
+    }
+
+    // Sets coded against an XCh core are decoded over the 6.1 core. The units that wait at the start, for lossless headers or for XCh that can be read, wait once for
+    // both, four units at most; one whose XCh cannot be read is lost, and the samples behind it that the core's history reaches into are left out of the measurements.
+    // The sets of these fixtures were not made with the core, so their samples are compared with nothing.
+    [Theory]
+    [InlineData("beside-xch-core-residual-late", 4 * 1024, 2 * 1024, 0, "the lossless headers cannot be read")]
+    [InlineData("beside-xch-core-residual-unreadable", (3 * 1024) - 480, 5 * 1024, 480, "the core's XCh extension is missing or cannot be read")]
+    public void AStreamOverAnXchCoreWhoseSetsNeedTheCoreIsDecodedOverIt(string name, long measured, long lost, long withheld, string reason)
+    {
+        (Report report, WaveOrderSink sink) = Decode($"dts/xll-coded/{name}.dts");
+
+        StreamInfo stream = Assert.Single(report.Streams);
+        Assert.Equal(7, stream.Channels);
+        Assert.False(stream.Verification!.IsLossy);
+        StreamMeasurements m = stream.Measurements!;
+        Assert.Equal((7, measured, lost, withheld), (m.Channels, m.Samples, m.LostSamples, m.WithheldSamples));
+        Assert.Equal(1, sink.Sessions);
+        Assert.All(report.Findings.Where(f => f.Code == "dts.lossless-not-decoded"), f => Assert.Contains(reason, f.Message, StringComparison.Ordinal));
+        Assert.Contains(report.Findings, f => f.Code == "dts.lossless-not-decoded");
+    }
+
+    // A stream with a core takes one session, the lossless one or the core's, never both.
+    [Theory]
+    [InlineData("beside-xch-core")]
+    [InlineData("first-header-damaged-beside-core")]
+    [InlineData("residual-coded-beside-core")]
+    public void NoCoreSessionRunsBesideALosslessOne(string name)
+    {
+        (_, WaveOrderSink sink) = Decode($"dts/xll-coded/{name}.dts");
+
+        Assert.Equal(1, sink.Sessions);
+    }
+
+    // A stream that is still waiting for its headers when another one starts gets its session first: the sinks are in the order of the streams.
+    [Fact]
+    public void AStreamThatEndsWhileItWaitsIsDecodedBeforeTheNextOne()
+    {
+        byte[] waiting = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "dts/xll-coded/headers-damaged-all-beside-core.dts"));
+        byte[] next = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "dts/xch-tones.dts"));
+
+        (Report report, WaveOrderSink sink) = Decode("two.dts", [.. waiting, .. next]);
+
+        Assert.Equal(2, report.Streams.Count);
+        Assert.Equal([2, 7], sink.Channels);
     }
 
     // Samples beyond the storage width are confined to it, counted and left out of the measurements.

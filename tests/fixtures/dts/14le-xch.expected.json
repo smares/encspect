@@ -40,7 +40,12 @@
   }
  ],
  "fields": {},
- "findings": [],
+ "findings": [
+  [
+   "dts.xch-without-es-flag",
+   "PCMR"
+  ]
+ ],
  "crosscheck": {
   "ffprobe": true,
   "decode": true,

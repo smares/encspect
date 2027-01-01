@@ -11,6 +11,9 @@ namespace Encspect.Formats.Dts;
 // configuration of the same core and structure whatever the figures, which the stream then takes.
 internal readonly record struct StreamKey(bool HasCore, int SampleRate, int Amode, bool HasLfe, CoreExtension Extension, StreamForm Form, int Substreams, int Figures = 0, bool IsPartial = false)
 {
+    // The frame header says that XCh follows, whether or not it is found.
+    public bool ClaimsXch { get; init; }
+
     public bool Matches(StreamKey other)
     {
         if (this == other)
@@ -19,9 +22,15 @@ internal readonly record struct StreamKey(bool HasCore, int SampleRate, int Amod
         }
 
         bool sameCore = HasCore == other.HasCore
-            && (!HasCore || (SampleRate == other.SampleRate && Amode == other.Amode && HasLfe == other.HasLfe && Extension == other.Extension && Form == other.Form));
+            && (!HasCore || (SampleRate == other.SampleRate && Amode == other.Amode && HasLfe == other.HasLfe && IsSameExtension(other) && Form == other.Form));
         return sameCore && Substreams == other.Substreams && (IsPartial || other.IsPartial || (SampleRate == other.SampleRate && Figures == other.Figures));
     }
+
+    // A frame whose header says XCh and that holds none is a damaged frame of the stream with XCh, not another stream. Of two frames that hold no extension, one
+    // whose header says XCh and one whose header does not are of different streams.
+    private bool IsSameExtension(StreamKey other) => Extension == other.Extension
+        ? Extension != CoreExtension.None || ClaimsXch == other.ClaimsXch
+        : ClaimsXch && other.ClaimsXch && (Extension == CoreExtension.None || other.Extension == CoreExtension.None);
 
     // Whether both are core frames of one sampling frequency, arrangement and form, whatever their extensions and substreams are.
     public bool HasSameCore(StreamKey other) =>
@@ -55,7 +64,7 @@ internal readonly record struct StreamKey(bool HasCore, int SampleRate, int Amod
 
         if (facts.HasCore)
         {
-            return new StreamKey(true, facts.Core.SampleRate, facts.Core.Amode, facts.Core.Lff is 1 or 2, facts.Extension, facts.Form, structure, figures, isPartial);
+            return new StreamKey(true, facts.Core.SampleRate, facts.Core.Amode, facts.Core.Lff is 1 or 2, facts.Extension, facts.Form, structure, figures, isPartial) { ClaimsXch = facts.ClaimsXch };
         }
 
         AssetFacts? first = facts.Substreams.SelectMany(s => s.Assets).FirstOrDefault();
@@ -90,6 +99,7 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
     private int _firstAssetUnits;
     private IReadOnlyList<Speaker>? _layout;
     private IReadOnlyList<Speaker>? _coreLayout;
+    private bool _hasXch;
 
     public StreamKey Key => key;
 
@@ -105,8 +115,8 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
     // The units with a lossless component in the first asset.
     public long LosslessUnits { get; set; }
 
-    // The units passed by before a session could start, waiting for lossless headers that can be read: their number, the facts of the last, and of the whole ones among
-    // them the number and where the first lies.
+    // The units passed by before a session could start, waiting for lossless headers or an XCh extension that can be read: their number, the facts of the last, and of the
+    // whole ones among them the number and where the first lies, apart for those whose headers could be read.
     public int UnreadUnits { get; set; }
 
     public UnitFacts? UnreadFacts { get; set; }
@@ -114,6 +124,10 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
     public long UnreadWhole { get; set; }
 
     public long UnreadOffset { get; set; }
+
+    public long LackingXchWhole { get; set; }
+
+    public long LackingXchOffset { get; set; }
 
     // Those of a stream with a core, at most the units it waits, for a core session that takes them over.
     public List<PassedUnit> Passed { get; } = [];
@@ -143,6 +157,12 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
     }
 
     public int FirstFrame => firstFrame;
+
+    // The session took the core alone although the headers say XCh, none having been read in the first units: XCh read later starts another stream.
+    public bool IsCoreOnly { get; set; }
+
+    // The first XCh found in a stream whose earlier frames held none: the stream's channels include the center surround.
+    public void Found(CoreExtension extension) => key = key with { Extension = extension };
 
     public HashSet<DtsAnalysis.Region> Regions { get; } = [];
 
@@ -311,7 +331,8 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
                 }
             }
 
-            foreach (AssetFacts asset in facts.Substreams.SelectMany(s => s.Assets))
+            // As above: a header that fails its CRC-16 states no sampling frequency either.
+            foreach (AssetFacts asset in facts.Substreams.Where(s => s.IsCrcValid).SelectMany(s => s.Assets))
             {
                 _extensionRate = Math.Max(_extensionRate, StreamKey.RateOf(asset));
             }
@@ -340,6 +361,14 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
         }
 
         CrcErrors += facts.HasCrcMismatch ? 1 : 0;
+        // The speakers are those of the first unit, or of the first that holds XCh: a damaged frame does not set them.
+        if (facts.Extension == CoreExtension.Xch && !_hasXch)
+        {
+            _hasXch = true;
+            _layout = null;
+            _coreLayout = null;
+        }
+
         if (facts.Substreams.All(s => s.Assets.All(a => a.AreFiguresKnown)))
         {
             _layout ??= LayoutOf(facts);
@@ -684,4 +713,4 @@ internal static class Profile
 }
 
 // A unit a stream with a core passed by while it waited for lossless headers it could read, with what a core session needs to take it over.
-internal sealed record PassedUnit(UnitFacts Facts, byte[]? Packed, UnitLayout Layout, DtsAnalysis.Region Region, bool FailsContainerCheck, bool FollowsGap);
+internal sealed record PassedUnit(UnitFacts Facts, byte[]? Packed, UnitLayout Layout, DtsAnalysis.Region Region, bool FailsContainerCheck, bool FollowsGap, bool ReadsXch);

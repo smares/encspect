@@ -42,7 +42,7 @@ public partial class MeasuredBoundTests(ITestOutputHelper output)
         new("E-AC-3", "e-ac-3", OwnChecks, ["ac3/external-ffmpeg-eac3-stereo-96k.eac3", "ac3/external-*.eac3", "ac3/eac3-*.eac3"]),
         new("E-AC-3 transients", "e-ac-3", OwnChecks, ["ac3/eac3-signal-transient.eac3"]),
         new("E-AC-3 enhanced coupling", "e-ac-3", OwnChecks, ["ac3/eac3-signal-ecpl.eac3"]),
-        new("DTS", "dts", [DamageKind.LostUnit, DamageKind.ZeroedUnit], ["dts/external-ffmpeg-stereo-44k-256k.dts", "dts/external-*.dts", "dts/subframes-*.dts", "dts/core-*.dts", "dts/amode-*.dts"]),
+        new("DTS", "dts", [DamageKind.LostUnit, DamageKind.ZeroedUnit], ["dts/external-ffmpeg-stereo-44k-256k.dts", "dts/external-*.dts", "dts/subframes-*.dts", "dts/core-*.dts", "dts/amode-*.dts", "dts/xch-coded.dts", "dts/xch-tones.dts"]),
         new("DTS in Matroska", "dts", [DamageKind.LostPacket, DamageKind.FailedPacket], ["matroska/external-mkvmerge-dts.mka", "matroska/external-ffmpeg-dts-51.mka", "matroska/dts-frames.mka"]),
         // The lossless extension's streams with band data CRC-16 words, which show a damaged frame.
         new("DTS-HD Master Audio lossless", "dts-xll", OwnChecks, ["dts/xll-coded/long-band-crc.dts"]),
@@ -239,6 +239,15 @@ public partial class MeasuredBoundTests(ITestOutputHelper output)
     [InlineData("asf/external-windows-wmavoice-cbr-mono-8k-8-speech.wma", "wma-voice", DamageKind.LostPacket, 0, 0)]
     [InlineData("asf/external-windows-wmavoice-cbr-mono-8k-8-noise.wma", "wma-voice", DamageKind.LostPacket, 0, 0)]
     [InlineData("asf/external-windows-wmavoice-cbr-mono-16k-16.wma", "wma-voice", DamageKind.LostPacket, 0, 0)]
+    // DTS-HD Master Audio over a core with subband prediction: a lost core frame leaves the core's histories in doubt, at 48 kHz and (twice the samples to settle) at 96 kHz,
+    // one frame without predictor history and a joint subband among them; and a packet that fails its container's check.
+    [InlineData("dts/xll-coded/core-residual-long.dts", "dts-xll", DamageKind.LostUnit, 1, 0)]
+    [InlineData("dts/xll-coded/core-residual-long.dts", "dts-xll", DamageKind.LostUnit, 5, 0)]
+    [InlineData("dts/xll-coded/core-residual-long.dts", "dts-xll", DamageKind.LostUnit, 11, 0)]
+    [InlineData("dts/xll-coded/core-residual-long-96k.dts", "dts-xll", DamageKind.LostUnit, 5, 0)]
+    [InlineData("dts/xll-coded/core-residual-long-96k.dts", "dts-xll", DamageKind.LostUnit, 13, 0)]
+    [InlineData("dts/xll-coded/core-residual-long-in-mp4.mp4", "dts-xll", DamageKind.FailedPacket, 5, 1)]
+    [InlineData("dts/xll-coded/core-residual-long-in-mp4.mp4", "dts-xll", DamageKind.FailedPacket, 13, 2)]
     internal void WhatIsMeasuredAfterThisSeededDamageIsTheUndamagedDecode(string file, string codec, DamageKind kind, int unit, int seed, int second = 0)
     {
         DamageBench bench = Bench(Path.Combine(Fixtures.FixtureDirectory, file), codec);
@@ -248,6 +257,111 @@ public partial class MeasuredBoundTests(ITestOutputHelper output)
         Assert.True(outcome.LargestInStep <= DamageRule.MaximumFor(codec), string.Create(CultureInfo.InvariantCulture, $"{outcome.LargestInStep:F1} LSB off"));
         Assert.InRange(outcome.Uncompared, 0, MaximumUncompared);
         Assert.Equal(0, outcome.Unchecked);
+    }
+
+    // Damage in the middle of a DTS-HD Master Audio file over a core that starts a new stream, whose session follows a loss: a core header field (bit 50 is in FSIZE, 40
+    // in NBLKS), and 2,048 bytes of noise.
+    [Theory]
+    [InlineData(5, 50)]
+    [InlineData(13, 40)]
+    [InlineData(9, -2048)]
+    public void WhatIsMeasuredAfterADamagedCoreHeaderOfALosslessStreamIsTheUndamagedDecode(int unit, int bit)
+    {
+        string path = Path.Combine(Fixtures.FixtureDirectory, "dts/xll-coded/core-residual-long.dts");
+        long[] bits = bit > 0 ? [bit] : [.. Enumerable.Range(0, -bit).Select(i => (i * 8L) + (i % 7))];
+        var bench = new DamageBench(path, File.ReadAllBytes(path), "dts-xll") { Bits = bits };
+
+        DamageOutcome outcome = bench.Apply(new Damage(DamageKind.FlippedUnit, unit, 0));
+
+        Assert.Equal((0.0, 0L, 0L), (outcome.LargestInStep, outcome.Uncompared, outcome.Unchecked));
+    }
+
+    // How many samples a lost core frame of a DTS-HD Master Audio stream leaves out of the measurements, beside its own: as many as the core's rules need, and no more
+    // (docs/design/dts-xll-core.md). The frames after the lost one decide: predicted from their history, without prediction, with a joint subband, without predictor history.
+    [Theory]
+    [InlineData("dts/xll-coded/core-residual-long.dts", 1, 3552)]
+    [InlineData("dts/xll-coded/core-residual-long.dts", 5, 1504)]
+    [InlineData("dts/xll-coded/core-residual-long.dts", 11, 480)]
+    [InlineData("dts/xll-coded/core-residual-long.dts", 15, 480)]
+    [InlineData("dts/xll-coded/core-residual-long-96k.dts", 11, 960)]
+    public void ALostCoreFrameLeavesOutWhatItMustAndNoMore(string file, int unit, long leftOut)
+    {
+        DamageBench bench = Bench(Path.Combine(Fixtures.FixtureDirectory, file), "dts-xll");
+
+        DamageOutcome outcome = bench.Apply(new Damage(DamageKind.LostUnit, unit, 0));
+
+        Assert.Equal((0.0, leftOut), (outcome.LargestInStep, outcome.LeftOut));
+    }
+
+    // A bit of a core frame's audio data flips and the packet fails the container's check: the core state it leaves is in doubt, so what it reaches into is left out.
+    [Theory]
+    [InlineData(5, 820)]
+    [InlineData(2, 700)]
+    public void WhatIsMeasuredAfterAPacketThatFailsItsCheckWithADamagedCoreIsTheUndamagedDecode(int unit, int bit)
+    {
+        string path = Path.Combine(Fixtures.FixtureDirectory, "dts/xll-coded/core-residual-long-in-mp4.mp4");
+        var bench = new DamageBench(path, File.ReadAllBytes(path), "dts-xll") { Bits = [bit] };
+
+        DamageOutcome outcome = bench.Apply(new Damage(DamageKind.FailedPacket, unit, 0));
+
+        Assert.Equal((0.0, 0L), (outcome.LargestInStep, outcome.Uncompared));
+    }
+
+    // Flipped bits in a core frame's data that still parse and give samples outside the storage width: the frame is left out, and what its core's state reaches into too.
+    [Theory]
+    [InlineData(2, "1020,1021,1022,1023,1024,1027,1031,1033,1034,1035,1037,1038")]
+    [InlineData(9, "1007,1008,1009,1010,1011,1013,1015")]
+    [InlineData(17, "1043,1044,1048,1049,1054,1058,1059,1063")]
+    public void WhatIsMeasuredAfterSamplesOutsideTheWidthFromADamagedCoreIsTheUndamagedDecode(int unit, string bits)
+    {
+        string path = Path.Combine(Fixtures.FixtureDirectory, "dts/xll-coded/core-residual-long.dts");
+        var bench = new DamageBench(path, File.ReadAllBytes(path), "dts-xll") { Bits = [.. bits.Split(',').Select(b => long.Parse(b, CultureInfo.InvariantCulture))] };
+
+        DamageOutcome outcome = bench.Apply(new Damage(DamageKind.FlippedUnit, unit, 0));
+
+        Assert.Equal((0.0, 0L), (outcome.LargestInStep, outcome.Uncompared));
+        Assert.True(outcome.LeftOut > 0, "no sample was left out");
+    }
+
+    // A lost core frame followed by units whose lossless headers cannot be read: those give the core's state only, and what the loss leaves in doubt is still left out
+    // behind them.
+    [Theory]
+    [InlineData("dts/xll-coded/core-residual-long-96k.dts", 5, 2)]
+    [InlineData("dts/xll-coded/core-residual-long-96k.dts", 6, 1)]
+    [InlineData("dts/xll-coded/core-residual-long.dts", 6, 1)]
+    [InlineData("dts/xll-coded/core-residual-long.dts", 10, 1)]
+    public void WhatIsMeasuredAfterALostCoreFrameAndUnreadLosslessHeadersIsTheUndamagedDecode(string file, int unit, int unread)
+    {
+        string path = Path.Combine(Fixtures.FixtureDirectory, file);
+        var bench = new DamageBench(path, File.ReadAllBytes(path), "dts-xll") { Spoiled = [.. Enumerable.Range(unit + 1, unread)], SpoiledAt = [0x41, 0xA2, 0x95, 0x47] };
+
+        DamageOutcome outcome = bench.Apply(new Damage(DamageKind.LostUnit, unit, 0));
+
+        Assert.Equal((0.0, 0L), (outcome.LargestInStep, outcome.Uncompared));
+    }
+
+    // A unit lost, or one whose XCh extension cannot be read, in a lossless stream over a 6.1 core: the center surround's state is lost with the rest, and what is
+    // measured afterwards is the undamaged decode.
+    [Theory]
+    [InlineData(1, false)]
+    [InlineData(6, false)]
+    [InlineData(15, false)]
+    [InlineData(1, true)]
+    [InlineData(6, true)]
+    [InlineData(15, true)]
+    public void WhatIsMeasuredAfterADamagedUnitOverAnXchCoreIsTheUndamagedDecode(int unit, bool spoilsXch)
+    {
+        const string name = "dts/xll-coded/core-residual-6-1-long.dts";
+        string path = Path.Combine(Fixtures.FixtureDirectory, name);
+        byte[] data = File.ReadAllBytes(path);
+        // The first bit of the XCh synchronization word of the unit, counted from the unit's core synchronization word.
+        int start = Enumerable.Range(0, data.Length - 3).Where(i => data.AsSpan(i, 4).SequenceEqual(new byte[] { 0x7F, 0xFE, 0x80, 0x01 })).ElementAt(unit);
+        long bit = 8L * data.AsSpan(start).IndexOf(new byte[] { 0x5A, 0x5A, 0x5A, 0x5A });
+        var bench = new DamageBench(path, data, "dts-xll") { Bits = [bit] };
+
+        DamageOutcome outcome = bench.Apply(new Damage(spoilsXch ? DamageKind.FlippedUnit : DamageKind.LostUnit, unit, 0));
+
+        Assert.Equal((0.0, 0L), (outcome.LargestInStep, outcome.Uncompared));
     }
 
     // A file whose start is cut off, inside a frame or at its end, with bytes that are no audio before the rest: the stream starts late, and what is measured is still the undamaged decode's.
@@ -279,6 +393,8 @@ public partial class MeasuredBoundTests(ITestOutputHelper output)
     [InlineData("aac/faac-2.2-he-mono-adts.aac", "aac")]
     [InlineData("aac/apple-hev2-adts-cbr-st44.aac", "aac")]
     [InlineData("aac/windows-he-adts-sinkwriter-st44.aac", "aac")]
+    [InlineData("dts/xll-coded/core-residual-long.dts", "dts-xll")]
+    [InlineData("dts/xll-coded/core-residual-long-96k.dts", "dts-xll")]
     internal void WhatIsMeasuredAfterACutStartIsTheUndamagedDecode(string file, string codec)
     {
         AssertCutStarts(Bench(Path.Combine(Fixtures.FixtureDirectory, file), codec), codec);

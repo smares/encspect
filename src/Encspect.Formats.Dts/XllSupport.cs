@@ -101,8 +101,14 @@ internal static class XllSupport
     // The core a stream's lossless channels are built on where it can be decoded for them; null otherwise.
     public static XllCoreShape? CoreShape(XllCoreFacts? core, IReadOnlyList<XllSetFacts> sets) =>
         core is { } facts && sets.Count > 0 && CoreConfigurationRefusal(facts, sets[0].SampleRate) is null
-            ? new XllCoreShape(Tables.CoreChannels(facts.Amode), facts.Lff == 2, sets[0].SampleRate == 2 * facts.SampleRate)
+            ? new XllCoreShape(PrimaryChannels(facts), facts.Lff == 2, sets[0].SampleRate == 2 * facts.SampleRate, facts.HasCenterSurround)
             : null;
+
+    // Whether the core a session reconstructs serves these sets, which the core's own checks have passed: at the same sampling frequency, with the planes the channels
+    // coded against it ask for.
+    public static bool Fits(XllCoreShape mine, XllCoreFacts core, IReadOnlyList<XllSetFacts> sets) =>
+        CoreShape(core, sets) is { } other && mine.Primary == other.Primary && mine.IsDoubled == other.IsDoubled
+        && CoreChannels(core, sets) is { } map && map.All(c => c < mine.Primary || mine.HasLfe);
 
     // For each channel of the sets, in set order and original channel order, the core channel (its place in AMODE's order, the LFE channel behind the primary ones) that is added
     // to it, or -1. A channel takes the core channel of its speaker, and the side pair takes the core's surround pair (docs/design/dts-xll-core.md, "Which core channel
@@ -110,6 +116,13 @@ internal static class XllSupport
     public static int[]? CoreChannels(XllCoreFacts core, IReadOnlyList<XllSetFacts> sets)
     {
         List<Position> positions = Layouts.Arrangement(core.Amode);
+        // XCh's channel follows the core's primary ones. The surround pair beside it holds its downmix (6.4.1), which is not taken out here: the residual was formed against
+        // the pair as it is coded.
+        if (core.HasCenterSurround)
+        {
+            positions.Add(Position.CenterSurround);
+        }
+
         if (core.Lff > 0)
         {
             positions.Add(Position.Lfe);
@@ -162,13 +175,15 @@ internal static class XllSupport
         }
 
         // The LFE channel of a core decimated by 128 serves no channel: where a channel coded against the core asks for it, FFmpeg refuses the frame.
-        if (facts.Lff == 1 && CoreChannels(facts, sets) is { } map && map.Contains(Tables.CoreChannels(facts.Amode)))
+        if (facts.Lff == 1 && CoreChannels(facts, sets) is { } map && map.Contains(PrimaryChannels(facts)))
         {
             return "the core's LFE channel is decimated by 128";
         }
 
         return CoreChannels(facts with { Lff = facts.Lff == 1 ? 2 : facts.Lff }, sets) is null ? "a channel is coded against a core channel that does not exist" : null;
     }
+
+    private static int PrimaryChannels(XllCoreFacts core) => Tables.CoreChannels(core.Amode) + (core.HasCenterSurround ? 1 : 0);
 
     private static string? CoreConfigurationRefusal(XllCoreFacts core, int sampleRate)
     {
@@ -244,13 +259,16 @@ internal static class XllDownmixCode
 }
 
 // What the checks of a lossless frame need of the unit's core: its channel arrangement (AMODE), whether channels are coded as sum and difference, its LFF, the name of an
-// extension of it that is not decoded, and its sampling frequency.
-internal readonly record struct XllCoreFacts(int Amode, bool IsSumDifference, int Lff, string? Extension, int SampleRate);
+// extension of it that is not decoded, its sampling frequency, and whether XCh adds the center surround to it.
+internal readonly record struct XllCoreFacts(int Amode, bool IsSumDifference, int Lff, string? Extension, int SampleRate, bool HasCenterSurround = false);
 
-// The core a decoding session reconstructs beside the lossless channels: its primary channels, whether it has an LFE channel at the decimation of 64, and whether it is
-// upsampled to twice the core's sampling frequency.
-internal sealed record XllCoreShape(int Primary, bool HasLfe, bool IsDoubled)
+// The core a decoding session reconstructs beside the lossless channels: its primary channels, XCh's center surround among them as the last one where it has XCh, whether
+// it has an LFE channel at the decimation of 64, and whether it is upsampled to twice the core's sampling frequency.
+internal sealed record XllCoreShape(int Primary, bool HasLfe, bool IsDoubled, bool HasCenterSurround = false)
 {
+    // The channels the core's own audio header counts.
+    public int CoreHeaderChannels => Primary - (HasCenterSurround ? 1 : 0);
+
     // The planes lent for the walk: the LFE channel's is there also where no lossless channel takes it, since the walk writes it for every frame that has one.
     public int Planes => Primary + 1;
 }

@@ -228,7 +228,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     public void SortAgain()
     {
         // Files whose analysis found no audio leave the view as the filter looks at them again, which takes the same refresh.
-        if (!_showOnlyAudio && RowsView.SortKey is null or nameof(FileRow.Name))
+        if (!_showOnlyAudio && RowsView.SortKey is null or "name" or "folder")
         {
             return;
         }
@@ -516,7 +516,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             fingerprint = FileFingerprint.Read(row.Path);
             if (fingerprint is not null && _cache.TryGet(row.Path, fingerprint) is { } summary)
             {
-                Apply(run, row, summary, isCached: true);
+                Apply(run, row, Dated(summary, new DateTime(fingerprint.LastWriteTicks, DateTimeKind.Utc)), isCached: true);
                 return;
             }
         }
@@ -559,7 +559,25 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             _cache?.Put(row.Path, fingerprint, summary, started);
         }
 
-        Apply(run, row, summary, isCached: false);
+        DateTime? modified = summary.Problem is not null ? null
+            : fingerprint is not null ? new DateTime(fingerprint.LastWriteTicks, DateTimeKind.Utc)
+            : LastWriteTime(row.Path);
+        Apply(run, row, Dated(summary, modified), isCached: false);
+    }
+
+    // The summary with the time the file was last written, which a report does not hold and the cache does not store: it is the fingerprint's.
+    private static FileSummary Dated(FileSummary summary, DateTime? modified) => summary with { Summary = summary.Summary with { LastModified = modified } };
+
+    private static DateTime? LastWriteTime(string path)
+    {
+        try
+        {
+            return File.GetLastWriteTimeUtc(path);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return null;
+        }
     }
 
     // Results reach the UI thread in batches: whatever has come in by the time the UI thread gets

@@ -20,6 +20,9 @@ internal sealed class UnitFacts
 
     public int Pcmr { get; set; }
 
+    // Where PCMR starts, in bits of the unit.
+    public int PcmrStart { get; set; }
+
     public bool IsPerfectReconstruction { get; set; }
 
     public bool IsSumDifferenceFront { get; set; }
@@ -45,6 +48,16 @@ internal sealed class UnitFacts
     public int CoreDataStart { get; set; }
 
     public int CoreDataEnd { get; set; }
+
+    // XCh's audio header (6.4.3) and the bit range of its subframes (the analysis only); null where the frame has none or it cannot be read.
+    public CoreAudioHeader? XchAudio { get; set; }
+
+    public int XchDataStart { get; set; }
+
+    public int XchDataEnd { get; set; }
+
+    // The frame header says that the XCh extension follows (EXT_AUDIO and EXT_AUDIO_ID 0), whether or not it is there.
+    public bool ClaimsXch => HasCore && Core.HasExtendedAudio && Core.ExtensionAudioId == 0;
 
     // What the walk over the subframes found; null where the frame has no audio header or the walk was not made.
     public SubframeWalk? Walk { get; set; }

@@ -109,126 +109,6 @@ internal sealed partial class DtsAnalysis
         Assign(region, index, facts, layout, packed, source);
     }
 
-    private readonly SubframeWalker _walker = new();
-
-    private readonly XllWalker _xllWalker = new();
-
-    // The entropy pass over the subframes of the unit's core frame, in every analysis; what it finds wrong is a finding on the core's audio data.
-    // The unit being added lies in a packet that fails the container's checksum (MappedBytes.FailsChecksum): the core frame is handed to the decoder as failing its check.
-    public bool FailsContainerCheck { get; set; }
-
-    // lossless: the lent planes of a lossless session whose core was walked into them, empty otherwise; isCoreRead: the walk filled its planes with the whole frame.
-    private void WalkSubframes(UnitFacts facts, byte[]? packed, UnitLayout layout, Region region, out SampleBuffers lossless, out bool isCoreRead)
-    {
-        lossless = default;
-        isCoreRead = false;
-        DtsStream stream = _current!;
-        if (stream.Feed is null && stream.LosslessFeed is null && stream.Key.HasCore && facts.HasCore && !stream.IsAwaitingLossless)
-        {
-            // The session starts with the stream's first core frame (after those that waited for lossless headers, which it takes over), whether or not its header can be
-            // read: the channels are those of the key.
-            stream.Feed = CoreFeed(stream, StreamNode(region, layout), layout.Offset, facts.PrimaryChannels);
-        }
-
-        if (packed is null || facts.Audio is not { } audio || facts.CoreDataEnd <= facts.CoreDataStart)
-        {
-            // A core frame the walk cannot start (the header runs past the data) is lost to the decoder; a unit without a core has no audio to decode.
-            if (facts.HasCore)
-            {
-                stream.Feed?.Frame(layout.Offset, layout.Length, facts.Core.Samples, false);
-            }
-
-            return;
-        }
-
-        SubframeWalk walk;
-        XllFeed? channels = stream.LosslessFeed;
-        if (channels is { IsDecoding: true, Core: { } core } && audio.Channels == core.Primary && !layout.IsCut && !layout.IsTruncated)
-        {
-            isCoreRead = WalkSessionCore(channels, facts, audio, packed, layout, LosslessSamples(facts, channels.SampleRate), out lossless, out walk);
-        }
-        else
-        {
-            walk = WalkCore(stream.Feed, facts, audio, packed, layout, FailsContainerCheck);
-        }
-
-        facts.Walk = walk;
-        if (walk.Problem == WalkProblem.None || layout.IsCut || layout.IsTruncated)
-        {
-            return;
-        }
-
-        (Issue issue, string what) = walk.Problem switch
-        {
-            WalkProblem.Sync => (Issue.SubframeSync, "a synchronization word is wrong"),
-            WalkProblem.Overrun => (Issue.SubframeOverrun, "the subframes run past the core's data"),
-            WalkProblem.Partial => (Issue.SubframePartial, "a partial subsubframe"),
-            _ => (Issue.SubframeInvalid, "a field cannot be used"),
-        };
-        OnIssue(issue, "Core Audio Data", facts.CoreDataStart, facts.CoreDataEnd, $"subframe {Counts.Number(walk.ProblemSubframe + 1)}: {walk.ProblemDetail}", false);
-    }
-
-    private SubframeWalk WalkCore(DecodeFeed? feed, UnitFacts facts, CoreAudioHeader audio, byte[] packed, UnitLayout layout, bool failsContainerCheck)
-    {
-        bool isWhole = !layout.IsCut && !layout.IsTruncated;
-        SampleBuffers lent = feed is { IsDecoding: true } && isWhole ? feed.Lend(audio) : default;
-        SubframeWalk walk = _walker.Walk(packed, facts.CoreDataStart, facts.CoreDataEnd, audio, lent, Cancellation);
-        // The decoder reads what the walk stored, whole frames only: the subframes' samples must be those the header counts.
-        feed?.Frame(layout.Offset, layout.Length, facts.Core.Samples, !lent.IsEmpty && walk.IsComplete && walk.Samples == audio.Blocks && isWhole, failsContainerCheck);
-        return walk;
-    }
-
-    // The core of a lossless session: walked into the planes that follow its channels' (lossless). True where they hold the whole frame.
-    private bool WalkSessionCore(XllFeed channels, UnitFacts facts, CoreAudioHeader audio, byte[] packed, UnitLayout layout, int samples, out SampleBuffers lossless, out SubframeWalk walk)
-    {
-        lossless = channels.Core is { } core && audio.Channels == core.Primary && !layout.IsCut && !layout.IsTruncated ? channels.Lend(samples, audio.Subframes) : default;
-        SampleBuffers lent = channels.CorePlanes(lossless);
-        walk = _walker.Walk(packed, facts.CoreDataStart, facts.CoreDataEnd, audio, lent, Cancellation);
-        return !lent.IsEmpty && walk.IsComplete && walk.Samples == audio.Blocks;
-    }
-
-    private void StartPassedCore(DtsStream stream)
-    {
-        PassedUnit first = stream.Passed[0];
-        stream.Feed = CoreFeed(stream, StreamNode(first.Region, first.Layout), first.Layout.Offset);
-    }
-
-    // The core's session, with the units that passed before it taken over: their core frames are walked again, into the session's planes.
-    private DecodeFeed CoreFeed(DtsStream stream, Node streamNode, long offset, int primaryChannels = 0)
-    {
-        int primary = Tables.CoreChannels(stream.Key.Amode) is > 0 and var channels ? channels : Math.Max(1, primaryChannels > 0 ? primaryChannels : stream.Passed.LastOrDefault()?.Facts.PrimaryChannels ?? 0);
-        var feed = new DecodeFeed(_context, streamNode, stream.Key.Amode, Math.Min(primary, 8), stream.Key.HasLfe, stream.Key.SampleRate);
-        if (stream.Passed.Count == 0 && (_hasLoss || _streams.Count > 1))
-        {
-            feed.Gap();
-        }
-
-        foreach (PassedUnit unit in stream.Passed)
-        {
-            if (unit.FollowsGap)
-            {
-                feed.Gap();
-            }
-
-            if (unit.Packed is { } packed && unit.Facts.Audio is { } audio && unit.Facts.CoreDataEnd > unit.Facts.CoreDataStart)
-            {
-                WalkCore(feed, unit.Facts, audio, packed, unit.Layout, unit.FailsContainerCheck);
-            }
-            else
-            {
-                feed.Frame(unit.Layout.Offset, unit.Layout.Length, unit.Facts.Core.Samples, false);
-            }
-        }
-
-        if (stream.IsLossPending)
-        {
-            feed.Gap();
-        }
-
-        stream.Passed.Clear();
-        return feed;
-    }
-
     // Zero bytes between two units of a chain are no loss of sync: the stream goes on, and a decoder gets no gap.
     public void AddZeroBytes(long start, long end)
     {
@@ -259,6 +139,10 @@ internal sealed partial class DtsAnalysis
 
     // Set from the first unit that is missing on: a decoding that starts after it, or after a stream of another configuration, does not start at the stream's beginning.
     private bool _hasLoss;
+
+    // A session that starts now, core or lossless, starts at no beginning of the audio: its first frame follows a gap, where it takes no units passed by, which say
+    // so themselves (PassedUnit.FollowsGap).
+    private bool StartsAfterLoss => _hasLoss || _streams.Count > 1;
 
     public void AddGap(long start, long end, bool leading, bool trailing, ISource source)
     {
@@ -310,6 +194,10 @@ internal sealed partial class DtsAnalysis
         string at = $"the frame at {At(offset)}";
         switch (issue)
         {
+            case Issue.XchWithoutEsFlag:
+                Findings.AddInFile(Severity.Info, "dts.xch-without-es-flag", Field, count =>
+                    $"The frame holds XCh, and PCMR does not state that the surround channels are mastered in DTS ES format (Table 5-17); 6.4.1 has every XCh stream mix its center surround into the surround pair at -3 dB. First in {at} ({Times(count)}).");
+                break;
             case Issue.ReservedValue:
                 Findings.AddInFile(Severity.Warning, "dts.reserved-value", Field, count =>
                     $"{field} holds a value ETSI TS 102 114 reserves or calls invalid: {detail}. First in {at} ({Times(count)}).");
@@ -439,6 +327,8 @@ internal sealed partial class DtsAnalysis
     {
         StreamKey key = StreamKey.Of(facts);
         bool changed = _previousKey is { } previous && !previous.Matches(key) && !(layout.IsTruncated && LacksOnly(facts, key, previous));
+        // A stream with a lossless extension is not split for XCh that is read late: its verdict and its counts are of one stream.
+        changed |= _current is { IsCoreOnly: true, HasLossless: false } && key.Extension == CoreExtension.Xch && CanReadXch(facts, packed);
         if (changed)
         {
             RecordChange(_previousKey!.Value, key, layout);
@@ -449,7 +339,9 @@ internal sealed partial class DtsAnalysis
             _isLimited = true;
         }
 
-        if (changed || !key.IsPartial || _previousKey is not { IsPartial: false })
+        // A frame that lacks the XCh its header says says nothing about the stream's channels.
+        bool isUnread = key is { ClaimsXch: true, Extension: CoreExtension.None } && _previousKey is { Extension: CoreExtension.Xch };
+        if (changed || (!isUnread && (!key.IsPartial || _previousKey is not { IsPartial: false })))
         {
             _previousKey = key;
             _previousFacts = facts;
@@ -461,14 +353,14 @@ internal sealed partial class DtsAnalysis
             long length = layout.Length;
             Findings.Add(Severity.Warning, "dts.streams-limited", () => new Node("Frame", offset, length) { Kind = NodeKind.Frame }, count =>
                 $"{(count == 1 ? "A unit is" : $"{Counts.Number(count)} units are")} in no stream and left out of the figures: the analyzer keeps at most {MaxStreams} streams, one per run of one configuration, and the unit at {At(offset)} is the first to start another.");
-            WalkLossless(facts, layout, source, default, false);
+            WalkLossless(facts, layout, source, default, false, false);
             return;
         }
 
-        if (_current is { IsAwaitingLossless: true } awaiting && changed)
+        if (changed && _current is { Feed: null, LosslessFeed: null, Passed.Count: > 0 } waiting)
         {
             // The stream ends while it waits: its core session takes over what it passed by, before the next stream's session starts.
-            StartPassedCore(awaiting);
+            StartPassedCore(waiting);
         }
 
         if (_current is null || changed)
@@ -481,10 +373,15 @@ internal sealed partial class DtsAnalysis
             _current.Complete(key);
         }
 
+        if (_current.Key is { ClaimsXch: true, Extension: CoreExtension.None } && facts.Extension == CoreExtension.Xch)
+        {
+            _current.Found(CoreExtension.Xch);
+        }
+
         _current.Regions.Add(region);
         ChooseLosslessSession(facts, packed, layout, region);
-        WalkSubframes(facts, packed, layout, region, out SampleBuffers lossless, out bool isCoreRead);
-        WalkLossless(facts, layout, source, lossless, isCoreRead);
+        WalkSubframes(facts, packed, layout, region, out SampleBuffers lossless, out bool isCoreRead, out bool isExtensionLost);
+        WalkLossless(facts, layout, source, lossless, isCoreRead, isExtensionLost);
         _current.Add(layout.Offset, layout.Length, Samples(facts), facts, layout);
     }
 
@@ -521,8 +418,19 @@ internal sealed partial class DtsAnalysis
         string to = key.Describe();
         if (from == to)
         {
-            // Neither the form nor the extension substream's figures are in the description, so say which one differs.
-            if (previous.Form != key.Form)
+            // Neither what a header says of XCh where none is found, the form nor the extension substream's figures are in the description, so say which one differs.
+            if (previous.ClaimsXch != key.ClaimsXch)
+            {
+                if (previous.ClaimsXch)
+                {
+                    from += " (its headers say that XCh follows)";
+                }
+                else
+                {
+                    to += " (its headers say that XCh follows)";
+                }
+            }
+            else if (previous.Form != key.Form)
             {
                 from += $" ({previous.Form.Describe()})";
                 to += $" ({key.Form.Describe()})";

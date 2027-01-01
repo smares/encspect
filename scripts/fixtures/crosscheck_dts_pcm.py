@@ -8,7 +8,9 @@ CMD runs a built tests/Encspect.PcmDump, as for crosscheck_musepack_pcm.py. With
 
 The real files of tests/conformance/dts-hd-samples.json, if downloaded to .cache/dts-hd (check_dts_hd_samples.py does it), are compared too, their first 3 MB, as cores (`-core_only 1`): they use vector quantization.
 
-For each file the analyzer's samples (floats at full scale 1.0, in the core's channel order, the LFE channel last) are compared by position with FFmpeg's decoder's (`ffmpeg -f dts`, 32-bit
+A stream with XCh is compared with FFmpeg's decoder with the extension on (7 channels), and with libdca, which reads no XCh, as the core's downmix made of the analyzer's channels.
+
+For each file the analyzer's samples (floats at full scale 1.0, in the stream's channel order, the LFE channel last) are compared by position with FFmpeg's decoder's (`ffmpeg -f dts`, 32-bit
 float output in WAVE order, which the script puts into the core's order by the names of the speakers) under compare_pcm.py's bounds for a float reference: per channel the RMS of the
 difference at most 2^-15 / sqrt(12) of full scale and its largest magnitude at most 2^-14. FFmpeg is a black box here; no source of it is read.
 
@@ -78,6 +80,11 @@ def reorder(reference, layout):
     return out.tobytes()
 
 
+def has_xch(layout):
+    """Whether the analyzer's channels are those of a 6.1 stream with XCh: a back center beside a side pair (the back center of a core's single surround comes without one)."""
+    return "back center" in layout and "side left" in layout
+
+
 def default_files():
     """The files the decoder decodes: those with a decode golden, so that this list and the decoder's fixture tests cannot drift."""
     return sorted(p for p in FIXTURES.glob("*.dts") if p.with_suffix(".decode.json").exists())
@@ -121,11 +128,11 @@ FLOAT_MAX = 2.0 ** -14
 # column where the table has integers over 2^22. With the nominal values built into the analyzer in a test build, libdca agreed with it in every channel of each of these files
 # (largest difference 5.4e-6, RMS at most 1.7e-7), and FFmpeg then differed by what libdca differs now. Measured as the tables stand (first 3 MB, libdca 0.0.7; bounds: RMS
 # 8.8e-6, largest 6.1e-5), largest difference and RMS where that is outside too: 5.1 24bit channel 0 7.9e-5; 96-24 channels 1 to 4 1.3e-4 to 6.7e-4, RMS 1.7e-5 to 4.2e-5;
-# ES 6.1 16bit channels 0 and 4 6.5e-5 and 6.2e-5; padded channels 0 to 2 1.0e-4 to 4.7e-4, RMS 1.0e-5 to 1.4e-5; scissorhands channels 0 to 2 9.4e-5 to 4.0e-4, RMS 1.3e-5 to
+# ES 6.1 16bit channels 0 and 4 6.5e-5 and 6.2e-5; ES 6.1 - 5.1 16bit channel 0 1.8e-4; padded channels 0 to 2 1.0e-4 to 4.7e-4, RMS 1.0e-5 to 1.4e-5; scissorhands channels 0 to 2 9.4e-5 to 4.0e-4, RMS 1.3e-5 to
 # 1.9e-5; 06_NEW_JAZZ channels 1 to 4 1.4e-4 to 9.0e-4, RMS 1.5e-5 in channel 3; dtswavsample14 channels 1 and 2 1.4e-4 and 1.5e-4, RMS 9.9e-6 and 1.2e-5. libdca's tool
 # also reads raw streams only, not a WAVE file.
 REAL_LIBDCA_SKIP = {name: "libdca's nominal quantizer step sizes (ABITS 11 to 26), which put it outside the bounds where FFmpeg agrees (see REAL_LIBDCA_SKIP)" for name in (
-    "real-5.1-24bit.dts", "real-96-24.dts", "real-ES-6.1-16bit.dts", "real-padded.dts", "real-scissorhands-4.0-48_24.dts", "real-06_NEW_JAZZ_SSQ3_ENERGY_DTS.wav",
+    "real-5.1-24bit.dts", "real-96-24.dts", "real-ES-6.1-16bit.dts", "real-ES-6.1---5.1-16bit.dts", "real-padded.dts", "real-scissorhands-4.0-48_24.dts", "real-06_NEW_JAZZ_SSQ3_ENERGY_DTS.wav",
     "real-dtswavsample14.wav")}
 
 # The hand-built files not compared with libdca, each with the reason (the causes below apply to the hand-built subframe files as a set). A listed name that is no fixture, a listed file that
@@ -149,6 +156,10 @@ FFMPEG_DIFFERENCES = {
         "and libdca 0.0.7 (compared on this file, within 1.4e-8) and oxideav-dts (MIT, commit 1a994ea, a black-box run) agree with it. Measured against FFmpeg: RMS 1.3e-4 and largest 5.8e-4 in channel 1, "
         "9e-6 and 3.5e-5 in channel 0",
         3e-4, 1e-3),
+    "xch-not-es.dts": (
+        "FFmpeg 8.0.1 takes the XCh channel out of the surround pair only where the ES flag of PCMR is set (observed on this file and its twin xch-tones.dts, which differ in that flag alone); the analyzer "
+        "always does, as 6.4.1 makes the down-mix a condition of XCh. Measured against FFmpeg: channels 3 and 4 RMS 5.3e-3 and largest 8.2e-3, the center surround's share",
+        6e-3, 9e-3),
 }
 
 
@@ -176,6 +187,19 @@ def compare_libdca(path, dump_command, tool, work):
     info = json.loads((dump / f"0000-{path.name}.pcm.json").read_text())["streams"][0]
     channels = info["channels"]
     mine = read_floats((dump / info["pcm"]).read_bytes())
+    layout = info["channelLayout"]
+    if has_xch(layout):
+        # libdca reads no XCh, so its surround pair is the core's downmix: the same is made of the analyzer's channels, Ls + 0.7071 Cs and Rs + 0.7071 Cs (6.4.1).
+        center = layout.index("back center")
+        kept = [mine[c::channels] for c in range(channels)]
+        for pair in ("side left", "side right"):
+            c = layout.index(pair)
+            kept[c] = array.array("f", (x + math.sqrt(0.5) * y for x, y in zip(kept[c], kept[center])))
+        del kept[center]
+        channels -= 1
+        mine = array.array("f", bytes(4 * channels * len(kept[0])))
+        for c, plane in enumerate(kept):
+            mine[c::channels] = plane
     out = work / (path.stem + ".libdca.f32")
     run = subprocess.run([str(tool), str(path), str(out)], capture_output=True, text=True)
     if run.returncode != 0 or not out.exists():
@@ -342,7 +366,9 @@ def main():
                 continue
             manifest = dump / f"0000-{path.name}.pcm.json"
             info = json.loads(manifest.read_text())["streams"][0]
-            reference = subprocess.run([args.ffmpeg, "-v", "error", "-nostdin", *(["-f", "dts"] if path.suffix == ".dts" else []), "-core_only", "1", "-i", str(path), "-f", "f32le", "-acodec", "pcm_f32le", "-"], capture_output=True)
+            # FFmpeg's core alone, but for a stream with XCh, whose sixth channel FFmpeg decodes and takes out of the pair as the analyzer does.
+            core_only = [] if has_xch(info["channelLayout"]) else ["-core_only", "1"]
+            reference = subprocess.run([args.ffmpeg, "-v", "error", "-nostdin", *(["-f", "dts"] if path.suffix == ".dts" else []), *core_only, "-i", str(path), "-f", "f32le", "-acodec", "pcm_f32le", "-"], capture_output=True)
             if reference.returncode != 0 or not reference.stdout:
                 print(f"{path.name}: FFmpeg did not decode it: {reference.stderr.decode(errors='replace')[:300]}")
                 status = 2

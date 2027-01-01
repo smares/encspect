@@ -6098,6 +6098,21 @@
     ],
     "findings": [
       {
+        "severity": "Info",
+        "code": "dts.xch-without-es-flag",
+        "message": "The frame holds XCh, and PCMR does not state that the surround channels are mastered in DTS ES format (Table 5-17); 6.4.1 has every XCh stream mix its center surround into the surround pair at -3 dB. First in the frame at 0x0 (3 times).",
+        "offset": 11,
+        "length": 2,
+        "path": [
+          0,
+          2,
+          0,
+          1,
+          21
+        ],
+        "count": 3
+      },
+      {
         "severity": "Warning",
         "code": "dts.frame-truncated",
         "message": "The last frame at 0xC00 has 700 bytes, fewer than its header says.",

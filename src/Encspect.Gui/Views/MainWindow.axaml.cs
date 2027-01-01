@@ -18,29 +18,18 @@ namespace Encspect.Gui.Views;
 
 public partial class MainWindow : Window
 {
-    // What each column of the file list shows, as the tooltip of its header.
-    internal static readonly IReadOnlyDictionary<string, string> ColumnTips = new Dictionary<string, string>(StringComparer.Ordinal)
-    {
-        ["Name"] = "The file's name.",
-        ["Format"] = "The format the analysis found in the file's bytes, whatever its extension says.",
-        ["Codec"] = "How the first audio stream is coded, such as MPEG-1 Layer III.",
-        ["Duration"] = "The playing time of all the file's audio streams together.",
-        ["Bitrate"] = "The average bitrate of the audio, weighted by duration: VBR where the frames use more than one bitrate, CBR where they all use the same.",
-        ["Sample Rate"] = "Samples per second in each channel of the first stream.",
-        ["Channel Mode"] = "How the first stream's channels are coded, as its format names it, such as joint stereo or dual channel in MPEG audio, or parametric stereo in HE-AAC v2.",
-        ["Channel Layout"] = "Which speakers the first stream's channels feed, by the layout's common name such as stereo or 5.1; the cell's tooltip lists the speakers in the stream's channel order. Discrete channels feed no speaker of their own, such as the two programs of dual channel.",
-        ["Encoder"] = "Which program encoded the file, and how sure the analysis is: high when the encoder wrote its name, low when only its habits match.",
-        ["Written by"] = "Which software wrote the file around the audio, such as the muxer or the container writer, and how sure the analysis is. It need not be the encoder: a remuxed file keeps the encoder of its audio.",
-        ["Tags"] = "The metadata tags the file holds, such as ID3v2 or APEv2.",
-        ["Protection"] = "Protected where a stream is encrypted or covered by a protection scheme such as Common Encryption or Windows Media DRM; the cell's tooltip names the scheme and the DRM systems. The analyzer reads no encrypted frames.",
-        ["Findings"] = "Problems and notes found, by severity: errors, warnings and infos.",
-    };
+    private readonly Settings _settings;
+    private readonly ColumnSizer _columnSizer;
+    private List<ColumnSetting> _columns;
 
     static MainWindow()
     {
+        // Headers are made as the list scrolls and as columns change. Loaded does not bubble, so each is set up as it loads.
+        Control.LoadedEvent.AddClassHandler<TableViewColumnHeader>((header, _) => (TopLevel.GetTopLevel(header) as MainWindow)?.SetUp(header));
+
         // A header belongs to a column, whose header text names the tooltip.
         TableViewColumnHeader.ColumnProperty.Changed.AddClassHandler<TableViewColumnHeader>((header, _) =>
-            ToolTip.SetTip(header, header.Column?.Header is string text && ColumnTips.TryGetValue(text, out string? tip) ? tip : null));
+            ToolTip.SetTip(header, ColumnOf(header) is { } column ? FileListColumns.Description(column) : null));
     }
 
     // For the XAML previewer and loader only.
@@ -76,7 +65,11 @@ public partial class MainWindow : Window
             }
         };
 
-        FileListColumns.AddTo(Files, new ColumnSizer(Files));
+        _settings = settings;
+        _columnSizer = new ColumnSizer(Files);
+        _columns = ColumnLayout.Resolve(settings.FileListColumns);
+        FileListColumns.Show(Files, _columnSizer, _columns);
+        SaveDraggedWidths();
         SelectRowsLikeTheModel();
         SortByClickedHeaders();
         KeepHeadersOverTheirColumns();
@@ -120,6 +113,106 @@ public partial class MainWindow : Window
     public MainViewModel Model { get; }
 
     public DetailWindows DetailWindows { get; }
+
+    // The Columns window while it is open.
+    internal ColumnsWindow? ColumnsDialog { get; private set; }
+
+    // Shows the columns given, saves them and clears a sort by a column that is gone, since no header would show it.
+    internal void SetColumns(IReadOnlyList<ColumnSetting> columns)
+    {
+        _columns = [.. columns];
+        SaveColumns();
+        if (Model.RowsView.SortKey is { } key && _columns.All(c => c.Id != key))
+        {
+            Model.RowsView.ClearSort();
+        }
+
+        FileListColumns.Show(Files, _columnSizer, _columns);
+    }
+
+    internal async Task ShowColumnsWindowAsync()
+    {
+        if (ColumnsDialog is { } open)
+        {
+            open.Activate();
+            return;
+        }
+
+        try
+        {
+            ColumnsDialog = new ColumnsWindow(new ColumnsViewModel(_columns));
+            IReadOnlyList<ColumnSetting>? chosen = await ColumnsDialog.ShowDialog<IReadOnlyList<ColumnSetting>?>(this);
+            if (chosen is not null)
+            {
+                SetColumns(chosen);
+            }
+        }
+        catch (Exception ex) when (UnhandledErrors.IsRecoverable(ex))
+        {
+            ShowError("The columns window failed", ex);
+        }
+        finally
+        {
+            ColumnsDialog = null;
+        }
+    }
+
+    // Shrinks or widens the shown columns to fill the list, and keeps the widths, but not Name's: it goes on taking the room that is left.
+    internal void FitColumns()
+    {
+        _columnSizer.Fit();
+        _columns = [.. Files.Columns.Select(c => FileListColumns.GetId(c)!).Select((id, i) => new ColumnSetting(id, id == ColumnLayout.NameId ? null : Files.Columns[i].Width.Value))];
+        SaveColumns();
+    }
+
+    private void SaveColumns()
+    {
+        _settings.FileListColumns = ColumnLayout.Store(_settings.FileListColumns, _columns);
+        _settings.Save();
+    }
+
+    // A width the user drags on a header is kept.
+    private void SaveDraggedWidths() => Files.AddHandler(Thumb.DragCompletedEvent, (_, e) =>
+    {
+        if (e.Vector.X != 0 && e.Source is Avalonia.Visual visual && visual.FindAncestorOfType<TableViewColumnHeader>(includeSelf: true) is { Column: { } column })
+        {
+            int at = Files.Columns.IndexOf(column);
+            if (at >= 0)
+            {
+                _columns[at] = _columns[at] with { Width = column.Width.Value };
+                SaveColumns();
+            }
+        }
+    }, handledEventsToo: true);
+
+    // The headers have a menu of their own, so a right-click on one does not open the rows'. A header made after a sort shows the sort.
+    private void SetUp(TableViewColumnHeader header)
+    {
+        header.ContextMenu = HeaderMenu(header);
+        ShowSort(header);
+    }
+
+    private ContextMenu HeaderMenu(TableViewColumnHeader header)
+    {
+        var hide = new MenuItem { Header = "Hide Column" };
+        var fit = new MenuItem { Header = "Fit Columns to Window" };
+        var columns = new MenuItem { Header = "Columns…" };
+        hide.Click += (_, _) =>
+        {
+            if (ColumnOf(header) is { } column)
+            {
+                SetColumns([.. _columns.Where(c => c.Id != column.Id)]);
+            }
+        };
+        fit.Click += (_, _) => FitColumns();
+        columns.Click += (_, _) => _ = ShowColumnsWindowAsync();
+        var menu = new ContextMenu { ItemsSource = new Control[] { hide, fit, new Separator(), columns } };
+        menu.Opening += (_, _) => hide.IsEnabled = ColumnOf(header) is { Id: not ColumnLayout.NameId };
+        return menu;
+    }
+
+    private static SummaryColumn? ColumnOf(TableViewColumnHeader header) =>
+        header.Column is { } column && FileListColumns.GetId(column) is { } id ? SummaryColumns.Find(id) : null;
 
     public void OpenItems(IReadOnlyList<string> paths)
     {
@@ -217,7 +310,7 @@ public partial class MainWindow : Window
         void SortByClick(object? sender, TappedEventArgs e)
         {
             if (e.Source is not Avalonia.Visual visual || visual.FindAncestorOfType<TableViewColumnHeader>(includeSelf: true) is not { Column: { } column }
-                || visual.FindAncestorOfType<Thumb>(includeSelf: true) is not null || FileListColumns.GetSortKey(column) is not { } key || !FileListView.CanSortBy(key))
+                || visual.FindAncestorOfType<Thumb>(includeSelf: true) is not null || FileListColumns.GetId(column) is not { } key)
             {
                 return;
             }
@@ -234,31 +327,22 @@ public partial class MainWindow : Window
 
         Files.AddHandler(TappedEvent, SortByClick);
         Files.AddHandler(DoubleTappedEvent, SortByClick);
-        void Show()
+        Model.RowsView.SortChanged += () =>
         {
             foreach (TableViewColumnHeader header in Files.GetVisualDescendants().OfType<TableViewColumnHeader>())
             {
                 ShowSort(header);
             }
-        }
+        };
+    }
 
-        void ShowSort(TableViewColumnHeader header)
-        {
-            (string Key, System.ComponentModel.ListSortDirection Direction)? sort = Model.RowsView.Sort;
-            bool mine = sort is { } s && header.Column is { } c && FileListColumns.GetSortKey(c) == s.Key;
-            header.Classes.Set("ascending", mine && sort!.Value.Direction == System.ComponentModel.ListSortDirection.Ascending);
-            header.Classes.Set("descending", mine && sort!.Value.Direction == System.ComponentModel.ListSortDirection.Descending);
-        }
-
-        Model.RowsView.SortChanged += Show;
-        // A header made after the sort (the grid realizes them as it scrolls) shows the sort when it gets its column.
-        Files.AddHandler(Control.LoadedEvent, (_, e) =>
-        {
-            if (e.Source is TableViewColumnHeader header)
-            {
-                ShowSort(header);
-            }
-        });
+    // The direction the list is sorted in, on the header of the sorted column.
+    private void ShowSort(TableViewColumnHeader header)
+    {
+        (string Key, System.ComponentModel.ListSortDirection Direction)? sort = Model.RowsView.Sort;
+        bool mine = sort is { } s && header.Column is { } c && FileListColumns.GetId(c) == s.Key;
+        header.Classes.Set("ascending", mine && sort!.Value.Direction == System.ComponentModel.ListSortDirection.Ascending);
+        header.Classes.Set("descending", mine && sort!.Value.Direction == System.ComponentModel.ListSortDirection.Descending);
     }
 
     // Moves the selection by the rows that fit in the list's view, as the list's own Page Down only scrolls.
@@ -303,6 +387,9 @@ public partial class MainWindow : Window
             Shortcuts.CheckItem(this, "Show Only Audio", null, Model, () => Model.ShowOnlyAudio, on => Model.ShowOnlyAudio = on),
             Shortcuts.Item(this, "Refresh", OperatingSystem.IsMacOS() ? Shortcuts.WithCommand(Key.R) : new KeyGesture(Key.F5), Model.Refresh),
             Shortcuts.Item(this, "Stop Analysis", Shortcuts.WithCommand(Key.OemPeriod), Model.Cancel));
+        view.Menu!.Add(new NativeMenuItemSeparator());
+        view.Menu.Add(Shortcuts.Item(this, "Columns…", null, () => _ = ShowColumnsWindowAsync()));
+        view.Menu.Add(Shortcuts.Item(this, "Fit Columns to Window", null, FitColumns));
         if (Model.Cache is not null)
         {
             view.Menu!.Add(new NativeMenuItemSeparator());
