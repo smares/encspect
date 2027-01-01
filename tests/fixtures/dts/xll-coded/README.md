@@ -6,15 +6,15 @@ A topic folder of `dts`; its scripts are those of that format.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_dts_fixtures.py`, `dts_lossless_fixtures.py`, `dts_xll_fixtures.py`, `dts_xll_encoder.py`, `make_external_dts_fixtures.py`.
 
-- Fixtures: 86.
-- With a manifest: 86, of which without a description: 0.
+- Fixtures: 88.
+- With a manifest: 88, of which without a description: 0.
 - Without a manifest: 0.
 
 Parent folder: [`dts`](../README.md).
 
 Back to the [index of the folders](../../README.md).
 
-## Origin not recorded (86)
+## Origin not recorded (88)
 
 - [`16-bit-in-16.dts`](16-bit-in-16.dts): DTS; origin not recorded.
   - Three units of a stereo set of 16 bits stored in 16, at 44100 Hz.
@@ -68,7 +68,7 @@ Back to the [index of the folders](../../README.md).
   - Six units beside a core with XCh whose sets are coded against it and whose first two lossless common headers fail their CRC-16.
   - Alongside: [manifest](beside-xch-core-residual-late.expected.json), [report](beside-xch-core-residual-late.report.json).
 - [`beside-xch-core-residual-unreadable.dts`](beside-xch-core-residual-unreadable.dts): DTS; origin not recorded.
-  - Eight units beside a core with XCh whose sets are coded against it, the first five XCh subframes ending with a wrong synchronization word: those five are not decoded, in one stream.
+  - Eight units beside a core with XCh whose sets are coded against it, the first five XCh subframes ending with a wrong synchronization word: the core alone is decoded, in one stream.
   - Alongside: [manifest](beside-xch-core-residual-unreadable.expected.json), [report](beside-xch-core-residual-unreadable.report.json).
 - [`beside-xch-core-unreadable.dts`](beside-xch-core-unreadable.dts): DTS; origin not recorded.
   - Eight units beside a core with XCh whose first five XCh subframes end with a wrong synchronization word.
@@ -100,9 +100,15 @@ Back to the [index of the folders](../../README.md).
 - [`core-residual-6-1-16-bit.dts`](core-residual-6-1-16-bit.dts): DTS; origin not recorded.
   - Six units of a 6.1 core frame with XCh and a lossless 6.1 set of 16 bits coded against it; in every third unit the center surround takes its upper subbands from the left surround by joint intensity coding.
   - Alongside: [manifest](core-residual-6-1-16-bit.expected.json), [report](core-residual-6-1-16-bit.report.json).
+- [`core-residual-6-1-center-alone.dts`](core-residual-6-1-center-alone.dts): DTS; origin not recorded.
+  - Twenty units like core-residual-6-1-long whose center surround is coded as it is, without the core.
+  - Alongside: [manifest](core-residual-6-1-center-alone.expected.json), [report](core-residual-6-1-center-alone.report.json).
 - [`core-residual-6-1-long.dts`](core-residual-6-1-long.dts): DTS; origin not recorded.
   - Twenty units of a 6.1 core frame with XCh, subband prediction in every subband of most of them, and a lossless 6.1 set coded against it.
   - Alongside: [manifest](core-residual-6-1-long.expected.json), [report](core-residual-6-1-long.report.json).
+- [`core-residual-6-1-mixed.dts`](core-residual-6-1-mixed.dts): DTS; origin not recorded.
+  - Twenty units like core-residual-6-1-long, of which the first, the seventh and the thirteenth code every channel as it is, without the core, as real streams change from unit to unit.
+  - Alongside: [manifest](core-residual-6-1-mixed.expected.json), [report](core-residual-6-1-mixed.report.json).
 - [`core-residual-band-crc.dts`](core-residual-band-crc.dts): DTS; origin not recorded.
   - Six units like core-residual whose band data holds a CRC-16: it holds, and covers only the coded residual.
   - Alongside: [manifest](core-residual-band-crc.expected.json), [report](core-residual-band-crc.report.json).

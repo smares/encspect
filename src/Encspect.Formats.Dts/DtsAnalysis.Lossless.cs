@@ -18,8 +18,10 @@ internal sealed partial class DtsAnalysis
             return null;
         }
 
-        // XCh is decoded where its audio header is there and the core has the surround pair its channel belongs to (6.4.1).
-        bool hasCenterSurround = facts.Extension == CoreExtension.Xch && facts.XchAudio is { Channels: 1 } && HasSurroundPair(facts.Core.Amode);
+        // XCh is decoded where the core has the surround pair its channel belongs to (6.4.1). A frame whose header states it has the channel whether or not its XCh can be
+        // read: the session and its units keep their channels, and what is lost is told apart (isExtensionLost).
+        bool hasCenterSurround = HasSurroundPair(facts.Core.Amode)
+            && ((facts.Extension == CoreExtension.Xch && facts.XchAudio is { Channels: 1 }) || (facts.ClaimsXch && facts.Extension is CoreExtension.None or CoreExtension.Xch));
         string? extension = facts.Extension switch
         {
             CoreExtension.Xch when !hasCenterSurround => "XCh",
@@ -50,9 +52,8 @@ internal sealed partial class DtsAnalysis
 
     // A stream has one session, chosen at the first unit whose lossless headers can be read (their CRC-16 words hold). A stream without a core takes the lossless
     // session then, which decodes or says why it cannot, and the units before count as not read. A stream with a core takes the lossless session where that frame
-    // can be decoded, and the core's otherwise, also where no headers can be read in its first MaxWaitingUnits units (or, where channels are coded against a core whose
-    // headers say XCh, no XCh); the core's session takes the
-    // core frames of the units passed by (DtsAnalysis.Xch), the lossless session counts them lost.
+    // can be decoded, and the core's otherwise, also where its first MaxWaitingUnits units give no headers that can be read or, where sets take the center surround, no
+    // XCh. The core's session takes the core frames of the units passed by (DtsAnalysis.Xch); the lossless session counts them lost.
     private void ChooseLosslessSession(UnitFacts facts, byte[]? packed, UnitLayout layout, Region region)
     {
         DtsStream stream = _current!;
@@ -73,14 +74,16 @@ internal sealed partial class DtsAnalysis
                 return;
             }
 
-            bool lacksXch = asset is not null && XllSupport.UsesCore(asset.XllSets) && stream.Key.ClaimsXch && HasSurroundPair(stream.Key.Amode) && !CanReadXch(facts, packed);
+            // Only sets that take the center surround need XCh's frames.
+            bool lacksXch = asset is not null && XllSupport.UsesCenter(core, asset.XllSets) && !CanReadXch(facts, packed);
             if ((!isReadable || lacksXch) && stream.Passed.Count < MaxWaitingUnits)
             {
                 Pass(isReadable);
                 return;
             }
 
-            stream.LosslessRefusal = reason;
+            // Where XCh is still not there after the wait, the core's decoder takes the stream.
+            stream.LosslessRefusal = reason ?? (lacksXch ? UnreadableXch : null);
             if (stream.LosslessRefusal is null)
             {
                 Start(XllFeed.Decoding(_context, StreamNode(region, layout), asset!.XllSets, asset.SpeakerMask, XllSupport.CoreShape(core, asset.XllSets)));
@@ -255,7 +258,7 @@ internal sealed partial class DtsAnalysis
         if (isWalked && (!usesCore || isCoreRead))
         {
             IReadOnlyList<int>? map = usesCore ? XllSupport.CoreChannels(core!.Value, played!.XllSets) : null;
-            feed.SetCore(walked, map, isCoreRead, FailsContainerCheck);
+            feed.SetCore(walked, map, isCoreRead, FailsContainerCheck, isExtensionLost);
             feed.Frame(layout.Offset, layout.Length, samples, true, failsChecksum || FailsContainerCheck);
         }
         else if (isCoreRead && !isWalked)
@@ -277,7 +280,7 @@ internal sealed partial class DtsAnalysis
             return "the unit has no lossless component in its first asset";
         }
 
-        if (isExtensionLost && XllSupport.UsesCore(asset.XllSets))
+        if (isExtensionLost && XllSupport.UsesCenter(core, asset.XllSets))
         {
             return UnreadableXch;
         }

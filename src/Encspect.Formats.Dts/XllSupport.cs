@@ -110,6 +110,10 @@ internal static class XllSupport
         CoreShape(core, sets) is { } other && mine.Primary == other.Primary && mine.IsDoubled == other.IsDoubled
         && CoreChannels(core, sets) is { } map && map.All(c => c < mine.Primary || mine.HasLfe);
 
+    // Whether a channel of the sets is coded against XCh's center surround.
+    public static bool UsesCenter(XllCoreFacts? core, IReadOnlyList<XllSetFacts> sets) =>
+        core is { HasCenterSurround: true } facts && CoreChannels(facts, sets) is { } map && map.Contains(PrimaryChannels(facts) - 1);
+
     // For each channel of the sets, in set order and original channel order, the core channel (its place in AMODE's order, the LFE channel behind the primary ones) that is added
     // to it, or -1. A channel takes the core channel of its speaker, and the side pair takes the core's surround pair (docs/design/dts-xll-core.md, "Which core channel
     // belongs to which lossless channel"). Null where a channel coded against the core has no core channel of its own.

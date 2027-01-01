@@ -132,7 +132,8 @@ internal sealed partial class DtsAnalysis
         bool hasCenterSurround = channels.Core is { HasCenterSurround: true };
         (SubframeWalk? walk, SubframeWalk? extension) = WalkCore(null, facts, packed, layout, failsContainerCheck, planes, hasCenterSurround);
         isRead = !planes.IsEmpty && walk is { IsComplete: true } && walk.Samples == facts.Audio!.Blocks;
-        isExtensionLost = hasCenterSurround && extension is not { IsComplete: true };
+        // A frame whose core cannot be read is lost as a whole, whatever its XCh holds.
+        isExtensionLost = isRead && hasCenterSurround && extension is not { IsComplete: true };
         return (walk, extension);
     }
 
