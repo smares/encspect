@@ -135,6 +135,26 @@ public class DtsLosslessDecoderTests
         Assert.Equal(512, stream.Measurements!.LostSamples);
     }
 
+    // A change from the fourth of six units on that the running decoder cannot take: those units are lost, and one finding counts them and says why.
+    [Theory]
+    [InlineData("mid-residual", "against the lossy core")]
+    [InlineData("mid-residual-beside-core", "against the lossy core")]
+    [InlineData("mid-resolution", "differ from those the stream started with")]
+    [InlineData("mid-storage", "differ from those the stream started with")]
+    [InlineData("mid-sample-count", "does not hold the samples the unit has")]
+    public void UnitsTheRunningDecoderCannotTakeAreLostWithAReason(string name, string reason)
+    {
+        (Report report, _) = Decode($"dts/xll-coded/{name}.dts");
+
+        Finding finding = Assert.Single(report.Findings, f => f.Code == "dts.lossless-not-decoded");
+        Assert.Equal(Severity.Warning, finding.Severity);
+        Assert.StartsWith("3 lossless frames are not decoded", finding.Message);
+        Assert.Contains(reason, finding.Message);
+        StreamVerification verification = Assert.Single(report.Streams).Verification!;
+        Assert.Equal(1536, verification.DecodedSamples);
+        Assert.NotEqual(true, verification.IsVerified);
+    }
+
     // A stream with a core whose sets are not decoded keeps the core's session and says that the audio is the core's.
     [Theory]
     [InlineData("dts/xll-coded/residual-coded-beside-core.dts", "coded against the lossy core")]

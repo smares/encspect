@@ -6,15 +6,15 @@ A topic folder of `dts`; its scripts are those of that format.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_dts_fixtures.py`, `dts_lossless_fixtures.py`, `dts_xll_fixtures.py`, `dts_xll_encoder.py`, `make_external_dts_fixtures.py`.
 
-- Fixtures: 46.
-- With a manifest: 46, of which without a description: 0.
+- Fixtures: 51.
+- With a manifest: 51, of which without a description: 0.
 - Without a manifest: 0.
 
 Parent folder: [`dts`](../README.md).
 
 Back to the [index of the folders](../../README.md).
 
-## Origin not recorded (46)
+## Origin not recorded (51)
 
 - [`16-bit-in-16.dts`](16-bit-in-16.dts): DTS; origin not recorded.
   - Three units of a stereo set of 16 bits stored in 16, at 44100 Hz.
@@ -100,6 +100,21 @@ Back to the [index of the folders](../../README.md).
 - [`lsb-widths.dts`](lsb-widths.dts): DTS; origin not recorded.
   - Three units with least significant parts of 3 bits in one channel and 1 bit in the other.
   - Alongside: [manifest](lsb-widths.expected.json), [report](lsb-widths.report.json).
+- [`mid-residual.dts`](mid-residual.dts): DTS; origin not recorded.
+  - Six units with a change from the fourth on: lossless frames whose channels are coded against a core.
+  - Alongside: [manifest](mid-residual.expected.json), [report](mid-residual.report.json).
+- [`mid-residual-beside-core.dts`](mid-residual-beside-core.dts): DTS; origin not recorded.
+  - Six units with a change from the fourth on: lossless frames whose channels are coded against a core, beside a core.
+  - Alongside: [manifest](mid-residual-beside-core.expected.json), [report](mid-residual-beside-core.report.json).
+- [`mid-resolution.dts`](mid-resolution.dts): DTS; origin not recorded.
+  - Six units with a change from the fourth on: lossless frames with a resolution of 16 bits in place of 24.
+  - Alongside: [manifest](mid-resolution.expected.json), [report](mid-resolution.report.json).
+- [`mid-sample-count.dts`](mid-sample-count.dts): DTS; origin not recorded.
+  - Six units with a change from the fourth on: lossless frames whose units state 1024 samples and hold 512.
+  - Alongside: [manifest](mid-sample-count.expected.json), [report](mid-sample-count.report.json).
+- [`mid-storage.dts`](mid-storage.dts): DTS; origin not recorded.
+  - Six units with a change from the fourth on: lossless frames with a storage width of 16 bits in place of 24.
+  - Alongside: [manifest](mid-storage.expected.json), [report](mid-storage.report.json).
 - [`mono-44k.dts`](mono-44k.dts): DTS; origin not recorded.
   - Three units of one channel at 44.1 kHz.
   - Alongside: [manifest](mono-44k.expected.json), [report](mono-44k.report.json).

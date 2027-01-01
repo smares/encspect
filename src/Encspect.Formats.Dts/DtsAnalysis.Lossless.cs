@@ -105,6 +105,12 @@ internal sealed partial class DtsAnalysis
         int samples = feed is null ? 0 : LosslessSamples(facts, feed.SampleRate);
         bool isWalked = false;
         bool failsChecksum = false;
+        string? refused = feed is { IsDecoding: true } ? NotDecodedReason(feed, played, samples) : null;
+        if (refused is not null && !layout.IsCut && !layout.IsTruncated)
+        {
+            stream!.CountLosslessLost(refused, layout.Offset);
+        }
+
         foreach (SubstreamFacts substream in facts.Substreams)
         {
             foreach (AssetFacts asset in substream.Assets)
@@ -121,8 +127,7 @@ internal sealed partial class DtsAnalysis
                     continue;
                 }
 
-                bool isDecoded = asset == played && feed is { IsDecoding: true } && !layout.IsCut && !layout.IsTruncated && plan.Samples == samples && feed.Matches(plan.Sets, asset.SpeakerMask)
-                    && LosslessRefusal(asset, out _) is null;
+                bool isDecoded = asset == played && feed is { IsDecoding: true } && !layout.IsCut && !layout.IsTruncated && refused is null;
                 SampleBuffers lent = isDecoded ? feed!.Lend(plan.Samples) : default;
                 XllWalk walk = _xllWalker.Walk(data, plan, lent, Cancellation);
                 if (asset == played)
@@ -142,6 +147,27 @@ internal sealed partial class DtsAnalysis
         }
 
         feed?.Frame(layout.Offset, layout.Length, samples, isWalked, failsChecksum || FailsContainerCheck);
+    }
+
+    // Why a session that decodes cannot take this unit's lossless frame, or null. A failed band data check or invalid codes have their own findings and are not among them.
+    private static string? NotDecodedReason(XllFeed feed, AssetFacts? asset, int samples)
+    {
+        if (asset is null)
+        {
+            return "the unit has no lossless component in its first asset";
+        }
+
+        if (LosslessRefusal(asset, out _) is { } refusal)
+        {
+            return refusal;
+        }
+
+        if (!feed.Matches(asset.XllSets, asset.SpeakerMask))
+        {
+            return "its channel sets differ from those the stream started with in number, channels, sampling frequency, resolution or storage width";
+        }
+
+        return asset.XllPlan!.Samples == samples ? null : "its lossless frame does not hold the samples the unit has";
     }
 
     // The samples the unit declares, at the sets' sampling frequency.
@@ -178,6 +204,12 @@ internal sealed partial class DtsAnalysis
 
         if (stream.LosslessFeed is { } lossless)
         {
+            foreach ((string reason, long count, long offset) in stream.LosslessLost)
+            {
+                Findings.AddNow(Severity.Warning, "dts.lossless-not-decoded",
+                    $"{(count == 1 ? "A lossless frame is" : $"{Counts.Number(count)} lossless frames are")} not decoded ({reason}): {(count == 1 ? "its" : "their")} samples are left out of the decoded audio and of the measurements; {(count == 1 ? "" : "the first ")}at {At(offset)}.", streamNode);
+            }
+
             return lossless.Finish(stream.Crcs.Tallies(stream, _hasLoss, null));
         }
 

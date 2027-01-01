@@ -47,9 +47,9 @@ def build(api):
         return lossless.layout_of(sum(s.mask for s in sets))
 
     def coded(name, description, make, plan="rice", count=3, segments=1, samples=8, band_crc=0, fixed_width=0, core=False, findings=(), fields=None,
-              md5=True, check=None, damage=None, container=None, delay=0, patch=None):
+              md5=True, check=None, damage=None, container=None, delay=0, patch=None, declared=None):
         """make(unit) gives the channel sets of a unit; plan is a name or a function of (segment, set)."""
-        units, sources = [], []
+        units, sources, total = [], [], 0
         choose = plan if callable(plan) else lambda segment, i: plan
         for unit in range(count):
             sets = make(unit)
@@ -60,12 +60,14 @@ def build(api):
                 frame = patch(unit, frame)
             first = sets[0]
             per_frame = 1 << (segments + samples)
-            units.append(xll.unit(frame, sum(s.channels for s in sets), m_speakers(sets), first.rate, first.resolution, per_frame,
+            samples_of_unit = declared(unit) if declared else per_frame
+            total += samples_of_unit
+            units.append(xll.unit(frame, sum(s.channels for s in sets), m_speakers(sets), first.rate, first.resolution, samples_of_unit,
                                   core=m.core_frame(size=512) if core else None, delay=delay))
         first = sources[0][0]
         per_frame = 1 << (segments + samples)
         names = layout(sources[0])
-        streams = [api["stream"](NAME, first.rate, names, "2/0" if core else None, count * per_frame, vbr=True)]
+        streams = [api["stream"](NAME, first.rate, names, "2/0" if core else None, total, vbr=True)]
         data = b"".join(units)
         if callable(check):
             check = check([start for start, _ in rows(units)])
@@ -181,6 +183,19 @@ def build(api):
         starts = crosscheck(cc, core=core, decode=False, ffprobe=False, skip={"decode": "the first unit's header is damaged", "ffprobe": "the first unit's header is damaged"})
         coded(name, f"Six units{extra} whose first lossless common header fails its CRC-16 with a version bit flipped.", lambda u: [stereo(u)], count=6, core=core, patch=flip_version,
               md5=False, findings=[("dts.crc-mismatch", "header CRC-16 (8.3.1) fails"), ("dts.reserved-value", "XLL version")], check=lambda s, manifest=starts: manifest)
+
+    # What the running lossless decoder cannot take from the fourth of six units on: those units are lost, and a finding says why.
+    changed = crosscheck(cc, decode=False, ffprobe=False, skip={"decode": "the units change in mid-stream", "ffprobe": "the units change in mid-stream"})
+    for name, description, options, later, more in (
+            ("mid-residual", "whose channels are coded against a core", {}, dict(residual=0), {}),
+            ("mid-residual-beside-core", "whose channels are coded against a core, beside a core", {}, dict(residual=0), dict(core=True)),
+            ("mid-resolution", "with a resolution of 16 bits in place of 24", {}, dict(resolution=16), {}),
+            ("mid-storage", "with a storage width of 16 bits in place of 24", dict(resolution=16), dict(resolution=16, storage=16), {}),
+            ("mid-sample-count", "whose units state 1024 samples and hold 512", {}, {}, dict(declared=lambda u: 1024 if u >= 3 else 512))):
+        core = more.get("core", False)
+        start = crosscheck(cc, core=core, decode=False, ffprobe=False, skip={"decode": "the units change in mid-stream", "ffprobe": "the units change in mid-stream"}) if core else changed
+        coded(name, f"Six units with a change from the fourth on: lossless frames {description}.", lambda u, options=options, later=later: [stereo(u, **(later if u >= 3 else options))],
+              count=6, md5=False, check=lambda s, manifest=start: manifest, **more)
 
     # Several sets add a bit to the width of the coding parameters (8.3.2), which shows where the storage width is 16 bits or less.
     def two_sets_16(u):

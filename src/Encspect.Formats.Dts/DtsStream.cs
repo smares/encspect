@@ -110,7 +110,23 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
     // A stream with a core that has passed units by and has no session yet.
     public bool IsAwaitingLossless => Key.HasCore && UnreadUnits > 0 && Feed is null && LosslessFeed is null && LosslessRefusal is null;
 
+    // The units the lossless session was handed as not read though no damage to their band data says why: per reason, how many and where the first lies.
+    public List<(string Reason, long Count, long Offset)> LosslessLost { get; } = [];
+
     public XllCrcCounts Crcs { get; } = new();
+
+    public void CountLosslessLost(string reason, long offset)
+    {
+        int at = LosslessLost.FindIndex(l => l.Reason == reason);
+        if (at < 0)
+        {
+            LosslessLost.Add((reason, 1, offset));
+        }
+        else
+        {
+            LosslessLost[at] = (reason, LosslessLost[at].Count + 1, LosslessLost[at].Offset);
+        }
+    }
 
     public int FirstFrame => firstFrame;
 
