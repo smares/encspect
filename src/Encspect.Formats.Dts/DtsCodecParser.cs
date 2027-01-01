@@ -278,12 +278,18 @@ public sealed class DtsCodecParser : ICodecParser
                     CoreBytes = facts.Form.Is14Bit() ? 0 : facts.Core.PackedLength;
                 }
 
-                Assets = facts.Substreams.Count > 0 ? facts.Substreams[0].Assets.Count : 0;
+                Assets = facts.Substreams is [{ IsCrcValid: true } first, ..] ? first.Assets.Count : 0;
             }
 
-            Components |= facts.Components;
+            // A substream header that fails its CRC-16, which covers the asset descriptors, states nothing to compare the box with.
+            IEnumerable<SubstreamFacts> sound = facts.Substreams.Where(s => s.IsCrcValid);
+            if (sound.Count() == facts.Substreams.Count)
+            {
+                Components |= facts.Components;
+            }
+
             HighestRate = Math.Max(HighestRate, facts.HasCore ? facts.Core.SampleRate : 0);
-            foreach (AssetFacts asset in facts.Substreams.SelectMany(s => s.Assets))
+            foreach (AssetFacts asset in sound.SelectMany(s => s.Assets))
             {
                 HighestRate = Math.Max(HighestRate, StreamKey.RateOf(asset));
             }

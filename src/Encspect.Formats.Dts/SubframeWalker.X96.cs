@@ -305,7 +305,7 @@ internal sealed partial class SubframeWalker
         }
     }
 
-    // The seed of the frame's noise, from the extension's own bytes (FNV-1a): a unit's noise depends on nothing before it, and does not repeat from unit to unit.
+    // The seed of the frame's noise, from the extension's own bytes (FNV-1a): a unit's noise depends on nothing before it, and repeats only where the extension's bytes are identical.
     private static int Seed(byte[] data, int start, int end)
     {
         uint hash = 2166136261;

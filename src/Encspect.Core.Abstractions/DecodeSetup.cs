@@ -110,6 +110,11 @@ public readonly record struct CodedFrame(MappedBytes Bytes, string NodeName, lon
     // decoder that carries state from unit to unit does not decode on stale state.
     public bool IsUnreadable { get; init; }
 
+    // The unit's own coded audio cannot be decoded, but a part of it that the next units' output depends on can (the DTS core under a lossless frame that cannot be
+    // read). The decoder takes that part for its state and writes nothing; the host counts the unit as not decoded, and does not tell the next unit that it follows
+    // a gap, as the state is not lost.
+    public bool IsStateOnly { get; init; }
+
     // The unit's bytes that the caller no longer holds and so does not pass in Bytes, whose FileStart and FileEnd still say where they lie: a parser that keeps units for
     // later releases their data. The host counts them as it counts Bytes.
     public int ReleasedBytes { get; init; }

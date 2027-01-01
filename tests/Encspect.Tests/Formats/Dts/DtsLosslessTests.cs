@@ -95,6 +95,15 @@ public class DtsLosslessTests
         Assert.Equal($"{width} bits", Field(report, "DTS/Statistics/Lossless Storage Bit Width"));
     }
 
+    // The resolution may change from frame to frame: every value is listed, and the stream's bit depth is the highest.
+    [Fact]
+    public void AResolutionThatChangesIsListedInFull()
+    {
+        Report report = Open("xll-coded/mid-resolution");
+        Assert.Equal(24, Assert.Single(report.Streams).BitsPerSample);
+        Assert.Equal("16 bits, 24 bits", Field(report, "DTS/Statistics/Lossless Source PCM Resolution"));
+    }
+
     // 8.3.2 Table 8-6 and 8-7: the fields are read and shown; ffmpeg refuses them, the analyzer does not.
     [Fact]
     public void InterpolationAndReplacementSetsAreShown()

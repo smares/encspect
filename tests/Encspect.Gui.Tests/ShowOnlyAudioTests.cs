@@ -227,12 +227,12 @@ public class ShowOnlyAudioTests
         FileRow hidden = model.Rows.Single(r => r.Name == "b.txt");
 
         // Sorted by name, descending, the order is c, b, a.
-        model.RowsView.SortBy(nameof(FileRow.Name), ListSortDirection.Descending);
+        model.RowsView.SortBy("name", ListSortDirection.Descending);
         Assert.Equal("a.mp3", model.Neighbor(hidden, 1)!.Name);
         Assert.Equal("c.mp3", model.Neighbor(hidden, -1)!.Name);
 
         model.RowsView.ClearSort();
-        model.RowsView.SortBy(nameof(FileRow.Name), ListSortDirection.Ascending);
+        model.RowsView.SortBy("name", ListSortDirection.Ascending);
         Assert.Equal("c.mp3", model.Neighbor(hidden, 1)!.Name);
         Assert.Equal("a.mp3", model.Neighbor(hidden, -1)!.Name);
     }
@@ -262,7 +262,7 @@ public class ShowOnlyAudioTests
     }
 
     // What the platform's menu does when the user chooses an item; Avalonia keeps the method off its public surface.
-    private static void Click(NativeMenuItem item) =>
+    internal static void Click(NativeMenuItem item) =>
         typeof(NativeMenuItem).GetMethods(System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic)
             .First(m => m.Name.EndsWith("RaiseClick", StringComparison.Ordinal) || m.Name.EndsWith("RaiseClicked", StringComparison.Ordinal))
             .Invoke(item, null);

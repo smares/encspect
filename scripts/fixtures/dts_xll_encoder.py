@@ -259,8 +259,9 @@ def _set_header(s, hier_offset, mask_bits, size_bits, lsb_size, scalable):
     bits.put(1 if s.hier else 0, 1)
     if s.dmix:
         count = m.DMIX_PRIMARY_CHANNELS[s.dmix.get("type", 1)] * n if s.primary else hier_offset * (n + 1)
-        for _ in range(count):
-            bits.put(0, 9)
+        # The codes are all 0 unless the set names them (9 bits each: the sign, 1 for positive, and the table's index plus 1).
+        for code in s.dmix.get("codes", [0] * count):
+            bits.put(code, 9)
     bits.put(1 if s.states_mask else 0, 1)  # bChMaskEnabled
     if s.states_mask:
         bits.put(s.mask, mask_bits)

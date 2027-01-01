@@ -1,0 +1,244 @@
+{
+ "description": "The units of core-residual-long in MP4 with a dtsh sample entry.",
+ "length": 80009,
+ "format": "MP4",
+ "frames": [
+  [
+   693,
+   3332
+  ],
+  [
+   4025,
+   3328
+  ],
+  [
+   7353,
+   3340
+  ],
+  [
+   10693,
+   3372
+  ],
+  [
+   14065,
+   3300
+  ],
+  [
+   17365,
+   3292
+  ],
+  [
+   20657,
+   3252
+  ],
+  [
+   23909,
+   3300
+  ],
+  [
+   27209,
+   3272
+  ],
+  [
+   30481,
+   3340
+  ],
+  [
+   33821,
+   3332
+  ],
+  [
+   37153,
+   3268
+  ],
+  [
+   40421,
+   3248
+  ],
+  [
+   43669,
+   3264
+  ],
+  [
+   46933,
+   3296
+  ],
+  [
+   50229,
+   3276
+  ],
+  [
+   53505,
+   3316
+  ],
+  [
+   56821,
+   3304
+  ],
+  [
+   60125,
+   3352
+  ],
+  [
+   63477,
+   3300
+  ],
+  [
+   66777,
+   3292
+  ],
+  [
+   70069,
+   3344
+  ],
+  [
+   73413,
+   3324
+  ],
+  [
+   76737,
+   3272
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS-HD Master Audio",
+   "sample_rate": 48000,
+   "channels": 2,
+   "channel_mode": "2/0",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 12288,
+   "is_vbr": true
+  }
+ ],
+ "fields": {},
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": true,
+  "libdca": false,
+  "ffprobe_bitrate": false,
+  "libdca_channels": 2,
+  "pcm_md5": "7d72929bf0337cd7382bdbaec48b4c43",
+  "skip": {
+   "ffprobe_bitrate": "ffmpeg's lossless decoder sets the bit rate to 0 so ffprobe lists none",
+   "libdca": "libdca reads raw DTS only."
+  }
+ },
+ "boxes": [
+  [
+   "ftyp",
+   0,
+   28
+  ],
+  [
+   "moov",
+   28,
+   657
+  ],
+  [
+   "moov/mvhd",
+   36,
+   108
+  ],
+  [
+   "moov/trak",
+   144,
+   541
+  ],
+  [
+   "moov/trak/tkhd",
+   152,
+   92
+  ],
+  [
+   "moov/trak/mdia",
+   244,
+   441
+  ],
+  [
+   "moov/trak/mdia/mdhd",
+   252,
+   32
+  ],
+  [
+   "moov/trak/mdia/hdlr",
+   284,
+   45
+  ],
+  [
+   "moov/trak/mdia/minf",
+   329,
+   356
+  ],
+  [
+   "moov/trak/mdia/minf/smhd",
+   337,
+   16
+  ],
+  [
+   "moov/trak/mdia/minf/dinf",
+   353,
+   36
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref",
+   361,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref/url ",
+   377,
+   12
+  ],
+  [
+   "moov/trak/mdia/minf/stbl",
+   389,
+   296
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd",
+   397,
+   80
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/dtsh",
+   413,
+   64
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/dtsh/ddts",
+   449,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stts",
+   477,
+   24
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsc",
+   501,
+   40
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsz",
+   541,
+   116
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stco",
+   657,
+   28
+  ],
+  [
+   "mdat",
+   685,
+   79324
+  ]
+ ]
+}

@@ -88,6 +88,7 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
     private Node? _dialnormNode;
     private readonly List<((int Substream, int Asset) Key, Node Node)> _assetDialnormNodes = [];
     private readonly HashSet<int> _resolutions = [];
+    private readonly HashSet<int> _losslessResolutions = [];
     private readonly HashSet<int> _sizes = [];
     private readonly HashSet<int> _constructions = [];
     private int _componentUnion;
@@ -219,8 +220,8 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
 
     public string Codec => Profile.Name(_profileUnion);
 
-    // The bits per sample the stream states: the source PCM resolution of the core, else the asset's.
-    public int? BitsPerSample => Lossless is { } lossless ? lossless.Max(s => s.Resolution) : _resolutions.Count == 1 && _resolutions.First() > 0 ? _resolutions.First() : _firstAsset?.BitResolution is > 0 and var bits ? bits : null;
+    // The bits per sample the stream states: the highest source PCM resolution of the lossless extension's frames, else the core's, else the asset's.
+    public int? BitsPerSample => Lossless is not null ? _losslessResolutions.Max() : _resolutions.Count == 1 && _resolutions.First() > 0 ? _resolutions.First() : _firstAsset?.BitResolution is > 0 and var bits ? bits : null;
 
     // The channel sets of the first asset's lossless extension, when every sub-header was read and its CRC-16 holds: the figures of the
     // lossless layer, which is what a decoder delivers.
@@ -328,7 +329,8 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
                 }
             }
 
-            foreach (AssetFacts asset in facts.Substreams.SelectMany(s => s.Assets))
+            // As above: a header that fails its CRC-16 states no sampling frequency either.
+            foreach (AssetFacts asset in facts.Substreams.Where(s => s.IsCrcValid).SelectMany(s => s.Assets))
             {
                 _extensionRate = Math.Max(_extensionRate, StreamKey.RateOf(asset));
             }
@@ -336,6 +338,7 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
             if (facts.Substreams[0].Assets.FirstOrDefault() is { IsXllComplete: true } lossless)
             {
                 _extensionRate = Math.Max(_extensionRate, lossless.XllSets.Max(s => s.SampleRate));
+                _losslessResolutions.Add(lossless.XllSets.Max(s => s.Resolution));
             }
 
             AssetFacts? asset0 = facts.Substreams[0].Assets.FirstOrDefault();
@@ -576,7 +579,8 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
             Add("Lossless Channel Sets", NodeValue.Integer(sets.Count, "channel sets", "channel set"), Explain.StatLosslessSets, Topics.Lossless);
             Add("Lossless Channels", NodeValue.Integer(sets.Sum(s => s.Channels), "channels", "channel"), Explain.StatLosslessChannels, Topics.Lossless);
             Add("Lossless Sample Rate", NodeValue.Integer(sets.Max(s => s.SampleRate), "Hz"), Explain.StatLosslessRate, Topics.Lossless);
-            Add("Lossless Source PCM Resolution", NodeValue.Integer(sets.Max(s => s.Resolution), "bits", "bit"), Explain.StatLosslessResolution, Topics.Lossless);
+            Add("Lossless Source PCM Resolution", _losslessResolutions.Count == 1 ? NodeValue.Integer(_losslessResolutions.First(), "bits", "bit")
+                : string.Join(", ", _losslessResolutions.Order().Select(r => Counts.Of(r, "bit", "bits"))), Explain.StatLosslessResolution, Topics.Lossless);
             Add("Lossless Storage Bit Width", NodeValue.Integer(sets.Max(s => s.StorageWidth), "bits", "bit"), Explain.StatLosslessWidth, Topics.Lossless);
         }
 

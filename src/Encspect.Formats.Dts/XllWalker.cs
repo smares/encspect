@@ -139,7 +139,7 @@ internal sealed class XllWalker
                     }
                     else if (!lent.IsEmpty && parameters.LsbSize > 0)
                     {
-                        ReadLeastSignificant(block.Slice(msbLength + crc, parameters.LsbSize), set, lent, firstPlane, segment, samples);
+                        ReadLeastSignificant(block.Slice(msbLength + crc, parameters.LsbSize), set, lent, firstPlane, plan.Samples, segment, samples);
                     }
                 }
 
@@ -160,13 +160,13 @@ internal sealed class XllWalker
     }
 
     // 8.5.2.5: the least significant values of a set's segment, channel after channel in original order, LsbWidths bits each, unsigned; checked by the caller to fit.
-    private static void ReadLeastSignificant(ReadOnlySpan<byte> bytes, XllSetFacts set, in SampleBuffers lent, int firstPlane, int segment, int samples)
+    private static void ReadLeastSignificant(ReadOnlySpan<byte> bytes, XllSetFacts set, in SampleBuffers lent, int firstPlane, int frameSamples, int segment, int samples)
     {
         var bits = new BitCursor(bytes);
         byte[] widths = set.Parameters!.LsbWidths;
         for (int channel = 0; channel < set.Channels; channel++)
         {
-            Span<int> values = lent.Channel(firstPlane + channel).Slice(XllLentLayout.HeaderInts + ((lent.Stride - XllLentLayout.HeaderInts) / 2) + (segment * samples), samples);
+            Span<int> values = lent.Channel(firstPlane + channel).Slice(XllLentLayout.HeaderInts + frameSamples + (segment * samples), samples);
             int width = widths[channel];
             for (int i = 0; i < values.Length; i++)
             {

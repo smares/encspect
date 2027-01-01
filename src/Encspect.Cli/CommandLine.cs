@@ -27,6 +27,9 @@ internal static class CommandLine
           --json                One JSON array of reports.
           --ndjson              One compact JSON report per line.
           --csv                 One summary row per file.
+          --csv-bom             Start the output of --csv with a UTF-8 byte order mark, which
+                                Excel on Windows needs to show non-ASCII names when the file is
+                                opened with a double click.
           --offsets             Show the byte offset and length of each node and finding in the
                                 text tree. Not with --json or --ndjson, which always have them,
                                 or --csv.
@@ -100,6 +103,7 @@ internal static class CommandLine
 
         Output? output = null;
         bool offsets = false;
+        bool hasByteOrderMark = false;
         bool explain = false;
         bool verify = false;
         bool measure = false;
@@ -149,6 +153,9 @@ internal static class CommandLine
                     }
 
                     output = chosen;
+                    break;
+                case "--csv-bom" when inline is null:
+                    hasByteOrderMark = true;
                     break;
                 case "--offsets" when inline is null:
                     offsets = true;
@@ -322,6 +329,11 @@ internal static class CommandLine
             return Fail(stderr, chosenOutput == Output.Csv ? "--offsets is for the text tree; CSV has no offsets." : "--offsets is for the text tree; JSON always has offsets.");
         }
 
+        if (hasByteOrderMark && chosenOutput != Output.Csv)
+        {
+            return Fail(stderr, "--csv-bom is for --csv; the other outputs are UTF-8 without a byte order mark.");
+        }
+
         if ((hidden & ~ReportSections.Stated) != ReportSections.None && chosenOutput == Output.Csv)
         {
             return Fail(stderr, "--hide does not apply to --csv, which writes one summary row per file; only --hide stated does, which leaves its stated columns empty.");
@@ -358,7 +370,8 @@ internal static class CommandLine
                     ReportJsonWriter.WriteLines(Reports(), stream, filter, explain);
                     break;
                 case Output.Csv:
-                    using (var writer = new StreamWriter(stream, new UTF8Encoding(false), 1 << 16, leaveOpen: true))
+                    // The writer puts the mark, where asked for, before its first text.
+                    using (var writer = new StreamWriter(stream, new UTF8Encoding(hasByteOrderMark), 1 << 16, leaveOpen: true))
                     {
                         ReportCsvWriter.Write(Reports(), writer, verify || measure, filter);
                     }
