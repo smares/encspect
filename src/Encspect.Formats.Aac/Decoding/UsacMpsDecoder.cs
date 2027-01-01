@@ -3,7 +3,7 @@ using Encspect.Core;
 
 namespace Encspect.Formats.Aac.Decoding;
 
-// MPEG Surround 2-1-2 (ISO/IEC 23003-3 and 23003-1) of xHE-AAC for stereoConfigIndex 1 to 3: the QMF domain of the mono downmix (and, with a residual, of the residual channel) becomes the QMF
+// MPEG Surround 2-1-2 (ISO/IEC 23003-3 and 23003-1) of Extended HE-AAC for stereoConfigIndex 1 to 3: the QMF domain of the mono downmix (and, with a residual, of the residual channel) becomes the QMF
 // domains of the left and the right channel. The parameters of a frame (channel level differences, inter-channel coherences, phase differences) are added up against the frame before, mapped
 // to the parameter bands, interpolated over the time slots between the parameter sets, and form the upmix matrices; a hybrid filter bank splits the lowest QMF bands, a decorrelator makes
 // the diffuse signal, and temporal shaping tools reshape the envelope. The structure, the parameter decoding and the tables follow libxaac (github.com/ittiam-systems/libxaac at 2fbadd5,
@@ -2344,7 +2344,7 @@ internal sealed class UsacMpsDecoder
         }
 
         // The held energies are renewed in slot 32 and every 32nd after it, from the envelopes through the slot before, as libxaac does. ISO/IEC 23003-1 6.7.4's counter, raised before
-        // use, reads as slot 31, that slot included, but ISO's reference of Mps_2_c3_fr1_Sc1_Tse1 (the one xHE-AAC stream with this tool) fits slot 32: largest difference 1.4e-6 of full
+        // use, reads as slot 31, that slot included, but ISO's reference of Mps_2_c3_fr1_Sc1_Tse1 (the one Extended HE-AAC stream with this tool) fits slot 32: largest difference 1.4e-6 of full
         // scale and RMS 1.7e-7, against 7.5e-3 and 4.4e-5 with slot 31 (docs/design/usac.md).
         if (_updateCount == 32)
         {

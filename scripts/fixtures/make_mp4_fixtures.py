@@ -40,7 +40,7 @@ import zlib
 import joint_stereo
 from mp4_boxes import (
     Bits, Box, Track, asc, box, chan, chnl, cpe, data_atom, dinf, elst, esds, freeform, fullbox, ftyp, hdlr, ilst_meta, interleave, item, mdhd, meta_hdlr, movie, mp4a,
-    mvhd, pce_5_1, raw_data_block, rate_index, sbgp, sgpd_roll, stco, stsc, stsd, stsz, stts, text_item, tkhd, u8, u16, u32, u64, udta, units, write,
+    mvhd, pce_5_1, pce_6_1, raw_data_block, rate_index, sbgp, sgpd_roll, stco, stsc, stsd, stsz, stts, text_item, tkhd, u8, u16, u32, u64, udta, units, write,
 )
 
 ROOT = pathlib.Path(__file__).resolve().parents[2] / "tests" / "fixtures"
@@ -132,6 +132,16 @@ def plain(name, description, config, layout, codec, rate, channels, mode, sample
     return name, data, manifest
 
 
+FAAD_PCE_6_1 = {"faad": "faad 2.11.2 prints nothing for this 6.1 program config element (observed as a black box).",
+                "faad_trace": "faad 2.11.2 prints nothing for this 6.1 program config element (observed as a black box)."}
+
+
+def with_layout(layout, fixture):
+    """A fixture of plain() whose stream names other speakers than its layout name does."""
+    fixture[2]["streams"][0]["channel_layout"] = layout
+    return fixture
+
+
 def he_aac_configs():
     lc = asc(2, 44100, 2)
     return [
@@ -160,7 +170,7 @@ def he_aac_configs():
               asc(2, 22050, 1, sbr=True, signaling="hierarchical", extension_rate=44100), "mono", "HE-AAC", 22050, 1, "Mono",
               output_rate=44100, frame=2048, findings=[["aac.sbr-signaled-without-payload", "holds an SBR payload"]], faad="LC AAC", ffprobe_channels=2, faad_channels=2),
         plain("pce-5-1", "AAC LC 5.1 at 48000 Hz whose channel configuration 0 leaves the layout to a program config element in the configuration.",
-              asc(2, 48000, 0, pce=pce_5_1), "5.1", "AAC LC", 48000, 6, "6 channels", samples=units("5.1", 20),
+              asc(2, 48000, 0, pce=pce_5_1), "5.1", "AAC LC", 48000, 6, "5.1", samples=units("5.1", 20),
               fields={ASC + "/Channel Configuration": "0 (defined in a program config element)", ASC + "/Program Config Element": "6 channels",
                                            ASC + "/Program Config Element/Front Channel Elements": "2"}, faad="LC AAC", faad_channels=0),
     ]
@@ -234,6 +244,15 @@ def channel_layouts():
               fields={CHAN: "6.1 (front center, front left, front right, side left, side right, back center, LFE)",
                       ASC + "/Channel Configuration": "11 (6.1: center, left/right, left/right surround, rear center, LFE)"},
               skip={"faad": "faad 2.11.2 decodes no raw data block of a channel configuration 11 file and prints nothing (observed as a black box).", "faad_trace": "faad 2.11.2 decodes no raw data block of a channel configuration 11 file and prints nothing (observed as a black box)."}),
+        *[with_layout(FFPROBE_6_1, plain(f"{kind}-pce-6-1", "AAC LC 6.1 whose program config element holds the surround pair in the back list, so that the pair is back left and back right, "
+                f"with {box_text}, which names the pair beside the back center side left and side right: with a back center and one pair, both are the same pair, and no "
+                "finding follows.", asc(2, 44100, 0, pce=pce_6_1), "6.1", lc, 44100, 7, "6.1", samples=units("6.1", 20), findings=[], extra=[box],
+                fields={path: AAC_6_1, ASC + "/Program Config Element": "7 channels"}, skip={**FAAD_PCE_6_1, **skip}))
+          for kind, box_text, box, path, skip in (
+              ("chan", "a chan atom of Core Audio's tag AAC_6_1", chan(TAG_AAC_6_1), CHAN, {}),
+              ("chnl", "a chnl box of ISO/IEC 23091-3's ChannelConfiguration 11", chnl(defined=11), CHNL,
+               {"mp4box": "MP4Box 2.2 reports \"not enough bytes in box chnl\" and skips the box (observed), so its box list lacks it.",
+               "ffprobe": "FFmpeg 8.0.1 does not open the file (\"error reading header\"); 6.1.1 does."}))],
         plain("chnl-defined", "AAC LC 5.1 with a chnl box that gives ISO/IEC 23091-3's ChannelConfiguration 6 (C L R Ls Rs LFE) and omits "
               "no channel.", five, "5.1", lc, 48000, 6, "5.1", samples=units("5.1", 20), findings=[], extra=[chnl(defined=6)],
               fields={CHNL: AAC_5_1, CHNL + "/Defined Layout": "6 (" + AAC_5_1 + ")", CHNL + "/Omitted Channels": "0x0000000000000000"},
@@ -300,9 +319,9 @@ def xhe():
     track = Track(1, samples, 44100, 2, entry, durations=[2048] * 30)
     data, records, offsets = movie([track], ftyp_box=ftyp(b"mp42", 0, (b"mp42", b"isom")))
     return "xhe-aac-config", data, {
-        "description": "xHE-AAC: audio object type 42 with a UsacConfig of one channel pair element with 2:1 SBR; each access unit starts with usacIndependencyFlag.",
+        "description": "Extended HE-AAC: audio object type 42 with a UsacConfig of one channel pair element with 2:1 SBR; each access unit starts with usacIndependencyFlag.",
         "length": len(data), "format": "MP4", "boxes": boxes_of(records, len(data)),
-        "streams": [stream("xHE-AAC (USAC)", 44100, 2, "Stereo", 30 * 2048, vbr=True)],
+        "streams": [stream("Extended HE-AAC (USAC)", 44100, 2, "Stereo", 30 * 2048, vbr=True)],
         "units": unit_list(offsets[0], samples, 10),
         "fields": {ASC + "/Audio Object Type": "42 (USAC)", ASC + "/UsacConfig/Core SBR Frame Length Index": "3 (1024 core samples, 2:1 SBR, 2048 output samples)",
                    ASC + "/UsacConfig/UsacDecoderConfig": "1 element", ASC + "/UsacConfig/UsacDecoderConfig/Element": "CPE"},
@@ -338,20 +357,20 @@ def usac_layout_config(fill_element):
 
 def xhe_layouts():
     """The element layout exhale writes, which names it as the encoder, the same with the fill element Fraunhofer's demonstration files and
-    libxaac write, which names none, exhale's layout with a tool atom that names other software, the same with a tool atom that names software that cannot write xHE-AAC, and MPEG Surround 2-1-2."""
+    libxaac write, which names none, exhale's layout with a tool atom that names other software, the same with a tool atom that names software that cannot write Extended HE-AAC, and MPEG Surround 2-1-2."""
     out = []
     for name, description, fill_element, tool, encoder, findings in [
-        ("xhe-aac-exhale-layout", "xHE-AAC whose UsacConfig has the layout exhale writes: an audio pre-roll element first, then a channel pair "
+        ("xhe-aac-exhale-layout", "Extended HE-AAC whose UsacConfig has the layout exhale writes: an audio pre-roll element first, then a channel pair "
          "element, no fill element, and loudness info as its only configuration extension. It names exhale as the encoder with medium "
          "confidence.", False, None, ("exhale", "Medium"), []),
-        ("xhe-aac-fill-element", "xHE-AAC with exhale's layout but for a fill element after the channel pair element, as Fraunhofer's "
+        ("xhe-aac-fill-element", "Extended HE-AAC with exhale's layout but for a fill element after the channel pair element, as Fraunhofer's "
          "demonstration files and libxaac write: no encoder is named.", True, None, None, []),
         ("xhe-aac-exhale-layout-claim", "exhale's layout of the UsacConfig with a tool atom that names other software: the stream's evidence "
          "names exhale as the encoder and the tool atom names the writer, two facts that do not conflict.", False, "hand-built", ("exhale", "Medium"),
          []),
         ("xhe-aac-writer-other-format", "exhale's layout of the UsacConfig with a tool atom that names FAAC 1.30: the stream's evidence "
-         "names exhale as the encoder, and FAAC, which writes AAC and not xHE-AAC, as the writer, which is a finding of its own.", False, "FAAC 1.30", ("exhale", "Medium"),
-         [["aac.writer-other-format", "which writes AAC, not xHE-AAC (USAC)"]]),
+         "names exhale as the encoder, and FAAC, which writes AAC and not Extended HE-AAC, as the writer, which is a finding of its own.", False, "FAAC 1.30", ("exhale", "Medium"),
+         [["aac.writer-other-format", "which writes AAC, not Extended HE-AAC (USAC)"]]),
     ]:
         config = usac_layout_config(fill_element)
         samples = silent_usac_units(30, 8, 8)
@@ -361,7 +380,7 @@ def xhe_layouts():
         elements = ASC + "/UsacConfig/UsacDecoderConfig"
         out.append((name, data, {
             "description": description, "length": len(data), "format": "MP4", "boxes": boxes_of(records, len(data)),
-            "streams": [stream("xHE-AAC (USAC)", 44100, 2, "Stereo", 30 * 1024, vbr=True, encoder=encoder, writer=(tool, "Low") if tool else None)],
+            "streams": [stream("Extended HE-AAC (USAC)", 44100, 2, "Stereo", 30 * 1024, vbr=True, encoder=encoder, writer=(tool, "Low") if tool else None)],
             "units": unit_list(offsets[0], samples, 10),
             "fields": {elements: f"{3 if fill_element else 2} elements", elements + "/Element[0]/Extension Element Type": "3 (audio pre-roll)",
                        elements + "/Element[1]": "CPE", ASC + "/UsacConfig/UsacConfigExtension/Extension Type": "2 (loudness info)"},
@@ -417,8 +436,8 @@ def xhe_mps212(index=2, variant=None):
     refused = ("Hand-built units that code silence (every tool's values are zero bits); the decoder refuses the stream, so there is no output. Built by make_mp4_fixtures.py; no encoder is named.")
     silence_tes = silence.replace("every tool's values", "every other tool's values")
     descriptions = {
-        (2, None): "xHE-AAC with 2:1 SBR whose channel pair element uses MPEG Surround 2-1-2 with residual coding: its Mps212Config is read and the fill element after it too. No encoder is named.",
-        (3, None): "xHE-AAC with 2:1 SBR whose channel pair element uses MPEG Surround 2-1-2 with residual coding and stereoConfigIndex 3 (the SBR data of the pair follows the core and its high band is made after the upmix): "
+        (2, None): "Extended HE-AAC with 2:1 SBR whose channel pair element uses MPEG Surround 2-1-2 with residual coding: its Mps212Config is read and the fill element after it too. No encoder is named.",
+        (3, None): "Extended HE-AAC with 2:1 SBR whose channel pair element uses MPEG Surround 2-1-2 with residual coding and stereoConfigIndex 3 (the SBR data of the pair follows the core and its high band is made after the upmix): "
                    "its Mps212Config is read and the fill element after it too. " + silence,
         (3, "harmonic"): "Hand-built, and kept only for the refusal: harmonic SBR in the configuration with stereoConfigIndex 3, which the decoder refuses because harmonic SBR after the MPEG Surround upmix is not defined by ISO/IEC 23003-3 "
                          "(every unit codes sbrPatchingMode 0 and zero values). " + refused,
@@ -428,7 +447,7 @@ def xhe_mps212(index=2, variant=None):
     return name, data, {
         "description": descriptions[(index, variant)],
         "length": len(data), "format": "MP4", "boxes": boxes_of(records, len(data)),
-        "streams": [stream("xHE-AAC (USAC)", 44100, 2, "Stereo", 30 * 2048, vbr=True)],
+        "streams": [stream("Extended HE-AAC (USAC)", 44100, 2, "Stereo", 30 * 2048, vbr=True)],
         "units": unit_list(offsets[0], samples, 10),
         "fields": {ASC + "/UsacConfig/UsacDecoderConfig": "3 elements", pair + "/Stereo Config Index": str(index),
                    mps + "/Frequency Resolution": "2 (20 parameter bands)", mps + "/Temporal Shaping Config": "2", mps + "/OTT Bands Phase": "7",
@@ -1890,7 +1909,7 @@ def adts_fixtures():
 
     data, rows = concat([adts_frame([pce_block()], rate=48000, channels=0) for _ in range(12)])
     add("pce", "Channel configuration 0: every raw data block starts with a program config element for 5.1.", data, rows,
-        [stream("AAC LC", 48000, 6, "6 channels", 12 * 1024, vbr=True)], [],
+        [stream("AAC LC", 48000, 6, "5.1", 12 * 1024, vbr=True)], [],
         {"ADTS/Frame/Raw Data Block": "PCE, SCE, CPE, CPE, LFE", "ADTS/Frame/Channel Configuration": "0 (defined in a program config element)"})
 
     # ADIF: the header with one program config element, then raw data blocks with nothing between them.

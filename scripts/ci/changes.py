@@ -396,7 +396,7 @@ def decide(event, files, root=ROOT, removed=()):
                 flags["fixtures"] = True
                 hit = True
             if path.startswith(PARSER_PREFIXES):
-                # The cross-checks that run the analyzer over downloaded samples (ISO conformance, mp3PRO, xHE-AAC,
+                # The cross-checks that run the analyzer over downloaded samples (ISO conformance, mp3PRO, Extended HE-AAC,
                 # HE-AAC, Dolby's and FFmpeg's E-AC-3 files, FFmpeg's DTS-HD Master Audio files) are in these four jobs; any
                 # parser's detection could start claiming those streams.
                 flags["mpeg-crosscheck"] = flags["mp4-crosscheck"] = flags["ac3-crosscheck"] = flags["dts-crosscheck"] = True

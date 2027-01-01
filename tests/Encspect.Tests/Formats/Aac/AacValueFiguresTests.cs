@@ -42,7 +42,7 @@ public class AacValueFiguresTests
             for (int i = 0; i < last.X.Length; i++)
             {
                 int at = bandwidth?.X.Span.IndexOf(last.X.Span[i]) ?? -1;
-                if (at < 0 && stream.Codec.StartsWith("xHE-AAC", StringComparison.Ordinal))
+                if (at < 0 && stream.Codec.StartsWith("Extended HE-AAC", StringComparison.Ordinal))
                 {
                     continue;
                 }
@@ -55,7 +55,7 @@ public class AacValueFiguresTests
             Assert.Equal($"{last.Values.Span.ToArray().Min():0} Hz", Fixtures.Plain(overTime.Anchor.Children.Single(c => c.Name == "Lowest").Value!.ToString()));
             Assert.True(bitrate.X.Length >= last.X.Length);
 
-            if (escapes is null && stream.Codec.StartsWith("xHE-AAC", StringComparison.Ordinal))
+            if (escapes is null && stream.Codec.StartsWith("Extended HE-AAC", StringComparison.Ordinal))
             {
                 continue;
             }

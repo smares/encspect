@@ -1,5 +1,5 @@
 {
- "description": "xHE-AAC whose third access unit lies outside the file, so that the dependent unit after it follows a gap and has no arithmetic coder context to be read with.",
+ "description": "Extended HE-AAC whose third access unit lies outside the file, so that the dependent unit after it follows a gap and has no arithmetic coder context to be read with.",
  "length": 655,
  "format": "MP4",
  "boxes": [
@@ -116,7 +116,7 @@
  ],
  "streams": [
   {
-   "codec": "xHE-AAC (USAC)",
+   "codec": "Extended HE-AAC (USAC)",
    "sample_rate": 44100,
    "channels": 1,
    "channel_mode": "Mono",

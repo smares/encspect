@@ -6,7 +6,7 @@ namespace Encspect.Formats.Aac;
 // the stream states them. IsPsSignaled: the configuration signals PS; the feed sets it once the session starts for a single channel with SBR that decodes to two channels (PS signaled absent leaves it unset).
 internal sealed record DecodeConfig(int ObjectType, int SampleRate, int SampleRateIndex, int FrameLength, bool IsSbrSignaled, bool IsPsSignaled, IReadOnlyList<Speaker>? Layout,
     string? Refusal = null, bool IsPsDenied = false, bool IsDownsampled = false, bool IsSbrDenied = false, UsacSetup? Usac = null, LdMpsConfig? LdMps = null,
-    bool IsLdMpsApplied = false, string? LdMpsNotApplied = null)
+    bool IsLdMpsApplied = false, string? LdMpsNotApplied = null, int[]? Elements = null)
 {
     // Samples a block decodes to, per channel: SBR doubles the core's, except downsampled SBR (ER AAC ELD with the core's rate, 4.6.19.4.3), which stays at it.
     public int OutputLength => IsSbrSignaled && !IsDownsampled ? 2 * FrameLength : FrameLength;
@@ -30,6 +30,9 @@ internal sealed class DecodeFeed
     private readonly SettingsAhead _ahead = new();
     private IDecodeSession? _session;
     private long _next;
+
+    // The program config element of the first block that held one, for a stream whose configuration states none (ADTS).
+    private PceChannels? _program;
     private long _pendingLost;
     private bool _followsGap;
     private int _hold;
@@ -111,6 +114,7 @@ internal sealed class DecodeFeed
             return;
         }
 
+        _program ??= _store.Program;
         if (_awaiting && _undecidedBlocks >= MaxUndecided)
         {
             Decide(false);
@@ -402,7 +406,7 @@ internal sealed class DecodeFeed
         bool stereo = _config.IsSbrSignaled && !_config.IsPsDenied && !_config.IsLdMpsApplied && slots == 1;
         // Low delay MPEG Surround makes two channels of the one of the core, with or without SBR.
         bool upmixed = _config.IsLdMpsApplied && slots == 1;
-        _config = _config with { Layout = stereo || upmixed ? ChannelLayouts.Stereo : _config.Layout is { } layout && layout.Count == _store.Slots ? layout : null, IsPsSignaled = stereo };
+        _config = _config with { Layout = stereo || upmixed ? ChannelLayouts.Stereo : (_config.Layout ?? _program?.Speakers) is { } layout && layout.Count == _store.Slots ? layout : null, Elements = _config.Layout is null ? _program?.Elements : _config.Elements, IsPsSignaled = stereo };
         _session = Start(stereo || upmixed ? 2 : slots, _config);
         // The blocks before the first one that could be read were lost.
         long lost = _pendingLost;

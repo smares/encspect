@@ -30,12 +30,12 @@ public static class KnownWriters
     {
         // LAME 3.100: the external-lame-* fixtures (make_external_mpeg_fixtures.py), Layer III only.
         ["LAME"] = (MpegAudio, "MPEG audio"),
-        // FAAC 1.30 to 3.2 (faac_tool.py, make_external_aac_fixtures.py): AAC in ADTS and MP4, and from 3.2 xHE-AAC too (IsFaacBeforeUsac).
+        // FAAC 1.30 to 3.2 (faac_tool.py, make_external_aac_fixtures.py): AAC in ADTS and MP4, and from 3.2 Extended HE-AAC too (IsFaacBeforeUsac).
         ["faac"] = (Aac, "AAC"),
         // fdkaac 1.0.0 with libfdk-aac 2.0.2 (fdk_tool.py, make_external_aac_fixtures.py): AAC in ADTS and MP4.
         ["fdkaac"] = (Aac, "AAC"),
-        // exhale 1.2.2 (exhale_tool.py, make_external_aac_fixtures.py): xHE-AAC (USAC) in MP4.
-        ["exhale"] = (Usac, "xHE-AAC (USAC)"),
+        // exhale 1.2.2 (exhale_tool.py, make_external_aac_fixtures.py): Extended HE-AAC (USAC) in MP4.
+        ["exhale"] = (Usac, "Extended HE-AAC (USAC)"),
         // opusenc 0.2 (make_external_vorbis_opus_fixtures.py): Ogg Opus.
         ["opusenc"] = (Opus, "Opus"),
         // oggenc 1.4.2 (make_external_vorbis_opus_fixtures.py): Ogg Vorbis.
@@ -48,7 +48,7 @@ public static class KnownWriters
         ["flac"] = (Flac, "FLAC"),
     };
 
-    // FAAC 3.2 added an xHE-AAC encoder (its release notes), so a text that names FAAC contradicts xHE-AAC only when it states an earlier version. rest is the text
+    // FAAC 3.2 added an Extended HE-AAC encoder (its release notes), so a text that names FAAC contradicts Extended HE-AAC only when it states an earlier version. rest is the text
     // after "faac": the version is the first run of digits and dots after an optional ".exe", white space and "v"; a lone major number counts as its ".0".
     private static bool IsFaacBeforeUsac(ReadOnlySpan<char> rest)
     {

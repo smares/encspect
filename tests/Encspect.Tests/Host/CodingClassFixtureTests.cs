@@ -68,7 +68,7 @@ public partial class CodingClassFixtureTests
             yield return $"{core} (no SBR signaled explicitly)";
         }
 
-        foreach (string name in new[] { "HE-AAC", "HE-AAC v2", "HE-AAC (no PS signaled explicitly)", "xHE-AAC (USAC)", "ER AAC ELD with SBR" })
+        foreach (string name in new[] { "HE-AAC", "HE-AAC v2", "HE-AAC (no PS signaled explicitly)", "Extended HE-AAC (USAC)", "ER AAC ELD with SBR" })
         {
             yield return name;
         }

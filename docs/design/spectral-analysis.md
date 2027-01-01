@@ -2274,7 +2274,7 @@ False finds at 48 kHz (the bound is the exact one-sided 95 % limit, counting fil
 | Without Opus | Found | Bound |
 |---|---|---|
 | Original at 24 and at 16 bits | 0 of 60 | 4.9 % |
-| AAC LC (two encoders), xHE-AAC (two settings), Vorbis, MP3, AC-3, E-AC-3 | 0 of 240 | 1.2 % |
+| AAC LC (two encoders), Extended HE-AAC (two settings), Vorbis, MP3, AC-3, E-AC-3 | 0 of 240 | 1.2 % |
 | Resampled to 44.1 kHz and back | 0 of 30 | 9.5 % |
 | **All of these** | **0 of 330** | **0.9 %** (9.5 % by recordings, 0 of 30) |
 | HE-AAC (FDK), 56 kbit/s stereo | 0 of 26 | 10.9 % |

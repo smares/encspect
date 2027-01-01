@@ -1,5 +1,5 @@
 {
- "description": "xHE-AAC whose first window states max_sfb 63, more scalefactor bands than a long window of 1,024 lines at 44.1 kHz has.",
+ "description": "Extended HE-AAC whose first window states max_sfb 63, more scalefactor bands than a long window of 1,024 lines at 44.1 kHz has.",
  "length": 652,
  "format": "MP4",
  "boxes": [
@@ -116,7 +116,7 @@
  ],
  "streams": [
   {
-   "codec": "xHE-AAC (USAC)",
+   "codec": "Extended HE-AAC (USAC)",
    "sample_rate": 44100,
    "channels": 1,
    "channel_mode": "Mono",

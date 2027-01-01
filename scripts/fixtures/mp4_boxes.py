@@ -184,6 +184,20 @@ def pce_5_1(bits):
     return start
 
 
+def pce_6_1(bits):
+    """program_config_element: center SCE and left/right CPE at the front, a CPE and the back center SCE in the back list, an LFE (the tags of the units of a 6.1 layout)."""
+    bits.put(0, 4).put(1, 2).put(rate_index(44100), 4)
+    bits.put(2, 4).put(0, 4).put(2, 4).put(1, 2).put(0, 3).put(0, 4)
+    bits.put(0, 1).put(0, 1).put(0, 1)
+    bits.put(0, 1).put(0, 4)  # front: SCE 0
+    bits.put(1, 1).put(0, 4)  # front: CPE 0
+    bits.put(1, 1).put(1, 4)  # back: CPE 1
+    bits.put(0, 1).put(1, 4)  # back: SCE 1
+    bits.put(0, 4)  # LFE 0
+    bits.align()
+    bits.put(0, 8)
+
+
 # --- Boxes ---------------------------------------------------------------------------------------
 
 

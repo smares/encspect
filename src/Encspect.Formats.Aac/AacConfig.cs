@@ -24,6 +24,9 @@ internal sealed record AacConfig
     // otherwise the channel configuration's (Table 1.23).
     public IReadOnlyList<Speaker>? Layout { get; init; }
 
+    // The elements that carry the channels of Layout, where a program config element gives it (PceChannels.Elements).
+    public int[]? Elements { get; init; }
+
     // True where SBR or PS is signaled present, false where signaled absent, null where the
     // configuration says nothing (implicit signaling remains possible).
     public bool? Sbr { get; init; }
@@ -138,7 +141,7 @@ internal sealed record AacConfig
         {
             if (IsUsac)
             {
-                return "xHE-AAC (USAC)";
+                return "Extended HE-AAC (USAC)";
             }
 
             string core = AacTables.ObjectTypeName(ObjectType);
@@ -161,16 +164,14 @@ internal sealed record AacConfig
         }
     }
 
-    // A program config element whose two channels are one channel pair element names a left and right pair for them; two single channel elements name none.
-    private bool IsPceChannelPair => !IsUsac && ChannelConfiguration == 0
-        && Layout is [Speaker.FrontLeft, Speaker.FrontRight] or [Speaker.SideLeft, Speaker.SideRight] or [Speaker.BackLeft, Speaker.BackRight];
-
     // USAC's pair with a mono core (stereoConfigIndex 1) has no residual: the second channel comes from MPEG Surround 2-1-2 parameters alone, as with low delay MPEG Surround.
     private bool HasUsacParametricPair => Channels == 2 && UsacLayout is { } usac && usac.Elements.Any(e => e.StereoConfigIndex == 1);
 
+    // A program config element's channel mode is its layout's common name, as Vorbis and Opus name theirs.
+    private string? ProgramChannelMode => !IsUsac && Layout is { } layout ? ChannelLayouts.ModeName(layout) : null;
+
     public string? ChannelMode => HasPs || HasLdMpsUpmix || HasUsacParametricPair ? "Parametric stereo"
-        : IsPceChannelPair ? AacTables.ChannelMode(2)
-        : ChannelConfiguration == 0 ? (Channels is { } count ? $"{Counts.Of(count, "channel", "channels")}" : null)
+        : ChannelConfiguration == 0 ? ProgramChannelMode ?? (Channels is { } count ? $"{Counts.Of(count, "channel", "channels")}" : null)
         : AacTables.ChannelMode(ChannelConfiguration);
 
     // The channel mode of a stream whose channel pairs have been read: joint stereo where one of them is coded together.

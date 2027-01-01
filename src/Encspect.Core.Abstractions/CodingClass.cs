@@ -61,7 +61,7 @@ public static class CodingClasses
 
         string[] lossyPrefixes =
         [
-            "MPEG", "AAC", "HE-AAC", "xHE-AAC", "ER ", "Layer-", "SSC", "USAC", "SAOC", "A-law", "Mu-law", "IBM mu-law", "IBM A-law", "IMA ADPCM", "Microsoft ADPCM",
+            "MPEG", "AAC", "HE-AAC", "Extended HE-AAC", "ER ", "Layer-", "SSC", "USAC", "SAOC", "A-law", "Mu-law", "IBM mu-law", "IBM A-law", "IMA ADPCM", "Microsoft ADPCM",
             "GSM", "MACE", "ACE ", "ATRAC", "Sony ATRAC", "Vorbis", "Opus", "Speex", "Musepack", "AC-3", "E-AC-3", "Dolby AC-3", "Dolby AC-2", "DTS", "Windows Media Audio",
             "VSELP", "IBM CVSD", "G.7", "Intel G.7", "Microsoft G.7", "DSP Group TrueSpeech", "aptX", "WMA", "ESS Technology AC-3", "AC-4", "AMR", "13K Voice", "ima4", "sevc", "sqcp", "QDM2", "TwinVQ", "CELP", "HVXC", "LD MPEG Surround", "ER TwinVQ", "ER CELP", "ER HVXC", "HILN", "ER HILN", "Parametric", "ER Parametric",
         ];

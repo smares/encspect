@@ -45,7 +45,7 @@ FIXTURES = ROOT.parents[1] / "tests" / "fixtures"
 LARGE = 600_000
 
 CODECS = {"aac": "AAC LC", "aach": "HE-AAC", "aacp": "HE-AAC v2", "alac": "Apple Lossless", "aacl": "AAC LD", "aace": "AAC ELD", "aacf": "AAC ELD SBR",
-          "aacg": "AAC ELD v2", "usac": "xHE-AAC (USAC)"}
+          "aacg": "AAC ELD v2", "usac": "Extended HE-AAC (USAC)"}
 MODES = {"cbr": "constant bitrate (-s 0)", "abr": "average bitrate (-s 1)", "constrained-vbr": "constrained variable bitrate (-s 2)",
          "vbr": "variable bitrate (-s 3)", "lossless": "lossless", "default": "afconvert's default strategy"}
 # Containers by file type; the analyzer's format name for the manifest.

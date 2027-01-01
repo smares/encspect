@@ -220,7 +220,7 @@ public class AacSettingsChangeTests
         AssertMeasuredWithinBound(LdMpsWithheldTests.MovieOf(entry, [.. first.Take(30), .. second.Take(80)], 2048), "joined.m4a", DamageKind.LostPacket, 30, "usac");
     }
 
-    // FDK AAC's and Fraunhofer IIS's xHE-AAC states its configuration every 214 units (10 s): the wait lasts that long.
+    // FDK AAC's and Fraunhofer IIS's Extended HE-AAC states its configuration every 214 units (10 s): the wait lasts that long.
     [Fact]
     public void AConfigurationStatedEveryTenSecondsIsWaitedFor()
     {

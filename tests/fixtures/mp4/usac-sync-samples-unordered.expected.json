@@ -1,5 +1,5 @@
 {
- "description": "xHE-AAC whose stss box lists the sync samples out of order (4, 1, 7): they are still the independent units.",
+ "description": "Extended HE-AAC whose stss box lists the sync samples out of order (4, 1, 7): they are still the independent units.",
  "length": 681,
  "format": "MP4",
  "boxes": [
@@ -121,7 +121,7 @@
  ],
  "streams": [
   {
-   "codec": "xHE-AAC (USAC)",
+   "codec": "Extended HE-AAC (USAC)",
    "sample_rate": 44100,
    "channels": 1,
    "channel_mode": "Mono",

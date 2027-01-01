@@ -1,5 +1,5 @@
 {
- "description": "xHE-AAC whose UsacConfig lists 33 channel pair elements, 66 channel streams, more than the walk reads (64).",
+ "description": "Extended HE-AAC whose UsacConfig lists 33 channel pair elements, 66 channel streams, more than the walk reads (64).",
  "length": 756,
  "format": "MP4",
  "boxes": [
@@ -116,7 +116,7 @@
  ],
  "streams": [
   {
-   "codec": "xHE-AAC (USAC)",
+   "codec": "Extended HE-AAC (USAC)",
    "sample_rate": 44100,
    "channels": 2,
    "channel_mode": "Stereo",
