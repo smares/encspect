@@ -21,6 +21,7 @@ For every fixture, its manifest's "crosscheck" says what to confirm:
   nominal bitrate the manifest and the golden report give, and decode each without an error (dca_frame
   and dca_block), except the frames the manifest lists as damaged. libdca reads core frames only and
   skips extension substreams, junk and tags a byte at a time.
+- "pcm_md5": the MD5 of the fixture's source samples; FFmpeg's decoded samples, shifted to the storage width, must have it.
 - "decode_whole": decode the file as one instead of packet by packet (units that depend on the static fields of the one before).
 - "skip": the checks that are not run on the fixture, each with its reason; every one is printed.
 
