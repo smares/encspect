@@ -38,10 +38,15 @@ public sealed class ColumnsViewModel : ObservableObject
         get => _find;
         set
         {
-            if (Set(ref _find, value ?? string.Empty))
+            if (value == _find)
             {
-                Rebuild();
+                return;
             }
+
+            // Raised after the list holds the matches, so that a view can select one.
+            _find = value;
+            Rebuild();
+            Raise(nameof(Find));
         }
     }
 

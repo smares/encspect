@@ -21,7 +21,7 @@ namespace Encspect.Gui.Tests;
 // saved there as PNG files.
 public sealed class FileListLayoutTests : IDisposable
 {
-    private const int ColumnCount = 13;
+    private const int ColumnCount = 9;
 
     private readonly TempFolder _folder = new();
     private MainWindow? _main;
@@ -235,7 +235,7 @@ public sealed class FileListLayoutTests : IDisposable
     {
         TableView grid = Open("default", 3000);
         TableViewColumn name = Cols(grid)[0];
-        List<TableViewColumn> removed = [.. Cols(grid).Where(c => c.Header is "Tags" or "Protection" or "Written by")];
+        List<TableViewColumn> removed = [.. Cols(grid).Where(c => c.Header is "Bitrate" or "Channel Layout" or "Encoder")];
         double before = name.ActualWidth;
 
         foreach (TableViewColumn column in removed)
@@ -277,7 +277,7 @@ public sealed class FileListLayoutTests : IDisposable
     public void A_font_change_keeps_a_dragged_width_and_raises_the_minimum_to_the_header_need()
     {
         TableView grid = Open("default", 3000);
-        TableViewColumn findings = Cols(grid)[12];
+        TableViewColumn findings = Cols(grid)[8];
         double need = findings.MinWidth;
         Drag(grid, findings, 50);
         double dragged = findings.ActualWidth;

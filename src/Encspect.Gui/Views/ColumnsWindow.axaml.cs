@@ -33,7 +33,6 @@ public partial class ColumnsWindow : Window
         ResetButton.Click += (_, _) =>
         {
             Model.Reset();
-            SelectAt(ShownList, 0);
             SelectAt(AvailableList, 0);
         };
         OkButton.Click += (_, _) => Close(Model.Result);
@@ -49,11 +48,11 @@ public partial class ColumnsWindow : Window
                 SelectAt(AvailableList, 0);
             }
         };
+        // No shown column is selected, so that Add puts a column at the end until one is.
         Opened += (_, _) =>
         {
-            SelectAt(ShownList, 0);
             SelectAt(AvailableList, 0);
-            Describe(ShownList);
+            Describe(AvailableList);
             FindBox.Focus();
         };
     }

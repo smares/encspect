@@ -24,6 +24,9 @@ public partial class MainWindow : Window
 
     static MainWindow()
     {
+        // Headers are made as the list scrolls and as columns change. Loaded does not bubble, so each is set up as it loads.
+        Control.LoadedEvent.AddClassHandler<TableViewColumnHeader>((header, _) => (TopLevel.GetTopLevel(header) as MainWindow)?.SetUp(header));
+
         // A header belongs to a column, whose header text names the tooltip.
         TableViewColumnHeader.ColumnProperty.Changed.AddClassHandler<TableViewColumnHeader>((header, _) =>
             ToolTip.SetTip(header, ColumnOf(header) is { } column ? FileListColumns.Description(column) : null));
@@ -67,7 +70,6 @@ public partial class MainWindow : Window
         _columns = ColumnLayout.Resolve(settings.FileListColumns);
         FileListColumns.Show(Files, _columnSizer, _columns);
         SaveDraggedWidths();
-        OfferHeaderMenus();
         SelectRowsLikeTheModel();
         SortByClickedHeaders();
         KeepHeadersOverTheirColumns();
@@ -177,14 +179,12 @@ public partial class MainWindow : Window
         }
     }, handledEventsToo: true);
 
-    // The headers have a menu of their own, so a right-click on one does not open the rows'. Headers are made as the list scrolls, each with its own.
-    private void OfferHeaderMenus() => Files.AddHandler(Control.LoadedEvent, (_, e) =>
+    // The headers have a menu of their own, so a right-click on one does not open the rows'. A header made after a sort shows the sort.
+    private void SetUp(TableViewColumnHeader header)
     {
-        if (e.Source is TableViewColumnHeader header)
-        {
-            header.ContextMenu = HeaderMenu(header);
-        }
-    });
+        header.ContextMenu = HeaderMenu(header);
+        ShowSort(header);
+    }
 
     private ContextMenu HeaderMenu(TableViewColumnHeader header)
     {
@@ -321,31 +321,22 @@ public partial class MainWindow : Window
 
         Files.AddHandler(TappedEvent, SortByClick);
         Files.AddHandler(DoubleTappedEvent, SortByClick);
-        void Show()
+        Model.RowsView.SortChanged += () =>
         {
             foreach (TableViewColumnHeader header in Files.GetVisualDescendants().OfType<TableViewColumnHeader>())
             {
                 ShowSort(header);
             }
-        }
+        };
+    }
 
-        void ShowSort(TableViewColumnHeader header)
-        {
-            (string Key, System.ComponentModel.ListSortDirection Direction)? sort = Model.RowsView.Sort;
-            bool mine = sort is { } s && header.Column is { } c && FileListColumns.GetId(c) == s.Key;
-            header.Classes.Set("ascending", mine && sort!.Value.Direction == System.ComponentModel.ListSortDirection.Ascending);
-            header.Classes.Set("descending", mine && sort!.Value.Direction == System.ComponentModel.ListSortDirection.Descending);
-        }
-
-        Model.RowsView.SortChanged += Show;
-        // A header made after the sort (the grid realizes them as it scrolls) shows the sort when it gets its column.
-        Files.AddHandler(Control.LoadedEvent, (_, e) =>
-        {
-            if (e.Source is TableViewColumnHeader header)
-            {
-                ShowSort(header);
-            }
-        });
+    // The direction the list is sorted in, on the header of the sorted column.
+    private void ShowSort(TableViewColumnHeader header)
+    {
+        (string Key, System.ComponentModel.ListSortDirection Direction)? sort = Model.RowsView.Sort;
+        bool mine = sort is { } s && header.Column is { } c && FileListColumns.GetId(c) == s.Key;
+        header.Classes.Set("ascending", mine && sort!.Value.Direction == System.ComponentModel.ListSortDirection.Ascending);
+        header.Classes.Set("descending", mine && sort!.Value.Direction == System.ComponentModel.ListSortDirection.Descending);
     }
 
     // Moves the selection by the rows that fit in the list's view, as the list's own Page Down only scrolls.

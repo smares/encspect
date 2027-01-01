@@ -1,0 +1,545 @@
+using System.ComponentModel;
+using Avalonia;
+using Avalonia.Automation;
+using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using Avalonia.Headless;
+using Avalonia.Headless.XUnit;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.Styling;
+using Avalonia.VisualTree;
+using Encspect.Gui.ViewModels;
+using Encspect.Gui.Views;
+using Encspect.Host;
+
+namespace Encspect.Gui.Tests;
+
+// The file list's columns as the user chooses them: the settings, the Columns window, the header's menu, widths, the values of the new columns and the
+// sort with empty cells. With ENCSPECT_SCREENSHOTS set to a folder, the window and the default list are saved there, light and dark.
+public sealed class ColumnsTests : IDisposable
+{
+    private static readonly string[] Defaults = ["name", "format", "codec", "duration", "bitrate", "sample-rate", "channel-layout", "encoder", "findings"];
+
+    private readonly TempFolder _folder = new();
+    private MainWindow? _main;
+
+    public void Dispose()
+    {
+        _main?.Close();
+        _folder.Dispose();
+    }
+
+    [Fact]
+    public void Without_a_setting_the_nine_default_columns_show_and_nothing_is_written()
+    {
+        Assert.Equal(Defaults, ColumnLayout.Resolve(null).Select(c => c.Id));
+        Assert.All(ColumnLayout.Resolve(null), c => Assert.Null(c.Width));
+        Assert.Null(ColumnLayout.Store(null, ColumnLayout.Default));
+    }
+
+    [Fact]
+    public void Unknown_doubled_missing_and_replaced_ids_are_handled_and_widths_are_kept()
+    {
+        var stored = new ColumnSetting?[] { new("codec", 190), null, new("from-a-newer-version", 50), new("codec", 80), new("old-size"), new("findings", -4) };
+        var replaced = new Dictionary<string, string> { ["old-size"] = "size" };
+
+        List<ColumnSetting> shown = ColumnLayout.Resolve(stored, replaced);
+
+        Assert.Equal([new("name"), new("codec", 190), new("size"), new("findings")], shown);
+    }
+
+    [Fact]
+    public void A_newer_versions_columns_are_written_back_in_their_places()
+    {
+        var stored = new ColumnSetting[] { new("newer-first"), new("name"), new("codec"), new("newer-second", 70), new("findings") };
+        List<ColumnSetting> shown = ColumnLayout.Resolve(stored);
+
+        Assert.Equal(["newer-first", "name", "codec", "newer-second", "findings"], ColumnLayout.Store(stored, shown)!.Select(c => c.Id));
+
+        // The column it followed is gone: after the one before it.
+        shown.RemoveAll(c => c.Id == "codec");
+        List<ColumnSetting> without = ColumnLayout.Store(stored, shown)!;
+        Assert.Equal(["newer-first", "name", "newer-second", "findings"], without.Select(c => c.Id));
+        Assert.Equal(70, without[2].Width);
+    }
+
+    [Fact]
+    public void Returning_to_the_defaults_writes_nothing_again()
+    {
+        var stored = new ColumnSetting[] { new("name"), new("codec") };
+        Assert.Null(ColumnLayout.Store(stored, ColumnLayout.Default));
+        Assert.NotNull(ColumnLayout.Store(stored, [.. ColumnLayout.Default.Select(c => c.Id == "codec" ? c with { Width = 200 } : c)]));
+    }
+
+    [Fact]
+    public void The_columns_and_widths_come_back_from_the_settings_file()
+    {
+        string path = _folder["settings.json"];
+        var settings = Settings.Load(path);
+        settings.Save();
+        Assert.DoesNotContain("FileListColumns", File.ReadAllText(path), StringComparison.Ordinal);
+
+        settings.FileListColumns = [new("name"), new("codec", 190), new("size")];
+        settings.Save();
+
+        string json = File.ReadAllText(path);
+        Assert.Contains("\"Id\": \"codec\"", json, StringComparison.Ordinal);
+        Assert.Equal(1, json.Split("\"Width\"").Length - 1);
+        Assert.Equal(settings.FileListColumns, Settings.Load(path).FileListColumns);
+    }
+
+    [AvaloniaFact]
+    public void The_list_shows_the_stored_columns_with_their_widths()
+    {
+        MainWindow main = Show(new Settings { FileListColumns = [new("name", 300), new("size"), new("codec", 210)] });
+
+        Assert.Equal(["Name", "Size", "Codec"], Headers(main));
+        Assert.Equal(300, main.Files.Columns[0].ActualWidth, 1);
+        Assert.Equal(210, main.Files.Columns[2].ActualWidth, 1);
+    }
+
+    [AvaloniaFact]
+    public void A_dragged_width_is_kept_for_the_next_start()
+    {
+        var settings = Settings.Load(_folder["settings.json"]);
+        MainWindow main = Show(settings, width: 3000);
+        TableViewColumn codec = main.Files.Columns[2];
+        TableViewColumnHeader header = main.Files.GetVisualDescendants().OfType<TableViewColumnHeader>().First(h => h.Column == codec);
+        Point start = header.TranslatePoint(new Point(header.Bounds.Width - 1, header.Bounds.Height / 2), main)!.Value;
+        main.MouseMove(start);
+        main.MouseDown(start, MouseButton.Left);
+        Pump(main);
+        main.MouseMove(start + new Point(50, 0), RawInputModifiers.LeftMouseButton);
+        Pump(main);
+        main.MouseUp(start + new Point(50, 0), MouseButton.Left);
+        Pump(main);
+
+        double width = codec.Width.Value;
+        Assert.Equal(width, Settings.Load(settings.FilePath).FileListColumns!.Single(c => c.Id == "codec").Width);
+        Assert.All(Settings.Load(settings.FilePath).FileListColumns!.Where(c => c.Id != "codec"), c => Assert.Null(c.Width));
+        main.Close();
+        _main = null;
+
+        MainWindow again = Show(Settings.Load(settings.FilePath), width: 3000);
+        Assert.Equal(width, again.Files.Columns[2].ActualWidth, 1);
+    }
+
+    [AvaloniaTheory]
+    [InlineData(1400)]
+    [InlineData(2400)]
+    public void Fit_columns_to_window_fills_the_list_and_keeps_the_widths(int width)
+    {
+        var settings = new Settings();
+        MainWindow main = Show(settings, width);
+        main.FitColumns();
+        Pump(main);
+
+        var viewer = (ScrollViewer)main.Files.Scroll!;
+        Assert.Equal(viewer.Viewport.Width, main.Files.Columns.Sum(c => c.ActualWidth), 1);
+        Assert.All(main.Files.Columns, c => Assert.True(c.ActualWidth >= c.MinWidth - 0.5));
+        Assert.Equal(Defaults, settings.FileListColumns!.Select(c => c.Id));
+        Assert.All(settings.FileListColumns!, c => Assert.NotNull(c.Width));
+    }
+
+    [AvaloniaFact]
+    public void Fit_columns_to_window_stops_at_what_the_headers_need()
+    {
+        MainWindow main = Show(new Settings(), width: 720);
+        main.FitColumns();
+        Pump(main);
+
+        Assert.All(main.Files.Columns, c => Assert.Equal(c.MinWidth, c.ActualWidth, 1));
+    }
+
+    [AvaloniaFact]
+    public void The_headers_menu_hides_a_column_but_not_name_and_a_removed_sorted_column_clears_the_sort()
+    {
+        var settings = new Settings();
+        MainWindow main = Show(settings, width: 3000);
+        main.Model.RowsView.SortBy("codec", ListSortDirection.Ascending);
+
+        ContextMenu name = OpenHeaderMenu(main, "Name");
+        Assert.Equal(["Hide Column", "Fit Columns to Window", "Columns…"], name.Items.OfType<MenuItem>().Select(i => (string)i.Header!));
+        Assert.False(name.Items.OfType<MenuItem>().First().IsEnabled);
+        name.Close();
+        Assert.False(main.Files.ContextMenu!.IsOpen);
+
+        ContextMenu codec = OpenHeaderMenu(main, "Codec");
+        MenuItem hide = codec.Items.OfType<MenuItem>().First();
+        Assert.True(hide.IsEnabled);
+        hide.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+        Pump(main);
+
+        Assert.DoesNotContain("Codec", Headers(main));
+        Assert.DoesNotContain(settings.FileListColumns!, c => c.Id == "codec");
+        Assert.Null(main.Model.RowsView.Sort);
+    }
+
+    [AvaloniaFact]
+    public void The_window_adds_removes_and_orders_by_keyboard_and_cancel_changes_nothing()
+    {
+        var settings = new Settings();
+        MainWindow main = Show(settings);
+        ColumnsWindow window = OpenColumns(main);
+        ListBox shown = window.FindControl<ListBox>("ShownList")!;
+        ListBox available = window.FindControl<ListBox>("AvailableList")!;
+        Assert.Equal(Defaults, Ids(shown));
+        Assert.Equal("Name, 1 of 9", AutomationProperties.GetName(Container(shown, "name")));
+        Assert.Equal("Available Columns", AutomationProperties.GetName(available));
+
+        // Name can be moved but not removed.
+        Focus(shown, "name");
+        Press(window, Key.Delete, PhysicalKey.Delete);
+        Press(window, Key.Space, PhysicalKey.Space);
+        Assert.Equal(Defaults, Ids(shown));
+        Assert.False(window.FindControl<Button>("RemoveButton")!.IsEnabled);
+
+        Focus(shown, "codec");
+        Press(window, Key.Up, PhysicalKey.ArrowUp, RawInputModifiers.Alt);
+        Assert.Equal(["name", "codec", "format"], Ids(shown).Take(3));
+        Assert.Equal("Codec moved to 2 of 9", window.FindControl<TextBlock>("AnnouncementText")!.Text);
+        Assert.True(Container(shown, "codec").IsKeyboardFocusWithin);
+        Press(window, Key.Down, PhysicalKey.ArrowDown, RawInputModifiers.Alt);
+        Assert.Equal(["name", "format", "codec"], Ids(shown).Take(3));
+
+        // Delete removes, and the focus goes to the next entry.
+        Focus(shown, "format");
+        Press(window, Key.Delete, PhysicalKey.Delete);
+        Assert.DoesNotContain("format", Ids(shown));
+        Assert.Equal("codec", ((ColumnEntry)shown.SelectedItem!).Id);
+        Assert.True(Container(shown, "codec").IsKeyboardFocusWithin);
+
+        // Space adds after the selected shown column.
+        Focus(available, "size");
+        Press(window, Key.Space, PhysicalKey.Space);
+        Assert.Equal(["name", "codec", "size", "duration"], Ids(shown).Take(4));
+        Assert.True(available.IsKeyboardFocusWithin);
+
+        Press(window, Key.Escape, PhysicalKey.Escape);
+        UiPump.Until(() => main.ColumnsDialog is null);
+        Assert.Equal(9, main.Files.Columns.Count);
+        Assert.Null(settings.FileListColumns);
+    }
+
+    [AvaloniaFact]
+    public void The_window_works_with_the_mouse_applies_on_ok_and_resets_to_the_defaults()
+    {
+        var settings = new Settings { FileListColumns = [new("name"), new("codec", 190), new("tags")] };
+        MainWindow main = Show(settings);
+        ColumnsWindow window = OpenColumns(main);
+        ListBox shown = window.FindControl<ListBox>("ShownList")!;
+        ListBox available = window.FindControl<ListBox>("AvailableList")!;
+
+        DoubleClick(window, Container(available, "size"));
+        Assert.Equal(["name", "codec", "tags", "size"], Ids(shown));
+        DoubleClick(window, Container(shown, "tags"));
+        Assert.Equal(["name", "codec", "size"], Ids(shown));
+        shown.SelectedItem = Entry(shown, "size");
+        Click(window.FindControl<Button>("UpButton")!);
+        Assert.Equal(["name", "size", "codec"], Ids(shown));
+        Assert.Equal(3, main.Files.Columns.Count);
+
+        Click(window.FindControl<Button>("OkButton")!);
+        UiPump.Until(() => main.ColumnsDialog is null);
+        Assert.Equal(["Name", "Size", "Codec"], Headers(main));
+        Assert.Equal(190, settings.FileListColumns!.Single(c => c.Id == "codec").Width);
+
+        window = OpenColumns(main);
+        Click(window.FindControl<Button>("ResetButton")!);
+        Assert.Equal(Defaults, Ids(window.FindControl<ListBox>("ShownList")!));
+        Click(window.FindControl<Button>("OkButton")!);
+        UiPump.Until(() => main.ColumnsDialog is null);
+        Assert.Null(settings.FileListColumns);
+        Assert.Equal(9, main.Files.Columns.Count);
+    }
+
+    [AvaloniaFact]
+    public void Find_filters_the_available_columns_which_are_listed_by_group_and_name()
+    {
+        MainWindow main = Show(new Settings());
+        ColumnsWindow window = OpenColumns(main);
+        ListBox available = window.FindControl<ListBox>("AvailableList")!;
+
+        Assert.Equal(["File", "Folder", "Modified", "Size", "Stream"], available.Items.OfType<ColumnEntry>().Take(5).Select(e => e.Name));
+        Assert.False(Container(available, null).IsEnabled);
+
+        window.FindControl<TextBox>("FindBox")!.Text = "gain";
+        Pump(window);
+        Assert.Equal(["Stated", "Stated Album Gain", "Stated Gain Reference", "Stated Track Gain"], available.Items.OfType<ColumnEntry>().Select(e => e.Name));
+        Assert.Equal("stated-album-gain", ((ColumnEntry)available.SelectedItem!).Id);
+        Assert.StartsWith("Stated Album Gain: The album gain", window.FindControl<TextBlock>("DescriptionText")!.Text, StringComparison.Ordinal);
+    }
+
+    [AvaloniaFact]
+    public void Tab_goes_through_the_window_in_order()
+    {
+        MainWindow main = Show(new Settings());
+        ColumnsWindow window = OpenColumns(main);
+        var visited = new List<string>();
+        window.FindControl<ListBox>("ShownList")!.SelectedIndex = 1;
+        Pump(window);
+        window.FindControl<TextBox>("FindBox")!.Focus();
+        for (int i = 0; i < 10; i++)
+        {
+            visited.Add(FocusedName(window));
+            Press(window, Key.Tab, PhysicalKey.Tab);
+        }
+
+        Assert.Equal(["FindBox", "AvailableList", "AddButton", "ShownList", "RemoveButton", "UpButton", "DownButton", "ResetButton", "OkButton", "CancelButton"], visited);
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void The_new_columns_read_the_file_and_its_first_stream()
+    {
+        _folder.Copy(Fixtures.Flac("external-16-stereo-l5.flac"), "a/lossless.flac");
+        _folder.Copy(Fixtures.Mpeg("external-lame-cbr128-joint.mp3"), "a/lossy.mp3");
+        var time = new DateTime(2027, 1, 1, 8, 53, 0, DateTimeKind.Utc);
+        File.SetLastWriteTimeUtc(_folder["a/lossless.flac"], time);
+        var main = new MainWindow(Analyzer.CreateDefault(), new Settings(), new MainViewModel(Analyzer.CreateDefault(), roots: []));
+        _main = main;
+        main.Model.IncludeSubfolders = true;
+        main.Show();
+        main.Model.Open(FileSource.ForFolder(_folder.Path));
+        UiPump.Until(() => !main.Model.IsRunning && main.Model.Rows.Count == 2);
+
+        FileRow lossless = main.Model.Rows[0];
+        string Text(string id) => ColumnText.Of(SummaryColumns.Find(id)!, lossless) ?? "(empty)";
+        long length = new FileInfo(_folder["a/lossless.flac"]).Length;
+        Assert.Equal("a", Text("folder"));
+        Assert.Equal(Format.Size(length), Text("size"));
+        Assert.Equal(time.ToLocalTime().ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture), Text("modified"));
+        Assert.Equal("16 bits", Text("bit-depth"));
+        Assert.EndsWith(" %", Text("compression-ratio"), StringComparison.Ordinal);
+        Assert.Null(ColumnText.Of(SummaryColumns.Find("bit-depth")!, main.Model.Rows[1]));
+        Assert.Null(ColumnText.Of(SummaryColumns.Find("compression-ratio")!, main.Model.Rows[1]));
+    }
+
+    [Theory]
+    [InlineData(0L, "0 bytes")]
+    [InlineData(999L, "999 bytes")]
+    [InlineData(1000L, "1.0 kB")]
+    [InlineData(999_949L, "999.9 kB")]
+    [InlineData(999_950L, "1.0 MB")]
+    [InlineData(12_345_678L, "12.3 MB")]
+    public void A_size_reads_in_powers_of_a_thousand(long bytes, string expected) => Assert.Equal(expected, Format.Size(bytes));
+
+    [AvaloniaTheory]
+    [InlineData("name")]
+    [InlineData("size")]
+    [InlineData("codec")]
+    [InlineData("duration")]
+    public void Empty_cells_sort_last_in_both_directions(string column)
+    {
+        var model = new MainViewModel(Analyzer.CreateDefault(), roots: []);
+        foreach ((string path, long? figure) in new (string, long?)[] { ("/d", null), ("/b", 2), ("/c", null), ("/a", 1) })
+        {
+            var row = new FileRow(path, figure is null ? "zz" + path : "a" + figure);
+            row.Apply(new FileSummary(new ReportSummary(path, "MPEG Audio", 1, figure is { } f ? "Codec " + f : null, figure, 1, 128, 44100, null, null, null, null, null, null, [], 0, 0, 0) { Length = figure }, false, null));
+            model.Rows.Add(row);
+        }
+
+        // Every row has a name, so by name the two rows without figures are just the greatest.
+        model.RowsView.SortBy(column, ListSortDirection.Ascending);
+        Assert.Equal(["/a", "/b", "/c", "/d"], model.RowsView.Select(r => r.Path));
+        model.RowsView.SortBy(column, ListSortDirection.Descending);
+        Assert.Equal(column == "name" ? ["/d", "/c", "/b", "/a"] : ["/b", "/a", "/c", "/d"], model.RowsView.Select(r => r.Path));
+    }
+
+    [AvaloniaFact]
+    public void Texts_sort_without_regard_to_case_and_then_by_character_code()
+    {
+        var model = new MainViewModel(Analyzer.CreateDefault(), roots: []);
+        foreach (string name in new[] { "b", "B", "a", "A" })
+        {
+            model.Rows.Add(new FileRow("/" + name, name));
+        }
+
+        model.RowsView.SortBy("name", ListSortDirection.Ascending);
+        Assert.Equal(["A", "a", "B", "b"], model.RowsView.Select(r => r.Name));
+    }
+
+    [AvaloniaFact]
+    public void Every_column_of_the_catalog_shows_its_whole_header()
+    {
+        MainWindow main = Show(new Settings { FileListColumns = [.. SummaryColumns.All.Select(c => new ColumnSetting(c.Id))] }, width: 6000);
+        TableViewColumnHeader[] headers = [.. main.Files.GetVisualDescendants().OfType<TableViewColumnHeader>().Where(h => h.Content is string)];
+
+        Assert.Equal(SummaryColumns.All.Count, headers.Length);
+        Assert.All(headers, h =>
+        {
+            h.Measure(Size.Infinity);
+            Assert.True(h.Bounds.Width >= h.DesiredSize.Width - 0.5, $"The header '{h.Column!.Header}' is cut off.");
+            Assert.NotNull(ToolTip.GetTip(h));
+        });
+    }
+
+    // The grid makes a cell for every column of every row in view; this times a scroll with all of them shown, against the default set.
+    [AvaloniaFact]
+    public void Scrolling_with_all_columns_shown_stays_usable()
+    {
+        double all = Scroll([.. SummaryColumns.All.Select(c => new ColumnSetting(c.Id))]);
+        double few = Scroll(null);
+        TestContext.Current.TestOutputHelper!.WriteLine($"A page of scrolling: {all:F1} ms with {SummaryColumns.All.Count} columns, {few:F1} ms with 9.");
+        Assert.True(all < 1000, $"A page of scrolling takes {all:F1} ms with every column shown.");
+    }
+
+    // The median time of a page down, laid out and drawn.
+    private double Scroll(List<ColumnSetting>? columns)
+    {
+        var model = new MainViewModel(Analyzer.CreateDefault(), roots: []);
+        var main = new MainWindow(Analyzer.CreateDefault(), new Settings { FileListColumns = columns }, model) { Width = 1400, Height = 800 };
+        main.Show();
+        FileSummary summary = FileSummary.From(Analyzer.CreateDefault().AnalyzeFile(Fixtures.Flac("external-16-stereo-l5.flac")));
+        for (int i = 0; i < 2000; i++)
+        {
+            var row = new FileRow($"/{i:D5}", $"{i:D5}.flac");
+            row.Apply(summary);
+            model.Rows.Add(row);
+        }
+
+        Pump(main);
+        var viewer = (ScrollViewer)main.Files.Scroll!;
+        var times = new List<double>();
+        for (int page = 1; page <= 30; page++)
+        {
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+            viewer.Offset = new Vector((page % 2) * 600, page * viewer.Viewport.Height);
+            Pump(main);
+            AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+            main.CaptureRenderedFrame();
+            times.Add(clock.Elapsed.TotalMilliseconds);
+        }
+
+        main.Close();
+        times.Sort();
+        return times[times.Count / 2];
+    }
+
+    [AvaloniaTheory]
+    [InlineData("light")]
+    [InlineData("dark")]
+    public void RendersTheColumnsWindowAndTheDefaultList(string variant)
+    {
+        Application.Current!.RequestedThemeVariant = variant == "dark" ? ThemeVariant.Dark : ThemeVariant.Light;
+        try
+        {
+            foreach (string name in new[] { "external-lame-cbr128-joint.mp3", "external-lame-vbr-v2.mp3", "damaged-bitrate.mp3", "concatenated-files.mp3" })
+            {
+                _folder.Copy(Fixtures.Mpeg(name), name);
+            }
+
+            _folder.Copy(Fixtures.Flac("external-16-6ch.flac"), "surround.flac");
+            var main = new MainWindow(Analyzer.CreateDefault(), new Settings(), new MainViewModel(Analyzer.CreateDefault(), roots: [])) { Width = 1400, Height = 400 };
+            _main = main;
+            main.Show();
+            main.SetRenderScaling(2);
+            main.Model.Open(FileSource.ForFolder(_folder.Path));
+            UiPump.Until(() => !main.Model.IsRunning && main.Model.Rows.Count == 5);
+            Pump(main);
+            ScreenshotTests.Save(main, $"columns-list-{variant}.png");
+
+            ColumnsWindow window = OpenColumns(main);
+            window.SetRenderScaling(2);
+            Pump(window);
+            ScreenshotTests.Save(window, $"columns-window-{variant}.png");
+            window.Close();
+        }
+        finally
+        {
+            Application.Current!.RequestedThemeVariant = ThemeVariant.Default;
+        }
+    }
+
+    private MainWindow Show(Settings settings, int width = 1400)
+    {
+        _main = new MainWindow(Analyzer.CreateDefault(), settings, new MainViewModel(Analyzer.CreateDefault(), roots: [])) { Width = width, Height = 600 };
+        _main.Show();
+        _main.Model.Rows.Add(new FileRow("/a.mp3", "a.mp3"));
+        Pump(_main);
+        return _main;
+    }
+
+    private static void Pump(Window window)
+    {
+        UiPump.Until(() => true);
+        window.UpdateLayout();
+        UiPump.Until(() => true);
+    }
+
+    private static string[] Headers(MainWindow main) => [.. main.Files.Columns.Select(c => (string)c.Header!)];
+
+    private static ContextMenu OpenHeaderMenu(MainWindow main, string name)
+    {
+        TableViewColumnHeader header = main.Files.GetVisualDescendants().OfType<TableViewColumnHeader>().First(h => h.Column?.Header as string == name);
+        Point at = header.TranslatePoint(new Point(10, header.Bounds.Height / 2), main)!.Value;
+        main.MouseDown(at, MouseButton.Right);
+        main.MouseUp(at, MouseButton.Right);
+        Pump(main);
+        Assert.True(header.ContextMenu!.IsOpen);
+        return header.ContextMenu;
+    }
+
+    private static ColumnsWindow OpenColumns(MainWindow main)
+    {
+        _ = main.ShowColumnsWindowAsync();
+        ColumnsWindow window = main.ColumnsDialog!;
+        Pump(window);
+        return window;
+    }
+
+    private static ColumnEntry Entry(ListBox list, string? id) => list.Items.OfType<ColumnEntry>().First(e => e.Id == id);
+
+    private static string[] Ids(ListBox list) => [.. list.Items.OfType<ColumnEntry>().Select(e => e.Id!)];
+
+    private static Control Container(ListBox list, string? id)
+    {
+        ColumnEntry entry = Entry(list, id);
+        list.ScrollIntoView(entry);
+        list.UpdateLayout();
+        return list.ContainerFromItem(entry)!;
+    }
+
+    private static void Focus(ListBox list, string id)
+    {
+        list.SelectedItem = Entry(list, id);
+        Assert.True(Container(list, id).Focus(NavigationMethod.Directional));
+        UiPump.Until(() => true);
+    }
+
+    private static void Press(Window window, Key key, PhysicalKey physical, RawInputModifiers modifiers = RawInputModifiers.None)
+    {
+        window.KeyPress(key, modifiers, physical, null);
+        if (window.IsVisible)
+        {
+            window.KeyRelease(key, modifiers, physical, null);
+            Pump(window);
+        }
+    }
+
+    private static void Click(Button button)
+    {
+        button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        UiPump.Until(() => true);
+    }
+
+    private static void DoubleClick(Window window, Control target)
+    {
+        Point at = target.TranslatePoint(new Point(20, target.Bounds.Height / 2), window)!.Value;
+        for (int i = 0; i < 2; i++)
+        {
+            window.MouseDown(at, MouseButton.Left);
+            window.MouseUp(at, MouseButton.Left);
+        }
+
+        Pump(window);
+    }
+
+    // The name of the focused control, or of the list it is in.
+    private static string FocusedName(Window window)
+    {
+        var focused = (Visual)window.FocusManager!.GetFocusedElement()!;
+        return focused.GetSelfAndVisualAncestors().OfType<Control>().First(c => c is ListBox or Button or TextBox && !string.IsNullOrEmpty(c.Name)).Name!;
+    }
+}
