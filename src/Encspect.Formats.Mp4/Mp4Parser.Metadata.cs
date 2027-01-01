@@ -136,7 +136,7 @@ public sealed partial class Mp4Parser
                     isCut |= h.IsLarge
                         ? BinaryPrimitives.ReadUInt64BigEndian(s.Reader.ReadBytesAt(h.Offset + 8, 8)) > (ulong)h.Size
                         : BinaryPrimitives.ReadUInt32BigEndian(s.Reader.ReadBytesAt(h.Offset, 4)) > h.Size;
-                    NodeValue? value = Data(s, node, child, fields, header.Type, name, mean, out uint dataType);
+                    NodeValue? value = Data(s, node, child, fields, header.Type, name, mean, isCut, out uint dataType);
                     dataAtoms++;
                     // Only text data types (1 to 5) are compared with Nero's copy, and only of an item with one data atom.
                     text = dataType is >= 1 and <= 5 && value?.AsText() is { } t ? t.TrimEnd('\0') : null;
@@ -178,7 +178,7 @@ public sealed partial class Mp4Parser
 
     // Apple's iTunes metadata format, "Data atom": a type (one byte of type set, then three of the
     // well-known type), a locale and the value.
-    private static NodeValue? Data(State state, Node item, Node node, BoxFields f, string itemType, string? freeform, string? mean, out uint dataType)
+    private static NodeValue? Data(State state, Node item, Node node, BoxFields f, string itemType, string? freeform, string? mean, bool isCut, out uint dataType)
     {
         uint type = (uint)f.Field(node, "Data Type", 4, Explain.DataType, v => $"{v & 0xFFFFFF} ({DataTypeName((int)(v & 0xFFFFFF))})") & 0xFFFFFF;
         f.U32(node, "Locale", Explain.Locale);
@@ -201,7 +201,8 @@ public sealed partial class Mp4Parser
             state.Context.AddEncoderClaim(new EncoderClaim(text, state.Findings.Resolve(item), "MP4 ©too atom", ClaimRoles.Of(ClaimRole.Writer, text)));
         }
 
-        if (!state.IsMovieIgnored)
+        // A list in a trak is about that track, not the file, and a value cut short is not the value.
+        if (!state.IsMovieIgnored && state.Track is null && !isCut)
         {
             TagField(state, itemType, type, bytes, text, shown);
         }

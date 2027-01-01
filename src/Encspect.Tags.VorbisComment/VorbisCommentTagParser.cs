@@ -74,6 +74,8 @@ public sealed class VorbisCommentTagParser : ITagParser
         private int _encoderFields;
         private readonly StatedLevelText.ReplayGain _replayGain = new("Vorbis comment");
         private readonly TagFieldList _fields = new();
+        private string? _trackTotal;
+        private string? _discTotal;
         private Confidence _confidence = Confidence.High;
 
         public TagProbe Build()
@@ -151,6 +153,8 @@ public sealed class VorbisCommentTagParser : ITagParser
                 findings.Add(new Finding(Severity.Info, "vorbis-comment.replaygain-invalid", _replayGain.InvalidMessage, _replayGain.InvalidNode!()) { Count = _replayGain.InvalidCount });
             }
 
+            _fields.SetTotal(TagFieldKind.Track, _trackTotal);
+            _fields.SetTotal(TagFieldKind.Disc, _discTotal);
             return TagProbe.Accept(tag, data.FileStart, _confidence, _evidence, findings, encoderClaims: _claims, statedLevels: stated, tagFields: _fields);
         }
 
@@ -236,6 +240,20 @@ public sealed class VorbisCommentTagParser : ITagParser
             {
                 int cut = Math.Min(text.Length, separator + 1 + TagFieldList.MaxDecodedBytes);
                 _fields.Add(kind, Decode(text[(separator + 1)..cut], out _), "Vorbis comment", RecordNode(record));
+            }
+
+            // The totals writers keep apart from the numbers, the first of each.
+            if (isFieldName && separator is >= 9 and <= 11 && text.Length - separator <= 10)
+            {
+                switch (Decode(text[..separator], out _).ToUpperInvariant())
+                {
+                    case "TRACKTOTAL" or "TOTALTRACKS":
+                        _trackTotal ??= Decode(text[(separator + 1)..], out _);
+                        break;
+                    case "DISCTOTAL" or "TOTALDISCS":
+                        _discTotal ??= Decode(text[(separator + 1)..], out _);
+                        break;
+                }
             }
 
             if (isFieldName && text.Length > separator && separator is >= 20 and <= 29 && Ascii.EqualsIgnoreCase(text[..11], "REPLAYGAIN_"u8))

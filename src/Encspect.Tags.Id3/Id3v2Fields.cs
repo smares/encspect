@@ -5,11 +5,17 @@ namespace Encspect.Tags.Id3;
 // The frames a summary shows (ID3v2.3 and 2.4 section 4.2, ID3v2.2 section 4.2).
 internal static class Id3v2Fields
 {
-    public static TagFieldList Of(IEnumerable<Node> frames)
+    public static TagFieldList Of(IEnumerable<Node> frames, CancellationToken cancellationToken)
     {
         var fields = new TagFieldList();
         foreach (Node frame in frames)
         {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (fields.Items.Count == TagFieldList.MaxPerTag)
+            {
+                break;
+            }
+
             TagFieldKind? kind = frame.Name switch
             {
                 "TIT2" or "TT2" => TagFieldKind.Title,
@@ -34,24 +40,35 @@ internal static class Id3v2Fields
 
     // TCON names ID3v1 genre numbers: "(17)" or "(17)Rock" in ID3v2.3 (section 4.2.1, "((" for a text that starts with a parenthesis), "17" in
     // ID3v2.4, which the frame decoder joins with "; " where there are several.
-    private static string Genres(string text) => string.Join("; ", text.Split("; ").Select(Genre));
+    // Only the start of a long text is read, and it is walked once, by index: a frame can hold a megabyte of references.
+    private static string Genres(string text)
+    {
+        if (text.Length > TagFieldList.MaxDecodedBytes)
+        {
+            text = text[..TagFieldList.MaxDecodedBytes];
+        }
+
+        return string.Join("; ", text.Split("; ").Take(TagFieldList.MaxPerTag).Select(Genre));
+    }
 
     private static string Genre(string text)
     {
         var named = new List<string>();
-        while (text.Length > 1 && text[0] == '(' && text[1] != '(' && text.IndexOf(')') is var close and > 0)
+        int at = 0;
+        while (named.Count < TagFieldList.MaxPerTag && text.Length - at > 1 && text[at] == '(' && text[at + 1] != '(' && text.IndexOf(')', at) is var close and > 0)
         {
-            named.Add(Name(text[1..close]));
-            text = text[(close + 1)..];
+            named.Add(Name(text[(at + 1)..close]));
+            at = close + 1;
         }
 
-        if (text.Length == 0)
+        string rest = text[at..];
+        if (rest.Length == 0 || named.Count == TagFieldList.MaxPerTag)
         {
             return string.Join("; ", named);
         }
 
         // The text after the references refines them.
-        return text.StartsWith("((", StringComparison.Ordinal) ? text[1..] : Name(text);
+        return rest.StartsWith("((", StringComparison.Ordinal) ? rest[1..] : Name(rest);
     }
 
     private static string Name(string reference) => reference switch

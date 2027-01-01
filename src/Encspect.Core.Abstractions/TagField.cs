@@ -62,8 +62,26 @@ public sealed class TagFieldList(int limit = TagFieldList.MaxPerTag)
         }
     }
 
-    // The text of a field whose encoding its format does not state (RIFF INFO, AIFF): up to the first zero byte, as UTF-8 where it is that, else
-    // as ISO-8859-1. isCut says the bytes are the start of a longer field, so a character split at the end is dropped.
+    // A total that a tag states apart from its number, as Vorbis comments do, is written behind the number.
+    public void SetTotal(TagFieldKind kind, string? total)
+    {
+        if (total is not { Length: > 0 and <= 9 } || total.AsSpan().IndexOfAnyExceptInRange('0', '9') >= 0)
+        {
+            return;
+        }
+
+        for (int i = 0; i < _items.Count; i++)
+        {
+            if (_items[i] is { } field && field.Kind == kind && field.Text.AsSpan().IndexOfAnyExceptInRange('0', '9') < 0)
+            {
+                _items[i] = field with { Text = $"{field.Text}/{total}" };
+            }
+        }
+    }
+
+    // The text of a field whose encoding its format does not state (ID3v1, RIFF INFO, AIFF): up to the first zero byte, as UTF-8 where it is that,
+    // else as Windows-1252, which is ISO-8859-1 but for the bytes 0x80 to 0x9F. isCut says the bytes may be the start of a longer value, so a
+    // UTF-8 character split at the end is dropped.
     public static string Decode(ReadOnlySpan<byte> bytes, bool isCut)
     {
         int terminator = bytes.IndexOf((byte)0);
@@ -80,13 +98,33 @@ public sealed class TagFieldList(int limit = TagFieldList.MaxPerTag)
                 lead--;
             }
 
-            if (lead >= 0 && bytes.Length > 0 && !Utf8.IsValid(bytes[lead..]) && Utf8.IsValid(bytes[..lead]))
+            // Only where the text before it shows that it is UTF-8: a single accented letter of ISO-8859-1 at the end looks the same.
+            if (lead >= 0 && bytes.Length > 0 && !Utf8.IsValid(bytes[lead..]) && Utf8.IsValid(bytes[..lead]) && !Ascii.IsValid(bytes[..lead]))
             {
                 bytes = bytes[..lead];
             }
         }
 
-        return (Utf8.IsValid(bytes) ? Encoding.UTF8 : Encoding.Latin1).GetString(bytes);
+        return Utf8.IsValid(bytes) ? Encoding.UTF8.GetString(bytes) : Windows1252(Encoding.Latin1.GetString(bytes));
+    }
+
+    // Windows writers put Windows-1252 where a format says ISO-8859-1: its bytes 0x80 to 0x9F are punctuation and letters there, and controls in
+    // ISO-8859-1 (the index of windows-1252 in the WHATWG Encoding Standard; the five bytes it leaves as controls stay).
+    public static string Windows1252(string latin1)
+    {
+        const string High = "\u20AC\u0081\u201A\u0192\u201E\u2026\u2020\u2021\u02C6\u2030\u0160\u2039\u0152\u008D\u017D\u008F" +
+            "\u0090\u2018\u2019\u201C\u201D\u2022\u2013\u2014\u02DC\u2122\u0161\u203A\u0153\u009D\u017E\u0178";
+        ArgumentNullException.ThrowIfNull(latin1);
+
+        return latin1.AsSpan().IndexOfAnyInRange('\u0080', '\u009F') < 0
+            ? latin1
+            : string.Create(latin1.Length, latin1, static (shown, text) =>
+            {
+                for (int i = 0; i < text.Length; i++)
+                {
+                    shown[i] = text[i] is >= '\u0080' and <= '\u009F' ? High[text[i] - 0x80] : text[i];
+                }
+            });
     }
 
     public static string Clean(string text)

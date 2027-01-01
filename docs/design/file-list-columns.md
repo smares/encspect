@@ -231,12 +231,13 @@ public sealed record TagField(TagFieldKind Kind, string Text, string Carrier, No
 
 Players differ in what they read, so the order is a convention, and the tooltip lists every tag's value.
 
-**When two tags disagree.** Values are compared after trimming spaces and Unicode normalization (NFC). These count as equal:
+**When two tags disagree.** "≠" appears only where a person reading both values would call them different. Unicode normalization is left out: invariant mode has none, and the case is too rare for a table of its own. [gui.md](../gui.md#tag-columns) lists what counts as equal; in short:
 
 - a field only one tag has;
-- an ID3v1 text that fills its field and is the start of the other value;
-- an ID3v1 text whose "?" stands where the other value has a character Latin-1 lacks;
-- a year and a date that starts with it, and "7" and "7/12" as a track or disc.
+- spaces, typographic punctuation and characters nobody sees;
+- what a tag of one byte a character cannot hold: a cut ID3v1 field, "?" and the bytes of a code page;
+- a year and a date of that year, and "7", "7/12" and "7/0" as a track or disc;
+- a list of names and its first entry.
 
 Genre is shown but not compared, since ID3v1 stores a number from a fixed list.
 
@@ -483,7 +484,6 @@ Taken in the headless tests, with software drawing, on a busy 4-core Linux machi
   - read in 1.9 s against 1.3 s;
   - about 220 MB of memory against 170 MB, with equal fields of different files held once.
 - **Rules added while building,** beyond "Merged tag columns" above: genre numbers are shown as names; an artist list agrees with its first entry; tags of one kind count as one; a Matroska title at the album's level that repeats the segment's title is the track's.
-
 
 ## Measured in step 4
 

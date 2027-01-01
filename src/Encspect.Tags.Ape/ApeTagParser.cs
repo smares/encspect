@@ -467,7 +467,9 @@ public sealed class ApeTagParser : ITagParser
 
                 if (type == 0 && FieldOf(key) is { } field && _fields.Items.Count < TagFieldList.MaxPerTag)
                 {
-                    _fields.Add(field, string.Join("; ", TextValues(IsV1, value).Where(t => t.Length > 0)), IsV1 ? "APEv1" : "APEv2", itemNode());
+                    // Only the start of a long value is decoded, far more than a field shows.
+                    byte[] head = value.Length > TagFieldList.MaxDecodedBytes ? value[..TagFieldList.MaxDecodedBytes] : value;
+                    _fields.Add(field, string.Join("; ", TextValues(IsV1, head).Where(t => t.Length > 0)), IsV1 ? "APEv1" : "APEv2", itemNode());
                 }
 
                 if (type == 0 && StatedLevelText.IsReplayGainKey(key))
@@ -621,12 +623,12 @@ public sealed class ApeTagParser : ITagParser
             "TITLE" => TagFieldKind.Title,
             "ARTIST" => TagFieldKind.Artist,
             "ALBUM" => TagFieldKind.Album,
-            "ALBUM ARTIST" or "ALBUMARTIST" => TagFieldKind.AlbumArtist,
+            "ALBUM ARTIST" or "ALBUMARTIST" or "ALBUM_ARTIST" => TagFieldKind.AlbumArtist,
             "COMPOSER" => TagFieldKind.Composer,
             "GENRE" => TagFieldKind.Genre,
             "TRACK" => TagFieldKind.Track,
             "DISC" => TagFieldKind.Disc,
-            "YEAR" => TagFieldKind.Year,
+            "YEAR" or "DATE" => TagFieldKind.Year,
             _ => null,
         };
 

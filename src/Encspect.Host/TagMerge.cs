@@ -20,7 +20,8 @@ public static class TagMerge
     // The formats whose own metadata is an APEv2 tag.
     private static readonly string[] ApeFormats = ["Monkey's Audio", "Musepack", "WavPack", "OptimFROG", "TAK"];
 
-    private static readonly System.Buffers.SearchValues<char> Separators = System.Buffers.SearchValues.Create(";/");
+    // The tags whose writers have only one byte for a character, in a code page that the tag does not state.
+    private static readonly string[] ByteTags = [Id3v1, "RIFF INFO", "AIFF text", "Lyrics3 v2"];
 
     public static string Name(TagFieldKind kind) => kind == TagFieldKind.AlbumArtist ? "Album Artist" : kind.ToString();
 
@@ -32,7 +33,7 @@ public static class TagMerge
         {
             List<Carried> carried = [.. field.GroupBy(f => f.Carrier, StringComparer.Ordinal)
                 .OrderBy(g => Rank(g.Key, format))
-                .Select(g => new Carried(g.Key, Join(g), g.All(f => f.IsFull)))];
+                .Select(g => new Carried(g.Key, Join(field.Key, g), g.All(f => f.IsFull)))];
             bool differs = field.Key != TagFieldKind.Genre && carried.Any(a => carried.Any(b => a != b && !Agree(field.Key, a, b)));
             merged.Add(new MergedTag(field.Key, [.. carried.Select(c => new TagValue(c.Carrier, c.Text))], differs));
         }
@@ -52,17 +53,43 @@ public static class TagMerge
         _ => 6,
     };
 
-    private static string Join(IEnumerable<TagField> fields)
+    private static string Join(TagFieldKind kind, IEnumerable<TagField> fields)
     {
-        string text = string.Join("; ", fields.Select(f => f.Text).Distinct(StringComparer.Ordinal).Take(8));
+        IEnumerable<string> values = fields.Select(f => f.Text).Distinct(StringComparer.Ordinal);
+        string text = string.Join("; ", (kind == TagFieldKind.Year ? Fullest(values) : values).Take(8));
         return TagFieldList.Clean(text);
+    }
+
+    // One tag can state a date twice, as a year and as a full date: where they are one date, the longer text stands for both.
+    private static List<string> Fullest(IEnumerable<string> dates)
+    {
+        var kept = new List<string>();
+        foreach (string date in dates)
+        {
+            int same = kept.FindIndex(k => AreOneDate(Key(k), Key(date)));
+            if (same < 0)
+            {
+                kept.Add(date);
+            }
+            else if (date.Length > kept[same].Length)
+            {
+                kept[same] = date;
+            }
+        }
+
+        return kept;
     }
 
     private static bool Agree(TagFieldKind kind, Carried a, Carried b)
     {
         string first = Key(a.Text);
         string second = Key(b.Text);
-        if (first == second || IsCut(a, first, second) || IsCut(b, second, first))
+
+        // "/" joins a list as ";" does only where names are listed: a title or an album may hold either as itself.
+        bool isList = kind is TagFieldKind.Artist or TagFieldKind.AlbumArtist or TagFieldKind.Composer;
+        string one = isList ? first.Replace('/', ';') : first;
+        string other = isList ? second.Replace('/', ';') : second;
+        if (Plain(one) == Plain(other) || Stands(a, one, other) || Stands(b, other, one))
         {
             return true;
         }
@@ -76,46 +103,82 @@ public static class TagMerge
         };
     }
 
-    // The text as it is compared: composed, one space for each run of spaces, and ";" for the separators of a list, with the spaces around them.
+    // The text as it is compared: one space for each run of spaces, none around the separators of a list, and no zero-width characters, which
+    // nobody sees.
     private static string Key(string text)
     {
+        string shown = string.Concat(text.Split('\u200B', '\u200C', '\u200D', '\u2060'));
         var key = new StringBuilder();
-        foreach (string part in UnicodeComposition.Compose(text).Split([';', '/']))
+        int from = 0;
+        for (int i = 0; i <= shown.Length; i++)
         {
-            if (key.Length > 0)
+            if (i < shown.Length && shown[i] is not (';' or '/'))
             {
-                key.Append(';');
+                continue;
             }
 
-            key.AppendJoin(' ', part.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+            key.AppendJoin(' ', shown[from..i].Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+            if (i < shown.Length)
+            {
+                key.Append(shown[i]);
+            }
+
+            from = i + 1;
         }
 
         return key.ToString();
     }
 
-    // An ID3v1 field that is full may hold the start of the value only, and any ID3v1 text holds "?" for a character Latin-1 has not.
-    private static bool IsCut(Carried tag, string text, string other)
+    // Typographic quotes, dashes and the ellipsis read the same as what a plain keyboard types for them, which taggers write into ID3v1.
+    private static string Plain(string key) => key.Contains('…') || key.AsSpan().IndexOfAnyExceptInRange(' ', '~') >= 0
+        ? string.Concat(key.Select(Plain)).Replace("…", "...", StringComparison.Ordinal)
+        : key;
+
+    private static char Plain(char c) => c switch
     {
-        if (tag.Carrier != Id3v1)
+        '\u2018' or '\u2019' or '\u201A' or '\u201B' or '\u2032' => '\'',
+        '\u201C' or '\u201D' or '\u201E' or '\u201F' or '\u2033' => '"',
+        (>= '\u2010' and <= '\u2015') or '\u2212' => '-',
+        _ => c,
+    };
+
+    // Whether the text of a tag of one byte a character stands for the other: character by character, where "?" stands for one the writer could not
+    // store and a byte from 0x80 for one of its own code page; and, in an ID3v1 field that is full, as its start.
+    private static bool Stands(Carried tag, string text, string other)
+    {
+        if (!ByteTags.Contains(tag.Carrier))
         {
             return false;
         }
 
         int at = 0;
-        foreach (char c in text)
+        for (int i = 0; i < text.Length; i++)
         {
             if (at >= other.Length)
             {
                 return false;
             }
 
-            if (c == '?' && other[at] > '\u00FF')
-            {
-                at += char.IsHighSurrogate(other[at]) ? 2 : 1;
-            }
-            else if (c == other[at])
+            char c = text[i];
+            char o = other[at];
+            if (c == o || Plain(c) == Plain(o))
             {
                 at++;
+            }
+            else if (o == '…' && string.CompareOrdinal(text, i, "...", 0, 3) == 0)
+            {
+                at++;
+                i += 2;
+            }
+            else if (o > '\u007F' && (c == '?' || c > '\u007F'))
+            {
+                // A character of two UTF-16 units is one character to the writer, which may still store two "?" for it.
+                bool isPair = char.IsHighSurrogate(o) && at + 1 < other.Length;
+                at += isPair ? 2 : 1;
+                if (isPair && c == '?' && i + 1 < text.Length && text[i + 1] == '?' && (at >= other.Length || other[at] != '?'))
+                {
+                    i++;
+                }
             }
             else
             {
@@ -126,17 +189,28 @@ public static class TagMerge
         return tag.IsFull || at == other.Length;
     }
 
-    // "Alpha" beside "Alpha;Beta": a tag that holds one value of a list holds the first.
+    // "Alpha" beside "Alpha;Beta": a tag that holds one value of a list holds the first. Only ";" (and separate values, which are joined with it)
+    // ends that first entry here, so that "AC" is not the first of "AC/DC".
     private static bool IsFirstOf(string one, string list) =>
-        !one.AsSpan().ContainsAny(Separators) && list.Length > one.Length && list[one.Length] == ';' && list.StartsWith(one, StringComparison.Ordinal);
+        !one.Contains(';') && list.Length > one.Length && list[one.Length] == ';' && list.StartsWith(one, StringComparison.Ordinal);
 
     // A year agrees with a date of that year, and a date with a longer form of itself.
     private static bool AreOneDate(string a, string b)
     {
+        a = Spaced(a);
+        b = Spaced(b);
         string? year = YearOf(a);
         return year is not null && year == YearOf(b)
             && (a == year || b == year || a.StartsWith(b, StringComparison.Ordinal) || b.StartsWith(a, StringComparison.Ordinal));
     }
+
+    // "20040517" as "2004-05-17": eight digits at the start with a month and a day among them.
+    private static string Spaced(string date) =>
+        date.Length >= 8 && date.AsSpan(0, 8).IndexOfAnyExceptInRange('0', '9') < 0 && (date.Length == 8 || !char.IsAsciiDigit(date[8]))
+            && date.AsSpan(4, 2) is var month && month.CompareTo("01", StringComparison.Ordinal) >= 0 && month.CompareTo("12", StringComparison.Ordinal) <= 0
+            && date.AsSpan(6, 2) is var day && day.CompareTo("01", StringComparison.Ordinal) >= 0 && day.CompareTo("31", StringComparison.Ordinal) <= 0
+            ? $"{date[..4]}-{date[4..6]}-{date[6..]}"
+            : date;
 
     // The first run of exactly four digits.
     private static string? YearOf(string date)
@@ -169,16 +243,17 @@ public static class TagMerge
         return first is { } x && second is { } y && x.Number == y.Number && (x.Total is null || y.Total is null || x.Total == y.Total);
     }
 
-    // A number and the total after "/" (";" in a compared text), each without leading zeros; null for any other text, such as "A1".
+    // A number and the total after "/" (or ";"), each without leading zeros; no total where it is empty or 0, and null for any other text, such as "A1".
     private static (string Number, string? Total)? NumberOf(string text)
     {
-        string[] parts = text.Split(';');
-        if (parts.Length > 2 || parts.Any(p => p.Length == 0 || !p.All(char.IsAsciiDigit)))
+        string[] parts = text.Split(';', '/');
+        if (parts.Length > 2 || parts[0].Length == 0 || parts.Any(p => !p.All(char.IsAsciiDigit)))
         {
             return null;
         }
 
-        return (parts[0].TrimStart('0'), parts.Length > 1 ? parts[1].TrimStart('0') : null);
+        string total = parts.Length > 1 ? parts[1].TrimStart('0') : "";
+        return (parts[0].TrimStart('0'), total.Length > 0 ? total : null);
     }
 
     private sealed record Carried(string Carrier, string Text, bool IsFull);

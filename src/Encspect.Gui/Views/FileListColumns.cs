@@ -181,7 +181,6 @@ internal static class FileListColumns
         cell.Bind(ToolTip.TipProperty, Bound(row => Of(row) is { } tag ? string.Join('\n', tag.Values.Select(v => v.Carrier + ": " + v.Text)) : null));
 
         var mark = new TextBlock { Text = "≠", Margin = new Avalonia.Thickness(4, 0, 0, 0) };
-        mark.Classes.Add("differs");
         DockPanel.SetDock(mark, Dock.Right);
         AutomationProperties.SetAccessibilityView(mark, AccessibilityView.Raw);
         mark.Bind(Visual.IsVisibleProperty, Bound(row => Of(row) is { Differs: true }));

@@ -264,7 +264,7 @@ public sealed class Id3v2TagParser : ITagParser
         long? next = state.SeekOffset is { } seek ? declaredEnd + seek : null;
         List<GaplessClaim> gapless = GaplessClaims(state);
         StatedLevelList stated = StatedLevels(state);
-        TagFieldList fields = Id3v2Fields.Of(state.Frames.Where(f => !state.CutFrames.Contains(f)));
+        TagFieldList fields = Id3v2Fields.Of(state.Frames.Where(f => !state.CutFrames.Contains(f)), reader.CancellationToken);
 
         // A size that runs past the end of the file does not say where the tag ends, so it ends
         // where its frames and zero padding stop: what follows them is left to the other parsers
