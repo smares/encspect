@@ -6,8 +6,8 @@ WAV, Wave64 and AIFF.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_wav_fixtures.py`, `make_aiff_fixtures.py`, `make_external_wav_fixtures.py`, `make_external_aiff_fixtures.py`, `make_external_libsndfile_aiff_fixtures.py`, `import_lossywav_fixtures.py`.
 
-- Fixtures: 304.
-- With a manifest: 304, of which without a description: 253.
+- Fixtures: 307.
+- With a manifest: 307, of which without a description: 253.
 - Without a manifest: 0.
 
 Subfolders: [`hydrogenaudio`](hydrogenaudio/README.md).

@@ -6,8 +6,8 @@ DTS and DTS-HD files.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_dts_fixtures.py`, `dts_lossless_fixtures.py`, `dts_xll_fixtures.py`, `dts_xll_encoder.py`, `make_external_dts_fixtures.py`.
 
-- Fixtures: 244.
-- With a manifest: 244, of which without a description: 0.
+- Fixtures: 249.
+- With a manifest: 249, of which without a description: 0.
 - Without a manifest: 0.
 
 Subfolders: [`xll-coded`](xll-coded/README.md).
@@ -160,12 +160,12 @@ Back to the [index of the folders](../README.md).
 - [`core-rev2-sync-in-audio.dts`](core-rev2-sync-in-audio.dts): DTS; origin not recorded.
   - Two core frames, the second with the sync word of a Rev2 auxiliary data chunk and a size that fits inside its audio data: not a chunk.
   - Alongside: [manifest](core-rev2-sync-in-audio.expected.json), [report](core-rev2-sync-in-audio.report.json).
-- [`core-xch-joint-self.dts`](core-xch-joint-self.dts): DTS; origin not recorded.
-  - Four 3/2 core frames with the XCh extension, whose channel names itself, the sixth, as its joint intensity source.
-  - Alongside: [manifest](core-xch-joint-self.expected.json), [report](core-xch-joint-self.report.json).
 - [`core-xch-joint.dts`](core-xch-joint.dts): DTS; origin not recorded.
   - Four 3/2 core frames with the XCh extension, whose channel copies channel 4, the left surround, by joint intensity coding, as a real 6.1 stream does: the source comes before the extension channel, which is the sixth.
   - Alongside: [manifest](core-xch-joint.expected.json), [report](core-xch-joint.report.json).
+- [`core-xch-joint-self.dts`](core-xch-joint-self.dts): DTS; origin not recorded.
+  - Four 3/2 core frames with the XCh extension, whose channel names itself, the sixth, as its joint intensity source.
+  - Alongside: [manifest](core-xch-joint-self.expected.json), [report](core-xch-joint-self.report.json).
 - [`cut-frame.dts`](cut-frame.dts): DTS; origin not recorded.
   - Six stereo core frames, the third cut to its first 300 bytes.
   - Alongside: [manifest](cut-frame.expected.json), [report](cut-frame.report.json).
@@ -499,12 +499,12 @@ Back to the [index of the folders](../README.md).
 - [`trailing-substream-sync.dts`](trailing-substream-sync.dts): DTS; origin not recorded.
   - Three stereo core frames, then two extension substream sync words with headers that state 4,096 bytes and fail their CRC-16.
   - Alongside: [manifest](trailing-substream-sync.expected.json), [report](trailing-substream-sync.report.json).
-- [`truncated-unit.dts`](truncated-unit.dts): DTS; origin not recorded.
-  - Three stereo core frames, each with an extension substream (an XBR asset), then a fourth cut after 300 bytes of its core frame: the cut frame belongs to the stream, although its substream is lost with the cut.
-  - Alongside: [manifest](truncated-unit.expected.json), [report](truncated-unit.report.json).
 - [`truncated.dts`](truncated.dts): DTS; origin not recorded.
   - Six stereo core frames, the last cut after 300 bytes.
   - Alongside: [manifest](truncated.expected.json), [report](truncated.report.json).
+- [`truncated-unit.dts`](truncated-unit.dts): DTS; origin not recorded.
+  - Three stereo core frames, each with an extension substream (an XBR asset), then a fourth cut after 300 bytes of its core frame: the cut frame belongs to the stream, although its substream is lost with the cut.
+  - Alongside: [manifest](truncated-unit.expected.json), [report](truncated-unit.report.json).
 - [`user-defined-arrangement.dts`](user-defined-arrangement.dts): DTS; origin not recorded.
   - Four core frames with AMODE 20, a user defined channel arrangement of two channels.
   - Alongside: [manifest](user-defined-arrangement.expected.json), [report](user-defined-arrangement.report.json).
