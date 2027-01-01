@@ -26,6 +26,9 @@ public sealed class Report
     // The audio streams the format parser found, in file order.
     public IReadOnlyList<StreamInfo> Streams { get; }
 
+    // The fields of the file's tags and of its format's own metadata, which a summary merges.
+    public IReadOnlyList<TagField> TagFields { get; init; } = [];
+
     // Set when other formats also matched or the analysis was forced to a format; null for the
     // plain case of one format detected.
     public FormatDetection? Detection { get; }

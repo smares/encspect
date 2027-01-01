@@ -189,6 +189,7 @@ public sealed class Lyrics3TagParser : ITagParser
         (string Value, Node Node)? indications = null;
         bool hasLyricsField = false;
         bool hasTimestamps = false;
+        var fields = new TagFieldList();
 
         int pos = Begin.Length;
         while (pos < data.Length)
@@ -232,6 +233,12 @@ public sealed class Lyrics3TagParser : ITagParser
             field.Add("ID", fieldStart, 3, id, Explain.FieldId);
             field.Add("Size", fieldStart + 3, 5, NodeValue.Integer(fieldSize, "bytes", "byte"), Explain.FieldSize);
             Node dataNode = field.Add("Data", fieldStart + 8, fieldSize, value, Explain.FieldData);
+
+            // The extended title, artist and album. AUT is left out: it names the author of the lyrics or of the music.
+            if (id is "ETT" or "EAR" or "EAL")
+            {
+                fields.Add(id == "ETT" ? TagFieldKind.Title : id == "EAR" ? TagFieldKind.Artist : TagFieldKind.Album, TagFieldList.Windows1252(value), "Lyrics3 v2", field);
+            }
 
             // Lyrics3 v2.00: field data consists of characters 01 to 254.
             int bad = data.AsSpan(pos + 8, fieldSize).IndexOfAny((byte)0x00, (byte)0xFF);
@@ -313,7 +320,7 @@ public sealed class Lyrics3TagParser : ITagParser
             evidence.Add(new Evidence("Fields end exactly at the size field", start, size));
         }
 
-        return TagProbe.Accept(tag, marker, confidence, evidence, findings);
+        return TagProbe.Accept(tag, marker, confidence, evidence, findings, tagFields: fields);
     }
 
     // "Fields that include more then one line uses [CR][LF] delimiters between lines." Returns

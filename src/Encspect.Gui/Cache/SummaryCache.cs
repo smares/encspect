@@ -28,7 +28,7 @@ namespace Encspect.Gui.Cache;
 // summary's correction line, its coding class and its companions), and a SHA-256 of all that.
 public sealed class SummaryCache : IDisposable
 {
-    public const int FormatVersion = 11;
+    public const int FormatVersion = 12;
 
     // Coarse file systems keep times to two seconds.
     private static readonly TimeSpan TimestampGranularity = TimeSpan.FromSeconds(2);
@@ -411,11 +411,12 @@ public sealed class SummaryCache : IDisposable
 
             int count = Bounded(reader.ReadInt32(), 1 << 24);
             var shared = new Dictionary<string, string>(StringComparer.Ordinal);
+            var sharedTags = new Dictionary<MergedTag, MergedTag>(new SameTag());
             var entries = new Dictionary<string, Entry>(count, StringComparer.Ordinal);
             for (int i = 0; i < count; i++)
             {
                 string path = reader.ReadString();
-                entries[path] = ReadEntry(reader, path, versions, shared);
+                entries[path] = ReadEntry(reader, path, versions, shared, sharedTags);
             }
 
             return entries;
@@ -427,7 +428,7 @@ public sealed class SummaryCache : IDisposable
     }
 
     // A summary's source is the path it is stored under, so it is not stored twice. Texts that many files repeat, such as codecs and encoders, are shared.
-    private static Entry ReadEntry(BinaryReader reader, string path, string[] versions, Dictionary<string, string> shared)
+    private static Entry ReadEntry(BinaryReader reader, string path, string[] versions, Dictionary<string, string> shared, Dictionary<MergedTag, MergedTag> sharedTags)
     {
         FileFingerprint fingerprint = ReadFingerprint(reader);
         string version = versions[Bounded(reader.ReadInt32(), versions.Length - 1)];
@@ -473,6 +474,7 @@ public sealed class SummaryCache : IDisposable
             Correction = reader.ReadBoolean() ? (CorrectionStatus)reader.ReadInt32() : null,
             Extension = reader.ReadBoolean() ? (ExtensionStatus)reader.ReadInt32() : null,
             Stated = reader.ReadBoolean() ? ReadStated(reader, shared) : null,
+            MergedTags = ReadMergedTags(reader, shared, sharedTags),
         };
         int companionCount = Bounded(reader.ReadInt32(), 1 << 10);
         CompanionKey[] companions = companionCount == 0 ? [] : new CompanionKey[companionCount];
@@ -509,6 +511,65 @@ public sealed class SummaryCache : IDisposable
         WriteOptional(writer, stated.IntegratedLoudness, writer.Write);
         WriteOptional(writer, stated.LoudnessRange, writer.Write);
         WriteOptional(writer, stated.DialogueLevel, writer.Write);
+    }
+
+    // Values repeat across the files of an album (artist, album, year), so equal fields are one object. A value that is the one before it, as
+    // an ID3v1 tag's mostly is beside an ID3v2 tag's, is stored as a mark.
+    private static IReadOnlyList<MergedTag> ReadMergedTags(BinaryReader reader, Dictionary<string, string> shared, Dictionary<MergedTag, MergedTag> sharedTags)
+    {
+        int count = Bounded(reader.ReadByte(), Enum.GetValues<TagFieldKind>().Length);
+        if (count == 0)
+        {
+            return [];
+        }
+
+        var tags = new MergedTag[count];
+        for (int i = 0; i < count; i++)
+        {
+            var kind = (TagFieldKind)reader.ReadByte();
+            bool differs = reader.ReadBoolean();
+            var values = new TagValue[Bounded(reader.ReadByte(), 16)];
+            for (int j = 0; j < values.Length; j++)
+            {
+                string carrier = Share(reader.ReadString(), shared);
+                values[j] = new TagValue(carrier, j > 0 && reader.ReadBoolean() ? values[j - 1].Text : Share(reader.ReadString(), shared));
+            }
+
+            var tag = Enum.IsDefined(kind) && values.Length > 0 ? new MergedTag(kind, values, differs) : throw new InvalidDataException("Unknown tag field.");
+            if (!sharedTags.TryGetValue(tag, out MergedTag? same))
+            {
+                sharedTags.Add(tag, same = tag);
+            }
+
+            tags[i] = same;
+        }
+
+        return tags;
+    }
+
+    private static void WriteMergedTags(BinaryWriter writer, IReadOnlyList<MergedTag> tags)
+    {
+        writer.Write((byte)tags.Count);
+        foreach (MergedTag tag in tags)
+        {
+            writer.Write((byte)tag.Kind);
+            writer.Write(tag.Differs);
+            writer.Write((byte)tag.Values.Count);
+            for (int j = 0; j < tag.Values.Count; j++)
+            {
+                writer.Write(tag.Values[j].Carrier);
+                bool isRepeated = j > 0 && tag.Values[j].Text == tag.Values[j - 1].Text;
+                if (j > 0)
+                {
+                    writer.Write(isRepeated);
+                }
+
+                if (!isRepeated)
+                {
+                    writer.Write(tag.Values[j].Text);
+                }
+            }
+        }
     }
 
     private static int? ReadNumber(BinaryReader reader) => reader.ReadBoolean() ? reader.ReadInt32() : null;
@@ -722,6 +783,8 @@ public sealed class SummaryCache : IDisposable
             WriteStated(writer, stated);
         }
 
+        WriteMergedTags(writer, summary.MergedTags);
+
         writer.Write(entry.Companions.Count);
         foreach (CompanionKey companion in entry.Companions)
         {
@@ -780,6 +843,15 @@ public sealed class SummaryCache : IDisposable
 
     // A companion file the analysis looked for: its path and its fingerprint, or null where it was absent.
     private sealed record CompanionKey(string Path, FileFingerprint? Fingerprint);
+
+    // A record compares its list of values by reference.
+    private sealed class SameTag : IEqualityComparer<MergedTag>
+    {
+        public bool Equals(MergedTag? x, MergedTag? y) =>
+            ReferenceEquals(x, y) || (x is not null && y is not null && x.Kind == y.Kind && x.Differs == y.Differs && x.Values.SequenceEqual(y.Values));
+
+        public int GetHashCode(MergedTag tag) => HashCode.Combine(tag.Kind, tag.Differs, tag.Values.Count, tag.Values[0]);
+    }
 
     private sealed record Entry(FileFingerprint Fingerprint, string AnalyzerVersion, int SchemaVersion, long LastUsed, FileSummary Summary, IReadOnlyList<CompanionKey> Companions);
 }

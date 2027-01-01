@@ -166,6 +166,8 @@ internal sealed class TrackInfo
 
     public string? Name { get; set; }
 
+    public Node? NameNode { get; set; }
+
     public string? Language { get; set; }
 
     public bool HasAudio { get; set; }
@@ -279,6 +281,11 @@ internal sealed class SegmentState
     public double? Duration { get; set; }
 
     public string? Title { get; set; }
+
+    public Node? TitleNode { get; set; }
+
+    // The SimpleTags a summary shows, of the Tags that are about the whole Segment.
+    public List<TagText> TagTexts { get; } = [];
 
     public string? MuxingApp { get; set; }
 

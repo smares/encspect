@@ -35,9 +35,13 @@ public sealed class Id3v1TagParser : ITagParser
         var nonText = new List<string>();
 
         tag.Add("Signature", start, 3, "TAG", Explain.Id3v1Signature);
-        AddText(tag, "Title", data, start, 3, 30, nonText, Explain.Id3v1Title);
-        AddText(tag, "Artist", data, start, 33, 30, nonText, Explain.Id3v1Artist);
-        AddText(tag, "Album", data, start, 63, 30, nonText, Explain.Id3v1Album);
+        Node title = AddText(tag, "Title", data, start, 3, 30, nonText, Explain.Id3v1Title);
+        Node artist = AddText(tag, "Artist", data, start, 33, 30, nonText, Explain.Id3v1Artist);
+        Node album = AddText(tag, "Album", data, start, 63, 30, nonText, Explain.Id3v1Album);
+        var fields = new TagFieldList();
+        AddField(fields, TagFieldKind.Title, title, data.AsSpan(3, 30));
+        AddField(fields, TagFieldKind.Artist, artist, data.AsSpan(33, 30));
+        AddField(fields, TagFieldKind.Album, album, data.AsSpan(63, 30));
         Node year = AddText(tag, "Year", data, start, 93, 4, nonText, Explain.Id3v1Year);
         if (year.Value!.ToString() is { Length: > 0 } yearText && !yearText.All(char.IsAsciiDigit))
         {
@@ -47,14 +51,20 @@ public sealed class Id3v1TagParser : ITagParser
         if (isV11)
         {
             AddText(tag, "Comment", data, start, 97, 28, nonText, Explain.Id3v1Comment);
-            tag.Add("Track", start + 126, 1, NodeValue.Integer(data[126]), Explain.Id3v1Track);
+            Node track = tag.Add("Track", start + 126, 1, NodeValue.Integer(data[126]), Explain.Id3v1Track);
+            fields.Add(TagFieldKind.Track, Counts.Number(data[126]), Name, track);
         }
         else
         {
             AddText(tag, "Comment", data, start, 97, 30, nonText, Explain.Id3v1Comment);
         }
 
-        tag.Add("Genre", start + 127, 1, GenreName(data[127]), Explain.Id3v1Genre);
+        Node genre = tag.Add("Genre", start + 127, 1, GenreName(data[127]), Explain.Id3v1Genre);
+        fields.Add(TagFieldKind.Year, year.Value!.AsText(), Name, year);
+        if (data[127] < Id3v1Genres.Names.Count)
+        {
+            fields.Add(TagFieldKind.Genre, Id3v1Genres.Names[data[127]], Name, genre);
+        }
 
         Confidence confidence = Confidence.Medium;
         if (nonText.Count > 0)
@@ -71,12 +81,17 @@ public sealed class Id3v1TagParser : ITagParser
             evidence.Add(new Evidence("All text fields hold printable text", start + 3, 124));
         }
 
-        return TagProbe.Accept(tag, start, confidence, evidence, findings);
+        return TagProbe.Accept(tag, start, confidence, evidence, findings, tagFields: fields);
     }
+
+    // A 30-byte text field: a value that reaches its last byte but one (which a writer may keep for a zero) may be cut there.
+    // The text is read again from the bytes: the node shows them as ISO-8859-1, and a summary takes the UTF-8 that some writers store.
+    private void AddField(TagFieldList fields, TagFieldKind kind, Node node, ReadOnlySpan<byte> bytes) =>
+        fields.Add(kind, TagFieldList.Decode(bytes, isCut: true), Name, node, isFull: node.Value!.AsText()!.Length >= node.Length - 1);
 
     public static string GenreName(byte genre)
     {
-        if (genre < Id3v1Genres.Names.Length)
+        if (genre < Id3v1Genres.Names.Count)
         {
             return $"{genre} ({Id3v1Genres.Names[genre]})";
         }

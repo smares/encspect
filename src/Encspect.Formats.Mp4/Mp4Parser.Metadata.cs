@@ -136,7 +136,7 @@ public sealed partial class Mp4Parser
                     isCut |= h.IsLarge
                         ? BinaryPrimitives.ReadUInt64BigEndian(s.Reader.ReadBytesAt(h.Offset + 8, 8)) > (ulong)h.Size
                         : BinaryPrimitives.ReadUInt32BigEndian(s.Reader.ReadBytesAt(h.Offset, 4)) > h.Size;
-                    NodeValue? value = Data(s, node, child, fields, header.Type, name, mean, out uint dataType);
+                    NodeValue? value = Data(s, node, child, fields, header.Type, name, mean, isCut, out uint dataType);
                     dataAtoms++;
                     // Only text data types (1 to 5) are compared with Nero's copy, and only of an item with one data atom.
                     text = dataType is >= 1 and <= 5 && value?.AsText() is { } t ? t.TrimEnd('\0') : null;
@@ -178,7 +178,7 @@ public sealed partial class Mp4Parser
 
     // Apple's iTunes metadata format, "Data atom": a type (one byte of type set, then three of the
     // well-known type), a locale and the value.
-    private static NodeValue? Data(State state, Node item, Node node, BoxFields f, string itemType, string? freeform, string? mean, out uint dataType)
+    private static NodeValue? Data(State state, Node item, Node node, BoxFields f, string itemType, string? freeform, string? mean, bool isCut, out uint dataType)
     {
         uint type = (uint)f.Field(node, "Data Type", 4, Explain.DataType, v => $"{v & 0xFFFFFF} ({DataTypeName((int)(v & 0xFFFFFF))})") & 0xFFFFFF;
         f.U32(node, "Locale", Explain.Locale);
@@ -201,6 +201,12 @@ public sealed partial class Mp4Parser
             state.Context.AddEncoderClaim(new EncoderClaim(text, state.Findings.Resolve(item), "MP4 ©too atom", ClaimRoles.Of(ClaimRole.Writer, text)));
         }
 
+        // A list in a trak is about that track, not the file, and a value cut short is not the value.
+        if (!state.IsMovieIgnored && state.Track is null && !isCut)
+        {
+            TagField(state, itemType, type, bytes, text, shown);
+        }
+
         if (freeform == "iTunSMPB" && text is not null)
         {
             Smpb(state, shown, bytes, at);
@@ -215,6 +221,39 @@ public sealed partial class Mp4Parser
         }
 
         return value;
+    }
+
+    // The items of Apple's metadata list that a summary shows; trkn and disk hold a number and a total, gnre an ID3v1 genre number plus one.
+    private static void TagField(State state, string itemType, uint type, byte[] bytes, string? text, Node source)
+    {
+        TagFieldKind? kind = itemType switch
+        {
+            "©nam" => TagFieldKind.Title,
+            "©ART" => TagFieldKind.Artist,
+            "©alb" => TagFieldKind.Album,
+            "aART" => TagFieldKind.AlbumArtist,
+            "©wrt" => TagFieldKind.Composer,
+            "©gen" or "gnre" => TagFieldKind.Genre,
+            "trkn" => TagFieldKind.Track,
+            "disk" => TagFieldKind.Disc,
+            "©day" => TagFieldKind.Year,
+            _ => null,
+        };
+        if (kind is not { } field)
+        {
+            return;
+        }
+
+        string? value = (itemType, type) switch
+        {
+            ("trkn" or "disk", 0) when bytes.Length >= 6 => BinaryPrimitives.ReadUInt16BigEndian(bytes.AsSpan(2)) is var number and > 0
+                ? BinaryPrimitives.ReadUInt16BigEndian(bytes.AsSpan(4)) is var total and > 0 ? $"{number}/{total}" : Counts.Number(number)
+                : null,
+            ("gnre", 0) when bytes.Length == 2 => BinaryPrimitives.ReadUInt16BigEndian(bytes) is var genre and > 0 && genre <= Id3v1Genres.Names.Count ? Id3v1Genres.Names[genre - 1] : null,
+            (_, >= 1 and <= 5) => text,
+            _ => null,
+        };
+        state.Context.AddTagField(field, value, "MP4", source);
     }
 
     private static string DataTypeName(int type) => type switch
