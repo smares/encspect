@@ -207,7 +207,8 @@ public static class SummaryColumns
         {
             string? text = s.MergedTags.FirstOrDefault(t => t.Kind == kind)?.Text;
             bool isNumbered = kind is TagFieldKind.Track or TagFieldKind.Disc or TagFieldKind.Year;
-            return text is not null && isNumbered && int.TryParse(text.AsSpan(0, text.Length - text.AsSpan().TrimStart("0123456789").Length), NumberStyles.None, CultureInfo.InvariantCulture, out int number)
+            // A double, so that a number of any length is one: a text among the numbers would put the sort out of order.
+            return text is not null && isNumbered && double.TryParse(text.AsSpan(0, text.Length - text.AsSpan().TrimStart("0123456789").Length), NumberStyles.None, CultureInfo.InvariantCulture, out double number)
                 ? new SummaryValue(text, number)
                 : Text(text);
         })

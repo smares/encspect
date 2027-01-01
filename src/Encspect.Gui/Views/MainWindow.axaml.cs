@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using Avalonia;
 using Avalonia.Automation;
+using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
@@ -246,6 +247,9 @@ public partial class MainWindow : Window
     private void SetUp(TableViewColumnHeader header)
     {
         header.ContextMenu = HeaderMenu(header);
+        // Avalonia leaves a header out of what a screen reader walks.
+        AutomationProperties.SetAccessibilityView(header, AccessibilityView.Control);
+        AutomationProperties.SetControlTypeOverride(header, AutomationControlType.HeaderItem);
         ShowSort(header);
     }
 
@@ -442,7 +446,9 @@ public partial class MainWindow : Window
                     // The click may have moved the mark by itself; the sort decides where it is.
                     CheckSortItems();
                 });
-                item.ToggleType = MenuItemToggleType.Radio;
+                // Check boxes, not radio items: the menu the window draws makes one group of a submenu's radio items, and the column and the direction
+                // are two choices.
+                item.ToggleType = MenuItemToggleType.CheckBox;
                 return item;
             }
 

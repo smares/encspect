@@ -1,0 +1,59 @@
+{
+ "description": "Six units whose lossless set states a source resolution of 24 bits and, from the fourth on, of 16, in a storage width of 24.",
+ "length": 14348,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   2904
+  ],
+  [
+   2904,
+   2904
+  ],
+  [
+   5808,
+   2904
+  ],
+  [
+   8712,
+   1880
+  ],
+  [
+   10592,
+   1880
+  ],
+  [
+   12472,
+   1876
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS-HD Master Audio",
+   "sample_rate": 48000,
+   "channels": 2,
+   "channel_mode": null,
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 3072,
+   "is_vbr": true
+  }
+ ],
+ "fields": {},
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": true,
+  "libdca": false,
+  "ffprobe_bitrate": false,
+  "pcm_md5": "7928fb4c6ee203d5360e00aa8caf19d7",
+  "skip": {
+   "libdca": "libdca reads raw DTS with a core only.",
+   "ffprobe_bitrate": "ffmpeg's lossless decoder sets the bit rate to 0 so ffprobe lists none"
+  }
+ }
+}

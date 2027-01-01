@@ -11,13 +11,17 @@ public enum OutOfRangeRule
     // The nearer end of the depth's range, as Microsoft's WMA Lossless decoder writes it: the format stores no checksum over decoded audio that would say otherwise.
     Clamp,
 
+    // The nearer end of the depth's range, as Clamp, where no decoder of the format's maker is known to say so: DTS-HD's lossless extension, which FFmpeg's decoder
+    // saturates the same way (crosscheck_dts_fixtures.py, out-of-range).
+    Saturate,
+
     // As the Monkey's Audio SDK writes a 24-bit sample of a mono or stereo file, which is what its frame CRC covers (Prepare.cpp): the low 24 bits, with bit 23 set
     // where the value is negative.
     KeepSign24,
 }
 
 // The rule a lossless decoder applies to a sample that left the stream's bit depth, as FLAC's does (docs/formats/flac.md, "Decoding"): the output holds its low bits,
-// sign-extended (the two other rules are OutOfRangeRule's), and one warning per stream counts the samples and points at the unit of the first. It is no checksum failure; a decoder whose
+// sign-extended (the other rules are OutOfRangeRule's), and one warning per stream counts the samples and points at the unit of the first. It is no checksum failure; a decoder whose
 // format has no checksum that vouches for the samples leaves the unit out of the measurements itself. A decoder keeps one per stream. The scan is one OR over a unit's output, so a stream that keeps to its depth pays no more than that and its work needs no charge of its own.
 public sealed class OutOfRangeSamples(OutOfRangeRule rule = OutOfRangeRule.LowBits)
 {
@@ -54,7 +58,7 @@ public sealed class OutOfRangeSamples(OutOfRangeRule rule = OutOfRangeRule.LowBi
                     continue;
                 }
 
-                if (rule == OutOfRangeRule.Clamp)
+                if (rule is OutOfRangeRule.Clamp or OutOfRangeRule.Saturate)
                 {
                     confined = channel[i] < 0 ? int.MinValue >> shift : int.MaxValue >> shift;
                 }
@@ -97,6 +101,7 @@ public sealed class OutOfRangeSamples(OutOfRangeRule rule = OutOfRangeRule.LowBi
 
     private string Written(int bits) => rule switch
     {
+        OutOfRangeRule.Saturate => $"The decoder limits them to the range of {Counts.Number(bits)} bits.",
         OutOfRangeRule.Clamp => $"The decoder limits them to the range of {Counts.Number(bits)} bits, as Microsoft's decoder does.",
         OutOfRangeRule.KeepSign24 => "The decoder writes them as the Monkey's Audio SDK does, which is what the frame CRC covers: their low 24 bits, with bit 23 set where the value is negative.",
         _ => $"The decoder writes their low {Counts.Number(bits)} bits, sign-extended.",

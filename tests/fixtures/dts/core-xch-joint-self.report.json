@@ -6205,6 +6205,21 @@
     ],
     "findings": [
       {
+        "severity": "Info",
+        "code": "dts.xch-without-es-flag",
+        "message": "The frame holds XCh, and PCMR does not state that the surround channels are mastered in DTS ES format (Table 5-17); 6.4.1 has every XCh stream mix its center surround into the surround pair at -3 dB. First in the frame at 0x0 (4 times).",
+        "offset": 11,
+        "length": 2,
+        "path": [
+          0,
+          1,
+          0,
+          1,
+          21
+        ],
+        "count": 4
+      },
+      {
         "severity": "Warning",
         "code": "dts.joint-source",
         "message": "Joint intensity coding copies a later channel: channel 6 copies channel 6, which does not come before it; 5.4.3 assumes the source channel's index is smaller. First in the frame at 0x0 (4 times).",

@@ -1,0 +1,50 @@
+{
+ "description": "Three units without a core both of whose channel sets are primary sets.",
+ "length": 17280,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   5760
+  ],
+  [
+   5760,
+   5760
+  ],
+  [
+   11520,
+   5760
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS-HD Master Audio",
+   "sample_rate": 48000,
+   "channels": 4,
+   "channel_mode": null,
+   "channel_layout": [
+    "front left",
+    "front right",
+    "back left",
+    "back right"
+   ],
+   "samples": 1536,
+   "is_vbr": true
+  }
+ ],
+ "fields": {},
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": false,
+  "decode": false,
+  "libdca": false,
+  "ffprobe_bitrate": false,
+  "skip": {
+   "libdca": "libdca reads raw DTS with a core only.",
+   "ffprobe_bitrate": "ffmpeg's lossless decoder sets the bit rate to 0 so ffprobe lists none",
+   "decode": "the channel sets are refused",
+   "ffprobe": "the channel sets are refused"
+  }
+ }
+}

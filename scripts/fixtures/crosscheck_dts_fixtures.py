@@ -390,6 +390,9 @@ for fixture_name in ("le16-exss-high-resolution", "xbr-bad-crc"):
 MEDIAINFO_READS_OTHERWISE["xll-future-version"] = dict.fromkeys(
     MIXED, "MediaInfo's XLL() returns at once for a lossless extension whose version is not 0 (File_Dts.cpp: Version=Begin>>12, if (Version) return), so it finds no lossless "
            "extension and reports the core: the format of the core, its bitrate, constant")
+MEDIAINFO_READS_OTHERWISE["headers-damaged-all-beside-core"] = dict.fromkeys(
+    MIXED, CORE_ONLY.format(why="every lossless common header of this file fails its CRC-16, which the analyzer reports as dts.crc-mismatch and still names the stream from the "
+                                 "asset descriptor's component mask (" + MEASURED + ")"))
 MEDIAINFO_READS_OTHERWISE["xll-lt-rt"] = {"channel layout": "MediaInfo reads the channel mask of a lossless channel set only where each channel feeds a loudspeaker (File_Dts.cpp, XLL(): "
                                                           "One2OneMapChannels2Speakers), so it gives an Lt/Rt asset no channel layout (measured with MediaInfo 26.01)"}
 MEDIAINFO_READS_OTHERWISE["xll-x-imax-d1"] = dict.fromkeys(
@@ -416,6 +419,8 @@ MEDIAINFO_READS_OTHERWISE["exss-only-static-first-only"] = {"bitrate": "MediaInf
 MEDIAINFO_READS_OTHERWISE["exss-static-never-5-1"] = dict.fromkeys(["channels", "channel layout", "samples per frame"],
     "MediaInfo gives a stream whose extension substream headers never state the static fields, with a lossless asset, no channels and no layout and a frame of 130,560 samples, "
     "where the analyzer reports the core's two channels and 512 samples (measured with MediaInfo 24.01)")
+MEDIAINFO_READS_OTHERWISE["overlapping-masks"] = {"channels": "the two channel sets name the same two loudspeakers; MediaInfo counts the asset's four channels, where the analyzer counts "
+    "the loudspeakers the asset's activity mask names (measured with MediaInfo 26.01)"}
 MEDIAINFO_READS_OTHERWISE["rate-lossless"] = {"bitrate": MEDIAINFO_READS_OTHERWISE["rate-code"]["bitrate"]}
 for amode in range(10, 16):
     MEDIAINFO_READS_OTHERWISE[f"amode-{amode}"] = {"channel layout": "MediaInfo's speaker positions for the arrangements above 9 differ from Table 5-4's (" + MEASURED + "); the analyzer's rest on the table"}
@@ -424,6 +429,14 @@ MEDIAINFO_READS_OTHERWISE["stereo-coding-dual-mono"] = {"channel layout": "Media
     "no speaker positions and the analyzer reports two unpositioned channels (" + MEASURED + ": front center, front center)"}
 MEDIAINFO_READS_OTHERWISE["stereo-coding-left-total"] = {"channel layout": "MediaInfo gives AMODE 4 (left total, right total) no channel layout, as it gives the Lt/Rt lossless asset none; the analyzer reports front left and "
     "front right for the pair (" + MEASURED + ")"}
+
+MEDIAINFO_READS_OTHERWISE["xch-lost-long-start"] = dict.fromkeys(["commercial name", "channels", "channel layout"], "MediaInfo reports one 6.1 stream by the frame header, where the analyzer's "
+    "first stream is the core of the frames without XCh (" + MEASURED + ")")
+for fixture_name in ("xch-begins", "xch-begins-damaged"):
+    MEDIAINFO_READS_OTHERWISE[fixture_name] = dict.fromkeys(["commercial name", "channels", "channel layout"], "MediaInfo reports one 6.1 stream where the file begins without XCh and the "
+        "analyzer's first stream is the 5.1 core (" + MEASURED + ")")
+MEDIAINFO_READS_OTHERWISE["xch-lost-start"] = {"commercial name": "MediaInfo names the file DTS-ES by the header flags where the first frame's XCh cannot be read (" + MEASURED + ")"}
+MEDIAINFO_READS_OTHERWISE["xch-sync-word"] = {"channel layout": "MediaInfo gives a stereo core with XCh no channel layout (" + MEASURED + ")"}
 
 # MediaInfo's commercial names (File_Dts.cpp, Streams_Fill) for the analyzer's codec names.
 COMMERCIAL = {"DTS": "DTS", "DTS-ES": "DTS-ES Discrete", "DTS 96/24": "DTS 96/24", "DTS Express": "DTS Express",

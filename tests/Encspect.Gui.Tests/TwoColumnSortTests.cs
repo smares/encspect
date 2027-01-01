@@ -1,8 +1,9 @@
 using System.ComponentModel;
-using System.Diagnostics;
 using System.Reflection;
 using Avalonia;
 using Avalonia.Automation;
+using Avalonia.Automation.Peers;
+using Avalonia.Interactivity;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
@@ -80,6 +81,12 @@ public class TwoColumnSortTests
         Assert.Null(model.RowsView.SecondSort);
         AssertMarks(main, "Bitrate", "ascending", isSecond: false, "Bitrate, sorted ascending");
         Click(main, "Codec", RawInputModifiers.Shift);
+        Assert.NotNull(model.RowsView.SecondSort);
+        // So does a plain click on the first column, which turns it.
+        Click(main, "Bitrate");
+        Assert.Equal(("bitrate", ListSortDirection.Descending), model.RowsView.Sort);
+        Assert.Null(model.RowsView.SecondSort);
+        Click(main, "Codec", RawInputModifiers.Shift);
         Click(main, "Bitrate", RawInputModifiers.Control);
         Assert.Null(model.RowsView.Sort);
         Assert.Null(model.RowsView.SecondSort);
@@ -89,6 +96,65 @@ public class TwoColumnSortTests
         Click(main, "Codec", RawInputModifiers.Shift);
         Assert.Equal(("codec", ListSortDirection.Ascending), model.RowsView.Sort);
         Assert.Null(model.RowsView.SecondSort);
+        main.Close();
+    }
+
+    // The second column alone can need the list sorted again: the first one's value, the folder, is there from the start.
+    [AvaloniaFact]
+    public void Figures_that_arrive_sort_the_list_again_by_the_second_column()
+    {
+        var model = new MainViewModel(Analyzer.CreateDefault(), roots: []);
+        FileRow first = new("/a", "in/a");
+        FileRow second = new("/b", "in/b");
+        model.Rows.Add(first);
+        model.Rows.Add(second);
+        model.RowsView.SortBy("folder", ListSortDirection.Ascending);
+        model.RowsView.ThenBy("duration", ListSortDirection.Ascending);
+
+        first.Apply(Row("/a", "Opus", 20).Summary!);
+        second.Apply(Row("/b", "Opus", 10).Summary!);
+        model.SortAgain();
+
+        Assert.Equal(["/b", "/a"], model.RowsView.Select(r => r.Path));
+    }
+
+    // The menu the window draws itself, as on Windows and Linux: choosing there keeps both the column's mark and the direction's.
+    [AvaloniaFact]
+    public void The_drawn_menu_marks_both_the_column_and_the_direction()
+    {
+        MainWindow main = Show(out MainViewModel model);
+
+        MenuItem view = Open(main.GetVisualDescendants().OfType<MenuItem>().Single(i => (string?)i.Header == "View"));
+        MenuItem sortBy = Open(Child(view, "Sort by"));
+        Child(sortBy, "Format").RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+        UiPump.Until(() => true);
+        Child(sortBy, "Descending").RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+        UiPump.Until(() => true);
+
+        Assert.Equal(("format", ListSortDirection.Descending), model.RowsView.Sort);
+        Assert.True(Child(sortBy, "Format").IsChecked);
+        Assert.True(Child(sortBy, "Descending").IsChecked);
+        main.Close();
+
+        static MenuItem Open(MenuItem item)
+        {
+            item.IsSubMenuOpen = true;
+            UiPump.Until(() => item.GetRealizedContainers().Any());
+            return item;
+        }
+
+        static MenuItem Child(MenuItem menu, string header) => menu.GetRealizedContainers().OfType<MenuItem>().Single(i => (string?)i.Header == header);
+    }
+
+    [AvaloniaFact]
+    public void The_headers_are_header_items_to_a_screen_reader()
+    {
+        MainWindow main = Show(out _);
+
+        AutomationPeer peer = ControlAutomationPeer.CreatePeerForElement(Header(main, "Codec"));
+
+        Assert.True(peer.IsControlElement());
+        Assert.Equal(AutomationControlType.HeaderItem, peer.GetAutomationControlType());
         main.Close();
     }
 

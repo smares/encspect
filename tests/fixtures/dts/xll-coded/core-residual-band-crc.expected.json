@@ -1,0 +1,59 @@
+{
+ "description": "Six units like core-residual whose band data holds a CRC-16: it holds, and covers only the coded residual.",
+ "length": 19792,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   3312
+  ],
+  [
+   3312,
+   3312
+  ],
+  [
+   6624,
+   3300
+  ],
+  [
+   9924,
+   3300
+  ],
+  [
+   13224,
+   3296
+  ],
+  [
+   16520,
+   3272
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS-HD Master Audio",
+   "sample_rate": 48000,
+   "channels": 2,
+   "channel_mode": "2/0",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 3072,
+   "is_vbr": true
+  }
+ ],
+ "fields": {},
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": true,
+  "libdca": true,
+  "ffprobe_bitrate": false,
+  "libdca_channels": 2,
+  "pcm_md5": "08d65e89f73de2942a21ba8ccb0c90e6",
+  "skip": {
+   "ffprobe_bitrate": "ffmpeg's lossless decoder sets the bit rate to 0 so ffprobe lists none"
+  }
+ }
+}

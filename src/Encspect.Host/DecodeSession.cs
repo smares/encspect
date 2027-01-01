@@ -279,6 +279,12 @@ internal sealed class DecodeSession : IDecodeSession
                 throw new InvalidOperationException($"Decode returned {Counts.Number(samples)} samples.");
             }
 
+            if (frame.IsStateOnly)
+            {
+                _framesNotDecoded++;
+                return IsDecoding;
+            }
+
             _decodedSamples += samples;
             _framesDecoded++;
             CheckFloorOfCharge();
