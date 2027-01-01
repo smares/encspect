@@ -32,6 +32,9 @@ A second reference, libdca 0.0.7 (Ubuntu's libdca-dev; dca_pcm.c, a black box us
 - FFMPEG_DIFFERENCES lists the hand-built files where FFmpeg's decoder differs from the analyzer on purpose (subframes-prediction-vector-quantized.dts: FFmpeg predicts on vector quantized subbands, where the
   reading of 5.6, Table 5-29 does not). A listed file is held to caps of its own on the RMS and the largest magnitude, fails when FFmpeg agrees within the plain bounds, and is still compared with libdca.
 
+The lossless extension's fixtures (tests/fixtures/dts/xll-coded with a pcm_md5 in their manifest; those without one hold damage or are refused on purpose) are compared exactly: the analyzer's
+integers with FFmpeg's decoder's, the same length and every sample equal (docs/design/dts-xll-decoding.md, "FFmpeg comparison in CI").
+
 Exit status 0 where every bound holds, 1 where one fails, 2 for a usage error.
 """
 
@@ -54,7 +57,7 @@ FIXTURES = ROOT / "tests" / "fixtures" / "dts"
 DEFAULT_PCMDUMP = f"dotnet {ROOT / 'tests' / 'Encspect.PcmDump' / 'bin' / 'Release' / 'net11.0' / 'Encspect.PcmDump.dll'}"
 
 # FFmpeg writes the channels of a layout in WAVE order.
-WAVE_ORDER = ["front left", "front right", "front center", "LFE", "back left", "back right", "back center"]
+WAVE_ORDER = ["front left", "front right", "front center", "LFE", "back left", "back right", "front left of center", "front right of center", "back center", "side left", "side right"]
 
 
 def wave_rank(name):
@@ -268,6 +271,38 @@ def scan_libdca(kind, dump_command, tool, work):
     return bad
 
 
+def lossless_files():
+    folder = FIXTURES / "xll-coded"
+    return sorted(p for p in [*folder.glob("*.dts"), *folder.glob("*.mp4")] if "pcm_md5" in json.loads(p.with_name(p.stem + ".expected.json").read_text())["crosscheck"])
+
+
+def compare_lossless(path, args, work):
+    """The analyzer's integers against FFmpeg's, sample for sample; returns what differs, or None."""
+    dump = work / ("xll-" + path.stem)
+    result = subprocess.run(shlex.split(args.pcmdump) + [str(dump), str(path)], capture_output=True)
+    if result.returncode != 0:
+        return f"PcmDump failed: {result.stderr.decode(errors='replace')[:300]}"
+    info = json.loads((dump / f"0000-{path.name}.pcm.json").read_text())["streams"][0]
+    demuxer = ["-f", "dts"] if path.suffix == ".dts" else []
+    reference = subprocess.run([args.ffmpeg, "-v", "error", "-nostdin", *demuxer, "-i", str(path), "-f", "s32le", "-acodec", "pcm_s32le", "-"], capture_output=True)
+    if reference.returncode != 0 or not reference.stdout:
+        return f"FFmpeg did not decode it: {reference.stderr.decode(errors='replace')[:300]}"
+    bits, channels, layout = info["bitsPerSample"], info["channels"], info["channelLayout"]
+    width = (bits + 7) // 8
+    data = (dump / f"0000-{path.name}.s0.pcm").read_bytes()
+    ours = array.array("i", (int.from_bytes(data[k:k + width], "little", signed=True) for k in range(0, len(data), width)))
+    # FFmpeg writes the channels in WAVE order, its samples at the top of 32 bits.
+    order = sorted(range(channels), key=lambda c: (wave_rank(layout[c]), c))
+    theirs = array.array("i")
+    theirs.frombytes(reference.stdout)
+    if len(theirs) != len(ours):
+        return f"{len(ours)} samples, FFmpeg gives {len(theirs)}"
+    for position, channel in enumerate(order):
+        if any(a != b >> (32 - bits) for a, b in zip(ours[channel::channels], theirs[position::channels])):
+            return f"channel {channel} differs"
+    return None
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("files", nargs="*", type=pathlib.Path)
@@ -352,6 +387,11 @@ def main():
                 args.keep.mkdir(parents=True, exist_ok=True)
                 (args.keep / f"{path.stem}.ref.f32").write_bytes(raw.read_bytes())
         if not args.files:
+            for path in lossless_files():
+                problem = compare_lossless(path, args, work)
+                print(f"{path.name}: {'exact' if problem is None else 'DIFFERS: ' + problem}")
+                if problem is not None:
+                    status = 1
             for name in sorted(set(FFMPEG_DIFFERENCES) - seen_differences):
                 print(f"{name}: listed in FFMPEG_DIFFERENCES and not compared (it is no fixture with a decode golden, or PcmDump or FFmpeg failed on it above): remove it or fix the failure")
                 status = 1

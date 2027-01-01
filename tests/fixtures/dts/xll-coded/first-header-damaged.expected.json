@@ -1,0 +1,69 @@
+{
+ "description": "Six units whose first lossless common header fails its CRC-16 with a version bit flipped.",
+ "length": 17416,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   2904
+  ],
+  [
+   2904,
+   2904
+  ],
+  [
+   5808,
+   2904
+  ],
+  [
+   8712,
+   2904
+  ],
+  [
+   11616,
+   2900
+  ],
+  [
+   14516,
+   2900
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS-HD Master Audio",
+   "sample_rate": 48000,
+   "channels": 2,
+   "channel_mode": null,
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 3072,
+   "is_vbr": true
+  }
+ ],
+ "fields": {},
+ "findings": [
+  [
+   "dts.crc-mismatch",
+   "header CRC-16 (8.3.1) fails"
+  ],
+  [
+   "dts.reserved-value",
+   "XLL version"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": false,
+  "decode": false,
+  "libdca": false,
+  "ffprobe_bitrate": false,
+  "skip": {
+   "libdca": "libdca reads raw DTS with a core only.",
+   "ffprobe_bitrate": "ffmpeg's lossless decoder sets the bit rate to 0 so ffprobe lists none",
+   "decode": "the first unit's header is damaged",
+   "ffprobe": "the first unit's header is damaged"
+  }
+ }
+}

@@ -1,0 +1,99 @@
+{
+ "description": "Sixteen units of a stereo set with CRC-16 words after the most significant part, for the sweeps of the damage harness.",
+ "length": 46464,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   2908
+  ],
+  [
+   2908,
+   2908
+  ],
+  [
+   5816,
+   2908
+  ],
+  [
+   8724,
+   2908
+  ],
+  [
+   11632,
+   2904
+  ],
+  [
+   14536,
+   2904
+  ],
+  [
+   17440,
+   2904
+  ],
+  [
+   20344,
+   2900
+  ],
+  [
+   23244,
+   2904
+  ],
+  [
+   26148,
+   2904
+  ],
+  [
+   29052,
+   2904
+  ],
+  [
+   31956,
+   2900
+  ],
+  [
+   34856,
+   2900
+  ],
+  [
+   37756,
+   2908
+  ],
+  [
+   40664,
+   2900
+  ],
+  [
+   43564,
+   2900
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS-HD Master Audio",
+   "sample_rate": 48000,
+   "channels": 2,
+   "channel_mode": null,
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 8192,
+   "is_vbr": true
+  }
+ ],
+ "fields": {},
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": true,
+  "libdca": false,
+  "ffprobe_bitrate": false,
+  "pcm_md5": "c1ab91007e6b1986443d8fc922d3f592",
+  "skip": {
+   "libdca": "libdca reads raw DTS with a core only.",
+   "ffprobe_bitrate": "ffmpeg's lossless decoder sets the bit rate to 0 so ffprobe lists none"
+  }
+ }
+}

@@ -44,6 +44,8 @@ public partial class MeasuredBoundTests(ITestOutputHelper output)
         new("E-AC-3 enhanced coupling", "e-ac-3", OwnChecks, ["ac3/eac3-signal-ecpl.eac3"]),
         new("DTS", "dts", [DamageKind.LostUnit, DamageKind.ZeroedUnit], ["dts/external-ffmpeg-stereo-44k-256k.dts", "dts/external-*.dts", "dts/subframes-*.dts", "dts/core-*.dts", "dts/amode-*.dts"]),
         new("DTS in Matroska", "dts", [DamageKind.LostPacket, DamageKind.FailedPacket], ["matroska/external-mkvmerge-dts.mka", "matroska/external-ffmpeg-dts-51.mka", "matroska/dts-frames.mka"]),
+        // The lossless extension's streams with band data CRC-16 words, which show a damaged frame.
+        new("DTS-HD Master Audio lossless", "dts-xll", OwnChecks, ["dts/xll-coded/long-band-crc.dts"]),
         new("Musepack", "musepack", [DamageKind.LostUnit], ["musepack/external-mpcenc-standard.mpc", "musepack/external-*.mpc", "musepack/derived-*.mpc"]),
         new("Layer I", "mpeg-audio", OwnChecks, ["mpeg-audio/layer1/external-cro2-stereo.mp1", "mpeg-audio/layer1/external-*.mp1", "dcc-studio/*.mpp"]),
         new("Layer II", "mpeg-audio", OwnChecks, ["mpeg-audio/layer2/external-ffmpeg-mp2.mp2", "mpeg-audio/layer2/external-*.mp2", "mpeg-audio/layer2/external-philips-*.mp2", "mpeg-audio/layer2/external-mctoolame-*.mp2"]),
