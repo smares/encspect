@@ -19,7 +19,6 @@ PARSER_TABLES = DECODING.parent / "SubframeTables.cs"
 ADJUSTMENTS = [16, 18, 20, 23]
 LFE_STEP = 4697620
 DOUBLING_NEAR, DOUBLING_FAR = 6291137, 2097471
-WIDE_OVERFLOW = 8 << 22
 
 _TABLES = {}
 
@@ -76,15 +75,17 @@ F64 = _merge_factors(64, 0.0625 * math.sqrt(2))
 
 def _split(x):
     half = len(x) // 2
-    return [x[2 * i] + x[2 * i + 1] for i in range(half)], [x[2 * i] + (x[2 * i - 1] if i else 0) for i in range(half)]
+    return [clip24(x[2 * i] + x[2 * i + 1]) for i in range(half)], [clip24(x[2 * i] + (x[2 * i - 1] if i else 0)) for i in range(half)]
 
 
-def _merge(a, b, factors):
+def _merge(a, b, factors, clips_sums=False):
+    """y from two halves: the product with the factor is clipped, or where clips_sums is set the sum before it instead."""
     n = 2 * len(a)
     y = [0] * n
     for k in range(n // 2):
-        y[k] = clip24(round_shift((a[k] + b[k]) * factors[k][0], factors[k][1]))
-        y[n - 1 - k] = clip24(round_shift((b[k] - a[k]) * factors[n - 1 - k][0], factors[n - 1 - k][1]))
+        for at, total in ((k, a[k] + b[k]), (n - 1 - k, b[k] - a[k])):
+            value, shift = factors[at]
+            y[at] = round_shift(clip24(total) * value, shift) if clips_sums else clip24(round_shift(total * value, shift))
     return y
 
 
@@ -107,14 +108,14 @@ def _halved(x):
     for k in range(4):
         p = sum(v * c for v, c in zip(a, P4[k]))
         q = sum(v * c for v, c in zip(b, Q4[k]))
-        y[k] = clip24(round_shift(clip24(round_shift(p + q, 23)) * F8[k][0], F8[k][1]))
-        y[7 - k] = clip24(round_shift(clip24(round_shift(q - p, 23)) * F8[7 - k][0], F8[7 - k][1]))
+        y[k] = round_shift(clip24(round_shift(p + q, 23)) * F8[k][0], F8[k][1])
+        y[7 - k] = round_shift(clip24(round_shift(q - p, 23)) * F8[7 - k][0], F8[7 - k][1])
     return y
 
 
 def _a16(x, leaf):
     a, b = _split(x)
-    return _merge(leaf(a), _direct(b, B8), F16)
+    return _merge(leaf(a), _direct(b, B8), F16, leaf is _halved)
 
 
 def _b16(x, leaf):
@@ -208,7 +209,6 @@ class Core:
         self.history = [[[0] * 4 for _ in range(32)] for _ in range(channels)]
         self.synthesis = [Synthesis(doubled) for _ in range(channels)]
         self.lfe = Lfe(doubled)
-        self.overflow = False
 
     def _subband(self, frame, channel, sf, n, steps):
         c = sf["channels"][channel]
@@ -270,14 +270,12 @@ class Core:
                 per_subframe.append(rows)
             samples.append(per_subframe)
         self._joint(frame, samples)
-        self.overflow = False
         out = []
         for channel in range(self.channels):
             pcm = []
             for s, sf in enumerate(frame["subframes"]):
                 for t in range(8 * sf["ssc"]):
                     slot = [samples[channel][s][n][t] for n in range(32)]
-                    self.overflow |= self.doubled and sum(abs(v) for v in slot) > WIDE_OVERFLOW
                     pcm += self.synthesis[channel].slot(slot, frame["filts"])
             out.append(pcm)
         if self.has_lfe:

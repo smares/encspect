@@ -191,27 +191,6 @@ public class DtsIntegerCoreTests
         Assert.Equal(first, planes.Decode(core, 16 * 64));
     }
 
-    [Theory]
-    [InlineData(1_000, false)]
-    [InlineData(8_000_000, true)]
-    public void ASlotOf64SubbandsBeyondTheKnownRangeIsSeen(int scale, bool isOverflowing)
-    {
-        // The vector of D.10.2 whose first element is the largest.
-        int index = Enumerable.Range(0, 1024).MaxBy(v => Math.Abs((int)Encspect.Formats.Dts.Decoding.VectorData.HighFrequency[v * 32]));
-        var planes = new Planes(1, false, 1);
-        for (int n = 0; n < 32; n++)
-        {
-            planes.Plane(0)[LentLayout.MetaAt(0, n)] = LentLayout.Vq;
-            planes.Plane(0)[LentLayout.MetaAt(0, n) + 4] = scale;
-            planes.Plane(0)[LentLayout.SamplesAt(0, n)] = index;
-        }
-
-        var core = new IntegerCore(1, false, true);
-        planes.Decode(core, 8 * 64);
-
-        Assert.Equal(isOverflowing, core.IsOverflowing);
-    }
-
     // "Work units".
     [Theory]
     [InlineData(false, 512 * ((5 * (5 + 48)) + 8))]

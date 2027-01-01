@@ -108,26 +108,28 @@ internal static class IntegerSynthesis
         }
     }
 
-    // a[i] = x[2i] + x[2i + 1], b[i] = x[2i] + x[2i - 1] with x[-1] = 0; neither rounded nor clipped.
+    // a[i] = x[2i] + x[2i + 1], b[i] = x[2i] + x[2i - 1] with x[-1] = 0, both clipped.
     private static void Split(ReadOnlySpan<int> x, Span<int> a, Span<int> b)
     {
         for (int i = 0; i < a.Length; i++)
         {
-            a[i] = x[2 * i] + x[(2 * i) + 1];
-            b[i] = x[2 * i] + (i == 0 ? 0 : x[(2 * i) - 1]);
+            a[i] = Clip24((long)x[2 * i] + x[(2 * i) + 1]);
+            b[i] = Clip24((long)x[2 * i] + (i == 0 ? 0 : x[(2 * i) - 1]));
         }
     }
 
-    // y of N from two halves a and b of N / 2.
-    private static void Merge(ReadOnlySpan<int> a, ReadOnlySpan<int> b, CoreTables.Factor[] f, Span<int> y)
+    // y of N from two halves a and b of N / 2. The product with the factor is clipped, or where clipsSums is set the sum before it instead.
+    private static void Merge(ReadOnlySpan<int> a, ReadOnlySpan<int> b, CoreTables.Factor[] f, Span<int> y, bool clipsSums = false)
     {
         int n = y.Length;
         for (int k = 0; k < n / 2; k++)
         {
-            y[k] = Clip24(R(((long)a[k] + b[k]) * f[k].Value, f[k].Shift));
-            y[n - 1 - k] = Clip24(R(((long)b[k] - a[k]) * f[n - 1 - k].Value, f[n - 1 - k].Shift));
+            y[k] = Scaled((long)a[k] + b[k], f[k], clipsSums);
+            y[n - 1 - k] = Scaled((long)b[k] - a[k], f[n - 1 - k], clipsSums);
         }
     }
+
+    private static int Scaled(long sum, CoreTables.Factor f, bool clipsSum) => clipsSum ? (int)R(Clip24(sum) * (long)f.Value, f.Shift) : Clip24(R(sum * f.Value, f.Shift));
 
     private static void Mirror(ReadOnlySpan<int> p, ReadOnlySpan<int> q, Span<int> y)
     {
@@ -169,8 +171,8 @@ internal static class IntegerSynthesis
                 q += (long)b[i] * CoreTables.HalvedB4[(k * 4) + i];
             }
 
-            y[k] = Clip24(R((long)Clip24(R(p + q, 23)) * f[k].Value, f[k].Shift));
-            y[7 - k] = Clip24(R((long)Clip24(R(q - p, 23)) * f[7 - k].Value, f[7 - k].Shift));
+            y[k] = (int)R((long)Clip24(R(p + q, 23)) * f[k].Value, f[k].Shift);
+            y[7 - k] = (int)R((long)Clip24(R(q - p, 23)) * f[7 - k].Value, f[7 - k].Shift);
         }
     }
 
@@ -196,7 +198,7 @@ internal static class IntegerSynthesis
         Split(x, a, b);
         Leaf(a, isHalved, first);
         Direct(b, CoreTables.DirectB8, second);
-        Merge(first, second, CoreTables.Merge16, y);
+        Merge(first, second, CoreTables.Merge16, y, clipsSums: isHalved);
     }
 
     private static void B16(ReadOnlySpan<int> x, bool isHalved, Span<int> y)

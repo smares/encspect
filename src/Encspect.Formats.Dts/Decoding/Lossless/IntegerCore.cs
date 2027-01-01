@@ -28,9 +28,6 @@ internal sealed class IntegerCore
     // Steps of D.2 are used up to ABITS 26, the highest the walker takes (Table 5-26).
     private const int MaxAbits = 26;
 
-    // The 64-subband filter bank's arithmetic is known where the magnitudes of a slot sum to no more than this ("Overflow").
-    private const long WideOverflowSum = 8L << 22;
-
     // round(v) of the step 0.035 * 16 in units of 2^-23, truncated.
     private const long LfeStep = 4697620;
 
@@ -62,9 +59,6 @@ internal sealed class IntegerCore
         _carried = new long[primary * _size];
     }
 
-    // Whether the last frame held a slot of 64 subbands beyond the range its arithmetic is known in.
-    public bool IsOverflowing { get; private set; }
-
     public void Reset()
     {
         Array.Clear(_predictionHistory);
@@ -95,7 +89,6 @@ internal sealed class IntegerCore
             throw new ArgumentException("The output does not hold the frame", nameof(output));
         }
 
-        IsOverflowing = false;
         for (int channel = 0; channel < _primary; channel++)
         {
             Reconstruct(lent, channel, subframes);
@@ -115,7 +108,6 @@ internal sealed class IntegerCore
                     slot[n] = _subbands[(((channel * Bands) + n) * MaxBlocks) + t];
                 }
 
-                IsOverflowing |= _isDoubled && Sum(slot) > WideOverflowSum;
                 Run(slot, _synthesisHistory.AsSpan(channel * Slots * 2 * _size, Slots * 2 * _size), _carried.AsSpan(channel * _size, _size), _slot, taps, output.Slice((channel * stride) + (t * _size), _size));
             }
         }

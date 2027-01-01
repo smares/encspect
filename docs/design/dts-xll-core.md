@@ -108,20 +108,20 @@ The pseudo-code of C.3.6 fixes what is computed, not how it is rounded. The stru
 
 **Building blocks.** Vectors have N entries, x is the input, y the output.
 
-- **Split(x):** a[i] = x[2i] + x[2i + 1]; b[i] = x[2i] + x[2i - 1], with x[-1] = 0. Not rounded, not clipped.
+- **Split(x):** a[i] = x[2i] + x[2i + 1]; b[i] = x[2i] + x[2i - 1], with x[-1] = 0, each clip24. Not rounded.
 - **Direct A8:** y[k] = clip24(R(sum over i of x[i] * cos((2i + 1)(2k + 1) * pi / 32), 23)).
 - **Direct B8:** y[k] = clip24(R(sum over i of x[i] * cos(i * (2k + 1) * pi / 16), 23)).
-- **Merge(A, B, N, g):** for k below N/2:
+- **Merge(A, B, N, g)**, where the product is clipped: for k below N/2:
   - y[k] = clip24(R((A[k] + B[k]) * F[k], p));
   - y[N - 1 - k] = clip24(R((B[k] - A[k]) * F[N - 1 - k], p)), where F is `F_N,g`.
 - **Mirror(P, Q, N):** for k below N/2: y[k] = clip24(P[k] + Q[k]); y[N - 1 - k] = clip24(P[k] - Q[k]).
 - **Halved A8:** (a, b) = Split(x), 4 entries each.
   - P[k] = sum of a[i] * cos((2i + 1)(2k + 1) * pi / 16); Q[k] = sum of b[i] * cos(i * (2k + 1) * pi / 8). Both keep their 23 fraction bits.
-  - For k below 4: y[k] = clip24(R(clip24(R(P[k] + Q[k], 23)) * F[k], p)) and y[7 - k] = clip24(R(clip24(R(Q[k] - P[k], 23)) * F[7 - k], p)), where F is `F_8,0.5`.
+  - For k below 4: y[k] = R(clip24(R(P[k] + Q[k], 23)) * F[k], p) and y[7 - k] = R(clip24(R(Q[k] - P[k], 23)) * F[7 - k], p), where F is `F_8,0.5`. The sum is clipped, the product is not.
 
 **The transforms of 16.**
 
-- **A16(x, leaf):** (a, b) = Split(x); y = Merge(leaf(a), Direct B8(b), 16, 0.5). The leaf is Direct A8 or Halved A8.
+- **A16(x, leaf):** (a, b) = Split(x); y = Merge(leaf(a), Direct B8(b), 16, 0.5). The leaf is Direct A8 or Halved A8. Where it is Halved A8 (in B32 only), the Merge clips the sum A[k] + B[k] (B[k] - A[k]) before the factor and not the product.
 - **B16(x, leaf):** y = Mirror(Direct B8(x[0], x[2], ...), leaf(x[1], x[3], ...), 16).
 
 **One slot.**
@@ -177,12 +177,10 @@ Only for the record, since [refused](#refused). In its core-only output FFmpeg a
 
 ### Overflow
 
-- The arithmetic was compared up to full scale and beyond, clipping included.
-- **64 subbands:** where the magnitudes of a slot sum to more than 8 * 2^22, about 14 % of such slots differ from FFmpeg in some sample. Not solved.
-- **32 subbands:** exact in random streams whose loudest slot sums to 22 * 2^22, with some samples different at 26 * 2^22 and far above. Not solved, and not flagged by the finding below: such a slot is more than 20 times the rule for a loud slot.
+- The arithmetic was compared up to the largest slot there is, 64 times 2^22, for both filter banks, and beyond full scale with clipping.
 - **Downmix scales below -7.5 dB** at full level: 99.85 % of the samples equal, where the scaled core passes 24 bits.
-- No real signal comes near either: a slot at that limit is four times full scale.
-- **Handling:** the samples are written. A frame with such a slot, or with a scaled core value beyond 24 bits, counts in the finding `dts.lossless-core-overflow` ([Findings](#findings)). Its samples are left out of nothing.
+- No real signal comes near that.
+- **Handling:** the samples are written. A frame with a scaled core value beyond 24 bits counts in the finding `dts.lossless-core-overflow` ([Findings](#findings)). Its samples are left out of nothing.
 
 ## Combining core and residual
 
@@ -443,6 +441,7 @@ The lead followed the design's recommendation in all five questions (2026-12-31)
    - **Decided: (a),** the project's rule for lossless formats, and step 1's decision 1.
 5. **Overflow.** (a) write and report, as above; (b) refuse the frame.
    - **Decided: (a).** The difference concerns samples that are clipped many times over.
+   - Since then the filter banks' arithmetic was found for every slot ([Overflow](#overflow)); the finding is left for scaled cores.
 
 ## Not verified
 
@@ -450,8 +449,8 @@ The lead followed the design's recommendation in all five questions (2026-12-31)
 - That real encoders use this arithmetic in the cases the three files do not have: FILTS 1, RATE 31, ADJ, joint intensity coding, prediction on vectors, and an LFE channel at 96 kHz are backed by hand-built streams only.
 - Dynamic range coefficients in the core frame.
 - XXCH, XBR and X96 with data beside XLL. A silent X96 changes nothing.
-- 64-subband slots beyond 8 * 2^22, and scaled cores beyond 24 bits.
+- Scaled cores beyond 24 bits.
 - Core rates other than 44.1 and 48 kHz. The arithmetic does not depend on the rate.
 - An embedded downmix over a first set with least significant parts and more than one channel order in hand-built streams; the 7.1 file has both.
 - A core frame of another length than the lossless frame.
-- The LFE channel's history across frames of 256 samples, or where a frame is longer than every frame before it: there FFmpeg's output differs from the history of 7 samples above, apparently a matter of its buffers. Real streams have one frame length.
+- The LFE channel's history across frames of 256 samples, or where a frame is longer than every frame before it: there FFmpeg's output differs from the history of 7 samples above, and where a frame is longer than every frame before it FFmpeg also loses the prediction history (HFLAG 1), apparently a matter of its buffers. Real streams have one frame length.
