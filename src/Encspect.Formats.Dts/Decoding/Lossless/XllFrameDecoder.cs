@@ -107,10 +107,16 @@ internal sealed class XllFrameDecoder(DecodeContext context, XllShape shape) : I
             XllAssembly.Widen(Channel(plane, n), width - first[Layout.Resolution]);
         }
 
+        long outside = _outOfRange.Count;
         int count = Write(frame, n, width, usesCore);
         if (_core is not null && (state & Layout.ContainerFailed) != 0)
         {
-            Doubt();
+            Doubt(WithholdReason.ChecksumFailed);
+        }
+        else if (usesCore && _outOfRange.Count > outside)
+        {
+            // No encoder's input leaves the width: the core data are damaged, and what they left in its histories reaches on (docs/design/damaged-units.md).
+            Doubt(WithholdReason.DamagedData);
         }
 
         return count;
@@ -344,12 +350,12 @@ internal sealed class XllFrameDecoder(DecodeContext context, XllShape shape) : I
         }
     }
 
-    // A frame that fails the container's check is written, and left out of the measurements by the host; the core's state it leaves is in doubt.
-    private void Doubt()
+    // The core's state after a frame that is written and left out of the measurements as a whole: a failed container check, or samples no encoder's input gives.
+    private void Doubt(WithholdReason reason)
     {
         Array.Fill(_unknown, uint.MaxValue);
         _dependentLeft = Math.Max(_dependentLeft, shape.Core!.IsDoubled ? 2 * CoreSettle : CoreSettle);
-        _dependentReason = WithholdReason.ChecksumFailed;
+        _dependentReason = reason;
     }
 
     private int Write(in CodedFrame frame, int n, int width, bool usesCore)
