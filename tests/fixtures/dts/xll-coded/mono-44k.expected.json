@@ -1,0 +1,46 @@
+{
+ "description": "Three units of one channel at 44.1 kHz.",
+ "length": 4176,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   1396
+  ],
+  [
+   1396,
+   1392
+  ],
+  [
+   2788,
+   1388
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS-HD Master Audio",
+   "sample_rate": 44100,
+   "channels": 1,
+   "channel_mode": null,
+   "channel_layout": [
+    "front center"
+   ],
+   "samples": 1536,
+   "is_vbr": true
+  }
+ ],
+ "fields": {},
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": true,
+  "libdca": false,
+  "ffprobe_bitrate": false,
+  "pcm_md5": "b3309fdba8f5063c20f7156d03e93b60",
+  "skip": {
+   "libdca": "libdca reads raw DTS with a core only.",
+   "ffprobe_bitrate": "ffmpeg's lossless decoder sets the bit rate to 0 so ffprobe lists none"
+  }
+ }
+}

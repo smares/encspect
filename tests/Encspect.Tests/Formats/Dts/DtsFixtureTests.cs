@@ -15,11 +15,11 @@ public class DtsFixtureTests
         {
             var data = new TheoryData<string>();
             string directory = Path.Combine(Fixtures.FixtureDirectory, "dts");
-            foreach (string manifest in Directory.EnumerateFiles(directory, "*.expected.json").Order(StringComparer.Ordinal))
+            foreach (string manifest in Directory.EnumerateFiles(directory, "*.expected.json", SearchOption.AllDirectories).Order(StringComparer.Ordinal))
             {
                 string stem = Path.GetFileName(manifest)[..^".expected.json".Length];
-                string file = Directory.EnumerateFiles(directory, stem + ".*").Single(p => !p.EndsWith(".json", StringComparison.Ordinal));
-                data.Add($"dts/{Path.GetFileName(file)}");
+                string file = Directory.EnumerateFiles(Path.GetDirectoryName(manifest)!, stem + ".*").Single(p => !p.EndsWith(".json", StringComparison.Ordinal));
+                data.Add(Path.GetRelativePath(Fixtures.FixtureDirectory, file).Replace('\\', '/'));
             }
 
             return data;

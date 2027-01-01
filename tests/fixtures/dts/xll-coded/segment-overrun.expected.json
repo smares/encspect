@@ -1,0 +1,55 @@
+{
+ "description": "Three units; in the second, the navigation index gives the second segment one byte too few, so its codes run past its end.",
+ "length": 8708,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   2904
+  ],
+  [
+   2904,
+   2900
+  ],
+  [
+   5804,
+   2904
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS-HD Master Audio",
+   "sample_rate": 48000,
+   "channels": 2,
+   "channel_mode": null,
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 1536,
+   "is_vbr": true
+  }
+ ],
+ "fields": {},
+ "findings": [
+  [
+   "dts.lossless-data-invalid",
+   "in segment 2 of channel set 1 the codes run past its end"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": false,
+  "libdca": false,
+  "ffprobe_bitrate": false,
+  "decode_errors": {
+   "2904": "Read past end of XLL band data"
+  },
+  "skip": {
+   "libdca": "libdca reads raw DTS with a core only.",
+   "ffprobe_bitrate": "ffmpeg's lossless decoder sets the bit rate to 0 so ffprobe lists none",
+   "decode": "ffmpeg reports the frame it cannot read"
+  }
+ }
+}

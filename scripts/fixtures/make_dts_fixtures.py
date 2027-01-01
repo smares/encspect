@@ -1071,8 +1071,10 @@ def main():
     api = dict(fixture=fixture, rows=rows, cc=cc, stream=stream)
     dts_lossless_fixtures.build(api)
     dts_lossless_fixtures.build_dtshd(api)
-    OUT.mkdir(parents=True, exist_ok=True)
+    import dts_xll_fixtures
+    dts_xll_fixtures.build(api)
     for name, (data, manifest) in FIXTURES.items():
+        (OUT / name).parent.mkdir(parents=True, exist_ok=True)
         (OUT / name).write_bytes(data)
         stem = name.rsplit(".", 1)[0]
         (OUT / (stem + ".expected.json")).write_text(json.dumps(manifest, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
