@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Encspect.Gui.ViewModels;
 
 namespace Encspect.Gui.Views;
 
@@ -28,6 +29,10 @@ public sealed class Settings
 
     // The share of the detail window's height that the graphs and findings take below the tree and hex view, as the splitter left it.
     public double? GraphPaneShare { get; set; }
+
+    // The file list's columns; absent while the user has changed nothing (ColumnLayout).
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public List<ColumnSetting>? FileListColumns { get; set; }
 
     [JsonIgnore]
     public string? FilePath { get; private set; }

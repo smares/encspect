@@ -84,7 +84,7 @@ public sealed class WindowTests : IDisposable
     {
         MainWindow main = OpenMain();
         // The grid sorts on the UI thread's next turn, as after a click on the header.
-        main.Model.RowsView.SortBy(nameof(FileRow.Duration), ListSortDirection.Descending);
+        main.Model.RowsView.SortBy("duration", ListSortDirection.Descending);
         UiPump.Until(() => main.Model.RowsView.Sort is not null);
         FileRow[] order = main.Model.RowsView.Cast<FileRow>().ToArray();
         Assert.Equal(order.Select(r => r.Duration).OrderDescending(), order.Select(r => r.Duration));
@@ -666,7 +666,7 @@ public sealed class WindowTests : IDisposable
             rows.Add(row);
         }
 
-        main.Model.RowsView.SortBy(nameof(FileRow.Duration), ListSortDirection.Ascending);
+        main.Model.RowsView.SortBy("duration", ListSortDirection.Ascending);
         UiPump.Until(() => model.RowsView.Sort is not null);
         model.SelectedRow = rows[5];
         UiPump.Until(() => true);
@@ -691,7 +691,7 @@ public sealed class WindowTests : IDisposable
     public void A_run_ends_sorted_by_the_column_chosen_before_it()
     {
         MainWindow main = OpenMain();
-        main.Model.RowsView.SortBy(nameof(FileRow.Duration), ListSortDirection.Descending);
+        main.Model.RowsView.SortBy("duration", ListSortDirection.Descending);
         UiPump.Until(() => main.Model.RowsView.Sort is not null);
 
         // Refreshing lists the rows again, unsorted until they fill in.

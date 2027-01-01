@@ -1,0 +1,152 @@
+using System.Globalization;
+using Encspect.Core;
+
+namespace Encspect.Host;
+
+// The groups the columns of a summary come in, in the order a front end lists them.
+public enum SummaryGroup
+{
+    File,
+    Stream,
+    Software,
+    Findings,
+    Stated,
+    TagContents,
+}
+
+// A column's value for one file: the text as the CSV writes it (an enum's word, a number with a point and without separators, the unit in the column), and
+// the number to sort by. Both are null where the summary has no value; a column of text has no number, so it sorts by its text.
+public readonly record struct SummaryValue(string? Text, double? Number);
+
+// One column of a file list or an export over ReportSummary: a fixed ID, the name and unit it is shown under, its group and what it says. A front end
+// adds widths, cells and its own default set.
+public sealed class SummaryColumn
+{
+    private readonly Func<ReportSummary, SummaryValue> _value;
+
+    internal SummaryColumn(string id, string name, string? unit, SummaryGroup group, string description, Func<ReportSummary, SummaryValue> value)
+    {
+        Id = id;
+        Name = name;
+        Unit = unit;
+        Group = group;
+        Description = description;
+        _value = value;
+    }
+
+    public string Id { get; }
+
+    public string Name { get; }
+
+    public string? Unit { get; }
+
+    public SummaryGroup Group { get; }
+
+    public string Description { get; }
+
+    public SummaryValue ValueOf(ReportSummary summary)
+    {
+        ArgumentNullException.ThrowIfNull(summary);
+        return _value(summary);
+    }
+}
+
+// The catalog of the columns. The IDs are fixed: a front end may store them, so a column that is renamed keeps its ID.
+public static class SummaryColumns
+{
+    public static IReadOnlyList<SummaryColumn> All { get; } =
+    [
+        Column("name", "Name", null, SummaryGroup.File, "The file's name.", s => Text(Path.GetFileName(s.Source))),
+        Column("folder", "Folder", null, SummaryGroup.File, "The folder the file is in.", s => Text(Path.GetDirectoryName(s.Source))),
+        Column("size", "Size", "bytes", SummaryGroup.File, "The size of the file.", s => Number(s.Length)),
+        Column("modified", "Modified", null, SummaryGroup.File, "When the file was last written.", s => s.LastModified is { } time
+            ? new SummaryValue(time.ToUniversalTime().ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture), time.ToUniversalTime().Ticks)
+            : default),
+
+        Column("format", "Format", null, SummaryGroup.Stream, "The format the analysis found in the file's bytes, whatever its extension says.", s => Text(s.Format)),
+        Column("codec", "Codec", null, SummaryGroup.Stream, "How the first audio stream is coded, such as MPEG-1 Layer III.", s => Text(s.Codec)),
+        Column("coding-class", "Coding Class", null, SummaryGroup.Stream, "How the coding of the first audio stream reconstructs audio: lossless, lossy or hybrid (a lossy stream with a correction file that makes it lossless).", s => Text(CodingText.Word(s.CodingClass))),
+        Column("streams", "Streams", null, SummaryGroup.Stream, "How many streams the file holds.", s => Number(s.Streams)),
+        Column("duration", "Duration", "s", SummaryGroup.Stream, "The playing time of all the file's audio streams together.", s => Decimal(s.Duration, 3)),
+        Column("samples", "Samples", null, SummaryGroup.Stream, "The samples of each channel of the file's audio streams together.", s => Number(s.Samples)),
+        Column("lost-samples", "Lost Samples", null, SummaryGroup.Stream, "The samples that the audio streams declare and that could not be read as whole units.", s => Number(s.Samples is null ? null : s.LostSamples)),
+        Column("bitrate", "Bitrate", "kbps", SummaryGroup.Stream, "The average bitrate of the audio, weighted by duration: VBR where the frames use more than one bitrate, CBR where they all use the same.", s => Decimal(s.AverageBitrate, 1)),
+        Column("compression-ratio", "Compression Ratio", "%", SummaryGroup.Stream, "The first audio stream's size as a share of the size of the same audio as PCM, in percent; empty for a lossy coding, which has no bit depth.", s => Decimal(s.CompressionRatio, 1)),
+        Column("sample-rate", "Sample Rate", "Hz", SummaryGroup.Stream, "Samples per second in each channel of the first stream.", s => Number(s.SampleRate is > 0 ? s.SampleRate : null)),
+        Column("bit-depth", "Bit Depth", "bits", SummaryGroup.Stream, "The bits of each sample of the first audio stream; empty for a lossy coding, which has no sample size.", s => Number(s.BitsPerSample)),
+        Column("channel-mode", "Channel Mode", null, SummaryGroup.Stream, "How the first stream's channels are coded, as its format names it, such as joint stereo or dual channel in MPEG audio, or parametric stereo in HE-AAC v2.", s => Text(s.ChannelMode)),
+        Column("channel-layout", "Channel Layout", null, SummaryGroup.Stream, "Which speakers the first stream's channels feed, by the layout's common name such as stereo or 5.1. Discrete channels feed no speaker of their own, such as the two programs of dual channel.", s => Text(s.ChannelLayoutText)),
+        Column("object-audio", "Object Audio", null, SummaryGroup.Stream, "Whether a stream carries object audio, with the most objects that joint object coding reconstructs.", ObjectAudio),
+        Column("protection", "Protection", null, SummaryGroup.Stream, "Protected where a stream is encrypted or covered by a protection scheme such as Common Encryption or Windows Media DRM. The analyzer reads no encrypted frames.", s => Text(s.Streams > 0 && s.IsProtected ? "Protected" : null)),
+        Column("correction-file", "Correction File", null, SummaryGroup.Stream, "How the first audio stream stands with its correction file.", s => Text(s.Correction is { } correction ? CorrectionText.Word(correction) : null)),
+        Column("extension-bitstream", "Extension Bitstream", null, SummaryGroup.Stream, "How the first audio stream stands with its extension bitstream.", s => Text(s.Extension is { } extension ? ExtensionText.Word(extension) : null)),
+
+        Column("encoder", "Encoder", null, SummaryGroup.Software, "Which program encoded the file, and how sure the analysis is: high when the encoder wrote its name, low when only its habits match.", s => Text(s.Encoder)),
+        Column("written-by", "Written by", null, SummaryGroup.Software, "Which software wrote the file around the audio, such as the muxer or the container writer, and how sure the analysis is. It need not be the encoder: a remuxed file keeps the encoder of its audio.", s => Text(s.Writer)),
+        Column("processor", "Processor", null, SummaryGroup.Software, "The software that changed the audio before it was encoded, such as lossyWAV, and how sure the analysis is.", s => Text(s.Processor)),
+        Column("lossy-part", "Lossy Part", null, SummaryGroup.Software, "What the file is the lossy part of, such as a DualStream, and how sure the analysis is.", s => Text(s.LossyPart)),
+
+        Column("findings", "Findings", null, SummaryGroup.Findings, "Problems and notes found, by severity: errors, warnings and infos.", Findings),
+
+        Stated("stated-track-gain", "Stated Track Gain", "dB", "The track gain the first audio stream states.", l => l.TrackGain),
+        Stated("stated-album-gain", "Stated Album Gain", "dB", "The album gain the first audio stream states.", l => l.AlbumGain),
+        Column("stated-gain-reference", "Stated Gain Reference", null, SummaryGroup.Stated, "The level the stated gains refer to.", s => Text(s.Stated?.GainReference)),
+        Stated("stated-peak", "Stated Peak", "dBFS", "The sample peak the first audio stream states.", l => l.Peak),
+        Stated("stated-maximum-true-peak-level", "Stated Maximum True Peak Level", "dBTP", "The maximum true peak level the first audio stream states.", l => l.TruePeak),
+        Stated("stated-integrated-loudness", "Stated Integrated Loudness", "LUFS", "The integrated loudness the first audio stream states.", l => l.IntegratedLoudness),
+        Stated("stated-loudness-range", "Stated Loudness Range", "LU", "The loudness range the first audio stream states.", l => l.LoudnessRange),
+        Stated("stated-dialogue-level", "Stated Dialogue Level", "dBFS", "The dialogue level the first audio stream states.", l => l.DialogueLevel),
+
+        Column("tags", "Tags", null, SummaryGroup.TagContents, "The metadata tags the file holds, such as ID3v2 or APEv2.", s => Text(s.Tags.Count > 0 ? string.Join(", ", s.Tags) : null)),
+    ];
+
+    private static readonly Dictionary<string, SummaryColumn> ById = All.ToDictionary(c => c.Id, StringComparer.Ordinal);
+
+    // The column of an ID, or null for an ID no column has.
+    public static SummaryColumn? Find(string id)
+    {
+        ArgumentNullException.ThrowIfNull(id);
+        return ById.GetValueOrDefault(id);
+    }
+
+    private static SummaryColumn Column(string id, string name, string? unit, SummaryGroup group, string description, Func<ReportSummary, SummaryValue> value) =>
+        new(id, name, unit, group, description, value);
+
+    // A stated level, which the summary holds in hundredths of its unit.
+    private static SummaryColumn Stated(string id, string name, string unit, string description, Func<StatedSummary, int?> level) =>
+        Column(id, name, unit, SummaryGroup.Stated, description, s => s.Stated is { } stated && level(stated) is { } value
+            ? new SummaryValue(StatedText.Number(value), value)
+            : default);
+
+    private static SummaryValue Text(string? text) => new(string.IsNullOrEmpty(text) ? null : text, null);
+
+    private static SummaryValue Number(long? value) => value is { } number ? new SummaryValue(number.ToString(CultureInfo.InvariantCulture), number) : default;
+
+    private static SummaryValue Decimal(double? value, int decimals) => new(ReportCsvWriter.Fixed(value, decimals), value);
+
+    private static SummaryValue ObjectAudio(ReportSummary summary)
+    {
+        if (!summary.HasObjectAudio)
+        {
+            return default;
+        }
+
+        return summary.JocObjectCount is { } count
+            ? new SummaryValue(Counts.Of(count, "JOC object", "JOC objects"), count)
+            : new SummaryValue("Yes", 0);
+    }
+
+    // The counts sort by errors, then warnings, then infos, so the worst files come first when they sort descending.
+    private static SummaryValue Findings(ReportSummary summary)
+    {
+        const long cap = (1 << 20) - 1;
+        string?[] counts =
+        [
+            summary.Errors > 0 ? Counts.Of(summary.Errors, "error", "errors") : null,
+            summary.Warnings > 0 ? Counts.Of(summary.Warnings, "warning", "warnings") : null,
+            summary.Infos > 0 ? Counts.Of(summary.Infos, "info", "infos") : null,
+        ];
+        string text = string.Join(", ", counts.OfType<string>());
+        return new SummaryValue(text.Length > 0 ? text : null, (Math.Min(summary.Errors, cap) << 40) | (Math.Min(summary.Warnings, cap) << 20) | Math.Min(summary.Infos, cap));
+    }
+}

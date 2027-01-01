@@ -61,7 +61,7 @@ public static class ReportCsvWriter
     private static string Count(int value) => value.ToString(CultureInfo.InvariantCulture);
 
     // Rounded half to even, as the statistics in the report are.
-    private static string? Fixed(double? value, int decimals) =>
+    internal static string? Fixed(double? value, int decimals) =>
         value is { } number ? DecimalRounding.Round(number, decimals).ToString("F" + decimals, CultureInfo.InvariantCulture) : null;
 
     // numeric: the indexes of the fields the writer formats from numbers (counts, Fixed, the measured figures). A number cannot start a

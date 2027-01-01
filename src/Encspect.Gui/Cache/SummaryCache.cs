@@ -28,15 +28,18 @@ namespace Encspect.Gui.Cache;
 // summary's correction line, its coding class and its companions), and a SHA-256 of all that.
 public sealed class SummaryCache : IDisposable
 {
-    public const int FormatVersion = 10;
+    public const int FormatVersion = 11;
 
     // Coarse file systems keep times to two seconds.
     private static readonly TimeSpan TimestampGranularity = TimeSpan.FromSeconds(2);
 
-    public const int DefaultMaxEntries = 50_000;
+    public const int DefaultMaxEntries = 150_000;
 
     // A store larger than any the entry bound allows is no store of ours.
     private const long MaxFileLength = 512L * 1024 * 1024;
+
+    // Each write rewrites the store, so one of many megabytes is written less often: never sooner than this many bytes of it a second.
+    private const int WriteBytesPerSecond = 256 * 1024;
 
     private static readonly byte[] Magic = "Encspect summary cache\n"u8.ToArray();
 
@@ -50,7 +53,7 @@ public sealed class SummaryCache : IDisposable
     private Dictionary<string, Entry> _dirty = new(StringComparer.Ordinal);
     private Dictionary<string, long> _touched = new(StringComparer.Ordinal);
     private (long Length, long Ticks)? _seen;
-    private bool _isFlushScheduled;
+    private CancellationTokenSource? _scheduledFlush;
     private bool _isDisposed;
 
     public SummaryCache(string path, string analyzerVersion, int schemaVersion = ReportJsonWriter.SchemaVersion, int maxEntries = DefaultMaxEntries, TimeSpan? flushDelay = null, Func<long>? clock = null)
@@ -184,7 +187,8 @@ public sealed class SummaryCache : IDisposable
             Dictionary<string, long> touched;
             lock (_lock)
             {
-                _isFlushScheduled = false;
+                _scheduledFlush?.Cancel();
+                _scheduledFlush = null;
                 if (_dirty.Count == 0 && (!isFinal || _touched.Count == 0))
                 {
                     return;
@@ -312,16 +316,23 @@ public sealed class SummaryCache : IDisposable
         return _entries;
     }
 
+    // How long a change waits before it is written, for a store of the size given: the least delay, or longer where the store is large.
+    internal TimeSpan DelayFor(long storeBytes) => TimeSpan.FromTicks(Math.Max(_flushDelay.Ticks, TimeSpan.FromSeconds((double)storeBytes / WriteBytesPerSecond).Ticks));
+
+    // Writes the changes not written yet now, off the calling thread, as when a run ends; nothing where there are none.
+    public Task FlushInBackground() => Task.Run(() => Flush(isFinal: false));
+
     private void MarkDirty(string path, Entry entry)
     {
         _dirty[path] = entry;
-        if (_isFlushScheduled || _isDisposed)
+        if (_scheduledFlush is not null || _isDisposed)
         {
             return;
         }
 
-        _isFlushScheduled = true;
-        _ = Task.Delay(_flushDelay).ContinueWith(_ => Flush(isFinal: false), CancellationToken.None, TaskContinuationOptions.None, TaskScheduler.Default);
+        var scheduled = new CancellationTokenSource();
+        _scheduledFlush = scheduled;
+        _ = Task.Delay(DelayFor(_seen?.Length ?? 0), scheduled.Token).ContinueWith(_ => Flush(isFinal: false), CancellationToken.None, TaskContinuationOptions.OnlyOnRanToCompletion, TaskScheduler.Default);
     }
 
     private static void Touch(Dictionary<string, Entry> entries, Dictionary<string, long> touched)
@@ -402,11 +413,12 @@ public sealed class SummaryCache : IDisposable
             }
 
             int count = Bounded(reader.ReadInt32(), 1 << 24);
+            var shared = new Dictionary<string, string>(StringComparer.Ordinal);
             var entries = new Dictionary<string, Entry>(count, StringComparer.Ordinal);
             for (int i = 0; i < count; i++)
             {
                 string path = reader.ReadString();
-                entries[path] = ReadEntry(reader, path, versions);
+                entries[path] = ReadEntry(reader, path, versions, shared);
             }
 
             return entries;
@@ -417,8 +429,8 @@ public sealed class SummaryCache : IDisposable
         }
     }
 
-    // A summary's source is the path it is stored under, so it is not stored twice.
-    private static Entry ReadEntry(BinaryReader reader, string path, string[] versions)
+    // A summary's source is the path it is stored under, so it is not stored twice. Texts that many files repeat, such as codecs and encoders, are shared.
+    private static Entry ReadEntry(BinaryReader reader, string path, string[] versions, Dictionary<string, string> shared)
     {
         FileFingerprint fingerprint = ReadFingerprint(reader);
         string version = versions[Bounded(reader.ReadInt32(), versions.Length - 1)];
@@ -427,20 +439,20 @@ public sealed class SummaryCache : IDisposable
 
         var summary = new ReportSummary(
             path,
-            ReadText(reader),
+            ReadShared(reader, shared),
             reader.ReadInt32(),
-            ReadText(reader),
+            ReadShared(reader, shared),
             reader.ReadBoolean() ? reader.ReadDouble() : null,
             reader.ReadBoolean() ? reader.ReadInt64() : null,
             reader.ReadBoolean() ? reader.ReadDouble() : null,
             reader.ReadBoolean() ? reader.ReadInt32() : null,
-            ReadText(reader),
+            ReadShared(reader, shared),
             reader.ReadBoolean() ? ReadLayout(reader) : null,
-            ReadText(reader),
+            ReadShared(reader, shared),
             reader.ReadBoolean() ? ReadConfidence(reader) : null,
-            ReadText(reader),
+            ReadShared(reader, shared),
             reader.ReadBoolean() ? ReadConfidence(reader) : null,
-            [.. Enumerable.Range(0, Bounded(reader.ReadInt32(), 1 << 10)).Select(_ => reader.ReadString())],
+            [.. Enumerable.Range(0, Bounded(reader.ReadInt32(), 1 << 10)).Select(_ => Share(reader.ReadString(), shared))],
             reader.ReadInt32(),
             reader.ReadInt32(),
             reader.ReadInt32(),
@@ -448,9 +460,15 @@ public sealed class SummaryCache : IDisposable
             reader.ReadBoolean() ? reader.ReadInt32() : null);
         bool? isVbr = reader.ReadBoolean() ? reader.ReadBoolean() : null;
         string? problem = ReadText(reader);
-        summary = ReadProtection(reader, summary);
+        summary = ReadProtection(reader, summary, shared);
         string? correction = ReadText(reader);
-        summary = summary with { CodingClass = reader.ReadBoolean() ? (CodingClass)reader.ReadInt32() : null };
+        summary = summary with
+        {
+            CodingClass = reader.ReadBoolean() ? (CodingClass)reader.ReadInt32() : null,
+            Length = reader.ReadBoolean() ? reader.ReadInt64() : null,
+            BitsPerSample = reader.ReadBoolean() ? reader.ReadInt32() : null,
+            CompressionRatio = reader.ReadBoolean() ? reader.ReadDouble() : null,
+        };
         var companions = new CompanionKey[Bounded(reader.ReadInt32(), 1 << 10)];
         for (int i = 0; i < companions.Length; i++)
         {
@@ -508,6 +526,19 @@ public sealed class SummaryCache : IDisposable
     }
 
     private static string? ReadText(BinaryReader reader) => reader.ReadBoolean() ? reader.ReadString() : null;
+
+    private static string? ReadShared(BinaryReader reader, Dictionary<string, string> shared) => reader.ReadBoolean() ? Share(reader.ReadString(), shared) : null;
+
+    private static string Share(string text, Dictionary<string, string> shared)
+    {
+        if (shared.TryGetValue(text, out string? same))
+        {
+            return same;
+        }
+
+        shared.Add(text, text);
+        return text;
+    }
 
     private static int Bounded(int value, int max) => value >= 0 && value <= max ? value : throw new InvalidDataException("Out of range.");
 
@@ -623,6 +654,9 @@ public sealed class SummaryCache : IDisposable
         WriteProtection(writer, summary);
         WriteText(writer, entry.Summary.Correction);
         WriteOptional(writer, (int?)summary.CodingClass, writer.Write);
+        WriteOptional(writer, summary.Length, writer.Write);
+        WriteOptional(writer, summary.BitsPerSample, writer.Write);
+        WriteOptional(writer, summary.CompressionRatio, writer.Write);
         writer.Write(entry.Companions.Count);
         foreach (CompanionKey companion in entry.Companions)
         {
@@ -652,11 +686,11 @@ public sealed class SummaryCache : IDisposable
         }
     }
 
-    private static ReportSummary ReadProtection(BinaryReader reader, ReportSummary summary)
+    private static ReportSummary ReadProtection(BinaryReader reader, ReportSummary summary, Dictionary<string, string> shared)
     {
         bool isProtected = reader.ReadBoolean();
-        string[] schemes = [.. Enumerable.Range(0, Bounded(reader.ReadInt32(), 1 << 10)).Select(_ => reader.ReadString())];
-        string[] systems = [.. Enumerable.Range(0, Bounded(reader.ReadInt32(), 1 << 10)).Select(_ => reader.ReadString())];
+        string[] schemes = [.. Enumerable.Range(0, Bounded(reader.ReadInt32(), 1 << 10)).Select(_ => Share(reader.ReadString(), shared))];
+        string[] systems = [.. Enumerable.Range(0, Bounded(reader.ReadInt32(), 1 << 10)).Select(_ => Share(reader.ReadString(), shared))];
         return summary with { IsProtected = isProtected, ProtectionSchemes = schemes, DrmSystems = systems };
     }
 

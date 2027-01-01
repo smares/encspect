@@ -113,6 +113,18 @@ public sealed record ReportSummary(
     // What the first audio stream states about its gain and loudness; null without an audio stream.
     public StatedSummary? Stated { get; init; }
 
+    // The size of the file in bytes; null for a file that was not analyzed.
+    public long? Length { get; init; }
+
+    // The file's last-write time, which a front end that read it sets; From leaves it null, since a report does not hold it.
+    public DateTime? LastModified { get; init; }
+
+    // The bit depth of the first audio stream; null for a lossy coding.
+    public int? BitsPerSample { get; init; }
+
+    // The first audio stream's bitrate as a share of the bitrate of the same audio as PCM, in percent; null without a bit depth or a bitrate.
+    public double? CompressionRatio { get; init; }
+
     // The schemes and systems as lists even for a summary made without them.
     public IReadOnlyList<string> ProtectionSchemes { get; init; } = ProtectionSchemes ?? [];
 
@@ -154,6 +166,8 @@ public sealed record ReportSummary(
             : audio.Count > 0 && audio.All(s => s.Verification?.IsVerified == true) ? true
             : null;
 
+        long pcm = first is null ? 0 : Core.CompressionRatio.PcmBitsPerSecond(first.SampleRate, first.Channels, first.BitsPerSample);
+
         return new ReportSummary(
             report.Source,
             report.Root.Value?.ToString(),
@@ -180,6 +194,9 @@ public sealed record ReportSummary(
             [.. streams.SelectMany(s => s.Protection?.Systems ?? []).Distinct()])
         {
             IsVerified = verified,
+            Length = FileReports.IsNotAnalyzed(report) ? null : report.Root.Length,
+            BitsPerSample = first?.BitsPerSample,
+            CompressionRatio = pcm > 0 && first!.AverageBitrate is { } bitrate ? Core.CompressionRatio.Percent(bitrate, pcm) : null,
             Stated = first is null ? null : StatedSummary.From(first),
             Processor = processed?.Processor,
             ProcessorConfidence = processed?.ProcessorConfidence,
