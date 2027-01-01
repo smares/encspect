@@ -443,7 +443,7 @@ Back to the [index of the folders](../README.md).
   - The frames of dts-frames with their first eight bytes (the sync word and the header fields all of them share) stripped by header stripping: put back in front of each frame, which the DTS parser reads as the unstripped one.
   - Alongside: [manifest](dts-header-stripped.expected.json), [report](dts-header-stripped.report.json).
 - [`dts-xll-frames.mka`](dts-xll-frames.mka): Matroska; origin not recorded.
-  - Three units of a stereo DTS core frame and a lossless (XLL) set with real residuals, coded by dts_xll_encoder.py, in an A_DTS track.
+  - The three units of dts/xll-coded/beside-core.dts (a stereo core frame and a lossless set with real residuals each) in an A_DTS track.
   - Alongside: [manifest](dts-xll-frames.expected.json), [report](dts-xll-frames.report.json).
 - [`eight-octet-id.mka`](eight-octet-id.mka): Matroska; origin not recorded.
   - An EBML Header that allows IDs of eight octets (EBMLMaxIDLength 8), and an element with such an ID (0x0123456789ABCDEF) in a BlockGroup and one directly in a Cluster: the tree shows the whole ID of each.

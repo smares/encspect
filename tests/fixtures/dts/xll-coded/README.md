@@ -59,7 +59,7 @@ Back to the [index of the folders](../../README.md).
   - Three units; the second's original channel order names channel 1 twice, so it is no permutation.
   - Alongside: [manifest](channel-order-invalid.expected.json), [report](channel-order-invalid.report.json).
 - [`cut-last-unit.dts`](cut-last-unit.dts): DTS; origin not recorded.
-  - Three units of which the file ends inside the last one.
+  - Thirty-three silent units of which the file ends inside the last one.
   - Alongside: [manifest](cut-last-unit.expected.json), [report](cut-last-unit.report.json).
 - [`fixed-prediction.dts`](fixed-prediction.dts): DTS; origin not recorded.
   - Three units of three channels predicted with fixed predictors of the orders 1, 2 and 3.

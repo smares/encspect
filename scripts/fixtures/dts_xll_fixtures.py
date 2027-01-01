@@ -207,10 +207,12 @@ def build(api):
           check=lambda starts: crosscheck(cc, decode=False, decode_errors={str(starts[1]): "Invalid XLL reflection coefficient index"}, skip={"decode": "ffmpeg refuses the frame's index"}),
           findings=[("dts.lossless-inconsistent", "reflection coefficient index of -128")])
 
-    units = [xll.unit(xll.frame([stereo(u)], 1, 8, lambda s, i: "rice"), 2, STEREO_ASSET, 48000, 24, 512) for u in range(3)]
-    data = b"".join(units)[:-200]
-    fixture(f"{FOLDER}/cut-last-unit", ".dts", "Three units of which the file ends inside the last one.", data, [*rows(units[:2]), [len(units[0]) * 2, len(units[2]) - 200]],
-            [api["stream"](NAME, 48000, lossless.STEREO, None, 1536, vbr=True, lost=512)], [("dts.frame-truncated", "fewer than its header says")],
+    # MediaInfo reads no format from a core-less file that ends inside a unit unless 32 units come before (measured with MediaInfo 26.01), so the units are silent.
+    silent = xll.ChannelSet([[0] * 512] * 2, STEREO_MASK)
+    units = [xll.unit(xll.frame([silent], 1, 8, lambda s, i: "linear"), 2, STEREO_ASSET, 48000, 24, 512)] * 33
+    data = b"".join(units)[:-12]
+    fixture(f"{FOLDER}/cut-last-unit", ".dts", "Thirty-three silent units of which the file ends inside the last one.", data, [*rows(units[:32]), [len(units[0]) * 32, len(units[0]) - 12]],
+            [api["stream"](NAME, 48000, lossless.STEREO, None, 33 * 512, vbr=True, lost=512)], [("dts.frame-truncated", "fewer than its header says")],
             crosscheck=crosscheck(cc, decode=False, skip={"decode": "ffmpeg rejects the cut frame", "ffprobe": "ffprobe lists the cut frame as a packet"}, ffprobe=False))
 
     # The same stream in MP4 (dtsh, a core beside the lossless set).
