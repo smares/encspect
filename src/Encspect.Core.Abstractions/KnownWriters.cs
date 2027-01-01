@@ -29,7 +29,7 @@ public static class KnownWriters
     {
         // LAME 3.100: the external-lame-* fixtures (make_external_mpeg_fixtures.py), Layer III only.
         ["LAME"] = (MpegAudio, "MPEG audio"),
-        // FAAC 1.30 to 3.2 (faac_tool.py, make_external_aac_fixtures.py): AAC in ADTS and MP4, and from 3.2 xHE-AAC too (WritesUsac).
+        // FAAC 1.30 to 3.2 (faac_tool.py, make_external_aac_fixtures.py): AAC in ADTS and MP4, and from 3.2 xHE-AAC too (IsFaacBeforeUsac).
         ["faac"] = (Aac, "AAC"),
         // fdkaac 1.0.0 with libfdk-aac 2.0.2 (fdk_tool.py, make_external_aac_fixtures.py): AAC in ADTS and MP4.
         ["fdkaac"] = (Aac, "AAC"),
