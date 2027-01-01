@@ -186,7 +186,9 @@ The result is the plane of the set: integers at the source resolution. This is [
 7. mapping coefficients, or a set that is no loudspeaker feed, except a single set of two channels without coefficients;
 8. more than three sets or more than eight channels in a set, which FFmpeg refuses, or more than eight channels in the frame, which no run has checked;
 9. a decoding delay above 0, or a frame that does not start in its unit;
-10. storage above 24 bits: no run has checked it.
+10. storage other than 16, 20 or 24 bits: no run has checked it (as built; the design said above 24).
+
+As built, the reason for line 9 is the delay alone: a frame that does not start in its unit has no sync word there, and the parser reports that.
 
 These are not the conditions of the DTS:X gate ([dts-extension-checks.md](dts-extension-checks.md)), which stay as they are.
 
@@ -199,7 +201,7 @@ These are not the conditions of the DTS:X gate ([dts-extension-checks.md](dts-ex
 | "Lossless Header CRC-16": common header, set sub-headers, navigation index (Annex B) | `Header` | the parser, already |
 | "Lossless Band Data CRC-16" (`nBandDataCRCEn`, Table 8-2, 8.4.4) | `CodedData` | the parser, in the walk |
 
-- **`CoversAllAudio`** of the second holds where every frame of the stream is walked and each has a CRC over all its band data: mode 1 where no set has a least significant part, modes 2 and 3 always (one band). With mode 1 and least significant parts, `PartialReason` says that they are not covered.
+- **`CoversAllAudio`** of the second holds where every frame of the stream is walked, each has a CRC over all its band data and no set has a least significant part, whose CRC-16 is not compared ([decision 5](#decisions-of-the-lead)); otherwise `PartialReason` says why.
 - **The byte range is open.** FFmpeg does not compare the band CRC, even with `-err_detect crccheck+explode`, and in all three real files the mode is 0. The reading: each part from its first byte through its CRC gives 0, start value 0xFFFF ([decision 5](#decisions-of-the-lead)).
 - **The byte count** (8.4.4) is a check of the syntax, not a stored checksum: it is a finding, not a tally.
 - **No checksum of decoded audio** exists in the format.

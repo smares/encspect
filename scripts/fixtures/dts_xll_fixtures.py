@@ -82,6 +82,16 @@ def build(api):
     # The codes of 8.5.2 and C.8.
     coded("rice", "Three units without a core, each a lossless frame of a stereo 24-bit set coded with Rice codes in two segments of 256 samples.",
           lambda u: [stereo(u)], segments=1, samples=8)
+    def loud(u):
+        # signal() keeps to the width, so the values are scaled beyond it.
+        return [xll.ChannelSet([[6 * v for v in xll.signal(512, 16, u * 2 + c)] for c in range(2)], STEREO_MASK, resolution=16, storage=16)]
+
+    def clipped(sets):
+        return [xll.ChannelSet([[min(max(v, -32768), 32767) for v in channel] for channel in sets[0].pcm], STEREO_MASK, resolution=16, storage=16)]
+
+    # A sample outside the storage width is confined to it, which FFmpeg's decoder does too (the MD5 is of the confined samples).
+    coded("out-of-range", "Three units whose 16-bit set states samples beyond 16 bits, which a decoder confines to the storage width.", loud, md5=False,
+          check=crosscheck(cc, pcm_md5=pcm_md5([clipped(loud(u)) for u in range(3)])))
     coded("linear", "Three units whose lossless set is coded with linear codes, the left channel silent (codes of 0 bits), in four segments.",
           lambda u: [xll.ChannelSet([[0] * 512, xll.signal(512, 24, u)], STEREO_MASK)], plan="linear", segments=2, samples=7)
     coded("hybrid", "Three units whose lossless set is coded with hybrid Rice codes: large samples every 50 are listed and coded linearly.",

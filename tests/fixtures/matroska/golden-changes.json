@@ -1,8 +1,6 @@
 {
- "goldens": [
-  "tests/fixtures/matroska/external-ffmpeg-acm-wma-lossless.decode.json"
- ],
- "changed": [
-  {"scope": "decode", "fields": ["gaps", "lostSamples"], "reason": "WMA Lossless: the end trim is trimmed, not lost."}
- ]
+  "goldens": ["tests/fixtures/matroska/dts-xll-frames.report.json"],
+  "added": [
+    {"scope": "stream", "key": "verification"}
+  ]
 }

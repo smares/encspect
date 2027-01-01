@@ -1,0 +1,173 @@
+using System.Security.Cryptography;
+using System.Text.Json;
+using Encspect.Core;
+using Encspect.Host;
+
+namespace Encspect.Tests.Formats.Dts;
+
+// Decodes the coded XLL fixtures and compares the PCM with the manifest's MD5, which is of the source signal (the script's model) in the WAVE channel order and which FFmpeg's
+// decoder was found to agree with (crosscheck_dts_fixtures.py).
+public class DtsLosslessDecoderTests
+{
+    private static readonly Speaker[] WaveOrder =
+    [
+        Speaker.FrontLeft, Speaker.FrontRight, Speaker.FrontCenter, Speaker.LowFrequency, Speaker.BackLeft, Speaker.BackRight,
+        Speaker.FrontLeftOfCenter, Speaker.FrontRightOfCenter, Speaker.BackCenter, Speaker.SideLeft, Speaker.SideRight,
+    ];
+
+    public static TheoryData<string> Names
+    {
+        get
+        {
+            var names = new TheoryData<string>();
+            foreach (string path in Directory.EnumerateFiles(Path.Combine(Fixtures.FixtureDirectory, "dts", "xll-coded"), "*.expected.json").Order(StringComparer.Ordinal))
+            {
+                using JsonDocument manifest = JsonDocument.Parse(File.ReadAllText(path));
+                if (manifest.RootElement.GetProperty("crosscheck").TryGetProperty("pcm_md5", out _))
+                {
+                    string name = Path.GetFileName(path).Replace(".expected.json", string.Empty, StringComparison.Ordinal);
+                    string file = Directory.EnumerateFiles(Path.GetDirectoryName(path)!, name + ".*").Single(f => Path.GetExtension(f) is ".dts" or ".mp4");
+                    names.Add("dts/xll-coded/" + Path.GetFileName(file));
+                }
+            }
+
+            return names;
+        }
+    }
+
+    // The samples of every block in the WAVE channel order, hashed as little-endian 32-bit integers (pcm_md5 of the manifests).
+    private sealed class WaveOrderSink : IPcmSink
+    {
+        private readonly IncrementalHash _hash = IncrementalHash.CreateHash(HashAlgorithmName.MD5);
+        private int[] _order = [];
+
+        public IPcmSink Declare(DecodedStream stream)
+        {
+            IReadOnlyList<Speaker>? layout = stream.Format.ChannelLayout;
+            _order = [.. Enumerable.Range(0, stream.Format.Channels).OrderBy(c => layout is null ? c : Array.IndexOf(WaveOrder, layout[c]))];
+            return this;
+        }
+
+        public void Write(PcmBlock block)
+        {
+            // The core's decoder, which a stream that is not decoded losslessly gets, writes floats.
+            if (block.Format != SampleFormat.Integer)
+            {
+                return;
+            }
+
+            var bytes = new byte[block.Length * block.Channels * 4];
+            int at = 0;
+            for (int i = 0; i < block.Length; i++)
+            {
+                foreach (int c in _order)
+                {
+                    System.Buffers.Binary.BinaryPrimitives.WriteInt32LittleEndian(bytes.AsSpan(at), block.IntegerChannel(c)[i]);
+                    at += 4;
+                }
+            }
+
+            _hash.AppendData(bytes);
+        }
+
+        public void End(long samples)
+        {
+        }
+
+        public string Hash() => Convert.ToHexStringLower(_hash.GetHashAndReset());
+    }
+
+    private static (Report Report, WaveOrderSink Sink) Decode(string name, byte[]? data = null)
+    {
+        var sink = new WaveOrderSink();
+        var options = new AnalysisOptions { Decoding = new DecodeOptions { Measure = new MeasureOptions(), Output = sink.Declare } };
+        data ??= File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, name));
+        return (Analyzer.CreateDefault().Analyze(Path.GetFileName(name), new MemoryStream(data), options), sink);
+    }
+
+    private static string Md5(string name)
+    {
+        string manifest = Path.Combine(Fixtures.FixtureDirectory, Path.ChangeExtension(name, ".expected.json"));
+        using JsonDocument document = JsonDocument.Parse(File.ReadAllText(manifest));
+        return document.RootElement.GetProperty("crosscheck").GetProperty("pcm_md5").GetString()!;
+    }
+
+    [Theory]
+    [MemberData(nameof(Names))]
+    public void TheDecodedSamplesAreTheSources(string name)
+    {
+        (Report report, WaveOrderSink sink) = Decode(name);
+
+        Assert.DoesNotContain(report.Findings, f => f.Code is "decode.failed" or "parse.failed" or "decode.frame-invalid" or "dts.lossless-not-decoded");
+        StreamInfo stream = Assert.Single(report.Streams);
+        Assert.Equal(DecodeStatus.Decoded, stream.Verification!.Decoding);
+        Assert.False(stream.Verification.IsLossy);
+        Assert.Equal(stream.Samples, stream.Verification.DecodedSamples);
+        Assert.Equal(Md5(name), sink.Hash());
+    }
+
+    // The fixtures whose sets the decoder does not decode (XllSupport): a stream of extension substreams only says why it is not decoded.
+    [Theory]
+    [InlineData("dts/xll-coded/residual-coded.dts", "coded against the lossy core")]
+    [InlineData("dts/xll-coded/sets-differ.dts", "differ in sampling frequency, resolution or storage width")]
+    [InlineData("dts/xll-coded/nine-channels.dts", "more than three channel sets or more than eight channels")]
+    public void AStreamTheDecoderRefusesSaysWhy(string name, string reason)
+    {
+        (Report report, _) = Decode(name);
+
+        StreamInfo stream = Assert.Single(report.Streams);
+        Assert.Equal(DecodeStatus.NotPossible, stream.Verification!.Decoding);
+        Assert.Contains(reason, Assert.Single(report.Findings, f => f.Code == "decode.not-possible").Message, StringComparison.Ordinal);
+    }
+
+    // A stream with a core whose sets are not decoded keeps the core's session and says that the audio is the core's.
+    [Theory]
+    [InlineData("dts/xll-coded/residual-coded-beside-core.dts", "coded against the lossy core")]
+    [InlineData("dts/xll-coded/decoding-delay.dts", "decoding delay")]
+    public void AStreamWithACoreThatIsNotDecodedLosslesslySaysSo(string name, string reason)
+    {
+        (Report report, _) = Decode(name);
+
+        Finding finding = Assert.Single(report.Findings, f => f.Code == "dts.lossless-not-decoded");
+        Assert.Contains(reason, finding.Message, StringComparison.Ordinal);
+        Assert.Equal(DecodeStatus.Decoded, Assert.Single(report.Streams).Verification!.Decoding);
+    }
+
+    // Samples beyond the storage width are confined to it, counted and left out of the measurements.
+    [Fact]
+    public void ASampleBeyondTheStorageWidthIsConfinedAndReported()
+    {
+        (Report report, _) = Decode("dts/xll-coded/out-of-range.dts");
+
+        Assert.Single(report.Findings, f => f.Code == "dts.sample-out-of-range");
+        StreamMeasurements m = Assert.Single(report.Streams).Measurements!;
+        Assert.True(m.WithheldSamples > 0);
+    }
+
+    // A frame with an invalid segment is lost as a whole: the samples of the other frames stay, and its samples are counted as lost.
+    [Fact]
+    public void AFrameWithAnInvalidSegmentIsLostAsAWhole()
+    {
+        (Report report, _) = Decode("dts/xll-coded/segment-overrun.dts");
+
+        Assert.Contains(report.Findings, f => f.Code == "dts.lossless-data-invalid");
+        StreamInfo stream = Assert.Single(report.Streams);
+        StreamMeasurements m = stream.Measurements!;
+        Assert.True(m.LostSamples > 0);
+        Assert.Equal(stream.Samples, m.Samples + m.LostSamples + m.WithheldSamples);
+    }
+
+    // A band data CRC-16 that fails keeps the frame's samples in the output and withholds them from the measurements.
+    [Fact]
+    public void AFrameWhoseBandCrcFailsIsDecodedAndWithheld()
+    {
+        (Report report, _) = Decode("dts/xll-coded/band-crc-mismatch.dts");
+
+        StreamInfo stream = Assert.Single(report.Streams);
+        Assert.Equal(DecodeStatus.Decoded, stream.Verification!.Decoding);
+        Assert.Equal(stream.Samples, stream.Verification.DecodedSamples);
+        StreamMeasurements m = stream.Measurements!;
+        Assert.True(m.WithheldSamples > 0);
+        Assert.Equal(0, m.LostSamples);
+    }
+}

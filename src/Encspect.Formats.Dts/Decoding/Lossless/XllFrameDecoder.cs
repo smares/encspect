@@ -12,7 +12,7 @@ internal sealed class XllFrameDecoder(DecodeContext context, XllShape shape) : I
     private const long PairUnits = 2;
     private const long LsbUnits = 2;
 
-    private readonly OutOfRangeSamples _outOfRange = new(OutOfRangeRule.Clamp);
+    private readonly OutOfRangeSamples _outOfRange = new(OutOfRangeRule.Saturate);
     private IPcmSink? _sink;
     private int[] _output = [];
 

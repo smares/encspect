@@ -6,15 +6,15 @@ A topic folder of `dts`; its scripts are those of that format.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_dts_fixtures.py`, `dts_lossless_fixtures.py`, `dts_xll_fixtures.py`, `dts_xll_encoder.py`, `make_external_dts_fixtures.py`.
 
-- Fixtures: 39.
-- With a manifest: 39, of which without a description: 0.
+- Fixtures: 40.
+- With a manifest: 40, of which without a description: 0.
 - Without a manifest: 0.
 
 Parent folder: [`dts`](../README.md).
 
 Back to the [index of the folders](../../README.md).
 
-## Origin not recorded (39)
+## Origin not recorded (40)
 
 - [`16-bit-in-16.dts`](16-bit-in-16.dts): DTS; origin not recorded.
   - Three units of a stereo set of 16 bits stored in 16, at 44100 Hz.
@@ -97,6 +97,9 @@ Back to the [index of the folders](../../README.md).
 - [`nine-channels.dts`](nine-channels.dts): DTS; origin not recorded.
   - Three units of two lossless sets without a core, of eight channels and of one: more channels than the analyzer decodes.
   - Alongside: [manifest](nine-channels.expected.json), [report](nine-channels.report.json).
+- [`out-of-range.dts`](out-of-range.dts): DTS; origin not recorded.
+  - Three units whose 16-bit set states samples beyond 16 bits, which a decoder confines to the storage width.
+  - Alongside: [manifest](out-of-range.expected.json), [report](out-of-range.report.json).
 - [`pairs.dts`](pairs.dts): DTS; origin not recorded.
   - Three units of four channels in two pairs decorrelated with a positive coefficient (7 eighths) and a negative one (-4 eighths).
   - Alongside: [manifest](pairs.expected.json), [report](pairs.report.json).
