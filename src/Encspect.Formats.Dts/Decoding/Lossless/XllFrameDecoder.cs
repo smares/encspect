@@ -77,6 +77,7 @@ internal sealed class XllFrameDecoder(DecodeContext context, XllShape shape) : I
         }
         else if (_core is not null)
         {
+            // A frame that needs no core is written although its core cannot be read: no gap follows it, and the core's state is lost all the same.
             _isCoreLost = true;
         }
 

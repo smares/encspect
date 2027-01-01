@@ -104,6 +104,12 @@ internal static class XllSupport
             ? new XllCoreShape(Tables.CoreChannels(facts.Amode), facts.Lff == 2, sets[0].SampleRate == 2 * facts.SampleRate)
             : null;
 
+    // Whether the core a session reconstructs serves these sets, which the core's own checks have passed: at the same sampling frequency, with the planes the channels
+    // coded against it ask for.
+    public static bool Fits(XllCoreShape mine, XllCoreFacts core, IReadOnlyList<XllSetFacts> sets) =>
+        CoreShape(core, sets) is { } other && mine.Primary == other.Primary && mine.IsDoubled == other.IsDoubled
+        && CoreChannels(core, sets) is { } map && map.All(c => c < mine.Primary || mine.HasLfe);
+
     // For each channel of the sets, in set order and original channel order, the core channel (its place in AMODE's order, the LFE channel behind the primary ones) that is added
     // to it, or -1. A channel takes the core channel of its speaker, and the side pair takes the core's surround pair (docs/design/dts-xll-core.md, "Which core channel
     // belongs to which lossless channel"). Null where a channel coded against the core has no core channel of its own.
