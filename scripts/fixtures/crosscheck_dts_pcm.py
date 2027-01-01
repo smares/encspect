@@ -31,7 +31,8 @@ A second reference, libdca 0.0.7 (Ubuntu's libdca-dev; dca_pcm.c, a black box us
   agreeing to 1e-5); sum/difference coding (libdca's output differs by a factor of about 2) and ADJ (about 1% in gain) are applied differently too; joint intensity coding is not decoded (the manifests say so).
 
 - REAL_LIBDCA_SKIP lists the real files that only FFmpeg is compared with: libdca is outside the bounds on them by its step sizes (the figures stand there).
-- FFMPEG_DIFFERENCES lists the hand-built files where FFmpeg's decoder differs from the analyzer on purpose (subframes-prediction-vector-quantized.dts: FFmpeg predicts on vector quantized subbands, where the
+- FFMPEG_SKIP lists the files whose X96 FFmpeg cannot read in some frame, so that its output has another length.
+- FFMPEG_DIFFERENCES lists the hand-built and real files where FFmpeg's decoder differs from the analyzer on purpose (subframes-prediction-vector-quantized.dts: FFmpeg predicts on vector quantized subbands, where the
   reading of 5.6, Table 5-29 does not). A listed file is held to caps of its own on the RMS and the largest magnitude, fails when FFmpeg agrees within the plain bounds, and is still compared with libdca.
 
 The lossless extension's fixtures (tests/fixtures/dts/xll-coded with a pcm_md5 in their manifest; those without one hold damage or are refused on purpose) are compared exactly: the analyzer's
@@ -118,7 +119,7 @@ FLOAT_MAX = 2.0 ** -14
 # 1.9e-5; 06_NEW_JAZZ channels 1 to 4 1.4e-4 to 9.0e-4, RMS 1.5e-5 in channel 3; dtswavsample14 channels 1 and 2 1.4e-4 and 1.5e-4, RMS 9.9e-6 and 1.2e-5. libdca's tool
 # also reads raw streams only, not a WAVE file.
 REAL_LIBDCA_SKIP = {name: "libdca's nominal quantizer step sizes (ABITS 11 to 26), which put it outside the bounds where FFmpeg agrees (see REAL_LIBDCA_SKIP)" for name in (
-    "real-5.1-24bit.dts", "real-96-24.dts", "real-ES-6.1-16bit.dts", "real-ES-6.1---5.1-16bit.dts", "real-padded.dts", "real-scissorhands-4.0-48_24.dts", "real-06_NEW_JAZZ_SSQ3_ENERGY_DTS.wav",
+    "real-5.1-24bit.dts", "real-ES-6.1-16bit.dts", "real-ES-6.1---5.1-16bit.dts", "real-padded.dts", "real-scissorhands-4.0-48_24.dts", "real-06_NEW_JAZZ_SSQ3_ENERGY_DTS.wav",
     "real-dtswavsample14.wav")}
 
 # The hand-built files not compared with libdca, each with the reason (the causes below apply to the hand-built subframe files as a set). A listed name that is no fixture, a listed file that
@@ -128,6 +129,9 @@ SKIP_REASON = "FILTS 1 (libdca's perfect reconstruction bank differs from the sp
 HAND_BUILT_SKIP = {name: SKIP_REASON for name in (
     "14le-subframes.dts", "subframes-five-one.dts", "subframes-huffman.dts", "subframes-linear.dts",
     "subframes-reconstruct-five-one.dts", "subframes-reconstruct-stereo.dts", "zero-bytes-subframes.dts")}
+X96_LIBDCA = "libdca 0.0.7 reads the core alone, at half the sampling frequency"
+HAND_BUILT_SKIP |= {name: X96_LIBDCA for name in ("x96-coded.dts", "x96-coded-highres.dts", "x96-tones.dts", "x96-unreadable.dts", "x96-lost-frame.dts")}
+REAL_LIBDCA_SKIP |= {name: X96_LIBDCA for name in ("real-96-24.dts", "real-chronos---96-24.dts")}
 HAND_BUILT_SKIP |= {name: "joint intensity coding (libdca 0.0.7 does not decode it and rejects every frame)" for name in (
     "subframes-joint-linear.dts", "subframes-joint-later-source.dts", "subframes-joint-prediction.dts")}
 
@@ -146,7 +150,17 @@ FFMPEG_DIFFERENCES = {
         "FFmpeg 8.0.1 takes the XCh channel out of the surround pair only where the ES flag of PCMR is set (observed on this file and its twin xch-tones.dts, which differ in that flag alone); the analyzer "
         "always does, as 6.4.1 makes the down-mix a condition of XCh. Measured against FFmpeg: channels 3 and 4 RMS 5.3e-3 and largest 8.2e-3, the center surround's share",
         6e-3, 9e-3),
+    "x96-coded.dts": (
+        "X96's noise subbands and the subbands that predict from them hold each decoder's own noise. Without the noise the two agree with a model of the text to 1e-9 RMS (docs/formats/dts.md, \"Decoding\")", 3e-4, 3e-3),
+    "x96-coded-highres.dts": ("as x96-coded.dts: each decoder's own noise", 2e-4, 1e-3),
+    "real-96-24.dts": (
+        "X96's noise is each decoder's own, and FFmpeg interpolates the LFE channel to 96 kHz linearly where the analyzer uses the filter of Table 6-11. With the noise subbands taken out of the difference the primary channels "
+        "agree to about 4e-7 RMS (docs/formats/dts.md, \"Decoding\")", 3e-4, 1e-3),
+    "real-chronos---96-24.dts": ("X96's noise is each decoder's own, as for real-96-24.dts", 2e-5, 2e-4),
 }
+
+# The files that FFmpeg's decoder gives another number of samples for, so that no position can be compared.
+FFMPEG_SKIP = {name: "FFmpeg gives a frame whose X96 it cannot read at 48 kHz, so its output is shorter than the analyzer's" for name in ("x96-unreadable.dts", "x96-lost-frame.dts")}
 
 
 def build_libdca(work):
@@ -352,35 +366,38 @@ def main():
                 continue
             manifest = dump / f"0000-{path.name}.pcm.json"
             info = json.loads(manifest.read_text())["streams"][0]
-            # FFmpeg's core alone, but for a stream with XCh, whose sixth channel FFmpeg decodes and takes out of the pair as the analyzer does.
-            core_only = [] if has_xch(info["channelLayout"]) else ["-core_only", "1"]
-            reference = subprocess.run([args.ffmpeg, "-v", "error", "-nostdin", *(["-f", "dts"] if path.suffix == ".dts" else []), *core_only, "-i", str(path), "-f", "f32le", "-acodec", "pcm_f32le", "-"], capture_output=True)
-            if reference.returncode != 0 or not reference.stdout:
-                print(f"{path.name}: FFmpeg did not decode it: {reference.stderr.decode(errors='replace')[:300]}")
-                status = 2
-                continue
-            raw = work / f"{path.stem}.ref"
-            raw.write_bytes(reorder(reference.stdout, info["channelLayout"]))
-            command = [sys.executable, str(HERE / "compare_pcm.py"), str(manifest), "--reference", str(raw), "--reference-format", "float32", "--reference-channels", str(info["channels"])]
-            output = subprocess.run(command, capture_output=True, text=True)
-            if path.name in FFMPEG_DIFFERENCES:
-                reason, rms_cap, max_cap = FFMPEG_DIFFERENCES[path.name]
-                seen_differences.add(path.name)
-                if output.returncode == 0:
-                    print(f"{path.name}: FFmpeg now agrees, so its FFMPEG_DIFFERENCES entry is not needed: remove it")
-                    status = 1
-                else:
-                    capped = subprocess.run(command + ["--rms", str(rms_cap), "--max-abs", str(max_cap)], capture_output=True, text=True)
-                    print(f"{path.name}: DIFFERS as listed, within its caps (RMS {rms_cap:.1e}, largest {max_cap:.1e}): {reason}" if capped.returncode == 0
-                          else f"{path.name}: DIFFERS beyond its caps (RMS {rms_cap:.1e}, largest {max_cap:.1e}), more than the listed reason explains")
-                    print(capped.stdout)
-                    if capped.returncode != 0:
-                        status = 1
+            if path.name in FFMPEG_SKIP:
+                print(f"{path.name}: FFmpeg skipped: {FFMPEG_SKIP[path.name]}")
             else:
-                print(f"{path.name}: {'agrees' if output.returncode == 0 else 'DIFFERS'}")
-                if output.returncode != 0:
-                    print(output.stdout)
-                    status = 1
+                # FFmpeg's core alone, but for a stream with XCh, whose sixth channel FFmpeg decodes and takes out of the pair as the analyzer does, and for one with X96, which it decodes at 96 kHz.
+                core_only = [] if has_xch(info["channelLayout"]) or info["streamCodec"] == "DTS 96/24" else ["-core_only", "1"]
+                reference = subprocess.run([args.ffmpeg, "-v", "error", "-nostdin", *(["-f", "dts"] if path.suffix == ".dts" else []), *core_only, "-i", str(path), "-f", "f32le", "-acodec", "pcm_f32le", "-"], capture_output=True)
+                if reference.returncode != 0 or not reference.stdout:
+                    print(f"{path.name}: FFmpeg did not decode it: {reference.stderr.decode(errors='replace')[:300]}")
+                    status = 2
+                    continue
+                raw = work / f"{path.stem}.ref"
+                raw.write_bytes(reorder(reference.stdout, info["channelLayout"]))
+                command = [sys.executable, str(HERE / "compare_pcm.py"), str(manifest), "--reference", str(raw), "--reference-format", "float32", "--reference-channels", str(info["channels"])]
+                output = subprocess.run(command, capture_output=True, text=True)
+                if path.name in FFMPEG_DIFFERENCES:
+                    reason, rms_cap, max_cap = FFMPEG_DIFFERENCES[path.name]
+                    seen_differences.add(path.name)
+                    if output.returncode == 0:
+                        print(f"{path.name}: FFmpeg now agrees, so its FFMPEG_DIFFERENCES entry is not needed: remove it")
+                        status = 1
+                    else:
+                        capped = subprocess.run(command + ["--rms", str(rms_cap), "--max-abs", str(max_cap)], capture_output=True, text=True)
+                        print(f"{path.name}: DIFFERS as listed, within its caps (RMS {rms_cap:.1e}, largest {max_cap:.1e}): {reason}" if capped.returncode == 0
+                              else f"{path.name}: DIFFERS beyond its caps (RMS {rms_cap:.1e}, largest {max_cap:.1e}), more than the listed reason explains")
+                        print(capped.stdout)
+                        if capped.returncode != 0:
+                            status = 1
+                else:
+                    print(f"{path.name}: {'agrees' if output.returncode == 0 else 'DIFFERS'}")
+                    if output.returncode != 0:
+                        print(output.stdout)
+                        status = 1
             if tool is not None:
                 if path.name in REAL_LIBDCA_SKIP:
                     # libdca's tool reads a raw stream: a WAVE file's is what follows its 44 bytes of headers.
@@ -409,7 +426,7 @@ def main():
                     if problems:
                         print(f"{path.name}: libdca DIFFERS: {problems}")
                         status = 1
-            if args.keep:
+            if args.keep and path.name not in FFMPEG_SKIP:
                 args.keep.mkdir(parents=True, exist_ok=True)
                 (args.keep / f"{path.stem}.ref.f32").write_bytes(raw.read_bytes())
         if not args.files:
