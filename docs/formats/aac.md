@@ -308,6 +308,7 @@ The channel configuration, a program config element, or parametric stereo.
   - **LFE:** the first element is LFE, the second LFE 2.
   - **Not settled, so discrete:** a single channel element of the side list, a single channel element of the front list after the first element, one of the back list that is not last or follows another single one, and pairs beyond the positions above (a second side pair, a second back pair beside side pairs, a fourth front pair).
   - One back pair beside a back center is 6.0 or 6.1 with that pair at the back, unlike channel configuration 11, whose surround pair is the side pair. Two layouts that an encoder tells apart only outside the element read the same: FAAC 3.2's `6.1` and `6.1-back` write identical program config elements.
+  - Other tools (observed on the test files): FFmpeg 6.1.1 and 8.0.1 name `pce-6-1.aac` `6.1(back)` and FAAC 3.2's 7.1 `7.1`, and no layout for its 6.0, whose pair is in the side list; MediaInfo 26.01 prints the pair of `pce-6-1.aac`, which the back list holds, under `Side`.
 - **USAC:** channelConfigurationIndex is ISO/IEC 23091-3's, and its output channel positions are mapped as MP4's chnl box maps them.
 - **Parametric stereo** gives left and right from a mono core. Without it, a mono core with SBR is still decoded to two output channels (the same signal in both) unless the configuration signals PS absent; the report keeps the one coded channel.
 - **Why a mono HE-AAC stream is written as two channels** (ISO/IEC 14496-3 1.6.6):
