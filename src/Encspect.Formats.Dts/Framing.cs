@@ -203,8 +203,9 @@ internal static class Framing
             && (!a.HasExtendedAudio || a.ExtensionAudioId == b.ExtensionAudioId);
     }
 
-    // The largest distance from one core frame's start to the next that zero padding can fill: the largest frame (FSIZE + 1, 5.4.2) in the 16-bit forms.
-    public const int MaxFrameSpacing = 16384;
+    // The largest core frame as a file holds it: 16,384 bytes (FSIZE + 1, 5.4.2), which the 14-bit forms carry in 18,726. It is the largest distance from one core frame's
+    // start to the next that zero padding can fill.
+    public const int MaxFrameSpacing = 18726;
 
     // Where the unit after unit starts when only zero bytes, more than a chain takes between frames (MaxZeroBytesBetweenFrames), lie between them: the next core frame of
     // the stream, at most MaxFrameSpacing after unit starts, or -1. Streams that keep their frames at a constant distance pad them with zeros, which a chain and

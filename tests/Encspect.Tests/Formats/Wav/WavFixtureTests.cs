@@ -304,6 +304,7 @@ public class WavFixtureTests
     [InlineData("wav/built-dts-in-pcm-16be.wav")]
     [InlineData("wav/built-dts-in-pcm-after-silence.wav")]
     [InlineData("wav/built-dts-in-pcm-after-cut-frame.wav")]
+    [InlineData("wav/built-dts-in-pcm-near-limit.wav")]
     public void ADtsStreamInPcmSamplesIsReadAsDts(string name)
     {
         Report report = Fixtures.AnalyzeMpeg(name);

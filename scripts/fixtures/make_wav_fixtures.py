@@ -357,10 +357,13 @@ fixture("built-dts-in-pcm-14le", riff(basic_data(DTS_14LE)), ["wav.dts-in-pcm"],
 fixture("built-dts-in-pcm-16be", riff(basic_data(DTS_16BE)), ["wav.dts-in-pcm"], carried=("dts", 48000, 2))
 fixture("built-dts-in-pcm-after-silence", riff(basic_data(silence + DTS_14LE)), ["wav.dts-in-pcm", "dts.leading-junk"], carried=("dts", 48000, 2))
 fixture("built-pcm-with-dts-sync-word", riff(basic_data(DTS_14LE[:6] + audio(100)[6:])))
-# A capture that starts inside a frame: zero samples, then the last 400 bytes of a frame of 576, then the frames. The search takes a chain that starts within the largest
-# core frame (16,384 bytes) after the silence, and no later.
-fixture("built-dts-in-pcm-after-cut-frame", riff(basic_data(silence[:104] + DTS_14LE[176:576] + DTS_14LE)), ["wav.dts-in-pcm", "dts.leading-junk"], carried=("dts", 48000, 2),
-        description="16-bit stereo PCM samples that hold 104 zero bytes, the last 400 bytes of a DTS frame and six frames: the stream is found, although it starts inside a frame.")
+# A capture that starts inside a frame: zero samples, then the last 400 bytes of a coded frame of 1,600 (values, not silence, and no sync word), then the frames. The
+# search takes a chain that starts within the largest core frame (18,726 bytes, the 14-bit forms) after the silence, and no later.
+DTS_CODED_REST = payload("dts/14le-subframes.dts")[1200:1600]
+fixture("built-dts-in-pcm-after-cut-frame", riff(basic_data(silence[:104] + DTS_CODED_REST + DTS_14LE)), ["wav.dts-in-pcm", "dts.leading-junk"], carried=("dts", 48000, 2),
+        description="16-bit stereo PCM samples that hold 104 zero bytes, the last 400 bytes of a coded DTS frame and six frames: the stream is found, although it starts inside a frame.")
+fixture("built-dts-in-pcm-near-limit", riff(basic_data(audio(4500) + DTS_14LE)), ["wav.dts-in-pcm", "dts.leading-junk"], carried=("dts", 48000, 2),
+        description="16-bit stereo PCM of 18,000 bytes of a tone, then six DTS frames: the frames start within the largest core frame's length, so the samples hold a DTS stream.")
 fixture("built-pcm-with-late-dts", riff(basic_data(audio(5000) + DTS_14LE)),
         description="16-bit stereo PCM of 20,000 bytes of a tone, then six DTS frames: the frames start further in than a core frame can be long, so the samples are PCM.")
 
