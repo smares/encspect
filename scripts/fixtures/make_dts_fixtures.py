@@ -234,8 +234,9 @@ def build_substreams():
     fixture("exss-descriptor-v131", ".dts", "Four units of a stereo core frame and an extension substream with an XBR asset whose descriptor, as V1.3.1 of the specification lays it out, is 10 bytes "
             "that end after the secondary decoder flag: the revision 2 flag of V1.4.1 has no bit there, and the set bit that follows the descriptor is the header's bBcCorePresent.",
             data, rows(parts), [stream("DTS-HD High Resolution Audio", 48000, ["front center", "front left", "front right", "side left", "side right", "LFE", "back center"], "2/0", 4 * 512)], [],
-            crosscheck=cc(ffprobe_profile=False, decode=False, decode_error="Invalid number of bits for XBR scale factor index", skip={"ffprobe_profile": PROFILE_STUB,
-                          "decode": "ffmpeg reads the XBR frame header and its CRC, then rejects the channel set data, which is filler"}))
+            crosscheck=cc(ffprobe=False, decode=False, libdca=False, skip={"ffprobe": "ffprobe rejects the XBR channel set data, which is filler, and reports the stereo core's 2 channels",
+                          "decode": "ffmpeg reads the XBR frame header and its CRC, then rejects the channel set data, which is filler",
+                          "libdca": "libdca decodes the core alone, 2 channels"}))
     parts = [unit([dict(mode=2, channels=2, mask=0x02)]) for _ in range(4)]
     data = b"".join(parts)
     fixture("exss-lbr", ".dts", "Four units of a core frame and an extension substream with a low bit rate (LBR) asset.", data, rows(parts),

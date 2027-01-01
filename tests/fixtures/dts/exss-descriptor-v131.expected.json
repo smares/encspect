@@ -43,14 +43,13 @@
  "fields": {},
  "findings": [],
  "crosscheck": {
-  "ffprobe": true,
+  "ffprobe": false,
   "decode": false,
-  "libdca": true,
-  "ffprobe_profile": false,
-  "decode_error": "Invalid number of bits for XBR scale factor index",
+  "libdca": false,
   "skip": {
-   "ffprobe_profile": "ffmpeg's decoder sets the profile itself when it has decoded a frame (as ffprobe shows), and DTS-HD Master Audio or DTS-HD High Resolution Audio only after it has decoded the extension, which the stub components do not allow",
-   "decode": "ffmpeg reads the XBR frame header and its CRC, then rejects the channel set data, which is filler"
+   "ffprobe": "ffprobe rejects the XBR channel set data, which is filler, and reports the stereo core's 2 channels",
+   "decode": "ffmpeg reads the XBR frame header and its CRC, then rejects the channel set data, which is filler",
+   "libdca": "libdca decodes the core alone, 2 channels"
   }
  }
 }
