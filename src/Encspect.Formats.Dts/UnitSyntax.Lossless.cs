@@ -103,7 +103,7 @@ internal sealed partial class UnitSyntax
         ReadXllNavigation(at, endBit, asset, setAt, common, bandsOf, allFacts && !_isXllRefused, allFacts ? sets : null);
     }
 
-    // 8.3.2, Table 8-4: one channel set sub-header, up to the frequency band parameters, whose bytes are shown as such, and its CRC-16.
+    // 8.3.2, Table 8-4: one channel set sub-header, with its frequency band parameters and its CRC-16.
     private XllSetFacts? ReadXllSet(int index, int setAt, AssetFacts asset, XllCommon common, int hierChannels, out int size, out int bands, out int hierAdd, out bool isStructural)
     {
         isStructural = false;
