@@ -218,14 +218,38 @@ internal static class Framing
             return -1;
         }
 
-        long next = cache.ZeroRunEnd(after, Math.Min(end, position + MaxFrameSpacing + 1));
-        if (next - after <= MaxZeroBytesBetweenFrames || next - position > MaxFrameSpacing || next >= end || (budget is not null && !budget.TryCharge((int)(next - after)))
+        long next = ChargedZeroRunEnd(cache, after, Math.Min(end, position + MaxFrameSpacing + 1), budget);
+        if (next - after <= MaxZeroBytesBetweenFrames || next - position > MaxFrameSpacing || next >= end
             || UnitAt(cache, next, end, true, budget) is not { } following || following.Count != 0 || !following.First.Continues(unit.First))
         {
             return -1;
         }
 
         return next;
+    }
+
+    // Where the zero bytes from start end, before limit, or -1 where the search's allowance runs out first: each piece is charged before it is read.
+    private static long ChargedZeroRunEnd(BlockCache cache, long start, long limit, CrcBudget? budget)
+    {
+        const int Piece = 1024;
+        while (start < limit)
+        {
+            int step = (int)Math.Min(Piece, limit - start);
+            if (budget is not null && !budget.TryCharge(step))
+            {
+                return -1;
+            }
+
+            long stop = cache.ZeroRunEnd(start, start + step);
+            if (stop < start + step)
+            {
+                return stop;
+            }
+
+            start = stop;
+        }
+
+        return limit;
     }
 
     // A chain of units from position: each one at the end of the one before, in the same stream; or each at the same distance from the one before, with zero bytes
