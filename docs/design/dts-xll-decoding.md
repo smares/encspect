@@ -135,7 +135,7 @@ Per frame. "Folded" means the mapping of C.8: an unsigned u is u >> 1 where even
   - The reflection coefficients come from the 128-entry table, with the sign of the index, and are converted by the recursion of 8.5.4 with half-up rounding at 16 bits.
   - The first p samples stay as they are.
   - From then on: sample = residual - clip24((sum of coefficient times earlier sample + 2^15) >> 16). The sum has 64 bits.
-- Additions wrap at 32 bits. A valid stream never reaches that; what FFmpeg does there is **open** and does not matter for valid files.
+- Additions wrap at 32 bits, which no valid stream reaches. As built, FFmpeg run as a program agrees where the fixed predictor's sums, the two shifts, the least significant part and the adaptive prediction's clamp pass 32 bits; its pairwise step differs once |coefficient x sample| passes 2^31, where 8.5.5 has 64 bits, as the analyzer does.
 
 ### 4. Pairwise decorrelation and order (8.5.5)
 
@@ -208,7 +208,7 @@ These are not the conditions of the DTS:X gate ([dts-extension-checks.md](dts-ex
 | "Lossless Header CRC-16": common header, set sub-headers, navigation index (Annex B) | `Header` | the parser, already |
 | "Lossless Band Data CRC-16" (`nBandDataCRCEn`, Table 8-2, 8.4.4) | `CodedData` | the parser, in the walk |
 
-- **`CoversAllAudio`** of the second holds where every frame of the stream is walked, each has a CRC over all its band data and no set has a least significant part, whose CRC-16 is not compared ([decision 5](#decisions-of-the-lead)); otherwise `PartialReason` says why.
+- **`CoversAllAudio`** of the second holds where every frame of the stream is walked, each has a CRC over all its band data and no set has a least significant part, whose CRC-16 is not compared ([decision 5](#decisions-of-the-lead)); otherwise the verdict is "unknown". `PartialReason` names the cause where the stream's form is one (least significant parts, an extension not decoded); with a lost unit or a frame without CRC words it is empty.
 - **The byte range is open.** FFmpeg does not compare the band CRC, even with `-err_detect crccheck+explode`, and in all three real files the mode is 0. The reading: each part from its first byte through its CRC gives 0, start value 0xFFFF ([decision 5](#decisions-of-the-lead)).
 - **The byte count** (8.4.4) is a check of the syntax, not a stored checksum: it is a finding, not a tally.
 - **No checksum of decoded audio** exists in the format.
