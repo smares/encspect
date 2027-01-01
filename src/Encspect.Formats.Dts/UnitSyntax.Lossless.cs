@@ -4,7 +4,7 @@ using Encspect.Core;
 namespace Encspect.Formats.Dts;
 
 // What the common header of the lossless extension (8.3.1) says that the rest of the frame needs.
-internal readonly record struct XllCommon(int Sets, int FrameSize, int SegmentsLog, int SamplesLog, int SegmentBits, int BandCrc, bool IsScalable, int MaskBits, int FrameSizeStart, int FrameSizeEnd, bool IsRefused = false);
+internal readonly record struct XllCommon(int Sets, int FrameSize, int SegmentsLog, int SamplesLog, int SegmentBits, int BandCrc, bool IsScalable, int MaskBits, int FrameSizeStart, int FrameSizeEnd, bool IsHeaderSound, bool IsRefused = false);
 
 internal sealed partial class UnitSyntax
 {
@@ -546,7 +546,7 @@ internal sealed partial class UnitSyntax
         long total = 0;
         int depth = (_tree?.Depth ?? 1) - 1;
         int sizesStart = _pos;
-        bool isWalked = _walker is not null && walkable is not null && !common.IsRefused && !IsIncomplete && verdict == 1 && bandsOf.All(b => b > 0);
+        bool isWalked = _walker is not null && walkable is not null && common.IsHeaderSound && !common.IsRefused && !IsIncomplete && verdict == 1 && bandsOf.All(b => b > 0);
         _walker?.Sizes.Clear();
         long baseBandBytes = 0;
         try

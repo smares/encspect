@@ -241,13 +241,13 @@ internal sealed partial class UnitSyntax
 
     // The end of a header that states its size: reserved bits and the byte alignment up to the CRC-16 in its last two bytes, and
     // that CRC with its verdict. Fields that run past the size leave the CRC unread.
-    private void ReadHeaderCrc(int at, int headerSize, string name, string description, string mismatch)
+    private bool ReadHeaderCrc(int at, int headerSize, string name, string description, string mismatch)
     {
         int crcBit = (at + headerSize - 2) * 8;
         if (headerSize < 6 || _pos > crcBit)
         {
             Report(Issue.SubstreamOverrun, "Header Size", _headerSizeStart, _headerSizeEnd, $"the {name} header's fields end at byte {((_pos + 7) / 8) - at}, past the {Counts.Bytes(headerSize)} its size field gives");
-            return;
+            return false;
         }
 
         if (_pos < crcBit)
@@ -262,6 +262,8 @@ internal sealed partial class UnitSyntax
         {
             Report(Issue.CrcMismatch, "Header CRC", crcStart, _pos, mismatch);
         }
+
+        return verdict == 1;
     }
 
     // 6.3.5 Table 6-12 and 6.3.6 Table 6-13: the XBR frame header with its CRC and its channel sets' sub-headers.
@@ -420,7 +422,7 @@ internal sealed partial class UnitSyntax
             Num("Fixed LSB Width", 4, Explain.XllLsbWidth, Topics.Lossless, "bits");
         }
 
-        ReadHeaderCrc(at, headerSize, "XLL", Explain.XllCrc, "The lossless extension's header CRC-16 (8.3.1) fails");
+        bool isHeaderSound = ReadHeaderCrc(at, headerSize, "XLL", Explain.XllCrc, "The lossless extension's header CRC-16 (8.3.1) fails");
 
         int bands = asset.MaxSampleRate > 192000 ? 4 : asset.MaxSampleRate > 96000 ? 2 : 1;
         asset.XllSamples = (1 << segmentsLog) * (1 << samplesLog) * bands;
@@ -432,6 +434,6 @@ internal sealed partial class UnitSyntax
         }
 
         bool refused = IsXllCommonRefused(sets, frameSize, segmentsLog, samplesLog);
-        ReadXllFrame(at, endBit, asset, headerSize, new XllCommon(sets, frameSize, segmentsLog, samplesLog, segmentBits, bandCrc, scalable, maskBits, frameSizeStart, frameSizeEnd, refused));
+        ReadXllFrame(at, endBit, asset, headerSize, new XllCommon(sets, frameSize, segmentsLog, samplesLog, segmentBits, bandCrc, scalable, maskBits, frameSizeStart, frameSizeEnd, isHeaderSound, refused));
     }
 }
