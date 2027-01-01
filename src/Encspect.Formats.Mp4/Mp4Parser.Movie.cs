@@ -193,6 +193,9 @@ public sealed partial class Mp4Parser
             case "sbgp":
                 SampleToGroup(state, node, f);
                 return true;
+            case "csgp":
+                CompactSampleToGroup(state, node, f);
+                return true;
             case "meta":
                 Meta(state, node, header, f, depth);
                 return true;

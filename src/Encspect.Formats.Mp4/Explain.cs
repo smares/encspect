@@ -242,7 +242,7 @@ internal static class Explain
     public const string GroupingType = "The kind of sample group, such as roll for AAC's dependency on the access unit before (ISO/IEC 14496-12 8.9.2, 8.9.3).";
     public const string GroupingTypeParameter = "A further subdivision of the grouping type (ISO/IEC 14496-12 8.9.2).";
     public const string DefaultLength = "The length of every group description in bytes, 0 where each states its own (ISO/IEC 14496-12 8.9.3).";
-    public const string DefaultGroupDescriptionIndex = "The group description that samples outside every listed group belong to (ISO/IEC 14496-12 8.9.3).";
+    public const string DefaultGroupDescriptionIndex = "The group description of the samples that no sample-to-group box maps, counted from 1; 0 means none (ISO/IEC 14496-12 8.9.3.3).";
     public const string GroupDescriptionEntries = "The number of group descriptions that follow (ISO/IEC 14496-12 8.9.3).";
     public const string DescriptionLength = "The length of the group description that follows, in bytes (ISO/IEC 14496-12 8.9.3).";
     public const string GroupDescription = "One group description, whose contents depend on the grouping type (ISO/IEC 14496-12 8.9.3).";
@@ -251,7 +251,17 @@ internal static class Explain
     public const string SampleToGroupEntries = "The number of runs of samples in the table (ISO/IEC 14496-12 8.9.2).";
     public const string SampleToGroupEntry = "A run of consecutive samples that belong to the same group description (ISO/IEC 14496-12 8.9.2).";
     public const string GroupSampleCount = "The number of consecutive samples in this run (ISO/IEC 14496-12 8.9.2).";
-    public const string GroupDescriptionIndex = "Which group description these samples belong to, counted from 1; 0 means none (ISO/IEC 14496-12 8.9.2).";
+    public const string GroupDescriptionIndex = "Which group description these samples belong to, counted from 1; 0 means none. In a track fragment, 0x10001 on names the fragment's own descriptions (ISO/IEC 14496-12 8.9.2, 8.9.4).";
+    public const string FragmentLocalIndices = "Whether the most significant bit of each index says which box holds the description, 1 for one in the same track fragment; it is 0 in a sample table (ISO/IEC 14496-12 8.9.5.3).";
+    public const string HasGroupingTypeParameter = "Whether a grouping type parameter follows the grouping type (ISO/IEC 14496-12 8.9.5.1).";
+    public const string PatternLengthSize = "The size of each pattern length field (ISO/IEC 14496-12 8.9.5.3).";
+    public const string SampleCountSize = "The size of each sample count field (ISO/IEC 14496-12 8.9.5.3).";
+    public const string IndexSize = "The size of each group description index (ISO/IEC 14496-12 8.9.5.3).";
+    public const string PatternCount = "The number of patterns (ISO/IEC 14496-12 8.9.5).";
+    public const string CompactPattern = "A run of samples that cycle through one pattern of group description indices; the indices of all patterns follow the last run (ISO/IEC 14496-12 8.9.5).";
+    public const string PatternLength = "The number of indices in this pattern (ISO/IEC 14496-12 8.9.5.3).";
+    public const string PatternSampleCount = "The number of consecutive samples that use this pattern, repeating it as often as needed (ISO/IEC 14496-12 8.9.5.3).";
+    public const string PatternIndices = "The group description each sample of the pattern belongs to, counted from 1; 0 means none (ISO/IEC 14496-12 8.9.5.3).";
 
     public const string KeyEntries = "The number of keys, which the item list's items refer to by index from 1 (QuickTime File Format, Metadata item keys atom).";
     public const string Key = "A metadata key, the name of an item in reverse-DNS form such as com.apple.quicktime.title (QuickTime File Format, Metadata item keys atom).";

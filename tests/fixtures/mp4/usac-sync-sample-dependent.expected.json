@@ -166,7 +166,7 @@
  "findings": [
   [
    "aac.usac-sync-sample-dependent",
-   "marked as a sync sample by the container but its usacIndependencyFlag is 0"
+   "is a sync sample by the container (marked as one, or in a track without an stss box) but its usacIndependencyFlag is 0"
   ]
  ],
  "crosscheck": {

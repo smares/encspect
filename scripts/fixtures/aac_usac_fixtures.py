@@ -19,7 +19,7 @@ from pathlib import Path
 from aac_block_fixtures import mp4_only, stream
 from aac_model import Writer, sbr_bands, sbr_envelope, sbr_grid, sbr_noise
 from alac_model import find
-from mp4_boxes import Bits, Track, fullbox, movie, rate_index, sgpd_roll, u32
+from mp4_boxes import Bits, Track, csgp, fullbox, movie, rate_index, sgpd_prol, sgpd_roll, u32
 
 RATE = 44100
 ASC_PATH = "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/DecoderSpecificInfo/AudioSpecificConfig"
@@ -367,6 +367,24 @@ def roll_fixtures():
         sbgp = fullbox("sbgp", 0, 0, b"prol" + u32(len(runs)) + b"".join(u32(c) + u32(i) for c, i in runs))
         out.append(("mp4",) + mp4_only(name, description, cfg, RATE, 1, units, [1024] * len(units),
                                        [stream("Extended HE-AAC (USAC)", RATE, 1, "Mono", len(units) * 1024, vbr=True)], {}, [list(f) for f in findings], CHECK, extra=[sgpd, sbgp]))
+    differs = ("aac.usac-preroll-group-differs", "access units are dependent (usacIndependencyFlag 0) and their samples are in the audio pre-roll group")
+    for name, description, extra, findings in [
+        ("usac-prol-default-group", "Extended HE-AAC whose audio pre-roll group is the default one of every sample (sgpd version 2, no sample-to-group box): the two dependent access units are in it.",
+         [sgpd_prol([1], default=1)], [differs]),
+        ("usac-prol-default-group-runs", "Extended HE-AAC whose sbgp box puts its first two access units in no group and the other two in no run, so that they are in the default pre-roll group: "
+         "the fourth one is dependent.", [sgpd_prol([1], default=1), fullbox("sbgp", 0, 0, b"prol" + u32(1) + u32(2) + u32(0))],
+         [("aac.usac-preroll-group-differs", "is dependent (usacIndependencyFlag 0) and its sample is in the audio pre-roll group")]),
+        ("usac-prol-csgp", "Extended HE-AAC whose csgp box (fields of 4 bits) repeats a pattern of two indices, so that the audio pre-roll group holds its first and third access units: no finding.",
+         [sgpd_roll(1, b"prol"), csgp([(4, [1, 0])])], []),
+        ("usac-prol-csgp-differs", "Extended HE-AAC whose csgp box (fields of 8 and 16 bits) has two patterns, which put the first three access units in the audio pre-roll group: the second is dependent.",
+         [sgpd_roll(1, b"prol"), csgp([(2, [1, 1]), (2, [1, 0])], length_bits=8, count_bits=16, index_bits=8)],
+         [("aac.usac-preroll-group-differs", "is dependent (usacIndependencyFlag 0) and its sample is in the audio pre-roll group")]),
+        ("usac-prol-csgp-invalid", "Extended HE-AAC whose csgp box states a pattern of two indices for one sample.", [sgpd_roll(1, b"prol"), csgp([(1, [1, 0])])],
+         [("mp4.csgp-invalid", "fewer samples than its pattern")]),
+    ]:
+        out.append(("mp4",) + mp4_only(name, description, cfg, RATE, 1, units, [1024] * len(units),
+                                       [stream("Extended HE-AAC (USAC)", RATE, 1, "Mono", len(units) * 1024, vbr=True)], {}, [list(f) for f in findings], CHECK,
+                                       extra=[fullbox("stss", 0, 0, u32(2) + u32(1) + u32(3)), *extra]))
     return out
 
 
@@ -380,7 +398,7 @@ def sync_fixtures():
         ("usac-sync-samples-unordered", "Extended HE-AAC whose stss box lists the sync samples out of order (4, 1, 7): they are still the independent units.", [4, 1, 7],
          [("mp4.sync-samples-unordered", "sample numbers that do not increase")]),
         ("usac-sync-sample-dependent", "Extended HE-AAC whose stss box lists a sample 5 as a sync sample, an access unit that starts with usacIndependencyFlag 0.", [1, 4, 5, 7],
-         [("aac.usac-sync-sample-dependent", "marked as a sync sample by the container but its usacIndependencyFlag is 0")]),
+         [("aac.usac-sync-sample-dependent", "is a sync sample by the container (marked as one, or in a track without an stss box) but its usacIndependencyFlag is 0")]),
     ]:
         stss = fullbox("stss", 0, 0, u32(len(listed)) + b"".join(u32(n) for n in listed))
         out.append(("mp4",) + mp4_only(name, description, cfg, RATE, 1, units, [1024] * len(units),

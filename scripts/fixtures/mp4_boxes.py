@@ -384,6 +384,25 @@ def sgpd_roll(distance, grouping=b"roll"):
     return fullbox("sgpd", 1, 0, grouping + u32(2) + u32(1) + struct.pack(">h", distance))
 
 
+def sgpd_prol(distances, default=0):
+    """A version 2 pre-roll group description with the index of the samples no sample-to-group box maps (ISO/IEC 14496-12 8.9.3)."""
+    return fullbox("sgpd", 2, 0, b"prol" + u32(2) + u32(default) + u32(len(distances)) + b"".join(struct.pack(">h", d) for d in distances))
+
+
+def csgp(patterns, grouping=b"prol", length_bits=4, count_bits=4, index_bits=4, version=0):
+    """The compact sample to group box (ISO/IEC 14496-12 8.9.5): patterns as (sample_count, [group description index, ...]), fields of 4, 8, 16 or 32 bits."""
+    code = {4: 0, 8: 1, 16: 2, 32: 3}
+    flags = (code[length_bits] << 4) | (code[count_bits] << 2) | code[index_bits]
+    pairs = [value for count, indices in patterns for value in (f"{len(indices):0{length_bits}b}", f"{count:0{count_bits}b}")]
+    return fullbox("csgp", version, flags, grouping + u32(len(patterns)) + packed(pairs) + packed(f"{i:0{index_bits}b}" for _, indices in patterns for i in indices))
+
+
+def packed(fields):
+    """Bit strings back to back, padded with zeros to whole bytes."""
+    bits = "".join(fields)
+    return bytes(int(bits[i:i + 8].ljust(8, "0"), 2) for i in range(0, len(bits), 8))
+
+
 def sbgp(count, grouping=b"roll"):
     return fullbox("sbgp", 0, 0, grouping + u32(1) + u32(count) + u32(1))
 
