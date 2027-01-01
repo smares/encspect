@@ -6,8 +6,8 @@ DTS and DTS-HD files.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_dts_fixtures.py`, `dts_lossless_fixtures.py`, `dts_xll_fixtures.py`, `dts_xll_encoder.py`, `make_external_dts_fixtures.py`.
 
-- Fixtures: 252.
-- With a manifest: 252, of which without a description: 0.
+- Fixtures: 261.
+- With a manifest: 261, of which without a description: 0.
 - Without a manifest: 0.
 
 Subfolders: [`xll-coded`](xll-coded/README.md).
@@ -38,7 +38,7 @@ Back to the [index of the folders](../README.md).
   - Encoded by ffmpeg's dca encoder from 2 channels at 44100 Hz and 256kbit/s.
   - Alongside: [manifest](external-ffmpeg-stereo-44k-256k.expected.json), [report](external-ffmpeg-stereo-44k-256k.report.json), [decode golden](external-ffmpeg-stereo-44k-256k.decode.json).
 
-## Origin not recorded (245)
+## Origin not recorded (254)
 
 - [`14be-extension-missing.dts`](14be-extension-missing.dts): DTS; origin not recorded.
   - Four stereo core frames whose header says an XCh extension follows, with no sync word where its size would put it, written in 14-bit words, big endian.
@@ -526,9 +526,36 @@ Back to the [index of the folders](../README.md).
 - [`xch.dts`](xch.dts): DTS; origin not recorded.
   - Four 3/2 core frames with an XCh extension for a back center channel (DTS-ES 6.1).
   - Alongside: [manifest](xch.expected.json), [report](xch.report.json).
+- [`xch-begins.dts`](xch-begins.dts): DTS; origin not recorded.
+  - Three 3/2 frames, then three 6.1 frames: two streams.
+  - Alongside: [manifest](xch-begins.expected.json), [report](xch-begins.report.json).
+- [`xch-coded.dts`](xch-coded.dts): DTS; origin not recorded.
+  - Twelve 3/2 core frames with an LFE channel and an XCh extension with content: Huffman codes, block codes and linear samples, subband prediction, vector quantization, and joint intensity coding of the extension channel above its own subbands from the left surround.
+  - Alongside: [manifest](xch-coded.expected.json), [report](xch-coded.report.json), [decode golden](xch-coded.decode.json).
+- [`xch-ends.dts`](xch-ends.dts): DTS; origin not recorded.
+  - Three 6.1 frames, then three 3/2 frames whose headers say that no extension follows: two streams.
+  - Alongside: [manifest](xch-ends.expected.json), [report](xch-ends.report.json).
 - [`xch-legacy-size.dts`](xch-legacy-size.dts): DTS; origin not recorded.
   - Four 3/2 core frames whose XCh size field gives the extension's size itself, not one less.
   - Alongside: [manifest](xch-legacy-size.expected.json), [report](xch-legacy-size.report.json).
+- [`xch-lost-frame.dts`](xch-lost-frame.dts): DTS; origin not recorded.
+  - Eight frames of a 6.1 stream, the fourth with a damaged XCh sync word: one stream, and that frame is not decoded.
+  - Alongside: [manifest](xch-lost-frame.expected.json), [report](xch-lost-frame.report.json).
+- [`xch-lost-long-start.dts`](xch-lost-long-start.dts): DTS; origin not recorded.
+  - Eight frames whose headers say XCh, the first five with a damaged XCh sync word: the choice of the session waits for four frames, then takes the core, and the XCh found after that starts a stream of its own.
+  - Alongside: [manifest](xch-lost-long-start.expected.json), [report](xch-lost-long-start.report.json).
+- [`xch-lost-start.dts`](xch-lost-start.dts): DTS; origin not recorded.
+  - Eight frames of a 6.1 stream whose first two have a damaged XCh sync word: one 6.1 stream, whose first two frames are not decoded.
+  - Alongside: [manifest](xch-lost-start.expected.json), [report](xch-lost-start.report.json).
+- [`xch-not-es.dts`](xch-not-es.dts): DTS; origin not recorded.
+  - The frames of xch-tones with a PCMR whose ES flag is clear: the center surround is taken out of the surround pair all the same, as 6.4.1 makes the down-mix a condition of XCh. FFmpeg's decoder leaves it in the pair.
+  - Alongside: [manifest](xch-not-es.expected.json), [report](xch-not-es.report.json), [decode golden](xch-not-es.decode.json).
+- [`xch-sync-word.dts`](xch-sync-word.dts): DTS; origin not recorded.
+  - Two stereo core frames whose XCh subframes do not end with the word 0xFFFF.
+  - Alongside: [manifest](xch-sync-word.expected.json), [report](xch-sync-word.report.json).
+- [`xch-tones.dts`](xch-tones.dts): DTS; origin not recorded.
+  - Six 3/2 core frames with an LFE channel and XCh, each of the seven channels with one tone of its own: center, left, right, left surround, right surround and center surround in the subbands 1, 3, 5, 7, 9 and 11, and the LFE channel. The core's surround pair also holds the center surround at -3 dB, as 6.4.1 puts it.
+  - Alongside: [manifest](xch-tones.expected.json), [report](xch-tones.report.json), [decode golden](xch-tones.decode.json).
 - [`xll-2-0-16bit-48k.dts`](xll-2-0-16bit-48k.dts): DTS; origin not recorded.
   - Four units of a stereo core frame and a lossless extension of a stereo set of 16 bits stored in 16.
   - Alongside: [manifest](xll-2-0-16bit-48k.expected.json), [report](xll-2-0-16bit-48k.report.json).

@@ -711,14 +711,14 @@ def build_xch():
     core_subs = [30] * 5
     selects = [[0, 1, 0, 2, 1, 0, 3, 5, 7, 1], [1, 3, 2, 0, 3, 7, 7, 6, 2, 7]]
     parts = []
-    for i in range(4):
+    for i in range(12):
         extension = m.xch(p=m.defaults(amode=9), subs=16, vqsub=15, ssc=[2, 2], joinx=4, core_subs=core_subs, channel=dict(bhuff=[1], shuff=[2], thuff=[1], sel=[selects[i % 2]]),
                           coded=dict(seed=20 + i, adpcm=True, scale_range=(5, 30)))
         parts.append(m.core_frame(coded=True, seed=1 + i, amode=9, nch=5, rate=29, lff=2, pcmr=0b101, filts=0, ext_id=0, ext=1, extensions=[extension], subs=[28] * 5, vqsub=[26] * 5, bhuff=[1, 2, 5, 6, 0],
                                   shuff=[0, 2, 3, 4, 1], thuff=[0, 1, 2, 3, 0], sel=[selects[0], selects[1], selects[0], selects[1], selects[0]], ssc=[2, 2], nblks=31, adpcm=True, scale_range=(5, 30)))
-    fixture("xch-coded", ".dts", "Four 3/2 core frames with an LFE channel and an XCh extension with content: Huffman codes, block codes and linear samples, subband prediction, vector "
+    fixture("xch-coded", ".dts", "Twelve 3/2 core frames with an LFE channel and an XCh extension with content: Huffman codes, block codes and linear samples, subband prediction, vector "
             "quantization, and joint intensity coding of the extension channel above its own subbands from the left surround.", b"".join(parts), rows(parts),
-            [stream("DTS-ES", 48000, SURROUND_6_1, "3/2", 4 * 1024, vbr=True)], [], crosscheck=ffmpeg_decodes)
+            [stream("DTS-ES", 48000, SURROUND_6_1, "3/2", 12 * 1024, vbr=True)], [], crosscheck=ffmpeg_decodes)
 
     parts = xch_tones(6, pcmr=0b110)
     fixture("xch-not-es", ".dts", "The frames of xch-tones with a PCMR whose ES flag is clear: the center surround is taken out of the surround pair all the same, as 6.4.1 makes the down-mix a "

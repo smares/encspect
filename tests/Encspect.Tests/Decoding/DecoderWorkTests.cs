@@ -491,7 +491,7 @@ public sealed class DecoderWorkTests(ITestOutputHelper output, DecoderWorkTests.
         }
 
         // DTS core: FFmpeg's encoder files (Huffman codes and plain quantizers, mono to 5.1 with the LFE channel, from 8 to 48 kHz) and the hand-built files with transient modes, joint intensity
-        // coding and sum/difference decoding. Each case repeats the whole file as one stream; frames with prediction or vector quantization are not decoded.
+        // coding and sum/difference decoding, and a 6.1 file with XCh. Each case repeats the whole file as one stream; frames with prediction or vector quantization are not decoded.
         foreach ((string label, string file) in new[]
         {
             ("mono-8k", "external-ffmpeg-mono-8k-64k.dts"),
@@ -499,6 +499,7 @@ public sealed class DecoderWorkTests(ITestOutputHelper output, DecoderWorkTests.
             ("surround-51", "external-ffmpeg-5.1-48k-768k.dts"),
             ("reconstruct-stereo", "subframes-reconstruct-stereo.dts"),
             ("reconstruct-surround-51", "subframes-reconstruct-five-one.dts"),
+            ("surround-61-xch", "xch-coded.dts"),
         })
         {
             Add("dts-" + label, () => new Case("dts-" + label, DtsCases.Repeated(file)));
