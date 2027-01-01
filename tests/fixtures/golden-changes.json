@@ -15,7 +15,8 @@
     "csgp"
    ],
    "name": "Flags",
-   "reason": "The compact sample to group box is read instead of shown by its size."
+   "reason": "The compact sample to group box is read instead of shown by its size.",
+   "scope": "node"
   },
   {
    "parent": [
@@ -29,7 +30,8 @@
     "csgp"
    ],
    "name": "Fragment Local Indices",
-   "reason": "The compact sample to group box is read instead of shown by its size."
+   "reason": "The compact sample to group box is read instead of shown by its size.",
+   "scope": "node"
   },
   {
    "parent": [
@@ -43,7 +45,8 @@
     "csgp"
    ],
    "name": "Grouping Type",
-   "reason": "The compact sample to group box is read instead of shown by its size."
+   "reason": "The compact sample to group box is read instead of shown by its size.",
+   "scope": "node"
   },
   {
    "parent": [
@@ -57,7 +60,8 @@
     "csgp"
    ],
    "name": "Has Grouping Type Parameter",
-   "reason": "The compact sample to group box is read instead of shown by its size."
+   "reason": "The compact sample to group box is read instead of shown by its size.",
+   "scope": "node"
   },
   {
    "parent": [
@@ -71,7 +75,8 @@
     "csgp"
    ],
    "name": "Index Size",
-   "reason": "The compact sample to group box is read instead of shown by its size."
+   "reason": "The compact sample to group box is read instead of shown by its size.",
+   "scope": "node"
   },
   {
    "parent": [
@@ -85,7 +90,8 @@
     "csgp"
    ],
    "name": "Pattern Indices",
-   "reason": "The compact sample to group box is read instead of shown by its size."
+   "reason": "The compact sample to group box is read instead of shown by its size.",
+   "scope": "node"
   },
   {
    "parent": [
@@ -99,7 +105,8 @@
     "csgp"
    ],
    "name": "Pattern Length Size",
-   "reason": "The compact sample to group box is read instead of shown by its size."
+   "reason": "The compact sample to group box is read instead of shown by its size.",
+   "scope": "node"
   },
   {
    "parent": [
@@ -113,7 +120,8 @@
     "csgp"
    ],
    "name": "Pattern",
-   "reason": "The compact sample to group box is read instead of shown by its size."
+   "reason": "The compact sample to group box is read instead of shown by its size.",
+   "scope": "node"
   },
   {
    "parent": [
@@ -127,7 +135,8 @@
     "csgp"
    ],
    "name": "Patterns",
-   "reason": "The compact sample to group box is read instead of shown by its size."
+   "reason": "The compact sample to group box is read instead of shown by its size.",
+   "scope": "node"
   },
   {
    "parent": [
@@ -141,7 +150,8 @@
     "csgp"
    ],
    "name": "Sample Count Size",
-   "reason": "The compact sample to group box is read instead of shown by its size."
+   "reason": "The compact sample to group box is read instead of shown by its size.",
+   "scope": "node"
   },
   {
    "parent": [
@@ -155,7 +165,8 @@
     "csgp"
    ],
    "name": "Version",
-   "reason": "The compact sample to group box is read instead of shown by its size."
+   "reason": "The compact sample to group box is read instead of shown by its size.",
+   "scope": "node"
   },
   {
    "parent": [
@@ -167,7 +178,8 @@
     "chap"
    ],
    "name": "Track ID",
-   "reason": "Track references list their track IDs."
+   "reason": "Track references list their track IDs.",
+   "scope": "node"
   },
   {
    "parent": [
@@ -175,7 +187,8 @@
     "MP4"
    ],
    "name": "Track 1 Samples",
-   "reason": "Samples in an imda box of this file are read."
+   "reason": "Samples in an imda box of this file are read.",
+   "scope": "node"
   },
   {
    "parent": [
@@ -184,7 +197,8 @@
     "imda"
    ],
    "name": "Track 1 Samples",
-   "reason": "Samples in an imda box of this file are read."
+   "reason": "Samples in an imda box of this file are read.",
+   "scope": "node"
   },
   {
    "parent": [
@@ -207,7 +221,8 @@
     "tests/fixtures/mp4/data-reference-imda.report.json",
     "tests/fixtures/mp4/data-reference-snim.report.json"
    ],
-   "reason": "Samples in an imda box of this file are read."
+   "reason": "Samples in an imda box of this file are read.",
+   "scope": "node"
   },
   {
    "scope": "streams",
