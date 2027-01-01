@@ -224,6 +224,17 @@ public class TagColumnsTests
     }
 
     [Fact]
+    public void A_number_of_any_length_sorts_as_a_number()
+    {
+        var summary = new ReportSummary("x", "MPEG Audio", 1, null, null, null, null, null, null, null, null, null, null, null, [], 0, 0, 0)
+        {
+            MergedTags = [new MergedTag(TagFieldKind.Year, [new TagValue("ID3v2", "20240101123456")], false)],
+        };
+
+        Assert.Equal(20240101123456d, SummaryColumns.Find("year")!.ValueOf(summary).Number);
+    }
+
+    [Fact]
     public void The_date_attribute_of_a_wma_file_gives_the_year()
     {
         byte[] body = [1, 0, .. Descriptor("date", "2004-05-17")];
