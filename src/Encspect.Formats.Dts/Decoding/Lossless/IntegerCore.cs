@@ -25,9 +25,6 @@ internal sealed class IntegerCore
     private const int LfeHistory = 8;
     private const int LfeInterpolation = 64;
 
-    // Steps of D.2 are used up to ABITS 26, the highest the walker takes (Table 5-26).
-    private const int MaxAbits = 26;
-
     private readonly int _primary;
     private readonly bool _hasLfe;
     private readonly bool _isDoubled;
@@ -113,7 +110,8 @@ internal sealed class IntegerCore
         return samples;
     }
 
-    // The header and the subframe lengths are those of the stream's channels and of the planes: a frame that is not refused here cannot be read out of bounds.
+    // The frame is the stream's: its channels, its planes' size and its subframe lengths, which the walker writes alike to every plane. The other values it stores are within
+    // their tables, since it refuses a frame that has one outside (ABITS, the scale factor indexes), so nothing is checked again.
     private (int Subframes, int Blocks) Check(SampleBuffers lent, int planes)
     {
         if (lent.IsEmpty || lent.Channels < planes || lent.Stride < LentLayout.HeaderInts)
@@ -181,10 +179,11 @@ internal sealed class IntegerCore
                 }
                 else
                 {
-                    Dequantize(plane, meta, plane.Slice(LentLayout.SamplesAt(sf, n), count), steps[Math.Min(abits, MaxAbits)], ssc, samples);
+                    Dequantize(plane, meta, plane.Slice(LentLayout.SamplesAt(sf, n), count), steps[abits], ssc, samples);
                 }
 
-                // The history of the subband: its last samples before this subframe, newest first.
+                // The history of the subband: its last samples before this subframe, newest first. A vector coded subband is predicted too where it has a mode, unlike the
+                // float decoder (docs/design/dts-xll-core.md, section 3).
                 Span<int> past = history.Slice(n * Order, Order);
                 if (plane[meta + 1] != 0)
                 {
@@ -213,7 +212,7 @@ internal sealed class IntegerCore
         {
             int end = part == 0 ? Math.Min(transient * 8, samples.Length) : samples.Length;
             long scale = Clip24(((long)plane[meta + 4 + part] * adjustment) >> 4);
-            long p = Math.Max(0, step) * scale;
+            long p = step * scale;
             int excess = Math.Max(0, (64 - BitOperations.LeadingZeroCount((ulong)p)) - 23);
             p >>= excess;
             int shift = Math.Max(0, 22 - excess);
@@ -278,7 +277,7 @@ internal sealed class IntegerCore
                         continue;
                     }
 
-                    long factor = CoreTableData.JointFactor[Math.Clamp(plane[meta + 6], 0, CoreTableData.JointFactor.Length - 1)];
+                    long factor = CoreTableData.JointFactor[plane[meta + 6]];
                     int from = (((source * Bands) + n) * MaxBlocks) + start;
                     int to = (((channel * Bands) + n) * MaxBlocks) + start;
                     for (int m = 0; m < count; m++)
@@ -306,8 +305,7 @@ internal sealed class IntegerCore
         for (int sf = 0; sf < subframes; sf++)
         {
             int ssc = plane[LentLayout.Subframe(sf)];
-            int index = Math.Clamp(plane[LentLayout.Subframe(sf) + 3], 0, SubframeTables.ScaleFactor7.Length - 4);
-            long scale = R(SubframeTables.ScaleFactor7[index] * CoreTableData.LfeStep, 23);
+            long scale = R(SubframeTables.ScaleFactor7[plane[LentLayout.Subframe(sf) + 3]] * CoreTableData.LfeStep, 23);
             // 4 decimated samples in each subsubframe (LFF 2).
             for (int d = 0; d < 4 * ssc; d++)
             {

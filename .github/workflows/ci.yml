@@ -2285,6 +2285,10 @@ jobs:
       - name: Compare the DTS core decoder's PCM with FFmpeg's
         run: python3 scripts/fixtures/crosscheck_dts_pcm.py
 
+      # The integer core under the lossless extension against FFmpeg's fixed-point output, on random frames from fixed seeds.
+      - name: Compare the integer DTS core with FFmpeg's fixed-point output
+        run: python3 scripts/fixtures/crosscheck_dts_core.py
+
       # Real DTS-HD Master Audio files (a 7.1 stream of two channel sets, a 96 kHz 5.0 stream, a 16-bit stereo stream) from the FFmpeg sample
       # archive, which allows downloading and states no license for redistribution, so they are fetched and checked against their SHA-256
       # rather than committed. The download cache keeps them; every address is public. No real DTS:X or .dtshd file could be found.

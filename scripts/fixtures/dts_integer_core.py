@@ -1,4 +1,4 @@
-"""The integer DTS core under the lossless extension in Python, written from docs/design/dts-xll-core.md and sharing nothing with the analyzer's C# code: what the fixture
+"""The integer DTS core under the lossless extension in Python, written from docs/design/dts-xll-core.md and sharing no code with the analyzer's (it reads the generated tables out of the C# files): what the fixture
 scripts form residuals against, and what measure_dts_core.py derives the measured taps with.
 
 Its input is the description of a core frame that dts_coded.write_values serializes, not a bit stream: a dict with amode, lff, filts, hflag, rate (RATE), subs and vqsub (the
