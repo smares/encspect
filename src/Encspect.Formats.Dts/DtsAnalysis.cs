@@ -19,6 +19,9 @@ internal sealed class DtsAnalysis
     private readonly List<DtsStream> _streams = [];
     private DtsStream? _current;
     private StreamKey? _previousKey;
+
+    // The unit whose key _previousKey is.
+    private UnitFacts? _previousFacts;
     private Findings.Counted? _changes;
     private bool _isLimited;
     private long _unitOffset;
@@ -360,8 +363,7 @@ internal sealed class DtsAnalysis
     private void Assign(Region region, int index, UnitFacts facts, UnitLayout layout, byte[]? packed)
     {
         StreamKey key = StreamKey.Of(facts);
-        // A last frame that the end of the data cuts lacks what comes after the cut (an extension, a substream), which is no change of the stream.
-        bool changed = _previousKey is { } previous && !previous.Matches(key) && !(layout.IsTruncated && previous.HasSameCore(key));
+        bool changed = _previousKey is { } previous && !previous.Matches(key) && !(layout.IsTruncated && LacksOnly(facts, key, previous));
         if (changed)
         {
             RecordChange(_previousKey!.Value, key, layout);
@@ -375,6 +377,7 @@ internal sealed class DtsAnalysis
         if (changed || !key.IsPartial || _previousKey is not { IsPartial: false })
         {
             _previousKey = key;
+            _previousFacts = facts;
         }
 
         if (_isLimited)
@@ -399,6 +402,22 @@ internal sealed class DtsAnalysis
         _current.Regions.Add(region);
         WalkSubframes(facts, packed, layout, region);
         _current.Add(layout.Offset, layout.Length, Samples(facts), facts, layout);
+    }
+
+    // Whether a cut unit has only less than the stream's units before it: their core, no extension or theirs, and their first assets or none. A last frame that
+    // the end of the data cuts lacks what comes after the cut, which is no change of the stream; one that holds anything else is a change as any other frame's is.
+    private bool LacksOnly(UnitFacts facts, StreamKey key, StreamKey previous)
+    {
+        if (!previous.HasSameCore(key) || (key.Extension != CoreExtension.None && key.Extension != previous.Extension))
+        {
+            return false;
+        }
+
+        AssetFacts[] before = [.. _previousFacts!.Substreams.SelectMany(s => s.Assets)];
+        AssetFacts[] cut = [.. facts.Substreams.SelectMany(s => s.Assets)];
+        return cut.Length <= before.Length && cut.Zip(before).All(pair => pair.First.Components == pair.Second.Components && pair.First.CodingMode == pair.Second.CodingMode
+            && (!pair.First.AreFiguresKnown || !pair.Second.AreFiguresKnown
+                || (pair.First.Channels == pair.Second.Channels && pair.First.MaxSampleRate == pair.Second.MaxSampleRate && pair.First.SpeakerMask == pair.Second.SpeakerMask)));
     }
 
     // The stream-changed finding, counted once: the first change gives its place and wording, a count follows.

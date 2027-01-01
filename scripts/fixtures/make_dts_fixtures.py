@@ -386,6 +386,15 @@ def build_damage():
             crosscheck={"ffprobe": False, "decode": False, "libdca": False,
                         "skip": {"ffprobe": "ffmpeg drops the truncated frame.", "decode": "ffmpeg drops the truncated frame.", "libdca": "libdca's tool reads whole frames only."}})
 
+    # A last unit that is cut and holds more than the frames before it (here an extension substream) is a change of stream as any other is.
+    data = frame * 3 + with_substream[:-8]
+    fixture("truncated-unit-gains", ".dts", "Three stereo core frames, then a unit of a core frame and an extension substream (an XBR asset) whose last 8 bytes are cut off: the cut "
+            "unit holds a substream that the frames before it lack, so it starts another stream.", data, rows([frame] * 3 + [with_substream[:-8]]),
+            [stream("DTS", 48000, STEREO, "2/0", 3 * 512), stream("DTS-HD High Resolution Audio", 48000, STEREO, "2/0", 512, lost=512)],
+            [("dts.frame-truncated", "fewer than its header says"), ("dts.stream-changed", "with an extension substream")],
+            crosscheck={"ffprobe": False, "decode": False, "libdca": False,
+                        "skip": {"ffprobe": "ffmpeg drops the truncated frame.", "decode": "ffmpeg drops the truncated frame.", "libdca": "libdca's tool reads whole frames only."}})
+
     # Junk before, between and after frames.
     junk_bytes = junk(100)
     data = junk_bytes[:30] + frame * 3 + junk_bytes[:50] + frame * 3 + junk_bytes[:20]
