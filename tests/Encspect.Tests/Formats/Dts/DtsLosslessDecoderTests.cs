@@ -371,23 +371,24 @@ public class DtsLosslessDecoderTests
         Assert.DoesNotContain(report.Findings, f => f.Message.Contains("of the DTS core", StringComparison.Ordinal));
     }
 
-    // Sets coded against an XCh core are decoded as the 6.1 core. The units that wait at the start, for lossless headers or for XCh that can be read, wait once for both,
-    // four units at most, and are decoded; a stream with a lossless extension is not split for XCh that is read late (DtsAnalysis.Xch).
+    // Sets coded against an XCh core are decoded over the 6.1 core. The units that wait at the start, for lossless headers or for XCh that can be read, wait once for
+    // both, four units at most; one whose XCh cannot be read is lost, and the samples behind it that the core's history reaches into are left out of the measurements.
+    // The sets of these fixtures were not made with the core, so their samples are compared with nothing.
     [Theory]
-    [InlineData("beside-xch-core-residual-late", 7, 6 * 1024)]
-    [InlineData("beside-xch-core-residual-unreadable", 6, 8 * 1024)]
-    public void AStreamOverAnXchCoreWhoseSetsNeedTheCoreIsDecodedAsIt(string name, int measuredChannels, long measured)
+    [InlineData("beside-xch-core-residual-late", 4 * 1024, 2 * 1024, 0, "the lossless headers cannot be read")]
+    [InlineData("beside-xch-core-residual-unreadable", (3 * 1024) - 480, 5 * 1024, 480, "the core's XCh extension is missing or cannot be read")]
+    public void AStreamOverAnXchCoreWhoseSetsNeedTheCoreIsDecodedOverIt(string name, long measured, long lost, long withheld, string reason)
     {
         (Report report, WaveOrderSink sink) = Decode($"dts/xll-coded/{name}.dts");
 
         StreamInfo stream = Assert.Single(report.Streams);
         Assert.Equal(7, stream.Channels);
-        Assert.True(stream.Verification!.IsLossy);
+        Assert.False(stream.Verification!.IsLossy);
         StreamMeasurements m = stream.Measurements!;
-        Assert.Equal((measuredChannels, measured, 0L), (m.Channels, m.Samples, m.LostSamples));
+        Assert.Equal((7, measured, lost, withheld), (m.Channels, m.Samples, m.LostSamples, m.WithheldSamples));
         Assert.Equal(1, sink.Sessions);
-        Finding finding = Assert.Single(report.Findings, f => f.Code == "dts.lossless-not-decoded");
-        Assert.Contains("the core has an extension (XCh)", finding.Message, StringComparison.Ordinal);
+        Assert.All(report.Findings.Where(f => f.Code == "dts.lossless-not-decoded"), f => Assert.Contains(reason, f.Message, StringComparison.Ordinal));
+        Assert.Contains(report.Findings, f => f.Code == "dts.lossless-not-decoded");
     }
 
     // A stream with a core takes one session, the lossless one or the core's, never both.

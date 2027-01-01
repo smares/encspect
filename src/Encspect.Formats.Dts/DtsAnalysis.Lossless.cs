@@ -46,6 +46,8 @@ internal sealed partial class DtsAnalysis
 
     private const string UnreadableHeaders = "the lossless headers cannot be read or state values that no frame can have";
 
+    private const string UnreadableXch = "the core's XCh extension is missing or cannot be read";
+
     // A stream has one session, chosen at the first unit whose lossless headers can be read (their CRC-16 words hold). A stream without a core takes the lossless
     // session then, which decodes or says why it cannot, and the units before count as not read. A stream with a core takes the lossless session where that frame
     // can be decoded, and the core's otherwise, also where no headers can be read in its first MaxWaitingUnits units (or, where channels are coded against a core whose
@@ -74,7 +76,7 @@ internal sealed partial class DtsAnalysis
             bool lacksXch = asset is not null && XllSupport.UsesCore(asset.XllSets) && stream.Key.ClaimsXch && HasSurroundPair(stream.Key.Amode) && !CanReadXch(facts, packed);
             if ((!isReadable || lacksXch) && stream.Passed.Count < MaxWaitingUnits)
             {
-                Pass();
+                Pass(isReadable);
                 return;
             }
 
@@ -89,7 +91,7 @@ internal sealed partial class DtsAnalysis
 
         if (!isReadable)
         {
-            Pass();
+            Pass(false);
             return;
         }
 
@@ -97,11 +99,21 @@ internal sealed partial class DtsAnalysis
             ? XllFeed.Decoding(_context, StreamNode(region, layout), asset!.XllSets, asset.SpeakerMask, null)
             : XllFeed.Refused(_context, StreamNode(region, layout), asset!.XllSets.Sum(s => s.Channels), reason));
 
-        void Pass()
+        void Pass(bool lacksXchAlone)
         {
             stream.UnreadUnits++;
             stream.UnreadFacts = facts;
-            if (!layout.IsCut && !layout.IsTruncated)
+            if (layout.IsCut || layout.IsTruncated)
+            {
+                return;
+            }
+
+            if (lacksXchAlone)
+            {
+                stream.LackingXchOffset = stream.LackingXchWhole == 0 ? layout.Offset : stream.LackingXchOffset;
+                stream.LackingXchWhole++;
+            }
+            else
             {
                 stream.UnreadOffset = stream.UnreadWhole == 0 ? layout.Offset : stream.UnreadOffset;
                 stream.UnreadWhole++;
@@ -131,6 +143,11 @@ internal sealed partial class DtsAnalysis
             if (feed.IsDecoding && stream.UnreadWhole > 0)
             {
                 stream.CountLosslessLost(UnreadableHeaders, stream.UnreadOffset, stream.UnreadWhole);
+            }
+
+            if (feed.IsDecoding && stream.LackingXchWhole > 0)
+            {
+                stream.CountLosslessLost(UnreadableXch, stream.LackingXchOffset, stream.LackingXchWhole);
             }
 
             stream.Passed.Clear();
@@ -252,7 +269,7 @@ internal sealed partial class DtsAnalysis
 
         if (isExtensionLost && XllSupport.UsesCore(asset.XllSets))
         {
-            return "the core's XCh extension is missing or cannot be read";
+            return UnreadableXch;
         }
 
         if (LosslessRefusal(asset, core, out _) is { } refusal)

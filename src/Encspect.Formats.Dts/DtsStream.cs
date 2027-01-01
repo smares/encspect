@@ -115,8 +115,8 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
     // The units with a lossless component in the first asset.
     public long LosslessUnits { get; set; }
 
-    // The units passed by before a session could start, waiting for lossless headers that can be read: their number, the facts of the last, and of the whole ones among
-    // them the number and where the first lies.
+    // The units passed by before a session could start, waiting for lossless headers or an XCh extension that can be read: their number, the facts of the last, and of the
+    // whole ones among them the number and where the first lies, apart for those whose headers could be read.
     public int UnreadUnits { get; set; }
 
     public UnitFacts? UnreadFacts { get; set; }
@@ -124,6 +124,10 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
     public long UnreadWhole { get; set; }
 
     public long UnreadOffset { get; set; }
+
+    public long LackingXchWhole { get; set; }
+
+    public long LackingXchOffset { get; set; }
 
     // Those of a stream with a core, at most the units it waits, for a core session that takes them over.
     public List<PassedUnit> Passed { get; } = [];
