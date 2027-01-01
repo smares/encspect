@@ -6,8 +6,8 @@ MP4 and AAC.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_mp4_fixtures.py`, `aac_block_fixtures.py`, `make_protection_fixtures.py`, `make_external_aac_fixtures.py`, `make_external_protection_fixtures.py`, `make_external_mp4_fixtures.py`, `make_external_mpeg_in_mp4_fixtures.py`, `make_ffmpeg91_aac_fixtures.py`, `import_macos_aac_fixtures.py`, `import_windows_aac_fixtures.py`.
 
-- Fixtures: 410.
-- With a manifest: 410, of which without a description: 0.
+- Fixtures: 430.
+- With a manifest: 430, of which without a description: 0.
 - Without a manifest: 0.
 
 Subfolders: [`hydrogenaudio`](hydrogenaudio/README.md).
@@ -119,7 +119,7 @@ Back to the [index of the folders](../README.md).
   - MP4Box -quiet -crypt {crypt} {clear} -out {out} on 1.5 s of a 440/660 Hz tone, with the test key and key ID of this script.
   - Alongside: [manifest](mp4box-cens-aac.expected.json), [report](mp4box-cens-aac.report.json), [decode golden](mp4box-cens-aac.decode.json).
 
-## Origin not recorded (376)
+## Origin not recorded (396)
 
 - [`aac-too-lavc.m4a`](aac-too-lavc.m4a): MP4; origin not recorded.
   - AAC LC with ffmpeg's signature in a fill element of its first access unit, laid out as the first access unit of tests/fixtures/aac/ffmpeg-adts.aac shows it, and a tool atom set to a libavcodec encoder ID: the atom adds to the encoder's evidence and names no writer.
@@ -421,6 +421,15 @@ Back to the [index of the folders](../README.md).
 - [`chnl-positions-6-1.m4a`](chnl-positions-6-1.m4a): MP4; origin not recorded.
   - AAC LC 6.1 (channel configuration 11) with a chnl box that lists the speaker positions 2, 0, 1, 4, 5, 10 and 3 (center, left front, right front, left surround, right surround, back center, LFE) and an object count of 0: positions 4 and 5 beside 10 are the side pair, as the configuration's.
   - Alongside: [manifest](chnl-positions-6-1.expected.json), [report](chnl-positions-6-1.report.json), [decode golden](chnl-positions-6-1.decode.json).
+- [`chnl-v1-codec-order.m4a`](chnl-v1-codec-order.m4a): MP4; origin not recorded.
+  - AAC LC 5.1 with a chnl box of version 1 that gives ChannelConfiguration 6 in the codec's default order and omits no channel.
+  - Alongside: [manifest](chnl-v1-codec-order.expected.json), [report](chnl-v1-codec-order.report.json).
+- [`chnl-v1-defined.m4a`](chnl-v1-defined.m4a): MP4; origin not recorded.
+  - AAC LC 5.1 with a chnl box of version 1 that gives ChannelConfiguration 6 in the order ISO/IEC 23091-3 lists it, and a base channel count of 6.
+  - Alongside: [manifest](chnl-v1-defined.expected.json), [report](chnl-v1-defined.report.json).
+- [`chnl-v1-positions.m4a`](chnl-v1-positions.m4a): MP4; origin not recorded.
+  - AAC LC stereo with a chnl box of version 1 that lists two speaker positions (left and right front) and a base channel count of 3: one object beside them.
+  - Alongside: [manifest](chnl-v1-positions.expected.json), [report](chnl-v1-positions.report.json).
 - [`chunk-offsets-before-id3v2.m4a`](chunk-offsets-before-id3v2.m4a): MP4; origin not recorded.
   - An ID3v2 tag in front of a file whose chunk offsets were not moved for it: they point the tag's length short of the audio, so the first chunk lies in moov, outside every mdat box.
   - Alongside: [manifest](chunk-offsets-before-id3v2.expected.json), [report](chunk-offsets-before-id3v2.report.json).
@@ -446,8 +455,14 @@ Back to the [index of the folders](../README.md).
   - Two tracks: the first with its samples in another file, at offsets from that file's start and of more bytes than this one holds; the second in this file, read whole.
   - Alongside: [manifest](data-reference-first-track.expected.json), [report](data-reference-first-track.report.json), [decode golden](data-reference-first-track.decode.json).
 - [`data-reference-imda.m4a`](data-reference-imda.m4a): MP4; origin not recorded.
-  - A track whose data reference is an imdt entry, naming the imda box of identifier 7 that holds its samples: they are not read.
+  - A track whose data reference is an imdt entry, naming the imda box of identifier 7 that holds its samples and follows the moov box: they are read.
   - Alongside: [manifest](data-reference-imda.expected.json), [report](data-reference-imda.report.json).
+- [`data-reference-imda-missing.m4a`](data-reference-imda-missing.m4a): MP4; origin not recorded.
+  - A track whose data reference is an imdt entry naming identifier 9, where the file's imda box has identifier 7: its samples are not read.
+  - Alongside: [manifest](data-reference-imda-missing.expected.json), [report](data-reference-imda-missing.report.json).
+- [`data-reference-imda-repeated.m4a`](data-reference-imda-repeated.m4a): MP4; origin not recorded.
+  - A track whose data reference names identifier 7, which two imda boxes have: the first is read.
+  - Alongside: [manifest](data-reference-imda-repeated.expected.json), [report](data-reference-imda-repeated.report.json).
 - [`data-reference-index.m4a`](data-reference-index.m4a): MP4; origin not recorded.
   - A sample description naming data reference 5 of a dref box that holds one: its samples are read from this file.
   - Alongside: [manifest](data-reference-index.expected.json), [report](data-reference-index.report.json), [decode golden](data-reference-index.decode.json).
@@ -455,7 +470,7 @@ Back to the [index of the folders](../README.md).
   - A url data reference with neither the same-file flag nor a location, which names no other file: the samples are read from this one.
   - Alongside: [manifest](data-reference-no-location.expected.json), [report](data-reference-no-location.report.json), [decode golden](data-reference-no-location.decode.json).
 - [`data-reference-snim.m4a`](data-reference-snim.m4a): MP4; origin not recorded.
-  - A fragmented MP4 whose data reference is an snim entry, with neither a base data offset nor default-base-is-moof: the offsets count from the payload of the imda box of the fragment's sequence number, and the samples are not read.
+  - A fragmented MP4 whose data reference is an snim entry, with neither a base data offset nor default-base-is-moof: the offsets count from the payload of the imda box of the fragment's sequence number, which follows the moof box, so the samples are read there.
   - Alongside: [manifest](data-reference-snim.expected.json), [report](data-reference-snim.report.json).
 - [`data-reference-snim-moof.m4a`](data-reference-snim-moof.m4a): MP4; origin not recorded.
   - An snim data reference with default-base-is-moof: the offsets count from the moof box, whatever the reference names, so the samples in the imda boxes after it are read (ISO/IEC 14496-12 8.8.7.1, Table 6).
@@ -475,6 +490,18 @@ Back to the [index of the folders](../README.md).
 - [`deep-nesting.m4a`](deep-nesting.m4a): MP4; origin not recorded.
   - udta boxes nested 60 deep inside moov: boxes deeper than 40 levels are not read.
   - Alongside: [manifest](deep-nesting.expected.json), [report](deep-nesting.report.json), [decode golden](deep-nesting.decode.json).
+- [`dmix-reserved-id.m4a`](dmix-reserved-id.m4a): MP4; origin not recorded.
+  - AAC LC stereo with a dmix box of version 0 whose downmix_ID is 0, which is reserved.
+  - Alongside: [manifest](dmix-reserved-id.expected.json), [report](dmix-reserved-id.report.json).
+- [`dmix-version-0.m4a`](dmix-version-0.m4a): MP4; origin not recorded.
+  - AAC LC 5.1 with a chnl box (ChannelConfiguration 6) and a dmix box of version 0: one downmix to stereo, its LFE coefficients in Table 10's codes.
+  - Alongside: [manifest](dmix-version-0.expected.json), [report](dmix-version-0.report.json).
+- [`dmix-version-1.m4a`](dmix-version-1.m4a): MP4; origin not recorded.
+  - AAC LC 5.1 with a chnl box (version 1, ChannelConfiguration 6) and a dmix box of version 1: a downmix to stereo with stored coefficients and one to mono whose coefficients are in the stream.
+  - Alongside: [manifest](dmix-version-1.expected.json), [report](dmix-version-1.report.json).
+- [`dmix-version-unknown.m4a`](dmix-version-unknown.m4a): MP4; origin not recorded.
+  - AAC LC stereo with a dmix box of version 2, which ISO/IEC 14496-12 does not define.
+  - Alongside: [manifest](dmix-version-unknown.expected.json), [report](dmix-version-unknown.report.json).
 - [`duplicate-boxes.m4a`](duplicate-boxes.m4a): MP4; origin not recorded.
   - A second mvhd in moov and a second stsd in stbl.
   - Alongside: [manifest](duplicate-boxes.expected.json), [report](duplicate-boxes.report.json), [decode golden](duplicate-boxes.decode.json).
@@ -799,6 +826,12 @@ Back to the [index of the folders](../README.md).
 - [`implicit-sbr.m4a`](implicit-sbr.m4a): MP4; origin not recorded.
   - AAC LC at 22050 Hz in its configuration, whose access units carry SBR data in fill elements: HE-AAC, signaled only implicitly, at 44100 Hz.
   - Alongside: [manifest](implicit-sbr.expected.json), [report](implicit-sbr.report.json), [decode golden](implicit-sbr.decode.json).
+- [`incomplete-audio.m4a`](incomplete-audio.m4a): MP4; origin not recorded.
+  - An incomplete audio sample entry over mp4a: its samples are analyzed as MPEG-4 audio.
+  - Alongside: [manifest](incomplete-audio.expected.json), [report](incomplete-audio.report.json).
+- [`incomplete-audio-no-frma.m4a`](incomplete-audio-no-frma.m4a): MP4; origin not recorded.
+  - An incomplete audio sample entry without a cinf box.
+  - Alongside: [manifest](incomplete-audio-no-frma.expected.json), [report](incomplete-audio-no-frma.report.json).
 - [`ipcm-partial-frame-in-mp4.m4a`](ipcm-partial-frame-in-mp4.m4a): MP4; origin not recorded.
   - 16-bit stereo integer PCM in MP4 whose samples end with 3 bytes that do not fill a sample frame of 4 bytes: they are not counted.
   - Alongside: [manifest](ipcm-partial-frame-in-mp4.expected.json), [report](ipcm-partial-frame-in-mp4.report.json).
@@ -982,6 +1015,12 @@ Back to the [index of the folders](../README.md).
 - [`rate-1-hz.m4a`](rate-1-hz.m4a): MP4; origin not recorded.
   - AAC LC whose AudioSpecificConfig states an explicit sampling frequency of 1 Hz, over three silent access units: every access unit lasts 1024 seconds.
   - Alongside: [manifest](rate-1-hz.expected.json), [report](rate-1-hz.report.json), [decode golden](rate-1-hz.decode.json).
+- [`restricted-audio.m4a`](restricted-audio.m4a): MP4; origin not recorded.
+  - A restricted audio sample entry over mp4a, with a rinf box of a made-up scheme: its samples are analyzed as MPEG-4 audio.
+  - Alongside: [manifest](restricted-audio.expected.json), [report](restricted-audio.report.json).
+- [`restricted-audio-no-frma.m4a`](restricted-audio-no-frma.m4a): MP4; origin not recorded.
+  - A restricted audio sample entry whose rinf box names no original format.
+  - Alongside: [manifest](restricted-audio-no-frma.expected.json), [report](restricted-audio-no-frma.report.json).
 - [`saio-count-exceeds.m4a`](saio-count-exceeds.m4a): MP4; origin not recorded.
   - A saio box that declares 5,000 offsets and holds two.
   - Alongside: [manifest](saio-count-exceeds.expected.json), [report](saio-count-exceeds.report.json), [decode golden](saio-count-exceeds.decode.json).
@@ -1087,9 +1126,15 @@ Back to the [index of the folders](../README.md).
 - [`too-data-type-0.m4a`](too-data-type-0.m4a): MP4; origin not recorded.
   - A ©too item whose data atom has the implicit type 0 and holds bytes that read as text: only a text data type names software, so no writer is claimed.
   - Alongside: [manifest](too-data-type-0.expected.json), [report](too-data-type-0.report.json), [decode golden](too-data-type-0.decode.json).
+- [`track-labels.m4a`](track-labels.m4a): MP4; origin not recorded.
+  - Two AAC LC tracks told apart by elng boxes, kind and label boxes in their user data, track references and, in a meta box, a group of alternatives and a preselection with all its optional fields.
+  - Alongside: [manifest](track-labels.expected.json), [report](track-labels.report.json).
 - [`track-meta-before-mdia.m4a`](track-meta-before-mdia.m4a): MP4; origin not recorded.
   - A trak box whose udta box holds a meta box with the metadata handler mdir before mdia: the track's handler is the one in mdia (8.4.3), so the track is read as sound.
   - Alongside: [manifest](track-meta-before-mdia.expected.json), [report](track-meta-before-mdia.report.json), [decode golden](track-meta-before-mdia.decode.json).
+- [`track-reference-invalid.m4a`](track-reference-invalid.m4a): MP4; origin not recorded.
+  - A track reference that names track ID 0 and track 2 twice, where the file has no track 2.
+  - Alongside: [manifest](track-reference-invalid.expected.json), [report](track-reference-invalid.report.json).
 - [`trailing-bytes.m4a`](trailing-bytes.m4a): MP4; origin not recorded.
   - Access units of one channel pair each, the fourth with two bytes after its END element.
   - Alongside: [manifest](trailing-bytes.expected.json), [report](trailing-bytes.report.json), [decode golden](trailing-bytes.decode.json).
@@ -1177,6 +1222,21 @@ Back to the [index of the folders](../README.md).
 - [`usac-preroll-unit-invalid.m4a`](usac-preroll-unit-invalid.m4a): MP4; origin not recorded.
   - Extended HE-AAC whose audio pre-roll element holds an access unit that ends before its channel element does.
   - Alongside: [manifest](usac-preroll-unit-invalid.expected.json), [report](usac-preroll-unit-invalid.report.json), [decode golden](usac-preroll-unit-invalid.decode.json).
+- [`usac-prol-csgp.m4a`](usac-prol-csgp.m4a): MP4; origin not recorded.
+  - Extended HE-AAC whose csgp box (fields of 4 bits) repeats a pattern of two indices, so that the audio pre-roll group holds its first and third access units: no finding.
+  - Alongside: [manifest](usac-prol-csgp.expected.json), [report](usac-prol-csgp.report.json).
+- [`usac-prol-csgp-differs.m4a`](usac-prol-csgp-differs.m4a): MP4; origin not recorded.
+  - Extended HE-AAC whose csgp box (fields of 8 and 16 bits) has two patterns, which put the first three access units in the audio pre-roll group: the second is dependent.
+  - Alongside: [manifest](usac-prol-csgp-differs.expected.json), [report](usac-prol-csgp-differs.report.json).
+- [`usac-prol-csgp-invalid.m4a`](usac-prol-csgp-invalid.m4a): MP4; origin not recorded.
+  - Extended HE-AAC whose csgp box states a pattern of two indices for one sample.
+  - Alongside: [manifest](usac-prol-csgp-invalid.expected.json), [report](usac-prol-csgp-invalid.report.json).
+- [`usac-prol-default-group.m4a`](usac-prol-default-group.m4a): MP4; origin not recorded.
+  - Extended HE-AAC whose audio pre-roll group is the default one of every sample (sgpd version 2, no sample-to-group box): the two dependent access units are in it.
+  - Alongside: [manifest](usac-prol-default-group.expected.json), [report](usac-prol-default-group.report.json).
+- [`usac-prol-default-group-runs.m4a`](usac-prol-default-group-runs.m4a): MP4; origin not recorded.
+  - Extended HE-AAC whose sbgp box puts its first two access units in no group and the other two in no run, so that they are in the default pre-roll group: the fourth one is dependent.
+  - Alongside: [manifest](usac-prol-default-group-runs.expected.json), [report](usac-prol-default-group-runs.report.json).
 - [`usac-prol-group.m4a`](usac-prol-group.m4a): MP4; origin not recorded.
   - Extended HE-AAC whose audio pre-roll group (roll distance 1) holds the first and third access units, which are the independent ones.
   - Alongside: [manifest](usac-prol-group.expected.json), [report](usac-prol-group.report.json), [decode golden](usac-prol-group.decode.json).
