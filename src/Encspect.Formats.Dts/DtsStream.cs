@@ -93,6 +93,7 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
     private int _componentUnion;
     private int _profileUnion;
     private int _extensionRate;
+    private bool _x96InCore;
     private int _assetChannels;
     private int _assets;
     private AssetFacts? _firstAsset;
@@ -213,6 +214,9 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
     // its own); the core's is key.SampleRate.
     public int DeliveredRate => Math.Max(key.SampleRate, _extensionRate);
 
+    // The core's rate where X96 in the core frame doubles the delivered one: a container that states it is as right as one that states the output's.
+    public int CoreSampleRate => _x96InCore && DeliveredRate == 2 * key.SampleRate ? key.SampleRate : 0;
+
     public string Codec => Profile.Name(_profileUnion);
 
     // The bits per sample the stream states: the source PCM resolution of the core, else the asset's.
@@ -291,6 +295,7 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
                     X96Frames++;
                     // Above REVNO 8 a decoder ignores the extension (Table 6-2), so only a frame whose header it reads doubles the rate.
                     _extensionRate = Math.Max(_extensionRate, facts.X96 is null ? 0 : core.SampleRate * 2);
+                    _x96InCore |= facts.X96 is not null;
                     break;
                 case CoreExtension.Xxch:
                     XxchFrames++;

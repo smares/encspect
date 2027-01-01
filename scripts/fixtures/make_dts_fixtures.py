@@ -226,7 +226,7 @@ def build_substreams():
     parts = [unit([dict(components=["xbr", "x96", "xxch"], channels=2, mask=0x02, component_options={"xxch": {"core_mask": 0x06}})]) for _ in range(4)]
     data = b"".join(parts)
     fixture("exss-high-resolution", ".dts", "Four units of a core frame and an extension substream with XBR, X96 and XXCH components.", data, rows(parts),
-            [stream("DTS-HD High Resolution Audio", 48000, STEREO, "2/0", 4 * 512)], [],
+            [stream("DTS-HD High Resolution Audio", 48000, STEREO, "2/0", 4 * 512)], [("dts.subframe-invalid", "XBR subframe 1")],
             crosscheck=cc(ffprobe_profile=False, decode=False, decode_error="Invalid number of bits for XBR scale factor index", skip={"ffprobe_profile": PROFILE_STUB, "decode": "ffmpeg reads the XBR frame header and its CRC, then rejects the channel set data, which is filler ('Invalid number of bits for XBR scale factor index')"}))
     # ETSI TS 102 114 V1.3.1 (2011-08) has no revision 2 flag after the secondary decoder flag (V1.4.1 adds it), and encoders of that time filled the descriptor exactly:
     # the next bit is the header's bBcCorePresent, set here, which is not the flag.
@@ -234,7 +234,7 @@ def build_substreams():
     data = b"".join(parts)
     fixture("exss-descriptor-v131", ".dts", "Four units of a stereo core frame and an extension substream with an XBR asset whose descriptor, as V1.3.1 of the specification lays it out, is 10 bytes "
             "that end after the secondary decoder flag: the revision 2 flag of V1.4.1 has no bit there, and the set bit that follows the descriptor is the header's bBcCorePresent.",
-            data, rows(parts), [stream("DTS-HD High Resolution Audio", 48000, ["front center", "front left", "front right", "side left", "side right", "LFE", "back center"], "2/0", 4 * 512)], [],
+            data, rows(parts), [stream("DTS-HD High Resolution Audio", 48000, ["front center", "front left", "front right", "side left", "side right", "LFE", "back center"], "2/0", 4 * 512)], [("dts.subframe-invalid", "XBR subframe 1")],
             crosscheck=cc(ffprobe=False, decode=False, libdca=False, skip={"ffprobe": "ffprobe rejects the XBR channel set data, which is filler, and reports the stereo core's 2 channels",
                           "decode": "ffmpeg reads the XBR frame header and its CRC, then rejects the channel set data, which is filler",
                           "libdca": "libdca decodes the core alone, 2 channels"}))
@@ -394,7 +394,7 @@ def build_damage():
     data = with_substream * 3 + frame[:300]
     fixture("truncated-unit", ".dts", "Three stereo core frames, each with an extension substream (an XBR asset), then a fourth cut after 300 bytes of its core frame: "
             "the cut frame belongs to the stream, although its substream is lost with the cut.", data, rows([with_substream] * 3 + [frame[:300]]),
-            [stream("DTS-HD High Resolution Audio", 48000, STEREO, "2/0", 4 * 512, lost=512)], [("dts.frame-truncated", "has 300 bytes")],
+            [stream("DTS-HD High Resolution Audio", 48000, STEREO, "2/0", 4 * 512, lost=512)], [("dts.frame-truncated", "has 300 bytes"), ("dts.subframe-invalid", "XBR subframe 1")],
             crosscheck={"ffprobe": False, "decode": False, "libdca": False,
                         "skip": {"ffprobe": "ffmpeg drops the truncated frame.", "decode": "ffmpeg drops the truncated frame.", "libdca": "libdca's tool reads whole frames only."}})
 
@@ -411,7 +411,7 @@ def build_damage():
     data = with_substream * 3 + with_substream[:len(frame) + 12]
     fixture("truncated-substream-header", ".dts", "Three stereo core frames, each with an extension substream (an XBR asset), then a fourth core frame and the first 12 bytes of its "
             "substream: the data ends inside the substream's header, and the cut unit belongs to the stream.", data, rows([with_substream] * 3 + [with_substream[:len(frame) + 12]]),
-            [stream("DTS-HD High Resolution Audio", 48000, STEREO, "2/0", 4 * 512, lost=512)], [("dts.frame-truncated", "inside the extension substream")],
+            [stream("DTS-HD High Resolution Audio", 48000, STEREO, "2/0", 4 * 512, lost=512)], [("dts.frame-truncated", "inside the extension substream"), ("dts.subframe-invalid", "XBR subframe 1")],
             crosscheck={"ffprobe": False, "decode": False, "libdca": False,
                         "skip": {"ffprobe": "ffmpeg drops the truncated unit's substream.", "decode": "ffmpeg drops the truncated unit's substream.", "libdca": "libdca's tool reads whole frames only."}})
 
@@ -908,7 +908,7 @@ def build_xbr():
 
     parts = xbr_coded_frames(8, [4, 2, 2], True, 1, lambda i: 1)
     fixture("xbr-coded-xch", ".dts", "Eight units of a 6.1 stream: a core frame with XCh and XBR whose two channel sets hold the core's channels and XCh's, with a synchronization word after every subsubframe.",
-            b"".join(parts), rows(parts), [stream(hr, 48000, SURROUND_6_1, "3/2", 8 * 2048, vbr=True)], [], crosscheck=ffmpeg_decodes)
+            b"".join(parts), rows(parts), [stream(hr, 48000, ["front center", "front left", "front right", "side left", "side right", "LFE", "back center"], "3/2", 8 * 2048, vbr=True)], [], crosscheck=ffmpeg_decodes)
 
     alone = {"ffprobe": False, "decode": False, "libdca": False, "skip": {key: "ffmpeg and libdca treat a damaged XBR extension differently." for key in ("ffprobe", "decode", "libdca")}}
     parts = xbr_tones(8, unreadable={3})

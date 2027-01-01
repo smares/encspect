@@ -176,6 +176,15 @@ internal sealed partial class DtsAnalysis
             $"{(count == 1 ? "A core frame's header is" : $"{Counts.Number(count)} core frames' headers are")} invalid, first at {At(offset)}: {reason}; the bytes are not read as a frame.");
     }
 
+    // A walk over an extension's subframes that fails leaves the core's samples, which are decoded.
+    private static string Unread(string detail) => detail.Split(' ')[0] switch
+    {
+        "XCh" => "The frame's XCh channel is not read; its core is.",
+        "X96" => "The frame's X96 subbands are not read; its core is.",
+        "XBR" => "The frame's XBR residuals are not read; its core is.",
+        _ => "The frame's samples are not read.",
+    };
+
     private static string Count(int count) => count == 1 ? "1 frame" : $"{Counts.Number(count)} frames";
 
     private static string Times(int count) => count == 1 ? "once" : $"{Counts.Number(count)} times";
@@ -293,19 +302,19 @@ internal sealed partial class DtsAnalysis
                 break;
             case Issue.SubframeSync:
                 Findings.AddInFile(Severity.Warning, "dts.subframe-sync", Field, count =>
-                    $"A subframe does not end with the synchronization word 0xFFFF that 5.6 puts at the end of every subframe (and of every subsubframe when ASPF is set): {detail}. The frame's samples are not read. First in {at} ({Times(count)}).");
+                    $"A subframe does not end with the synchronization word 0xFFFF that 5.6 puts at the end of every subframe (and of every subsubframe when ASPF is set): {detail}. {Unread(detail)} First in {at} ({Times(count)}).");
                 break;
             case Issue.SubframeOverrun:
                 Findings.AddInFile(Severity.Warning, "dts.subframe-overrun", Field, count =>
-                    $"The subframes of a core frame run past the end of its data: {detail}. The frame's samples are not read. First in {at} ({Times(count)}).");
+                    $"The subframes of a core frame run past the end of its data: {detail}. {Unread(detail)} First in {at} ({Times(count)}).");
                 break;
             case Issue.SubframeInvalid:
                 Findings.AddInFile(Severity.Warning, "dts.subframe-invalid", Field, count =>
-                    $"A subframe holds a value the syntax of 5.5 and 5.6 cannot use: {detail}. The frame's samples are not read. First in {at} ({Times(count)}).");
+                    $"A subframe holds a value the syntax of 5.5 and 5.6 cannot use: {detail}. {Unread(detail)} First in {at} ({Times(count)}).");
                 break;
             case Issue.SubframePartial:
                 Findings.AddInFile(Severity.Info, "dts.subframe-partial", Field, count =>
-                    $"A subframe ends with a partial subsubframe (5.5.1, PSC above 0), whose coding the specification does not give: {detail}. The frame's samples are not read. First in {at} ({Times(count)}).");
+                    $"A subframe ends with a partial subsubframe (5.5.1, PSC above 0), whose coding the specification does not give: {detail}. {Unread(detail)} First in {at} ({Times(count)}).");
                 break;
             case Issue.CodingModeAuxiliary:
                 Findings.AddInFile(Severity.Info, "dts.coding-mode-auxiliary", Field, count =>
@@ -508,6 +517,7 @@ internal sealed partial class DtsAnalysis
             Nodes = [.. Regions.Where(r => stream.Regions.Contains(r)).Select(r => r.Node!)],
             Codec = stream.Codec,
             SampleRate = stream.DeliveredRate,
+            CoreSampleRate = stream.CoreSampleRate,
             Channels = stream.Channels,
             ChannelMode = stream.ChannelMode,
             ChannelLayout = stream.Layout,

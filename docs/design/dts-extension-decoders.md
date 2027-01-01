@@ -1,6 +1,6 @@
 # DTS extension decoders: X96, XBR and XXCH
 
-Status: [decided](#decisions-of-the-lead) by the lead, 2027-01-01. Step 1, X96 in the core frame, is built.
+Status: [decided](#decisions-of-the-lead) by the lead, 2027-01-01. Steps 1 (X96 in the core frame) and 2 (XBR) are built.
 
 - **Scope:** decoding of the three remaining extensions of a DTS core: X96 (DTS 96/24), XBR (DTS-HD High Resolution) and XXCH (more than 6.1 channels).
 - **Not in scope:** LBR (a codec of its own, a later design) and DTS:X (no specification).
@@ -70,7 +70,7 @@ The core frame names at most one extension (EXT_AUDIO_ID); the substream may add
 
 - **Parser:** the walk over the X96 subframes of both places, with the code books and block codes it has; the set header of the substream form (its size field first, its CRC-16 last). The header of the core frame form is read already.
 - **Decoder:** a 64-band variant of `SubbandSynthesis` (C.3.6 written for 64 bands; D.9's taps come from `dts_tables.py`, which reads them already), a second prediction state, the noise and the LFE filter.
-- **Noise:** a linear congruential generator with a fixed seed for each session, which restarts after a gap. It is drawn in the order subframe, channel, subband, sample.
+- **Noise:** a linear congruential generator seeded for each unit from the unit's own X96 bytes (decision 2). It is drawn in the order subframe, channel, subband, sample.
 
 ### How much of it is noise
 
@@ -188,7 +188,7 @@ The core of such a frame is whole, but what it gives differs by extension:
 - **Bandwidth and band figures** read the 96 kHz PCM and so reach up to 48 kHz. Nothing changes in the host: lossless streams at 96 kHz take the same path.
 - **Loudness:** the filters for 96 kHz exist. XXCH's speakers are weighted by position, as in every format.
 - **Priming and gaps:** the 64-band bank holds 15 slots of 64 samples, so 960 samples are withheld after a gap at 96 kHz. That is the same 10 ms as the core's 480 at 48 kHz.
-- **Noise after a gap** differs from the undamaged decode. The rule of 4 LSB exempts generated noise; its level is right.
+- **Noise after a gap** is that of the undamaged decode, since the seed depends on nothing before the unit.
 
 ## Figures and graphs
 
@@ -200,14 +200,14 @@ Each row joins the survey of [coding-graphs.md](coding-graphs.md#dts-and-dts-hd)
 | "Noise-Substituted Subbands" | X96 subbands with bit allocation 0 and a scale factor above 0, the share per frame | 1 |
 | "Stereo Coding" of the extension | JOINX96, and JOINX of XXCH's sets | 1, 3 |
 | "Subframes with Block Switching" | transient modes of XXCH's channels (X96 has none, XBR uses the core's) | 3 |
-| Bytes by component | core, X96, XBR and XXCH bytes per frame | 2 |
+| Bytes by component | core, X96, XBR and XXCH bytes per frame | 3, once every component is read |
 
 ## Work and memory
 
 - **X96:** a 64-band slot costs about twice the modulation of the 32-band bank for each output sample, and there are twice the samples. Estimated at three times the core's synthesis; `DecoderWorkTests` sets the figure.
 - **XBR:** the cost of a subband sample (5 units) for each active one, and no synthesis.
 - **XXCH:** the core's cost for each channel, and 4 units a sample for each downmix coefficient.
-- **`WorkPerInputByte`:** 9,216 today. X96 needs a new derivation: three times the synthesis against a smallest frame of 192 bytes instead of 96 (FSIZE96 is at least 96) suggests the next step, 16,384.
+- **`WorkPerInputByte`:** 24,576 since X96 (9,216 before): a 5.1 stream at 32 kbps with X96 needs about 21,900 units a byte.
 - **Memory:** 960 samples of history for each channel, four prediction samples for each of 64 subbands, and lent buffers of twice the core's subbands. All of it is fixed for each session.
 
 ## Beside the lossless extension
@@ -259,4 +259,4 @@ Decided on 2027-01-01.
 - **Real files:** 3 MB cuts of `96-24.dts`, `chronos_-_96-24.dts`, `Hi-Res_5.1_24bit.dts` and `Hi-Res_6.1_24bit.dts`. Between 300 and 1,500 frames of each were compared; the noise was taken out over 200 and 400 frames.
 - **`Hi-Res_5.1_24bit.dts` is a 6.1 stream:** its core frame holds XXCH with one channel, whatever its name says.
 - **Hand-made streams:** bits of the real streams rewritten (downmix codes, masks, sum/difference flags, extensions moved to the substream, damaged bytes), XBR written over real cores, and X96 written over generated cores.
-- **Not measured:** the Huffman books of the 33-level bit allocation, several channel sets in X96 or XXCH, XBR over XXCH with transients, 88.2 kHz, and streams with CPF set.
+- **Not measured:** the Huffman books of the 33-level bit allocation, several channel sets in X96 or XXCH, and XBR over XXCH with transients. X96 at 88.2 kHz and streams with CPF set were checked against FFmpeg in X96's review.

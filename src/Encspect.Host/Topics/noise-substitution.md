@@ -13,6 +13,6 @@ references: libmpcdec r495 mpc_decoder.c (resolution -1, requantization); Encspe
 
 **What you see.** The PNS flag of the header or encoder info packet, and per SV7 frame and in the statistics the subband channels filled with noise.
 
-**In DTS 96/24.** A subband of [X96](dts-core-extensions) with no bits (ABITS96 0) and a scale factor is noise of that level. The statistics give the share of such subbands.
+**In DTS 96/24.** A subband of [X96](dts-core-extensions) with no bits (ABITS96 0) and a scale factor is noise of that level. The statistics give the share of such subbands. What the measurements read above 24 kHz in a decoded DTS 96/24 stream, the spectrum, the spectral cutoff and the ultrasonic band power among them, includes this noise.
 
 **In Windows Media Audio.** Versions 1 and 2 use it where the sampling rate and the bitrate call for it. Each coded channel of a block has a flag for every high band, the bands above a frequency that depends on both. A flagged band sends only a level, the first as 7 bits and the others as differences, and its coefficients are not coded ([frames and blocks](wma-frames-and-blocks)).

@@ -287,7 +287,8 @@ internal sealed partial class UnitSyntax
         }
 
         _tree?.Close(Here);
-        if (revision is >= 1 and <= X96Header.HighestRevision && channels <= CoreAudioHeader.MaxCoreChannels)
+        // A first subband above 27 is an error by 6.2.4.4, as a revision above 8 is: the frame's X96 cannot be read.
+        if (revision is >= 1 and <= X96Header.HighestRevision && channels <= CoreAudioHeader.MaxCoreChannels && (revision >= 8 || firstSubband <= 27))
         {
             Facts.X96 = new X96Header(highResolution, firstSubband, [.. _subs.Take(channels).Select(v => v + 1)], [.. _joinx.Take(channels)], [.. _shuff.Take(channels)], [.. _bhuff.Take(channels)], sel);
             Facts.X96DataStart = _pos;
