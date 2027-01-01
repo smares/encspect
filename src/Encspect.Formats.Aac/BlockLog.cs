@@ -213,6 +213,7 @@ internal sealed class BlockLog
         }
 
         long position;
+        List<Node>? located = null;
         if (result.Ok)
         {
             position = Store.AddSkeleton(data, start, result.End, reader.Cuts, reader.IsRebuilt, reader.IsUnreadable);
@@ -226,9 +227,9 @@ internal sealed class BlockLog
             position = Store.AddWhole(data, start, limit, reader.IsRebuilt, reader.IsUnreadable);
             var locator = new BlockReader(reader.Setup, null);
             locator.RestoreSbrState(reader.SbrHeadersBefore, reader.PsStatesBefore);
-            locator.Nodes(data, start, limit, where, out BlockError? located, reader.IsRebuilt, reader.IsUnreadable);
+            located = locator.Nodes(data, start, limit, where, out BlockError? locatedError, reader.IsRebuilt, reader.IsUnreadable);
             // The pass that locates the error starts without the state the unit follows (a dependent unit has none): where it finds another error than the reading did, the reading's stands.
-            BlockError error = located is not null && result.Error is { } read && located.Code != read.Code ? read : located ?? result.Error!;
+            BlockError error = locatedError is not null && result.Error is { } read && locatedError.Code != read.Code ? read : locatedError ?? result.Error!;
             Node node = error.Node ?? unitNode();
             string element = error.Element ?? "access unit";
             long offset = node.Offset;
@@ -256,7 +257,9 @@ internal sealed class BlockLog
 
         foreach (SoftFinding soft in report ? reader.SoftFindings : [])
         {
-            Node node = soft.Node ?? unitNode();
+            // The tree reads a block that stops as the locating pass does, without the state the unit follows,
+            // so it may end before the finding's node; the finding then points to the unit.
+            Node node = soft.Node is { } own && (located is null || Holds(located, own)) ? own : unitNode();
             long offset = node.Offset;
             string what = soft.Message;
             string alone = soft.Alone ?? what;
@@ -269,6 +272,9 @@ internal sealed class BlockLog
         Count++;
         return (position, result);
     }
+
+    private static bool Holds(IReadOnlyList<Node> nodes, Node sought) =>
+        nodes.Any(node => (node.Name == sought.Name && node.Offset == sought.Offset && node.Length == sought.Length) || Holds(node.Children, sought));
 
     // Counts a block as evidence for implicit SBR and PS (CodingTally.IsSbrEvident): one read to its end
     // whose frame is intact; its SBR payload counts where it follows a channel element, readable or not

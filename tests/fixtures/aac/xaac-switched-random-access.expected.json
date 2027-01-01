@@ -1,5 +1,5 @@
 {
- "description": "xaacenc -aot:42 -usac:0 -ccfl_idx:3 -br:32000 -rap:1000 on a synthetic three-second stereo signal (make_usac_fixtures.py: noise, tones and clicks): both cores with a random access point every second, so the 46th access unit is independent and carries two pre-roll access units, the first of the frequency domain core, which the analyzer reports as breaking the syntax. Observed in this file, written by xaacenc of libxaac at commit 2fbadd57bca4: each pre-roll access unit's auLen equals the size of the unit before the independent one (512 bytes), the frequency domain unit reads to its end only with more bytes than that (zero-padded, other such files complete after 10 to 46 more), and the analyzer reads the unit as cut off inside its auLen (ISO/IEC 23003-3 Table 71 and 7.18.2); the other files of this encoder were not examined beyond that; the encoder's output differs from run to run, so this file is committed and the two xaac-switched-cut-preroll files derive from it.",
+ "description": "xaacenc -aot:42 -usac:0 -ccfl_idx:3 -br:32000 -rap:1000 on a synthetic three-second stereo signal (make_usac_fixtures.py: noise, tones and clicks): both cores with a random access point every second, so the 46th access unit is independent and carries two pre-roll access units, the first of the frequency domain core, which the analyzer reports as breaking the syntax. Observed in this file, written by xaacenc of libxaac at commit 2fbadd57bca4: each pre-roll access unit's auLen equals the size of the unit before the independent one (512 bytes), the frequency domain unit reads to its end only with more bytes than that (zero-padded, other such files complete after 10 to 46 more), and the analyzer reads the unit as cut off inside its auLen (ISO/IEC 23003-3 Table 71 and 7.18.2); its access unit 3, the first of the linear prediction core, follows eight short windows and states short_fac_flag 0, where 8.3.5.2 asks for 1 (aac.usac-short-fac-differs); the other files of this encoder were not examined beyond that; the encoder's output differs from run to run, so this file is committed and the two xaac-switched-cut-preroll files derive from it.",
  "encoder": {
   "command": [
    "xaacenc",
@@ -431,6 +431,10 @@
   [
    "aac.usac-preroll-unit-invalid",
    "an audio pre-roll element whose access unit breaks the syntax"
+  ],
+  [
+   "aac.usac-short-fac-differs",
+   "a linear prediction frame whose short_fac_flag does not match the window of the frame before"
   ]
  ],
  "crosscheck": {

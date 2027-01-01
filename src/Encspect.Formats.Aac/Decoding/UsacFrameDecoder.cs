@@ -24,6 +24,9 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
     private const int SbrUnits = 400;
     internal const int HarmonicUnits = 600;
     private const int PrimingPasses = 2;
+
+    // The samples the crossfade of a change of configuration runs over (applyCrossfade, ISO/IEC 23003-3 7.18.3.3), at the output rate whatever the frame length and the SBR ratio.
+    internal const int CrossfadeLength = 128;
     private const int InterTesUnits = 20;
     internal const int PvcUnits = 20;
 
@@ -187,6 +190,13 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
     private long _firstStartPreTaintOffset;
     private bool _isFirst = true;
     private bool _lostBefore;
+
+    // For the crossfade: the access unit that stands for the clause's "unit of all zero samples" (the channel streams of the last unit decoded, silent, with its SBR and MPEG Surround
+    // slots, whose coded values the decoder reads again: those coded across time are added a second time, which in the 128 samples differs from cleared slots by 0.4 LSB of 16 bits at most
+    // (36 switch points), and the first samples the old decoder gives for it. A stream without an audio pre-roll element has no change of configuration.
+    private readonly bool _hasPreRoll;
+    private int[] _silent = [];
+    private readonly float[] _flush;
     private bool _hasDamage;
     private int _untrusted;
 
@@ -364,6 +374,8 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         _hasMps = _mps.Any(m => m is not null);
 
         _sbrPlanar = _isSbr ? new float[_outChannels * _outputLines] : _planar;
+        _hasPreRoll = setup.Elements[0] is { Kind: "EXT", ExtensionType: 3 };
+        _flush = _hasPreRoll ? new float[_outChannels * CrossfadeLength] : [];
         // Only stereoConfigIndex 3 runs SBR behind the upmix, whose hybrid filter then delays the output with it.
         bool isBehindMps = _mps.Any(m => m is not null) && setup.Elements.Any(x => x.StereoConfigIndex == 3);
         _delayed = new DelayedOutput(SbrReach(setup.SbrRatioIndex, _isHarmonic, isBehindMps));
@@ -541,9 +553,14 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         Array.Clear(_preTaint);
         Array.Clear(_isMpsAfterGap);
         Array.Clear(_isMpsAfterFail);
+
+        // Only a decoder that has lost nothing crossfades: after a loss or a failed checksum a change of configuration counts as a gap, so no sample is blended with a state that is not the stream's.
+        bool fades = rebuild && !_isFirst && !follows && _silent.Length > 0 && (record[BlockRecord.UsacRebuild] & BlockRecord.UsacCrossfades) != 0;
+        bool isFlushStartUp = fades && Flush();
         if (primes)
         {
             Reset(record);
+            _isStartUpTainted = isFlushStartUp;
             Array.Fill(_isAtStart, isStart);
             Array.Fill(_isTailLost, follows);
             _sbrGapLeak = 0;
@@ -631,6 +648,19 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
             }
 
             at = end;
+        }
+
+        if (_hasPreRoll)
+        {
+            KeepSilentUnit(record);
+        }
+
+        if (fades)
+        {
+            for (int c = 0; c < _outChannels; c++)
+            {
+                Crossfade(_flush.AsSpan(c * CrossfadeLength, CrossfadeLength), _sbrPlanar.AsSpan(c * _outputLines, CrossfadeLength));
+            }
         }
 
         if (_isPreTainted)
@@ -752,6 +782,97 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         }
 
         return kept;
+    }
+
+    // What the decoder gives for a silent unit before it is rebuilt (FlushDecoder() of ISO/IEC 23003-3 7.18.3.3); the result says whether those samples depend on a filter that was not
+    // known at the start of decoding.
+    private bool Flush()
+    {
+        Charge(_silent, _channels, false);
+        DecodeUnit(_silent, 0, 0, false);
+        _changesAfterWithheld = false;
+        for (int c = 0; c < _outChannels; c++)
+        {
+            _sbrPlanar.AsSpan(c * _outputLines, CrossfadeLength).CopyTo(_flush.AsSpan(c * CrossfadeLength));
+        }
+
+        return _isStartUpTainted;
+    }
+
+    private void KeepSilentUnit(ReadOnlySpan<int> record)
+    {
+        int slots = record[BlockRecord.Slots];
+        int sbrSlots = record[BlockRecord.SbrSlots];
+        int mpsSlots = record[BlockRecord.MpsSlots];
+        int own = 0;
+        while (own < slots && record[(own * BlockRecord.Stride) + BlockRecord.UsacUnit] != 0)
+        {
+            own++;
+        }
+
+        if (own + _channels > slots)
+        {
+            _silent = [];
+            return;
+        }
+
+        int keptSbr = CountOwn(record, slots, sbrSlots, SbrRecord.Unit);
+        int keptMps = CountOwn(record, slots + sbrSlots, mpsSlots, MpsRecord.Unit);
+        int length = (_channels + keptSbr + keptMps) * BlockRecord.Stride;
+        _context.AddWork(length / 4);
+        if (_silent.Length != length)
+        {
+            _silent = new int[length];
+        }
+
+        for (int ch = 0; ch < _channels; ch++)
+        {
+            // Nothing coded: a frequency domain frame of one long window with no band.
+            _silent[(ch * BlockRecord.Stride) + BlockRecord.Kind] = record[((own + ch) * BlockRecord.Stride) + BlockRecord.Kind];
+        }
+
+        _silent[BlockRecord.Slots] = _channels;
+        _silent[BlockRecord.SbrSlots] = keptSbr;
+        _silent[BlockRecord.MpsSlots] = keptMps;
+        int at = _channels;
+        at = CopyOwn(record, slots, sbrSlots, SbrRecord.Unit, at);
+        CopyOwn(record, slots + sbrSlots, mpsSlots, MpsRecord.Unit, at);
+    }
+
+    // The slots of the access unit itself, not of its pre-roll, among count slots from first on.
+    private static int CountOwn(ReadOnlySpan<int> record, int first, int count, int unitField)
+    {
+        int own = 0;
+        for (int s = first; s < first + count; s++)
+        {
+            own += record[(s * BlockRecord.Stride) + unitField] == 0 ? 1 : 0;
+        }
+
+        return own;
+    }
+
+    private int CopyOwn(ReadOnlySpan<int> record, int first, int count, int unitField, int at)
+    {
+        for (int s = first; s < first + count; s++)
+        {
+            if (record[(s * BlockRecord.Stride) + unitField] == 0)
+            {
+                record.Slice(s * BlockRecord.Stride, BlockRecord.Stride).CopyTo(_silent.AsSpan(at++ * BlockRecord.Stride));
+            }
+        }
+
+        return at;
+    }
+
+    // The clause's linear fade over the first CrossfadeLength samples: output = old * (1 - i / 127) + new * (i / 127).
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+    internal static void Crossfade(ReadOnlySpan<float> old, Span<float> output)
+    {
+        for (int i = 0; i < CrossfadeLength; i++)
+        {
+            float weight = i / (float)(CrossfadeLength - 1);
+            output[i] = (old[i] * (1f - weight)) + (output[i] * weight);
+        }
     }
 
     // The first tool of the access unit's SBR data that the decoder does not take, or null: bs_pvc_mode 3, which libxaac does not decode either. The units of an audio pre-roll

@@ -207,13 +207,15 @@ public class UsacLpdWithheldTests
         Assert.EndsWith(", in its stream ID alone.", finding.Message);
     }
 
-    // 6.1.15.2: the configuration extensions after the stream ID need not be compared (here the loudness info), so the running decoder skips the pre-roll as for an unchanged configuration.
+    // 6.1.15.2: the configuration extensions after the stream ID (here the loudness info) need not be compared, so no finding says the configurations differ. The decoder is still rebuilt
+    // there, as libxaac, FDK AAC and FAAC 3.2's decoder do, and decoding starts again from the pre-roll's unknown filter.
     [Fact]
-    public void AChangeAfterTheStreamIdDoesNotRebuildTheDecoder()
+    public void AChangeAfterTheStreamIdRebuildsTheDecoderWithoutAFinding()
     {
-        StreamMeasurements m = Measurements(WithConfigBitChanged(141));
-        Assert.Equal((0L, 0L), (m.WithheldByReason.StartUpFilter, (long)m.Gaps));
-        Assert.DoesNotContain(Analyze(WithConfigBitChanged(141), "xaac-lpd-random-access.m4a").Findings, f => f.Code == "aac.usac-preroll-config-differs");
+        byte[] data = WithConfigBitChanged(141);
+
+        Assert.True(Measurements(data).WithheldByReason.StartUpFilter > 0);
+        Assert.DoesNotContain(Analyze(data, "xaac-lpd-random-access.m4a").Findings, f => f.Code == "aac.usac-preroll-config-differs");
     }
 
     // Two starts in mid-stream: unit 45 carries the cut file's pre-roll unit with another stream ID, unit 60 the same pre-roll unit unchanged, which is another configuration again. The finding
