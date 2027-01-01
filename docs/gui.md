@@ -28,7 +28,8 @@ What the columns show:
 - of the file: its folder below the opened one, its size (in steps of 1,000, with the exact bytes in the tooltip) and the time it was last modified;
 - of the first audio stream: coding class, samples, lost samples, compression ratio (where the report states one: not for PCM, DTS-HD Master Audio or most lossy codings), object audio, correction file, extension bitstream, processor and lossy part; and the number of streams;
 - what the file states about its gain and loudness: track and album gain with their reference, peak, true peak, integrated loudness, loudness range and dialogue level;
-- from the file's tags: title, artist, album, album artist, composer, genre, track, disc and year, and Tag Differences ([Tag columns](#tag-columns)).
+- from the file's tags: title, artist, album, album artist, composer, genre, track, disc and year, and Tag Differences ([Tag columns](#tag-columns));
+- from the decoded audio: Verified, the loudness, level, spectrum, clipping, silence and low-bits figures, and Decoded on ([Decoded figures](#decoded-figures)).
 
 - **Name:** its tooltip has the full text. With Include Subfolders a narrow column shortens the folders first, not the file name.
 - **Columns window** (View, Columns…, or the menu of a column header):
@@ -109,6 +110,31 @@ Each column shows one value over all of a file's tags.
 - **Text from a tag** is shown as one line: control characters and line breaks become spaces, the characters that override the direction of text are removed (right-to-left text itself is kept), and a value past 256 characters is cut and ends with "…". A field keeps at most 64 values of one tag.
 - **Exported,** the columns hold the value shown, without "≠"; Tag Differences says which fields differ.
 
+## Decoded figures
+
+The list analyzes the structure of its files and does not decode their audio. The decoded columns, in the Columns window under "Decoded Audio", are empty until a file is decoded with **Decode Again** in the menu of its row. The command is dimmed while the file is not analyzed yet or is being decoded.
+
+- **What it does:** analyzes the file again with decoding and every measurement on. The decoded figures are those of the first audio stream; Verified is about all audio streams. Opening a file's detail window or its Decode Audio does not fill the columns.
+- **While it runs** the Verified cell reads "…". Up to as many files are decoded at once as are analyzed at once; there is no command to stop one. Opening another folder, Refresh and Clear Summary Cache drop the results.
+- **Verified** is about checksums, never about the audio's quality or origin:
+
+| Cell | Meaning |
+|---|---|
+| No | a stored checksum differs |
+| Unknown | checksums are stored, but not all were compared, or none covers all of the audio |
+| No checksum | the stream stores none, as most lossy files |
+| Yes | every stored checksum holds, and one covers all of the audio |
+| Not decoded | no decoder for this coding, or the stream cannot be decoded; sorts last |
+| Not read | the file could not be read; the tooltip says why |
+| Changed while it was read | the file changed during the decoding, so the result was dropped |
+
+- **Tooltips:** Verified has the sentence of the report, and when it was decoded and by which version.
+- **"none":** the figure does not exist, such as the loudness of a stream too short for it, and the tooltip says why. It sorts after the figures.
+- **"\*":** the figure covers only part of the audio, where samples were lost or withheld or decoding stopped early. The tooltip says how much and why.
+- **Findings** include what decoding found, so a checksum that differs shows among them.
+- **Kept over a restart and an update:** the figures are stored in `decoded.bin` beside the summary cache, until the file or a companion file changes (its size, time, ID or first and last 64 KiB). An update of Encspect keeps them; Decoded on says when each was made, and by which version. A change in the middle of a file that leaves all of these alone is not seen, so Decode Again is the way to check a file once more.
+- **Not stored:** waveforms and spectrograms. The detail window makes them again from the file.
+
 ## Export List
 
 File, Export List writes the list as CSV, through a save dialog. It has two entries:
@@ -144,9 +170,9 @@ Only the other files are analyzed.
   - macOS: `~/Library/Caches/Encspect`
   - elsewhere: `~/.cache/Encspect`, or under `$XDG_CACHE_HOME`
 - **Size:** it keeps the 150,000 files used most recently.
-- **Refreshing:** View, Refresh (F5, Cmd+R on macOS) lists the folder again. View, Clear Summary Cache empties the cache and analyzes the folder from scratch.
+- **Refreshing:** View, Refresh (F5, Cmd+R on macOS) lists the folder again. View, Clear Summary Cache empties the cache and the decoded figures, and analyzes the folder from scratch.
 - **Companion files:** an entry holds, for each companion the report lists (`Report.Companions` and the pairing's source), its path and, where it was found, its size, last-write time, file ID and first and last 64 KiB, or that it was absent. A correction file added, removed or changed beside the file then analyzes it again, and the key needs no knowledge of the formats. The companion is fingerprinted just after the analysis; when its presence or size differs from what the report saw, or it was written after the analysis started (with 2 seconds' allowance), the summary is not cached, so the next visit analyzes the file again.
-- **Scope:** the detail window never uses the cache, and the CLI keeps none.
+- **Scope:** the detail window never uses the cache, and the CLI keeps none. The [decoded figures](#decoded-figures) have a store of their own, with the same mechanics.
 - **Why the key has a hash:** the hash of the first and last 64 KiB catches taggers that rewrite tags and keep the time. A hash of the whole file would cost as much reading as the analysis.
 - **The file ID** is the volume serial number and file index from `GetFileInformationByHandle` on Windows, and the device and inode on Linux (`statx`, whose struct is the same on every architecture) and macOS (`fstat`, `fstat$INODE64` on x64), called on the open file through the C library the process has loaded, never through private .NET APIs. FreeBSD and other systems have none, and the other parts of the key carry on without it.
 - **The build** is the host's informational version, which names the commit, plus the module version IDs of the host's, the parsers' and the GUI's assemblies (the GUI derives parts of the summary). A deterministic build changes them exactly when their code changes, so uncommitted changes miss the cache too.
@@ -196,7 +222,7 @@ Only the other files are analyzed.
   - "Decode Audio" in the header decodes the audio of the file shown, compares those checksums and measures the audio (the panels under "Audio" in the Graphs tab, below). It is one command and one decode: the command line's `--verify` and `--measure` and the GUI's command run the same decode.
   - **Enabled** where some stream's verification says that decoding was not asked for, which every stream of a coding with a decoder says, with checksums (FLAC, WavPack, Monkey's Audio, TrueHD) or without (WAV, Wave64, AIFF and ALAC, whose decoding is for the measurements). It analyzes the file again with decoding, which reads all of it and takes longer than the analysis.
   - The file stays on screen while it runs, with the progress bar, and "Stop" in its place ends it and leaves the analysis as it was. When it ends the new analysis replaces the old, keeping the selected node, and the line shows the verdict.
-  - A refresh, or analyzing the file as another format, keeps decoding for the file shown. The file shown stays on screen while it runs, with the progress bar and "Stop", as for Decode Audio, and stopping leaves the analysis that was shown; when it ends the new analysis replaces the old, as every reload does. A reload that cannot read the file says "Not analyzed: …" and keeps the analysis. Showing another file drops the request. On macOS the command is File, Decode Audio, which is dimmed where there is nothing to decode or a decode is running, and File, Stop Decoding is enabled only while one runs. Only the detail window decodes: the file list and the summary cache never do, so a list's verdict comes from coded data alone.
+  - A refresh, or analyzing the file as another format, keeps decoding for the file shown. The file shown stays on screen while it runs, with the progress bar and "Stop", as for Decode Audio, and stopping leaves the analysis that was shown; when it ends the new analysis replaces the old, as every reload does. A reload that cannot read the file says "Not analyzed: …" and keeps the analysis. Showing another file drops the request. On macOS the command is File, Decode Audio, which is dimmed where there is nothing to decode or a decode is running, and File, Stop Decoding is enabled only while one runs. Decode Audio fills nothing in the file list; that is [Decode Again](#decoded-figures).
   - A failure to decode (a file that went away, for instance) shows as "Not decoded: …" next to the buttons and leaves the analysis as it was.
 - **Findings:** can be filtered by severity. Selecting a finding selects its node.
 - **Copy from a context menu:** the right-click menus put plain text on the clipboard.

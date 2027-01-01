@@ -489,3 +489,11 @@ Taken in the headless tests, with software drawing, on a busy 4-core Linux machi
 
 - **100,000 rows** in the headless GUI: sorting by one text column takes 0.66 s, adding a second, numeric column 0.4 s, and 100 rows arriving in a sorted list 3 ms.
 - **Rules added while building:** the "2" stands under the arrow, within its width, so no header needs more room; a removed column leaves the sort and the other one stays; View, Then by is the second column's submenu; the sort is still not saved between sessions.
+
+## Measured in step 5
+
+- **Rules added while building:**
+  - the cache stores the coverage as the sentence the tooltip shows, not as counts of covered and missing samples;
+  - Decode Again also runs the analysis without decoding first, so the row shows the file as it is now and the findings that decoding adds can be told apart;
+  - at most as many files are decoded at once as are analyzed at once, and one decoding cannot be stopped; another folder, Refresh and Clear Summary Cache drop the results;
+  - the detail window's Decode Audio does not fill the cache: it never uses it.
