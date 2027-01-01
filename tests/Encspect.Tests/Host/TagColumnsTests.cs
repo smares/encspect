@@ -246,6 +246,81 @@ public class TagColumnsTests
         Assert.Equal("Café", TagFieldList.Decode([.. "Caf"u8, 0xE9], isCut: true));
     }
 
+    // A Tag about the only audio track is the file's, as ffmpeg's muxer writes a stream's tags; with two, neither track's is.
+    [Theory]
+    [InlineData(1, "Track Title", "Track Album", "3")]
+    [InlineData(2, null, null, null)]
+    public void Matroska_tags_of_the_only_audio_track_are_the_files(int audioTracks, string? title, string? album, string? track)
+    {
+        static byte[] Simple(string name, string value) => MatroskaBuilder.Element(0x67C8, MatroskaBuilder.Text(0x45A3, name), MatroskaBuilder.Text(0x4487, value));
+        byte[] tracks = MatroskaBuilder.Element(0x1654AE6B, [.. Enumerable.Range(1, audioTracks).Select(i => MatroskaBuilder.OpusTrack((uint)i))]);
+        byte[] tag = MatroskaBuilder.Element(0x7373, MatroskaBuilder.Element(0x63C0, MatroskaBuilder.Unsigned(0x63C5, 1)),
+            Simple("TITLE", "Track Title"), Simple("ALBUM", "Track Album"), Simple("PART_NUMBER", "3"));
+        ReportSummary summary = Of(MatroskaBuilder.File(MatroskaBuilder.Info(), MatroskaBuilder.Element(0x1254C367, tag), tracks));
+
+        Assert.Equal(title, Value(summary, "title"));
+        Assert.Equal(album, Value(summary, "album"));
+        Assert.Equal(track, Value(summary, "track"));
+    }
+
+    [Fact]
+    public void Vorbis_totals_stand_behind_their_numbers()
+    {
+        static byte[] Comment(string text) => [.. BitConverter.GetBytes(text.Length), .. Encoding.UTF8.GetBytes(text)];
+        string[] comments = ["TRACKNUMBER=3", "TRACKTOTAL=12", "TOTALDISCS=2", "DISCNUMBER=1"];
+        byte[] block = [.. Comment("v"), .. BitConverter.GetBytes(comments.Length), .. comments.SelectMany(Comment)];
+        ReportSummary summary = Of(FlacBuilder.Concat(FlacBuilder.Marker, FlacBuilder.Block(0, FlacBuilder.StreamInfo(4096, 44100, 2, 16, 0)), FlacBuilder.Block(4, block, isLast: true)));
+
+        Assert.Equal("3/12", Value(summary, "track"));
+        Assert.Equal("1/2", Value(summary, "disc"));
+    }
+
+    [Fact]
+    public void Ape_items_that_ffmpeg_writes_are_read()
+    {
+        static byte[] Item(string key, string value) => [.. BitConverter.GetBytes(value.Length), 0, 0, 0, 0, .. Encoding.ASCII.GetBytes(key), 0, .. Encoding.ASCII.GetBytes(value)];
+        byte[] items = [.. Item("album_artist", "Them"), .. Item("date", "2004")];
+        byte[] footer = [.. "APETAGEX"u8, .. BitConverter.GetBytes(2000), .. BitConverter.GetBytes(items.Length + 32), .. BitConverter.GetBytes(2), .. new byte[12]];
+        ReportSummary summary = Of([.. new byte[200], .. items, .. footer]);
+
+        Assert.Equal("Them", Value(summary, "album-artist"));
+        Assert.Equal("2004", Value(summary, "year"));
+    }
+
+    [Fact]
+    public void Riff_info_track_is_read_from_iprt()
+    {
+        static byte[] Chunk(string id, byte[] body) => [.. Encoding.ASCII.GetBytes(id), .. BitConverter.GetBytes(body.Length), .. body, .. new byte[body.Length % 2]];
+        byte[] format = [1, 0, 1, 0, 0x44, 0xAC, 0, 0, 0x88, 0x58, 1, 0, 2, 0, 16, 0];
+        byte[] body = [.. "WAVE"u8, .. Chunk("fmt ", format), .. Chunk("data", new byte[8]), .. Chunk("LIST", [.. "INFO"u8, .. Chunk("IPRT", [.. "3/12"u8, 0])])];
+
+        Assert.Equal("3/12", Value(Of(Chunk("RIFF", body)), "track"));
+    }
+
+    [Fact]
+    public void Mp4_metadata_of_a_track_and_a_value_cut_short_are_not_the_files()
+    {
+        static byte[] Udta(params byte[][] items) => Mp4Builder.Box("udta",
+            Mp4Builder.FullBox("meta", Mp4Builder.FullBox("hdlr", new byte[4], "mdir"u8.ToArray(), new byte[13]), Mp4Builder.Box("ilst", items)));
+        // The types of Apple's items start with the byte 0xA9, which the builder's ASCII does not write.
+        static byte[] Item(string type, byte[] data)
+        {
+            byte[] box = Mp4Builder.Box("x" + type, data);
+            box[4] = 0xA9;
+            return box;
+        }
+
+        byte[] whole = Mp4Builder.Box("data", Mp4Builder.U32(1), new byte[4], "Song"u8.ToArray());
+        byte[] cut = [.. Mp4Builder.U32(whole.Length + 40), .. whole[4..]];
+        byte[] trak = Mp4Builder.Box("trak", Udta(Item("ART", whole)));
+
+        ReportSummary summary = Of(Mp4Builder.Join(Mp4Builder.Ftyp(), Mp4Builder.Box("moov", Mp4Builder.Mvhd(), trak, Udta(Item("alb", whole), Item("nam", cut)))));
+
+        Assert.Equal("Song", Value(summary, "album"));
+        Assert.Null(Value(summary, "artist"));
+        Assert.Null(Value(summary, "title"));
+    }
+
     private static Node Node() => new("Text", 0, 1);
 
     private static TagField Field(TagFieldKind kind, string text, string carrier, bool isFull = false) => new(kind, text, carrier, Node()) { IsFull = isFull };

@@ -62,6 +62,23 @@ public sealed class TagFieldList(int limit = TagFieldList.MaxPerTag)
         }
     }
 
+    // A total that a tag states apart from its number, as Vorbis comments do, is written behind the number.
+    public void SetTotal(TagFieldKind kind, string? total)
+    {
+        if (total is not { Length: > 0 and <= 9 } || total.AsSpan().IndexOfAnyExceptInRange('0', '9') >= 0)
+        {
+            return;
+        }
+
+        for (int i = 0; i < _items.Count; i++)
+        {
+            if (_items[i] is { } field && field.Kind == kind && field.Text.AsSpan().IndexOfAnyExceptInRange('0', '9') < 0)
+            {
+                _items[i] = field with { Text = $"{field.Text}/{total}" };
+            }
+        }
+    }
+
     // The text of a field whose encoding its format does not state (ID3v1, RIFF INFO, AIFF): up to the first zero byte, as UTF-8 where it is that,
     // else as Windows-1252, which is ISO-8859-1 but for the bytes 0x80 to 0x9F. isCut says the bytes may be the start of a longer value, so a
     // UTF-8 character split at the end is dropped.

@@ -881,7 +881,8 @@ internal static class Chunks
             "Artist Chunk" => TagFieldKind.Artist,
             "Product Chunk" => TagFieldKind.Album,
             "Genre Chunk" => TagFieldKind.Genre,
-            "'ITRK' Chunk" => TagFieldKind.Track,
+            // IPRT is where ffmpeg writes the track.
+            "'ITRK' Chunk" or "'IPRT' Chunk" => TagFieldKind.Track,
             "Creation Date Chunk" => TagFieldKind.Year,
             _ => null,
         };
