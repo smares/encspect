@@ -196,7 +196,8 @@ public sealed partial class Mp4Parser
         if (state.CurrentEntry is { BaseChannels: null } entry)
         {
             entry.BaseChannels = baseChannels ?? layout?.Count;
-            entry.BaseLayout = layout is not null && layout.Count == entry.BaseChannels ? layout : null;
+            // In the codec's own order the positions of the channels are not known, so neither is which of them is the LFE channel.
+            entry.BaseLayout = isInListedOrder && layout is not null && layout.Count == entry.BaseChannels ? layout : null;
         }
 
         Stated(state, node, layout, "chnl", isInListedOrder);

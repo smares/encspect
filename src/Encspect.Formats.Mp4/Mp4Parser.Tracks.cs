@@ -367,7 +367,7 @@ public sealed partial class Mp4Parser
             IsBigEndian = found.IsBigEndian,
             ContainerBits = found.Bits,
             SampleRate = (int)Math.Min(Math.Max(Math.Round(entry.SampleRate), 0), int.MaxValue),
-            ChannelLayout = entry.Layout is { } speakers && speakers.Count == channels ? speakers : null,
+            ChannelLayout = entry.Layout is { } speakers && speakers.Count == channels && entry.IsLayoutInListedOrder ? speakers : null,
         };
     }
 

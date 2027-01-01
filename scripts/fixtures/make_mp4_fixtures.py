@@ -996,6 +996,18 @@ def route_fixtures():
             "faad": "faad2 reads AAC only.", "ffprobe_packets": "the samples are not whole sample frames", "ffprobe_streams": "ffmpeg lists the sample entry's figures; the bytes after the frames are no part of them",
             "mediainfo": "MediaInfo reports 96 samples and 0.012 s for this track, from its two table samples of 100 and 1 time units, where the analyzer counts the 100 sample frames the bytes hold"}}}))
 
+    # PCM 5.1 whose chnl box of version 1 says the channels lie in the codec's default order, which states no position for any of them, and a dmix box whose coefficients so stay codes.
+    frames = b"".join(struct.pack("<6h", *((i * (c + 1) * 100) % 16000 - 8000 for c in range(6))) for i in range(100))
+    ordered = audio_entry(b"ipcm", 6, 16, u32(8000 << 16), pcmc, chnl_v1(defined=6, order=1, omitted=0, base=6), dmix([(2, 1, [(0, 15, 6, 10, 15, 0), (15, 0, 6, 15, 10, 0)])]))
+    data, records, offsets = movie([Track(1, [frames[i:i + 120] for i in range(0, len(frames), 120)], 8000, 6, ordered, durations=[10] * 10, chunk=2)])
+    out.append(("chnl-v1-codec-order-pcm", data, {
+        "description": "16-bit PCM of six channels with a chnl box of version 1 that gives ChannelConfiguration 6 in the codec's default order, so no channel layout is stated for the stream, and a dmix box of "
+        "version 0, whose coefficients are shown as codes.",
+        "length": len(data), "format": "MP4", "boxes": boxes_of(records, len(data)), "streams": [stream("PCM", 8000, 6, "6 channels", 100)], "units": [],
+        "fields": {"MP4/moov/trak/mdia/minf/stbl/stsd/ipcm/dmix/Downmix/Coefficients": "channel 1: code 0, code 15, code 6, code 10, code 15, code 0"}, "findings": [],
+        "crosscheck": {"ffprobe": False, "mp4box": False, "faad": None, "skip": {
+            "faad": "faad2 reads AAC only.", "ffprobe": "FFmpeg 8.0.1 does not open a file with a chnl box of version 1.", "mp4box": "MP4Box 2.2 does not know the dmix box, so its box list lacks it."}}}))
+
     # An ID3v2 tag in front of a file whose chunk offsets still count from where the MP4 data began.
     track = Track(1, [pcm[i:i + 40] for i in range(0, len(pcm), 40)], 8000, 2, entry, durations=[10] * 10, chunk=2)
     data, records, _ = movie([track])
