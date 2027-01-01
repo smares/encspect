@@ -1,0 +1,76 @@
+{
+ "description": "Eight frames of a 6.1 stream, the fourth with a damaged XCh sync word: one stream, and that frame is not decoded.",
+ "length": 4448,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   556
+  ],
+  [
+   556,
+   556
+  ],
+  [
+   1112,
+   556
+  ],
+  [
+   1668,
+   556
+  ],
+  [
+   2224,
+   556
+  ],
+  [
+   2780,
+   556
+  ],
+  [
+   3336,
+   556
+  ],
+  [
+   3892,
+   556
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS-ES",
+   "sample_rate": 48000,
+   "channels": 7,
+   "channel_mode": "3/2",
+   "channel_layout": [
+    "front center",
+    "front left",
+    "front right",
+    "side left",
+    "side right",
+    "back center",
+    "LFE"
+   ],
+   "samples": 8192,
+   "is_vbr": false
+  }
+ ],
+ "fields": {},
+ "findings": [
+  [
+   "dts.extension-missing",
+   "XCh"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": false,
+  "decode": false,
+  "libdca": false,
+  "skip": {
+   "ffprobe": "ffmpeg and libdca go on without the XCh channel of a damaged frame.",
+   "decode": "ffmpeg and libdca go on without the XCh channel of a damaged frame.",
+   "libdca": "ffmpeg and libdca go on without the XCh channel of a damaged frame."
+  }
+ }
+}
