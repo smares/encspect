@@ -139,7 +139,7 @@ internal sealed partial class DtsAnalysis
     // which is what the stream's rate is made of.
     private bool CanAdd(CoreExtension extension, UnitFacts facts, byte[]? packed) => extension switch
     {
-        CoreExtension.Xch => CanReadXch(facts, packed),
+        CoreExtension.Xch => CanReadXch(facts, packed, out _),
         CoreExtension.X96 => facts.X96 is not null,
         _ => false,
     };
@@ -166,15 +166,17 @@ internal sealed partial class DtsAnalysis
     }
 
     // Whether the frame's XCh can be read to its end: the choice of the session waits for such a frame, not for its sync word alone.
-    private bool CanReadXch(UnitFacts facts, byte[]? packed)
+    private bool CanReadXch(UnitFacts facts, byte[]? packed, out bool isCoreRead)
     {
-        if (packed is null || facts.Audio is not { } audio || facts.CoreDataEnd <= facts.CoreDataStart || facts.XchAudio is not { Channels: 1 } xch)
+        isCoreRead = false;
+        if (packed is null || facts.Audio is not { } audio || facts.CoreDataEnd <= facts.CoreDataStart)
         {
             return false;
         }
 
         SubframeWalk core = _walker.Walk(packed, facts.CoreDataStart, facts.CoreDataEnd, audio, default, audio.Channels, Cancellation);
-        return core.IsComplete && core.Samples == audio.Blocks
+        isCoreRead = core.IsComplete && core.Samples == audio.Blocks;
+        return isCoreRead && facts.XchAudio is { Channels: 1 } xch
             && _walker.WalkExtension(packed, facts.XchDataStart, facts.XchDataEnd, audio.With(xch), default, audio.Channels, Cancellation).IsComplete;
     }
 

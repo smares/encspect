@@ -75,10 +75,11 @@ internal sealed partial class DtsAnalysis
             }
 
             // Only sets that take the center surround need XCh's frames.
-            bool lacksXch = asset is not null && XllSupport.UsesCenter(core, asset.XllSets) && !CanReadXch(facts, packed);
+            bool isCoreRead = true;
+            bool lacksXch = asset is not null && XllSupport.UsesCenter(core, asset.XllSets) && !CanReadXch(facts, packed, out isCoreRead);
             if ((!isReadable || lacksXch) && stream.Passed.Count < MaxWaitingUnits)
             {
-                Pass(isReadable);
+                Pass(isReadable, !isCoreRead);
                 return;
             }
 
@@ -94,7 +95,7 @@ internal sealed partial class DtsAnalysis
 
         if (!isReadable)
         {
-            Pass(false);
+            Pass(false, false);
             return;
         }
 
@@ -102,11 +103,12 @@ internal sealed partial class DtsAnalysis
             ? XllFeed.Decoding(_context, StreamNode(region, layout), asset!.XllSets, asset.SpeakerMask, null)
             : XllFeed.Refused(_context, StreamNode(region, layout), asset!.XllSets.Sum(s => s.Channels), reason));
 
-        void Pass(bool lacksXchAlone)
+        // A unit whose core frame cannot be read is lost for that, as in a running session, which its subframes' finding says, and is counted under no reason here.
+        void Pass(bool lacksXchAlone, bool isCoreLost)
         {
             stream.UnreadUnits++;
             stream.UnreadFacts = facts;
-            if (layout.IsCut || layout.IsTruncated)
+            if (layout.IsCut || layout.IsTruncated || (lacksXchAlone && isCoreLost))
             {
                 return;
             }

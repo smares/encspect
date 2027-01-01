@@ -381,6 +381,20 @@ public partial class MeasuredBoundTests(ITestOutputHelper output)
         Assert.Equal((0.0, 0L), (outcome.LargestInStep, outcome.Uncompared));
     }
 
+    // The center surround's history is still unknown in units that do not take it, and the unit that takes it next does not predict it: its filter's history is wrong all
+    // the same, and nothing of it is measured.
+    [Fact]
+    public void WhatIsMeasuredWhereTheCenterSurroundIsTakenUpAgainIsTheUndamagedDecode()
+    {
+        string path = Path.Combine(Fixtures.FixtureDirectory, "dts/xll-coded/core-residual-6-1-center-turns.dts");
+        byte[] data = File.ReadAllBytes(path);
+        var bench = new DamageBench(path, data, "dts-xll") { Bits = [XchSyncBit(data, 6)] };
+
+        DamageOutcome outcome = bench.Apply(new Damage(DamageKind.FlippedUnit, 6, 0));
+
+        Assert.Equal((0.0, 0L), (outcome.LargestInStep, outcome.Uncompared));
+    }
+
     // The first bit of the unit's XCh synchronization word, counted from its core synchronization word.
     private static long XchSyncBit(byte[] data, int unit) => 8L * data.AsSpan(CoreStart(data, unit)).IndexOf(new byte[] { 0x5A, 0x5A, 0x5A, 0x5A });
 

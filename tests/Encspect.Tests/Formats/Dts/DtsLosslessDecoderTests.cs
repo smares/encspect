@@ -463,6 +463,22 @@ public class DtsLosslessDecoderTests
         Assert.DoesNotContain(report.Findings, f => f.Message.Contains("XCh extension is missing", StringComparison.Ordinal));
     }
 
+    // Nor while the choice of the decoder waits for XCh: of the two units without a session, only the one whose core was read is said to lack it.
+    [Fact]
+    public void ADamagedCoreIsNotCountedAsALostXchWhileTheChoiceWaits()
+    {
+        const string name = "dts/xll-coded/core-residual-6-1-long.dts";
+        byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, name));
+        data.AsSpan(CoreStart(data, 0) + 24, 16).Fill(0xFF);
+        int core = CoreStart(data, 1);
+        data[core + data.AsSpan(core).IndexOf(new byte[] { 0x5A, 0x5A, 0x5A, 0x5A })] = 0;
+
+        (Report report, _) = Decode(name, data);
+
+        Finding finding = Assert.Single(report.Findings, f => f.Code == "dts.lossless-not-decoded");
+        Assert.StartsWith("A lossless frame is", finding.Message, StringComparison.Ordinal);
+    }
+
     private static int CoreStart(byte[] data, int unit) =>
         Enumerable.Range(0, data.Length - 3).Where(i => data.AsSpan(i, 4).SequenceEqual(new byte[] { 0x7F, 0xFE, 0x80, 0x01 })).ElementAt(unit);
 

@@ -6,15 +6,15 @@ A topic folder of `dts`; its scripts are those of that format.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_dts_fixtures.py`, `dts_lossless_fixtures.py`, `dts_xll_fixtures.py`, `dts_xll_encoder.py`, `make_external_dts_fixtures.py`.
 
-- Fixtures: 88.
-- With a manifest: 88, of which without a description: 0.
+- Fixtures: 89.
+- With a manifest: 89, of which without a description: 0.
 - Without a manifest: 0.
 
 Parent folder: [`dts`](../README.md).
 
 Back to the [index of the folders](../../README.md).
 
-## Origin not recorded (88)
+## Origin not recorded (89)
 
 - [`16-bit-in-16.dts`](16-bit-in-16.dts): DTS; origin not recorded.
   - Three units of a stereo set of 16 bits stored in 16, at 44100 Hz.
@@ -103,6 +103,9 @@ Back to the [index of the folders](../../README.md).
 - [`core-residual-6-1-center-alone.dts`](core-residual-6-1-center-alone.dts): DTS; origin not recorded.
   - Twenty units like core-residual-6-1-long whose center surround is coded as it is, without the core.
   - Alongside: [manifest](core-residual-6-1-center-alone.expected.json), [report](core-residual-6-1-center-alone.report.json).
+- [`core-residual-6-1-center-turns.dts`](core-residual-6-1-center-turns.dts): DTS; origin not recorded.
+  - Twenty units like core-residual-6-1-long of which the ninth and the tenth code the center surround as it is, without the core, and the eleventh codes it against a core that does not predict it.
+  - Alongside: [manifest](core-residual-6-1-center-turns.expected.json).
 - [`core-residual-6-1-long.dts`](core-residual-6-1-long.dts): DTS; origin not recorded.
   - Twenty units of a 6.1 core frame with XCh, subband prediction in every subband of most of them, and a lossless 6.1 set coded against it.
   - Alongside: [manifest](core-residual-6-1-long.expected.json), [report](core-residual-6-1-long.report.json).
