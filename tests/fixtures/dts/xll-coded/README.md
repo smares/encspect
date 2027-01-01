@@ -6,15 +6,15 @@ A topic folder of `dts`; its scripts are those of that format.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_dts_fixtures.py`, `dts_lossless_fixtures.py`, `dts_xll_fixtures.py`, `dts_xll_encoder.py`, `make_external_dts_fixtures.py`.
 
-- Fixtures: 83.
-- With a manifest: 83, of which without a description: 0.
+- Fixtures: 84.
+- With a manifest: 84, of which without a description: 0.
 - Without a manifest: 0.
 
 Parent folder: [`dts`](../README.md).
 
 Back to the [index of the folders](../../README.md).
 
-## Origin not recorded (83)
+## Origin not recorded (84)
 
 - [`16-bit-in-16.dts`](16-bit-in-16.dts): DTS; origin not recorded.
   - Three units of a stereo set of 16 bits stored in 16, at 44100 Hz.
@@ -55,6 +55,9 @@ Back to the [index of the folders](../../README.md).
 - [`beside-core.dts`](beside-core.dts): DTS; origin not recorded.
   - Three units of a stereo core frame and a lossless set whose channels are all coded without the core.
   - Alongside: [manifest](beside-core.expected.json), [report](beside-core.report.json).
+- [`beside-x96-core.dts`](beside-x96-core.dts): DTS; origin not recorded.
+  - Three units of a stereo core frame with X96 and a lossless set of 48 kHz whose channels are all coded without the core: the decoded samples are at 48 kHz.
+  - Alongside: [manifest](beside-x96-core.expected.json), [report](beside-x96-core.report.json).
 - [`beside-xch-core.dts`](beside-xch-core.dts): DTS; origin not recorded.
   - Six units of a lossless 6.1 set beside a 6.1 core with XCh.
   - Alongside: [manifest](beside-xch-core.expected.json), [report](beside-xch-core.report.json).

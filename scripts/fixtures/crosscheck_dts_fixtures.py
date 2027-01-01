@@ -393,6 +393,9 @@ MEDIAINFO_READS_OTHERWISE["xll-future-version"] = dict.fromkeys(
 MEDIAINFO_READS_OTHERWISE["headers-damaged-all-beside-core"] = dict.fromkeys(
     MIXED, CORE_ONLY.format(why="every lossless common header of this file fails its CRC-16, which the analyzer reports as dts.crc-mismatch and still names the stream from the "
                                  "asset descriptor's component mask (" + MEASURED + ")"))
+MEDIAINFO_READS_OTHERWISE["beside-x96-core"] = dict.fromkeys(["sampling rate", "samples per frame", "bitrate"],
+    "MediaInfo reports the lossless sets' 48 kHz and their frames of 512 samples, and no bitrate beside the core's open rate; the analyzer's layout of the stream is the same, and it names the 96 kHz "
+    "of the core's X96 as the extension's sampling frequency, from which the expected values here are taken (" + MEASURED + ")")
 MEDIAINFO_READS_OTHERWISE["xll-lt-rt"] = {"channel layout": "MediaInfo reads the channel mask of a lossless channel set only where each channel feeds a loudspeaker (File_Dts.cpp, XLL(): "
                                                           "One2OneMapChannels2Speakers), so it gives an Lt/Rt asset no channel layout (measured with MediaInfo 26.01)"}
 MEDIAINFO_READS_OTHERWISE["xll-x-imax-d1"] = dict.fromkeys(

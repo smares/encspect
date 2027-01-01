@@ -393,6 +393,11 @@ def build(api):
     # A core beside sets whose residual flags are 1: the core is not needed.
     coded("beside-core", "Three units of a stereo core frame and a lossless set whose channels are all coded without the core.", lambda u: [stereo(u)], core=True)
 
+    # The core's X96 doubles the core's sampling frequency, which the samples of sets coded without the core do not depend on.
+    extension = m.x96(p=m.defaults(amode=2, nch=2), ssc=[2], highres=1, nch=2, content=dict(highres=1, start=27, end=[44, 44], joinx=[0, 0], shuff=[0, 0], bhuff=[0, 0], seed=1))
+    coded("beside-x96-core", "Three units of a stereo core frame with X96 and a lossless set of 48 kHz whose channels are all coded without the core: the decoded samples are at 48 kHz.",
+          lambda u: [stereo(u)], core=lambda u: m.core_frame(coded=True, seed=1 + u, rate=29, ext_id=2, ext=1, extensions=[extension], ssc=[2], nblks=15), core_channels=2)
+
     # What the analyzer's decoder does not decode (docs/design/dts-xll-decoding.md, "What step 1 refuses"), of the reasons no other fixture gives.
     refused = "ffmpeg refuses the frames"
     coded("residual-coded", "Three units without a core whose lossless set states that its channels are coded against a core.", lambda u: [stereo(u, residual=0)], md5=False,
