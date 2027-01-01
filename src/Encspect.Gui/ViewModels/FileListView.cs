@@ -6,15 +6,16 @@ using Encspect.Host;
 
 namespace Encspect.Gui.ViewModels;
 
-// The file list as the grid shows it: the rows that pass the filter, in the order of the column the user sorted by. It is the grid's items source
+// The file list as the grid shows it: the rows that pass the filter, in the order of the column the user sorted by and, among equal values, of a second one. It is the grid's items source
 // and reads as a plain list, for the previous and next files and the count of hidden files. A column sorts by the typed figure behind its text, so
-// durations and bitrates sort as numbers, and equal figures keep the files' paths' order, so the order of a sorted list is always the same.
+// durations and bitrates sort as numbers, and rows equal in every sorted column keep the files' paths' order, so the order of a sorted list is always the same.
 public sealed class FileListView : IList, IEnumerable<FileRow>, INotifyCollectionChanged
 {
     private readonly ObservableCollection<FileRow> _rows;
     private readonly Func<FileRow, bool> _filter;
     private readonly List<FileRow> _shown = [];
     private SummaryColumn? _column;
+    private SummaryColumn? _secondColumn;
 
     public FileListView(ObservableCollection<FileRow> rows, Func<FileRow, bool> filter)
     {
@@ -25,7 +26,7 @@ public sealed class FileListView : IList, IEnumerable<FileRow>, INotifyCollectio
 
     public event NotifyCollectionChangedEventHandler? CollectionChanged;
 
-    // Raised when the sorted column or its direction changes.
+    // Raised when a sorted column or its direction changes.
     public event Action? SortChanged;
 
     // True while a refresh moves rows around: the grid's selection says nothing then.
@@ -42,7 +43,8 @@ public sealed class FileListView : IList, IEnumerable<FileRow>, INotifyCollectio
     // The column the list is sorted by, as its ID, with the direction; null while the files stand in the order they were listed.
     public (string Key, ListSortDirection Direction)? Sort { get; private set; }
 
-    public string? SortKey => Sort?.Key;
+    // The column that orders the rows equal in the first one; never set without a first, and never the same column.
+    public (string Key, ListSortDirection Direction)? SecondSort { get; private set; }
 
     public FileRow GetItemAt(int index) => _shown[index];
 
@@ -51,26 +53,70 @@ public sealed class FileListView : IList, IEnumerable<FileRow>, INotifyCollectio
     public bool Contains(FileRow row) => _shown.Contains(row);
 
     // Sorts by the column with the ID, by its figure or text; empty cells last in both directions, and equal values in the order of the files' paths.
-    public void SortBy(string key, ListSortDirection direction)
+    // A second column stays only while the first stays the same one.
+    public void SortBy(string key, ListSortDirection direction) =>
+        Set((key, direction), Sort?.Key == key ? SecondSort : null);
+
+    // Orders the rows equal in the sorted column by a second one, which needs a sorted column other than it.
+    public void ThenBy(string key, ListSortDirection direction) => Set(Sort, (key, direction));
+
+    public void ClearSecondSort() => Set(Sort, null);
+
+    public void ClearSort() => Set(null, null);
+
+    // A click on a column's header: that column alone, ascending, or turned around where it already led the sort.
+    public void Click(string key) => Set((key, Turned(Sort, key)), null);
+
+    // A Shift+click: the column becomes the second one, or turns around where it is the first or the second one already.
+    public void ShiftClick(string key)
     {
-        _column = SummaryColumns.Find(key) ?? throw new ArgumentException($"There is no column \"{key}\".", nameof(key));
-        Sort = (key, direction);
-        Rebuild();
-        SortChanged?.Invoke();
+        if (Sort is not { } first)
+        {
+            Click(key);
+        }
+        else if (first.Key == key)
+        {
+            SortBy(key, Turned(first, key));
+        }
+        else
+        {
+            ThenBy(key, Turned(SecondSort, key));
+        }
     }
 
-    public void ClearSort()
+    // Drops the sorted columns that are no longer shown, since no header would show them; a second column left alone leads the sort.
+    public void KeepSorts(Func<string, bool> isShown)
     {
-        if (Sort is null)
+        (string Key, ListSortDirection Direction)? first = Sort is { } f && isShown(f.Key) ? f : null;
+        (string Key, ListSortDirection Direction)? second = SecondSort is { } s && isShown(s.Key) ? s : null;
+        Set(first ?? second, first is null ? null : second);
+    }
+
+    private static ListSortDirection Turned((string Key, ListSortDirection Direction)? sort, string key) =>
+        sort == (key, ListSortDirection.Ascending) ? ListSortDirection.Descending : ListSortDirection.Ascending;
+
+    private void Set((string Key, ListSortDirection Direction)? first, (string Key, ListSortDirection Direction)? second)
+    {
+        if (Sort == first && SecondSort == second)
         {
             return;
         }
 
-        Sort = null;
-        _column = null;
+        if (second is { } s && (first is null || first.Value.Key == s.Key))
+        {
+            throw new InvalidOperationException("A second sort column needs another column before it.");
+        }
+
+        _column = Column(first?.Key);
+        _secondColumn = Column(second?.Key);
+        Sort = first;
+        SecondSort = second;
         Rebuild();
         SortChanged?.Invoke();
     }
+
+    private static SummaryColumn? Column(string? key) =>
+        key is null ? null : SummaryColumns.Find(key) ?? throw new ArgumentException($"There is no column \"{key}\".", nameof(key));
 
     // Looks at the filter again and puts the rows in order again, as the figures a column sorts by arrive after the rows do.
     public void Refresh() => Rebuild();
@@ -161,24 +207,27 @@ public sealed class FileListView : IList, IEnumerable<FileRow>, INotifyCollectio
         }
     }
 
-    // The rows in sorted order, each row's value made once.
+    // The rows in sorted order, each row's values made once.
     private IEnumerable<FileRow> Sorted(IEnumerable<FileRow> rows)
     {
-        (FileRow Row, SummaryValue Value)[] keyed = [.. rows.Select(r => (r, r.SortValue(_column!)))];
-        Array.Sort(keyed, (a, b) => Compare(a.Row, a.Value, b.Row, b.Value));
+        (FileRow Row, SummaryValue First, SummaryValue Second)[] keyed = [.. rows.Select(r => (r, r.SortValue(_column!), SecondValue(r)))];
+        Array.Sort(keyed, (a, b) => Compare((a.Row, a.First, a.Second), (b.Row, b.First, b.Second)));
         return keyed.Select(k => k.Row);
     }
+
+    private SummaryValue SecondValue(FileRow row) => _secondColumn is { } column ? row.SortValue(column) : default;
 
     // Where a row goes in the sorted rows: after every row that is not greater.
     private int Position(FileRow row)
     {
-        SummaryValue value = row.SortValue(_column!);
+        (FileRow, SummaryValue, SummaryValue) added = (row, row.SortValue(_column!), SecondValue(row));
         int low = 0;
         int high = _shown.Count;
         while (low < high)
         {
             int middle = (low + high) / 2;
-            if (Compare(_shown[middle], _shown[middle].SortValue(_column!), row, value) <= 0)
+            FileRow other = _shown[middle];
+            if (Compare((other, other.SortValue(_column!), SecondValue(other)), added) <= 0)
             {
                 low = middle + 1;
             }
@@ -191,8 +240,19 @@ public sealed class FileListView : IList, IEnumerable<FileRow>, INotifyCollectio
         return low;
     }
 
-    // A row without a value comes after every row with one, whatever the direction; ties, and rows without a value, are in the order of their paths.
-    private int Compare(FileRow a, SummaryValue x, FileRow b, SummaryValue y)
+    private int Compare((FileRow Row, SummaryValue First, SummaryValue Second) a, (FileRow Row, SummaryValue First, SummaryValue Second) b)
+    {
+        int result = Compare(a.First, b.First, Sort!.Value.Direction);
+        if (result == 0 && SecondSort is { } second)
+        {
+            result = Compare(a.Second, b.Second, second.Direction);
+        }
+
+        return result != 0 ? result : string.CompareOrdinal(a.Row.Path, b.Row.Path);
+    }
+
+    // A row without a value comes after every row with one, whatever the direction.
+    private static int Compare(SummaryValue x, SummaryValue y, ListSortDirection direction)
     {
         bool hasX = x.Number is not null || x.Text is not null;
         bool hasY = y.Number is not null || y.Text is not null;
@@ -201,17 +261,13 @@ public sealed class FileListView : IList, IEnumerable<FileRow>, INotifyCollectio
             return hasX ? -1 : 1;
         }
 
-        int result = 0;
-        if (hasX)
+        if (!hasX)
         {
-            result = x.Number is { } first && y.Number is { } second ? first.CompareTo(second) : CompareText(x.Text, y.Text);
-            if (Sort!.Value.Direction == ListSortDirection.Descending)
-            {
-                result = -result;
-            }
+            return 0;
         }
 
-        return result != 0 ? result : string.CompareOrdinal(a.Path, b.Path);
+        int result = x.Number is { } first && y.Number is { } second ? first.CompareTo(second) : CompareText(x.Text, y.Text);
+        return direction == ListSortDirection.Descending ? -result : result;
     }
 
     // Without regard to case, then by character code.

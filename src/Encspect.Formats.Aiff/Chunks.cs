@@ -474,10 +474,31 @@ internal static class Chunks
 
     public static void Text(State s, Fields f, Node chunk, long length)
     {
-        if (length > 0)
+        if (length == 0)
         {
-            string text = f.Text("Text", length, Explain.TextData, Topics.Container);
-            chunk.Value = text;
+            return;
+        }
+
+        TagFieldKind? kind = chunk.Name switch
+        {
+            "Name Chunk" => TagFieldKind.Title,
+            "Author Chunk" => TagFieldKind.Artist,
+            _ => null,
+        };
+        long at = f.Position;
+        string? field = null;
+        if (kind is not null)
+        {
+            int size = (int)Math.Min(Math.Min(length, f.Remaining), TagFieldList.MaxDecodedBytes);
+            field = TagFieldList.Decode(f.Reader.ReadBytesAt(at, size), size < length);
+            f.Reader.Position = at;
+        }
+
+        string text = f.Text("Text", length, Explain.TextData, Topics.Container);
+        chunk.Value = text;
+        if (kind is { } found)
+        {
+            s.Context.AddTagField(found, field, "AIFF text", f.Node.Children[^1]);
         }
     }
 

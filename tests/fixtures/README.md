@@ -25,7 +25,7 @@ Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. Every fol
 - [`asf`](asf/README.md): 272 fixtures. ASF and WMA.
 - [`asf/sample-kit`](asf/sample-kit/README.md): 12 fixtures. A selection of the files of a private sample kit, imported without running an encoder.
 - [`dcc-studio`](dcc-studio/README.md): 20 fixtures. MPEG audio.
-- [`dts`](dts/README.md): 273 fixtures. DTS and DTS-HD files.
+- [`dts`](dts/README.md): 278 fixtures. DTS and DTS-HD files.
 - [`dts/xll-coded`](dts/xll-coded/README.md): 83 fixtures. A topic folder of `dts`; its scripts are those of that format.
 - [`flac`](flac/README.md): 282 fixtures, 173 without a description. FLAC.
 - [`flac/damaged-units`](flac/damaged-units/README.md): 1 fixture. Files whose stored checksum of one unit was changed, so that unit fails its check while its data stays intact (docs/design/damaged-units.md).

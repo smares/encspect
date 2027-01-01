@@ -24,7 +24,23 @@ internal static class LentLayout
     public const int Vq = -1;
     public const int Joint = -2;
 
-    public static int Stride(int subframes) => HeaderInts + (subframes * SubframeInts);
+    // X96's values follow the core's in the planes of the primary channels, where the session decodes the 96 kHz output: X96HeaderInts integers of the frame ([0] 1 where
+    // X96 was read to its end and the values below hold, [1] JOINX96, [2] the seed of the noise), then for each subframe X96Meta
+    // integers for each of the 64 subbands and Samples integers for each. A subband's meta: [0] ABITS96, or -1 outside the coded range, [1] PMODE96, [2] the index of the
+    // ADPCM vector, [3] the scale factor, [4] 1 + the index of the joint scale factor where the subband is copied, else 0. The samples are the quantization indexes
+    // of the subsubframes in order, or the two 10-bit indexes of the vectors of a vector quantized subband in the first two.
+    public const int X96HeaderInts = 4;
+    public const int X96Subbands = X96Header.Subbands;
+    public const int X96Meta = 5;
+    public const int X96SubframeInts = X96Subbands * (X96Meta + Samples);
+
+    public static int Stride(int subframes, bool hasX96 = false) => HeaderInts + (subframes * SubframeInts) + (hasX96 ? X96HeaderInts + (subframes * X96SubframeInts) : 0);
+
+    public static int X96Start(int subframes) => Stride(subframes);
+
+    public static int X96MetaAt(int subframes, int subframe, int subband) => X96Start(subframes) + X96HeaderInts + (subframe * X96SubframeInts) + (subband * X96Meta);
+
+    public static int X96SamplesAt(int subframes, int subframe, int subband) => X96Start(subframes) + X96HeaderInts + (subframe * X96SubframeInts) + (X96Subbands * X96Meta) + (subband * Samples);
 
     public static int Subframe(int subframe) => HeaderInts + (subframe * SubframeInts);
 
