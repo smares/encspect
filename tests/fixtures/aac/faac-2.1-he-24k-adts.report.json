@@ -24900,6 +24900,21 @@
           2
         ],
         "count": 1
+      },
+      {
+        "severity": "Warning",
+        "code": "aac.noise-substitution-in-one-channel",
+        "message": "7 raw data blocks hold noise substitution (codebook 13) in only one channel of a band that ms_used, or ms_mask_present 2, names for the pair, which ISO/IEC 14496-26 7.4.1.2.2.16 does not allow in a conforming stream; the first at 0x9.",
+        "offset": 9,
+        "length": 2,
+        "path": [
+          0,
+          2,
+          15,
+          0,
+          4
+        ],
+        "count": 7
       }
     ]
   }
