@@ -20,6 +20,9 @@ public static class TagMerge
     // The formats whose own metadata is an APEv2 tag.
     private static readonly string[] ApeFormats = ["Monkey's Audio", "Musepack", "WavPack", "OptimFROG", "TAK"];
 
+    // The tags whose writers have only one byte for a character, in a code page that the tag does not state.
+    private static readonly string[] ByteTags = [Id3v1, "RIFF INFO", "AIFF text", "Lyrics3 v2"];
+
     private static readonly System.Buffers.SearchValues<char> Separators = System.Buffers.SearchValues.Create(";/");
 
     public static string Name(TagFieldKind kind) => kind == TagFieldKind.AlbumArtist ? "Album Artist" : kind.ToString();
@@ -62,7 +65,7 @@ public static class TagMerge
     {
         string first = Key(a.Text);
         string second = Key(b.Text);
-        if (first == second || IsCut(a, first, second) || IsCut(b, second, first))
+        if (Plain(first) == Plain(second) || Stands(a, first, second) || Stands(b, second, first))
         {
             return true;
         }
@@ -76,11 +79,12 @@ public static class TagMerge
         };
     }
 
-    // The text as it is compared: one space for each run of spaces, and ";" for the separators of a list, with the spaces around them.
+    // The text as it is compared: one space for each run of spaces, ";" for the separators of a list with the spaces around them, and without
+    // the zero-width characters, which nobody sees.
     private static string Key(string text)
     {
         var key = new StringBuilder();
-        foreach (string part in text.Split([';', '/']))
+        foreach (string part in string.Concat(text.Split('\u200B', '\u200C', '\u200D', '\u2060')).Split([';', '/']))
         {
             if (key.Length > 0)
             {
@@ -93,29 +97,56 @@ public static class TagMerge
         return key.ToString();
     }
 
-    // An ID3v1 field that is full may hold the start of the value only, and any ID3v1 text holds "?" for a character Latin-1 has not.
-    private static bool IsCut(Carried tag, string text, string other)
+    // Typographic quotes, dashes and the ellipsis read the same as what a plain keyboard types for them, which taggers write into ID3v1.
+    private static string Plain(string key) => key.Contains('…') || key.AsSpan().IndexOfAnyExceptInRange(' ', '~') >= 0
+        ? string.Concat(key.Select(Plain)).Replace("…", "...", StringComparison.Ordinal)
+        : key;
+
+    private static char Plain(char c) => c switch
     {
-        if (tag.Carrier != Id3v1)
+        '\u2018' or '\u2019' or '\u201A' or '\u201B' or '\u2032' => '\'',
+        '\u201C' or '\u201D' or '\u201E' or '\u201F' or '\u2033' => '"',
+        (>= '\u2010' and <= '\u2015') or '\u2212' => '-',
+        _ => c,
+    };
+
+    // Whether the text of a tag of one byte a character stands for the other: character by character, where "?" stands for one the writer could not
+    // store and a byte from 0x80 for one of its own code page; and, in an ID3v1 field that is full, as its start.
+    private static bool Stands(Carried tag, string text, string other)
+    {
+        if (!ByteTags.Contains(tag.Carrier))
         {
             return false;
         }
 
         int at = 0;
-        foreach (char c in text)
+        for (int i = 0; i < text.Length; i++)
         {
             if (at >= other.Length)
             {
                 return false;
             }
 
-            if (c == '?' && other[at] > '\u00FF')
-            {
-                at += char.IsHighSurrogate(other[at]) ? 2 : 1;
-            }
-            else if (c == other[at])
+            char c = text[i];
+            char o = other[at];
+            if (c == o || Plain(c) == Plain(o))
             {
                 at++;
+            }
+            else if (o == '…' && string.CompareOrdinal(text, i, "...", 0, 3) == 0)
+            {
+                at++;
+                i += 2;
+            }
+            else if (o > '\u007F' && (c == '?' || c > '\u007F'))
+            {
+                // A character of two UTF-16 units is one character to the writer, which may still store two "?" for it.
+                bool isPair = char.IsHighSurrogate(o) && at + 1 < other.Length;
+                at += isPair ? 2 : 1;
+                if (isPair && c == '?' && i + 1 < text.Length && text[i + 1] == '?' && (at >= other.Length || other[at] != '?'))
+                {
+                    i++;
+                }
             }
             else
             {

@@ -237,7 +237,7 @@ public sealed class Lyrics3TagParser : ITagParser
             // The extended title, artist and album. AUT is left out: it names the author of the lyrics or of the music.
             if (id is "ETT" or "EAR" or "EAL")
             {
-                fields.Add(id == "ETT" ? TagFieldKind.Title : id == "EAR" ? TagFieldKind.Artist : TagFieldKind.Album, value, "Lyrics3 v2", field);
+                fields.Add(id == "ETT" ? TagFieldKind.Title : id == "EAR" ? TagFieldKind.Artist : TagFieldKind.Album, TagFieldList.Windows1252(value), "Lyrics3 v2", field);
             }
 
             // Lyrics3 v2.00: field data consists of characters 01 to 254.

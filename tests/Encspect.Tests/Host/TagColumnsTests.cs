@@ -44,7 +44,17 @@ public class TagColumnsTests
     [InlineData(TagFieldKind.Title, "The quick brown fox jumps over the lazy dog", "The quick brown fox", false, true)]
     // "?" for a character Latin-1 has not.
     [InlineData(TagFieldKind.Title, "Song ✓ and 𝄞", "Song ? and ?", false, false)]
-    [InlineData(TagFieldKind.Title, "Café", "Caf?", false, true)]
+    [InlineData(TagFieldKind.Title, "Café", "Caf?", false, false)]
+    [InlineData(TagFieldKind.Title, "Cafe", "Caf?", false, true)]
+    [InlineData(TagFieldKind.Title, "𝄞 and ✓", "?? and ?", false, false)]
+    // A byte of the writer's own code page beside the letter it is there: Windows-1251 and Windows-1250 read as Windows-1252.
+    [InlineData(TagFieldKind.Title, "Тест", "Òåñò", false, false)]
+    [InlineData(TagFieldKind.Title, "Dvořák", "Dvoøák", false, false)]
+    [InlineData(TagFieldKind.Title, "Тест", "Test", false, true)]
+    // Typographic punctuation beside what a keyboard types for it, and characters nobody sees.
+    [InlineData(TagFieldKind.Title, "Don’t “Stop” – Café…", "Don't \"Stop\" - Café...", false, false)]
+    [InlineData(TagFieldKind.Title, "Wait…", "Wait...", false, false)]
+    [InlineData(TagFieldKind.Title, "So\u200Bng", "Song", false, false)]
     // Spaces.
     [InlineData(TagFieldKind.Title, "  Two   words\u00A0here ", "Two words here", false, false)]
     [InlineData(TagFieldKind.Title, "Cafe\u0301", "Café", false, true)]
@@ -183,6 +193,35 @@ public class TagColumnsTests
         Assert.Equal(album, Value(summary, "album"));
         Assert.Equal(albumArtist, Value(summary, "album-artist"));
         Assert.Equal(track, Value(summary, "track"));
+    }
+
+    // LAME's and Windows' ID3v1 beside ID3v2, and the UTF-8 that ffmpeg writes there.
+    [Theory]
+    [InlineData("Don’t Stop – Café", "446F6E92742053746F70209620436166E9")]
+    [InlineData("Don’t Stop – Café", "446F6E27742053746F70202D20436166E9")]
+    [InlineData("Café Тест", "436166C3A920D0A2D0B5D181D182")]
+    public void Id3v1_text_agrees_with_the_id3v2_text_it_was_written_from(string title, string hex)
+    {
+        byte[] text = [3, .. Encoding.UTF8.GetBytes(title)];
+        byte[] id3v1 = new byte[128];
+        "TAG"u8.CopyTo(id3v1);
+        Convert.FromHexString(hex).CopyTo(id3v1, 3);
+        id3v1[127] = 255;
+        MergedTag merged = Of([.. Id3v23([.. "TIT2"u8, .. BigEndian(text.Length), 0, 0, .. text]), 0xFF, 0xFB, .. new byte[100], .. id3v1]).MergedTags[0];
+
+        Assert.Equal(2, merged.Values.Count);
+        Assert.False(merged.Differs, merged.Values[1].Text);
+    }
+
+    [Fact]
+    public void Text_without_a_stated_encoding_is_utf_8_or_windows_1252()
+    {
+        Assert.Equal("Don’t – €", TagFieldList.Decode([.. "Don"u8, 0x92, .. "t "u8, 0x96, 0x20, 0x80, 0, .. "x"u8], isCut: false));
+        Assert.Equal("Café", TagFieldList.Decode("Café"u8, isCut: false));
+
+        // A split UTF-8 character at the end of a full field goes; a lone accented letter there is kept.
+        Assert.Equal("é", TagFieldList.Decode([.. "é"u8, 0xC3], isCut: true));
+        Assert.Equal("Café", TagFieldList.Decode([.. "Caf"u8, 0xE9], isCut: true));
     }
 
     private static Node Node() => new("Text", 0, 1);

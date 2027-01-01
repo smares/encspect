@@ -39,9 +39,9 @@ public sealed class Id3v1TagParser : ITagParser
         Node artist = AddText(tag, "Artist", data, start, 33, 30, nonText, Explain.Id3v1Artist);
         Node album = AddText(tag, "Album", data, start, 63, 30, nonText, Explain.Id3v1Album);
         var fields = new TagFieldList();
-        AddField(fields, TagFieldKind.Title, title);
-        AddField(fields, TagFieldKind.Artist, artist);
-        AddField(fields, TagFieldKind.Album, album);
+        AddField(fields, TagFieldKind.Title, title, data.AsSpan(3, 30));
+        AddField(fields, TagFieldKind.Artist, artist, data.AsSpan(33, 30));
+        AddField(fields, TagFieldKind.Album, album, data.AsSpan(63, 30));
         Node year = AddText(tag, "Year", data, start, 93, 4, nonText, Explain.Id3v1Year);
         if (year.Value!.ToString() is { Length: > 0 } yearText && !yearText.All(char.IsAsciiDigit))
         {
@@ -85,8 +85,9 @@ public sealed class Id3v1TagParser : ITagParser
     }
 
     // A 30-byte text field: a value that reaches its last byte but one (which a writer may keep for a zero) may be cut there.
-    private void AddField(TagFieldList fields, TagFieldKind kind, Node node) =>
-        fields.Add(kind, node.Value!.AsText(), Name, node, isFull: node.Value.AsText()!.Length >= node.Length - 1);
+    // The text is read again from the bytes: the node shows them as ISO-8859-1, and a summary takes the UTF-8 that some writers store.
+    private void AddField(TagFieldList fields, TagFieldKind kind, Node node, ReadOnlySpan<byte> bytes) =>
+        fields.Add(kind, TagFieldList.Decode(bytes, isCut: true), Name, node, isFull: node.Value!.AsText()!.Length >= node.Length - 1);
 
     public static string GenreName(byte genre)
     {
