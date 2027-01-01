@@ -58,6 +58,7 @@ internal sealed class XllFigures
     private long _correlatedPairs;
     private long _partChannels;
     private long _adjustedChannels;
+    private long _adjustedFrames;
     private int _lowestWidth = int.MaxValue;
     private int _highestWidth;
     private int _lowestAdjustment = int.MaxValue;
@@ -195,6 +196,7 @@ internal sealed class XllFigures
         _fixed.Add(System.Runtime.InteropServices.CollectionsMarshal.AsSpan(_unitFixed));
         AddCodings(_unitCodings);
         _adjusted.Add(_unitAdjusted ? (byte)0 : (byte)1);
+        _adjustedFrames += _unitAdjusted ? 1 : 0;
         _orders.Add((byte)_unitOrder);
         _pairShares.Add(_unitPairs > 0 ? (short)DecimalRounding.Round(_unitCorrelated * 1000.0 / _unitPairs, 0) : (short)-1);
         _segments.Add((ushort)_unitSegments);
@@ -298,15 +300,18 @@ internal sealed class XllFigures
             Add(parts, "Highest Width", NodeValue.Integer(_highestWidth, "bits", "bit"), Explain.StatXllPartHighest, Topics.LosslessCoding);
         }
 
-        Node? adjustment = null;
+        Node? byFrame = null;
         if (_adjustedChannels > 0)
         {
-            adjustment = Add(statistics, "Bit Width Adjustment", Share(_adjustedChannels, _channels, "channel", "channels"), Explain.StatXllAdjustment, Topics.LosslessCoding);
+            Node adjustment = Add(statistics, "Bit Width Adjustment", Share(_adjustedChannels, _channels, "channel", "channels"), Explain.StatXllAdjustment, Topics.LosslessCoding);
             Add(adjustment, "Lowest", NodeValue.Integer(_lowestAdjustment, "bits", "bit"), Explain.StatXllAdjustmentLowest, Topics.LosslessCoding);
             Add(adjustment, "Highest", NodeValue.Integer(_highestAdjustment, "bits", "bit"), Explain.StatXllAdjustmentHighest, Topics.LosslessCoding);
+            byFrame = Add(adjustment, "Frames by Adjustment", NodeValue.Integer(_frames, "frames", "frame"), Explain.StatXllAdjustmentFrames, Topics.LosslessCoding);
+            Add(byFrame, Adjustment[0].Name, Share(_adjustedFrames, _frames, "frame", "frames"), Adjustment[0].Description, Topics.LosslessCoding);
+            Add(byFrame, Adjustment[1].Name, Share(_frames - _adjustedFrames, _frames, "frame", "frames"), Adjustment[1].Description, Topics.LosslessCoding);
         }
 
-        return new Anchors(types, fixedOrders, highest, codings, pairs, segmentsNode, adjustment);
+        return new Anchors(types, fixedOrders, highest, codings, pairs, segmentsNode, byFrame);
     }
 
     // The series over the bitrate series' units; firstUnits is the first unit of each second of audio.

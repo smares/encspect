@@ -361,6 +361,7 @@ internal static class Explain
     public const string StatXllAdjustment = "Channels, over the walked frames, that state a bit width adjustment: bits removed from their samples in authoring, which the lossless coding does not restore (8.6.1).";
     public const string StatXllAdjustmentLowest = "The smallest stated bit width adjustment above 0 (8.6.1).";
     public const string StatXllAdjustmentHighest = "The largest stated bit width adjustment (8.6.1).";
+    public const string StatXllAdjustmentFrames = "The walked frames, by whether some channel states a bit width adjustment above 0 in them (8.6.1).";
     public const string XllCategoryAdjusted = "Frames in which some channel states a bit width adjustment above 0 (8.6.1).";
     public const string XllCategoryNotAdjusted = "Frames in which no channel states a bit width adjustment (8.6.1).";
     public const string XllTypesSeries = "The predictor types of the channels of each frame (8.3.2).";

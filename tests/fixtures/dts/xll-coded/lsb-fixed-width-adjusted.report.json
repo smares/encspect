@@ -283,6 +283,27 @@
                       "unit": "bits",
                       "offset": 0,
                       "length": 8720
+                    },
+                    {
+                      "name": "Frames by Adjustment",
+                      "value": 3,
+                      "unit": "frames",
+                      "offset": 0,
+                      "length": 8720,
+                      "children": [
+                        {
+                          "name": "With bit width adjustment",
+                          "value": "3 frames (100.0%)",
+                          "offset": 0,
+                          "length": 8720
+                        },
+                        {
+                          "name": "Without bit width adjustment",
+                          "value": "0 frames (0.0%)",
+                          "offset": 0,
+                          "length": 8720
+                        }
+                      ]
                     }
                   ]
                 },

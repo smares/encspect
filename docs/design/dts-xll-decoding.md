@@ -257,7 +257,7 @@ They go into the DTS table of [coding-graphs.md](coding-graphs.md#the-survey) as
 | "Pairwise Decorrelation" | pairs with a coefficient other than 0 | pairs, of all pairs | share per frame, in percent |
 | "Segments per Frame" | common header | values with counts | only where it varies, as FLAC's "Block Size" |
 | "Least Significant Parts" | channels with a separate part | channels, lowest and highest width | none |
-| "Bit Width Adjustment" | channels with an adjustment above 0, and its bits | channels | flag per frame, only where one occurs |
+| "Bit Width Adjustment" | channels with an adjustment above 0 and its bits, and the frames by adjustment | channels; frames | flag per frame, only where one occurs |
 | "Compression Ratio" | the XLL frame's bytes over its PCM size, at the source resolution | lowest, overall, highest | numeric per frame, as the other lossless formats |
 
 - **Not "Stereo Coding":** a pair is any two channels the encoder put side by side, and the coefficient is a prediction of one from the other. In a stereo set it is the "Weighted mix" of ALAC and TrueHD, and that alone may join the shared concept later; the figure above holds for every set.
