@@ -53,6 +53,7 @@ import faac_tool
 import fdk_tool
 from crosscheck_mp4_fixtures import ffprobe_packets, mp4box_boxes, mp4box_fields, mp4box_sample_sizes, with_unlisted
 import joint_stereo
+from make_usac_fixtures import speech
 
 ROOT = pathlib.Path(__file__).resolve().parents[2] / "tests" / "fixtures"
 OUT = ROOT / "aac"
@@ -66,6 +67,9 @@ FAAC_2_0 = "FAAC 2.0.0"
 # 3.0's tool atom names the release's tag (git describe) and then the rate or mode, the sample rate, the cutoff and the profile, and the settings that
 # differ from the defaults; the tag is the version's source, so it does not change with the build (faac_tool.py).
 FAAC_3_0 = "FAAC 3.0.0 (faac-3.0)"
+FAAC_3_2 = "FAAC 3.2.0 (faac-3.2)"
+FAAC_XHE = {"skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
+                     "faad": "faad2 2.11 does not read USAC configurations."}}
 LAVC = "FFmpeg (Lavc60.31.102)"
 FDKAAC = "fdkaac 1.0.0 (libfdk-aac 4.0.1)"
 ASC = "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/DecoderSpecificInfo/AudioSpecificConfig"
@@ -295,6 +299,17 @@ FIXTURES = [
     ("faac-3.0-chapters", ".m4a", ["{faac 3.0}", "-o", "{out}", "{in}", "&&", "{faam 3.0}", "chapter", "import", "--chapters", "{chapters}", "{out}"],
      [stream("AAC LC", 44100, 2, "Stereo", 1024, True, None, "LC", writer=(FAAC_3_0 + ", ABR 128kbps, 44100Hz, cutoff 19293Hz, LC", "Low"))], {},
      [MOOV_AFTER, ["mp4.duration-mismatch", "tkhd box of track 1"]], {"faad": {"label": "LC AAC", "channels": 2, "rate": 44100}}),
+    # FAAC 3.2's xHE-AAC encoder (-Dencoder-usac=true). A core rate of 8 kHz takes the scale factor band offsets of the 8,000 Hz row (ISO/IEC 14496-3 Table 4.87);
+    # mono at 16 kHz and 24 kbit/s is its speech mode (the linear prediction domain core); --drc adds MPEG-D DRC.
+    ("faac-3.2-xhe-8khz", ".m4a", ["{faac 3.2-usac}", "--profile", "xhe-aac", "-b", "32", "--rate", "8000", "-o", "{out}", "{mix}"],
+     [stream("xHE-AAC (USAC)", 8000, 2, "Joint stereo", 1024, True, None, writer=(FAAC_3_2 + ", ABR 32kbps, 44100Hz->8000Hz, cutoff 4000Hz, xHE", "Low"))], {ASC + "/Audio Object Type": "42 (USAC)"},
+     [MOOV_AFTER, ["mp4.duration-mismatch", "tkhd box of track 1"]], FAAC_XHE),
+    ("faac-3.2-xhe-speech", ".m4a", ["{faac 3.2-usac}", "--profile", "xhe-aac", "-b", "24", "-o", "{out}", "{speech}"],
+     [stream("xHE-AAC (USAC)", 16000, 1, "Mono", 1024, True, None, writer=(FAAC_3_2 + ", ABR 24kbps, 16000Hz, cutoff 8000Hz, xHE", "Low"))], {ASC + "/Audio Object Type": "42 (USAC)"},
+     [MOOV_AFTER, ["mp4.duration-mismatch", "tkhd box of track 1"]], FAAC_XHE),
+    ("faac-3.2-xhe-drc", ".m4a", ["{faac 3.2-usac}", "--profile", "xhe-aac", "-b", "32", "--drc", "music", "-o", "{out}", "{mix}"],
+     [stream("xHE-AAC (USAC)", 44100, 2, "Joint stereo", 2048, True, None, writer=(FAAC_3_2 + ", ABR 32kbps, 44100Hz, cutoff 7019Hz, xHE, drc music (ref -17.98 LUFS)", "Low"))], {ASC + "/Audio Object Type": "42 (USAC)"},
+     [MOOV_AFTER, ["mp4.duration-mismatch", "tkhd box of track 1"]], FAAC_XHE),
     ("ffmpeg-fast", ".aac", ["ffmpeg", "-v", "error", "-y", "-i", "{mix}", "-c:a", "aac", "-b:a", "64k", "-aac_coder", "fast", "{out}"],
      [stream("AAC LC", 44100, 2, "Stereo", 1024, True, (LAVC, "High"), "LC")], {}, [], {"faad": "adts"}),
     ("ffmpeg-no-tools", ".aac", ["ffmpeg", "-v", "error", "-y", "-i", "{mix}", "-c:a", "aac", "-b:a", "64k", "-aac_tns", "0", "-aac_pns", "0", "-aac_is", "0",
@@ -825,6 +840,9 @@ def description(command, name=None):
                 "write_silent_lead): exhale writes " + ("12-byte access units for the silence, and eSBR for the high band." if command[1] == "a" else "7-byte access units for the silence; libxaac decodes it only with the units padded (er_inputs)."))
     if "{pink_equal}" in command or "{pink_side}" in command:
         return f"{' '.join(command)} on 2 s of stereo pink noise, a mid signal and a side signal {'as loud (uncorrelated channels)' if '{pink_equal}' in command else '12 dB lower'}."
+    if "{speech}" in command:
+        return (f"{' '.join(command)} on 3 s of speech-like audio at 16 kHz (make_usac_fixtures.py, speech: pulses at a changing pitch and noise through a changing formant): FAAC's speech mode, "
+                "the linear prediction domain core.")
     signal = ("pink noise with a 440 Hz tone" if "{mix}" in command else "six tones, one per channel of a 5.1 layout (write_surround)" if "{six}" in command
               else "a 440/660 Hz tone")
     chapters = (", then the three chapters of 'faam chapter import' (Intro at 0 s, Middle at 0.5 s, Outro at 1 s: a Nero chpl box and a QuickTime text track)"
@@ -943,9 +961,11 @@ def main(names):
         chapters.write_text("00:00:00.000\tIntro\n00:00:00.500\tMiddle\n00:00:01.000\tOutro\n", encoding="utf-8")
         silent_lead = temp / "silent-lead.wav"
         write_silent_lead(silent_lead)
+        speech_signal = temp / "speech.wav"
+        speech(speech_signal, 3)
         for name, extension, command, streams, fields, findings, check in selected:
             path = OUT / (name + extension)
-            values = {"in": str(stereo), "mono": str(mono), "mono48": str(mono48), "six": str(six), "mix": str(mix), "silent_lead": str(silent_lead), "chapters": str(chapters), "pink_equal": str(pink_equal), "pink_side": str(pink_side), "out": str(path), "fdkaac": str(fdkaac),
+            values = {"in": str(stereo), "mono": str(mono), "mono48": str(mono48), "six": str(six), "mix": str(mix), "silent_lead": str(silent_lead), "speech": str(speech_signal), "chapters": str(chapters), "pink_equal": str(pink_equal), "pink_side": str(pink_side), "out": str(path), "fdkaac": str(fdkaac),
                       "exhale": str(exhale), "faacs": faacs, "checker": checker, "library": library}
             # FAAC refuses to overwrite its output.
             path.unlink(missing_ok=True)

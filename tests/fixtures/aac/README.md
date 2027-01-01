@@ -6,15 +6,15 @@ MP4 and AAC.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_mp4_fixtures.py`, `aac_block_fixtures.py`, `make_protection_fixtures.py`, `make_external_aac_fixtures.py`, `make_external_protection_fixtures.py`, `make_external_mp4_fixtures.py`, `make_external_mpeg_in_mp4_fixtures.py`, `make_ffmpeg91_aac_fixtures.py`, `import_macos_aac_fixtures.py`, `import_windows_aac_fixtures.py`.
 
-- Fixtures: 157.
-- With a manifest: 157, of which without a description: 0.
+- Fixtures: 160.
+- With a manifest: 160, of which without a description: 0.
 - Without a manifest: 0.
 
 Subfolders: [`adts`](adts/README.md), [`apple`](apple/README.md), [`hydrogenaudio`](hydrogenaudio/README.md), [`sample-kit`](sample-kit/README.md).
 
 Back to the [index of the folders](../README.md).
 
-## Written by an encoder (157)
+## Written by an encoder (160)
 
 - [`apple-aace-m4a-cbr-mono44.m4a`](apple-aace-m4a-cbr-mono44.m4a): MP4; encoder: `afconvert -f m4af -d aace -s 0 -b 32000 pcm/mono44.wav {out}`.
   - afconvert -f m4af -d aace -s 0 -b 32000 pcm/mono44.wav {out} on the deterministic signal of wma_signals.py (pcm/mono44.wav).
@@ -208,6 +208,15 @@ Back to the [index of the folders](../README.md).
 - [`faac-3.0-vbr-adts.aac`](faac-3.0-vbr-adts.aac): AAC; encoder: `{faac 3.0} -q 100 -o {out} {in}`.
   - {faac 3.0} -q 100 -o {out} {in} on 1.5 s of a 440/660 Hz tone.
   - Alongside: [manifest](faac-3.0-vbr-adts.expected.json), [report](faac-3.0-vbr-adts.report.json), [decode golden](faac-3.0-vbr-adts.decode.json).
+- [`faac-3.2-xhe-8khz.m4a`](faac-3.2-xhe-8khz.m4a): MP4; encoder: `{faac 3.2-usac} --profile xhe-aac -b 32 --rate 8000 -o {out} {mix}`.
+  - {faac 3.2-usac} --profile xhe-aac -b 32 --rate 8000 -o {out} {mix} on 1.5 s of pink noise with a 440 Hz tone.
+  - Alongside: [manifest](faac-3.2-xhe-8khz.expected.json), [report](faac-3.2-xhe-8khz.report.json), [decode golden](faac-3.2-xhe-8khz.decode.json).
+- [`faac-3.2-xhe-drc.m4a`](faac-3.2-xhe-drc.m4a): MP4; encoder: `{faac 3.2-usac} --profile xhe-aac -b 32 --drc music -o {out} {mix}`.
+  - {faac 3.2-usac} --profile xhe-aac -b 32 --drc music -o {out} {mix} on 1.5 s of pink noise with a 440 Hz tone.
+  - Alongside: [manifest](faac-3.2-xhe-drc.expected.json), [report](faac-3.2-xhe-drc.report.json), [decode golden](faac-3.2-xhe-drc.decode.json).
+- [`faac-3.2-xhe-speech.m4a`](faac-3.2-xhe-speech.m4a): MP4; encoder: `{faac 3.2-usac} --profile xhe-aac -b 24 -o {out} {speech}`.
+  - {faac 3.2-usac} --profile xhe-aac -b 24 -o {out} {speech} on 3 s of speech-like audio at 16 kHz (make_usac_fixtures.py, speech: pulses at a changing pitch and noise through a changing formant): FAAC's speech mode, the linear prediction domain core.
+  - Alongside: [manifest](faac-3.2-xhe-speech.expected.json), [report](faac-3.2-xhe-speech.report.json), [decode golden](faac-3.2-xhe-speech.decode.json).
 - [`faac-adts.aac`](faac-adts.aac): AAC; encoder: `faac -o {out} {in}`.
   - faac -o {out} {in} on 1.5 s of a 440/660 Hz tone.
   - Alongside: [manifest](faac-adts.expected.json), [report](faac-adts.report.json), [decode golden](faac-adts.decode.json).
