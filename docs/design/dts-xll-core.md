@@ -91,7 +91,7 @@ For a subband with ABITS above 0, per part of the subframe (before and after a t
 
 - sample = clip24(R(source * factor, 17)). **[measured]**
 - factor = round(n / 15625 * 2^17), with n = 15625 * 10^((index - 64) / 40) rounded to an integer, for the 129 indexes 0 to 128. D.3 prints n / 15625, from index 65 on to six significant digits only. The half at index 24 (1562.5) goes down: n = 1562. **[measured]**
-- A channel copies from the channel JOINX names whether that channel comes before or after it: after it, it copies the source's subbands as they are after prediction. **[measured]** The float decoder copies only from an earlier channel.
+- A channel copies from the channel JOINX names whether that channel comes before or after it: after it, it copies the source's subbands as they are after prediction. **[measured]** The float decoder does the same.
 - The parser lends the factor as the bits of a float today. It will lend the index, and the float decoder looks the factor up; its output does not change.
 
 ### 5. The filter bank for 32 subbands (C.3.6)

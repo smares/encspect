@@ -224,7 +224,7 @@ def core_frame(size=None, rate=None, extensions=(), fsize=None, **o):
 
 
 def values_frame(description, **o):
-    """The core frame of a description of values (dts_integer_core.Core reads the same one): the header fields it names and the subframes it lists."""
+    """The core frame of a description of values (dts_coded.write_values): the header fields it names and the subframes it lists."""
     channels = primary_channels(description["amode"])
     adj = {(ch, abits - 1): index for (ch, abits), index in description.get("adj", {}).items()}
     fields = dict(amode=description["amode"], lff=description["lff"], filts=description["filts"], hflag=description["hflag"], joinx=description["joinx"],

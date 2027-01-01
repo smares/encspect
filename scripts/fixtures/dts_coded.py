@@ -92,8 +92,9 @@ class Facts:
 
 
 def write_values(bits, p, nch, subs, vqsub, joinx, bhuff, shuff, thuff, sel, description):
-    """The subframes of a core frame whose values are given (the description dts_integer_core.Core reads), with no random choice: 5-bit allocation indexes (BHUFF 6),
-    7-bit scale factor indexes (SHUFF 6) and joint scale factors in the code book of JOIN_SHUFF 4. The samples are coded in the coding the allocation and SEL name."""
+    """The subframes of a core frame whose values are given (a dict with, for each subframe, its subsubframes "ssc" and for each channel the lists of 32 values and samples), with no random choice: 5-bit allocation indexes (BHUFF 6),
+    7-bit scale factor indexes (SHUFF 6) and joint scale factors in the code book of JOIN_SHUFF 4, or in the one a channel of the first subframe names as "join_shuff" (5 and 6 are the linear codes
+    of 6 and 7 bits). The samples are coded in the coding the allocation and SEL name."""
     assert all(v == 6 for v in bhuff[:nch]) and all(v == 6 for v in shuff[:nch]), "the writer takes BHUFF 6 and SHUFF 6"
     for sf in description:
         channels, count = sf["channels"], sf["ssc"]
@@ -124,11 +125,16 @@ def write_values(bits, p, nch, subs, vqsub, joinx, bhuff, shuff, thuff, sel, des
                 bits.put(channels[ch]["scale0"][n], 7)
         for ch in range(nch):
             if joinx[ch]:
-                bits.put(4, 3)
+                bits.put(channels[ch].get("join_shuff", 4), 3)
         for ch in range(nch):
             if joinx[ch]:
+                select = channels[ch].get("join_shuff", 4)
                 for n in range(subs[ch], subs[joinx[ch] - 1]):
-                    put_huffman(bits, SCALE_BOOKS[4], channels[ch]["join"][n] - 64)
+                    value = channels[ch]["join"][n] - 64
+                    if select < 5:
+                        put_huffman(bits, SCALE_BOOKS[select], value)
+                    else:
+                        bits.put(value, select + 1)
         if p.get("dynf"):
             bits.put(p.get("range", 0), 8)
         if p.get("cpf"):
