@@ -1,0 +1,56 @@
+{
+ "description": "Three stereo core frames, each with an extension substream (an XBR asset), then a fourth core frame and the first 12 bytes of its substream: the data ends inside the substream's header, and the cut unit belongs to the stream.",
+ "length": 2240,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   572
+  ],
+  [
+   572,
+   572
+  ],
+  [
+   1144,
+   572
+  ],
+  [
+   1716,
+   524
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS-HD High Resolution Audio",
+   "sample_rate": 48000,
+   "channels": 2,
+   "channel_mode": "2/0",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 2048,
+   "is_vbr": false,
+   "lost_samples": 512
+  }
+ ],
+ "fields": {},
+ "findings": [
+  [
+   "dts.frame-truncated",
+   "inside the extension substream"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": false,
+  "decode": false,
+  "libdca": false,
+  "skip": {
+   "ffprobe": "ffmpeg drops the truncated unit's substream.",
+   "decode": "ffmpeg drops the truncated unit's substream.",
+   "libdca": "libdca's tool reads whole frames only."
+  }
+ }
+}

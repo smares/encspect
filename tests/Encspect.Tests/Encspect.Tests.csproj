@@ -13,6 +13,9 @@
     <PackageReference Include="xunit.runner.visualstudio" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="..\Encspect.PcmDump\IntegerCoreProbe.cs" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\..\src\Encspect.Cli\Encspect.Cli.csproj" />
     <ProjectReference Include="..\..\src\Encspect.Host\Encspect.Host.csproj" />
   </ItemGroup>

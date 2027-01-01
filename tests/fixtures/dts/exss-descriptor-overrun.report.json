@@ -1220,7 +1220,7 @@
                       "offset": 525,
                       "length": 13,
                       "bitOffset": 2,
-                      "bitLength": 98,
+                      "bitLength": 97,
                       "children": [
                         {
                           "name": "Descriptor Size",
@@ -1421,9 +1421,18 @@
                           "length": 1,
                           "bitOffset": 2,
                           "bitLength": 1
-                        },
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Backward Compatible Cores",
+                      "offset": 537,
+                      "length": 1,
+                      "bitOffset": 3,
+                      "bitLength": 1,
+                      "children": [
                         {
-                          "name": "HasDynamicRangeRevision2",
+                          "name": "HasBackwardCompatibleCore 1",
                           "value": false,
                           "offset": 537,
                           "length": 1,
@@ -1433,30 +1442,13 @@
                       ]
                     },
                     {
-                      "name": "Backward Compatible Cores",
-                      "offset": 537,
-                      "length": 1,
-                      "bitOffset": 4,
-                      "bitLength": 1,
-                      "children": [
-                        {
-                          "name": "HasBackwardCompatibleCore 1",
-                          "value": false,
-                          "offset": 537,
-                          "length": 1,
-                          "bitOffset": 4,
-                          "bitLength": 1
-                        }
-                      ]
-                    },
-                    {
                       "name": "Reserved",
-                      "value": 35,
+                      "value": 36,
                       "unit": "bits",
                       "offset": 537,
                       "length": 5,
-                      "bitOffset": 5,
-                      "bitLength": 35
+                      "bitOffset": 4,
+                      "bitLength": 36
                     },
                     {
                       "name": "Header CRC",
@@ -3476,7 +3468,7 @@
                       "offset": 1229,
                       "length": 13,
                       "bitOffset": 2,
-                      "bitLength": 98,
+                      "bitLength": 97,
                       "children": [
                         {
                           "name": "Descriptor Size",
@@ -3677,9 +3669,18 @@
                           "length": 1,
                           "bitOffset": 2,
                           "bitLength": 1
-                        },
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Backward Compatible Cores",
+                      "offset": 1241,
+                      "length": 1,
+                      "bitOffset": 3,
+                      "bitLength": 1,
+                      "children": [
                         {
-                          "name": "HasDynamicRangeRevision2",
+                          "name": "HasBackwardCompatibleCore 1",
                           "value": false,
                           "offset": 1241,
                           "length": 1,
@@ -3689,30 +3690,13 @@
                       ]
                     },
                     {
-                      "name": "Backward Compatible Cores",
-                      "offset": 1241,
-                      "length": 1,
-                      "bitOffset": 4,
-                      "bitLength": 1,
-                      "children": [
-                        {
-                          "name": "HasBackwardCompatibleCore 1",
-                          "value": false,
-                          "offset": 1241,
-                          "length": 1,
-                          "bitOffset": 4,
-                          "bitLength": 1
-                        }
-                      ]
-                    },
-                    {
                       "name": "Reserved",
-                      "value": 35,
+                      "value": 36,
                       "unit": "bits",
                       "offset": 1241,
                       "length": 5,
-                      "bitOffset": 5,
-                      "bitLength": 35
+                      "bitOffset": 4,
+                      "bitLength": 36
                     },
                     {
                       "name": "Header CRC",
@@ -5732,7 +5716,7 @@
                       "offset": 1933,
                       "length": 13,
                       "bitOffset": 2,
-                      "bitLength": 98,
+                      "bitLength": 97,
                       "children": [
                         {
                           "name": "Descriptor Size",
@@ -5933,9 +5917,18 @@
                           "length": 1,
                           "bitOffset": 2,
                           "bitLength": 1
-                        },
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Backward Compatible Cores",
+                      "offset": 1945,
+                      "length": 1,
+                      "bitOffset": 3,
+                      "bitLength": 1,
+                      "children": [
                         {
-                          "name": "HasDynamicRangeRevision2",
+                          "name": "HasBackwardCompatibleCore 1",
                           "value": false,
                           "offset": 1945,
                           "length": 1,
@@ -5945,30 +5938,13 @@
                       ]
                     },
                     {
-                      "name": "Backward Compatible Cores",
-                      "offset": 1945,
-                      "length": 1,
-                      "bitOffset": 4,
-                      "bitLength": 1,
-                      "children": [
-                        {
-                          "name": "HasBackwardCompatibleCore 1",
-                          "value": false,
-                          "offset": 1945,
-                          "length": 1,
-                          "bitOffset": 4,
-                          "bitLength": 1
-                        }
-                      ]
-                    },
-                    {
                       "name": "Reserved",
-                      "value": 35,
+                      "value": 36,
                       "unit": "bits",
                       "offset": 1945,
                       "length": 5,
-                      "bitOffset": 5,
-                      "bitLength": 35
+                      "bitOffset": 4,
+                      "bitLength": 36
                     },
                     {
                       "name": "Header CRC",
@@ -7988,7 +7964,7 @@
                       "offset": 2637,
                       "length": 13,
                       "bitOffset": 2,
-                      "bitLength": 98,
+                      "bitLength": 97,
                       "children": [
                         {
                           "name": "Descriptor Size",
@@ -8189,9 +8165,18 @@
                           "length": 1,
                           "bitOffset": 2,
                           "bitLength": 1
-                        },
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Backward Compatible Cores",
+                      "offset": 2649,
+                      "length": 1,
+                      "bitOffset": 3,
+                      "bitLength": 1,
+                      "children": [
                         {
-                          "name": "HasDynamicRangeRevision2",
+                          "name": "HasBackwardCompatibleCore 1",
                           "value": false,
                           "offset": 2649,
                           "length": 1,
@@ -8201,30 +8186,13 @@
                       ]
                     },
                     {
-                      "name": "Backward Compatible Cores",
-                      "offset": 2649,
-                      "length": 1,
-                      "bitOffset": 4,
-                      "bitLength": 1,
-                      "children": [
-                        {
-                          "name": "HasBackwardCompatibleCore 1",
-                          "value": false,
-                          "offset": 2649,
-                          "length": 1,
-                          "bitOffset": 4,
-                          "bitLength": 1
-                        }
-                      ]
-                    },
-                    {
                       "name": "Reserved",
-                      "value": 35,
+                      "value": 36,
                       "unit": "bits",
                       "offset": 2649,
                       "length": 5,
-                      "bitOffset": 5,
-                      "bitLength": 35
+                      "bitOffset": 4,
+                      "bitLength": 36
                     },
                     {
                       "name": "Header CRC",

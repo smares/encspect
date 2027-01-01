@@ -82,8 +82,10 @@ public class ZeroBytesDecodingTests
             var m = s.Measurements as StreamMeasurements;
             Assert.Equal(0, m?.WithheldSamples ?? 0);
         });
-        Assert.DoesNotContain(without.Findings, f => f.Code.EndsWith(".zero-bytes-between-frames", StringComparison.Ordinal));
-        Assert.Contains(with.Findings, f => f.Code.EndsWith(".zero-bytes-between-frames", StringComparison.Ordinal));
+        // A run of up to two zero bytes, or the longer padding of a stream that keeps its frames at a constant distance.
+        static bool IsZeroBytes(Finding finding) => finding.Code.EndsWith(".zero-bytes-between-frames", StringComparison.Ordinal) || finding.Code == "dts.frame-padding";
+        Assert.DoesNotContain(without.Findings, IsZeroBytes);
+        Assert.Contains(with.Findings, IsZeroBytes);
         Assert.DoesNotContain(with.Findings, f => f.Code.EndsWith(".sync-lost", StringComparison.Ordinal));
     }
 }

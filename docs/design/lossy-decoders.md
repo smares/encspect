@@ -19,7 +19,7 @@ Status: approved by the project lead on 2026-11-08, with every recommendation of
   - the entropy pass each needs in its parser, and the gap wave 3 figures it gives;
   - sources and licenses, output and determinism, the verdict and the PCM cross-checks, gaps and priming, cost, and the order of the pull requests.
 - **Out:**
-  - DTS-HD's lossless extension (XLL), designed in [dts-xll-decoding.md](dts-xll-decoding.md);
+  - DTS-HD's lossless extension (XLL), designed in [dts-xll-decoding.md](dts-xll-decoding.md), and the integer DTS core it needs, designed in [dts-xll-core.md](dts-xll-core.md): the float core decoder of this design stays for streams without XLL;
   - the ALAC, TTA and WMA Lossless decoders, which the order below schedules (the project lead, 2026-11-08) but which [decoders.md](decoders.md)'s lossless rules govern, not this design: their output is exact, so their check is a bit-exact comparison;
   - DTS extensions beyond the core, the MPEG-2 multichannel extension of Layer II, Dolby's object audio, AC-4 and MPEG-H;
   - parallel decoding of lossy frames (see [Parallel decoding](#parallel-decoding)).
