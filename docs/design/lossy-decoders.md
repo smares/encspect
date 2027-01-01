@@ -601,6 +601,7 @@ The first DTS extension decoder, a follow-up of the core's. From ETSI TS 102 114
 ### Matrixed and discrete DTS-ES
 
 - **Discrete (XCh present):** the surround channels of the core hold the downmix above, and Cs is taken out of them. The specification makes the downmix a condition of a valid XCh stream, so this does not depend on the ES flag of PCMR (Table 5-17) or on the ES downmix metadata of the Rev2 auxiliary data (the Rev2 auxiliary data chunk), which serves mixing with secondary audio.
+- **XCh over an arrangement without a surround pair** (6.4.1 assumes 5.1): open; proposed is to decode the core alone, since there is no pair to take Cs out of.
 - **Matrixed (the ES flag without XCh):** the stream stays 5.1. The specification gives no way to derive Cs, and deriving a channel is a player's upmix, not decoding.
 - **Black-box observation:** FFmpeg's 6.1 output on three real files is its core-only output with the extension channel taken out of the pair at 1/√2 (residual at most 5e-7 RMS).
 
