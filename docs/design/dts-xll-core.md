@@ -66,7 +66,7 @@ Input: the values `SubframeWalker` stores in `LentLayout` planes. Output: 24-bit
 
 For a subband with ABITS above 0, per part of the subframe (before and after a transient):
 
-1. scale = (scale factor * ADJ) >> 4, with ADJ 16, 18, 20 or 23 for the index 0 to 3. **[measured]** (5.6 gives 1.0000, 1.1250, 1.2500 and 1.4375, the same values.)
+1. scale = clip24((scale factor * ADJ) >> 4), with ADJ 16, 18, 20 or 23 for the index 0 to 3. **[measured]** (5.6 gives 1.0000, 1.1250, 1.2500 and 1.4375, the same values.)
 2. p = step * scale. The step is the integer of D.2.1 (D.2.2 for RATE 31), in units of 2^-22. **[spec]**
 3. s = max(0, bits(p) - 23), where bits(p) is the number of bits of p; p = p >> s, truncated. **[measured]**
 4. sample = clip24(R(index * p, 22 - s)). **[measured]** Where 22 - s is 0 or less, sample = clip24(index * p); only invalid sizes reach that. **[assumed]**

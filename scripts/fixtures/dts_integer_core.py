@@ -170,7 +170,7 @@ class Synthesis:
 
 
 def dequantize(index, step, scale, adjustment):
-    p = step * ((scale * ADJUSTMENTS[adjustment]) >> 4)
+    p = step * clip24((scale * ADJUSTMENTS[adjustment]) >> 4)
     excess = max(0, p.bit_length() - 23)
     return clip24(round_shift(index * (p >> excess), max(0, 22 - excess)))
 

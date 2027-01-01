@@ -227,7 +227,7 @@ internal sealed class IntegerCore
         for (int part = 0; part < 2; part++)
         {
             int end = part == 0 ? Math.Min(transient * 8, samples.Length) : samples.Length;
-            long scale = ((long)plane[meta + 4 + part] * adjustment) >> 4;
+            long scale = Clip24(((long)plane[meta + 4 + part] * adjustment) >> 4);
             long p = Math.Max(0, step) * scale;
             int excess = Math.Max(0, (64 - BitOperations.LeadingZeroCount((ulong)p)) - 23);
             p >>= excess;
