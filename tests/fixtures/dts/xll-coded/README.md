@@ -6,15 +6,15 @@ A topic folder of `dts`; its scripts are those of that format.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_dts_fixtures.py`, `dts_lossless_fixtures.py`, `make_external_dts_fixtures.py`.
 
-- Fixtures: 32.
-- With a manifest: 32, of which without a description: 0.
+- Fixtures: 33.
+- With a manifest: 33, of which without a description: 0.
 - Without a manifest: 0.
 
 Parent folder: [`dts`](../README.md).
 
 Back to the [index of the folders](../../README.md).
 
-## Origin not recorded (32)
+## Origin not recorded (33)
 
 - [`16-bit-in-16.dts`](16-bit-in-16.dts): DTS; origin not recorded.
   - Three units of a stereo set of 16 bits stored in 16, at 44100 Hz.
@@ -112,3 +112,6 @@ Back to the [index of the folders](../../README.md).
 - [`segment-types.dts`](segment-types.dts): DTS; origin not recorded.
   - Three units of eight segments of 64 samples, each segment with another code: linear, Rice, hybrid Rice, and both with one parameter set for all channels.
   - Alongside: [manifest](segment-types.expected.json), [report](segment-types.report.json).
+- [`two-sets-16-bit.dts`](two-sets-16-bit.dts): DTS; origin not recorded.
+  - Three units of two channel sets of 16 bits, 5.1 and the rear pair, with each code in one of four segments: the parameters are one bit wider than in a frame of one set.
+  - Alongside: [manifest](two-sets-16-bit.expected.json), [report](two-sets-16-bit.report.json).

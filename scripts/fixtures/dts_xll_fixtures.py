@@ -147,6 +147,16 @@ def build(api):
           plan=lambda s, i: "rice" if i == 0 else "linear", segments=2, samples=7,
           fields={f"{set_path}/Band Parameters/Adaptive Predictor Order/Channel 1": "1"})
 
+    # Several sets add a bit to the width of the coding parameters (8.3.2), which shows where the storage width is 16 bits or less.
+    def two_sets_16(u):
+        options = dict(resolution=16, storage=16)
+        first = xll.ChannelSet([xll.signal(512, 16, u * 8 + c, spikes=90) for c in range(6)], 0x627, pairs=[4, 0, 1], **options)
+        rear = xll.ChannelSet([xll.signal(512, 16, u * 8 + c + 6) for c in range(2)], 0x180, primary=False, **options)
+        return [first, rear]
+
+    coded("two-sets-16-bit", "Three units of two channel sets of 16 bits, 5.1 and the rear pair, with each code in one of four segments: the parameters are one bit wider than in a frame of one set.",
+          two_sets_16, plan=lambda s, i: ["rice", "linear", "hybrid", "joint-rice"][s], segments=2, samples=7)
+
     # Band data CRC-16 words (Table 8-2), with least significant parts so that the modes differ.
     crc_sets = lambda u: [stereo(u, lsb=[2, 3])]
     for mode, where in ((1, "the most significant part"), (2, "the most and the least significant part"), (3, "the parts of band 0 and of the extension bands, of which there are none")):
