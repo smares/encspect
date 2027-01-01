@@ -123,10 +123,32 @@ public class TagColumnsTests
     public void Id3v2_genre_numbers_are_named(string stored, string shown)
     {
         byte[] frame = [.. "TCON"u8, 0, 0, 0, (byte)(stored.Length + 1), 0, 0, 0, .. Encoding.ASCII.GetBytes(stored)];
-        byte[] tag = [.. "ID3"u8, 3, 0, 0, 0, 0, 0, (byte)frame.Length, .. frame];
 
-        Assert.Equal(shown, Value(Of(tag), "genre"));
+        Assert.Equal(shown, Value(Of(Id3v23(frame)), "genre"));
     }
+
+    // The references of a TCON were once taken off by copying the rest of the text for each, which took minutes for one frame of a megabyte.
+    [Theory]
+    [InlineData(1, 1_000_000)]
+    [InlineData(100, 100_000)]
+    public void Long_genre_frames_are_read_in_linear_time(int frames, int length)
+    {
+        byte[] text = [0, .. Encoding.ASCII.GetBytes(string.Concat(Enumerable.Repeat("(1)", length / 3)))];
+        byte[] frame = [.. "TCON"u8, .. BigEndian(text.Length), 0, 0, .. text];
+        byte[] tag = Id3v23([.. Enumerable.Repeat(frame, frames).SelectMany(f => f)]);
+
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        string? genre = Value(Of(tag), "genre");
+
+        Assert.StartsWith("Classic Rock; Classic Rock", genre, StringComparison.Ordinal);
+        Assert.True(watch.Elapsed < TimeSpan.FromSeconds(60), $"Reading took {watch.Elapsed}.");
+    }
+
+    private static byte[] BigEndian(int value) => [(byte)(value >> 24), (byte)(value >> 16), (byte)(value >> 8), (byte)value];
+
+    // An ID3v2.3 tag; its size is syncsafe (7 bits a byte).
+    private static byte[] Id3v23(byte[] frames) =>
+        [.. "ID3"u8, 3, 0, 0, (byte)(frames.Length >> 21 & 0x7F), (byte)(frames.Length >> 14 & 0x7F), (byte)(frames.Length >> 7 & 0x7F), (byte)(frames.Length & 0x7F), .. frames];
 
     [Fact]
     public void Mp4_numbers_and_genre_numbers_are_read()
