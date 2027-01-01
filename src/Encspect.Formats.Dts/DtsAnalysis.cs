@@ -117,8 +117,11 @@ internal sealed partial class DtsAnalysis
     // The unit being added lies in a packet that fails the container's checksum (MappedBytes.FailsChecksum): the core frame is handed to the decoder as failing its check.
     public bool FailsContainerCheck { get; set; }
 
-    private void WalkSubframes(UnitFacts facts, byte[]? packed, UnitLayout layout, Region region)
+    // lossless: the lent planes of a lossless session whose core was walked into them, empty otherwise; isCoreRead: the walk filled its planes with the whole frame.
+    private void WalkSubframes(UnitFacts facts, byte[]? packed, UnitLayout layout, Region region, out SampleBuffers lossless, out bool isCoreRead)
     {
+        lossless = default;
+        isCoreRead = false;
         DtsStream stream = _current!;
         if (stream.Feed is null && stream.LosslessFeed is null && stream.Key.HasCore && facts.HasCore && !stream.IsAwaitingLossless)
         {
@@ -139,11 +142,21 @@ internal sealed partial class DtsAnalysis
         }
 
         DecodeFeed? feed = stream.Feed;
-        SampleBuffers lent = feed is { IsDecoding: true } && !layout.IsCut && !layout.IsTruncated ? feed.Lend(audio) : default;
+        bool isWhole = !layout.IsCut && !layout.IsTruncated;
+        SampleBuffers lent = feed is { IsDecoding: true } && isWhole ? feed.Lend(audio) : default;
+        XllFeed? channels = stream.LosslessFeed;
+        if (isWhole && channels is { IsDecoding: true, Core: { } core } && audio.Channels == core.Primary)
+        {
+            lossless = channels.Lend(LosslessSamples(facts, channels.SampleRate), audio.Subframes);
+            lent = channels.CorePlanes(lossless);
+        }
+
         SubframeWalk walk = _walker.Walk(packed, facts.CoreDataStart, facts.CoreDataEnd, audio, lent, Cancellation);
         facts.Walk = walk;
         // The decoder reads what the walk stored, whole frames only: the subframes' samples must be those the header counts.
-        feed?.Frame(layout.Offset, layout.Length, facts.Core.Samples, !lent.IsEmpty && walk.IsComplete && walk.Samples == audio.Blocks && !layout.IsCut && !layout.IsTruncated, FailsContainerCheck);
+        bool isRead = !lent.IsEmpty && walk.IsComplete && walk.Samples == audio.Blocks && isWhole;
+        isCoreRead = isRead && !lossless.IsEmpty;
+        feed?.Frame(layout.Offset, layout.Length, facts.Core.Samples, isRead, FailsContainerCheck);
         if (walk.Problem == WalkProblem.None || layout.IsCut || layout.IsTruncated)
         {
             return;
@@ -405,7 +418,7 @@ internal sealed partial class DtsAnalysis
             long length = layout.Length;
             Findings.Add(Severity.Warning, "dts.streams-limited", () => new Node("Frame", offset, length) { Kind = NodeKind.Frame }, count =>
                 $"{(count == 1 ? "A unit is" : $"{Counts.Number(count)} units are")} in no stream and left out of the figures: the analyzer keeps at most {MaxStreams} streams, one per run of one configuration, and the unit at {At(offset)} is the first to start another.");
-            WalkLossless(facts, layout, source);
+            WalkLossless(facts, layout, source, default, false);
             return;
         }
 
@@ -421,8 +434,8 @@ internal sealed partial class DtsAnalysis
 
         _current.Regions.Add(region);
         ChooseLosslessSession(facts, layout, region, Samples(facts));
-        WalkSubframes(facts, packed, layout, region);
-        WalkLossless(facts, layout, source);
+        WalkSubframes(facts, packed, layout, region, out SampleBuffers lossless, out bool isCoreRead);
+        WalkLossless(facts, layout, source, lossless, isCoreRead);
         _current.Add(layout.Offset, layout.Length, Samples(facts), facts, layout);
     }
 

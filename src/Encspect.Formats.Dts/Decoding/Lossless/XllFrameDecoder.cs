@@ -3,7 +3,8 @@ using Layout = Encspect.Formats.Dts.XllLentLayout;
 
 namespace Encspect.Formats.Dts.Decoding.Lossless;
 
-// The decoding of one stream's lossless frames. Nothing crosses frames: prediction starts anew in each (8.5.3, 8.5.4).
+// The decoding of one stream's lossless frames. Nothing of the lossless extension crosses frames, since prediction starts anew in each (8.5.3, 8.5.4); the core under it
+// carries its filter banks' and its subband prediction's histories (docs/design/dts-xll-core.md, "State, loss and damage").
 internal sealed class XllFrameDecoder(DecodeContext context, XllShape shape) : IFrameDecoder
 {
     // Units a sample costs for each tap of a predictor, for the pairwise decorrelation and for a least significant part, on top of DecodeWork.ForSample
@@ -12,17 +13,77 @@ internal sealed class XllFrameDecoder(DecodeContext context, XllShape shape) : I
     private const long PairUnits = 2;
     private const long LsbUnits = 2;
 
+    // Per sample of a channel the core is added to, and per sample and pair of channels of a downmix reversal.
+    private const long CoreAddUnits = 2;
+    private const long ReversalUnits = 2;
+
+    // The samples at the core's rate after which the core's filter history is the frame's own, 15 slots of 32 (docs/design/dts-xll-core.md, "State, loss and damage").
+    private const int CoreSettle = 480;
+    private const int CoreChannelSamples = IntegerCore.MaxBlocks * 64;
+
     private readonly OutOfRangeSamples _outOfRange = new(OutOfRangeRule.Saturate);
     private IPcmSink? _sink;
     private int[] _output = [];
+    private readonly IntegerCore? _core = shape.Core is { } config ? new IntegerCore(config.Primary, config.HasLfe, config.IsDoubled) : null;
+    private readonly int[] _coreOutput = shape.Core is { } sizes ? new int[sizes.Planes * CoreChannelSamples] : [];
+
+    // Bit n of a core channel: the history of its subband n may differ from the encoder's.
+    private readonly uint[] _unknown = new uint[shape.Core?.Primary ?? 0];
+    private bool _isFresh = true;
+    private bool _isCoreLost;
+    private bool _isBreakPending;
+    private int _withheldLeft;
+    private int _dependentLeft;
+    private WithholdReason _dependentReason;
+    private long _overflowFrames;
+    private Node? _overflowNode;
 
     public int Decode(in CodedFrame frame)
     {
         SampleBuffers lent = frame.IsWalked ? context.LentBuffers : default;
         int channels = shape.Channels;
-        if (lent.IsEmpty || lent.Channels < channels || lent.Channel(0)[Layout.Samples] is not (> 0 and var n) || lent.Stride != Layout.Stride(n))
+        if (lent.IsEmpty || lent.Channels < channels || lent.Stride < Layout.HeaderInts)
         {
             throw new InvalidDataException("The frame's values were not read");
+        }
+
+        int state = lent.Channel(0)[Layout.CoreState];
+        bool isCoreRead = _core is not null && (state & Layout.CoreRead) != 0;
+        _isCoreLost |= frame.FollowsGap;
+        _isBreakPending |= frame.FollowsGap;
+        if (frame.IsStateOnly)
+        {
+            if (!isCoreRead)
+            {
+                throw new InvalidDataException("The frame's core was not read");
+            }
+
+            int written = RunCore(lent);
+            _isBreakPending = true;
+            _withheldLeft -= Math.Min(_withheldLeft, written);
+            _dependentLeft -= Math.Min(_dependentLeft, written);
+            return 0;
+        }
+
+        if (lent.Channel(0)[Layout.Samples] is not (> 0 and var n) || lent.Stride < Layout.Stride(n))
+        {
+            throw new InvalidDataException("The frame's values were not read");
+        }
+
+        int coreSamples = 0;
+        if (isCoreRead)
+        {
+            coreSamples = RunCore(lent);
+        }
+        else if (_core is not null)
+        {
+            _isCoreLost = true;
+        }
+
+        bool usesCore = UsesCore(lent);
+        if (usesCore && coreSamples != n)
+        {
+            throw new InvalidDataException("The core does not hold the frame's samples");
         }
 
         Charge(lent, n);
@@ -31,9 +92,49 @@ internal sealed class XllFrameDecoder(DecodeContext context, XllShape shape) : I
             _output = new int[channels * n];
         }
 
-        // Each coded channel is predicted where it lies; the first channel of a pair comes before the second, so the pair is decorrelated as soon as both are.
-        Span<int> coefficients = stackalloc int[XllBandParameters.MaxOrder];
+        Reconstruct(lent, n);
+        if (usesCore)
+        {
+            AddCore(lent, frame, n);
+        }
+
+        Assemble(lent, n);
+        ReverseDownmix(lent, n);
+        Span<int> first = lent.Channel(0)[..Layout.HeaderInts];
+        int width = first[Layout.StorageWidth];
         for (int plane = 0; plane < channels; plane++)
+        {
+            XllAssembly.Widen(Channel(plane, n), width - first[Layout.Resolution]);
+        }
+
+        int count = Write(frame, n, width, usesCore);
+        if (_core is not null && (state & Layout.ContainerFailed) != 0)
+        {
+            Doubt();
+        }
+
+        return count;
+    }
+
+    public IReadOnlyList<ChecksumResult> Finish(DecodeEnd end)
+    {
+        _outOfRange.Report(context, "dts.sample-out-of-range", shape.StorageWidth, "the channel sets store", "frame");
+        if (_overflowFrames > 0)
+        {
+            context.AddFinding(Severity.Info, "dts.lossless-core-overflow",
+                $"In {Counts.Of(_overflowFrames, "frame", "frames")} the core passes the range in which its integer arithmetic is known: samples there may differ from the original.",
+                _overflowNode, (int)Math.Min(_overflowFrames, int.MaxValue));
+        }
+
+        return [];
+    }
+
+    // Each coded channel is predicted where it lies; the first channel of a pair comes before the second, so the pair is decorrelated as soon as both are. The result is
+    // in the sets' original channel order, each channel at its output place.
+    private void Reconstruct(in SampleBuffers lent, int n)
+    {
+        Span<int> coefficients = stackalloc int[XllBandParameters.MaxOrder];
+        for (int plane = 0; plane < shape.Channels; plane++)
         {
             context.CancellationToken.ThrowIfCancellationRequested();
             Span<int> header = lent.Channel(plane)[..Layout.HeaderInts];
@@ -55,53 +156,248 @@ internal sealed class XllFrameDecoder(DecodeContext context, XllShape shape) : I
             }
         }
 
-        // The original channel order, into the output's order.
-        for (int plane = 0; plane < channels; plane++)
+        for (int plane = 0; plane < shape.Channels; plane++)
         {
             Span<int> header = lent.Channel(plane)[..Layout.HeaderInts];
             int original = plane - header[Layout.CodedIndex] + header[Layout.Original];
             lent.Channel(plane).Slice(Layout.HeaderInts, n).CopyTo(Channel(original, n));
         }
+    }
 
-        // The seam for the integer core (docs/design/dts-xll-core.md): the core's samples of the channels coded against it are added here, to the planes in original
-        // order, before the parts are put together; an embedded downmix is reversed after that.
-        for (int plane = 0; plane < channels; plane++)
+    private void Assemble(in SampleBuffers lent, int n)
+    {
+        for (int plane = 0; plane < shape.Channels; plane++)
         {
             Span<int> header = lent.Channel(plane)[..Layout.HeaderInts];
-            Span<int> samples = Channel(plane, n);
-            int shift = XllAssembly.Shift(header[Layout.FixedLsbWidth], header[Layout.LsbWidth], header[Layout.Adjustment]);
-            XllAssembly.Assemble(samples, lent.Channel(plane).Slice(Layout.HeaderInts + n, n), shift, header[Layout.Adjustment]);
+            int shift = Shift(header);
+            XllAssembly.Assemble(Channel(plane, n), lent.Channel(plane).Slice(Layout.HeaderInts + n, n), shift, header[Layout.Adjustment]);
+        }
+    }
+
+    private static int Shift(ReadOnlySpan<int> header) => XllAssembly.Shift(header[Layout.FixedLsbWidth], header[Layout.LsbWidth], header[Layout.Adjustment]);
+
+    private bool UsesCore(in SampleBuffers lent)
+    {
+        for (int plane = 0; plane < shape.Channels; plane++)
+        {
+            if (lent.Channel(plane)[Layout.CoreChannel] > 0)
+            {
+                return true;
+            }
         }
 
-        Span<int> first = lent.Channel(0)[..Layout.HeaderInts];
-        int width = first[Layout.StorageWidth];
-        for (int plane = 0; plane < channels; plane++)
+        return false;
+    }
+
+    // The core's 24 bits, rounded to the unit of the most significant part, are added to the residual of each channel coded against it; in a channel that a later set's
+    // downmix changes, the core is scaled first (docs/design/dts-xll-core.md, "Where the core enters").
+    private void AddCore(in SampleBuffers lent, in CodedFrame frame, int n)
+    {
+        bool overflows = false;
+        for (int plane = 0; plane < shape.Channels; plane++)
         {
-            XllAssembly.Widen(Channel(plane, n), width - first[Layout.Resolution]);
+            ReadOnlySpan<int> header = lent.Channel(plane)[..Layout.HeaderInts];
+            int core = header[Layout.CoreChannel] - 1;
+            if (core < 0)
+            {
+                continue;
+            }
+
+            int unit = 24 - header[Layout.Resolution] + Shift(header);
+            long inverse = header[Layout.DownmixChannels] > 0 ? Inverse(header[Layout.DownmixCodes]) : 0;
+            ReadOnlySpan<int> values = _coreOutput.AsSpan(core * CoreChannelSamples, n);
+            Span<int> samples = Channel(plane, n);
+            for (int i = 0; i < n; i++)
+            {
+                long c = values[i];
+                if (inverse != 0)
+                {
+                    c = IntegerSynthesis.R(c * inverse, 16);
+                    overflows |= c != IntegerSynthesis.Clip24(c);
+                }
+
+                samples[i] += (int)IntegerSynthesis.R(c, unit);
+            }
+        }
+
+        if (overflows)
+        {
+            _overflowFrames++;
+            _overflowNode ??= new Node(frame.NodeName, frame.Bytes.FileStart, frame.Bytes.FileEnd - frame.Bytes.FileStart);
+        }
+    }
+
+    // C.9: InvDmixTable's entry for a scale code, which the parser's checks have found positive and in the table.
+    private static long Inverse(int code) => CoreTableData.InverseDownmix[(code & 0xFF) - 1 - XllDownmixCode.FirstScaleIndex];
+
+    // 8.6.2: each channel of the first set loses what the second set's channels were mixed into it, each product rounded apart.
+    private void ReverseDownmix(in SampleBuffers lent, int n)
+    {
+        int first = 0;
+        while (first < shape.SetChannels[0])
+        {
+            ReadOnlySpan<int> header = lent.Channel(first)[..Layout.HeaderInts];
+            int columns = header[Layout.DownmixChannels];
+            if (columns > 0)
+            {
+                long inverse = Inverse(header[Layout.DownmixCodes]);
+                Span<int> samples = Channel(first, n);
+                for (int j = 0; j < columns; j++)
+                {
+                    int code = header[Layout.DownmixCodes + 1 + j];
+                    if ((code & 0xFF) == 0)
+                    {
+                        continue;
+                    }
+
+                    long factor = IntegerSynthesis.R(inverse * CoreTableData.Downmix[(code & 0xFF) - 1], 16);
+                    factor = (code & 0x100) != 0 ? factor : -factor;
+                    ReadOnlySpan<int> mixed = Channel(shape.SetChannels[0] + j, n);
+                    for (int i = 0; i < n; i++)
+                    {
+                        samples[i] -= (int)IntegerSynthesis.R(factor * mixed[i], 15);
+                    }
+                }
+            }
+
+            first++;
+        }
+    }
+
+    // The core's frame, for its state and the samples the channels take; what it may have wrong after a loss is counted as it goes.
+    private int RunCore(in SampleBuffers lent)
+    {
+        XllCoreShape config = shape.Core!;
+        int first = shape.Channels * lent.Stride;
+        if (lent.Channels < shape.Channels + config.Planes)
+        {
+            throw new InvalidDataException("The frame's core was not read");
+        }
+
+        var planes = new SampleBuffers(lent.Narrow.Slice(first, config.Planes * lent.Stride), default, config.Planes, lent.Stride);
+        if (_isCoreLost)
+        {
+            ForgetCore(config);
+        }
+
+        context.AddWork(_core!.Units(_core.Blocks(planes)));
+        int samples = _core.Decode(planes, _coreOutput, CoreChannelSamples);
+        FollowPrediction(planes, config);
+        return samples;
+    }
+
+    // The state starts at 0 after a lost core frame: the samples its filters' history reaches into are not written, unless nothing was written before, in which case
+    // they are written and left out of the measurements.
+    private void ForgetCore(XllCoreShape config)
+    {
+        _core!.Reset();
+        _isCoreLost = false;
+        Array.Fill(_unknown, uint.MaxValue);
+        int settle = config.IsDoubled ? 2 * CoreSettle : CoreSettle;
+        (_withheldLeft, _dependentLeft) = _isFresh ? (0, settle) : (settle, 0);
+        _dependentReason = WithholdReason.AfterGap;
+    }
+
+    // Which subband histories may differ from the encoder's: known after a frame without predictor history (HFLAG 0) and after a subframe that does not predict the subband,
+    // and for a subband that joint intensity coding copies, where its source is known. The samples up to the end of the last subframe with an unknown subband, and the filter
+    // history after it, are left out of the measurements.
+    private void FollowPrediction(in SampleBuffers planes, XllCoreShape config)
+    {
+        if (planes.Channel(0)[10] == 0)
+        {
+            Array.Clear(_unknown);
+        }
+
+        int perSlot = config.IsDoubled ? 64 : 32;
+        int settle = config.IsDoubled ? 2 * CoreSettle : CoreSettle;
+        int subframes = planes.Channel(0)[1];
+        int end = 0;
+        for (int sf = 0; sf < subframes; sf++)
+        {
+            end += planes.Channel(0)[LentLayout.Subframe(sf)] * 8 * perSlot;
+            bool isOff = false;
+            for (int channel = 0; channel < config.Primary; channel++)
+            {
+                ReadOnlySpan<int> plane = planes.Channel(channel);
+                int source = plane[4] - 1;
+                for (int n = 0; n < 32; n++)
+                {
+                    int meta = LentLayout.MetaAt(sf, n);
+                    uint bit = 1u << n;
+                    if (plane[meta] == LentLayout.Joint && source >= 0 && source < config.Primary)
+                    {
+                        _unknown[channel] = (_unknown[channel] & ~bit) | (_unknown[source] & bit);
+                    }
+                    else if (n >= plane[2] || plane[meta + 1] == 0)
+                    {
+                        _unknown[channel] &= ~bit;
+                    }
+                }
+
+                isOff |= _unknown[channel] != 0;
+            }
+
+            if (isOff)
+            {
+                _dependentLeft = Math.Max(_dependentLeft, end + settle);
+            }
+        }
+    }
+
+    // A frame that fails the container's check is written, and left out of the measurements by the host; the core's state it leaves is in doubt.
+    private void Doubt()
+    {
+        Array.Fill(_unknown, uint.MaxValue);
+        _dependentLeft = Math.Max(_dependentLeft, shape.Core!.IsDoubled ? 2 * CoreSettle : CoreSettle);
+        _dependentReason = WithholdReason.ChecksumFailed;
+    }
+
+    private int Write(in CodedFrame frame, int n, int width, bool usesCore)
+    {
+        int channels = shape.Channels;
+        int withheld = Math.Min(_withheldLeft, n);
+        _withheldLeft -= withheld;
+        int dependent = Math.Min(_dependentLeft, n);
+        _dependentLeft -= dependent;
+        if (!usesCore)
+        {
+            (withheld, dependent) = (0, 0);
         }
 
         long outside = _outOfRange.Count;
         _outOfRange.Confine(_output, n, channels, n, width, frame.FirstSample, frame);
-        _sink ??= context.DeclareOutput(new PcmFormat(shape.SampleRate, channels, width, SampleFormat.Integer) { ChannelLayout = shape.Layout });
-        if (frame.FollowsGap)
+        if (withheld > 0)
         {
-            context.BreakMeasurements(frame.FirstSample);
+            context.Withhold(frame.FirstSample, withheld, WithholdReason.AfterGap);
+        }
+
+        int count = n - withheld;
+        if (count == 0)
+        {
+            return 0;
+        }
+
+        _sink ??= context.DeclareOutput(new PcmFormat(shape.SampleRate, channels, width, SampleFormat.Integer) { ChannelLayout = shape.Layout });
+        _isFresh = false;
+        if (_isBreakPending)
+        {
+            context.BreakMeasurements(frame.FirstSample + withheld);
+            _isBreakPending = false;
         }
 
         // No encoder's input lies outside the width, so a frame that decodes beyond it is damaged.
         if (_outOfRange.Count > outside)
         {
-            context.WithholdFromMeasurements(frame.FirstSample, n, WithholdReason.DamagedData);
+            context.WithholdFromMeasurements(frame.FirstSample + withheld, count, WithholdReason.DamagedData);
         }
 
-        _sink.Write(new PcmBlock(frame.FirstSample, n, channels, n, _output.AsSpan(0, channels * n)));
-        return n;
-    }
+        if (dependent > withheld)
+        {
+            context.WithholdFromMeasurements(frame.FirstSample + withheld, dependent - withheld, _dependentReason);
+        }
 
-    public IReadOnlyList<ChecksumResult> Finish(DecodeEnd end)
-    {
-        _outOfRange.Report(context, "dts.sample-out-of-range", shape.StorageWidth, "the channel sets store", "frame");
-        return [];
+        _sink.Write(new PcmBlock(frame.FirstSample + withheld, count, channels, n, _output.AsSpan(withheld, channels * n - withheld)));
+        return count;
     }
 
     // The output's channel for the channel at this place in the sets' original order.
@@ -116,6 +412,8 @@ internal sealed class XllFrameDecoder(DecodeContext context, XllShape shape) : I
             perSample += TapUnits * (header[Layout.AdaptiveOrder] > 0 ? header[Layout.AdaptiveOrder] : header[Layout.FixedOrder]);
             perSample += header[Layout.PairCoefficient] != 0 ? PairUnits : 0;
             perSample += header[Layout.LsbWidth] > 0 || header[Layout.Adjustment] > 0 ? LsbUnits : 0;
+            perSample += header[Layout.CoreChannel] > 0 ? CoreAddUnits : 0;
+            perSample += ReversalUnits * header[Layout.DownmixChannels];
         }
 
         context.AddWork(perSample * samples);

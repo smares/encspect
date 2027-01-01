@@ -279,6 +279,10 @@ internal sealed record XllSetFacts(int Channels, int Resolution, int StorageWidt
 
     public bool IsDownmixEmbedded { get; init; }
 
+    // The 9-bit codes of an embedded downmix of a set after the primary one (8.3.2 DownmixCoeffs): for each channel of the sets before it in the hierarchy a row of a scale and one
+    // coefficient for every channel of this set. Empty for a set without such a downmix.
+    public ushort[] DownmixCodes { get; init; } = [];
+
     // The sub-header says whether the set is a primary set and whether it is in the hierarchy, which it does where the asset's channels map one to one to loudspeakers.
     public bool HasRoleFlags { get; init; }
 

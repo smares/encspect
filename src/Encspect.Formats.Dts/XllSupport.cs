@@ -7,23 +7,26 @@ internal static class XllSupport
     public const int MaxChannels = 8;
     public const int MaxSampleRate = 96000;
 
+    private const int MaxArrangement = 9;
+    private const int SumDifferenceArrangement = 3;
+
     // The reason a frame with this version, these channel sets of the common header's count and this decoding delay cannot be decoded, the first that holds, as a clause
-    // without a full stop; null where it can. Sets holds those that were read, which may be fewer than commonSets.
-    public static string? Refusal(int version, int commonSets, IReadOnlyList<XllSetFacts> sets, int delay)
+    // without a full stop; null where it can. Sets holds those that were read, which may be fewer than commonSets; core is the unit's, null where it has none.
+    public static string? Refusal(int version, int commonSets, IReadOnlyList<XllSetFacts> sets, int delay, XllCoreFacts? core)
     {
         if (version > 1)
         {
             return $"its version is {version}";
         }
 
-        if (sets.Any(s => (s.Residual & ((1u << s.Channels) - 1)) != (1u << s.Channels) - 1))
+        if (UsesCore(sets) && CoreResidualRefusal(sets, core) is { } coreReason)
         {
-            return "its channels are coded against the lossy core, whose exact integers the analyzer does not have";
+            return coreReason;
         }
 
-        if (sets.Skip(1).Any(s => s.IsDownmixEmbedded))
+        if (DownmixRefusal(commonSets, sets) is { } downmixReason)
         {
-            return "a channel set carries an embedded downmix";
+            return downmixReason;
         }
 
         if (sets.Skip(1).Any(s => s.HasRoleFlags && s.IsPrimary))
@@ -85,4 +88,163 @@ internal static class XllSupport
         // 24 bits and below; FFmpeg decodes the widths of 16, 20 and 24, and no run has checked another.
         return sets.FirstOrDefault(s => s.StorageWidth is not (16 or 20 or 24)) is { } wide ? $"its samples are stored in {wide.StorageWidth} bits" : null;
     }
+
+    // Some channel is coded against the core: its residual flag (8.3.2, nResidualChEncode) is 0.
+    public static bool UsesCore(IReadOnlyList<XllSetFacts> sets) => sets.Any(s => (s.Residual & ((1u << s.Channels) - 1)) != (1u << s.Channels) - 1);
+
+    // The core a stream's lossless channels are built on where it can be decoded for them; null otherwise.
+    public static XllCoreShape? CoreShape(XllCoreFacts? core, IReadOnlyList<XllSetFacts> sets) =>
+        core is { } facts && sets.Count > 0 && CoreConfigurationRefusal(facts, sets[0].SampleRate) is null
+            ? new XllCoreShape(Tables.CoreChannels(facts.Amode), facts.Lff == 2, sets[0].SampleRate == 2 * facts.SampleRate)
+            : null;
+
+    // For each channel of the sets, in set order and original channel order, the core channel (its place in AMODE's order, the LFE channel behind the primary ones) that is added
+    // to it, or -1. A channel takes the core channel of its speaker, and the side pair takes the core's surround pair (docs/design/dts-xll-core.md, "Which core channel
+    // belongs to which lossless channel"). Null where a channel coded against the core has no core channel of its own.
+    public static int[]? CoreChannels(XllCoreFacts core, IReadOnlyList<XllSetFacts> sets)
+    {
+        List<Position> positions = Layouts.Arrangement(core.Amode);
+        if (core.Lff > 0)
+        {
+            positions.Add(Position.Lfe);
+        }
+
+        var map = new List<int>();
+        var taken = new bool[positions.Count];
+        foreach (XllSetFacts set in sets)
+        {
+            uint left = set.HasChannelMask ? set.ChannelMask : 0;
+            for (int channel = 0; channel < set.Channels; channel++, left &= left - 1)
+            {
+                if ((set.Residual & (1u << channel)) != 0)
+                {
+                    map.Add(-1);
+                    continue;
+                }
+
+                int found = left == 0 ? -1 : positions.IndexOf(CorePosition(Layouts.SpeakerMask(left & (0 - left))[0]));
+                if (found < 0 || taken[found])
+                {
+                    return null;
+                }
+
+                taken[found] = true;
+                map.Add(found);
+            }
+        }
+
+        return [.. map];
+    }
+
+    private static Position CorePosition(Position speaker) => speaker switch
+    {
+        Position.LeftSide => Position.LeftSurround,
+        Position.RightSide => Position.RightSurround,
+        _ => speaker,
+    };
+
+    private static string? CoreResidualRefusal(IReadOnlyList<XllSetFacts> sets, XllCoreFacts? core)
+    {
+        if (core is not { } facts)
+        {
+            return "a channel is coded against a core the stream does not have";
+        }
+
+        if (CoreConfigurationRefusal(facts, sets[0].SampleRate) is { } reason)
+        {
+            return reason;
+        }
+
+        // The LFE channel of a core decimated by 128 serves no channel: where a channel coded against the core asks for it, FFmpeg refuses the frame.
+        if (facts.Lff == 1 && CoreChannels(facts, sets) is { } map && map.Contains(Tables.CoreChannels(facts.Amode)))
+        {
+            return "the core's LFE channel is decimated by 128";
+        }
+
+        return CoreChannels(facts with { Lff = facts.Lff == 1 ? 2 : facts.Lff }, sets) is null ? "a channel is coded against a core channel that does not exist" : null;
+    }
+
+    private static string? CoreConfigurationRefusal(XllCoreFacts core, int sampleRate)
+    {
+        if (core.Amode > MaxArrangement)
+        {
+            return "the core's channel arrangement is not decoded";
+        }
+
+        if (core.Amode == SumDifferenceArrangement || core.IsSumDifference)
+        {
+            return "the core's channels are coded as sum and difference";
+        }
+
+        if (core.Extension is { } extension)
+        {
+            return $"the core has an extension ({extension})";
+        }
+
+        return sampleRate == core.SampleRate || sampleRate == 2 * core.SampleRate ? null : "the lossless extension's sampling frequency is not the core's or twice it";
+    }
+
+    private static string? DownmixRefusal(int commonSets, IReadOnlyList<XllSetFacts> sets)
+    {
+        if (!sets.Skip(1).Any(s => s.IsDownmixEmbedded))
+        {
+            return null;
+        }
+
+        if (commonSets > 2)
+        {
+            return "three channel sets carry an embedded downmix";
+        }
+
+        XllSetFacts set = sets[1];
+        if (!set.IsHierarchical)
+        {
+            return "a channel set outside the hierarchy carries an embedded downmix";
+        }
+
+        int row = set.Channels + 1;
+        for (int i = 0; i < set.DownmixCodes.Length; i++)
+        {
+            int code = set.DownmixCodes[i];
+            int index = (code & 0xFF) - 1;
+            if (i % row == 0)
+            {
+                if (index < 0 || (code & 0x100) == 0)
+                {
+                    return "a downmix scale is not positive";
+                }
+
+                if (index < XllDownmixCode.FirstScaleIndex)
+                {
+                    return "a downmix scale has no reciprocal in the table";
+                }
+            }
+
+            if (index > XllDownmixCode.LastIndex)
+            {
+                return "a downmix coefficient is not in the table";
+            }
+        }
+
+        return set.DownmixCodes.Length == sets[0].Channels * row ? null : "its embedded downmix does not fit its channels";
+    }
+}
+
+// The index range of D.11 a 9-bit downmix code can name (C.9): DmixTable has 241 entries, and InvDmixTable starts at index 40.
+internal static class XllDownmixCode
+{
+    public const int FirstScaleIndex = 40;
+    public const int LastIndex = 240;
+}
+
+// What the checks of a lossless frame need of the unit's core: its channel arrangement (AMODE), whether channels are coded as sum and difference, its LFF, the name of an
+// extension of it that is not decoded, and its sampling frequency.
+internal readonly record struct XllCoreFacts(int Amode, bool IsSumDifference, int Lff, string? Extension, int SampleRate);
+
+// The core a decoding session reconstructs beside the lossless channels: its primary channels, whether it has an LFE channel at the decimation of 64, and whether it is
+// upsampled to twice the core's sampling frequency.
+internal sealed record XllCoreShape(int Primary, bool HasLfe, bool IsDoubled)
+{
+    // The planes lent for the walk: the LFE channel's is there also where no lossless channel takes it, since the walk writes it for every frame that has one.
+    public int Planes => Primary + 1;
 }
