@@ -315,6 +315,8 @@ What the core carries from frame to frame:
 
   - The rule is never too short. It is sometimes long, up to more than half a second. That costs measured time, not correctness.
 - **A file cut at its start:** the first frames are wrong in the same way, and nothing shows it. All three real files set HFLAG in every frame, the first one too, so the flag tells nothing. The first samples are written and measured, as the float decoder does. The format's page says that a stream cut out of a longer one is not lossless in its first frames.
+  - **Checked again with the decoder as built** on two real files: cut at eight places, the wrong samples of the core channels ended within 16 frames, and the channels coded as they are were exact from the first sample; with a frame damaged at seven places per file, no sample outside the withheld span differed from the whole file.
+- **FFmpeg's first frame:** at the start of some streams of several channel sets FFmpeg logs "Forcing XLL recovery mode" and writes only the core, with silence in the added channels (observed; its reason is not known, and its source was not consulted). The analyzer decodes the frame. In the one real file where this shows, the added channels, which depend on no core, hold the values the analyzer's core channels hold there.
 - **A unit whose band CRC fails:** written and left out of the measurements as "checksum failed", itself alone, since the band CRC does not cover the core.
 - **A unit whose container check fails:** the same, and also the output after it that depends on the core's state, by the two rules above.
 
