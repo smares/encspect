@@ -91,8 +91,8 @@ Read from the source of `TableView` in Avalonia 12.2.2 (MIT) and its package doc
 - A column starts at its set width or its header's need, whichever is more, as today (`ColumnSizer`).
 - Name takes the room left over, until you drag it. That stays.
 - A width you drag is saved, and comes back with the next start. Today it is lost when the window closes.
-- **Fit Columns to Window** (View menu and header menu) shrinks or widens the shown columns in proportion to fill the list's width, never below what a header needs. If that is not enough, the list still scrolls.
-- **The default set fits the default window.** Name, Format, Codec, Duration, Bitrate, Sample Rate, Channel Layout, Encoder and Findings take 1,175 px of 1,179 with the default font, so Name gets the other 4. Step 1 narrowed Format, Codec, Encoder and the spacing of the findings counts for it, since several headers need more than their set widths. Channel Mode, Written by, Tags and Protection are left out. See [decision 1](#decisions-of-the-lead).
+- **Fit Columns to Window** (View menu and header menu) shrinks or widens the shown columns in proportion to fill the list's width, never below what a header needs. If that is not enough, the list still scrolls. It saves every width but Name's, and clears a saved width of Name, which goes on taking the room left.
+- **The default set fits the default window.** Name, Format, Codec, Duration, Bitrate, Sample Rate, Channel Layout, Encoder and Findings take 1,126 px of 1,179 with the default font, so Name is 233 px. Step 1 narrowed Format, Codec, Encoder and Findings (100 px, with its counts in a tooltip) for it, since several headers need more than their set widths. Channel Mode, Written by, Tags and Protection are left out. See [decision 1](#decisions-of-the-lead).
 - With a wider system font the headers' needs can be larger, and the list scrolls. That is the rule of today.
 
 ### Keyboard and screen readers
@@ -117,7 +117,7 @@ In `settings.json`, a new field:
 ```
 
 - **Absent** while the user has changed nothing, so a later version's default set reaches them.
-- **IDs are fixed** (`sample-rate`, `tag-artist`), in kebab case, and never the header's text. `Width` stands only where the user dragged, or on every shown column after Fit Columns to Window.
+- **IDs are fixed** (`sample-rate`, `tag-artist`), in kebab case, and never the header's text. `Width` stands only where the user dragged, or on every shown column but Name after Fit Columns to Window.
 - **Settings written by another version:**
   - A new column appears under Available Columns. It is never added to a list the user made.
   - A renamed column keeps its ID, so nothing happens but the new header.
@@ -257,7 +257,7 @@ Calculated from the store's layout with typical values (a path of 76 characters)
 - **Format version:** the summary cache goes from 10 to 11 in step 1 and to 12 in step 3. An old store reads as empty, as always, and is filled again.
 - **The limit of 50,000 files is too low.** A folder of 100,000 files never fits, so half of it is analyzed again at each visit. Both caches get a limit of 150,000, about 125 MB on disk together.
 - **Memory:** the store is read whole. Texts that repeat (codecs, encoders, artists, albums) are shared when it is read. Step 1 measures load time and memory at 150,000 entries and states them in its pull request.
-- **Writes:** each write rewrites the store, so a run over 100,000 files that writes every two seconds would write hundreds of gigabytes. The delay becomes the larger of two seconds and the store's size divided by 256 KiB a second. That is 2 s for a small store and about 2.5 minutes for 39 MB. Stop, the end of a run and closing the window write at once; a crash loses at most that stretch.
+- **Writes:** each write rewrites the store, so a run over 100,000 files that writes every two seconds would write hundreds of gigabytes. The delay becomes the larger of two seconds and the store's size divided by 256 KiB a second. That is 2 s for a small store and about 2.5 minutes for 39 MB. Only closing the window writes at once, so that a run over a small folder does not rewrite a large store; a crash loses at most that stretch.
 
 ## Exporting the list
 

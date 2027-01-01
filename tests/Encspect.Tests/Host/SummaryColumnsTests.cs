@@ -65,6 +65,19 @@ public class SummaryColumnsTests
         Assert.Null(unread.CompressionRatio);
     }
 
+    // DTS and A-law state a sample size, but their reports no compression ratio.
+    [Theory]
+    [InlineData("dts/exss-lbr.dts", 24, null)]
+    [InlineData("matroska/external-ffmpeg-acm-alaw.mka", 8, null)]
+    [InlineData("wavpack/legacy/external-wv300-lossy-b6-fast.wv", 16, 32.7)]
+    public void The_compression_ratio_shows_only_where_the_report_states_one(string fixture, int depth, double? ratio)
+    {
+        ReportSummary summary = ReportSummary.From(Analyzer.CreateDefault().AnalyzeFile(Path.Combine(Fixtures.FixtureDirectory, fixture)));
+
+        Assert.Equal(depth, summary.BitsPerSample);
+        Assert.Equal(ratio, summary.CompressionRatio);
+    }
+
     private static List<string> Split(string line)
     {
         var fields = new List<string>();

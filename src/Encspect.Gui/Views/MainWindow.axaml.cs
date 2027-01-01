@@ -132,6 +132,12 @@ public partial class MainWindow : Window
 
     internal async Task ShowColumnsWindowAsync()
     {
+        if (ColumnsDialog is { } open)
+        {
+            open.Activate();
+            return;
+        }
+
         try
         {
             ColumnsDialog = new ColumnsWindow(new ColumnsViewModel(_columns));
@@ -151,11 +157,11 @@ public partial class MainWindow : Window
         }
     }
 
-    // Shrinks or widens the shown columns to fill the list, and keeps the widths.
+    // Shrinks or widens the shown columns to fill the list, and keeps the widths, but not Name's: it goes on taking the room that is left.
     internal void FitColumns()
     {
         _columnSizer.Fit();
-        _columns = [.. Files.Columns.Select(c => new ColumnSetting(FileListColumns.GetId(c)!, c.Width.Value))];
+        _columns = [.. Files.Columns.Select(c => FileListColumns.GetId(c)!).Select((id, i) => new ColumnSetting(id, id == ColumnLayout.NameId ? null : Files.Columns[i].Width.Value))];
         SaveColumns();
     }
 

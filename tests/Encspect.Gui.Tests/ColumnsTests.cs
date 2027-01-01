@@ -7,6 +7,7 @@ using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.VisualTree;
 using Encspect.Gui.ViewModels;
@@ -89,6 +90,34 @@ public sealed class ColumnsTests : IDisposable
         Assert.Equal(settings.FileListColumns, Settings.Load(path).FileListColumns);
     }
 
+    [Theory]
+    [InlineData("\"codec\"", new[] { "name", "size" })]
+    [InlineData("{ \"Id\": 5 }", new[] { "name", "size" })]
+    [InlineData("{ \"Id\": \"codec\", \"Width\": \"wide\" }", new[] { "name", "size" })]
+    [InlineData("null", new[] { "name", "size" })]
+    public void A_malformed_column_entry_drops_only_itself(string entry, string[] ids)
+    {
+        string path = _folder["settings.json"];
+        File.WriteAllText(path, $$"""{ "TopicPaneWidth": 300, "FileListColumns": [ { "Id": "name" }, {{entry}}, { "Id": "size" } ] }""");
+
+        var settings = Settings.Load(path);
+
+        Assert.Equal(ids, settings.FileListColumns!.Select(c => c.Id));
+        Assert.Equal(300, settings.TopicPaneWidth);
+    }
+
+    [Fact]
+    public void Columns_that_are_not_a_list_are_ignored_alone()
+    {
+        string path = _folder["settings.json"];
+        File.WriteAllText(path, """{ "TopicPaneWidth": 300, "FileListColumns": "codec" }""");
+
+        var settings = Settings.Load(path);
+
+        Assert.Null(settings.FileListColumns);
+        Assert.Equal(300, settings.TopicPaneWidth);
+    }
+
     [AvaloniaFact]
     public void The_list_shows_the_stored_columns_with_their_widths()
     {
@@ -99,13 +128,16 @@ public sealed class ColumnsTests : IDisposable
         Assert.Equal(210, main.Files.Columns[2].ActualWidth, 1);
     }
 
-    [AvaloniaFact]
-    public void A_dragged_width_is_kept_for_the_next_start()
+    [AvaloniaTheory]
+    [InlineData("name")]
+    [InlineData("codec")]
+    public void A_dragged_width_is_kept_for_the_next_start(string id)
     {
         var settings = Settings.Load(_folder["settings.json"]);
         MainWindow main = Show(settings, width: 3000);
-        TableViewColumn codec = main.Files.Columns[2];
-        TableViewColumnHeader header = main.Files.GetVisualDescendants().OfType<TableViewColumnHeader>().First(h => h.Column == codec);
+        int at = Array.IndexOf(Defaults, id);
+        TableViewColumn dragged = main.Files.Columns[at];
+        TableViewColumnHeader header = main.Files.GetVisualDescendants().OfType<TableViewColumnHeader>().First(h => h.Column == dragged);
         Point start = header.TranslatePoint(new Point(header.Bounds.Width - 1, header.Bounds.Height / 2), main)!.Value;
         main.MouseMove(start);
         main.MouseDown(start, MouseButton.Left);
@@ -115,14 +147,14 @@ public sealed class ColumnsTests : IDisposable
         main.MouseUp(start + new Point(50, 0), MouseButton.Left);
         Pump(main);
 
-        double width = codec.Width.Value;
-        Assert.Equal(width, Settings.Load(settings.FilePath).FileListColumns!.Single(c => c.Id == "codec").Width);
-        Assert.All(Settings.Load(settings.FilePath).FileListColumns!.Where(c => c.Id != "codec"), c => Assert.Null(c.Width));
+        double width = dragged.Width.Value;
+        Assert.Equal(width, Settings.Load(settings.FilePath).FileListColumns!.Single(c => c.Id == id).Width);
+        Assert.All(Settings.Load(settings.FilePath).FileListColumns!.Where(c => c.Id != id), c => Assert.Null(c.Width));
         main.Close();
         _main = null;
 
         MainWindow again = Show(Settings.Load(settings.FilePath), width: 3000);
-        Assert.Equal(width, again.Files.Columns[2].ActualWidth, 1);
+        Assert.Equal(width, again.Files.Columns[at].ActualWidth, 1);
     }
 
     [AvaloniaTheory]
@@ -139,7 +171,69 @@ public sealed class ColumnsTests : IDisposable
         Assert.Equal(viewer.Viewport.Width, main.Files.Columns.Sum(c => c.ActualWidth), 1);
         Assert.All(main.Files.Columns, c => Assert.True(c.ActualWidth >= c.MinWidth - 0.5));
         Assert.Equal(Defaults, settings.FileListColumns!.Select(c => c.Id));
-        Assert.All(settings.FileListColumns!, c => Assert.NotNull(c.Width));
+        Assert.All(settings.FileListColumns!, c => Assert.Equal(c.Id == "name", c.Width is null));
+
+        // Name goes on taking the room that is left when the window grows.
+        double fitted = main.Files.Columns[0].ActualWidth;
+        main.Width = width + 500;
+        Pump(main);
+        Assert.Equal(fitted + 500, main.Files.Columns[0].ActualWidth, 1);
+    }
+
+    [AvaloniaFact]
+    public void Fit_clears_a_stored_width_of_name()
+    {
+        var settings = new Settings { FileListColumns = [new("name", 500), new("codec")] };
+        MainWindow main = Show(settings, width: 1400);
+        main.FitColumns();
+        Pump(main);
+
+        Assert.Null(settings.FileListColumns!.Single(c => c.Id == "name").Width);
+    }
+
+    [AvaloniaFact]
+    public void A_second_columns_window_does_not_open()
+    {
+        MainWindow main = Show(new Settings());
+        ColumnsWindow window = OpenColumns(main);
+        _ = main.ShowColumnsWindowAsync();
+
+        Assert.Same(window, main.ColumnsDialog);
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void Adding_the_last_match_of_find_goes_back_to_find()
+    {
+        MainWindow main = Show(new Settings());
+        ColumnsWindow window = OpenColumns(main);
+        ListBox available = window.FindControl<ListBox>("AvailableList")!;
+        var find = window.FindControl<TextBox>("FindBox")!;
+        find.Text = "modified";
+        Pump(window);
+        Focus(available, "modified");
+        Press(window, Key.Space, PhysicalKey.Space);
+
+        Assert.True(find.IsFocused);
+        find.Text = "no such column";
+        Pump(window);
+        Assert.Null(window.FindControl<TextBlock>("DescriptionText")!.Text);
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void Name_has_its_full_text_as_a_tooltip_and_shortens_the_folders_first()
+    {
+        MainWindow main = Show(new Settings(), width: 1400);
+        main.Model.Rows.Clear();
+        main.Model.Rows.Add(new FileRow("/x/a/b.mp3", Path.Combine("a", "b.mp3")));
+        main.Model.Rows.Add(new FileRow("/x/c.mp3", "c.mp3"));
+        Pump(main);
+
+        TextBlock Cell(string text) => main.Files.GetVisualDescendants().OfType<TableViewCell>().SelectMany(c => c.GetVisualDescendants().OfType<TextBlock>()).First(t => t.Text == text);
+        Assert.Equal(TextTrimming.LeadingCharacterEllipsis, Cell(Path.Combine("a", "b.mp3")).TextTrimming);
+        Assert.Equal(TextTrimming.CharacterEllipsis, Cell("c.mp3").TextTrimming);
+        Assert.Equal("c.mp3", ToolTip.GetTip(Cell("c.mp3")));
     }
 
     [AvaloniaFact]
@@ -367,15 +461,30 @@ public sealed class ColumnsTests : IDisposable
         Assert.Equal(TimeSpan.FromSeconds(150), cache.DelayFor(150 * 256 * 1024));
     }
 
-    [AvaloniaFact]
-    public void A_finished_run_writes_the_cache_at_once()
+    // A store of 1 MB waits 4 s for a write, whatever the delay asked for.
+    [Fact]
+    public async Task A_large_store_waits_longer_before_it_is_written()
     {
-        _folder.Copy(Fixtures.Mpeg("external-lame-cbr128-joint.mp3"), "a/a.mp3");
-        using var cache = new Cache.SummaryCache(_folder["cache.bin"], "test", flushDelay: TimeSpan.FromHours(1));
-        var model = new MainViewModel(Analyzer.CreateDefault(), roots: [], cache: cache);
-        model.Open(FileSource.ForFolder(_folder["a"]));
+        string file = _folder.Copy(Fixtures.Mpeg("external-lame-cbr128-joint.mp3"), "a.mp3");
+        FileSummary summary = FileSummary.From(Analyzer.CreateDefault().AnalyzeFile(file));
+        string store = _folder["cache.bin"];
+        using (var fill = new Cache.SummaryCache(store, "test", flushDelay: TimeSpan.FromHours(1)))
+        {
+            var large = summary with { Summary = summary.Summary with { Encoder = new string('x', 1000) } };
+            for (int i = 0; i < 1000; i++)
+            {
+                fill.Put($"/{i}", Cache.FileFingerprint.Read(file)!, large);
+            }
+        }
 
-        UiPump.Until(() => !model.IsRunning && File.Exists(_folder["cache.bin"]));
+        long length = new FileInfo(store).Length;
+        Assert.True(length > 1_000_000);
+        using var cache = new Cache.SummaryCache(store, "test", flushDelay: TimeSpan.FromMilliseconds(10));
+        Assert.Equal(1000, cache.Count);
+        cache.Put("/new", Cache.FileFingerprint.Read(file)!, summary);
+
+        await Task.Delay(500, TestContext.Current.CancellationToken);
+        Assert.Equal(length, new FileInfo(store).Length);
     }
 
     [Theory]
@@ -477,6 +586,25 @@ public sealed class ColumnsTests : IDisposable
         main.Close();
         times.Sort();
         return times[times.Count / 2];
+    }
+
+    [AvaloniaFact]
+    public void RendersTheListWithSubfolders()
+    {
+        const string album = "The Beatles/1969 - Abbey Road (Remastered 2019)";
+        _folder.Copy(Fixtures.Mpeg("external-lame-cbr128-joint.mp3"), album + "/01 - Come Together.mp3");
+        _folder.Copy(Fixtures.Mpeg("external-lame-vbr-v2.mp3"), album + "/07 - Here Comes the Sun.mp3");
+        _folder.Copy(Fixtures.Mpeg("damaged-bitrate.mp3"), "Nirvana/Nevermind/01 - Smells Like Teen Spirit.mp3");
+        _folder.Copy(Fixtures.Flac("external-16-6ch.flac"), "surround.flac");
+        var main = new MainWindow(Analyzer.CreateDefault(), new Settings(), new MainViewModel(Analyzer.CreateDefault(), roots: [])) { Width = 1400, Height = 400 };
+        _main = main;
+        main.Model.IncludeSubfolders = true;
+        main.Show();
+        main.SetRenderScaling(2);
+        main.Model.Open(FileSource.ForFolder(_folder.Path));
+        UiPump.Until(() => !main.Model.IsRunning && main.Model.Rows.Count == 4);
+        Pump(main);
+        ScreenshotTests.Save(main, "columns-list-subfolders.png");
     }
 
     [AvaloniaTheory]

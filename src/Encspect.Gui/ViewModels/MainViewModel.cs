@@ -470,7 +470,6 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         }
 
         IsRunning = false;
-        _cache?.FlushInBackground();
         SortAgain();
         RaiseProgress();
     }

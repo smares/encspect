@@ -12,15 +12,14 @@ namespace Encspect.Gui.Views;
 // the list's width, which also stops a user from resizing them. Fixed widths let the list scroll
 // sideways where the columns do not fit, and let a user drag any column wider or narrower.
 // A column's width is its preferred one (the one the user set, where they did), or the room its header text, padding and sort glyph need
-// (and where the cells have a least width of their own, that) where that is more, and it never
-// goes below that need. The need is measured with the real controls' fonts, so it holds for any
+// where that is more, and it never goes below that need. The need is measured with the real header's font, so it holds for any
 // system font. The fill column (Name) takes the room left in the list, until a user sizes it.
 internal sealed class ColumnSizer
 {
     private readonly TableView _grid;
-    private readonly Dictionary<TableViewColumn, (double Preferred, Func<FontSpec, double> CellMinimum)> _columns = [];
+    private readonly Dictionary<TableViewColumn, double> _columns = [];
     private readonly HashSet<TableViewColumn> _sized = [];
-    private (FontSpec Header, FontSpec Cell)? _applied;
+    private FontSpec? _applied;
     private TableViewColumn? _fill;
     private double _fillPreferred;
     private double _fillWidth = double.NaN;
@@ -61,7 +60,7 @@ internal sealed class ColumnSizer
     private void OnColumnsChanged(object? sender, NotifyCollectionChangedEventArgs e) => _fillViewport = double.NaN;
 
     // The widths of the columns that fill the list's width, each shrunk or widened in proportion and none below what its header needs; where the needs
-    // together are wider than the list, every column is at its need. Name takes what rounding leaves.
+    // together are wider than the list, every column is at its need. Name takes what rounding leaves and goes on taking the rest of the list.
     public void Fit()
     {
         if (_grid.Scroll is not ScrollViewer viewer || _applied is null)
@@ -105,7 +104,12 @@ internal sealed class ColumnSizer
             SetWidth(column, width);
         }
 
-        _fillSizedByUser = true;
+        if (_fill is { } filling)
+        {
+            _fillWidth = widths[filling];
+            _fillViewport = viewer.Viewport.Width;
+            _fillSizedByUser = false;
+        }
     }
 
     // The font a width is measured in.
@@ -119,16 +123,15 @@ internal sealed class ColumnSizer
         }
     }
 
-    public void Add(TableViewColumn column, double preferred, Func<FontSpec, double>? cellMinimum = null) =>
-        _columns[column] = (preferred, cellMinimum ?? (_ => 0));
+    public void Add(TableViewColumn column, double preferred) => _columns[column] = preferred;
 
     // The column that takes the room left in the list, never below its preferred width, unless the user has set its width.
-    public void AddFill(TableViewColumn column, double preferred, bool isSizedByUser)
+    public void AddFill(TableViewColumn column, double preferred, double? userWidth)
     {
-        Add(column, preferred);
+        Add(column, userWidth ?? preferred);
         _fill = column;
         _fillPreferred = preferred;
-        _fillSizedByUser = isSizedByUser;
+        _fillSizedByUser = userWidth is not null;
     }
 
     private void Apply()
@@ -140,10 +143,7 @@ internal sealed class ColumnSizer
         }
 
         FontSpec header = Spec(label);
-        // Until a row exists there is no cell to take the font from: the cells use the grid's family
-        // at the theme's 13 px, and the sizer applies again when the first row arrives.
-        FontSpec cell = _grid.GetVisualDescendants().OfType<TableViewCell>().FirstOrDefault() is { } c ? Spec(c) : new FontSpec(_grid.FontFamily, 13, FontWeight.Normal, FontStyle.Normal, FontStretch.Normal);
-        if (_applied == (header, cell))
+        if (_applied == header)
         {
             return;
         }
@@ -155,12 +155,12 @@ internal sealed class ColumnSizer
         sample.Measure(Avalonia.Size.Infinity);
         double overhead = sample.DesiredSize.Width - label.DesiredSize.Width;
         sample.InvalidateMeasure();
-        _applied = (header, cell);
+        _applied = header;
         _fillViewport = double.NaN;
-        foreach ((TableViewColumn column, (double preferred, Func<FontSpec, double> cellMinimum)) in _columns)
+        foreach ((TableViewColumn column, double preferred) in _columns)
         {
             double text = column.Header is string name ? header.TextWidth(name) : 0;
-            double need = Math.Ceiling(Math.Max(text + overhead, cellMinimum(cell)));
+            double need = Math.Ceiling(text + overhead);
             column.MinWidth = need;
 
             // A width a user chose stays, unless the font now needs more.
@@ -215,9 +215,6 @@ internal sealed class ColumnSizer
     }
 
     private static void SetWidth(TableViewColumn column, double width) => column.Width = new GridLength(width);
-
-    private static FontSpec Spec(TemplatedControl control) =>
-        new(control.FontFamily, control.FontSize, control.FontWeight, control.FontStyle, control.FontStretch);
 
     private static FontSpec Spec(Avalonia.Controls.TextBlock text) =>
         new(text.FontFamily, text.FontSize, text.FontWeight, text.FontStyle, text.FontStretch);

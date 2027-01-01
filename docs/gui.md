@@ -21,14 +21,15 @@ What the columns show:
 - sample rate, bit depth and channel mode (an mp3PRO stream shows the rate of an mp3PRO decoder's output, twice the core's; the core's is in the detail window's statistics as "Core Sample Rate");
 - channel layout by its name (the cell's tooltip lists the speakers);
 - encoder with its confidence;
-- "Written by": the software that wrote the file around the audio (the muxer, the container writer, a tagger), with its confidence. It need not be the encoder: a remuxed file keeps the encoder of its audio. Software that changed the audio before it was encoded (lossyWAV; low confidence where only FLAC's or WavPack's counts of wasted bits show it) has no column: it shows as "processed by" in a stream's line, after the encoder and the writer, and as a Processor node with its confidence and evidence in the tree; the claim that a stream is the lossy part of a DualStream (OptimFROG) shows the same way as "lossy part of a DualStream (medium)" after the processor, and as a Lossy Part node;
+- "Written by": the software that wrote the file around the audio (the muxer, the container writer, a tagger), with its confidence. It need not be the encoder: a remuxed file keeps the encoder of its audio. Software that changed the audio before it was encoded (lossyWAV; low confidence where only FLAC's or WavPack's counts of wasted bits show it) is in the Processor column, not in this one: it also shows as "processed by" in a stream's line, after the encoder and the writer, and as a Processor node with its confidence and evidence in the tree; the claim that a stream is the lossy part of a DualStream (OptimFROG) shows the same way as "lossy part of a DualStream (medium)" after the processor, and as a Lossy Part node;
 - tags: the tags found and the format's own metadata (a Vorbis comment, Matroska Tags, ASF Metadata, a WAV file's INFO list, bext and iXML, AIFF Text Chunks), as [`docs/cli.md`](cli.md) lists them;
 - protection: "Protected" for a file with a protected stream, whose tooltip names the scheme and the DRM systems;
 - findings by severity;
 - of the file: its folder below the opened one, its size (in steps of 1,000, with the exact bytes in the tooltip) and the time it was last modified;
-- of the first audio stream: coding class, samples, lost samples, compression ratio, object audio, correction file, extension bitstream, processor and lossy part; and the number of streams;
+- of the first audio stream: coding class, samples, lost samples, compression ratio (where the report states one: not for PCM, DTS-HD Master Audio or most lossy codings), object audio, correction file, extension bitstream, processor and lossy part; and the number of streams;
 - what the file states about its gain and loudness: track and album gain with their reference, peak, true peak, integrated loudness, loudness range and dialogue level.
 
+- **Name:** its tooltip has the full text. With Include Subfolders a narrow column shortens the folders first, not the file name.
 - **Columns window** (View, Columns…, or the menu of a column header):
   - Available Columns lists the columns not shown, by group and then by name; Find filters them by name. Shown Columns lists the others from left to right. The line below describes the selected column.
   - Add puts a column after the selected shown one, or at the end; Remove takes it out; a double-click does either. Up and Down move it. Name can be moved but not removed.
@@ -39,17 +40,17 @@ What the columns show:
 - **Column widths:**
   - Every column has a fixed width in pixels; the list never squeezes a column on its own.
   - A column starts at a set width, or at the width its header needs where that is more: the header text, padding and sort glyph, measured at run time with the font in use, so no header is cut off whatever the system font.
-  - The findings column also holds three counts of up to three digits, each after its dot, left-aligned.
+  - The findings column holds its counts each after a dot, left-aligned; it has room for three counts of one digit, and its tooltip has all of them in words.
   - Columns can be dragged wider, or narrower down to the width their header needs, not further.
   - Where the columns together are wider than the window, the list scrolls horizontally.
   - Name takes the width left over when the window is resized, never less than its set width, until you drag it; after that it keeps your width.
-  - A width you drag is saved. Fit Columns to Window shrinks or widens the shown columns in proportion to fill the list, never below what a header needs, and saves the widths.
+  - A width you drag is saved. Fit Columns to Window shrinks or widens the shown columns in proportion to fill the list, never below what a header needs, and saves the widths, but not Name's, which goes on taking the room left (a width you had dragged it to is forgotten).
   - The settings file keeps the columns, their order and the saved widths; while you have changed nothing, it keeps none, so a later version's default set reaches you. A column this version does not know stays in the file.
 
 - **Sorting and selection:**
   - Shift+click for a second sort column is not offered: one column sorts at a time.
   - The order of the columns is set in the Columns window; the headers cannot be dragged. Removing the sorted column clears the sort.
-  - A click on a header sorts by its column, ascending and then descending; an arrow on the header shows the direction. Ctrl+click (Cmd+click on macOS) clears the sort. Each column sorts by the figure behind its text, so durations and bitrates sort as numbers; text sorts without regard to case, empty cells come last in both directions, and equal figures stay in the order of the files' paths.
+  - A click on a header sorts by its column, ascending and then descending; an arrow on the header shows the direction. Ctrl+click (Cmd+click on macOS) clears the sort. Each column sorts by the figure behind its text, so durations and bitrates sort as numbers; text sorts without regard to case, empty cells come last in both directions (Findings sorts by errors, then warnings, then infos, and a file without findings counts as zero, not as empty, so it comes first ascending), and equal figures stay in the order of the files' paths.
   - One row is selected at a time. Page Up and Page Down move the selection by a page; Up, Down, Home and End move it by a row or to an end; Enter opens the file.
 
 - **Opening files:**
@@ -93,7 +94,7 @@ Only the other files are analyzed.
 - **The file ID** is the volume serial number and file index from `GetFileInformationByHandle` on Windows, and the device and inode on Linux (`statx`, whose struct is the same on every architecture) and macOS (`fstat`, `fstat$INODE64` on x64), called on the open file through the C library the process has loaded, never through private .NET APIs. FreeBSD and other systems have none, and the other parts of the key carry on without it.
 - **The build** is the host's informational version, which names the commit, plus the module version IDs of the host's, the parsers' and the GUI's assemblies (the GUI derives parts of the summary). A deterministic build changes them exactly when their code changes, so uncommitted changes miss the cache too.
 - **The store:** one binary file, read whole when first needed and ending in a SHA-256 of its contents, so a corrupt or truncated store reads as empty and is replaced. No SQLite, whose e_sqlite3 is a bundled native library.
-- **Writes** are batched off the UI thread. Each rewrites the store, so the wait after a change grows with it: 2 seconds, or a second for every 256 KiB where that is more (about 3 minutes for a full store). The end of a run, Stop and closing the window write at once; a crash loses at most that stretch. Each merges the store on disk with the process's changes and renames a temporary file over it, so two GUI instances at once never corrupt it and at worst lose a batch of each other's entries.
+- **Writes** are batched off the UI thread. Each rewrites the store, so the wait after a change grows with it: 2 seconds, or a second for every 256 KiB where that is more (about 3 minutes for a full store). Closing the window writes at once; a crash loses at most that stretch. Each merges the store on disk with the process's changes and renames a temporary file over it, so two GUI instances at once never corrupt it and at worst lose a batch of each other's entries.
 - **Least recently used** entries are dropped past 150,000. A cache hit only notes the time of use in memory, written with the next new entry or when the GUI closes, so a warm folder does not rewrite the store.
 - **Forced formats:** a forced analysis is never cached; the file list, which fills the cache, never forces.
 

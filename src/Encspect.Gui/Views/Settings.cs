@@ -14,6 +14,57 @@ public sealed record WindowPlacement(int? X, int? Y, double Width, double Height
 [JsonSerializable(typeof(Settings))]
 internal sealed partial class SettingsJsonContext : JsonSerializerContext;
 
+// Reads the stored columns one by one: an entry that is not a column, as a hand edit can make one, is dropped alone instead of making every setting unreadable.
+internal sealed class ColumnSettingsConverter : JsonConverter<List<ColumnSetting>>
+{
+    public override List<ColumnSetting>? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+    {
+        using JsonDocument document = JsonDocument.ParseValue(ref reader);
+        if (document.RootElement.ValueKind != JsonValueKind.Array)
+        {
+            return null;
+        }
+
+        var columns = new List<ColumnSetting>();
+        foreach (JsonElement entry in document.RootElement.EnumerateArray())
+        {
+            if (entry.ValueKind != JsonValueKind.Object || !entry.TryGetProperty(nameof(ColumnSetting.Id), out JsonElement id) || id.ValueKind != JsonValueKind.String)
+            {
+                continue;
+            }
+
+            if (!entry.TryGetProperty(nameof(ColumnSetting.Width), out JsonElement width) || width.ValueKind == JsonValueKind.Null)
+            {
+                columns.Add(new ColumnSetting(id.GetString()!));
+            }
+            else if (width.ValueKind == JsonValueKind.Number && width.TryGetDouble(out double pixels))
+            {
+                columns.Add(new ColumnSetting(id.GetString()!, pixels));
+            }
+        }
+
+        return columns;
+    }
+
+    public override void Write(Utf8JsonWriter writer, List<ColumnSetting> value, JsonSerializerOptions options)
+    {
+        writer.WriteStartArray();
+        foreach (ColumnSetting column in value)
+        {
+            writer.WriteStartObject();
+            writer.WriteString(nameof(ColumnSetting.Id), column.Id);
+            if (column.Width is { } width)
+            {
+                writer.WriteNumber(nameof(ColumnSetting.Width), width);
+            }
+
+            writer.WriteEndObject();
+        }
+
+        writer.WriteEndArray();
+    }
+}
+
 // The GUI's settings, as JSON in the user's application data folder. Settings that cannot be read
 // are ignored, and a failure to write them is not an error worth interrupting anyone for.
 public sealed class Settings
@@ -32,6 +83,7 @@ public sealed class Settings
 
     // The file list's columns; absent while the user has changed nothing (ColumnLayout).
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    [JsonConverter(typeof(ColumnSettingsConverter))]
     public List<ColumnSetting>? FileListColumns { get; set; }
 
     [JsonIgnore]

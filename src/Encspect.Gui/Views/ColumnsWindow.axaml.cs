@@ -72,6 +72,13 @@ public partial class ColumnsWindow : Window
         Model.Add(id, Selected(ShownList)?.Id);
         Select(ShownList, id);
         SelectAt(AvailableList, at);
+        if (AvailableList.SelectedItem is null)
+        {
+            // The last match of Find is added.
+            FindBox.Focus();
+            return;
+        }
+
         Focus(AvailableList);
     }
 
@@ -134,10 +141,7 @@ public partial class ColumnsWindow : Window
 
     private void Describe(ListBox list)
     {
-        if (Selected(list) is { Id: { } id } && SummaryColumns.Find(id) is { } column)
-        {
-            DescriptionText.Text = column.Name + ": " + FileListColumns.Description(column);
-        }
+        DescriptionText.Text = Selected(list) is { Id: { } id } && SummaryColumns.Find(id) is { } column ? column.Name + ": " + FileListColumns.Description(column) : null;
 
         AddButton.IsEnabled = Selected(AvailableList) is { Id: not null };
         RemoveButton.IsEnabled = Selected(ShownList) is { Id: { } shown } && ColumnsViewModel.CanRemove(shown);

@@ -119,10 +119,10 @@ public sealed record ReportSummary(
     // The file's last-write time, which a front end that read it sets; From leaves it null, since a report does not hold it.
     public DateTime? LastModified { get; init; }
 
-    // The bit depth of the first audio stream; null for a lossy coding.
+    // The bit depth the first audio stream states; null where it states none.
     public int? BitsPerSample { get; init; }
 
-    // The first audio stream's bitrate as a share of the bitrate of the same audio as PCM, in percent; null without a bit depth or a bitrate.
+    // The compression ratio of the first audio stream as the report's statistics state it ("Overall"), in percent; null where they state none.
     public double? CompressionRatio { get; init; }
 
     // The schemes and systems as lists even for a summary made without them.
@@ -166,8 +166,6 @@ public sealed record ReportSummary(
             : audio.Count > 0 && audio.All(s => s.Verification?.IsVerified == true) ? true
             : null;
 
-        long pcm = first is null ? 0 : Core.CompressionRatio.PcmBitsPerSecond(first.SampleRate, first.Channels, first.BitsPerSample);
-
         return new ReportSummary(
             report.Source,
             report.Root.Value?.ToString(),
@@ -196,7 +194,7 @@ public sealed record ReportSummary(
             IsVerified = verified,
             Length = FileReports.IsNotAnalyzed(report) ? null : report.Root.Length,
             BitsPerSample = first?.BitsPerSample,
-            CompressionRatio = pcm > 0 && first!.AverageBitrate is { } bitrate ? Core.CompressionRatio.Percent(bitrate, pcm) : null,
+            CompressionRatio = first is null ? null : StatedRatio(first),
             Stated = first is null ? null : StatedSummary.From(first),
             Processor = processed?.Processor,
             ProcessorConfidence = processed?.ProcessorConfidence,
@@ -225,6 +223,13 @@ public sealed record ReportSummary(
             LoudnessRangeTenths = first?.Measurements?.Loudness is { NotMeasured: null, RangeAbsence: LoudnessAbsence.None, RangeTenths: var range } ? range : null,
         };
     }
+
+    private static double? StatedRatio(StreamInfo stream) => stream.Nodes
+        .SelectMany(n => n.Children)
+        .Where(c => c.Kind == NodeKind.Statistics)
+        .SelectMany(c => c.Children)
+        .FirstOrDefault(c => c.Name == Core.CompressionRatio.Name)?
+        .Children.FirstOrDefault(c => c.Name == "Overall")?.Value?.AsDouble();
 
     // Only plain details are searched below, as a container's chunks are, and a stream node: its children where they are held in memory (a
     // container's stream start holds its tags: Ogg's Logical Stream), and of children built on demand only those held ahead of the records

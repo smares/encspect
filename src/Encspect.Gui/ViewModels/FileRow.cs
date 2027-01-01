@@ -19,8 +19,6 @@ public sealed class RowContent(FileRow row)
 // One file in the list. The *Text properties are what columns show; they sort by SortValue.
 public sealed class FileRow : ObservableObject
 {
-    private const long Cap = (1 << 20) - 1;
-
     private FileState _state;
     private FileSummary? _summary;
 

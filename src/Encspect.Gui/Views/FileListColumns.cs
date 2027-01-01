@@ -56,11 +56,11 @@ internal static class FileListColumns
         {
             if (setting.Id == ColumnLayout.NameId)
             {
-                sizer.AddFill(column, setting.Width ?? NameWidth, setting.Width is not null);
+                sizer.AddFill(column, NameWidth, setting.Width);
             }
             else
             {
-                sizer.Add(column, column.Width.Value, setting.Id == "findings" ? FindingsCellWidth : null);
+                sizer.Add(column, column.Width.Value);
             }
         }
     }
@@ -98,7 +98,7 @@ internal static class FileListColumns
         "encoder" => 146,
         "written-by" => 150,
         "processor" or "lossy-part" => 130,
-        "findings" => 112,
+        "findings" => 100,
         "stated-gain-reference" => 150,
         "tags" => 110,
         _ => 120,
@@ -143,12 +143,21 @@ internal static class FileListColumns
             cell.Bind(ToolTip.TipProperty, Bound(tip));
         }
 
+        // Below the opened folder a name starts with its folders, which are what a narrow column leaves out.
+        if (column.Id == ColumnLayout.NameId)
+        {
+            cell.Bind(TextBlock.TextTrimmingProperty, Bound(row => row.Folder is null
+                ? Avalonia.Media.TextTrimming.CharacterEllipsis
+                : Avalonia.Media.TextTrimming.LeadingCharacterEllipsis));
+        }
+
         return cell;
     }
 
     // The cell's tooltip, where it says more than the cell.
     private static Func<FileRow, string?>? Tip(string id) => id switch
     {
+        "name" => row => row.Name,
         "codec" => row => row.CodecTip,
         "channel-layout" => row => row.ChannelLayoutTip,
         "protection" => row => row.ProtectionTip,
@@ -160,42 +169,14 @@ internal static class FileListColumns
     private static CompiledBinding Bound<T>(Func<FileRow, T> of) =>
         CompiledBinding.Create<FileRow, RowContent>(r => r.Content, converter: new FuncValueConverter<RowContent?, T?>(content => content is null ? default : of(content.Row)));
 
-    // The width of the findings cell holding all three counts, each of up to three digits.
-    private static double FindingsCellWidth(ColumnSizer.FontSpec font) =>
-        2 * FindingsMargin + 3 * (SeverityDot + CountGap + font.TextWidth("999")) + 2 * FindingsSpacing;
-
-    // "Protected", with the scheme and DRM systems as the tooltip.
-    private static Control ProtectionCell()
-    {
-        var text = new TextBlock { Margin = new Avalonia.Thickness(12, 0), VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center };
-        text.Bind(TextBlock.TextProperty, CompiledBinding.Create<FileRow, string?>(r => r.ProtectionText));
-        text.Bind(ToolTip.TipProperty, CompiledBinding.Create<FileRow, string?>(r => r.ProtectionTip));
-        return text;
-    }
-
-    // The codec, with the pairing with its correction file as the tooltip.
-    private static Control CodecCell()
-    {
-        var text = new TextBlock { Margin = new Avalonia.Thickness(12, 0), VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center, TextTrimming = Avalonia.Media.TextTrimming.CharacterEllipsis };
-        text.Bind(TextBlock.TextProperty, CompiledBinding.Create<FileRow, string?>(r => r.Codec));
-        text.Bind(ToolTip.TipProperty, CompiledBinding.Create<FileRow, string?>(r => r.CodecTip));
-        return text;
-    }
-
-    // The layout's name, with its speakers as the tooltip.
-    private static Control LayoutCell()
-    {
-        var text = new TextBlock { Margin = new Avalonia.Thickness(12, 0), VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center, TextTrimming = Avalonia.Media.TextTrimming.CharacterEllipsis };
-        text.Bind(TextBlock.TextProperty, CompiledBinding.Create<FileRow, string?>(r => r.ChannelLayout));
-        text.Bind(ToolTip.TipProperty, CompiledBinding.Create<FileRow, string?>(r => r.ChannelLayoutTip));
-        return text;
-    }
-
     // The counts of errors, warnings and infos, each after a dot of its severity's color; zero
     // counts are left out.
     private static Control FindingsCell()
     {
-        var cell = new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, Spacing = FindingsSpacing, Margin = new Avalonia.Thickness(FindingsMargin, 0), HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center };
+        var cell = new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, Spacing = FindingsSpacing, Margin = new Avalonia.Thickness(FindingsMargin, 0), HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center, Background = Avalonia.Media.Brushes.Transparent };
+
+        // The column is narrower than three long counts, so the tooltip has them all in words.
+        cell.Bind(ToolTip.TipProperty, Bound(row => row.Summary is { } summary ? SummaryColumns.Find("findings")!.ValueOf(summary.Summary).Text : null));
         cell.Children.Add(Count("error", row => row.ErrorsText));
         cell.Children.Add(Count("warning", row => row.WarningsText));
         cell.Children.Add(Count("info", row => row.InfosText));

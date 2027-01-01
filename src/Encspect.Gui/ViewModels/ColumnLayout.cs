@@ -1,12 +1,9 @@
-using System.Text.Json.Serialization;
 using Encspect.Host;
 
 namespace Encspect.Gui.ViewModels;
 
 // One shown column as the settings keep it: its ID, and the width only where the user set one.
-public sealed record ColumnSetting(
-    string Id,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] double? Width = null);
+public sealed record ColumnSetting(string Id, double? Width = null);
 
 // Which columns the list shows, in what order and how wide, between the settings file and the list (docs/design/file-list-columns.md, "What is stored").
 public static class ColumnLayout

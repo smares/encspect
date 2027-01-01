@@ -319,9 +319,6 @@ public sealed class SummaryCache : IDisposable
     // How long a change waits before it is written, for a store of the size given: the least delay, or longer where the store is large.
     internal TimeSpan DelayFor(long storeBytes) => TimeSpan.FromTicks(Math.Max(_flushDelay.Ticks, TimeSpan.FromSeconds((double)storeBytes / WriteBytesPerSecond).Ticks));
 
-    // Writes the changes not written yet now, off the calling thread, as when a run ends; nothing where there are none.
-    public Task FlushInBackground() => Task.Run(() => Flush(isFinal: false));
-
     private void MarkDirty(string path, Entry entry)
     {
         _dirty[path] = entry;

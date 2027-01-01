@@ -45,7 +45,6 @@ public static class ColumnText
         {
             "size" => Format.Size(summary.Length!.Value),
             "modified" => Format.Date(summary.LastModified!.Value),
-            "streams" => text,
             "samples" or "lost-samples" => Counts.Number((long)value.Number!.Value),
             "processor" => Format.Encoder(text, summary.ProcessorConfidence),
             "lossy-part" => Format.Encoder(text, summary.LossyPartConfidence),
