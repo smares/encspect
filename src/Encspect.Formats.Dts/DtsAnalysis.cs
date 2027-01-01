@@ -198,7 +198,7 @@ internal sealed partial class DtsAnalysis
     {
         int primary = Tables.CoreChannels(stream.Key.Amode) is > 0 and var channels ? channels : Math.Max(1, primaryChannels > 0 ? primaryChannels : stream.Passed.LastOrDefault()?.Facts.PrimaryChannels ?? 0);
         var feed = new DecodeFeed(_context, streamNode, stream.Key.Amode, Math.Min(primary, 8), stream.Key.HasLfe, stream.Key.SampleRate);
-        if (stream.Passed.Count == 0 && (_hasLoss || _streams.Count > 1))
+        if (stream.Passed.Count == 0 && StartsAfterLoss)
         {
             feed.Gap();
         }
@@ -259,6 +259,10 @@ internal sealed partial class DtsAnalysis
 
     // Set from the first unit that is missing on: a decoding that starts after it, or after a stream of another configuration, does not start at the stream's beginning.
     private bool _hasLoss;
+
+    // A session that starts now, core or lossless, starts at no beginning of the audio: its first frame follows a gap, where it takes no units passed by, which say
+    // so themselves (PassedUnit.FollowsGap).
+    private bool StartsAfterLoss => _hasLoss || _streams.Count > 1;
 
     public void AddGap(long start, long end, bool leading, bool trailing, ISource source)
     {

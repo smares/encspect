@@ -72,7 +72,7 @@ internal sealed partial class DtsAnalysis
 
             if (!isReadable && stream.UnreadUnits < MaxDeferredUnits)
             {
-                bool followsGap = stream.IsLossPending || (stream.Passed.Count == 0 && (_hasLoss || _streams.Count > 1));
+                bool followsGap = stream.IsLossPending || (stream.Passed.Count == 0 && StartsAfterLoss);
                 stream.Passed.Add(new PassedUnit(facts, packed, layout, region, FailsContainerCheck, followsGap));
                 stream.IsLossPending = false;
                 Pass();
@@ -112,6 +112,11 @@ internal sealed partial class DtsAnalysis
         void Start(XllFeed feed)
         {
             stream.LosslessFeed = feed;
+            if (stream.UnreadUnits == 0 && StartsAfterLoss)
+            {
+                feed.Gap();
+            }
+
             for (int unit = 0; unit < stream.UnreadUnits; unit++)
             {
                 // At the session's sampling frequency, which a core stream's sets may double.

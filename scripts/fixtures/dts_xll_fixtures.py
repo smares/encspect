@@ -49,13 +49,16 @@ class CoredSets:
     The first set's channels are coded against the core; a second set is coded as the original and, with downmix codes, is mixed into the first set's channels
     (docs/design/dts-xll-core.md, "Where the core enters")."""
 
-    def __init__(self, source, amode, lff, core_map, codes=None, seed=11, is_first_silent=False, scale=(20, 60)):
+    def __init__(self, source, amode, lff, core_map, codes=None, seed=11, is_first_silent=False, scale=(20, 60), pattern=None, doubled=False):
         """source(unit) gives the sets of the decoded samples; core_map[i] is the core channel of the first set's channel i; is_first_silent leaves the first core frame
-        without content."""
+        without content. pattern(unit) gives, per core channel, the share of subbands predicted from their history (ADPCM), and whether the second channel takes its
+        upper subbands from the first by joint intensity coding and the frame starts without predictor history (HFLAG 0); doubled sets run at twice the core's
+        sampling frequency."""
         self.source, self.amode, self.lff, self.core_map, self.codes, self.is_first_silent = source, amode, lff, core_map, codes, is_first_silent
         channels = m.primary_channels(amode)
+        self.pattern = pattern
         self.rng = random.Random(seed)
-        self.core = dts_integer_core.Core(channels, lff > 0)
+        self.core = dts_integer_core.Core(channels, lff > 0, doubled)
         self.options = dict(abits=[0, 1, 2, 3, 5, 8], adpcm=True, transient=False, scale=scale, spread=6, sel=[[1] * 10 for _ in range(channels)], shuff=[5] * channels)
         self.units = {}
 
@@ -65,14 +68,17 @@ class CoredSets:
         assert unit == len(self.units), "units are made in order, since the core's state crosses them"
         channels = m.primary_channels(self.amode)
         subs, vqsub, joinx = [20] * channels, [18] * channels, [0] * channels
+        shares, is_joint, is_reset = self.pattern(unit) if self.pattern else ([0.5] * channels, False, False)
+        if is_joint:
+            subs[1], vqsub[1], joinx[1] = 12, 10, 1
         silent = unit == 0 and self.is_first_silent
         options = dict(self.options, abits=[0], adpcm=False) if silent else self.options
         vq = subs if silent else vqsub
-        subframe = dict(ssc=2, channels=[core_streams.channel_values(self.rng, options, c, subs, vq, joinx, 2) for c in range(channels)])
+        subframe = dict(ssc=2, channels=[core_streams.channel_values(self.rng, dict(options, share=shares[c]), c, subs, vq, joinx, 2) for c in range(channels)])
         if self.lff:
             subframe["lfe"] = [0 if silent else self.rng.randrange(-128, 128) for _ in range(8)]
             subframe["lfe_index"] = self.rng.randrange(124)
-        description = dict(amode=self.amode, lff=self.lff, filts=1, hflag=1, rate=15, subs=subs, vqsub=vq, joinx=joinx, adj={}, subframes=[subframe])
+        description = dict(amode=self.amode, lff=self.lff, filts=1, hflag=0 if is_reset else 1, rate=15, subs=subs, vqsub=vq, joinx=joinx, adj={}, subframes=[subframe])
         frame = m.values_frame(description, sel=self.options["sel"], thuff=[0] * channels)
         self.units[unit] = (frame, self._coded(self.source(unit), self.core.decode(description)))
         return self.units[unit]
@@ -95,10 +101,10 @@ class CoredSets:
             shift = 24 - first.resolution
             pcm.append([v + sum(dts_integer_core.round_shift(f * other[n], 15) for f, other in mixed) - dts_integer_core.round_shift(core[n], shift)
                         for n, v in enumerate(samples)])
-        coded = [xll.ChannelSet(pcm, first.mask, resolution=first.resolution, storage=first.storage, residual=0)]
+        coded = [xll.ChannelSet(pcm, first.mask, resolution=first.resolution, storage=first.storage, rate=first.rate, residual=0)]
         if len(sources) > 1:
             second = sources[1]
-            coded.append(xll.ChannelSet(second.pcm, second.mask, resolution=second.resolution, storage=second.storage, primary=False,
+            coded.append(xll.ChannelSet(second.pcm, second.mask, resolution=second.resolution, storage=second.storage, rate=second.rate, primary=False,
                                         dmix=dict(embedded=True, codes=self.codes) if self.codes else None))
         return coded
 
@@ -369,9 +375,9 @@ def build(api):
           core=True)
     # The core with content beside the residual: what the sets code is the source less the core's 24 bits rounded to the resolution, so a decoder that adds its own core
     # back gives the source, which FFmpeg does too.
-    def cored(name, description, source, amode, lff, core_map, mode, codes=None, count=6, core_channels=2, **options):
+    def cored(name, description, source, amode, lff, core_map, mode, codes=None, count=6, core_channels=2, segments=1, samples=8, **options):
         made = CoredSets(source, amode, lff, core_map, codes, **options)
-        coded(name, description, made.sets, core=made.frame, mode=mode, count=count, expected=source, core_channels=core_channels)
+        return coded(name, description, made.sets, core=made.frame, mode=mode, count=count, expected=source, core_channels=core_channels, segments=segments, samples=samples)
 
     cored("core-residual", "Six units of a stereo core frame with content and a lossless set of 24 bits coded against it.", lambda u: [stereo(u)], 2, 0, [0, 1], "2/0")
     cored("core-residual-16-bit", "Six units of a stereo core frame with content and a lossless set of 16 bits coded against it.",
@@ -379,6 +385,23 @@ def build(api):
 
     def five_one(unit, mask=0x3F):
         return xll.ChannelSet([xll.signal(512, 24, unit * 6 + c) for c in range(6)], mask)
+
+    def prediction(unit):
+        """Every subband predicted, but for: unit 6 with joint intensity coding and the second channel otherwise unpredicted, unit 7 without prediction in the first channel, unit 8 without any, units 12 and
+        13 likewise (a loss before them leaves only the filters to settle), and unit 16 without predictor history."""
+        shares = [1.0, 1.0]
+        if unit == 6:
+            shares = [1.0, 0.0]
+        elif unit == 7:
+            shares = [0.0, 1.0]
+        elif unit in (8, 12, 13):
+            shares = [0.0, 0.0]
+        return shares, unit == 6, unit == 16
+
+    long_units = cored("core-residual-long", "Twenty-four units of a stereo core frame with subband prediction, joint intensity coding in one and frames without predictor history "
+                       "or prediction among them, and a lossless set of 24 bits coded against it.", lambda u: [stereo(u)], 2, 0, [0, 1], "2/0", count=24, pattern=prediction)
+    cored("core-residual-long-96k", "Twenty-four units of a stereo core frame with subband prediction at 48 kHz and a lossless set at 96 kHz coded against it.",
+          lambda u: [stereo(u, rate=96000, samples=1024)], 2, 0, [0, 1], "2/0", count=24, doubled=True, segments=2, samples=8, pattern=prediction)
 
     cored("core-residual-5-1", "Six units of a 5.1 core frame with content and a lossless 5.1 set coded against it.", lambda u: [five_one(u)], 9, 2, list(range(6)),
           "3/2", core_channels=6)
@@ -493,6 +516,17 @@ def build(api):
     fixture(f"{FOLDER}/cut-last-unit", ".dts", "Thirty-three silent units of which the file ends inside the last one.", data, [*rows(units[:32]), [len(units[0]) * 32, len(units[0]) - 12]],
             [api["stream"](NAME, 48000, lossless.STEREO, None, 33 * 512, vbr=True, lost=512)], [("dts.frame-truncated", "fewer than its header says")],
             crosscheck=crosscheck(cc, decode=False, skip={"decode": "ffmpeg rejects the cut frame", "ffprobe": "ffprobe lists the cut frame as a packet"}, ffprobe=False))
+
+    # The long stream with a core in MP4, whose packets a container's checksum can fail.
+    entry = mp4.mp4a(2, 48000, mp4.box("ddts", m.ddts(48000, 2637000, 2637000, construction=17, core_layout=2, core_size=512, layout=0x0002)), format=b"dtsh")
+    data, boxes, chunks = mp4.movie([mp4.Track(1, long_units, 48000, 2, entry, durations=[512] * len(long_units))])
+    at, sample_rows = chunks[0][0], []
+    for sample in long_units:
+        sample_rows.append([at, len(sample)])
+        at += len(sample)
+    fixture(f"{FOLDER}/core-residual-long-in-mp4", ".mp4", "The units of core-residual-long in MP4 with a dtsh sample entry.", data, sample_rows,
+            [api["stream"](NAME, 48000, lossless.STEREO, "2/0", 24 * 512, vbr=True)], [], fmt="MP4", boxes=[[p, o, s] for p, o, s in boxes],
+            crosscheck=crosscheck(cc, core=True, skip={"libdca": "libdca reads raw DTS only."}, decode=False, ffprobe=False) | {"libdca": False})
 
     # The same stream in MP4 (dtsh, a core beside the lossless set).
     samples = [xll.unit(xll.frame([stereo(u)], 1, 8, lambda s, i: "rice"), 2, STEREO_ASSET, 48000, 24, 512, core=m.core_frame(size=512)) for u in range(3)]
