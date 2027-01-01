@@ -189,6 +189,17 @@ public class DtsLosslessDecoderTests
         Assert.Equal(whole.Hash(), sink.Hash());
     }
 
+    // A core scaled past 24 bits is counted: its samples may differ from the original there.
+    [Fact]
+    public void ACoreBeyondItsRangeIsReported()
+    {
+        (Report report, _) = Decode("dts/xll-coded/core-overflow.dts");
+
+        Finding finding = Assert.Single(report.Findings, f => f.Code == "dts.lossless-core-overflow");
+        Assert.Equal(Severity.Info, finding.Severity);
+        Assert.StartsWith("In 5 frames the core passes the range", finding.Message);
+    }
+
     // A change from the fourth of six units on that the running decoder cannot take: those units are lost, and one finding counts them and says why.
     [Theory]
     [InlineData("mid-residual", "against a core the stream does not have")]

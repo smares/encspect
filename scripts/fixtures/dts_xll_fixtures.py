@@ -49,14 +49,14 @@ class CoredSets:
     The first set's channels are coded against the core; a second set is coded as the original and, with downmix codes, is mixed into the first set's channels
     (docs/design/dts-xll-core.md, "Where the core enters")."""
 
-    def __init__(self, source, amode, lff, core_map, codes=None, seed=11, is_first_silent=False):
+    def __init__(self, source, amode, lff, core_map, codes=None, seed=11, is_first_silent=False, scale=(20, 60)):
         """source(unit) gives the sets of the decoded samples; core_map[i] is the core channel of the first set's channel i; is_first_silent leaves the first core frame
         without content."""
         self.source, self.amode, self.lff, self.core_map, self.codes, self.is_first_silent = source, amode, lff, core_map, codes, is_first_silent
         channels = m.primary_channels(amode)
         self.rng = random.Random(seed)
         self.core = dts_integer_core.Core(channels, lff > 0)
-        self.options = dict(abits=[0, 1, 2, 3, 5, 8], adpcm=True, transient=False, scale=(20, 60), spread=6, sel=[[1] * 10 for _ in range(channels)], shuff=[5] * channels)
+        self.options = dict(abits=[0, 1, 2, 3, 5, 8], adpcm=True, transient=False, scale=scale, spread=6, sel=[[1] * 10 for _ in range(channels)], shuff=[5] * channels)
         self.units = {}
 
     def _unit(self, unit):
@@ -399,6 +399,18 @@ def build(api):
     downmix = [one, 0, 0, code(220), 0, 0, code(220), 0, 0, one, 0, 0, one, mix, 0, one, 0, mix]
     cored("core-residual-downmix", "Six units of a 5.1 core frame and two lossless sets for 7.1, the first coded against the core and holding the second's rear pair mixed "
           "into its side pair, which the downmix codes of the second undo; the first unit is silent.", seven_one, 9, 2, [0, 1, 2, 5, 3, 4], "3/2", codes=downmix, is_first_silent=True, core_channels=6)
+    # A downmix scale of a hundredth (D.11 index 40) on a loud core: the scaled core passes 24 bits, where the integer core's arithmetic is no longer known.
+    def loud_pair(unit):
+        options = dict(resolution=16, storage=16)
+        sets = [xll.ChannelSet([xll.signal(512, 16, unit * 4 + c) for c in range(2)], STEREO_MASK, **options),
+                xll.ChannelSet([xll.signal(512, 16, unit * 4 + c + 2) for c in range(2)], 0x180, primary=False, **options)]
+        if unit == 0:
+            for part in sets:
+                part.pcm = [[0] * 512 for _ in part.pcm]
+        return sets
+
+    cored("core-overflow", "Six units of a loud stereo core frame and two sets of 16 bits, whose downmix codes scale the core of the first set by 100.", loud_pair, 2, 0, [0, 1],
+          "2/0", codes=[code(40), 0, 0, code(40), 0, 0], scale=(80, 120), is_first_silent=True)
     coded("sets-differ", "Three units of two lossless sets without a core, the first of 24 bits and the second of 20.",
           lambda u: [stereo(u), xll.ChannelSet([xll.signal(512, 20, u * 2 + c + 4) for c in range(2)], 0x180, resolution=20, primary=False)], md5=False,
           check=lambda starts: crosscheck(cc, decode=False, ffprobe=False, decode_errors={str(s): "No valid DCA sub-stream found" for s in starts},
