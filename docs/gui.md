@@ -128,7 +128,7 @@ The list analyzes the structure of its files and does not decode their audio. Th
 | Not read | the file could not be read; the tooltip says why |
 | Changed while it was read | the file changed during the decoding, so the result was dropped |
 
-- **Tooltips:** Verified has the sentence of the report, and when it was decoded and by which version.
+- **Tooltips:** Verified has the sentence of the report, and when it was decoded and by which version. Decoded on shows the date, the time and the version; its tooltip has the version with its build.
 - **"none":** the figure does not exist, such as the loudness of a stream too short for it, and the tooltip says why. It sorts after the figures.
 - **"\*":** the figure covers only part of the audio, where samples were lost or withheld or decoding stopped early. The tooltip says how much and why.
 - **Findings** include what decoding found, so a checksum that differs shows among them.

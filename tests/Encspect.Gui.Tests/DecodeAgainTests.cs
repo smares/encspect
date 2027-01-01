@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Styling;
+using Avalonia.VisualTree;
 using Encspect.Core;
 using Encspect.Gui.Cache;
 using Encspect.Gui.ViewModels;
@@ -33,11 +34,12 @@ public sealed class DecodeAgainTests : IDisposable
         await model.DecodeAgainAsync(Row(model, "short.wav"));
 
         Assert.Equal("Yes", Cell(good, "verified"));
-        Assert.EndsWith($"by Encspect {AboutWindow.ShortVersion(ReportJsonWriter.ToolVersion)}.", Tip(good, "verified"), StringComparison.Ordinal);
+        Assert.EndsWith($"by Encspect {ReportJsonWriter.ToolVersion}.", Tip(good, "verified"), StringComparison.Ordinal);
         Assert.StartsWith("The decoded audio matches the stored checksums", Tip(good, "verified"), StringComparison.Ordinal);
         Assert.EndsWith(" LUFS", Cell(good, "integrated-loudness"), StringComparison.Ordinal);
         Assert.NotNull(Cell(good, "spectral-bandwidth"));
-        Assert.Contains(AboutWindow.ShortVersion(ReportJsonWriter.ToolVersion), Cell(good, "decoded-on"), StringComparison.Ordinal);
+        Assert.EndsWith(", " + ReportJsonWriter.ToolVersion.Split('+')[0], Cell(good, "decoded-on"), StringComparison.Ordinal);
+        Assert.EndsWith($"by Encspect {ReportJsonWriter.ToolVersion}.", Tip(good, "decoded-on"), StringComparison.Ordinal);
 
         FileRow bad = Row(model, "bad.flac");
         Assert.Equal("No", Cell(bad, "verified"));
@@ -196,6 +198,9 @@ public sealed class DecodeAgainTests : IDisposable
         }
 
         UiPump.Until(() => main.Model.Rows.Count(r => Cell(r, "verified") is { } text && text != "…") == 4);
+        // The column's own width holds the date and the version.
+        TextBlock decodedOn = main.Files.GetVisualDescendants().OfType<TextBlock>().First(b => b.Text is { } text && text.EndsWith(", " + ReportJsonWriter.ToolVersion.Split('+')[0], StringComparison.Ordinal));
+        Assert.False(decodedOn.TextLayout.TextLines[0].HasCollapsed);
         ScreenshotTests.Save(main, $"decoded-columns-{variant}.png");
         main.Close();
     }

@@ -64,7 +64,8 @@ public static class ColumnText
     {
         if (column.Id == "decoded-on")
         {
-            return $"{Format.Date(decoded.DecodedAt!.Value)}, {decoded.DecodedBy}";
+            // The version without its build, which the tooltip has.
+            return $"{Format.Date(decoded.DecodedAt!.Value)}, {decoded.DecodedBy?.Split('+')[0]}";
         }
 
         if (column.Id == "verified" || value.Number is not { } number)
@@ -93,7 +94,17 @@ public static class ColumnText
             return note.Reason;
         }
 
-        if (row.Summary?.Summary is not { Decoded: { } decoded } summary || column.ValueOf(summary).Note is not { Length: > 0 } text)
+        if (row.Summary?.Summary is not { Decoded: { } decoded } summary)
+        {
+            return null;
+        }
+
+        if (column.Id == "decoded-on")
+        {
+            return decoded.DecodedAt is { } made ? $"Decoded on {Format.Date(made)} by Encspect {decoded.DecodedBy}." : null;
+        }
+
+        if (column.ValueOf(summary).Note is not { Length: > 0 } text)
         {
             return null;
         }

@@ -443,7 +443,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             AddedWarnings = Math.Max(0, with.Warnings - structure.Summary.Warnings),
             AddedInfos = Math.Max(0, with.Infos - structure.Summary.Infos),
             DecodedAt = DateTime.UtcNow,
-            DecodedBy = AboutWindow.ShortVersion(ReportJsonWriter.ToolVersion),
+            DecodedBy = ReportJsonWriter.ToolVersion,
         };
         _cache?.Put(path, before, structure, started);
         _decodedCache?.Put(path, before, decoded, decoding.CompanionPaths, decoding.CompanionLengths, started);
