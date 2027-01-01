@@ -16,6 +16,7 @@
         <StackPanel Orientation="Horizontal" Spacing="12">
           <TextBlock Name="StatusText" Text="{Binding Status}" VerticalAlignment="Center" Classes="secondary" TextTrimming="CharacterEllipsis" />
           <TextBlock Name="HiddenText" Text="{Binding HiddenText}" VerticalAlignment="Center" Classes="secondary" IsVisible="{Binding HasHidden}" />
+          <TextBlock Name="ExportText" Text="{Binding ExportNote}" VerticalAlignment="Center" Classes="secondary" IsVisible="{Binding HasExportNote}" />
         </StackPanel>
         <TextBlock Grid.Column="1" Name="ErrorText" Text="{Binding Error}" Classes="error" Margin="16,0,0,0" VerticalAlignment="Center"
                    TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Error}" IsVisible="{Binding HasError}" />
