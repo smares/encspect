@@ -510,17 +510,18 @@ WAV_ORDER = ["front left", "front right", "front center", "LFE", "back left", "b
              "side left", "side right"]
 
 
-# The decoder's PCM carries no channel layout for a stream whose channels come from a program config element; these files' layout is the one their manifests state.
-PCE_LAYOUTS = {name: ["front center", "front left", "front right"] for name in ("coupling-targets-pce.aac", "coupling-shared-list-pce.aac", "coupling-element-tags-pce.aac", "coupling-silent-target-pce.aac")}
-PCE_LAYOUTS["pce-6-1.aac"] = ["front center", "front left", "front right", "side left", "side right", "back center", "LFE"]
+# FFmpeg names no layout for a program config element's side pair beside a back center and leaves the channels in the elements' order, which the analyzer's list order is.
+FFMPEG_ELEMENT_ORDER = {"faac-3.2-6.0-adts.aac"}
 
 
 # FFmpeg names the surround pair of channel configuration 11 back left and back right ("6.1(back)"), where the analyzer names it side left and side right, and so orders it
 # before the rear center (ffprobe_channel_layout of mp4/channel-configuration-11): the channels of these files are ordered by FFmpeg's names.
-FFMPEG_BACK_PAIR = {"er-lc-channel-configuration-11.m4a", "er-ld-channel-configuration-11.m4a", "pce-6-1.aac"}
+FFMPEG_BACK_PAIR = {"er-lc-channel-configuration-11.m4a", "er-ld-channel-configuration-11.m4a"}
 
 
 def ffmpeg_layout(path, layout):
+    if path.name in FFMPEG_ELEMENT_ORDER:
+        return None
     return [name.replace("side", "back") for name in layout] if layout and path.name in FFMPEG_BACK_PAIR else layout
 
 
@@ -911,11 +912,11 @@ def main(argv=None):
                 continue
             reference = array.array("f")
             reference.frombytes(reference_bytes)
-            start = DIFFERENCE_START[path.name] if path.name in DIFFERENCE_START else find_start(to_ffmpeg_order(mine, ffmpeg_layout(path, stream.get("channelLayout") or PCE_LAYOUTS.get(path.name)) or [""] * channels), reference, channels)
+            start = DIFFERENCE_START[path.name] if path.name in DIFFERENCE_START else find_start(to_ffmpeg_order(mine, ffmpeg_layout(path, stream.get("channelLayout")) or [""] * channels), reference, channels)
             raw = base / "ffmpeg.f32"
             raw.write_bytes(reference_bytes)
             # The manifest's samples are in the analyzer's order; compare_pcm.py takes the reference in the same order, so the reference is mapped back.
-            layout = ffmpeg_layout(path, stream.get("channelLayout") or PCE_LAYOUTS.get(path.name))
+            layout = ffmpeg_layout(path, stream.get("channelLayout"))
             if channels > 2 and layout and all(n in WAV_ORDER for n in layout):
                 order = sorted(range(channels), key=lambda c: WAV_ORDER.index(layout[c]))
                 back = array.array("f", [0.0]) * len(reference)

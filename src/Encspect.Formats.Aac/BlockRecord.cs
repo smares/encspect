@@ -219,6 +219,9 @@ internal sealed class RecordStore
 
     public int Flags { get; set; }
 
+    // The channels of the program config element the block holds; null where it holds none.
+    public PceChannels? Program { get; set; }
+
     // The block's slots, with the number of slots and the block's flags in the header of the first; a block without a channel stream is one empty slot.
     public ReadOnlySpan<int> Seal()
     {
@@ -274,6 +277,7 @@ internal sealed class RecordStore
         CouplingCount = 0;
         IsOverflow = false;
         Flags = 0;
+        Program = null;
     }
 
     // The next slot, cleared where the walk does not write every int; -1 where the block holds too many.

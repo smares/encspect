@@ -6,6 +6,8 @@ elements, and corrupt variants. make_mp4_fixtures.py writes them with the others
 it counts from what it wrote, and the findings for what it breaks on purpose.
 """
 
+import pathlib
+
 import aac_model as M
 from mp4_boxes import Bits, Track, asc, esds, movie, mp4a, rate_index
 
@@ -808,14 +810,50 @@ def six_one_from_pce():
         elements[3].fields["tag"] = 1
         blocks.append(M.raw_data_block([M.Element(M.PCE, write=pce), *elements], rate_index=rate_index(RATE)))
     data, rows = concat(adts_frames(blocks, rate=RATE, channels=0))
-    layout = ["front center", "front left", "front right", "side left", "side right", "back center", "LFE"]
+    layout = ["front center", "front left", "front right", "back left", "back right", "back center", "LFE"]
     man = manifest(
         "ADTS at 44100 Hz with channel configuration 0 and a program config element in every block: a front single channel element and channel pair element, a back channel "
-        "pair element and single channel element, and an LFE element (6.1). The back pair beside the back center is named side left and side right.",
-        data, rows, [stream("AAC LC", RATE, 7, "7 channels", 6 * 1024, layout=layout)], {}, [], skip={}, rate=RATE)
-    # FFmpeg's decoder names the pair back left and back right ("6.1(back)"), as for channel configuration 11.
-    man["streams"][0]["ffprobe_channel_layout"] = ["front center", "front left", "front right", "back left", "back right", "back center", "LFE"]
+        "pair element and single channel element, and an LFE element (6.1). The pair of the back list is named back left and back right, beside the back center.",
+        data, rows, [stream("AAC LC", RATE, 7, "6.1", 6 * 1024, layout=layout)], {}, [], skip={}, rate=RATE)
     return ("adts", "pce-6-1.aac", data, man)
+
+
+def faac_tags_swapped():
+    """FAAC 3.2's 7.1 (faac-3.2-7.1-adts, written by make_external_aac_fixtures.py) with the instance tags of the two back list elements exchanged in every program config
+    element: the elements now stand in the blocks in another order than the list names them."""
+    data = bytearray((pathlib.Path(__file__).resolve().parents[2] / "tests/fixtures/aac/faac-3.2-7.1-adts.aac").read_bytes())
+
+    def get(at, count):
+        return sum((data[(at + k) // 8] >> (7 - (at + k) % 8) & 1) << (count - 1 - k) for k in range(count))
+
+    def put(at, count, value):
+        for k in range(count):
+            bit = at + k
+            data[bit // 8] = data[bit // 8] & ~(0x80 >> bit % 8) | ((value >> (count - 1 - k) & 1) << (7 - bit % 8))
+
+    rows = []
+    at = swapped = 0
+    while at < len(data):
+        length = (data[at + 3] & 3) << 11 | data[at + 4] << 3 | data[at + 5] >> 5
+        # The raw data block follows the 7 header bytes: ID_PCE, then the element's fields up to the two back list elements, each one bit "is a pair" and the tag.
+        block = (at + 7) * 8
+        if get(block, 3) == 5:
+            first, second = block + 47, block + 52
+            assert get(first, 1) == get(second, 1) == 1, "two channel pair elements"
+            tags = [get(first + 1, 4), get(second + 1, 4)]
+            assert tags[0] != tags[1], tags
+            put(first + 1, 4, tags[1])
+            put(second + 1, 4, tags[0])
+            swapped += 1
+        rows.append([at, length])
+        at += length
+    assert swapped == 3, swapped
+    layout = ["front center", "front left", "front right", "side left", "side right", "back left", "back right", "LFE"]
+    man = manifest(
+        "FAAC 3.2's 7.1 (faac-3.2-7.1-adts) with the instance tags of the two back list elements exchanged in every program config element (FAAC writes one every 32 blocks): the channel pair "
+        "element that stands second among the two in the block is the one the list names first, so its channels are the side pair and the first one's the back pair.",
+        bytes(data), rows, [stream("AAC LC", RATE, 8, "7.1", len(rows) * 1024, layout=layout)], {}, [], skip={}, rate=RATE)
+    return ("adts", "faac-3.2-7.1-tags-swapped.aac", bytes(data), man)
 
 
 def channel_configuration_11():
@@ -1706,12 +1744,13 @@ def parametric_stereo_cores():
         "ADTS at a core rate of 22050 Hz with channel configuration 0 and a program config element in every block (a front single channel element "
         "and a front channel pair element, three channels), the single channel element followed by SBR data with the parametric stereo extension's "
         "ID: as with channel configuration 3, parametric stereo is not applied to a core of three channels, and the ID is reported.", data, rows,
-        [stream("HE-AAC", 44100, 3, "3 channels", 12 * 2048, ffprobe_profile="LC", layout=["front center", "front left", "front right"])],
+        [stream("HE-AAC", 44100, 3, "3.0", 12 * 2048, ffprobe_profile="LC", layout=["front center", "front left", "front right"])],
         {stats: share(12, 12, "access unit"), stats + "/Parametric Stereo": share(12, 12, "access unit")},
         [["aac.implicit-sbr", "ADTS cannot signal SBR or PS explicitly, but 12 of 12 raw data blocks hold SBR data: the stream is HE-AAC,"],
          ["aac.ps-without-mono-core", "12 of 12 raw data blocks carry the parametric stereo extension's ID, but the core has 3 channels"]],
         skip={"faad": "faad -i prints twice the rate of any ADTS stream at 24 kHz or less, whatever its frames hold."}, rate=core)))
     out.append(six_one_from_pce())
+    out.append(faac_tags_swapped())
     asc_path = "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/DecoderSpecificInfo/AudioSpecificConfig"
     out.append(("mp4",) + mp4_only(
         "ps-signaled-over-stereo-core",
@@ -2603,9 +2642,9 @@ def coupling_decoding():
     add("coupling-targets-pce.aac", make(6, front, targets, lambda n: {"domain": n % 2, "sign": 1, "scale": 2, "gains": [diffs, odd]} if n % 3 != 2 else {"domain": 0, "sign": 0, "scale": 2, "gains": [4, -3]},
         independent=lambda n: 1 if n % 3 == 2 else 0),
         "A single channel element and a channel pair that one coupling channel element couples to: the first target has no gain elements, the second has a list for each of its channels. "
-        "The element is dependently switched before and after TNS and, in every third block, independently switched.", 3, layout, "3 channels")
+        "The element is dependently switched before and after TNS and, in every third block, independently switched.", 3, layout, "3.0")
     add("coupling-shared-list-pce.aac", make(4, front, [(0, 0, 0, 0), (1, 0, 0, 0)], lambda n: {"domain": 0, "sign": 1, "scale": 1, "gains": [diffs]}),
-        "A single channel element and a channel pair with cc_l and cc_r both clear, whose one gain element list serves both channels.", 3, layout, "3 channels")
+        "A single channel element and a channel pair with cc_l and cc_r both clear, whose one gain element list serves both channels.", 3, layout, "3.0")
     add("coupling-short-windows-pce.aac", make(6, pair_only, pair_target,
         lambda n: {"domain": 0, "sign": 1, "scale": 2, "gains": [[1, 3, -1, 2, 5, 1, -2, 1, 1, 2, -3, 1]]} if n % 2 == 0 else {"domain": 0, "sign": 0, "scale": 2, "gains": [3]},
         independent=lambda n: n % 2, sequence=lambda n: (M.EIGHT_SHORT, (2, 2, 4))),
@@ -2613,7 +2652,7 @@ def coupling_decoding():
         2, stereo, "Stereo")
     add("coupling-silent-target-pce.aac", make(6, front, targets, lambda n: {"domain": n % 2, "sign": n % 2, "scale": n % 4, "gains": [diffs, odd]}, silent=True, cce_tns=long_tns),
         "A single channel element and a channel pair whose bands all use the zero codebook, so that they code no spectral data, and a dependently switched coupling channel element before and after TNS "
-        "that couples to both: what the element adds is the whole of their output.", 3, layout, "3 channels")
+        "that couples to both: what the element adds is the whole of their output.", 3, layout, "3.0")
     add("coupling-extreme-gain-pce.aac", make(4, pair_only, pair_target, lambda n: {"domain": n % 2, "sign": 0, "scale": 3, "gains": [[-60] * 8]}),
         "A dependently switched coupling channel element whose gain element differences are all -60 at the largest gain scale: the running sum is -480, which at the largest scale is a gain of 2^480, beyond what a float holds, "
         "which the decoder holds to a finite value.", 2, stereo, "Stereo",
@@ -2622,7 +2661,7 @@ def coupling_decoding():
         "A dependently switched coupling channel element of eight short windows coupled to a channel pair of long windows, which 14496-3 4.6.8.3.3 does not allow: the element's spectrum is added as it is.",
         2, stereo, "Stereo", skip={"decode": "the window states differ, which the standard does not allow: ffmpeg's decoder does not define the result."})
     add("coupling-element-tags-pce.aac", make(4, ((0, 1), (1, 1)), [(0, 1, 0, 0), (1, 1, 1, 1)], lambda n: {"domain": 0, "sign": 0, "scale": 1, "gains": [diffs, odd]}, tag=3),
-        "Targets with element instance tag 1 and a coupling channel element with tag 3.", 3, layout, "3 channels",
+        "Targets with element instance tag 1 and a coupling channel element with tag 3.", 3, layout, "3.0",
         skip={"decode": "ffmpeg's decoder couples to the elements with tag 0 only: its output has no coupling in the elements of tag 1."})
     return out
 

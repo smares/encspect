@@ -98,8 +98,8 @@ SPEAKERS = {1: ["front center"], 2: ["front left", "front right"], 6: ["front ce
 # frame header, after the decoder named the stream HE-AAC or HE-AACv2 from the SBR data it found (6.1's
 # parser left the profile alone). The ADTS rows below pin "LC" for the checking tool; the MP4 rows name the profile the decoder finds from the
 # configuration or the frames.
-def stream(codec, rate, channels, mode, frame, vbr, encoder, profile=None, writer=None, **extra):
-    entry = {"codec": codec, "sample_rate": rate, "channels": channels, "channel_mode": mode, "channel_layout": SPEAKERS[channels], "frame": frame,
+def stream(codec, rate, channels, mode, frame, vbr, encoder, profile=None, writer=None, layout=None, **extra):
+    entry = {"codec": codec, "sample_rate": rate, "channels": channels, "channel_mode": mode, "channel_layout": layout or SPEAKERS[channels], "frame": frame,
              "is_vbr": vbr}
     if encoder:
         entry["encoder"] = list(encoder)
@@ -301,6 +301,12 @@ FIXTURES = [
      [MOOV_AFTER, ["mp4.duration-mismatch", "tkhd box of track 1"]], {"faad": {"label": "LC AAC", "channels": 2, "rate": 44100}}),
     # FAAC 3.2's xHE-AAC encoder (-Dencoder-usac=true). A core rate of 8 kHz takes the scale factor band offsets of the 8,000 Hz row (ISO/IEC 14496-3 Table 4.87);
     # mono at 16 kHz and 24 kbit/s is its speech mode (the linear prediction domain core); --drc adds MPEG-D DRC.
+    # FAAC 3.2's layouts that its program config element states: a side pair beside a back center (6.0) and two back pairs (7.1).
+    ("faac-3.2-6.0-adts", ".aac", ["{faac 3.2}", "--profile", "lc", "-b", "384", "--channels", "6.0", "-o", "{out}", "{six}"],
+     [stream("AAC LC", 44100, 6, "6.0", 1024, True, None, "LC", layout=["front center", "front left", "front right", "side left", "side right", "back center"],
+             ffprobe_channel_layout=None)], {}, [], {"faad": "adts"}),
+    ("faac-3.2-7.1-adts", ".aac", ["{faac 3.2}", "--profile", "lc", "-b", "384", "--channels", "7.1", "-o", "{out}", "{eight}"],
+     [stream("AAC LC", 44100, 8, "7.1", 1024, True, None, "LC", layout=["front center", "front left", "front right", "side left", "side right", "back left", "back right", "LFE"])], {}, [], {"faad": "adts"}),
     ("faac-3.2-xhe-8khz", ".m4a", ["{faac 3.2-usac}", "--profile", "xhe-aac", "-b", "32", "--rate", "8000", "-o", "{out}", "{mix}"],
      [stream("xHE-AAC (USAC)", 8000, 2, "Joint stereo", 1024, True, None, writer=(FAAC_3_2 + ", ABR 32kbps, 44100Hz->8000Hz, cutoff 4000Hz, xHE", "Low"))], {ASC + "/Audio Object Type": "42 (USAC)"},
      [MOOV_AFTER, ["mp4.duration-mismatch", "tkhd box of track 1"]], FAAC_XHE),
@@ -702,10 +708,11 @@ def write_silent_lead(path):
         out.writeframes(b"".join(frames))
 
 
-def write_surround(path):
-    """Six tones, one per channel of a 5.1 layout, for 1.5 seconds."""
-    sources = [arg for frequency in (440, 660, 550, 330, 880, 110) for arg in ("-f", "lavfi", "-i", f"sine=f={frequency}:d=1.5:r=44100")]
-    subprocess.run(["ffmpeg", "-v", "error", "-y", *sources, "-filter_complex", "amerge=inputs=6", "-ac", "6", "-c:a", "pcm_s16le", str(path)], check=True)
+def write_surround(path, channels=6):
+    """One tone per channel (six: a 5.1 layout; eight: 7.1), for 1.5 seconds."""
+    tones = (440, 660, 550, 330, 880, 110, 770, 990)[:channels]
+    sources = [arg for frequency in tones for arg in ("-f", "lavfi", "-i", f"sine=f={frequency}:d=1.5:r=44100")]
+    subprocess.run(["ffmpeg", "-v", "error", "-y", *sources, "-filter_complex", f"amerge=inputs={channels}", "-ac", str(channels), "-c:a", "pcm_s16le", str(path)], check=True)
 
 
 def write_mix(path):
@@ -860,7 +867,7 @@ def description(command, name=None):
     if "{speech}" in command:
         return (f"{' '.join(command)} on 3 s of speech-like audio at 16 kHz (make_usac_fixtures.py, speech: pulses at a changing pitch and noise through a changing formant): FAAC's speech mode, "
                 "the linear prediction domain core.")
-    signal = ("pink noise with a 440 Hz tone" if "{mix}" in command else "six tones, one per channel of a 5.1 layout (write_surround)" if "{six}" in command
+    signal = ("one tone per input channel (write_surround)" if "--channels" in command else "pink noise with a 440 Hz tone" if "{mix}" in command else "six tones, one per channel of a 5.1 layout (write_surround)" if "{six}" in command
               else "a 440/660 Hz tone")
     chapters = (", then the three chapters of 'faam chapter import' (Intro at 0 s, Middle at 0.5 s, Outro at 1 s: a Nero chpl box and a QuickTime text track)"
                 if "{chapters}" in command else "")
@@ -970,6 +977,8 @@ def main(names):
         write_mix(mix)
         six = temp / "six.wav"
         write_surround(six)
+        eight = temp / "eight.wav"
+        write_surround(eight, 8)
         pink_equal = temp / "pink-equal.wav"
         pink_side = temp / "pink-side-12-db.wav"
         write_pink(pink_equal, -20.0)
@@ -982,7 +991,7 @@ def main(names):
         speech(speech_signal, 3)
         for name, extension, command, streams, fields, findings, check in selected:
             path = OUT / (name + extension)
-            values = {"in": str(stereo), "mono": str(mono), "mono48": str(mono48), "six": str(six), "mix": str(mix), "silent_lead": str(silent_lead), "speech": str(speech_signal), "chapters": str(chapters), "pink_equal": str(pink_equal), "pink_side": str(pink_side), "out": str(path), "fdkaac": str(fdkaac),
+            values = {"in": str(stereo), "mono": str(mono), "mono48": str(mono48), "six": str(six), "eight": str(eight), "mix": str(mix), "silent_lead": str(silent_lead), "speech": str(speech_signal), "chapters": str(chapters), "pink_equal": str(pink_equal), "pink_side": str(pink_side), "out": str(path), "fdkaac": str(fdkaac),
                       "exhale": str(exhale), "faacs": faacs, "checker": checker, "library": library}
             # FAAC refuses to overwrite its output.
             path.unlink(missing_ok=True)
