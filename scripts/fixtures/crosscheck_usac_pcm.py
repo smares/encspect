@@ -329,7 +329,7 @@ def conformance_run(args, base, dump_command):
 def fixture_run(args, base, dump_command, xaacdec):
     # The ELD v2 files of libxaac's encoder (xaac-eld-v2-*) are ER AAC ELD, not xHE-AAC.
     files = sorted(p for folder in ("aac", "mp4") for p in (FIXTURES / folder).glob("*.m4a")
-                   if p.name.startswith(("xaac-", "exhale", "usac-", "xhe-")) and not p.name.startswith("xaac-eld-v2-"))
+                   if p.name.startswith(("xaac-", "exhale", "usac-", "xhe-", "faac-3.2-xhe-")) and not p.name.startswith("xaac-eld-v2-"))
     dump = base / "dump"
     subprocess.run(shlex.split(dump_command) + [str(dump)] + [str(f) for f in files], capture_output=True)
     failed = compared = 0

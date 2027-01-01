@@ -26,9 +26,12 @@ internal sealed class UsacSetup
         };
 
         // A core frame of 768 lines is read with the tables of the rate 4/3 above the core's (libxaac, ixheaacd_decode_create).
-        int tableRate = CoreFrameLength == 768 ? (int)((long)CoreSampleRate * 4 / 3) : CoreSampleRate;
+        // With the SBR ratio 8:3 that is half the output rate, taken from it: through CoreSampleRate, already rounded down, a rate just at a boundary would take the row below.
+        int tableRate = CoreFrameLength != 768 ? CoreSampleRate
+            : SbrRatioIndex == 2 ? outputRate / 2
+            : (int)((long)CoreSampleRate * 4 / 3);
         RateIndex = 0;
-        while (RateIndex < UsacTableData.SamplingBoundaries.Length - 1 && UsacTableData.SamplingBoundaries[RateIndex] > tableRate)
+        while (RateIndex < UsacTableData.SamplingBoundaries.Length && UsacTableData.SamplingBoundaries[RateIndex] > tableRate)
         {
             RateIndex++;
         }
