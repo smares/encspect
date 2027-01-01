@@ -6,8 +6,8 @@ MP4 and AAC.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_mp4_fixtures.py`.
 
-- Fixtures: 133.
-- With a manifest: 133, of which without a description: 0.
+- Fixtures: 134.
+- With a manifest: 134, of which without a description: 0.
 - Without a manifest: 0.
 
 Parent folder: [`aac`](../README.md).
@@ -20,7 +20,7 @@ Back to the [index of the folders](../../README.md).
   - Protected frames of four raw data blocks each, every block and header CRC correct: the blocks are the access units 4 to 19 of ffmpeg-mono-faststart.m4a, a tone, so each block differs from the others.
   - Alongside: [manifest](crc-blocks-audible.expected.json), [report](crc-blocks-audible.report.json), [decode golden](crc-blocks-audible.decode.json), [provenance](crc-blocks-audible.provenance.json).
 
-## Origin not recorded (132)
+## Origin not recorded (133)
 
 - [`adif.aac`](adif.aac): AAC; origin not recorded.
   - ADIF: a constant bitrate of 128000 bit/s and one program config element with a channel pair, then 20 raw data blocks.
@@ -145,6 +145,9 @@ Back to the [index of the folders](../../README.md).
 - [`elements-order-changes.aac`](elements-order-changes.aac): AAC; origin not recorded.
   - ADTS of channel configuration 3 whose blocks alternate between a single channel element and a channel pair element and the two in the other order: the counts are the configuration's, the order of every block but the first is not the block before's, so each is withheld.
   - Alongside: [manifest](elements-order-changes.expected.json), [report](elements-order-changes.report.json), [decode golden](elements-order-changes.decode.json).
+- [`faac-3.2-7.1-tags-swapped.aac`](faac-3.2-7.1-tags-swapped.aac): AAC; origin not recorded.
+  - FAAC 3.2's 7.1 (faac-3.2-7.1-adts) with the instance tags of the two back list elements exchanged in every program config element (FAAC writes one every 32 blocks): the channel pair element that stands second among the two in the block is the one the list names first, so its channels are the side pair and the first one's the back pair.
+  - Alongside: [manifest](faac-3.2-7.1-tags-swapped.expected.json), [report](faac-3.2-7.1-tags-swapped.report.json), [decode golden](faac-3.2-7.1-tags-swapped.decode.json).
 - [`faac-style-coupling.aac`](faac-style-coupling.aac): AAC; origin not recorded.
   - ADTS at a core rate of 22050 Hz whose channel pairs are each followed by a fill element of SBR data in the layout FAAC 2.2 writes at 44100 Hz (the header in the first access unit and again in the 31st), where access unit 11 does couples its channels (bs_coupling).
   - Alongside: [manifest](faac-style-coupling.expected.json), [report](faac-style-coupling.report.json), [decode golden](faac-style-coupling.decode.json).

@@ -159,9 +159,9 @@ public class ChannelLayoutTests
         Put(0, 8);
         byte[] bytes = [.. bits.Chunk(8).Select(b => (byte)b.Aggregate(0, (v, bit) => (v << 1) | bit))];
         int channels = ProgramConfigElement.Read(new BitFields(new MappedBytes(bytes, 0)), new Node("PCE", 0, bytes.Length), 0, (_, _, _, _) => { },
-            out IReadOnlyList<Speaker> layout);
+            out PceChannels channelMap);
 
-        Assert.Equal(expected, layout);
+        Assert.Equal(expected, channelMap.Speakers);
         Assert.Equal(expected.Length, channels);
     }
 

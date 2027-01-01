@@ -514,7 +514,7 @@ WAV_ORDER = ["front left", "front right", "front center", "LFE", "back left", "b
 PCE_LAYOUTS = {name: ["front center", "front left", "front right"] for name in ("coupling-targets-pce.aac", "coupling-shared-list-pce.aac", "coupling-element-tags-pce.aac", "coupling-silent-target-pce.aac")}
 PCE_LAYOUTS["pce-6-1.aac"] = ["front center", "front left", "front right", "back left", "back right", "back center", "LFE"]
 # FFmpeg orders two back pairs as a 7.1. It names no layout for a side pair beside a back center (faac-3.2-6.0-adts), whose channels it leaves in the elements' order.
-PCE_LAYOUTS["faac-3.2-7.1-adts.aac"] = ["front center", "front left", "front right", "side left", "side right", "back left", "back right", "LFE"]
+PCE_LAYOUTS["faac-3.2-7.1-tags-swapped.aac"] = PCE_LAYOUTS["faac-3.2-7.1-adts.aac"] = ["front center", "front left", "front right", "side left", "side right", "back left", "back right", "LFE"]
 
 
 # FFmpeg names the surround pair of channel configuration 11 back left and back right ("6.1(back)"), where the analyzer names it side left and side right, and so orders it

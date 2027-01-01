@@ -226,4 +226,25 @@ public class AacDecoderFixtureTests
 
         return Encoding.UTF8.GetString(stream.ToArray()).ReplaceLineEndings("\n") + "\n";
     }
+
+    // The fixture exchanges the instance tags of the two back list elements in the program config elements of FAAC 3.2's 7.1: the side pair is then the element that comes
+    // second in the block, and the back pair the first, so the two pairs of channels change places.
+    [Fact]
+    public void ChannelsFollowTheTagsOfAProgramConfigElement()
+    {
+        static List<float[]> Channels(params string[] path)
+        {
+            var sink = new VorbisStreams.RecordingSink();
+            using FileStream stream = File.OpenRead(Path.Combine([Fixtures.FixtureDirectory, .. path]));
+            Analyzer.CreateDefault().Analyze(path[^1], stream, new AnalysisOptions { Decoding = new DecodeOptions { Output = _ => sink } });
+            return [.. Enumerable.Range(0, 8).Select(c => sink.Blocks.SelectMany(b => b.Channels[c]).ToArray())];
+        }
+
+        List<float[]> written = Channels("aac", "faac-3.2-7.1-adts.aac");
+        List<float[]> swapped = Channels("aac", "adts", "faac-3.2-7.1-tags-swapped.aac");
+
+        int[] from = [0, 1, 2, 5, 6, 3, 4, 7];
+        Assert.All(from, (source, channel) => Assert.Equal(written[source], swapped[channel]));
+        Assert.NotEqual(written[3], written[5]);
+    }
 }

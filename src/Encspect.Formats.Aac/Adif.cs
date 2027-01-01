@@ -69,7 +69,8 @@ internal static class Adif
             CoreSampleRate = header.SampleRate,
             ChannelConfiguration = 0,
             Channels = header.Channels,
-            Layout = header.Layout,
+            Layout = header.Program?.Speakers,
+            Elements = header.Program?.Elements,
             CoreFrameLength = 1024,
         };
         long dataStart = reader.Start + header.Length;
@@ -368,7 +369,7 @@ internal static class Adif
         long bitrate = fields.Read(header, "Bitrate", 23, Explain.AdifBitrate, v => NodeValue.Integer(v, "bit/s"));
         int count = (int)fields.Read(header, "Program Config Elements", 4, Explain.PceCount, v => NodeValue.Integer(v + 1)) + 1;
         int? channels = null;
-        IReadOnlyList<Speaker>? layout = null;
+        PceChannels? program = null;
         int objectType = 2;
         int sampleRate = 0;
         int firstRateIndex = 0;
@@ -383,12 +384,12 @@ internal static class Adif
             var pce = new Node("PCE", 0, 0);
             int profile = (int)((fields.Look(6) >> 0) & 3);
             int rateIndex = (int)(fields.Look(10) & 0xF);
-            int elementChannels = ProgramConfigElement.Read(fields, pce, 0, (_, _, _, _) => { }, out IReadOnlyList<Speaker> elementLayout);
+            int elementChannels = ProgramConfigElement.Read(fields, pce, 0, (_, _, _, _) => { }, out PceChannels channelMap);
             header.Add(fields.Span("Program Config Element", start, NodeValue.Integer(elementChannels, "channels"), Explain.ProgramConfigElement, pce, Topics.ChannelLayouts));
             if (channels is null)
             {
                 channels = elementChannels;
-                layout = elementLayout;
+                program = channelMap;
                 objectType = profile + 1;
                 firstRateIndex = rateIndex;
                 sampleRate = AacTables.SampleRate(rateIndex) ?? 0;
@@ -397,10 +398,10 @@ internal static class Adif
 
         fields.Align(0);
         node = fields.Span("ADIF Header", 0, null, Explain.AdifHeader, header);
-        return new Header(fields.Position / 8, objectType, sampleRate, channels ?? 0, layout, isVbr, bitrate, firstRateIndex);
+        return new Header(fields.Position / 8, objectType, sampleRate, channels ?? 0, program, isVbr, bitrate, firstRateIndex);
     }
 
-    private sealed record Header(int Length, int ObjectType, int SampleRate, int Channels, IReadOnlyList<Speaker>? Layout, bool IsVbr, long Bitrate, int RateIndex)
+    private sealed record Header(int Length, int ObjectType, int SampleRate, int Channels, PceChannels? Program, bool IsVbr, long Bitrate, int RateIndex)
     {
         public bool IsValid => Channels > 0 && SampleRate > 0;
     }

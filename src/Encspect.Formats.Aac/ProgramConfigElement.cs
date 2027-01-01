@@ -3,6 +3,10 @@ using Encspect.Core;
 
 namespace Encspect.Formats.Aac;
 
+// What a program config element says about the channels, both in its own order: the speaker of each, and the element that carries it (its kind as BlockRecord states it in the
+// upper byte, its instance tag in the lower).
+internal sealed record PceChannels(IReadOnlyList<Speaker> Speakers, int[] Elements);
+
 // program_config_element (ISO/IEC 14496-3 4.4.1.1, Table 4.2): the channel layout a channel
 // configuration of 0 leaves to it, in an AudioSpecificConfig or at the start of a raw data block.
 internal static class ProgramConfigElement
@@ -23,7 +27,7 @@ internal static class ProgramConfigElement
     // and right and a last single channel element the back center. Two back pairs without side pairs
     // are the side and back pairs (as in channel configuration 12). Elements beyond those positions are
     // discrete, and so is a single channel element that pairs with no neighbor.
-    public static int Read(BitFields f, Node node, int anchor, Action<Severity, string, string, Node> report, out IReadOnlyList<Speaker> layout)
+    public static int Read(BitFields f, Node node, int anchor, Action<Severity, string, string, Node> report, out PceChannels channelMap)
     {
         f.Read(node, "Element Instance Tag", 4, Explain.PceTag);
         f.Read(node, "Object Type", 2, Explain.PceObjectType, v => $"{v} ({AacTables.ObjectTypeName((int)v + 1)})");
@@ -51,28 +55,29 @@ internal static class ProgramConfigElement
         }
 
         int channels = lfe;
-        var pairs = new List<bool>[3];
+        var lists = new List<(bool IsPair, int Tag)>[3];
         foreach ((string position, int count, int list) in new[] { ("Front", front, 0), ("Side", side, 1), ("Back", back, 2) })
         {
-            pairs[list] = [];
+            lists[list] = [];
             for (int i = 0; i < count; i++)
             {
                 int start = f.Position;
                 var element = new Node("Element", 0, 0);
                 bool isPair = f.Flag(element, "IsChannelPair", Explain.IsChannelPair);
-                f.Read(element, "Tag", 4, Explain.ElementTag);
+                int tag = (int)f.Read(element, "Tag", 4, Explain.ElementTag);
                 channels += isPair ? 2 : 1;
-                pairs[list].Add(isPair);
+                lists[list].Add((isPair, tag));
                 node.Add(f.Span($"{position} Element", start, isPair ? "CPE" : "SCE", Explain.PceChannelElement, element));
             }
         }
 
-        layout = Speakers(pairs[0], pairs[1], pairs[2], lfe);
-
+        var lfeTags = new List<int>();
         for (int i = 0; i < lfe; i++)
         {
-            f.Read(node, "LFE Element Tag", 4, Explain.LfeTag);
+            lfeTags.Add((int)f.Read(node, "LFE Element Tag", 4, Explain.LfeTag));
         }
+
+        channelMap = Channels(lists[0], lists[1], lists[2], lfeTags);
 
         for (int i = 0; i < data; i++)
         {
@@ -108,6 +113,27 @@ internal static class ProgramConfigElement
         }
 
         return channels;
+    }
+
+    // The channels the element's front, side, back and LFE lists give.
+    public static PceChannels Channels(List<(bool IsPair, int Tag)> front, List<(bool IsPair, int Tag)> side, List<(bool IsPair, int Tag)> back, List<int> lfeTags)
+    {
+        var elements = new List<int>();
+        foreach ((bool isPair, int tag) in front.Concat(side).Concat(back))
+        {
+            if (isPair)
+            {
+                elements.Add((BlockRecord.KindPairFirst << 8) | tag);
+                elements.Add((BlockRecord.KindPairSecond << 8) | tag);
+            }
+            else
+            {
+                elements.Add((BlockRecord.KindSingle << 8) | tag);
+            }
+        }
+
+        elements.AddRange(lfeTags.Select(tag => (BlockRecord.KindLfe << 8) | tag));
+        return new PceChannels(Speakers([.. front.Select(e => e.IsPair)], [.. side.Select(e => e.IsPair)], [.. back.Select(e => e.IsPair)], lfeTags.Count), [.. elements]);
     }
 
     private static List<Speaker> Speakers(List<bool> front, List<bool> side, List<bool> back, int lfe)

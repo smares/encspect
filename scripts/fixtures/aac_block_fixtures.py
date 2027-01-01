@@ -6,6 +6,8 @@ elements, and corrupt variants. make_mp4_fixtures.py writes them with the others
 it counts from what it wrote, and the findings for what it breaks on purpose.
 """
 
+import pathlib
+
 import aac_model as M
 from mp4_boxes import Bits, Track, asc, esds, movie, mp4a, rate_index
 
@@ -814,6 +816,44 @@ def six_one_from_pce():
         "pair element and single channel element, and an LFE element (6.1). The pair of the back list is named back left and back right, beside the back center.",
         data, rows, [stream("AAC LC", RATE, 7, "7 channels", 6 * 1024, layout=layout)], {}, [], skip={}, rate=RATE)
     return ("adts", "pce-6-1.aac", data, man)
+
+
+def faac_tags_swapped():
+    """FAAC 3.2's 7.1 (faac-3.2-7.1-adts, written by make_external_aac_fixtures.py) with the instance tags of the two back list elements exchanged in every program config
+    element: the elements now stand in the blocks in another order than the list names them."""
+    data = bytearray((pathlib.Path(__file__).resolve().parents[2] / "tests/fixtures/aac/faac-3.2-7.1-adts.aac").read_bytes())
+
+    def get(at, count):
+        return sum((data[(at + k) // 8] >> (7 - (at + k) % 8) & 1) << (count - 1 - k) for k in range(count))
+
+    def put(at, count, value):
+        for k in range(count):
+            bit = at + k
+            data[bit // 8] = data[bit // 8] & ~(0x80 >> bit % 8) | ((value >> (count - 1 - k) & 1) << (7 - bit % 8))
+
+    rows = []
+    at = swapped = 0
+    while at < len(data):
+        length = (data[at + 3] & 3) << 11 | data[at + 4] << 3 | data[at + 5] >> 5
+        # The raw data block follows the 7 header bytes: ID_PCE, then the element's fields up to the two back list elements, each one bit "is a pair" and the tag.
+        block = (at + 7) * 8
+        if get(block, 3) == 5:
+            first, second = block + 47, block + 52
+            assert get(first, 1) == get(second, 1) == 1, "two channel pair elements"
+            tags = [get(first + 1, 4), get(second + 1, 4)]
+            assert tags[0] != tags[1], tags
+            put(first + 1, 4, tags[1])
+            put(second + 1, 4, tags[0])
+            swapped += 1
+        rows.append([at, length])
+        at += length
+    assert swapped == 3, swapped
+    layout = ["front center", "front left", "front right", "side left", "side right", "back left", "back right", "LFE"]
+    man = manifest(
+        "FAAC 3.2's 7.1 (faac-3.2-7.1-adts) with the instance tags of the two back list elements exchanged in every program config element (FAAC writes one every 32 blocks): the channel pair "
+        "element that stands second among the two in the block is the one the list names first, so its channels are the side pair and the first one's the back pair.",
+        bytes(data), rows, [stream("AAC LC", RATE, 8, "8 channels", len(rows) * 1024, layout=layout)], {}, [], skip={}, rate=RATE)
+    return ("adts", "faac-3.2-7.1-tags-swapped.aac", bytes(data), man)
 
 
 def channel_configuration_11():
@@ -1710,6 +1750,7 @@ def parametric_stereo_cores():
          ["aac.ps-without-mono-core", "12 of 12 raw data blocks carry the parametric stereo extension's ID, but the core has 3 channels"]],
         skip={"faad": "faad -i prints twice the rate of any ADTS stream at 24 kHz or less, whatever its frames hold."}, rate=core)))
     out.append(six_one_from_pce())
+    out.append(faac_tags_swapped())
     asc_path = "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/DecoderSpecificInfo/AudioSpecificConfig"
     out.append(("mp4",) + mp4_only(
         "ps-signaled-over-stereo-core",

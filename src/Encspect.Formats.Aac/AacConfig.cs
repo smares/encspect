@@ -24,6 +24,9 @@ internal sealed record AacConfig
     // otherwise the channel configuration's (Table 1.23).
     public IReadOnlyList<Speaker>? Layout { get; init; }
 
+    // The elements that carry the channels of Layout, where a program config element gives it (PceChannels.Elements).
+    public int[]? Elements { get; init; }
+
     // True where SBR or PS is signaled present, false where signaled absent, null where the
     // configuration says nothing (implicit signaling remains possible).
     public bool? Sbr { get; init; }

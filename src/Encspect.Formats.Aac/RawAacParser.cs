@@ -655,8 +655,8 @@ public sealed class RawAacParser : IFormatParser
             {
                 var fields = new BitFields(new MappedBytes(frame[starts[0]..].ToArray(), 0));
                 fields.Skip(3);
-                ProgramConfigElement.Read(fields, new Node("PCE", 0, 1), 0, (_, _, _, _) => { }, out IReadOnlyList<Speaker> read);
-                layout = read;
+                ProgramConfigElement.Read(fields, new Node("PCE", 0, 1), 0, (_, _, _, _) => { }, out PceChannels read);
+                layout = read.Speakers;
             }
             catch (EndOfStreamException)
             {

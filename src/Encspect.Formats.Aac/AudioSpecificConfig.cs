@@ -46,6 +46,7 @@ internal static class AudioSpecificConfig
             ChannelConfiguration = configuration,
             Channels = state.Channels ?? (configuration == 0 ? null : AacTables.Channels(configuration)),
             Layout = state.Layout,
+            Elements = state.Elements,
             Sbr = state.Sbr,
             IsSbrRefused = state.SbrRefused,
             Ps = state.Ps,
@@ -277,7 +278,7 @@ internal static class AudioSpecificConfig
             // The element's findings wait for its node, which exists only once it is read: the
             // scratch node it is read into is not in the tree.
             var findings = new List<(Severity Severity, string Code, string Message)>();
-            int channels = ProgramConfigElement.Read(f, pce, 0, (severity, code, message, _) => findings.Add((severity, code, message)), out IReadOnlyList<Speaker> layout);
+            int channels = ProgramConfigElement.Read(f, pce, 0, (severity, code, message, _) => findings.Add((severity, code, message)), out PceChannels channelMap);
             Node element = node.Add(f.Span("Program Config Element", start, NodeValue.Integer(channels, "channels"), Explain.ProgramConfigElement, pce, Topics.ChannelLayouts));
             foreach ((Severity severity, string code, string message) in findings)
             {
@@ -285,7 +286,8 @@ internal static class AudioSpecificConfig
             }
 
             state.Channels = channels;
-            state.Layout = layout;
+            state.Layout = channelMap.Speakers;
+            state.Elements = channelMap.Elements;
         }
 
         if (type is 6 or 20)
@@ -908,6 +910,8 @@ internal static class AudioSpecificConfig
         public int? Channels { get; set; }
 
         public IReadOnlyList<Speaker>? Layout { get; set; }
+
+        public int[]? Elements { get; set; }
 
         public bool? Sbr { get; set; }
 
