@@ -184,7 +184,7 @@ public sealed class DecodeAgainTests : IDisposable
         _folder.Copy(Path.Combine(Fixtures.Directory, "measurement", "synthetic-short-1000-samples.wav"), "too-short.wav");
         _folder.Copy(Path.Combine(Fixtures.Directory, "mpeg-audio", "layer3", "external-lame-tagged.mp3"), "lossy.mp3");
         _folder.Copy(Path.Combine(Fixtures.Directory, "flac", "external-16-6ch.flac"), "not-decoded-yet.flac");
-        var main = new MainWindow(Analyzer.CreateDefault(), new Settings(), new MainViewModel(Analyzer.CreateDefault(), roots: [])) { Width = 1400, Height = 400 };
+        var main = new MainWindow(Analyzer.CreateDefault(), new Settings(), new MainViewModel(Analyzer.CreateDefault(), roots: [])) { Width = 1500, Height = 400 };
         main.Show();
         main.SetColumns([.. new[] { "name", "codec", "findings", "verified", "spectral-cutoff", "integrated-loudness", "maximum-true-peak-level", "decoded-on" }.Select(id => new ColumnSetting(id))]);
         main.Model.Open(FileSource.ForFolder(_folder.Path));
