@@ -406,7 +406,7 @@ internal sealed class DecodeFeed
         bool stereo = _config.IsSbrSignaled && !_config.IsPsDenied && !_config.IsLdMpsApplied && slots == 1;
         // Low delay MPEG Surround makes two channels of the one of the core, with or without SBR.
         bool upmixed = _config.IsLdMpsApplied && slots == 1;
-        _config = _config with { Layout = stereo || upmixed ? ChannelLayouts.Stereo : (_config.Layout ?? _program?.Speakers) is { } layout && layout.Count == _store.Slots ? layout : null, Elements = _config.Elements ?? _program?.Elements, IsPsSignaled = stereo };
+        _config = _config with { Layout = stereo || upmixed ? ChannelLayouts.Stereo : (_config.Layout ?? _program?.Speakers) is { } layout && layout.Count == _store.Slots ? layout : null, Elements = _config.Layout is null ? _program?.Elements : _config.Elements, IsPsSignaled = stereo };
         _session = Start(stereo || upmixed ? 2 : slots, _config);
         // The blocks before the first one that could be read were lost.
         long lost = _pendingLost;

@@ -366,11 +366,10 @@ internal sealed partial class BlockReader
 
             if (_tally is not null || _store is not null)
             {
-                PceChannels program = ProgramConfigElement.Channels(lists[0], lists[1], lists[2], lfeTags);
-                _programElements = program.Elements;
+                _blockProgram = ProgramConfigElement.Channels(lists[0], lists[1], lists[2], lfeTags);
                 if (_store is not null)
                 {
-                    _store.Program = program;
+                    _store.Program = _blockProgram;
                 }
             }
 

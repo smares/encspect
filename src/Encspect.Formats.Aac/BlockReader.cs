@@ -34,9 +34,12 @@ internal sealed partial class BlockReader
     private readonly List<BlockCut> _cuts = [];
     private readonly List<ElementSpan> _elements = [];
 
-    // The kind and instance tag (as PceChannels.Elements holds them) of the block's channel elements, in the order of _elements, and the list of the program config element a block brought last.
+    // The kind and instance tag (as PceChannels.Elements holds them) of the block's channel elements, in the order of _elements. Of the program config elements: the stream's first, whose
+    // lists the channel names and the matching by tag follow, the one the blocks brought last and the block's own.
     private readonly List<int> _elementKeys = [];
-    private int[]? _programElements;
+    private PceChannels? _firstProgram;
+    private PceChannels? _program;
+    private PceChannels? _blockProgram;
     private readonly List<SoftFinding> _soft = [];
     private readonly Ics[] _ics = [new(), new()];
     private readonly bool[] _midSide = new bool[MaxGroups * MaxBands];
@@ -227,6 +230,7 @@ internal sealed partial class BlockReader
         _cuts.Clear();
         _elements.Clear();
         _elementKeys.Clear();
+        _blockProgram = null;
         _soft.Clear();
         _anchor = bits.Original;
         _channel = 0;
@@ -357,9 +361,9 @@ internal sealed partial class BlockReader
                     0, 0, null);
             }
 
-            if (_setup.ChannelConfiguration == 0 && (_programElements ?? _setup.Elements) is { } listed)
+            if (_setup.ChannelConfiguration == 0)
             {
-                CheckListed(listed);
+                CheckProgram();
             }
 
             // The order of the channel elements (single channel, channel pair, LFE) against the block before's: the decoder keeps per-slot state (the core's overlap and window shape, SBR), which
@@ -461,9 +465,23 @@ internal sealed partial class BlockReader
 
     private int Packed() => Math.Min(_elementCount, 15) << 24 | (_elementIds & 0xFFFFFF);
 
-    // A program config element names every channel element of the blocks it governs by kind and instance tag (ISO/IEC 13818-7:2006 8.5.3.2).
-    private void CheckListed(int[] listed)
+    // A program config element names every channel element of the blocks it governs by kind and instance tag, and may be replaced by a later one (ISO/IEC 13818-7:2006 8.5.3.2).
+    private void CheckProgram()
     {
+        _firstProgram ??= _setup.Program ?? _blockProgram;
+        _program = _blockProgram ?? _program ?? _setup.Program;
+        if (_blockProgram is { } brought && !(brought.Elements.SequenceEqual(_firstProgram!.Elements) && brought.Speakers.SequenceEqual(_firstProgram.Speakers))
+            && _elements.Where(e => e.Id == 5).Cast<ElementSpan?>().LastOrDefault() is { } pce)
+        {
+            Soft("aac.layout-changed", "a program config element whose element lists differ from the first one's, which the channel names and the matching of elements by tag still follow (ISO/IEC 13818-7:2006 8.5.3.2)",
+                pce.Start, pce.End, AacTables.ElementName(5));
+        }
+
+        if (_program is not { Elements: var listed })
+        {
+            return;
+        }
+
         int at = 0;
         foreach (ElementSpan element in _elements)
         {
