@@ -8,6 +8,7 @@ internal static class Topics
     public const string CoreCodingHeader = "dts-audio-coding-header";
     public const string CoreBitstreamForms = "dts-bitstream-forms";
     public const string CoreExtensions = "dts-core-extensions";
+    public const string NoiseSubstitution = "noise-substitution";
     public const string ExtensionSubstream = "dts-extension-substream";
     public const string DtsChannelArrangements = "dts-channel-arrangements";
     public const string Crc = "crc";
@@ -371,7 +372,7 @@ internal static class Explain
     public const string StatSubstreamFrames = "How many frames have at least one extension substream.";
     public const string StatTermination = "How many frames are termination frames, which end the audio where a video frame ends (5.4.2, FTYPE).";
     public const string StatSampleRate = "The core's sampling frequency (5.4.2, SFREQ).";
-    public const string StatExtensionRate = "The highest sampling frequency the extensions give, from X96 or from an asset's nuMaxSampleRate; the core's output is at the core's frequency.";
+    public const string StatExtensionRate = "The highest sampling frequency the extensions give, from X96 or from an asset's nuMaxSampleRate. The decoded output is at this frequency where X96 in the core frame is decoded, and at the core's otherwise.";
     public const string StatNominalBitrate = "The targeted bit rates the frames name (5.4.2, RATE).";
     public const string StatRevisions = "The encoder revisions the frames name (5.4.2, VERNUM).";
     public const string StatedDialnorm = "DNG: the gain the core frames ask a player to apply for dialog normalization, from DIALNORM and VERNUM 6 or 7, or DIALNORM_rev2aux where a frame states it (TS 102 114 5.4.2, Table 5-20, 5.8.3.3); 0 dB means no change. Written by the file's creator, not checked here.";
@@ -386,7 +387,9 @@ internal static class Explain
     public const string StereoIntensity = "Frames in which a channel copies subbands from another channel by joint intensity coding (a JOINX above 0 that names another channel, 5.4.3), with their share.";
     public const string StereoMidSideIntensity = "Frames with both sum/difference coding and a joint intensity source, with their share.";
     public const string StereoCodingSeries = "How each core frame with two or more primary channels codes them, as the tally of Stereo Coding counts them; a frame without a core audio header or with one channel has none.";
-    public const string StatCodedBandwidth = "The upper edge of the highest subband that carries audio in each core frame, in whole hertz: a subband carries audio where bits are allocated to it (ABITS above 0), where its samples are vector quantized, or where joint intensity coding copies it from another channel (5.4.3, 5.5.1). Read from the side information without decoding; it is the bound the stream states, not a measurement of the sound.";
+    public const string StatNoiseSubbands = "Of the subbands of X96 that carry something in a core frame, those for which no samples are coded and only a scale factor: the decoder fills them with noise of that level (ABITS96 0, ETSI TS 102 114 6.2.4.5). The share is over all frames read.";
+    public const string NoiseSubbandsSeries = "The share of each frame's X96 subbands that are noise of a stated level and no coded samples, as the Noise-Substituted Subbands statistic counts them. A frame whose X96 is not read has no value.";
+    public const string StatCodedBandwidth = "The upper edge of the highest subband that carries audio in each core frame, in whole hertz: a subband carries audio where bits are allocated to it (ABITS above 0), where its samples are vector quantized, where joint intensity coding copies it from another channel (5.4.3, 5.5.1), or, in X96, where it is noise with a scale factor (6.2.4.5), the smallest one included, so a silent upper subband that states one counts. Read from the side information without decoding; it is the bound the stream states, not a measurement of the sound.";
     public const string BandwidthLowest = "The lowest coded bandwidth of any core frame whose subframes were read.";
     public const string BandwidthMostCommon = "The coded bandwidth most core frames have; the lowest of them where several are equally common.";
     public const string BandwidthHighest = "The highest coded bandwidth of any core frame whose subframes were read.";
