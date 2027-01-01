@@ -259,6 +259,48 @@ public class DtsDecoderFixtureTests
         Assert.Equal(info.Samples, m.Samples + m.WithheldSamples);
     }
 
+    // A first extension subband above 27 is an error by 6.2.4.4, so the frame's X96 counts as unreadable: where no frame's is readable, the core's rate is delivered.
+    [Fact]
+    public void AnX96HeaderWithAFirstSubbandAbove27IsNotDecoded()
+    {
+        byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "dts/x96-tones.dts"));
+        var fields = new List<Node>();
+        void Find(Node node)
+        {
+            if (node.Name == "First Encoded Subband")
+            {
+                fields.Add(node);
+            }
+
+            foreach (Node child in node.Children)
+            {
+                Find(child);
+            }
+        }
+
+        foreach (Node root in Assert.Single(Analyzer.CreateDefault().Analyze("x96.dts", new MemoryStream(data), new AnalysisOptions()).Streams).Nodes)
+        {
+            Find(root);
+        }
+
+        Assert.NotEmpty(fields);
+        foreach (Node field in fields)
+        {
+            long first = (field.Offset * 8) + field.BitOffset!.Value;
+            for (int i = 0; i < 5; i++)
+            {
+                byte mask = (byte)(0x80 >> (int)((first + i) % 8));
+                ref byte target = ref data[(first + i) / 8];
+                target = (28 & (16 >> i)) != 0 ? (byte)(target | mask) : (byte)(target & ~mask);
+            }
+        }
+
+        Report report = Analyzer.CreateDefault().Analyze("x96.dts", new MemoryStream(data), new AnalysisOptions());
+
+        Assert.Equal(48000, Assert.Single(report.Streams).SampleRate);
+        Assert.Contains(report.Findings, f => f.Code == "dts.reserved-value");
+    }
+
     private static double Level(float[] samples, double frequency, int rate = 48000)
     {
         double cosine = 0;

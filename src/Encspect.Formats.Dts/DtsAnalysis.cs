@@ -508,6 +508,7 @@ internal sealed partial class DtsAnalysis
             Nodes = [.. Regions.Where(r => stream.Regions.Contains(r)).Select(r => r.Node!)],
             Codec = stream.Codec,
             SampleRate = stream.DeliveredRate,
+            CoreSampleRate = stream.CoreSampleRate,
             Channels = stream.Channels,
             ChannelMode = stream.ChannelMode,
             ChannelLayout = stream.Layout,
