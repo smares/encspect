@@ -1,0 +1,45 @@
+{
+ "description": "16-bit stereo PCM of 20,000 bytes of a tone, then six DTS frames: the frames start further in than a core frame can be long, so the samples are PCM.",
+ "length": 23500,
+ "container": {
+  "id": "RIFF",
+  "size": 23492,
+  "end": 23500
+ },
+ "chunks": [
+  {
+   "id": "fmt ",
+   "offset": 12,
+   "end": 36,
+   "size": 16,
+   "length": 16
+  },
+  {
+   "id": "data",
+   "offset": 36,
+   "end": 23500,
+   "size": 23456,
+   "length": 23456
+  }
+ ],
+ "stream": {
+  "codec": "PCM",
+  "sample_rate": 44100,
+  "channels": 2,
+  "bits": 16,
+  "samples": 5864,
+  "duration": 0.1329705215419501,
+  "layout": [
+   "front left",
+   "front right"
+  ],
+  "average_bitrate": 1411.2,
+  "pcm": {
+   "samples": 5864,
+   "md5": "9bf89e238c5f98eb601c817476a7212e",
+   "bits": 16,
+   "format": "integer"
+  }
+ },
+ "findings": []
+}

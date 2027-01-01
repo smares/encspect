@@ -1,0 +1,79 @@
+{
+ "description": "Three 3/2 core frames with the XCh extension, then 700 bytes of a frame whose header says that no extension follows: it starts another stream.",
+ "length": 3772,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   1024
+  ],
+  [
+   1024,
+   1024
+  ],
+  [
+   2048,
+   1024
+  ],
+  [
+   3072,
+   700
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS-ES",
+   "sample_rate": 48000,
+   "channels": 6,
+   "channel_mode": "3/2",
+   "channel_layout": [
+    "front center",
+    "front left",
+    "front right",
+    "side left",
+    "side right",
+    "back center"
+   ],
+   "samples": 1536,
+   "is_vbr": false
+  },
+  {
+   "codec": "DTS",
+   "sample_rate": 48000,
+   "channels": 5,
+   "channel_mode": "3/2",
+   "channel_layout": [
+    "front center",
+    "front left",
+    "front right",
+    "back left",
+    "back right"
+   ],
+   "samples": 512,
+   "is_vbr": false,
+   "lost_samples": 512
+  }
+ ],
+ "fields": {},
+ "findings": [
+  [
+   "dts.frame-truncated",
+   "has 700 bytes"
+  ],
+  [
+   "dts.stream-changed",
+   "DTS"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": false,
+  "decode": false,
+  "libdca": false,
+  "skip": {
+   "ffprobe": "ffmpeg drops the truncated frame.",
+   "decode": "ffmpeg drops the truncated frame.",
+   "libdca": "libdca's tool reads whole frames only."
+  }
+ }
+}

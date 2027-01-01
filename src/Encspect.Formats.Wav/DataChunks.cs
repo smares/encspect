@@ -219,7 +219,7 @@ internal static class DataChunks
 
     // The codec parser whose stream the samples of a PCM file carry, or null: IEC 61937 bursts of AC-3, E-AC-3 or DTS in the 16-bit stereo samples
     // (S/PDIF passthrough, also under the format tags that stand for it), or a DTS stream written straight into them, as on a DTS music CD, where the format tag says PCM. A chain of bursts, or
-    // for the codec parser a chain of consistent frames, at the start of the data, after any silence, decides.
+    // for the codec parser a chain of consistent frames, at the start of the data, after any silence and the rest of a cut frame, decides.
     public static string? CarriedCodec(State s, WaveFormat format, Node parent, ByteReader data)
     {
         if (data.Length == 0 || s.IsBigEndian)

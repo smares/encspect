@@ -18,7 +18,45 @@ internal sealed class BlockCache(ByteReader reader) : ISource
 
     public ByteReader Reader => reader;
 
-    public long ZeroRunEnd(long start, long end) => reader.ZeroRunEnd(start, end);
+    // The last run of zero bytes read, [_zeroStart, _zeroEnd), and whether a byte that is not zero follows it: a run that many positions lie in, or end in, is read once.
+    private long _zeroStart;
+    private long _zeroEnd;
+    private bool _isZeroEndKnown;
+
+    public long ZeroRunEnd(long start, long end)
+    {
+        if (start >= _zeroStart && start < _zeroEnd)
+        {
+            if (!_isZeroEndKnown && end > _zeroEnd)
+            {
+                ExtendZeroRun(end);
+            }
+
+            return Math.Min(_zeroEnd, end);
+        }
+
+        // A run that starts before the known one and reaches it is the same run.
+        long stop = start < _zeroStart ? Math.Min(end, _zeroStart) : end;
+        long found = reader.ZeroRunEnd(start, stop);
+        if (found == _zeroStart && start < _zeroStart && end > stop)
+        {
+            _zeroStart = start;
+            return ZeroRunEnd(start, end);
+        }
+
+        if (found > start)
+        {
+            (_zeroStart, _zeroEnd, _isZeroEndKnown) = (start, found, found < stop);
+        }
+
+        return found;
+    }
+
+    private void ExtendZeroRun(long end)
+    {
+        _zeroEnd = reader.ZeroRunEnd(_zeroEnd, end);
+        _isZeroEndKnown = _zeroEnd < end;
+    }
 
     // The byte at offset, or -1 outside the reader.
     public int ByteAt(long offset)

@@ -101,7 +101,8 @@ def silent_subframes(bits, p, nch, subs, vqsub, joinx, bhuff, shuff, ssc, header
         for ch in range(nch):
             if joinx[ch]:
                 source = joinx[ch] - 1
-                for _ in range(subs[ch], subs[source]):
+                # XCh's source is a core channel, whose subbands this list does not hold: its 32 active subbands leave no joint scale factor.
+                for _ in range(subs[ch], subs[source] if source < len(subs) else subs[ch]):
                     bits.put(0, 6)
         if header == "core" and p["dynf"]:
             bits.put(p.get("range", 0), 8)
@@ -290,18 +291,18 @@ def rev2aux(drc=None, version=1, dialnorm=None, es=None, bad_crc=False, short=No
 
 # --- core extensions ---------------------------------------------------------------------------
 
-def xch(size=None, legacy=False, subs=30, vqsub=31, p=None, ssc=None, fsize_adjust=0):
+def xch(size=None, legacy=False, subs=30, vqsub=31, p=None, ssc=None, fsize_adjust=0, joinx=0):
     """XCh (6.4): the frame header (Table 6-17) and the audio header and subframes of the one extension channel, silent. XChFSIZE is
     the size less 1 (6.4.2); legacy writes the size itself, which the specification's note lets decoders accept."""
     p = p or defaults()
     ssc = ssc or p["ssc"]
-    ext = dict(p, subs=[subs], vqsub=[vqsub], joinx=[0], thuff=[0], shuff=[6], bhuff=[5], sel=[[1, 3, 3, 3, 3, 7, 7, 7, 7, 7]])
+    ext = dict(p, subs=[subs], vqsub=[vqsub], joinx=[joinx], thuff=[0], shuff=[6], bhuff=[5], sel=[[1, 3, 3, 3, 3, 7, 7, 7, 7, 7]])
     bits = Bits()
     bits.put(SYNC_XCH, 32)
     bits.put(0, 10)
     bits.put(1, 4)
     audio_header(bits, ext, 1, header="xch")
-    silent_subframes(bits, ext, 1, [subs + 2], [vqsub + 1], [0], [5], [6], ssc, header="xch")
+    silent_subframes(bits, ext, 1, [subs + 2], [vqsub + 1], [joinx], [5], [6], ssc, header="xch")
     body = bits.align().bytes()
     total = size or max(96, -(-len(body) // 4) * 4)
     assert total >= len(body) and total % 4 == 0 and 96 <= total <= 1024, (total, len(body))
@@ -553,12 +554,15 @@ def asset_descriptor(a, wide, static, mix_enabled=False):
         bits.put(0, 1)  # bOnetoOneMixingFlag
     bits.put(0, 1)  # bDecodeAssetInSecondaryDecoder
     # "rev2": (DRCversion_Rev2, one code for each 256 reference clock cycles of the frame) (7.5.3.4).
-    bits.put(1 if "rev2" in a else 0, 1)
+    # "v131": the descriptor of V1.3.1, which ends after the secondary decoder flag and has no revision 2 flag.
+    if not a.get("v131"):
+        bits.put(1 if "rev2" in a else 0, 1)
     if "rev2" in a:
         version, codes = a["rev2"]
         bits.put(version, 4)
         for code in codes:
             bits.put(code, 8)
+    assert not a.get("v131") or bits.count % 8 == 0, ("a V1.3.1 descriptor is meant to end on the byte", bits.count)
     bits.put(0, a.get("descriptor_pad", 0) * 8)
     bits.align()
     # The size: the whole descriptor in bytes, less one.

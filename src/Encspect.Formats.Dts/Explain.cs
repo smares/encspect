@@ -33,7 +33,7 @@ internal static class Explain
 {
     public const string Stream = "DTS data: frames one after another, each a core frame that may carry core extensions and be followed by extension substreams (ETSI TS 102 114 5.2, 7.2).";
     public const string Frame = "One unit of a DTS stream: a core frame and the extension substreams that follow it, or an extension substream alone (7.2, 7.5.1).";
-    public const string ZeroBytes = "One or two zero bytes between two frames that follow each other. They are not audio and not a frame, and the stream goes on past them.";
+    public const string ZeroBytes = "Zero bytes between two frames that follow each other: one or two, or the padding of a stream that keeps its frames at a constant distance. They are not audio and not a frame, and the stream goes on past them.";
 
     public const string Gap = "Bytes between frames that are no frame: data before the first frame, after the last, or where sync was lost.";
 
@@ -80,7 +80,7 @@ internal static class Explain
     public const string Pchs = "PCHS + 1: the number of primary audio channels in the frame, which is at most 5; more channels are extension channels (5.4.3).";
     public const string Subs = "SUBS + 2: the number of active subbands of a channel; the samples above are zero unless joint intensity coding fills them (5.4.3).";
     public const string Vqsub = "VQSUB + 1: the first subband of a channel whose samples are vector quantized, one 10-bit address per subband in the subframe (5.4.3).";
-    public const string Joinx = "JOINX: whether a channel copies the subbands above its active ones from another channel by joint intensity coding, and which channel is the source (5.4.3, Table 5-22).";
+    public const string Joinx = "JOINX: whether a channel copies the subbands above its active ones from another channel by joint intensity coding, and which channel is the source, counted from 1 over the frame's channels, XCh's after the core's (5.4.3, Table 5-22).";
     public const string Thuff = "THUFF: the Huffman codebook of the transient mode data (5.4.3, Table 5-23).";
     public const string Shuff = "SHUFF: the codebook of a channel's scale factors, a Huffman code over differences or linear, and the 6-bit or 7-bit square root table they index (5.4.3, Table 5-24).";
     public const string Bhuff = "BHUFF: the codebook of the bit allocation indexes ABITS, a Huffman code or a linear 4 or 5 bits (5.4.3, Table 5-25).";
@@ -380,7 +380,7 @@ internal static class Explain
     public const string StatDialnorm = "The dialog normalization gains that count for the frames: DIALNORM_rev2aux where a frame's Rev2 auxiliary data chunk states it with a CRC-16 that holds, else DIALNORM (5.4.2, 5.8.3.3).";
     public const string StatResolution = "The resolution of the source PCM the frames state (5.4.2, PCMR).";
     public const string StatExtensions = "How many frames hold each core extension: XCh, X96 or XXCH (6).";
-    public const string StatStereoCoding = "How the core frames with two or more primary channels code their channels: with sum/difference channels (Tables 5-18 and 5-19; the arrangement AMODE 3 always, Table 5-4), with joint intensity coding (a JOINX above 0, 5.4.3), both, or neither.";
+    public const string StatStereoCoding = "How the core frames with two or more primary channels code their channels, XCh's included for joint intensity coding: with sum/difference channels (Tables 5-18 and 5-19; the arrangement AMODE 3 always, Table 5-4), with joint intensity coding (a JOINX above 0, 5.4.3), both, or neither.";
     public const string StereoLeftRight = "Frames with no sum/difference coding and no joint intensity source, with their share.";
     public const string StereoMidSide = "Frames with sum/difference coding, which stands for mid/side stereo: AMODE 3, SUMF where the arrangement has front left and right channels, or SUMS where it has left and right surround channels (5.4.1 Table 5-4, 5.4.2 Tables 5-18 and 5-19, C.3.5), with their share.";
     public const string StereoIntensity = "Frames in which a channel copies subbands from another channel by joint intensity coding (a JOINX above 0 that names another channel, 5.4.3), with their share.";

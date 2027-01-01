@@ -6,15 +6,15 @@ WAV, Wave64 and AIFF.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_wav_fixtures.py`, `make_aiff_fixtures.py`, `make_external_wav_fixtures.py`, `make_external_aiff_fixtures.py`, `make_external_libsndfile_aiff_fixtures.py`, `import_lossywav_fixtures.py`.
 
-- Fixtures: 304.
-- With a manifest: 304, of which without a description: 253.
+- Fixtures: 308.
+- With a manifest: 308, of which without a description: 253.
 - Without a manifest: 0.
 
 Subfolders: [`hydrogenaudio`](hydrogenaudio/README.md).
 
 Back to the [index of the folders](../README.md).
 
-## Hand-built (246)
+## Hand-built (250)
 
 - [`built-adm-in-bxml-without-chna.wav`](built-adm-in-bxml-without-chna.wav): WAV; hand-built.
   - No description yet.
@@ -181,9 +181,15 @@ Back to the [index of the folders](../README.md).
 - [`built-dts-in-pcm-16be.wav`](built-dts-in-pcm-16be.wav): WAV; hand-built.
   - No description yet.
   - Alongside: [manifest](built-dts-in-pcm-16be.expected.json), [report](built-dts-in-pcm-16be.report.json).
+- [`built-dts-in-pcm-after-cut-frame.wav`](built-dts-in-pcm-after-cut-frame.wav): WAV; hand-built.
+  - 16-bit stereo PCM samples that hold 104 zero bytes, the last 400 bytes of a coded DTS frame and six frames: the stream is found, although it starts inside a frame.
+  - Alongside: [manifest](built-dts-in-pcm-after-cut-frame.expected.json), [report](built-dts-in-pcm-after-cut-frame.report.json).
 - [`built-dts-in-pcm-after-silence.wav`](built-dts-in-pcm-after-silence.wav): WAV; hand-built.
   - No description yet.
   - Alongside: [manifest](built-dts-in-pcm-after-silence.expected.json), [report](built-dts-in-pcm-after-silence.report.json).
+- [`built-dts-in-pcm-near-limit.wav`](built-dts-in-pcm-near-limit.wav): WAV; hand-built.
+  - 16-bit stereo PCM of 18,000 bytes of a tone, then six DTS frames: the frames start within the largest core frame's length, so the samples hold a DTS stream.
+  - Alongside: [manifest](built-dts-in-pcm-near-limit.expected.json), [report](built-dts-in-pcm-near-limit.report.json).
 - [`built-empty-data.wav`](built-empty-data.wav): WAV; hand-built.
   - No description yet.
   - Alongside: [manifest](built-empty-data.expected.json), [report](built-empty-data.report.json), [decode golden](built-empty-data.decode.json).
@@ -307,6 +313,9 @@ Back to the [index of the folders](../README.md).
 - [`built-iec61937-ac3.wav`](built-iec61937-ac3.wav): WAV; hand-built.
   - No description yet.
   - Alongside: [manifest](built-iec61937-ac3.expected.json), [report](built-iec61937-ac3.report.json), [decode golden](built-iec61937-ac3.decode.json).
+- [`built-iec61937-ac3-after-cut-burst.wav`](built-iec61937-ac3-after-cut-burst.wav): WAV; hand-built.
+  - S/PDIF samples that start with 400 zero bytes and an AC-3 burst without its first 100 bytes (a capture that starts inside a burst), then five bursts: the chain starts at the first whole burst.
+  - Alongside: [manifest](built-iec61937-ac3-after-cut-burst.expected.json), [report](built-iec61937-ac3-after-cut-burst.report.json), [decode golden](built-iec61937-ac3-after-cut-burst.decode.json).
 - [`built-iec61937-ac3-after-silence.wav`](built-iec61937-ac3-after-silence.wav): WAV; hand-built.
   - No description yet.
   - Alongside: [manifest](built-iec61937-ac3-after-silence.expected.json), [report](built-iec61937-ac3-after-silence.report.json), [decode golden](built-iec61937-ac3-after-silence.decode.json).
@@ -544,6 +553,9 @@ Back to the [index of the folders](../README.md).
 - [`built-pcm-with-dts-sync-word.wav`](built-pcm-with-dts-sync-word.wav): WAV; hand-built.
   - No description yet.
   - Alongside: [manifest](built-pcm-with-dts-sync-word.expected.json), [report](built-pcm-with-dts-sync-word.report.json), [decode golden](built-pcm-with-dts-sync-word.decode.json).
+- [`built-pcm-with-late-dts.wav`](built-pcm-with-late-dts.wav): WAV; hand-built.
+  - 16-bit stereo PCM of 20,000 bytes of a tone, then six DTS frames: the frames start further in than a core frame can be long, so the samples are PCM.
+  - Alongside: [manifest](built-pcm-with-late-dts.expected.json), [report](built-pcm-with-late-dts.report.json), [decode golden](built-pcm-with-late-dts.decode.json).
 - [`built-playlist-count-mismatch.wav`](built-playlist-count-mismatch.wav): WAV; hand-built.
   - No description yet.
   - Alongside: [manifest](built-playlist-count-mismatch.expected.json), [report](built-playlist-count-mismatch.report.json), [decode golden](built-playlist-count-mismatch.decode.json).

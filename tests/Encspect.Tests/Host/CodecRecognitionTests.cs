@@ -22,12 +22,15 @@ public class CodecRecognitionTests
     public void ADtsChainAtTheStartIsRecognizedInEveryForm(string name) => Assert.True(new DtsCodecParser().Recognizes(Reader(Dts(name))));
 
     [Fact]
-    public void SilenceBeforeTheChainDoesNotMatterButAnyOtherByteDoes()
+    public void SilenceAndTheRestOfACutFrameMayComeBeforeTheChain()
     {
         byte[] chain = Dts("core-14le.dts");
+        byte[] rest = [.. Enumerable.Repeat((byte)0x55, 18726)];
         Assert.True(new DtsCodecParser().Recognizes(Reader([.. new byte[4000], .. chain])));
-        Assert.False(new DtsCodecParser().Recognizes(Reader([1, .. chain])));
-        Assert.False(new DtsCodecParser().Recognizes(Reader([.. new byte[4000], 0x55, .. chain])));
+        Assert.True(new DtsCodecParser().Recognizes(Reader([1, .. chain])));
+        Assert.True(new DtsCodecParser().Recognizes(Reader([.. new byte[4000], .. rest[1..], .. chain])));
+        // Further after the silence than the largest core frame is long, the samples are not a stream.
+        Assert.False(new DtsCodecParser().Recognizes(Reader([.. new byte[4000], .. rest, .. chain])));
     }
 
     [Fact]

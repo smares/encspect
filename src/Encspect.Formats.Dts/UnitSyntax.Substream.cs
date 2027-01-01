@@ -336,7 +336,7 @@ internal sealed partial class UnitSyntax
         asset.HasEmbeddedSixChannel = embeddedSix;
 
         ReadDynamicAssetFields(asset, channels, embeddedStereo, embeddedSix, out bool mixPresent);
-        ReadNavigation(asset, oneToOne, mixPresent);
+        ReadNavigation(asset, oneToOne, mixPresent, end);
         if (_pos > end)
         {
             ReportGroup(Issue.AssetDescriptorOverrun, $"Asset Descriptor {ordinal + 1}", groupStart, _pos, $"asset {ordinal + 1}'s fields end {Counts.Of((_pos - end + 7) / 8, "byte", "bytes")} past the {Counts.Of(size, "byte", "bytes")} of its descriptor");
@@ -529,7 +529,7 @@ internal sealed partial class UnitSyntax
     }
 
     // 7.5.3 Table 7-7: the coding components of the asset and their sizes.
-    private void ReadNavigation(AssetFacts asset, bool oneToOne, bool mixPresent)
+    private void ReadNavigation(AssetFacts asset, bool oneToOne, bool mixPresent, int descriptorEnd)
     {
         int mode = Num("Coding Mode", 2, Explain.CodingMode, v => v switch
         {
@@ -637,7 +637,9 @@ internal sealed partial class UnitSyntax
         }
 
         Flag("IsDecodedInSecondaryDecoder", Explain.SecondaryDecoder, Topics.ExtensionSubstream);
-        if (Flag("HasDynamicRangeRevision2", Explain.DrcRev2Present, Topics.DynamicRange))
+        // Revision 2 of the dynamic range codes came with V1.4.1 of the specification (2012-09): a descriptor written to V1.3.1, which ends after the secondary decoder flag,
+        // has no bit left for it, and the next bit belongs to what follows the descriptor.
+        if (_pos < descriptorEnd && Flag("HasDynamicRangeRevision2", Explain.DrcRev2Present, Topics.DynamicRange))
         {
             int version = Num("Dynamic Range Revision 2 Version", 4, Explain.DrcRev2Version, Topics.DynamicRange);
             int count = _frameDurationCycles / 256;
