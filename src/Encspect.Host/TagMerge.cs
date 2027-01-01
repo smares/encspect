@@ -76,11 +76,11 @@ public static class TagMerge
         };
     }
 
-    // The text as it is compared: composed, one space for each run of spaces, and ";" for the separators of a list, with the spaces around them.
+    // The text as it is compared: one space for each run of spaces, and ";" for the separators of a list, with the spaces around them.
     private static string Key(string text)
     {
         var key = new StringBuilder();
-        foreach (string part in UnicodeComposition.Compose(text).Split([';', '/']))
+        foreach (string part in text.Split([';', '/']))
         {
             if (key.Length > 0)
             {

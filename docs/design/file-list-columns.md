@@ -231,7 +231,7 @@ public sealed record TagField(TagFieldKind Kind, string Text, string Carrier, No
 
 Players differ in what they read, so the order is a convention, and the tooltip lists every tag's value.
 
-**When two tags disagree.** Values are compared after trimming spaces and Unicode normalization (NFC). These count as equal:
+**When two tags disagree.** Values are compared after trimming spaces. Unicode normalization is left out: invariant mode has none, and the case is too rare for a table of its own, so one letter stored in two forms counts as a difference. These count as equal:
 
 - a field only one tag has;
 - an ID3v1 text that fills its field and is the start of the other value;

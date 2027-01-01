@@ -92,7 +92,7 @@ Each column shows one value over all of a file's tags.
 - **Tags of one kind count as one** (two ID3v2 tags, or the comments of a chained Ogg file); their different values are joined with "; ".
 - **"≠" after a value** says that two tags disagree on the field. The cell's tooltip lists each tag's value, Tag Differences names the fields, and sorting by it brings those files together. A field only one kind of tag has is no difference, and genre is not compared, since ID3v1 stores a number from a fixed list.
 - **Values that are the same:**
-  - they differ only in spaces (leading, trailing or repeated) or in Unicode form (an accent stored with its letter or after it);
+  - they differ only in spaces (leading, trailing or repeated); the same letter stored in two Unicode forms (an accented letter as one character, or as the letter and its accent) counts as a difference;
   - an ID3v1 title, artist or album that fills its 30 characters (or all but the last) and is the start of the other value;
   - an ID3v1 text with "?" where the other has a character that Latin-1 lacks;
   - a year and a date of that year ("2004" and "2004-05-17"), or a date and a longer form of it;

@@ -45,9 +45,9 @@ public class TagColumnsTests
     // "?" for a character Latin-1 has not.
     [InlineData(TagFieldKind.Title, "Song ✓ and 𝄞", "Song ? and ?", false, false)]
     [InlineData(TagFieldKind.Title, "Café", "Caf?", false, true)]
-    // Spaces and Unicode form.
+    // Spaces.
     [InlineData(TagFieldKind.Title, "  Two   words\u00A0here ", "Two words here", false, false)]
-    [InlineData(TagFieldKind.Title, "Cafe\u0301 \u30AB\u3099 \u1100\u1161\u11A8", "Café ガ 각", false, false)]
+    [InlineData(TagFieldKind.Title, "Cafe\u0301", "Café", false, true)]
     [InlineData(TagFieldKind.Title, "Song", "song", false, true)]
     // A year beside a full date.
     [InlineData(TagFieldKind.Year, "2004-05-17", "2004", false, false)]
