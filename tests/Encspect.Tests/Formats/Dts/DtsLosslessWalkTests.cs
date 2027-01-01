@@ -91,6 +91,25 @@ public class DtsLosslessWalkTests
         Assert.Equal((0, 0), (walk.CrcFailure!.Value.Segment, walk.CrcFailure.Value.Set));
     }
 
+    [Theory]
+    [InlineData(2)]
+    [InlineData(3)]
+    public void AnEmptyLeastSignificantPartMayHaveItsOwnCrc(int crcMode)
+    {
+        byte[] msb = Linear();
+        int crc = Crc16.Compute(msb);
+        byte[] one = [.. msb, (byte)(crc >> 8), (byte)crc];
+        byte[] two = [.. one, 0xFF, 0xFF];
+        Assert.Equal(new XllWalk(null, null), Walk(one, Set(), crcMode: crcMode));
+        Assert.Equal(new XllWalk(null, null), Walk(two, Set(), crcMode: crcMode));
+        two[3] ^= 1;
+        XllWalk walk = Walk(two, Set(), crcMode: crcMode);
+        Assert.Null(walk.Invalid);
+        Assert.NotNull(walk.CrcFailure);
+        // Two other bytes behind the CRC-16 are not the CRC-16 of an empty part.
+        Assert.NotNull(Walk([.. one, 0, 0], Set(), crcMode: crcMode).Invalid);
+    }
+
     [Fact]
     public void ALaterSetsSegmentsScaleWithItsRate()
     {

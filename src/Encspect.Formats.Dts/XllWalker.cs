@@ -11,7 +11,8 @@ internal readonly record struct XllPlace(int Segment, int Set, string Detail);
 internal readonly record struct XllWalk(XllPlace? Invalid, XllPlace? CrcFailure);
 
 // Reads the codes of every segment of frequency band 0 of a lossless frame (8.5.2, C.8) without keeping a value: each segment of each
-// channel set must end where the navigation index says, after the least significant part and the CRC words (8.4.4), and where the
+// channel set must end where the navigation index says, after the least significant part and the CRC words (8.4.4; a least
+// significant part of no bytes may or may not have its own CRC-16), and where the
 // stream stores a CRC-16 at the end of the most significant part, it is compared (Table 8-2; the CRC over the least significant part
 // and of the extension bands is not). One instance per analysis: it keeps the buffers it reuses from frame to frame.
 internal sealed class XllWalker
@@ -81,32 +82,47 @@ internal sealed class XllWalker
                     continue;
                 }
 
-                if (crc > 0 && crcFailure is null && Crc16.Compute(block[..(msbLength + crc)]) != 0)
-                {
-                    crcFailure = new XllPlace(segment, i, string.Empty);
-                }
+                // Table 8-2 does not say whether an empty least significant part has its CRC-16, that of no bytes (0xFFFF), in modes 2 and
+                // 3, so both layouts are taken.
+                bool mayHaveEmptyPartCrc = crcMode >= 2 && parameters.LsbSize == 0 && msbLength >= 2 && block[^2] == 0xFF && block[^1] == 0xFF;
+                bool isEndKnown = false;
 
                 // After a segment that does not fit, the state that later segments reuse is uncertain: only their CRC-16 words are read.
-                if (invalid is not null)
+                if (invalid is null)
                 {
-                    continue;
+                    int used = 0;
+                    string? problem = samples <= 0
+                        ? "its samples in a segment are no whole number of the first channel set's"
+                        : ReadSegment(block[..msbLength], set, sets.Count, _sets[i], segment, samples, out used);
+                    if (problem is null && used != msbLength)
+                    {
+                        if (mayHaveEmptyPartCrc && used == msbLength - 2)
+                        {
+                            msbLength = used;
+                        }
+                        else
+                        {
+                            problem = $"the codes end {Counts.Bytes(msbLength - used)} before the end of the most significant part";
+                        }
+                    }
+
+                    isEndKnown = problem is null;
+                    if (problem is null && ((long)samples * parameters.LsbWidths.Sum(w => w) + 7) / 8 > parameters.LsbSize)
+                    {
+                        problem = "the codes of the least significant part run past its size";
+                    }
+
+                    if (problem is not null)
+                    {
+                        invalid = new XllPlace(segment, i, problem);
+                    }
                 }
 
-                if (samples <= 0)
+                // Where the codes do not say which layout it is, either one may hold.
+                if (crc > 0 && crcFailure is null && Crc16.Compute(block[..(msbLength + crc)]) != 0 &&
+                    (isEndKnown || !mayHaveEmptyPartCrc || Crc16.Compute(block[..msbLength]) != 0))
                 {
-                    invalid = new XllPlace(segment, i, "its samples in a segment are no whole number of the first channel set's");
-                    continue;
-                }
-
-                string? problem = ReadSegment(block[..msbLength], set, sets.Count, _sets[i], segment, samples);
-                if (problem is null && ((long)samples * parameters.LsbWidths.Sum(w => w) + 7) / 8 > parameters.LsbSize)
-                {
-                    problem = "the codes of the least significant part run past its size";
-                }
-
-                if (problem is not null)
-                {
-                    invalid = new XllPlace(segment, i, problem);
+                    crcFailure = new XllPlace(segment, i, string.Empty);
                 }
             }
         }
@@ -122,9 +138,10 @@ internal sealed class XllWalker
         return denominator > 0 && numerator % denominator == 0 && numerator / denominator <= MaxSegmentSamples ? (int)(numerator / denominator) : 0;
     }
 
-    // 8.5.2.2, 8.5.2.3: one set's codes of one segment; null where they fit, else what is wrong.
-    private string? ReadSegment(ReadOnlySpan<byte> bytes, XllSetFacts set, int setCount, CodingParameters state, int segment, int samples)
+    // 8.5.2.2, 8.5.2.3: one set's codes of one segment; null where they fit the bytes, else what is wrong. Used is the bytes they take.
+    private string? ReadSegment(ReadOnlySpan<byte> bytes, XllSetFacts set, int setCount, CodingParameters state, int segment, int samples, out int used)
     {
+        used = 0;
         var bits = new BitCursor(bytes);
         int channels = Math.Min(set.Channels, MaxSetChannels);
         XllBandParameters parameters = set.Parameters!;
@@ -212,8 +229,8 @@ internal sealed class XllWalker
         }
 
         bits.AlignToByte();
-        int used = bits.Position / 8;
-        return used == bytes.Length ? null : $"the codes end {Counts.Bytes(bytes.Length - used)} before the end of the most significant part";
+        used = bits.Position / 8;
+        return null;
     }
 
     private const string PastEnd = "the codes run past its end";
