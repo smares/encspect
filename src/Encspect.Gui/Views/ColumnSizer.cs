@@ -59,8 +59,9 @@ internal sealed class ColumnSizer
     // Name takes the room again where columns come or go.
     private void OnColumnsChanged(object? sender, NotifyCollectionChangedEventArgs e) => _fillViewport = double.NaN;
 
-    // The widths of the columns that fill the list's width, each shrunk or widened in proportion and none below what its header needs; where the needs
-    // together are wider than the list, every column is at its need. Name takes what rounding leaves and goes on taking the rest of the list.
+    // The widths of the columns that fill the list's width, each shrunk or widened in proportion and none below its least: what its header needs, and for
+    // Name its preferred width, which Fill never goes below either. Where those together are wider than the list, every column is at its least and the
+    // list scrolls. Name takes what rounding leaves and goes on taking the rest of the list.
     public void Fit()
     {
         if (_grid.Scroll is not ScrollViewer viewer || _applied is null)
@@ -72,10 +73,12 @@ internal sealed class ColumnSizer
         var widths = columns.ToDictionary(c => c, c => c.Width.IsAbsolute ? c.Width.Value : c.ActualWidth);
         var free = new List<TableViewColumn>(columns);
         double room = viewer.Viewport.Width;
+        double Least(TableViewColumn column) => column == _fill ? Math.Max(column.MinWidth, _fillPreferred) : column.MinWidth;
+
         while (free.Count > 0)
         {
             double scale = room / free.Sum(c => widths[c]);
-            TableViewColumn[] tight = [.. free.Where(c => widths[c] * scale < c.MinWidth)];
+            TableViewColumn[] tight = [.. free.Where(c => widths[c] * scale < Least(c))];
             if (tight.Length == 0)
             {
                 foreach (TableViewColumn column in free)
@@ -88,15 +91,15 @@ internal sealed class ColumnSizer
 
             foreach (TableViewColumn column in tight)
             {
-                widths[column] = column.MinWidth;
-                room -= column.MinWidth;
+                widths[column] = Least(column);
+                room -= widths[column];
                 free.Remove(column);
             }
         }
 
         if (_fill is { } fill && free.Count > 0)
         {
-            widths[fill] = Math.Max(fill.MinWidth, widths[fill] + Math.Floor(viewer.Viewport.Width - widths.Values.Sum()));
+            widths[fill] = Math.Max(Least(fill), widths[fill] + Math.Floor(viewer.Viewport.Width - widths.Values.Sum()));
         }
 
         foreach ((TableViewColumn column, double width) in widths)

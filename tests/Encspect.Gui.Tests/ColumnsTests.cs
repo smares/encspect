@@ -180,6 +180,51 @@ public sealed class ColumnsTests : IDisposable
         Assert.Equal(fitted + 500, main.Files.Columns[0].ActualWidth, 1);
     }
 
+    // Fit, a wider window and a restart keep one rule for Name: never below 180 px, the others giving up the room.
+    [AvaloniaTheory]
+    [InlineData(1100, false)]
+    [InlineData(1400, true)]
+    public void A_fitted_list_stays_fitted_after_a_resize_and_a_restart(int width, bool hasFileColumns)
+    {
+        var settings = Settings.Load(_folder["settings.json"]);
+        if (hasFileColumns)
+        {
+            settings.FileListColumns = [.. ColumnLayout.Default, new("size"), new("modified"), new("folder")];
+        }
+
+        MainWindow main = Show(settings, width);
+        main.FitColumns();
+        Pump(main);
+        AssertFilled(main);
+
+        main.Width = width + 5;
+        Pump(main);
+        AssertFilled(main);
+        main.Close();
+
+        MainWindow again = Show(Settings.Load(settings.FilePath), width);
+        AssertFilled(again);
+
+        static void AssertFilled(MainWindow window)
+        {
+            Assert.True(window.Files.Columns[0].ActualWidth >= 179.5, $"Name is {window.Files.Columns[0].ActualWidth} wide.");
+            Assert.Equal(((ScrollViewer)window.Files.Scroll!).Viewport.Width, window.Files.Columns.Sum(c => c.ActualWidth), 1);
+        }
+    }
+
+    [AvaloniaFact]
+    public void The_findings_cell_has_its_counts_in_words_as_a_tooltip()
+    {
+        _folder.Copy(Fixtures.Mpeg("damaged-bitrate.mp3"), "a.mp3");
+        MainWindow main = Show(new Settings());
+        main.Model.Open(FileSource.ForFolder(_folder.Path));
+        UiPump.Until(() => !main.Model.IsRunning && main.Model.Rows.Count == 1);
+        Pump(main);
+
+        StackPanel cell = main.Files.GetVisualDescendants().OfType<StackPanel>().First(p => p.Spacing == 8 && p.Children.Count == 3);
+        Assert.Equal("1 warning", ToolTip.GetTip(cell));
+    }
+
     [AvaloniaFact]
     public void Fit_clears_a_stored_width_of_name()
     {
@@ -243,7 +288,8 @@ public sealed class ColumnsTests : IDisposable
         main.FitColumns();
         Pump(main);
 
-        Assert.All(main.Files.Columns, c => Assert.Equal(c.MinWidth, c.ActualWidth, 1));
+        Assert.Equal(180, main.Files.Columns[0].ActualWidth, 1);
+        Assert.All(main.Files.Columns.Skip(1), c => Assert.Equal(c.MinWidth, c.ActualWidth, 1));
     }
 
     [AvaloniaFact]
