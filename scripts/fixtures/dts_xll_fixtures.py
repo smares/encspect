@@ -433,6 +433,13 @@ def build(api):
               "subbands from the left surround by joint intensity coding.", lambda u, resolution=resolution: six_one_source(u, resolution), 9, 2, [0, 1, 2, 3, 4, 6, 5], "3/2",
               core_channels=6, xch=True)
 
+    def every_subband(unit):
+        """Every subband of the seven channels predicted, but for units 8, 12 and 13, which have no prediction, and unit 16, without predictor history."""
+        return [0.0 if unit in (8, 12, 13) else 1.0] * 6, False, unit == 16
+
+    cored("core-residual-6-1-long", "Twenty units of a 6.1 core frame with XCh, subband prediction in every subband of most of them, and a lossless 6.1 set coded against it.",
+          six_one_source, 9, 2, [0, 1, 2, 3, 4, 6, 5], "3/2", core_channels=6, xch=True, count=20, pattern=every_subband)
+
     cored("core-residual-band-crc", "Six units like core-residual whose band data holds a CRC-16: it holds, and covers only the coded residual.", lambda u: [stereo(u)],
           2, 0, [0, 1], "2/0", band_crc=1)
 

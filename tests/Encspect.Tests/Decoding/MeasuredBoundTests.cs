@@ -340,6 +340,30 @@ public partial class MeasuredBoundTests(ITestOutputHelper output)
         Assert.Equal((0.0, 0L), (outcome.LargestInStep, outcome.Uncompared));
     }
 
+    // A unit lost, or one whose XCh extension cannot be read, in a lossless stream over a 6.1 core: the center surround's state is lost with the rest, and what is
+    // measured afterwards is the undamaged decode.
+    [Theory]
+    [InlineData(1, false)]
+    [InlineData(6, false)]
+    [InlineData(15, false)]
+    [InlineData(1, true)]
+    [InlineData(6, true)]
+    [InlineData(15, true)]
+    public void WhatIsMeasuredAfterADamagedUnitOverAnXchCoreIsTheUndamagedDecode(int unit, bool spoilsXch)
+    {
+        const string name = "dts/xll-coded/core-residual-6-1-long.dts";
+        string path = Path.Combine(Fixtures.FixtureDirectory, name);
+        byte[] data = File.ReadAllBytes(path);
+        // The first bit of the XCh synchronization word of the unit, counted from the unit's core synchronization word.
+        int start = Enumerable.Range(0, data.Length - 3).Where(i => data.AsSpan(i, 4).SequenceEqual(new byte[] { 0x7F, 0xFE, 0x80, 0x01 })).ElementAt(unit);
+        long bit = 8L * data.AsSpan(start).IndexOf(new byte[] { 0x5A, 0x5A, 0x5A, 0x5A });
+        var bench = new DamageBench(path, data, "dts-xll") { Bits = [bit] };
+
+        DamageOutcome outcome = bench.Apply(new Damage(spoilsXch ? DamageKind.FlippedUnit : DamageKind.LostUnit, unit, 0));
+
+        Assert.Equal((0.0, 0L), (outcome.LargestInStep, outcome.Uncompared));
+    }
+
     // A file whose start is cut off, inside a frame or at its end, with bytes that are no audio before the rest: the stream starts late, and what is measured is still the undamaged decode's.
     // Formats whose decoding starts from a header at the file's start (Musepack, TTA, ADIF and the like) cannot start late.
     [Theory]
