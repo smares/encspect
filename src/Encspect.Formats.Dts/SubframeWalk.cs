@@ -158,6 +158,11 @@ internal sealed class SubframeWalk
 
     public int Transients { get; set; }
 
+    // X96 only: the subbands of the subframes read that carry something (coded, vector quantized or noise with a scale factor), and of them those of noise.
+    public int ActiveSubbands { get; set; }
+
+    public int NoiseSubbands { get; set; }
+
     // The lowest RANGE of the subframes read, in quarter dB (the gain is -32 dB + 0.25 dB × (code + 1), Annex D.4: code 127 is 0 dB); None where no subframe has one.
     public const int NoRange = int.MaxValue;
 

@@ -130,6 +130,10 @@ internal sealed class ParserRouter(IReadOnlyList<ICodecParser> codecs, IReadOnly
         }
 
         caller.OmitStatedLevels(probe.StatedLevelsOmitted);
+        foreach (TagField field in probe.TagFields)
+        {
+            caller.AddTagField(field);
+        }
 
         return shown;
     }
@@ -245,6 +249,11 @@ internal sealed class ParserRouter(IReadOnlyList<ICodecParser> codecs, IReadOnly
         foreach (StreamInfo stream in context.Streams)
         {
             caller.AddStream(StatedLevels.With(stream, context.StatedLevels, context.StatedLevelsOmitted));
+        }
+
+        foreach (TagField field in context.TagFields)
+        {
+            caller.AddTagField(field);
         }
 
         // The claims a codec parser makes (the comment of a Vorbis stream, say) are about its stream: they stay with it, so they do not weigh in

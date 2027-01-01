@@ -447,7 +447,7 @@ Back to the [index of the folders](../README.md).
   - Alongside: [manifest](chunk-sample-mismatch.expected.json), [report](chunk-sample-mismatch.report.json), [decode golden](chunk-sample-mismatch.decode.json).
 - [`clear-audio-under-restriction.m4a`](clear-audio-under-restriction.m4a): MP4; origin not recorded.
   - A restricted audio sample entry over an encrypted one over mp4a whose tenc box says not protected: the samples are read, and no finding calls them encrypted.
-  - Alongside: [manifest](clear-audio-under-restriction.expected.json), [report](clear-audio-under-restriction.report.json).
+  - Alongside: [manifest](clear-audio-under-restriction.expected.json), [report](clear-audio-under-restriction.report.json), [decode golden](clear-audio-under-restriction.decode.json).
 - [`co64-largesize.m4a`](co64-largesize.m4a): MP4; origin not recorded.
   - 64-bit chunk offsets (co64) and an mdat box with a 64-bit size (size 1 and largesize), before moov.
   - Alongside: [manifest](co64-largesize.expected.json), [report](co64-largesize.report.json), [decode golden](co64-largesize.decode.json).

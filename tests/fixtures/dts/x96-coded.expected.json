@@ -1,0 +1,84 @@
+{
+ "description": "Twelve 3/2 core frames with an LFE channel and X96 with content: every coding of a subband (Huffman codes, block codes, linear samples, vectors and noise), subband prediction and joint intensity coding, from subband 27, with subframes of two and one subsubframes.",
+ "length": 52692,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   4304
+  ],
+  [
+   4304,
+   4208
+  ],
+  [
+   8512,
+   4288
+  ],
+  [
+   12800,
+   4420
+  ],
+  [
+   17220,
+   4152
+  ],
+  [
+   21372,
+   4492
+  ],
+  [
+   25864,
+   4424
+  ],
+  [
+   30288,
+   4540
+  ],
+  [
+   34828,
+   4208
+  ],
+  [
+   39036,
+   4492
+  ],
+  [
+   43528,
+   4456
+  ],
+  [
+   47984,
+   4708
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS 96/24",
+   "sample_rate": 96000,
+   "channels": 6,
+   "channel_mode": "3/2",
+   "channel_layout": [
+    "front center",
+    "front left",
+    "front right",
+    "back left",
+    "back right",
+    "LFE"
+   ],
+   "samples": 24576,
+   "is_vbr": true
+  }
+ ],
+ "fields": {},
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": true,
+  "libdca": false,
+  "skip": {
+   "libdca": "libdca 0.0.7 reads the core alone, at 48 kHz"
+  }
+ }
+}
