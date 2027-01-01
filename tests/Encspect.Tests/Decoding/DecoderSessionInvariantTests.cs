@@ -107,6 +107,8 @@ public class DecoderSessionInvariantTests
     // Excluded files with streams of both kinds: some have a session, the others have a header the decoder refuses.
     private static readonly HashSet<string> Mixed = new(StringComparer.Ordinal) { "ogg/opus-head-invalid.opus", "dts/zero-bytes-before-extension-substream.dts" };
 
+    private const string LosslessWithoutCore = "a DTS-HD Master Audio stream of extension substreams only: no core frame, which the DTS session starts at, and the lossless extension is not decoded";
+
     private const string VoiceRefused = "a configuration the Voice description refuses (as FFmpeg does), so the stream is described by the container's figures and not decoded";
 
     private static readonly Dictionary<string, string> Excluded = new(StringComparer.Ordinal)
@@ -184,6 +186,38 @@ public class DecoderSessionInvariantTests
         ["dts/exss-drc-late-static.dts"] = "a DTS Express stream: an extension substream with no core frame, and the DTS session starts at the first core frame",
         ["dts/exss-only-drc.dts"] = "a DTS Express stream: an extension substream with no core frame, and the DTS session starts at the first core frame",
         ["dts/zero-bytes-before-extension-substream.dts"] = "a DTS Express stream: an extension substream with no core frame (the zero byte before it ends its unit), and the DTS session starts at the first core frame",
+        ["dts/xll-coded/16-bit-in-16.dts"] = LosslessWithoutCore,
+        ["dts/xll-coded/16-bit-in-24.dts"] = LosslessWithoutCore,
+        ["dts/xll-coded/20-bit-in-20.dts"] = LosslessWithoutCore,
+        ["dts/xll-coded/20-bit-in-24.dts"] = LosslessWithoutCore,
+        ["dts/xll-coded/5-1-96k.dts"] = LosslessWithoutCore,
+        ["dts/xll-coded/7-1-two-sets.dts"] = LosslessWithoutCore,
+        ["dts/xll-coded/adaptive-prediction.dts"] = LosslessWithoutCore,
+        ["dts/xll-coded/band-crc-1.dts"] = LosslessWithoutCore,
+        ["dts/xll-coded/band-crc-2.dts"] = LosslessWithoutCore,
+        ["dts/xll-coded/band-crc-3.dts"] = LosslessWithoutCore,
+        ["dts/xll-coded/band-crc-mismatch.dts"] = LosslessWithoutCore,
+        ["dts/xll-coded/channel-order.dts"] = LosslessWithoutCore,
+        ["dts/xll-coded/channel-order-invalid.dts"] = LosslessWithoutCore,
+        ["dts/xll-coded/cut-last-unit.dts"] = LosslessWithoutCore,
+        ["dts/xll-coded/fixed-prediction.dts"] = LosslessWithoutCore,
+        ["dts/xll-coded/hybrid.dts"] = LosslessWithoutCore,
+        ["dts/xll-coded/joint-first-segment.dts"] = LosslessWithoutCore,
+        ["dts/xll-coded/linear.dts"] = LosslessWithoutCore,
+        ["dts/xll-coded/lsb-adjustment.dts"] = LosslessWithoutCore,
+        ["dts/xll-coded/lsb-crc-not-compared.dts"] = LosslessWithoutCore,
+        ["dts/xll-coded/lsb-fixed-width.dts"] = LosslessWithoutCore,
+        ["dts/xll-coded/lsb-widths.dts"] = LosslessWithoutCore,
+        ["dts/xll-coded/mono-44k.dts"] = LosslessWithoutCore,
+        ["dts/xll-coded/pairs.dts"] = LosslessWithoutCore,
+        ["dts/xll-coded/parameter-reuse.dts"] = LosslessWithoutCore,
+        ["dts/xll-coded/prediction-clip.dts"] = LosslessWithoutCore,
+        ["dts/xll-coded/reflection-index-invalid.dts"] = LosslessWithoutCore,
+        ["dts/xll-coded/rice.dts"] = LosslessWithoutCore,
+        ["dts/xll-coded/segment-overrun.dts"] = LosslessWithoutCore,
+        ["dts/xll-coded/segment-short.dts"] = LosslessWithoutCore,
+        ["dts/xll-coded/segment-types.dts"] = LosslessWithoutCore,
+        ["dts/xll-coded/two-sets-16-bit.dts"] = LosslessWithoutCore,
         ["aiff/built-chunk-id-invalid.aiff"] = NotDescribable,
         ["aiff/built-no-frames.aiff"] = NotDescribable,
         ["aiff/built-no-sound-data.aiff"] = NotDescribable,
