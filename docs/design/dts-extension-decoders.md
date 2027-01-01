@@ -150,7 +150,8 @@ In the two real files, of the samples in the upper 32 subbands:
 | X96 or XXCH in the substream | none; real streams moved there decode to the same PCM in FFmpeg, bit for bit | step 4 |
 | X96 with XBR, both in the substream | none; hand-made stream agrees with FFmpeg | step 4 |
 | X96 and XXCH or XCh in one stream | none; FFmpeg decodes it with both in the substream | step 4 |
-| X96 in the core frame, XBR or XXCH in the substream | none; FFmpeg leaves the substream's extension out | not decoded beyond X96 |
+| X96 in the core frame, XBR in the substream | none; FFmpeg 8.0.1 adds it (a hand-made stream) | not decoded beyond X96 yet; after step 3 |
+| X96 in the core frame, XXCH in the substream | none; FFmpeg leaves the substream's extension out | not decoded beyond X96 |
 
 - **Sum/difference coding beside XCh or XXCH:** FFmpeg does not undo it there, and does in the same core without the extension. The text makes no such exception, so Encspect undoes it. No real file at hand sets SUMF or SUMS.
 
@@ -250,7 +251,8 @@ Decided on 2027-01-01.
 2. **X96's noise** is generated with a fixed generator whose seed is set anew for each unit, so that a loss does not shift it, as the other formats' generated noise. Where that cannot be done, it counts as generated noise outside the [4 LSB rule](damaged-units.md).
    - Decided: the seed is a hash (FNV-1a) of the unit's own X96 bytes. It depends on nothing before the unit, so a loss does not shift it. A seed that is the same number in every unit would repeat the noise frame after frame, which puts lines into its spectrum.
 3. **Where FFmpeg departs from the text** (sum/difference coding beside XCh or XXCH, the LFE channel at 96 kHz), the analyzer follows the text, and the difference is documented.
-4. **Combinations with no second decoder or real file** (XBR above subband 32, XBR or XXCH in the substream beside X96 in the core frame), and **lossless over one of the three**, wait for a real file ([the plan](../plan.md)).
+4. **Combinations with no second decoder or real file** (XBR above subband 32, XXCH in the substream beside X96 in the core frame), and **lossless over one of the three**, wait for a real file ([the plan](../plan.md)).
+   - XBR beside X96 in the core frame has a second decoder: FFmpeg 8.0.1 adds it. It is built after step 3, if it is small and follows the text.
 5. **Order:** X96, XBR, XXCH, then the substream forms.
 
 ## How it was measured
