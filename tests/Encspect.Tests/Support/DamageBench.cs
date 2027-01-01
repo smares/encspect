@@ -87,6 +87,11 @@ internal sealed class DamageBench
     // Where set, the bits (from the unit's or packet's first, the most significant of each byte first) that FlippedUnit and FailedPacket flip, instead of seeded ones.
     public long[]? Bits { get; init; }
 
+    // Units damaged besides the one of the damage: the bit 48 after the start of the bytes SpoiledAt in each is flipped.
+    public int[] Spoiled { get; init; } = [];
+
+    public byte[] SpoiledAt { get; init; } = [];
+
     public int Units => _intact.Frames.Count;
 
     // The bytes of each unit of the undamaged file.
@@ -313,9 +318,18 @@ internal sealed class DamageBench
     public DamageOutcome Apply(Damage damage)
     {
         byte[] file = _file;
+        foreach (int unit in Spoiled)
+        {
+            long[] bytes = BytesOf(unit);
+            int at = _file.AsSpan((int)bytes[0], bytes.Length).IndexOf(SpoiledAt);
+            Assert.True(at >= 0, "the unit does not hold the bytes to spoil");
+            file = [.. file];
+            file[bytes[at + 6]] ^= 0x80;
+        }
+
         if (damage.Kind is DamageKind.ZeroedUnit or DamageKind.ZeroedTail or DamageKind.FlippedUnit)
         {
-            file = [.. _file];
+            file = [.. file];
             foreach (int unit in damage.Hits)
             {
                 long[] bytes = BytesOf(unit);

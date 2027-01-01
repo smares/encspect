@@ -5,7 +5,8 @@ namespace Encspect.Formats.Dts;
 // What the walk over a lossless frame stores in the buffers a decode session lends, all integers. The planes are the channels of the channel sets, set after set and
 // within a set in coded order. Every plane starts with HeaderInts integers: the constants below, then the quantization indexes of the reflection coefficients of the
 // coded channel (8.5.4). Then the frame's n residuals of the coded channel, then the n unsigned values of the least significant part of the original channel with the
-// plane's index in its set (8.6.1), zeros where the set has no such part. Width and Adjustment are those of that original channel too.
+// plane's index in its set (8.6.1), zeros where the set has no such part. Width and Adjustment are those of that original channel too, and so are CoreChannel and the
+// downmix row. Where the stream has a core that is reconstructed, the core's planes (LentLayout) follow the lossless ones.
 internal static class XllLentLayout
 {
     public const int CodedIndex = 0;
@@ -21,8 +22,21 @@ internal static class XllLentLayout
     public const int FixedLsbWidth = 8;
     public const int Resolution = 9;
     public const int StorageWidth = 10;
+
+    // One more than the core plane added to the original channel of this plane (docs/design/dts-xll-core.md, "Combining core and residual"); 0 where it is not coded against the core.
+    public const int CoreChannel = 11;
+
+    // In the first plane: whether the core planes hold this frame's values, and whether the container's check over the frame's packet fails.
+    public const int CoreState = 12;
+    public const int CoreRead = 1;
+    public const int ContainerFailed = 2;
+
+    // In a plane of the first set: the channels of the second set whose downmix the first set's channel holds (0 for none), then from DownmixCodes on the row of 9-bit
+    // codes of this channel: its scale, and one coefficient for each of those channels (C.9).
+    public const int DownmixChannels = 13;
     public const int Reflections = 16;
-    public const int HeaderInts = Reflections + XllBandParameters.MaxOrder;
+    public const int DownmixCodes = Reflections + XllBandParameters.MaxOrder;
+    public const int HeaderInts = DownmixCodes + XllSupport.MaxChannels;
 
     public static int Stride(int samples) => HeaderInts + (2 * samples);
 
@@ -50,6 +64,15 @@ internal static class XllLentLayout
                 header[FixedLsbWidth] = fixedLsbWidth;
                 header[Resolution] = set.Resolution;
                 header[StorageWidth] = set.StorageWidth;
+                if (index == 0 && sets.Count == 2 && sets[1] is { IsDownmixEmbedded: true } other && other.DownmixCodes.Length == set.Channels * (other.Channels + 1))
+                {
+                    header[DownmixChannels] = other.Channels;
+                    for (int n = 0; n <= other.Channels; n++)
+                    {
+                        header[DownmixCodes + n] = other.DownmixCodes[(channel * (other.Channels + 1)) + n];
+                    }
+                }
+
                 for (int n = 0; n < XllBandParameters.MaxOrder; n++)
                 {
                     header[Reflections + n] = parameters.Reflections[(channel * XllBandParameters.MaxOrder) + n];
