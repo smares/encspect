@@ -9,7 +9,7 @@ namespace Encspect.Formats.Dts;
 // by field once (UnitSyntax), checked, and kept as a compact record from which its nodes are built
 // again when read; findings of a kind are counted once per file; the units are grouped into streams
 // (one sampling frequency, arrangement and extension), each with its statistics and series.
-internal sealed class DtsAnalysis
+internal sealed partial class DtsAnalysis
 {
     private readonly AnalysisContext _context;
     // The most streams a file gets: a file whose configuration changes at every unit would otherwise make a stream, a statistics node and
@@ -109,60 +109,6 @@ internal sealed class DtsAnalysis
         Assign(region, index, facts, layout, packed);
     }
 
-    private readonly SubframeWalker _walker = new();
-
-    private readonly XllWalker _xllWalker = new();
-
-    // The entropy pass over the subframes of the unit's core frame, in every analysis; what it finds wrong is a finding on the core's audio data.
-    // The unit being added lies in a packet that fails the container's checksum (MappedBytes.FailsChecksum): the core frame is handed to the decoder as failing its check.
-    public bool FailsContainerCheck { get; set; }
-
-    private void WalkSubframes(UnitFacts facts, byte[]? packed, UnitLayout layout, Region region)
-    {
-        DtsStream stream = _current!;
-        if (stream.Feed is null && stream.Key.HasCore && facts.HasCore)
-        {
-            // The session starts with the stream's first core frame, whether or not its header can be read: the channels are those of the key.
-            int primary = Tables.CoreChannels(stream.Key.Amode) is > 0 and var channels ? channels : Math.Max(1, facts.PrimaryChannels);
-            stream.Feed = new DecodeFeed(_context, region.Node ?? _fallbackStream ?? new Node("DTS", layout.Offset, layout.Length) { Kind = NodeKind.Stream }, stream.Key.Amode, Math.Min(primary, 8), stream.Key.HasLfe, stream.Key.SampleRate);
-            if (_hasLoss || _streams.Count > 1)
-            {
-                stream.Feed.Gap();
-            }
-        }
-
-        if (packed is null || facts.Audio is not { } audio || facts.CoreDataEnd <= facts.CoreDataStart)
-        {
-            // A core frame the walk cannot start (the header runs past the data) is lost to the decoder; a unit without a core has no audio to decode.
-            if (facts.HasCore)
-            {
-                stream.Feed?.Frame(layout.Offset, layout.Length, facts.Core.Samples, false);
-            }
-
-            return;
-        }
-
-        DecodeFeed? feed = stream.Feed;
-        SampleBuffers lent = feed is { IsDecoding: true } && !layout.IsCut && !layout.IsTruncated ? feed.Lend(audio) : default;
-        SubframeWalk walk = _walker.Walk(packed, facts.CoreDataStart, facts.CoreDataEnd, audio, lent, Cancellation);
-        facts.Walk = walk;
-        // The decoder reads what the walk stored, whole frames only: the subframes' samples must be those the header counts.
-        feed?.Frame(layout.Offset, layout.Length, facts.Core.Samples, !lent.IsEmpty && walk.IsComplete && walk.Samples == audio.Blocks && !layout.IsCut && !layout.IsTruncated, FailsContainerCheck);
-        if (walk.Problem == WalkProblem.None || layout.IsCut || layout.IsTruncated)
-        {
-            return;
-        }
-
-        (Issue issue, string what) = walk.Problem switch
-        {
-            WalkProblem.Sync => (Issue.SubframeSync, "a synchronization word is wrong"),
-            WalkProblem.Overrun => (Issue.SubframeOverrun, "the subframes run past the core's data"),
-            WalkProblem.Partial => (Issue.SubframePartial, "a partial subsubframe"),
-            _ => (Issue.SubframeInvalid, "a field cannot be used"),
-        };
-        OnIssue(issue, "Core Audio Data", facts.CoreDataStart, facts.CoreDataEnd, $"subframe {Counts.Number(walk.ProblemSubframe + 1)}: {walk.ProblemDetail}", false);
-    }
-
     // Zero bytes between two units of a chain are no loss of sync: the stream goes on, and a decoder gets no gap.
     public void AddZeroBytes(long start, long end)
     {
@@ -184,6 +130,7 @@ internal sealed class DtsAnalysis
     {
         _hasLoss = true;
         _current?.Feed?.Gap();
+        _isWaitingGap = _current is { Waiting.Count: > 0 };
     }
 
     // Set from the first unit that is missing on: a decoding that starts after it, or after a stream of another configuration, does not start at the stream's beginning.
@@ -368,6 +315,7 @@ internal sealed class DtsAnalysis
     {
         StreamKey key = StreamKey.Of(facts);
         bool changed = _previousKey is { } previous && !previous.Matches(key) && !(layout.IsTruncated && LacksOnly(facts, key, previous));
+        changed |= _current is { IsCoreOnly: true } && key.Extension == CoreExtension.Xch;
         if (changed)
         {
             RecordChange(_previousKey!.Value, key, layout);
@@ -378,7 +326,9 @@ internal sealed class DtsAnalysis
             _isLimited = true;
         }
 
-        if (changed || !key.IsPartial || _previousKey is not { IsPartial: false })
+        // A frame that lacks the XCh its header says says nothing about the stream's channels.
+        bool isUnread = key is { ClaimsXch: true, Extension: CoreExtension.None } && _previousKey is { Extension: CoreExtension.Xch };
+        if (changed || (!isUnread && (!key.IsPartial || _previousKey is not { IsPartial: false })))
         {
             _previousKey = key;
             _previousFacts = facts;
@@ -395,12 +345,18 @@ internal sealed class DtsAnalysis
 
         if (_current is null || changed)
         {
+            StartCoreSession();
             _current = new DtsStream(key, index);
             _streams.Add(_current);
         }
         else if (_current.Key.IsPartial && !key.IsPartial && _current.Key.Matches(key))
         {
             _current.Complete(key);
+        }
+
+        if (_current.Key is { ClaimsXch: true, Extension: CoreExtension.None } && facts.Extension == CoreExtension.Xch)
+        {
+            _current.Found(CoreExtension.Xch);
         }
 
         _current.Regions.Add(region);
@@ -474,6 +430,7 @@ internal sealed class DtsAnalysis
     // The streams, in the order their first units appear, with each one's statistics in the first region it spans.
     public void Finish(IReadOnlyList<EncoderClaim> claims)
     {
+        StartCoreSession();
         _current = null;
         bool several = _streams.Count > 1;
         foreach (DtsStream stream in _streams)

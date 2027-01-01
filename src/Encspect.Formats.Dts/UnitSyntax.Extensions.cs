@@ -212,6 +212,8 @@ internal sealed partial class UnitSyntax
 
         Num("Extension Channel Arrangement", 4, Explain.XchAmode, Topics.CoreExtensions);
         ReadAudioHeader(false, header);
+        Facts.XchDataStart = _pos;
+        Facts.XchDataEnd = endBit;
         AddCoreData(_pos, endBit, "Extension Audio Data", Explain.XchData);
     }
 

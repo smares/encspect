@@ -11,6 +11,9 @@ namespace Encspect.Formats.Dts;
 // configuration of the same core and structure whatever the figures, which the stream then takes.
 internal readonly record struct StreamKey(bool HasCore, int SampleRate, int Amode, bool HasLfe, CoreExtension Extension, StreamForm Form, int Substreams, int Figures = 0, bool IsPartial = false)
 {
+    // The frame header says that XCh follows, whether or not it is found.
+    public bool ClaimsXch { get; init; }
+
     public bool Matches(StreamKey other)
     {
         if (this == other)
@@ -19,9 +22,13 @@ internal readonly record struct StreamKey(bool HasCore, int SampleRate, int Amod
         }
 
         bool sameCore = HasCore == other.HasCore
-            && (!HasCore || (SampleRate == other.SampleRate && Amode == other.Amode && HasLfe == other.HasLfe && Extension == other.Extension && Form == other.Form));
+            && (!HasCore || (SampleRate == other.SampleRate && Amode == other.Amode && HasLfe == other.HasLfe && IsSameExtension(other) && Form == other.Form));
         return sameCore && Substreams == other.Substreams && (IsPartial || other.IsPartial || (SampleRate == other.SampleRate && Figures == other.Figures));
     }
+
+    // A frame whose header says XCh and that holds none is a damaged frame of the stream with XCh, not another stream.
+    private bool IsSameExtension(StreamKey other) =>
+        Extension == other.Extension || (ClaimsXch && other.ClaimsXch && (Extension == CoreExtension.None || other.Extension == CoreExtension.None));
 
     // Whether both are core frames of one sampling frequency, arrangement and form, whatever their extensions and substreams are.
     public bool HasSameCore(StreamKey other) =>
@@ -55,7 +62,7 @@ internal readonly record struct StreamKey(bool HasCore, int SampleRate, int Amod
 
         if (facts.HasCore)
         {
-            return new StreamKey(true, facts.Core.SampleRate, facts.Core.Amode, facts.Core.Lff is 1 or 2, facts.Extension, facts.Form, structure, figures, isPartial);
+            return new StreamKey(true, facts.Core.SampleRate, facts.Core.Amode, facts.Core.Lff is 1 or 2, facts.Extension, facts.Form, structure, figures, isPartial) { ClaimsXch = facts.ClaimsXch };
         }
 
         AssetFacts? first = facts.Substreams.SelectMany(s => s.Assets).FirstOrDefault();
@@ -89,6 +96,7 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
     private int _firstAssetUnits;
     private IReadOnlyList<Speaker>? _layout;
     private IReadOnlyList<Speaker>? _coreLayout;
+    private bool _hasXch;
 
     public StreamKey Key => key;
 
@@ -96,6 +104,17 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
     public DecodeFeed? Feed { get; set; }
 
     public int FirstFrame => firstFrame;
+
+    // The frames whose decoding waits for the choice of the session (DtsAnalysis.Xch), and whether the session starts after a loss.
+    public List<DtsAnalysis.WaitingFrame> Waiting { get; } = [];
+
+    public bool IsAfterLoss { get; set; }
+
+    // The session took the core alone although the headers say XCh, none having been found in the first frames: XCh found later is another stream.
+    public bool IsCoreOnly { get; set; }
+
+    // The first XCh found in a stream whose earlier frames held none: the stream's channels include the center surround.
+    public void Found(CoreExtension extension) => key = key with { Extension = extension };
 
     public HashSet<DtsAnalysis.Region> Regions { get; } = [];
 
@@ -284,6 +303,14 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
         }
 
         CrcErrors += facts.HasCrcMismatch ? 1 : 0;
+        // The speakers are those of the first unit, or of the first that holds XCh: a damaged frame does not set them.
+        if (facts.Extension == CoreExtension.Xch && !_hasXch)
+        {
+            _hasXch = true;
+            _layout = null;
+            _coreLayout = null;
+        }
+
         if (facts.Substreams.All(s => s.Assets.All(a => a.AreFiguresKnown)))
         {
             _layout ??= LayoutOf(facts);
