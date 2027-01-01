@@ -84,7 +84,7 @@ What is written:
 - raw values with the unit in the header, not the list's texts: "3:25" in the list is `205.123` under "Duration (s)";
 - Modified is in UTC (`2027-01-01T08:53:00Z`) where the list shows local time, and Folder is the full folder, not the one below the opened folder;
 - for a column the command line's CSV has too, the same header and text ([cli.md](cli.md)). So Bitrate is "Average Bitrate (kbps)", Encoder is followed by its confidence, Findings is three counts, and Protection is "IsProtected" with the schemes and DRM systems;
-- as UTF-8 that starts with a byte order mark, which Excel on Windows needs for other than ASCII text (the command line's CSV has none), with the command line's guard against spreadsheet formulas.
+- as UTF-8 that starts with a byte order mark, which Excel on Windows needs for other than ASCII text (the command line writes one only with `--csv-bom`), with the command line's guard against spreadsheet formulas.
 
 A file not analyzed yet has its path, name and folder only. The status bar says how many files were written, and how many of them were not analyzed yet.
 

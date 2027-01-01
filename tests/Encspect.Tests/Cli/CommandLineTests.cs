@@ -390,6 +390,8 @@ public class CommandLineTests
     [InlineData("--offsets", "--json")]
     [InlineData("--ndjson", "--offsets")]
     [InlineData("--offsets", "--csv")]
+    [InlineData("--csv-bom")]
+    [InlineData("--csv-bom", "--json")]
     [InlineData("--csv", "--hide", "frames")]
     [InlineData("-")]
     [InlineData("--", "-")]
@@ -434,6 +436,26 @@ public class CommandLineTests
         finally
         {
             Directory.Delete(Path.GetDirectoryName(path)!, recursive: true);
+        }
+    }
+
+    // Once at the start, whatever the number of inputs and also before a header that no row follows; the bytes after it are those without it.
+    [Theory]
+    [InlineData()]
+    [InlineData("--only-format", "flac")]
+    public void CsvByteOrderMarkStartsTheOutput(params string[] options)
+    {
+        byte[] plain = Bytes([.. options, "--csv", Tagged, Tagged]);
+        byte[] marked = Bytes([.. options, "--csv", "--csv-bom", Tagged, Tagged]);
+
+        Assert.False(plain.AsSpan().StartsWith(Encoding.UTF8.Preamble));
+        Assert.Equal([.. Encoding.UTF8.Preamble, .. plain], marked);
+
+        static byte[] Bytes(string[] args)
+        {
+            using var stdout = new MemoryStream();
+            Assert.Equal(CommandLine.Success, CommandLine.Run(args, stdout, new StringWriter()));
+            return stdout.ToArray();
         }
     }
 
