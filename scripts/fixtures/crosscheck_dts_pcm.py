@@ -150,9 +150,9 @@ HAND_BUILT_SKIP |= {name: "joint intensity coding (libdca 0.0.7 does not decode 
     "subframes-joint-linear.dts", "subframes-joint-later-source.dts", "subframes-joint-prediction.dts")}
 
 
-# The hand-built files where FFmpeg's decoder differs from the analyzer's, each as (the reason, the largest RMS per channel, the largest magnitude per channel, both in full scale): the file is held
+# The files where FFmpeg's decoder differs from the analyzer's, each as (the reason, the largest RMS per channel, the largest magnitude per channel, both in full scale): the file is held
 # to these caps, so a difference that grows beyond what the rule explains fails. The run fails when FFmpeg agrees with a listed file within the plain bounds (remove the entry) and when a listed name
-# is no fixture with a decode golden. A file may be in HAND_BUILT_SKIP as well; libdca compares the others.
+# is no fixture with a decode golden, the real files (real-*) left out, which are compared only where they were downloaded. A file may be in HAND_BUILT_SKIP as well; libdca compares the others.
 FFMPEG_DIFFERENCES = {
     "subframes-prediction-vector-quantized.dts": (
         "FFmpeg 8.0.1 applies subband prediction to the vector quantized subbands (28 to 30 counted from 1) where the file sets a prediction mode, and the analyzer does not. The analyzer reads ETSI TS 102 114 "
@@ -456,7 +456,8 @@ def main():
                 print(f"{path.name}: {'exact' if problem is None else 'DIFFERS: ' + problem}")
                 if problem is not None:
                     status = 1
-            for name in sorted(set(FFMPEG_DIFFERENCES) - seen_differences):
+            # A real file is compared only where it was downloaded (real_files); CI runs this script before that.
+            for name in sorted(name for name in set(FFMPEG_DIFFERENCES) - seen_differences if not name.startswith("real-")):
                 print(f"{name}: listed in FFMPEG_DIFFERENCES and not compared (it is no fixture with a decode golden, or PcmDump or FFmpeg failed on it above): remove it or fix the failure")
                 status = 1
         if tool is not None and not args.files:
