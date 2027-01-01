@@ -96,7 +96,7 @@ Back to the [index of the folders](../../README.md).
   - Alongside: [manifest](core-residual-5-1.expected.json), [report](core-residual-5-1.report.json).
 - [`core-residual-band-crc.dts`](core-residual-band-crc.dts): DTS; origin not recorded.
   - Six units like core-residual whose band data holds a CRC-16: it holds, and covers only the coded residual.
-  - Alongside: [manifest](core-residual-band-crc.expected.json).
+  - Alongside: [manifest](core-residual-band-crc.expected.json), [report](core-residual-band-crc.report.json).
 - [`core-residual-downmix.dts`](core-residual-downmix.dts): DTS; origin not recorded.
   - Six units of a 5.1 core frame and two lossless sets for 7.1, the first coded against the core and holding the second's rear pair mixed into its side pair, which the downmix codes of the second undo; the first unit is silent.
   - Alongside: [manifest](core-residual-downmix.expected.json), [report](core-residual-downmix.report.json).

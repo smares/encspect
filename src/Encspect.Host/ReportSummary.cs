@@ -113,6 +113,18 @@ public sealed record ReportSummary(
     // What the first audio stream states about its gain and loudness; null without an audio stream.
     public StatedSummary? Stated { get; init; }
 
+    // The size of the file in bytes; null for a file that was not analyzed.
+    public long? Length { get; init; }
+
+    // The file's last-write time, which a front end that read it sets; From leaves it null, since a report does not hold it.
+    public DateTime? LastModified { get; init; }
+
+    // The bit depth the first audio stream states; null where it states none.
+    public int? BitsPerSample { get; init; }
+
+    // The compression ratio of the first audio stream as the report's statistics state it ("Overall"), in percent; null where they state none.
+    public double? CompressionRatio { get; init; }
+
     // The schemes and systems as lists even for a summary made without them.
     public IReadOnlyList<string> ProtectionSchemes { get; init; } = ProtectionSchemes ?? [];
 
@@ -180,6 +192,9 @@ public sealed record ReportSummary(
             [.. streams.SelectMany(s => s.Protection?.Systems ?? []).Distinct()])
         {
             IsVerified = verified,
+            Length = FileReports.IsNotAnalyzed(report) ? null : report.Root.Length,
+            BitsPerSample = first?.BitsPerSample,
+            CompressionRatio = first is null ? null : StatedRatio(first),
             Stated = first is null ? null : StatedSummary.From(first),
             Processor = processed?.Processor,
             ProcessorConfidence = processed?.ProcessorConfidence,
@@ -208,6 +223,13 @@ public sealed record ReportSummary(
             LoudnessRangeTenths = first?.Measurements?.Loudness is { NotMeasured: null, RangeAbsence: LoudnessAbsence.None, RangeTenths: var range } ? range : null,
         };
     }
+
+    private static double? StatedRatio(StreamInfo stream) => stream.Nodes
+        .SelectMany(n => n.Children)
+        .Where(c => c.Kind == NodeKind.Statistics)
+        .SelectMany(c => c.Children)
+        .FirstOrDefault(c => c.Name == Core.CompressionRatio.Name)?
+        .Children.FirstOrDefault(c => c.Name == "Overall")?.Value?.AsDouble();
 
     // Only plain details are searched below, as a container's chunks are, and a stream node: its children where they are held in memory (a
     // container's stream start holds its tags: Ogg's Logical Stream), and of children built on demand only those held ahead of the records

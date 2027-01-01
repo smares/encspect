@@ -70,7 +70,7 @@ public class FileListGridTests
         Click(main, duration);
         double?[] ascending = main.Model.RowsView.Select(r => r.Duration).ToArray();
         Assert.Equal(ascending.OrderBy(d => d), ascending);
-        Assert.Equal((nameof(FileRow.Duration), ListSortDirection.Ascending), main.Model.RowsView.Sort);
+        Assert.Equal(("duration", ListSortDirection.Ascending), main.Model.RowsView.Sort);
         TableViewColumnHeader header = main.Files.GetVisualDescendants().OfType<TableViewColumnHeader>().First(x => x.Column?.Header as string == "Duration");
         Assert.Contains("ascending", header.Classes);
 
@@ -82,7 +82,7 @@ public class FileListGridTests
 
         Click(main, HeaderPoint(main, "Bitrate"));
         Assert.DoesNotContain("descending", header.Classes);
-        Assert.Equal(nameof(FileRow.Bitrate), main.Model.RowsView.SortKey);
+        Assert.Equal("bitrate", main.Model.RowsView.SortKey);
         main.Close();
     }
 
@@ -92,9 +92,9 @@ public class FileListGridTests
         MainWindow main = Show(10, out List<FileRow> rows);
         Measure(rows, i => i % 2 == 0 ? 60 : 120);
 
-        main.Model.RowsView.SortBy(nameof(FileRow.Duration), ListSortDirection.Ascending);
+        main.Model.RowsView.SortBy("duration", ListSortDirection.Ascending);
         Assert.Equal(rows.Where((_, i) => i % 2 == 0).Concat(rows.Where((_, i) => i % 2 == 1)), main.Model.RowsView);
-        main.Model.RowsView.SortBy(nameof(FileRow.Duration), ListSortDirection.Descending);
+        main.Model.RowsView.SortBy("duration", ListSortDirection.Descending);
         Assert.Equal(rows.Where((_, i) => i % 2 == 1).Concat(rows.Where((_, i) => i % 2 == 0)), main.Model.RowsView);
         main.Close();
     }
@@ -181,7 +181,7 @@ public class FileListGridTests
     }
 
     public static TheoryData<string> Headers => new(
-        "Name", "Format", "Codec", "Duration", "Bitrate", "Sample Rate", "Channel Mode", "Channel Layout", "Encoder", "Written by", "Tags", "Protection", "Findings");
+        "Name", "Format", "Codec", "Duration", "Bitrate", "Sample Rate", "Channel Layout", "Encoder", "Findings");
 
     [AvaloniaTheory]
     [MemberData(nameof(Headers))]
@@ -217,10 +217,10 @@ public class FileListGridTests
         }
 
         Measure(rows, _ => 60);
-        model.RowsView.SortBy(nameof(FileRow.Duration), ListSortDirection.Ascending);
+        model.RowsView.SortBy("duration", ListSortDirection.Ascending);
         string[] expected = [.. paths.Order(StringComparer.Ordinal)];
         Assert.Equal(expected, model.RowsView.Select(r => r.Path));
-        model.RowsView.SortBy(nameof(FileRow.Duration), ListSortDirection.Descending);
+        model.RowsView.SortBy("duration", ListSortDirection.Descending);
         Assert.Equal(expected, model.RowsView.Select(r => r.Path));
         main.Close();
     }
@@ -276,7 +276,7 @@ public class FileListGridTests
     public void The_arrow_keys_move_the_selection_after_a_refresh_reordered_the_rows()
     {
         MainWindow main = Show(60, out List<FileRow> rows);
-        main.Model.RowsView.SortBy(nameof(FileRow.Duration), ListSortDirection.Ascending);
+        main.Model.RowsView.SortBy("duration", ListSortDirection.Ascending);
         UiPump.Until(() => true);
         Click(main, RowPoint(main, rows[5]));
         Assert.Same(rows[5], main.Model.SelectedRow);
@@ -297,7 +297,7 @@ public class FileListGridTests
     public void A_refresh_does_not_take_the_focus_from_another_control()
     {
         MainWindow main = Show(60, out List<FileRow> rows);
-        main.Model.RowsView.SortBy(nameof(FileRow.Duration), ListSortDirection.Ascending);
+        main.Model.RowsView.SortBy("duration", ListSortDirection.Ascending);
         UiPump.Until(() => true);
         Click(main, RowPoint(main, rows[5]));
         var other = new TextBox();
@@ -326,7 +326,7 @@ public class FileListGridTests
         }
 
         UiPump.Until(() => true);
-        model.RowsView.SortBy(nameof(FileRow.Name), ListSortDirection.Ascending);
+        model.RowsView.SortBy("name", ListSortDirection.Ascending);
         UiPump.Until(() => true);
         var scroll = (ScrollViewer)main.Files.Scroll!;
         for (int step = 1; step <= 10; step++)
