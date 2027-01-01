@@ -3,7 +3,7 @@ using Encspect.Core;
 
 namespace Encspect.Formats.Dts.Decoding;
 
-internal sealed class FrameDecoder : IFrameDecoder
+internal sealed partial class FrameDecoder : IFrameDecoder
 {
     // Per output sample of each channel, besides the fixed DecodeWork.ForSample: the synthesis filter bank (C.3.6: 512 multiplications and as many additions for the cosine modulation and 1,024 for the filter per slot
     // of 32), charged for the primary channels; 8 for each sample of the LFE channel's interpolation (512 taps for each 64 or 128 samples, 4 to 8 a sample, with its history); and per subband sample of each channel 4 for the
@@ -16,7 +16,10 @@ internal sealed class FrameDecoder : IFrameDecoder
     // Per subband sample that PredictionBound follows: the four taps for each of the four unknown values.
     internal const long BoundUnits = 16;
 
-    // After a gap the output that depends on the lost frames is withheld: the filter bank's history of 15 vectors of 32 (480 samples). The subband prediction feeds its error on
+    // Besides SubbandSampleUnits for each of X96's 64 subbands: the synthesis of 64 bands takes twice the multiplications of the cosine modulation for each output sample.
+    internal const long WideSynthesisUnits = 144;
+
+    // After a gap the output that depends on the lost frames is withheld: the filter bank's history of 15 vectors of 32 (480 samples), of 64 with X96 (960). The subband prediction feeds its error on
     // for as long as PredictionBound says, and the measurements leave that out too (docs/design/lossy-decoders.md, "Gaps, withheld output and priming").
     internal const int WithheldAfterGap = 480;
 
@@ -47,7 +50,9 @@ internal sealed class FrameDecoder : IFrameDecoder
     private readonly float[][] _history;
     private readonly float[] _lfeHistory = new float[8];
     private readonly float[] _planar;
-    private readonly float[] _slot = new float[MaxBlocks * 32];
+    // Output samples for each sample of the core (2 with X96), and the samples of one channel's plane.
+    private readonly int _factor;
+    private readonly int _stride;
 
     // The channels of the surround pair and of XCh's center surround; -1 without XCh.
     private readonly int _leftSurround = -1;
@@ -69,11 +74,14 @@ internal sealed class FrameDecoder : IFrameDecoder
         _shared = shared;
         _channels = context.Setup.Channels;
         int primary = _channels - (shared.Positions[^1] == Position.Lfe ? 1 : 0);
-        _synthesis = [.. Enumerable.Range(0, primary).Select(_ => new SubbandSynthesis())];
+        _factor = shared.HasX96 ? 2 : 1;
+        _stride = MaxBlocks * 32 * _factor;
+        _synthesis = [.. Enumerable.Range(0, primary).Select(_ => new SubbandSynthesis(32 * _factor))];
         _subbands = [.. Enumerable.Range(0, primary).Select(_ => new float[32 * MaxBlocks])];
         _history = [.. Enumerable.Range(0, primary).Select(_ => new float[32 * History])];
-        _planar = new float[_channels * MaxBlocks * 32];
+        _planar = new float[_channels * _stride];
         _prediction = new PredictionBound(primary);
+        _highBand = shared.HasX96 ? new HighBand(primary) : null;
         for (int i = 0; i < shared.Positions.Count; i++)
         {
             switch (shared.Positions[i])
@@ -106,7 +114,7 @@ internal sealed class FrameDecoder : IFrameDecoder
         int primary = header[0];
         int subframes = header[1];
         bool hasLfe = header[14] != 0;
-        if (primary + (hasLfe ? 1 : 0) != _channels || subframes < 1 || lent.Stride < LentLayout.Stride(subframes))
+        if (primary + (hasLfe ? 1 : 0) != _channels || subframes < 1 || lent.Stride < LentLayout.Stride(subframes, _highBand is not null))
         {
             throw new InvalidDataException("The frame's channels are not the stream's");
         }
@@ -117,7 +125,7 @@ internal sealed class FrameDecoder : IFrameDecoder
             blocks += lent.Channel(0)[LentLayout.Subframe(sf)] * 8;
         }
 
-        if (blocks is < 1 or > MaxBlocks || blocks != frame.Samples / 32)
+        if (blocks is < 1 or > MaxBlocks || blocks != frame.Samples / (32 * _factor))
         {
             throw new InvalidDataException("The subframes do not hold the frame's samples");
         }
@@ -133,14 +141,15 @@ internal sealed class FrameDecoder : IFrameDecoder
             Reset();
             _prediction.Forget();
             // A session that starts after a loss has written nothing before it: its first samples are written and left out of the measurements.
-            (_withheldLeft, _dependentLeft) = _isFresh ? (0, WithheldAfterGap) : (WithheldAfterGap, 0);
+            (_withheldLeft, _dependentLeft) = _isFresh ? (0, WithheldAfterGap * _factor) : (WithheldAfterGap * _factor, 0);
             _dependentReason = WithholdReason.AfterGap;
         }
 
         _isFresh = false;
         FlushHistory();
-        int samples = blocks * 32;
-        _context.AddWork(checked(((DecodeWork.ForSample(4) + SynthesisUnits) * samples * primary) + (hasLfe ? (DecodeWork.ForSample(4) + LfeUnits) * samples : 0) + (SubbandSampleUnits * blocks * 32 * primary) + (_centerSurround >= 0 ? DownmixUnits * samples : 0)));
+        int samples = blocks * 32 * _factor;
+        long synthesis = _highBand is null ? SynthesisUnits : WideSynthesisUnits;
+        _context.AddWork(checked(((DecodeWork.ForSample(4) + synthesis) * samples * primary) + (hasLfe ? (DecodeWork.ForSample(4) + LfeUnits) * samples : 0) + (SubbandSampleUnits * blocks * 32 * _factor * primary) + (_centerSurround >= 0 ? DownmixUnits * samples : 0)));
         _prediction.StartFrame();
         for (int channel = 0; channel < primary; channel++)
         {
@@ -148,13 +157,14 @@ internal sealed class FrameDecoder : IFrameDecoder
         }
 
         JointIntensity(lent, primary, subframes);
+        bool hasHighBand = _highBand is null || AddHighBand(lent, primary, subframes, header[10] != 0);
         LeaveOutPredicted(lent, subframes);
-        SumDifference(header, primary, blocks);
+        float[][] bands = _highBand?.Subbands ?? _subbands;
+        SumDifference(header, bands, primary, blocks);
         for (int channel = 0; channel < primary; channel++)
         {
-            int active = lent.Channel(channel)[2];
-            int source = lent.Channel(channel)[13];
-            _synthesis[channel].Run(_subbands[channel], MaxBlocks, blocks, Math.Max(active, source), header[5] != 0, _planar.AsSpan(channel * MaxBlocks * 32, samples));
+            int active = Math.Max(lent.Channel(channel)[2], lent.Channel(channel)[13]);
+            _synthesis[channel].Run(bands[channel], MaxBlocks, blocks, _highBand is null ? active : 32 * _factor, header[5] != 0, _planar.AsSpan(channel * _stride, samples));
         }
 
         Scale(samples, primary);
@@ -165,15 +175,24 @@ internal sealed class FrameDecoder : IFrameDecoder
 
         if (hasLfe)
         {
-            Lfe(lent.Channel(primary), header[9], subframes, _planar.AsSpan(primary * MaxBlocks * 32, samples));
+            Lfe(lent.Channel(primary), header[9], subframes, _highBand is null ? _planar.AsSpan(primary * _stride, samples) : _highBand.Lfe.AsSpan(0, samples / 2));
+            _highBand?.DoubleLfe(samples / 2, _planar.AsSpan(primary * _stride, samples));
+        }
+
+        // A frame whose X96 cannot be read is its core alone: left out of the measurements, with what the filter bank keeps of it.
+        if (!hasHighBand)
+        {
+            _dependentLeft = Math.Max(_dependentLeft, samples + (WithheldAfterGap * _factor));
+            _dependentReason = WithholdReason.DamagedData;
         }
 
         int written = Write(frame, samples);
         if (frame.FailsChecksum)
         {
-            _dependentLeft = Math.Max(_dependentLeft, WithheldAfterGap);
+            _dependentLeft = Math.Max(_dependentLeft, WithheldAfterGap * _factor);
             _dependentReason = WithholdReason.ChecksumFailed;
             _prediction.Forget();
+            _highBand?.Forget();
         }
 
         return written;
@@ -185,10 +204,10 @@ internal sealed class FrameDecoder : IFrameDecoder
         int end = 0;
         for (int sf = 0; sf < subframes; sf++)
         {
-            end += lent.Channel(0)[LentLayout.Subframe(sf)] * 8 * 32;
-            if (_prediction.IsOff(sf))
+            end += lent.Channel(0)[LentLayout.Subframe(sf)] * 8 * 32 * _factor;
+            if (_prediction.IsOff(sf) || _highBand?.Prediction.IsOff(sf) == true)
             {
-                _dependentLeft = Math.Max(_dependentLeft, end + WithheldAfterGap);
+                _dependentLeft = Math.Max(_dependentLeft, end + (WithheldAfterGap * _factor));
             }
         }
     }
@@ -222,6 +241,7 @@ internal sealed class FrameDecoder : IFrameDecoder
         }
 
         Array.Clear(_lfeHistory);
+        _highBand?.Reset();
         _dependentLeft = 0;
     }
 
@@ -301,26 +321,40 @@ internal sealed class FrameDecoder : IFrameDecoder
                         _prediction.Predict(channel, n, sf, count, coefficients);
                     }
 
-                    for (int m = 0; m < count; m++)
-                    {
-                        float prediction = 0f;
-                        for (int k = 0; k < History; k++)
-                        {
-                            float previous = m - k - 1 >= 0 ? samples[m - k - 1] : past[k - m];
-                            prediction += coefficients[k] * previous;
-                        }
-
-                        samples[m] += prediction;
-                    }
+                    Predict(samples, past, coefficients);
                 }
 
-                for (int k = 0; k < History; k++)
-                {
-                    past[k] = count - 1 - k >= 0 ? samples[count - 1 - k] : past[k - count];
-                }
+                Remember(samples, past);
             }
 
             start += count;
+        }
+    }
+
+    // C.3.3: each sample plus the weighted sum of the four before it, past holding those before the subframe, newest first.
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+    private static void Predict(Span<float> samples, ReadOnlySpan<float> past, ReadOnlySpan<float> coefficients)
+    {
+        for (int m = 0; m < samples.Length; m++)
+        {
+            float prediction = 0f;
+            for (int k = 0; k < History; k++)
+            {
+                float previous = m - k - 1 >= 0 ? samples[m - k - 1] : past[k - m];
+                prediction += coefficients[k] * previous;
+            }
+
+            samples[m] += prediction;
+        }
+    }
+
+    // The subband's last samples, newest first.
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+    private static void Remember(ReadOnlySpan<float> samples, Span<float> past)
+    {
+        for (int k = 0; k < History; k++)
+        {
+            past[k] = samples.Length - 1 - k >= 0 ? samples[samples.Length - 1 - k] : past[k - samples.Length];
         }
     }
 
@@ -328,12 +362,14 @@ internal sealed class FrameDecoder : IFrameDecoder
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private void Scale(int samples, int primary)
     {
+        // The 64-band bank's gain makes the unit half as large.
+        float scale = OutputScale * _factor;
         for (int channel = 0; channel < primary; channel++)
         {
-            Span<float> plane = _planar.AsSpan(channel * MaxBlocks * 32, samples);
+            Span<float> plane = _planar.AsSpan(channel * _stride, samples);
             for (int i = 0; i < plane.Length; i++)
             {
-                plane[i] *= OutputScale;
+                plane[i] *= scale;
             }
         }
     }
@@ -342,9 +378,9 @@ internal sealed class FrameDecoder : IFrameDecoder
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private void TakeOutCenterSurround(int samples)
     {
-        ReadOnlySpan<float> center = _planar.AsSpan(_centerSurround * MaxBlocks * 32, samples);
-        Span<float> left = _planar.AsSpan(_leftSurround * MaxBlocks * 32, samples);
-        Span<float> right = _planar.AsSpan(_rightSurround * MaxBlocks * 32, samples);
+        ReadOnlySpan<float> center = _planar.AsSpan(_centerSurround * _stride, samples);
+        Span<float> left = _planar.AsSpan(_leftSurround * _stride, samples);
+        Span<float> right = _planar.AsSpan(_rightSurround * _stride, samples);
         for (int i = 0; i < samples; i++)
         {
             float share = CenterSurroundDownmix * center[i];
@@ -401,7 +437,7 @@ internal sealed class FrameDecoder : IFrameDecoder
 
     // C.3.5: the channels of the front pair and of the surround pair that are coded as sum and difference become left and right.
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
-    private void SumDifference(ReadOnlySpan<int> header, int primary, int blocks)
+    private void SumDifference(ReadOnlySpan<int> header, float[][] bands, int primary, int blocks)
     {
         int amode = header[8];
         (int front, int surround) = amode switch
@@ -414,32 +450,32 @@ internal sealed class FrameDecoder : IFrameDecoder
         };
         if (front >= 0 && (amode == 3 || header[6] != 0))
         {
-            Mix(front, front + 1, primary, blocks);
+            Mix(bands, front, front + 1, primary, blocks);
         }
 
         if (surround >= 0 && header[7] != 0)
         {
-            Mix(surround, surround + 1, primary, blocks);
+            Mix(bands, surround, surround + 1, primary, blocks);
         }
     }
 
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
-    private void Mix(int first, int second, int primary, int blocks)
+    private static void Mix(float[][] bands, int first, int second, int primary, int blocks)
     {
         if (second >= primary)
         {
             return;
         }
 
-        for (int n = 0; n < 32; n++)
+        for (int n = 0; n < bands[first].Length / MaxBlocks; n++)
         {
             for (int t = 0; t < blocks; t++)
             {
                 int at = (n * MaxBlocks) + t;
-                float left = _subbands[first][at];
-                float right = _subbands[second][at];
-                _subbands[first][at] = left + right;
-                _subbands[second][at] = left - right;
+                float left = bands[first][at];
+                float right = bands[second][at];
+                bands[first][at] = left + right;
+                bands[second][at] = left - right;
             }
         }
     }
@@ -508,7 +544,7 @@ internal sealed class FrameDecoder : IFrameDecoder
         {
             ChannelLayout = Layouts.Speakers(_shared.Positions),
         });
-        int stride = MaxBlocks * 32;
+        int stride = _stride;
         if (withheld > 0)
         {
             for (int channel = 0; channel < _channels; channel++)
