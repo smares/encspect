@@ -15,6 +15,6 @@ references: ISO/IEC 11172-3 2.4.2.3 (mode_extension), 2.4.3.4.9.3 (Layer III dec
 
 **What you see.** Mode Extension shows "Intensity stereo" or a band range, and AAC pairs their Intensity Stereo Bands. Intensity Stereo Bound, in MPEG audio, AAC and Opus, gives the lowest frequency, in hertz, from which each frame or unit codes intensity stereo.
 
-**In DTS**, a core channel can copy the subbands above its own active ones from an earlier channel, scaled by JOIN_SCALES (JOINX in the [audio coding header](dts-audio-coding-header)): the copy is by channel, not a direction for each band as above.
+**In DTS**, a core channel can copy the subbands above its own active ones from another channel, scaled by JOIN_SCALES (JOINX in the [audio coding header](dts-audio-coding-header)): the copy is by channel, not a direction for each band as above.
 
 **In Musepack**, SV4 to SV6 headers carry an intensity stereo flag, which libmpcdec 1.2.6 refuses.
