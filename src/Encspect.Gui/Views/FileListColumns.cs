@@ -111,7 +111,8 @@ internal static class FileListColumns
         _ => 120,
     };
 
-    // The header's text and, after it, the sort indicator, an arrow that points up for ascending and down for descending and shows on the sorted column.
+    // The header's text and, after it, the sort indicator, an arrow that points up for ascending and down for descending and shows on the sorted
+    // columns. The second column's has a "2" under it, within the arrow's width, so that no header needs more room for it.
     private static Control HeaderCell(object? header)
     {
         var cell = new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, Spacing = 6 };
@@ -123,7 +124,12 @@ internal static class FileListColumns
             RenderTransformOrigin = Avalonia.RelativePoint.Center,
         };
         arrow.Classes.Add("sort");
-        cell.Children.Add(arrow);
+        var rank = new TextBlock { Text = "2", HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center };
+        rank.Classes.Add("rank");
+        var mark = new StackPanel { VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center };
+        mark.Children.Add(arrow);
+        mark.Children.Add(rank);
+        cell.Children.Add(mark);
         return cell;
     }
 

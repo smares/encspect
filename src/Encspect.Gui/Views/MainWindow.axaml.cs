@@ -1,4 +1,6 @@
+using System.ComponentModel;
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
@@ -21,6 +23,8 @@ public partial class MainWindow : Window
     private readonly Settings _settings;
     private readonly ColumnSizer _columnSizer;
     private List<ColumnSetting> _columns;
+    private readonly NativeMenuItem _sortMenu = Shortcuts.Submenu("Sort by");
+    private readonly NativeMenuItem _thenMenu = Shortcuts.Submenu("Then by");
 
     static MainWindow()
     {
@@ -177,12 +181,9 @@ public partial class MainWindow : Window
     {
         _columns = [.. columns];
         SaveColumns();
-        if (Model.RowsView.SortKey is { } key && _columns.All(c => c.Id != key))
-        {
-            Model.RowsView.ClearSort();
-        }
-
+        Model.RowsView.KeepSorts(key => _columns.Any(c => c.Id == key));
         FileListColumns.Show(Files, _columnSizer, _columns);
+        ListSortColumns();
     }
 
     internal async Task ShowColumnsWindowAsync()
@@ -359,7 +360,8 @@ public partial class MainWindow : Window
         };
     }
 
-    // A click on a header sorts by its column, ascending and then descending, and a click with the command key (Ctrl, Cmd on macOS) clears the sort; the clicked header shows the direction.
+    // A click on a header sorts by its column, ascending and then descending, a Shift+click adds or turns a second column, and a click with the
+    // command key (Ctrl, Cmd on macOS) clears the sort; the headers of the sorted columns show the directions.
     private void SortByClickedHeaders()
     {
         // The second click of a quick pair is a double tap, not a tap: it sorts again like the first.
@@ -375,9 +377,13 @@ public partial class MainWindow : Window
             {
                 Model.RowsView.ClearSort();
             }
+            else if (e.KeyModifiers.HasFlag(KeyModifiers.Shift))
+            {
+                Model.RowsView.ShiftClick(key);
+            }
             else
             {
-                Model.RowsView.SortBy(key, Model.RowsView.Sort is { } sort && sort.Key == key && sort.Direction == System.ComponentModel.ListSortDirection.Ascending ? System.ComponentModel.ListSortDirection.Descending : System.ComponentModel.ListSortDirection.Ascending);
+                Model.RowsView.Click(key);
             }
         }
 
@@ -389,16 +395,118 @@ public partial class MainWindow : Window
             {
                 ShowSort(header);
             }
+
+            CheckSortItems();
         };
     }
 
-    // The direction the list is sorted in, on the header of the sorted column.
+    // The direction each sorted column is sorted in, on its header: as an arrow, and in the header's name for screen readers.
     private void ShowSort(TableViewColumnHeader header)
     {
-        (string Key, System.ComponentModel.ListSortDirection Direction)? sort = Model.RowsView.Sort;
-        bool mine = sort is { } s && header.Column is { } c && FileListColumns.GetId(c) == s.Key;
-        header.Classes.Set("ascending", mine && sort!.Value.Direction == System.ComponentModel.ListSortDirection.Ascending);
-        header.Classes.Set("descending", mine && sort!.Value.Direction == System.ComponentModel.ListSortDirection.Descending);
+        (string Key, ListSortDirection Direction)? first = Model.RowsView.Sort;
+        (string Key, ListSortDirection Direction)? second = Model.RowsView.SecondSort;
+        string? id = header.Column is { } column ? FileListColumns.GetId(column) : null;
+        (string Key, ListSortDirection Direction)? sort = id is null ? null : first?.Key == id ? first : second?.Key == id ? second : null;
+        header.Classes.Set("ascending", sort?.Direction == ListSortDirection.Ascending);
+        header.Classes.Set("descending", sort?.Direction == ListSortDirection.Descending);
+        header.Classes.Set("second", sort is not null && sort == second);
+
+        string? name = header.Column?.Header as string;
+        if (sort is { } sorted)
+        {
+            name += sorted.Direction == ListSortDirection.Ascending ? ", sorted ascending" : ", sorted descending";
+            name += second is null ? "" : sorted == second ? ", second sort column" : ", first sort column";
+        }
+
+        AutomationProperties.SetName(header, name);
+    }
+
+    // View, Sort by and Then by: the keyboard's way to sort, as the headers take no focus.
+    private void ListSortColumns()
+    {
+        FileListView list = Model.RowsView;
+        List(_sortMenu, () => list.Sort, list.SortBy, "Clear Sort", list.ClearSort);
+        List(_thenMenu, () => list.SecondSort, list.ThenBy, "None", list.ClearSecondSort);
+        CheckSortItems();
+
+        // One submenu: the shown columns, the direction, and the way out.
+        void List(NativeMenuItem menu, Func<(string Key, ListSortDirection Direction)?> sort, Action<string, ListSortDirection> sortBy, string none, Action clear)
+        {
+            NativeMenuItem Radio(string header, Action action)
+            {
+                NativeMenuItem item = Shortcuts.Item(this, header, null, () =>
+                {
+                    action();
+
+                    // The click may have moved the mark by itself; the sort decides where it is.
+                    CheckSortItems();
+                });
+                item.ToggleType = MenuItemToggleType.Radio;
+                return item;
+            }
+
+            var items = menu.Menu!.Items;
+            items.Clear();
+            foreach (ColumnSetting column in _columns)
+            {
+                NativeMenuItem item = Radio(SummaryColumns.Find(column.Id)!.Name, () =>
+                {
+                    if (sort()?.Key != column.Id)
+                    {
+                        sortBy(column.Id, ListSortDirection.Ascending);
+                    }
+                });
+                item.CommandParameter = column.Id;
+                items.Add(item);
+            }
+
+            items.Add(new NativeMenuItemSeparator());
+            foreach (ListSortDirection direction in new[] { ListSortDirection.Ascending, ListSortDirection.Descending })
+            {
+                NativeMenuItem item = Radio(direction.ToString(), () =>
+                {
+                    if (sort() is { } current)
+                    {
+                        sortBy(current.Key, direction);
+                    }
+                });
+                item.CommandParameter = direction;
+                items.Add(item);
+            }
+
+            items.Add(new NativeMenuItemSeparator());
+            items.Add(Shortcuts.Item(this, none, null, clear));
+        }
+    }
+
+    // Marks the sorted column and its direction in the two submenus, and enables what can be chosen.
+    private void CheckSortItems()
+    {
+        FileListView list = Model.RowsView;
+        _thenMenu.IsEnabled = list.Sort is not null;
+        Check(_sortMenu, list.Sort, taken: null);
+        Check(_thenMenu, list.SecondSort, list.Sort?.Key);
+
+        static void Check(NativeMenuItem menu, (string Key, ListSortDirection Direction)? sort, string? taken)
+        {
+            foreach (NativeMenuItem item in menu.Menu!.Items.OfType<NativeMenuItem>())
+            {
+                if (item.CommandParameter is string id)
+                {
+                    item.IsChecked = sort?.Key == id;
+                    item.IsEnabled = id != taken;
+                }
+                else if (item.CommandParameter is ListSortDirection direction)
+                {
+                    item.IsChecked = sort?.Direction == direction;
+                    item.IsEnabled = sort is not null;
+                }
+                else if (item.ToggleType == MenuItemToggleType.None && item is not NativeMenuItemSeparator)
+                {
+                    item.IsEnabled = sort is not null;
+                }
+            }
+        }
     }
 
     // Moves the selection by the rows that fit in the list's view, as the list's own Page Down only scrolls.
@@ -460,6 +568,9 @@ public partial class MainWindow : Window
         view.Menu!.Add(new NativeMenuItemSeparator());
         view.Menu.Add(Shortcuts.Item(this, "Columns…", null, () => _ = ShowColumnsWindowAsync()));
         view.Menu.Add(Shortcuts.Item(this, "Fit Columns to Window", null, FitColumns));
+        view.Menu.Add(_sortMenu);
+        view.Menu.Add(_thenMenu);
+        ListSortColumns();
         if (Model.Cache is not null)
         {
             view.Menu!.Add(new NativeMenuItemSeparator());

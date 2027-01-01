@@ -82,7 +82,7 @@ public class FileListGridTests
 
         Click(main, HeaderPoint(main, "Bitrate"));
         Assert.DoesNotContain("descending", header.Classes);
-        Assert.Equal("bitrate", main.Model.RowsView.SortKey);
+        Assert.Equal("bitrate", main.Model.RowsView.Sort?.Key);
         main.Close();
     }
 
