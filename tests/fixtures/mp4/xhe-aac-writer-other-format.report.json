@@ -855,7 +855,7 @@
                                                         },
                                                         {
                                                           "name": "AudioSpecificConfig",
-                                                          "value": "xHE-AAC (USAC)",
+                                                          "value": "Extended HE-AAC (USAC)",
                                                           "offset": 488,
                                                           "length": 17,
                                                           "children": [
@@ -10068,7 +10068,7 @@
             0
           ]
         ],
-        "codec": "xHE-AAC (USAC)",
+        "codec": "Extended HE-AAC (USAC)",
         "codingClass": "lossy",
         "sampleRate": 44100,
         "channels": 2,
@@ -10597,7 +10597,7 @@
       {
         "severity": "Info",
         "code": "aac.writer-other-format",
-        "message": "The MP4 ©too atom names \"FAAC 1.30\", which writes AAC, not xHE-AAC (USAC).",
+        "message": "The MP4 ©too atom names \"FAAC 1.30\", which writes AAC, not Extended HE-AAC (USAC).",
         "offset": 792,
         "length": 33,
         "path": [

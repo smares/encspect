@@ -1,5 +1,5 @@
 /* Decodes the access units of an MP4 file with Fraunhofer's FDK AAC decoder, one decode call per unit, the peak limiter off, and writes its 16-bit PCM, interleaved and little-endian, to a file,
-   for the third-decoder cross-check (third_decoders.py; xHE-AAC, which the loop of fdk_pcm.c does not decode). The units and the configuration come from unit_list.py's flat form;
+   for the third-decoder cross-check (third_decoders.py; Extended HE-AAC, which the loop of fdk_pcm.c does not decode). The units and the configuration come from unit_list.py's flat form;
    only the library's public header and its calls are used (a black box). usage: fdk_third_pcm file.m4a units.tsv out.pcm */
 #include <stdio.h>
 #include <stdlib.h>

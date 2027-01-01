@@ -1423,7 +1423,7 @@
     "timescale": 44100
    },
    "codecs": [
-    "xHE-AAC (USAC)"
+    "Extended HE-AAC (USAC)"
    ]
   },
   {
@@ -1580,7 +1580,7 @@
      "kind": "witness-differs",
      "reason": "the Source Reader reads to the end and outputs 67,584 samples against the analyzer's 66,560 and the reference's 66,560",
      "statusSource": "reviewed",
-     "note": "The Source Reader reads to the end of the stream and returns 67,584 samples, the transform's total. Facts from the Windows records (no PCM was compared; the cause is not established). The transform gives output for every one of the 65 units from unit 0, each at its own unit's time (units 0 to 64 at 0 to 14,860,770 in 100 ns units, 232,200 per unit), and the drain returns one more frame of 1,024 samples at 15,092,970: 66 frames, 67,584, where FDK, Core Audio and the analyzer have 65 (66,560). The same holds for exhale.flip-byte.m4a and for 11 of the 12 downloaded xHE-AAC files that output 1,024 samples per unit (the twelfth, xHEchID.mp4, has no drain frame and equals the analyzer). The three files that output 2,048 samples per unit (exhale-sbr.m4a, xhe-aac-config.m4a, Sintel_24kbps_rap5s.mp4) give nothing for unit 0, return their last frame of 2,048 with the drain and equal the analyzer. The Source Reader returns 67,584 for exhale.m4a too."
+     "note": "The Source Reader reads to the end of the stream and returns 67,584 samples, the transform's total. Facts from the Windows records (no PCM was compared; the cause is not established). The transform gives output for every one of the 65 units from unit 0, each at its own unit's time (units 0 to 64 at 0 to 14,860,770 in 100 ns units, 232,200 per unit), and the drain returns one more frame of 1,024 samples at 15,092,970: 66 frames, 67,584, where FDK, Core Audio and the analyzer have 65 (66,560). The same holds for exhale.flip-byte.m4a and for 11 of the 12 downloaded Extended HE-AAC files that output 1,024 samples per unit (the twelfth, xHEchID.mp4, has no drain frame and equals the analyzer). The three files that output 2,048 samples per unit (exhale-sbr.m4a, xhe-aac-config.m4a, Sintel_24kbps_rap5s.mp4) give nothing for unit 0, return their last frame of 2,048 with the drain and equal the analyzer. The Source Reader returns 67,584 for exhale.m4a too."
     },
     {
      "figure": "samples",
@@ -1593,7 +1593,7 @@
      "ownersDisagree": true,
      "reason": "the analyzer equals the reference (fdk direct, 66,560) and Media Foundation's transform outputs 67,584: the owners' decoders disagree",
      "statusSource": "reviewed",
-     "note": "Facts from the Windows records (no PCM was compared; the cause is not established). The transform gives output for every one of the 65 units from unit 0, each at its own unit's time (units 0 to 64 at 0 to 14,860,770 in 100 ns units, 232,200 per unit), and the drain returns one more frame of 1,024 samples at 15,092,970: 66 frames, 67,584, where FDK, Core Audio and the analyzer have 65 (66,560). The same holds for exhale.flip-byte.m4a and for 11 of the 12 downloaded xHE-AAC files that output 1,024 samples per unit (the twelfth, xHEchID.mp4, has no drain frame and equals the analyzer). The three files that output 2,048 samples per unit (exhale-sbr.m4a, xhe-aac-config.m4a, Sintel_24kbps_rap5s.mp4) give nothing for unit 0, return their last frame of 2,048 with the drain and equal the analyzer. The Source Reader returns 67,584 for exhale.m4a too."
+     "note": "Facts from the Windows records (no PCM was compared; the cause is not established). The transform gives output for every one of the 65 units from unit 0, each at its own unit's time (units 0 to 64 at 0 to 14,860,770 in 100 ns units, 232,200 per unit), and the drain returns one more frame of 1,024 samples at 15,092,970: 66 frames, 67,584, where FDK, Core Audio and the analyzer have 65 (66,560). The same holds for exhale.flip-byte.m4a and for 11 of the 12 downloaded Extended HE-AAC files that output 1,024 samples per unit (the twelfth, xHEchID.mp4, has no drain frame and equals the analyzer). The three files that output 2,048 samples per unit (exhale-sbr.m4a, xhe-aac-config.m4a, Sintel_24kbps_rap5s.mp4) give nothing for unit 0, return their last frame of 2,048 with the drain and equal the analyzer. The Source Reader returns 67,584 for exhale.m4a too."
     }
    ],
    "units": [],
@@ -1607,7 +1607,7 @@
     "timescale": 44100
    },
    "codecs": [
-    "xHE-AAC (USAC)"
+    "Extended HE-AAC (USAC)"
    ]
   },
   {

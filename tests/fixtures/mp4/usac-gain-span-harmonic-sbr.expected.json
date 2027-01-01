@@ -1,5 +1,5 @@
 {
- "description": "xHE-AAC at 48,000 Hz, mono, of linear prediction units of fdk-aac's xhe-fdk-mono-rap1.m4a in another order, with the harmonic transposer switched on and one ACELP gain raised: the gain's threshold after a loss reaches the second unit after its own through the transposer's delay.",
+ "description": "Extended HE-AAC at 48,000 Hz, mono, of linear prediction units of fdk-aac's xhe-fdk-mono-rap1.m4a in another order, with the harmonic transposer switched on and one ACELP gain raised: the gain's threshold after a loss reaches the second unit after its own through the transposer's delay.",
  "length": 6311,
  "format": "MP4",
  "boxes": [
@@ -116,7 +116,7 @@
  ],
  "streams": [
   {
-   "codec": "xHE-AAC (USAC)",
+   "codec": "Extended HE-AAC (USAC)",
    "sample_rate": 48000,
    "channels": 1,
    "channel_mode": "Mono",

@@ -62,7 +62,7 @@ Encspect is a pre-release in development. This README describes the main branch,
 - **Audio formats:**
   - [MP1, MP2 and MP3](docs/formats/mpeg-audio.md), with mp3PRO, MP3 Surround, mp3HD and MP3+V
   - [DCC-Studio](docs/formats/dcc-studio.md) (`.mpp`)
-  - [AAC](docs/formats/aac.md), including HE-AAC and xHE-AAC
+  - [AAC](docs/formats/aac.md), including HE-AAC and Extended HE-AAC
   - [AC-3 and E-AC-3](docs/formats/ac3.md)
   - [DTS and DTS-HD](docs/formats/dts.md) (only the core is decoded), also in [`.dtshd` files](docs/formats/dtshd.md)
   - [Vorbis](docs/formats/vorbis.md), [Opus](docs/formats/opus.md) and [Speex](docs/formats/speex.md)

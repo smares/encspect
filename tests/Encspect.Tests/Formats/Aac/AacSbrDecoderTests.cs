@@ -71,7 +71,7 @@ public class AacSbrDecoderTests
         Assert.InRange(Math.Sqrt(power), 0.5 / Math.Sqrt(2) * 0.97, 0.5 / Math.Sqrt(2) * 1.03);
     }
 
-    // An element without an SBR payload (an LFE element of xHE-AAC with eSBR) only upsamples, and with the stream's harmonicSBR flag its low band is delayed by the 32 slots of ESBR_HBE_DELAY_OFFSET
+    // An element without an SBR payload (an LFE element of Extended HE-AAC with eSBR) only upsamples, and with the stream's harmonicSBR flag its low band is delayed by the 32 slots of ESBR_HBE_DELAY_OFFSET
     // (2,048 output samples) like the other elements' (libxaac's flag is stream-wide): an impulse of the first frame comes out in the second frame, where without the flag it comes out in the first.
     [Theory]
     [InlineData(false, 0)]

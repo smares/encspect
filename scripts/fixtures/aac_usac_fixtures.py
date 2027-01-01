@@ -1,4 +1,4 @@
-"""Hand-built USAC fixtures (docs/design/usac.md, "Hand-built, committed"): MP4 files of xHE-AAC whose access units break the syntax of a tool in the way each
+"""Hand-built USAC fixtures (docs/design/usac.md, "Hand-built, committed"): MP4 files of Extended HE-AAC whose access units break the syntax of a tool in the way each
 aac.usac-* finding names, so that every code the walk raises has a committed input. The units are bits written here: a unit's header and the damaged field are exact,
 and where a tool's values would have to be arithmetic-coded (a spectrum that escapes beyond the largest value, SBR and MPEG Surround data), the bytes after the header
 come from a seeded generator whose seed `python3 aac_usac_fixtures.py --search <case>` finds (it runs the CLI named by ENCSPECT_CLI on candidates until the case's finding
@@ -193,7 +193,7 @@ def fixture(name, description, cfg, units, finding, channels=1, frame=1024, fiel
     """The MP4 fixture of units under cfg and its manifest; finding is the (code, text of its message) the walk reports, or a list of them."""
     findings = [finding] if isinstance(finding, tuple) else list(finding)
     return mp4_only(name, description, cfg, RATE, channels, units, [frame] * len(units),
-                    [stream("xHE-AAC (USAC)", RATE, channels, {1: "Mono", 2: "Stereo", 6: "5.1"}[channels], len(units) * frame, vbr=True, lost_samples=lost * frame)],
+                    [stream("Extended HE-AAC (USAC)", RATE, channels, {1: "Mono", 2: "Stereo", 6: "5.1"}[channels], len(units) * frame, vbr=True, lost_samples=lost * frame)],
                     fields or {}, [list(f) for f in findings], CHECK)
 
 
@@ -226,10 +226,10 @@ SEEDED = {
 }
 
 SEED_DESCRIPTIONS = {
-    "usac-spectral-value-invalid": ("xHE-AAC whose arithmetic-coded spectrum escapes beyond the largest value decoders take.", "codes a spectral value beyond what decoders take", 1024),
-    "usac-fac-invalid": ("xHE-AAC whose linear prediction frame's forward aliasing cancellation data codes a quantizer beyond what the syntax allows.", "has a forward aliasing cancellation quantizer beyond what the syntax allows", 1024),
-    "usac-sbr-data-invalid": ("xHE-AAC whose eSBR data states what the standard does not allow.", "holds SBR data with", 2048),
-    "usac-mps-data-invalid": ("xHE-AAC whose MPEG Surround 2-1-2 data states what the standard does not allow.", "holds MPEG Surround data with", 2048),
+    "usac-spectral-value-invalid": ("Extended HE-AAC whose arithmetic-coded spectrum escapes beyond the largest value decoders take.", "codes a spectral value beyond what decoders take", 1024),
+    "usac-fac-invalid": ("Extended HE-AAC whose linear prediction frame's forward aliasing cancellation data codes a quantizer beyond what the syntax allows.", "has a forward aliasing cancellation quantizer beyond what the syntax allows", 1024),
+    "usac-sbr-data-invalid": ("Extended HE-AAC whose eSBR data states what the standard does not allow.", "holds SBR data with", 2048),
+    "usac-mps-data-invalid": ("Extended HE-AAC whose MPEG Surround 2-1-2 data states what the standard does not allow.", "holds MPEG Surround data with", 2048),
 }
 
 
@@ -237,79 +237,79 @@ def cases():
     """Case name: (description, config, units, findings, channels, frame)."""
     out = {}
     mono = config([("SCE", False)])
-    out["usac-sbr-pvc-switch"] = ("xHE-AAC whose eSBR switches from envelopes coded along time to predictive vector coding and back.", config([("SBR-SCE", {"pvc": True})], ccfl=3), pvc_switch_units(), [], 1, 2048)
-    out["usac-max-sfb-invalid"] = ("xHE-AAC whose first window states max_sfb 63, more scalefactor bands than a long window of 1,024 lines at 44.1 kHz has.", mono,
+    out["usac-sbr-pvc-switch"] = ("Extended HE-AAC whose eSBR switches from envelopes coded along time to predictive vector coding and back.", config([("SBR-SCE", {"pvc": True})], ccfl=3), pvc_switch_units(), [], 1, 2048)
+    out["usac-max-sfb-invalid"] = ("Extended HE-AAC whose first window states max_sfb 63, more scalefactor bands than a long window of 1,024 lines at 44.1 kHz has.", mono,
                                    [unit([(1, 1), (0, 1), (0, 8), (0, 2), (0, 1), (63, 6)], 12)] * 3,
                                    ("aac.usac-max-sfb-invalid", "has more scalefactor bands than its window has"), 1, 1024)
-    out["usac-lpd-mode-reserved"] = ("xHE-AAC whose linear prediction domain frame states lpd_mode 31, which the standard reserves.", mono,
+    out["usac-lpd-mode-reserved"] = ("Extended HE-AAC whose linear prediction domain frame states lpd_mode 31, which the standard reserves.", mono,
                                      [unit([(1, 1), (1, 1), (0, 3), (31, 5)], 12)] * 3,
                                      ("aac.usac-lpd-mode-reserved", "has a reserved lpd_mode"), 1, 1024)
     ext_first = config([("EXT", 0), ("SCE", False)])
-    out["usac-extension-past-end"] = ("xHE-AAC whose fill extension element states a payload of 200 bytes in an access unit of 12.", ext_first,
+    out["usac-extension-past-end"] = ("Extended HE-AAC whose fill extension element states a payload of 200 bytes in an access unit of 12.", ext_first,
                                       [unit([(1, 1), (1, 1), (0, 1), (200, 8)], 12)] * 3,
                                       ("aac.usac-extension-past-end", "holds a payload longer than the bytes left in its access unit"), 1, 1024)
     # An audio pre-roll element first, then a mono channel element, whose silent unit is a few zero bits.
     pre = config([("EXT", 3), ("SCE", False)])
     inner = config([("EXT", 3), ("SCE", False)], asc=False)
     silent = bytes([0x80]) + bytes(8)
-    out["usac-preroll-config-differs"] = ("xHE-AAC whose audio pre-roll element carries a UsacConfig of other settings than the stream's (noise filling): "
+    out["usac-preroll-config-differs"] = ("Extended HE-AAC whose audio pre-roll element carries a UsacConfig of other settings than the stream's (noise filling): "
                                           "the first unit rebuilds the decoder with it, as libxaac does, and the units after it are read with noise filling too.", pre,
                                           [preroll_unit(config([("EXT", 3), ("SCE", True)], asc=False), [], zeros=24) for _ in range(3)],
                                           ("aac.usac-preroll-config-differs", "whose UsacConfig differs from the one the stream is read with"), 1, 1024)
-    out["usac-preroll-config-invalid"] = ("xHE-AAC whose audio pre-roll element carries a configuration that is no UsacConfig.", pre,
+    out["usac-preroll-config-invalid"] = ("Extended HE-AAC whose audio pre-roll element carries a configuration that is no UsacConfig.", pre,
                                           [preroll_unit(b"\xff\xff", []) for _ in range(3)],
                                           ("aac.usac-preroll-config-invalid", "whose UsacConfig cannot be read"), 1, 1024)
-    out["usac-preroll-invalid"] = ("xHE-AAC whose audio pre-roll element states a pre-roll access unit of 100 bytes in a payload of a few.", pre,
+    out["usac-preroll-invalid"] = ("Extended HE-AAC whose audio pre-roll element states a pre-roll access unit of 100 bytes in a payload of a few.", pre,
                                    [preroll_unit(inner, [(100, silent)]) for _ in range(3)],
                                    ("aac.usac-preroll-invalid", "has a pre-roll access unit longer than its payload"), 1, 1024)
-    out["usac-preroll-unit-invalid"] = ("xHE-AAC whose audio pre-roll element holds an access unit that ends before its channel element does.", pre,
+    out["usac-preroll-unit-invalid"] = ("Extended HE-AAC whose audio pre-roll element holds an access unit that ends before its channel element does.", pre,
                                         [preroll_unit(inner, [(None, bytes([0x80]))]) for _ in range(3)],
                                         ("aac.usac-preroll-unit-invalid", "whose access unit breaks the syntax"), 1, 1024)
-    out["usac-preroll-dependent"] = ("xHE-AAC whose audio pre-roll element starts with an access unit that is not independent (usacIndependencyFlag 0), where ISO/IEC 23003-3 7.18.2 asks for 1.", pre,
+    out["usac-preroll-dependent"] = ("Extended HE-AAC whose audio pre-roll element starts with an access unit that is not independent (usacIndependencyFlag 0), where ISO/IEC 23003-3 7.18.2 asks for 1.", pre,
                                      [preroll_unit(inner, [(None, bytes(9)), (None, silent)]) for _ in range(3)],
                                      ("aac.usac-preroll-dependent", "whose first access unit is not independent"), 1, 1024)
     tw = config([("SCE", {"tw": True})])
-    out["usac-time-warped-mdct"] = ("xHE-AAC with time-warped MDCT: the time warping data of a channel stream is read, not applied.", tw,
+    out["usac-time-warped-mdct"] = ("Extended HE-AAC with time-warped MDCT: the time warping data of a channel stream is read, not applied.", tw,
                                     [bits_unit([(1, 1), (0, 1), (0, 8), (0, 9), (1, 1), (0x2A5A5A5A5A5A, 48)], TW_ZEROS)] * 3, [], 1, 1024)
-    out["usac-starts-dependent"] = ("xHE-AAC whose first access unit is dependent, as in a file cut from a longer stream: the arithmetic coder's context is missing.", mono,
+    out["usac-starts-dependent"] = ("Extended HE-AAC whose first access unit is dependent, as in a file cut from a longer stream: the arithmetic coder's context is missing.", mono,
                                     [bits_unit([(0, 1)], 22), bits_unit([(1, 1)], 22), bits_unit([(0, 1)], 22)],
                                     ("aac.usac-dependent-without-context", "is not independent but follows no unit"), 1, 1024)
-    out["usac-lpd-unit"] = ("xHE-AAC of frequency domain units with one unit of the linear prediction domain core between them (core_mode 1, acelp_core_mode 0, lpd_mode 0, all values zero): "
+    out["usac-lpd-unit"] = ("Extended HE-AAC of frequency domain units with one unit of the linear prediction domain core between them (core_mode 1, acelp_core_mode 0, lpd_mode 0, all values zero): "
                             "valid, and not decoded by the frequency domain decoder, which withholds its samples.", mono,
                             [bits_unit([(1, 1), (0, 1)], PLAIN_ZEROS), bits_unit([(1, 1), (1, 1)], 695), bits_unit([(1, 1), (0, 1)], PLAIN_ZEROS)], [], 1, 1024)
-    out["usac-lpd-tcx"] = ("xHE-AAC of three units of the linear prediction domain core, each one TCX frame of 1,024 lines (core_mode 1, acelp_core_mode 0, lpd_mode 25, then the pseudo-random bits of seed 12 as the seeded cases have them, "
+    out["usac-lpd-tcx"] = ("Extended HE-AAC of three units of the linear prediction domain core, each one TCX frame of 1,024 lines (core_mode 1, acelp_core_mode 0, lpd_mode 25, then the pseudo-random bits of seed 12 as the seeded cases have them, "
                            "which the walk reads to the last byte).", mono,
                            [filled([(1, 1), (1, 1), (0, 3), (25, 5)], 0, 12, 12, 0.1)] * 3, [], 1, 1024)
-    out["usac-three-channel-elements"] = ("xHE-AAC of 5.1: a single channel element, two channel pair elements and a low frequency element, each in the order of the configuration.",
+    out["usac-three-channel-elements"] = ("Extended HE-AAC of 5.1: a single channel element, two channel pair elements and a low frequency element, each in the order of the configuration.",
                                           config([("SCE", False), ("CPE", False), ("CPE", False), ("LFE", False)], channels=6),
                                           [bits_unit([(1, 1)], SIX_ZEROS)] * 3, [], 6, 1024)
-    out["usac-preroll-mid-stream"] = ("xHE-AAC whose first and last access units carry an audio pre-roll element with the stream's own configuration and one access unit, "
+    out["usac-preroll-mid-stream"] = ("Extended HE-AAC whose first and last access units carry an audio pre-roll element with the stream's own configuration and one access unit, "
                                       "and whose middle unit carries none.", pre,
                                       [preroll_unit(inner, [(None, silent)]), bits_unit([(1, 1), (0, 1)], PLAIN_ZEROS), preroll_unit(inner, [(None, silent)])], [], 1, 1024)
     nf = config([("EXT", 3), ("SCE", True)], asc=False)
     wide = config([("CPE", False)] * 33, channels=2, asc=False)
-    out["usac-preroll-config-unreadable"] = ("xHE-AAC whose audio pre-roll element carries a UsacConfig of 33 channel pair elements, which the walk reads and cannot walk (66 channel streams): libxaac rebuilds the decoder "
+    out["usac-preroll-config-unreadable"] = ("Extended HE-AAC whose audio pre-roll element carries a UsacConfig of 33 channel pair elements, which the walk reads and cannot walk (66 channel streams): libxaac rebuilds the decoder "
                                              "with it, so the unit and those after it are not read.", pre, [preroll_unit(wide, []) for _ in range(3)],
                                              [("aac.usac-units-not-read", "whose UsacConfig the walk cannot read"), ("aac.usac-preroll-config-differs", "whose UsacConfig differs from the one the stream is read with")], 1, 1024)
-    out["usac-preroll-config-changes"] = ("xHE-AAC whose third access unit carries an audio pre-roll element with a UsacConfig of other settings (noise filling) than the first's: the decoder is rebuilt "
+    out["usac-preroll-config-changes"] = ("Extended HE-AAC whose third access unit carries an audio pre-roll element with a UsacConfig of other settings (noise filling) than the first's: the decoder is rebuilt "
                                           "with it there, and the unit and those after it are read with noise filling.", pre,
                                           [preroll_unit(inner, []), bits_unit([(1, 1), (0, 1)], PLAIN_ZEROS), preroll_unit(nf, [], zeros=24), bits_unit([(1, 1), (0, 1)], PLAIN_ZEROS + 8)],
                                           ("aac.usac-preroll-config-differs", "whose UsacConfig differs from the one the stream is read with"), 1, 1024)
-    out["usac-sbr-envelope-borders"] = ("xHE-AAC whose eSBR frame is of class VARVAR with a lead border of 3 and three relative borders after it of 8 slots each: its envelopes start at 3, 11, 19 and 27 and end at 16, "
+    out["usac-sbr-envelope-borders"] = ("Extended HE-AAC whose eSBR frame is of class VARVAR with a lead border of 3 and three relative borders after it of 8 slots each: its envelopes start at 3, 11, 19 and 27 and end at 16, "
                                         "borders that do not rise.", config([("SBR-SCE", False)], ccfl=3),
                                         [bits_unit([(1, 1), (0, 26), (1, 1), (3, 2), (3, 2), (0, 2), (3, 2), (0, 2), (0x3F, 6), (0, 3), (0, 4)], 40)] * 3,
                                         ("aac.usac-sbr-data-invalid", "envelope borders that do not rise"), 1, 2048)
     late = config([("SCE", False), ("EXT", 3)])
-    out["usac-preroll-position"] = ("xHE-AAC whose audio pre-roll extension element comes after the channel element, where libxaac reads one only as the first element of the unit.", late,
+    out["usac-preroll-position"] = ("Extended HE-AAC whose audio pre-roll extension element comes after the channel element, where libxaac reads one only as the first element of the unit.", late,
                                     [bits_unit([(1, 1), (0, LATE_ZEROS), (1, 1), (0, 1), (1, 8), (0, 8)], 0) for _ in range(3)], ("aac.usac-preroll-position", "is not the first element of the unit"), 1, 1024)
     fill = config([("EXT", {"type": 0, "default": 3, "fragmented": True}), ("EXT", 0), ("SCE", False)])
-    out["usac-extension-lengths"] = ("xHE-AAC with two fill extension elements: the first of a default length of 3 bytes with payload fragmentation (a whole payload), the second of "
+    out["usac-extension-lengths"] = ("Extended HE-AAC with two fill extension elements: the first of a default length of 3 bytes with payload fragmentation (a whole payload), the second of "
                                      "an escaped length of 300 bytes, and in the last two units of 253 and 254 bytes, whose escape adds 0 and 1 to 255 and takes 2 off (ISO/IEC 23003-3 Table 31).", fill,
                                      [bits_unit([(1, 1), (1, 1), (1, 1), (3, 2), (0, 24), (1, 1), (0, 1), (255, 8), (47, 16), (0, 2400)], FILL_ZEROS),
                                       bits_unit([(1, 1), (0, 1), (0, 1)], FILL_ZEROS),
                                       bits_unit([(1, 1), (1, 1), (1, 1), (3, 2), (0, 24), (1, 1), (0, 1), (255, 8), (0, 16), (0, 253 * 8)], FILL_ZEROS),
                                       bits_unit([(1, 1), (1, 1), (1, 1), (3, 2), (0, 24), (1, 1), (0, 1), (255, 8), (1, 16), (0, 254 * 8)], FILL_ZEROS)] * 2, [], 1, 1024)
-    out["usac-units-not-read"] = ("xHE-AAC whose UsacConfig lists 33 channel pair elements, 66 channel streams, more than the walk reads (64).",
+    out["usac-units-not-read"] = ("Extended HE-AAC whose UsacConfig lists 33 channel pair elements, 66 channel streams, more than the walk reads (64).",
                                   config([("CPE", False)] * 33, channels=2), [bytes([0x80]) + bytes(40)] * 3,
                                   ("aac.usac-units-not-read", "read only up to their usacIndependencyFlag"), 2, 1024)
     return out
@@ -326,11 +326,11 @@ def gap_fixtures():
     reset = bits_unit([(0, 1), (0, 1), (0, 8), (0, 9), (0, 1), (1, 1)], 3)
     out = []
     for name, description, after, findings, lost in [
-        ("usac-gap-before-dependent", "xHE-AAC whose third access unit lies outside the file, so that the dependent unit after it follows a gap and has no arithmetic coder context to be read with.", dependent,
+        ("usac-gap-before-dependent", "Extended HE-AAC whose third access unit lies outside the file, so that the dependent unit after it follows a gap and has no arithmetic coder context to be read with.", dependent,
          [("mp4.sample-outside-file", "lies outside the file"), ("aac.usac-dependent-without-context", "is not independent but follows no unit")], 2),
-        ("usac-gap-before-independent", "xHE-AAC whose third access unit lies outside the file, followed by an independent unit, which needs nothing before it.", independent,
+        ("usac-gap-before-independent", "Extended HE-AAC whose third access unit lies outside the file, followed by an independent unit, which needs nothing before it.", independent,
          [("mp4.sample-outside-file", "lies outside the file")], 0),
-        ("usac-gap-before-resetting-dependent", "xHE-AAC whose third access unit lies outside the file, followed by a dependent unit whose spectrum states arith_reset_flag: it is read.", reset,
+        ("usac-gap-before-resetting-dependent", "Extended HE-AAC whose third access unit lies outside the file, followed by a dependent unit whose spectrum states arith_reset_flag: it is read.", reset,
          [("mp4.sample-outside-file", "lies outside the file")], 0),
     ]:
         units = [independent, dependent, dependent, after, dependent]
@@ -342,7 +342,7 @@ def gap_fixtures():
         rows = rows[:2] + rows[3:]
         out.append(("mp4", name, data, {
             "description": description, "length": len(data), "format": "MP4", "boxes": boxes_of(records, len(data)),
-            "streams": [stream("xHE-AAC (USAC)", RATE, 1, "Mono", len(rows) * 1024, vbr=True, lost_samples=lost * 1024)],
+            "streams": [stream("Extended HE-AAC (USAC)", RATE, 1, "Mono", len(rows) * 1024, vbr=True, lost_samples=lost * 1024)],
             "units": rows, "fields": {}, "findings": [list(f) for f in findings],
             "crosscheck": {"ffprobe": False, "mp4box": False, "faad": None, "skip": {"all": "a damaged file, which tools read in their own ways"}}}))
     return out
@@ -358,15 +358,15 @@ def roll_fixtures():
     cfg = config([("EXT", 3), ("SCE", False)])
     out = []
     for name, description, runs, findings in [
-        ("usac-prol-group", "xHE-AAC whose audio pre-roll group (roll distance 1) holds the first and third access units, which are the independent ones.", [(1, 1), (1, 0), (1, 1), (1, 0)], []),
-        ("usac-prol-group-differs", "xHE-AAC whose audio pre-roll group holds the second access unit, which is dependent, as well as the independent ones.", [(1, 1), (1, 1), (1, 1), (1, 0)],
+        ("usac-prol-group", "Extended HE-AAC whose audio pre-roll group (roll distance 1) holds the first and third access units, which are the independent ones.", [(1, 1), (1, 0), (1, 1), (1, 0)], []),
+        ("usac-prol-group-differs", "Extended HE-AAC whose audio pre-roll group holds the second access unit, which is dependent, as well as the independent ones.", [(1, 1), (1, 1), (1, 1), (1, 0)],
          [("aac.usac-preroll-group-differs", "is dependent (usacIndependencyFlag 0) and its sample is in the audio pre-roll group of roll distance 1")]),
-        ("usac-prol-group-partial", "xHE-AAC whose audio pre-roll group holds only the first of its two independent access units (both carry pre-roll units; the conformance streams leave out such units): no finding.", [(1, 1), (1, 0), (1, 0), (1, 0)], []),
+        ("usac-prol-group-partial", "Extended HE-AAC whose audio pre-roll group holds only the first of its two independent access units (both carry pre-roll units; the conformance streams leave out such units): no finding.", [(1, 1), (1, 0), (1, 0), (1, 0)], []),
     ]:
         sgpd = sgpd_roll(1, b"prol")
         sbgp = fullbox("sbgp", 0, 0, b"prol" + u32(len(runs)) + b"".join(u32(c) + u32(i) for c, i in runs))
         out.append(("mp4",) + mp4_only(name, description, cfg, RATE, 1, units, [1024] * len(units),
-                                       [stream("xHE-AAC (USAC)", RATE, 1, "Mono", len(units) * 1024, vbr=True)], {}, [list(f) for f in findings], CHECK, extra=[sgpd, sbgp]))
+                                       [stream("Extended HE-AAC (USAC)", RATE, 1, "Mono", len(units) * 1024, vbr=True)], {}, [list(f) for f in findings], CHECK, extra=[sgpd, sbgp]))
     return out
 
 
@@ -376,15 +376,15 @@ def sync_fixtures():
     units = [bytes([0x80, 0, 0]) if i % 3 == 0 else bytes(3) for i in range(7)]
     out = []
     for name, description, listed, finding in [
-        ("usac-sync-samples", "xHE-AAC whose stss box lists exactly the access units that start with usacIndependencyFlag 1.", [1, 4, 7], []),
-        ("usac-sync-samples-unordered", "xHE-AAC whose stss box lists the sync samples out of order (4, 1, 7): they are still the independent units.", [4, 1, 7],
+        ("usac-sync-samples", "Extended HE-AAC whose stss box lists exactly the access units that start with usacIndependencyFlag 1.", [1, 4, 7], []),
+        ("usac-sync-samples-unordered", "Extended HE-AAC whose stss box lists the sync samples out of order (4, 1, 7): they are still the independent units.", [4, 1, 7],
          [("mp4.sync-samples-unordered", "sample numbers that do not increase")]),
-        ("usac-sync-sample-dependent", "xHE-AAC whose stss box lists a sample 5 as a sync sample, an access unit that starts with usacIndependencyFlag 0.", [1, 4, 5, 7],
+        ("usac-sync-sample-dependent", "Extended HE-AAC whose stss box lists a sample 5 as a sync sample, an access unit that starts with usacIndependencyFlag 0.", [1, 4, 5, 7],
          [("aac.usac-sync-sample-dependent", "marked as a sync sample by the container but its usacIndependencyFlag is 0")]),
     ]:
         stss = fullbox("stss", 0, 0, u32(len(listed)) + b"".join(u32(n) for n in listed))
         out.append(("mp4",) + mp4_only(name, description, cfg, RATE, 1, units, [1024] * len(units),
-                                       [stream("xHE-AAC (USAC)", RATE, 1, "Mono", len(units) * 1024, vbr=True)], {}, [list(f) for f in finding], CHECK, extra=[stss]))
+                                       [stream("Extended HE-AAC (USAC)", RATE, 1, "Mono", len(units) * 1024, vbr=True)], {}, [list(f) for f in finding], CHECK, extra=[stss]))
     return out
 
 
@@ -433,10 +433,10 @@ def gain_span_fixtures():
 
     out = [rewritten(recipe, raised) for raised, group in ((True, GAIN_SPAN_FIRST), (False, GAIN_SPAN_FIRST), (False, GAIN_SPAN_LAST)) for recipe in group]
     name = "usac-gain-span-harmonic-sbr"
-    description = ("xHE-AAC at 48,000 Hz, mono, of linear prediction units of fdk-aac's xhe-fdk-mono-rap1.m4a in another order, with the harmonic transposer switched on and one ACELP "
+    description = ("Extended HE-AAC at 48,000 Hz, mono, of linear prediction units of fdk-aac's xhe-fdk-mono-rap1.m4a in another order, with the harmonic transposer switched on and one ACELP "
                    "gain raised: the gain's threshold after a loss reaches the second unit after its own through the transposer's delay.")
     return [("mp4",) + mp4_only(name, description, bytes(cfg), 48000, 1, out, [4096] * len(out),
-                                [stream("xHE-AAC (USAC)", 48000, 1, "Mono", len(out) * 4096, vbr=True, encoder=("Fraunhofer FDK xHE-AAC encoder (libfdk-xhe-aac)", "Medium"))], {}, [], CHECK)]
+                                [stream("Extended HE-AAC (USAC)", 48000, 1, "Mono", len(out) * 4096, vbr=True, encoder=("Fraunhofer FDK xHE-AAC encoder (libfdk-xhe-aac)", "Medium"))], {}, [], CHECK)]
 
 
 def fixtures():
@@ -475,7 +475,7 @@ if __name__ == "__main__":
         code = name.replace("usac-", "aac.usac-")
         for seed in range(first, last):
             cfg, units, channels = seeded(name, seed * 3)
-            data = mp4_only(name, "", cfg, RATE, channels, units, [1024] * 3, [stream("xHE-AAC (USAC)", RATE, channels, "Mono", 3)], {}, [], CHECK)[1]
+            data = mp4_only(name, "", cfg, RATE, channels, units, [1024] * 3, [stream("Extended HE-AAC (USAC)", RATE, channels, "Mono", 3)], {}, [], CHECK)[1]
             if code in [c for c, _ in analyze(data)]:
                 print(name, "seed", seed * 3, [c for c, _ in analyze(data)])
                 break

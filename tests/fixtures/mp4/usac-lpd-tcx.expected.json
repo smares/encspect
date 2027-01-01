@@ -1,5 +1,5 @@
 {
- "description": "xHE-AAC of three units of the linear prediction domain core, each one TCX frame of 1,024 lines (core_mode 1, acelp_core_mode 0, lpd_mode 25, then the pseudo-random bits of seed 12 as the seeded cases have them, which the walk reads to the last byte).",
+ "description": "Extended HE-AAC of three units of the linear prediction domain core, each one TCX frame of 1,024 lines (core_mode 1, acelp_core_mode 0, lpd_mode 25, then the pseudo-random bits of seed 12 as the seeded cases have them, which the walk reads to the last byte).",
  "length": 652,
  "format": "MP4",
  "boxes": [
@@ -116,7 +116,7 @@
  ],
  "streams": [
   {
-   "codec": "xHE-AAC (USAC)",
+   "codec": "Extended HE-AAC (USAC)",
    "sample_rate": 44100,
    "channels": 1,
    "channel_mode": "Mono",

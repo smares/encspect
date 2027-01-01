@@ -895,7 +895,7 @@ jobs:
       - name: Regenerate what the AAC encoder-made manifests take from their generator
         run: python3 scripts/fixtures/make_external_aac_fixtures.py --entries-only
 
-      - name: Regenerate the xHE-AAC files derived from an encoder's committed file
+      - name: Regenerate the Extended HE-AAC files derived from an encoder's committed file
         run: python3 scripts/fixtures/make_usac_fixtures.py --derive
 
       - name: Regenerate the ELD v2 files derived from an encoder's committed file
@@ -1057,7 +1057,7 @@ jobs:
           key: downloads-${{ github.job }}-${{ steps.week.outputs.name }}-${{ hashFiles('tests/conformance/*.json') }}-failed-${{ github.run_id }}-${{ github.run_attempt }}
 
   mp4-crosscheck:
-    name: MP4 and AAC fixtures agree with ffprobe, MP4Box, faad and MediaInfo, and other encoders' xHE-AAC and HE-AAC samples with the manifests
+    name: MP4 and AAC fixtures agree with ffprobe, MP4Box, faad and MediaInfo, and other encoders' Extended HE-AAC and HE-AAC samples with the manifests
     runs-on: ubuntu-26.04
     needs: changes
     if: needs.changes.outputs.mp4-crosscheck == 'true'
@@ -1150,9 +1150,9 @@ jobs:
         env:
           ENCSPECT_PRIVATE_TOKEN: ${{ secrets.ENCSPECT_PRIVATE_TOKEN }}
 
-      # The frequency domain core of xHE-AAC against ISO/IEC 23003-3's reference waveforms (every 6th stream of the manifest that has one, and always the four PVC streams, `eSbr_1_c3_Pvc_*` and `eSbr_1_c3_Est_*`, which are PVC's only regression check because no committed file has a PVC frame, the 23 `Mps_*` streams and the ten `eSbr_2_*` streams (MPEG Surround 2-1-2's regression check, stereoConfigIndex 3 included: the committed files have no signal through its residual, pseudo left/right or temporal shaping), and the eight streams of the linear prediction domain core with TCX frames only, `Lpd_*_Tcx_*` and `Lpd_*_Lpc_*`, listed in DIFFERENCES; each fetched with its reference by byte range and
+      # The frequency domain core of Extended HE-AAC against ISO/IEC 23003-3's reference waveforms (every 6th stream of the manifest that has one, and always the four PVC streams, `eSbr_1_c3_Pvc_*` and `eSbr_1_c3_Est_*`, which are PVC's only regression check because no committed file has a PVC frame, the 23 `Mps_*` streams and the ten `eSbr_2_*` streams (MPEG Surround 2-1-2's regression check, stereoConfigIndex 3 included: the committed files have no signal through its residual, pseudo left/right or temporal shaping), and the eight streams of the linear prediction domain core with TCX frames only, `Lpd_*_Tcx_*` and `Lpd_*_Lpc_*`, listed in DIFFERENCES; each fetched with its reference by byte range and
       # deleted after it, within the float bound of docs/design/usac.md, "Checks") and against libxaac's test decoder on the fixtures.
-      - name: Compare the decoded PCM of the xHE-AAC streams
+      - name: Compare the decoded PCM of the Extended HE-AAC streams
         run: python3 scripts/fixtures/crosscheck_usac_pcm.py --libxaac --every 6 --always eSbr_1_c3_Pvc_ --always eSbr_1_c3_Est_ --always eSbr_1_c2_ --always eSbr_1_c4_ --always Lpd_1_c0_Tcx --always Lpd_1_c1_Tcx --always Lpd_2_c0_Tcx --always Lpd_2_c1_Tcx --always Lpd_1_c0_Lpc --always Lpd_1_c1_Lpc --always Lpd_2_c0_Lpc --always Lpd_2_c1_Lpc --always Mps_ --always eSbr_2_
         env:
           ENCSPECT_PRIVATE_TOKEN: ${{ secrets.ENCSPECT_PRIVATE_TOKEN }}
@@ -1210,7 +1210,7 @@ jobs:
 
       # Fraunhofer's, the ISO conformance streams' and one more exhale file, which the exhale layout
       # rule is checked against; fetched and checked against their SHA-256 rather than committed.
-      - name: Check the xHE-AAC manifest against the samples
+      - name: Check the Extended HE-AAC manifest against the samples
         run: python3 scripts/fixtures/check_usac_samples.py .cache/usac
         env:
           ENCSPECT_PRIVATE_TOKEN: ${{ secrets.ENCSPECT_PRIVATE_TOKEN }}
@@ -1230,7 +1230,7 @@ jobs:
       - name: Build the CLI
         run: dotnet build --configuration Release src/Encspect.Cli
 
-      - name: Check the analyzer against the xHE-AAC manifest
+      - name: Check the analyzer against the Extended HE-AAC manifest
         run: python3 scripts/fixtures/check_usac_samples.py --analyzer src/Encspect.Cli/bin/Release/net11.0/encspect .cache/usac
         env:
           ENCSPECT_PRIVATE_TOKEN: ${{ secrets.ENCSPECT_PRIVATE_TOKEN }}

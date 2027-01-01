@@ -185,7 +185,7 @@ internal static class BlockRecord
     // The same before the stream's first accepted SBR header: the decoder writes the core upsampled, as it does for a payload before the first header, and the measurements leave it out.
     public const int BlockNoSbrBeforeHeader = 32;
 
-    // A unit after a loss, before a statement of the settings (SBR's header, xHE-AAC's UsacConfig) that differs from the one it was read with (SettingsAhead).
+    // A unit after a loss, before a statement of the settings (SBR's header, Extended HE-AAC's UsacConfig) that differs from the one it was read with (SettingsAhead).
     public const int BlockSettingsDoubted = 64;
 
     // The same after a unit that failed its checksum, which may have held the change (SettingsAhead): the block is left out as the failed unit is.

@@ -3,7 +3,7 @@ using Encspect.Core;
 
 namespace Encspect.Formats.Aac.Decoding;
 
-// The decoding of one xHE-AAC stream's frequency domain core (UsacDecoder). Each access unit's record holds the channel streams the walk read, in the order of the elements; the
+// The decoding of one Extended HE-AAC stream's frequency domain core (UsacDecoder). Each access unit's record holds the channel streams the walk read, in the order of the elements; the
 // units of an audio pre-roll element come first (BlockRecord.UsacUnit) and prime the state where a decoder starts, whose output is dropped. Per element the tools follow libxaac's
 // ixheaacd_core_coder_data: inverse quantization with noise filling, temporal noise shaping before the stereo tools unless the stream puts it on left and right, mid/side or complex
 // prediction, then the filter bank of each channel (windows of 2 * the core frame, eight short windows, the transitions of the window sequences).
@@ -369,7 +369,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
 
         if (_outChannels < 1)
         {
-            throw new InvalidDataException("The xHE-AAC configuration has no audio channel to decode");
+            throw new InvalidDataException("The Extended HE-AAC configuration has no audio channel to decode");
         }
         _hasMps = _mps.Any(m => m is not null);
 

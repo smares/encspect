@@ -53,7 +53,7 @@ public partial class MeasuredBoundTests(ITestOutputHelper output)
         new("AAC in ADTS", "aac", OwnChecks, ["aac/adts/crc-blocks.aac", "aac/adts/ltp*.aac", "aac/adts/main-prediction*.aac", "aac/adts/crc-*.aac", "aac/adts/coupling*.aac", "aac/adts/intensity-noise.aac"]),
         new("HE-AAC", "aac", Packets, ["aac/windows-he-m4a-cbr-st44.m4a", "aac/apple-he*.m4a", "aac/fdkaac-he*.m4a", "aac/windows-he*.m4a", "aac/faac-*-he*.m4a"]),
         new("AAC-ELD", "aac", Packets, ["aac/xaac-eld-v2-44-512.m4a", "aac/xaac-eld-*.m4a", "aac/eld-*.m4a", "mp4/*eld*.m4a", "mp4/*-ld-*.m4a"]),
-        new("xHE-AAC", "usac", Packets, ["aac/exhale-sbr.m4a", "aac/exhale*.m4a", "aac/xaac-*.m4a", "aac/xhe-*.m4a"]),
+        new("Extended HE-AAC", "usac", Packets, ["aac/exhale-sbr.m4a", "aac/exhale*.m4a", "aac/xaac-*.m4a", "aac/xhe-*.m4a"]),
         new("WMA Standard", "wma", Packets, ["asf/external-windows-wma92-cbr-stereo-44k-128.wma", "asf/external-windows-wma92-*.wma", "asf/external-msaudio-*.wma", "asf/external-ffmpeg-wma*.wma"]),
         new("WMA Professional", "wma-pro", Packets, ["asf/external-windows-wma10pro-cbr-stereo-44k-128.wma", "asf/external-windows-wma10pro-*.wma"]),
         new("WMA Lossless", "wma-lossless", LosslessPackets, ["asf/external-windows-wma92lossless-stereo-44k-16.wma", "asf/external-windows-wma92lossless-*.wma", "matroska/external-ffmpeg-acm-wma-lossless.mka"]),
@@ -152,7 +152,7 @@ public partial class MeasuredBoundTests(ITestOutputHelper output)
     [InlineData("mpeg-audio/layer3/external-lame-nogap-second.mp3", "mpeg-audio", DamageKind.FlippedUnit, 16, 22)]
     // A lost frame makes its predecessor look twice as long.
     [InlineData("mpeg-audio/layer3/external-lame-free-format.mp3", "mpeg-audio", DamageKind.ZeroedUnit, 18, -1)]
-    // xHE-AAC without SBR, the unit before one with an audio pre-roll lost: the linear prediction core's filter and memory (unit 13) and the ACELP gain threshold (unit 41) stay unknown behind it.
+    // Extended HE-AAC without SBR, the unit before one with an audio pre-roll lost: the linear prediction core's filter and memory (unit 13) and the ACELP gain threshold (unit 41) stay unknown behind it.
     [InlineData("aac/xaac-switched-random-access-no-sbr.m4a", "usac", DamageKind.LostPacket, 13, -1)]
     [InlineData("aac/xaac-switched-random-access-no-sbr.m4a", "usac", DamageKind.LostPacket, 41, -1)]
     // A bit of a pre-roll's UsacConfig: no other configuration is taken from a unit that fails its checksum, and after a lost unit the change back counts as a gap.

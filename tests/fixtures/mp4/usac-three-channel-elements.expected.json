@@ -1,5 +1,5 @@
 {
- "description": "xHE-AAC of 5.1: a single channel element, two channel pair elements and a low frequency element, each in the order of the configuration.",
+ "description": "Extended HE-AAC of 5.1: a single channel element, two channel pair elements and a low frequency element, each in the order of the configuration.",
  "length": 662,
  "format": "MP4",
  "boxes": [
@@ -116,7 +116,7 @@
  ],
  "streams": [
   {
-   "codec": "xHE-AAC (USAC)",
+   "codec": "Extended HE-AAC (USAC)",
    "sample_rate": 44100,
    "channels": 6,
    "channel_mode": "5.1",

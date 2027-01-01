@@ -1,5 +1,5 @@
 {
- "description": "xHE-AAC whose audio pre-roll element holds an access unit that ends before its channel element does.",
+ "description": "Extended HE-AAC whose audio pre-roll element holds an access unit that ends before its channel element does.",
  "length": 656,
  "format": "MP4",
  "boxes": [
@@ -116,7 +116,7 @@
  ],
  "streams": [
   {
-   "codec": "xHE-AAC (USAC)",
+   "codec": "Extended HE-AAC (USAC)",
    "sample_rate": 44100,
    "channels": 1,
    "channel_mode": "Mono",

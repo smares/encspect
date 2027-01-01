@@ -56,7 +56,7 @@ public class AacSbrFigureTests
         Assert.All(stream.Series.Single(s => s.Name == "SBR Upper Edge").Values.ToArray(), v => Assert.Equal(upper, v));
     }
 
-    // xHE-AAC states the same figures: the size of an element's SBR data is that of its "SBR" node in bits, a unit's sum rounded to the nearest byte once, and a pre-roll's data is not counted again.
+    // Extended HE-AAC states the same figures: the size of an element's SBR data is that of its "SBR" node in bits, a unit's sum rounded to the nearest byte once, and a pre-roll's data is not counted again.
     [Theory]
     [InlineData("aac/xaac-esbr-2-1.m4a")]
     [InlineData("aac/xhe-fdk-stereo-16k.m4a")]

@@ -31,7 +31,7 @@ internal sealed class BlockLog
     public DecodeFeed? Feed { get; set; }
 
     // Whether a stream of this configuration is decoded: AAC Main with frames of 1,024 samples, LC and LTP with 1,024 or 960, with SBR and PS where the stream has them (downsampled SBR included), and the error
-    // resilient ER AAC LC and LTP (1,024 or 960 samples) and LD (512 or 480) at epConfig 0 without SBR (docs/design/aac-main-ltp-er.md, "What waits"), ER AAC ELD at epConfig 0 with its own low delay SBR, and xHE-AAC (UsacRefusal).
+    // resilient ER AAC LC and LTP (1,024 or 960 samples) and LD (512 or 480) at epConfig 0 without SBR (docs/design/aac-main-ltp-er.md, "What waits"), ER AAC ELD at epConfig 0 with its own low delay SBR, and Extended HE-AAC (UsacRefusal).
     public static bool CanDecode(AacConfig config) => Refusal(config) is null;
 
     // Why a stream is not decoded, or null where it is.
@@ -57,21 +57,21 @@ internal sealed class BlockLog
             case 42:
                 return UsacRefusal(config);
             default:
-                return "Only AAC Main, LC and LTP, ER AAC LC, LTP, LD and ELD, and xHE-AAC are decoded";
+                return "Only AAC Main, LC and LTP, ER AAC LC, LTP, LD and ELD, and Extended HE-AAC are decoded";
         }
     }
 
-    // What xHE-AAC the decoder takes: the frequency domain core (docs/design/usac.md, pull request 2) and eSBR at the ratios 2:1, 8:3 and 4:1 with copy-up patching or the QMF-based harmonic transposer, inter-TES, bs_sbr_preprocessing and PVC, with or without a low frequency element, MPEG Surround 2-1-2 and the linear prediction domain core; time-warped MDCT waits.
+    // What Extended HE-AAC the decoder takes: the frequency domain core (docs/design/usac.md, pull request 2) and eSBR at the ratios 2:1, 8:3 and 4:1 with copy-up patching or the QMF-based harmonic transposer, inter-TES, bs_sbr_preprocessing and PVC, with or without a low frequency element, MPEG Surround 2-1-2 and the linear prediction domain core; time-warped MDCT waits.
     private static string? UsacRefusal(AacConfig config)
     {
         if (!UsacSetup.CanRead(config))
         {
-            return "The configuration of the xHE-AAC stream gives no core frame length, sample rate or element list that its access units can be decoded with";
+            return "The configuration of the Extended HE-AAC stream gives no core frame length, sample rate or element list that its access units can be decoded with";
         }
 
         if (!config.UsacLayout!.Elements.Any(x => x.Kind is "SCE" or "CPE" or "LFE"))
         {
-            return "The configuration of the xHE-AAC stream lists no single channel, channel pair or LFE element, so it has no audio channel to decode";
+            return "The configuration of the Extended HE-AAC stream lists no single channel, channel pair or LFE element, so it has no audio channel to decode";
         }
 
         foreach (UsacElementLayout element in config.UsacLayout!.Elements)
@@ -86,18 +86,18 @@ internal sealed class BlockLog
                 UsacSetup usac = new(config, config.UsacLayout!);
                 if (element.Mps is not { ParameterBands: > 0, DecorrelationConfig: <= 2 } || usac.SbrRatioIndex == 0 || usac.OutputFrameLength / 64 is not (32 or 64))
                 {
-                    return "xHE-AAC with MPEG Surround 2-1-2 of a configuration without parameter bands, with a reserved decorrelator or without SBR, or with a frame of other than 32 or 64 time slots, is not decoded";
+                    return "Extended HE-AAC with MPEG Surround 2-1-2 of a configuration without parameter bands, with a reserved decorrelator or without SBR, or with a frame of other than 32 or 64 time slots, is not decoded";
                 }
 
                 if (element.Mps.PhaseBands(element.StereoConfigIndex > 1) > 28)
                 {
-                    return "xHE-AAC with MPEG Surround 2-1-2 of a configuration with more than 28 bands that carry residual or phase data is not decoded (libxaac refuses it at creation)";
+                    return "Extended HE-AAC with MPEG Surround 2-1-2 of a configuration with more than 28 bands that carry residual or phase data is not decoded (libxaac refuses it at creation)";
                 }
             }
 
             if (element.TimeWarpedMdct)
             {
-                return "xHE-AAC with time-warped MDCT is not decoded (libxaac refuses it and no conformance stream codes it)";
+                return "Extended HE-AAC with time-warped MDCT is not decoded (libxaac refuses it and no conformance stream codes it)";
             }
         }
 

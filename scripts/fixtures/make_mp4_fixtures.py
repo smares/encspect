@@ -319,9 +319,9 @@ def xhe():
     track = Track(1, samples, 44100, 2, entry, durations=[2048] * 30)
     data, records, offsets = movie([track], ftyp_box=ftyp(b"mp42", 0, (b"mp42", b"isom")))
     return "xhe-aac-config", data, {
-        "description": "xHE-AAC: audio object type 42 with a UsacConfig of one channel pair element with 2:1 SBR; each access unit starts with usacIndependencyFlag.",
+        "description": "Extended HE-AAC: audio object type 42 with a UsacConfig of one channel pair element with 2:1 SBR; each access unit starts with usacIndependencyFlag.",
         "length": len(data), "format": "MP4", "boxes": boxes_of(records, len(data)),
-        "streams": [stream("xHE-AAC (USAC)", 44100, 2, "Stereo", 30 * 2048, vbr=True)],
+        "streams": [stream("Extended HE-AAC (USAC)", 44100, 2, "Stereo", 30 * 2048, vbr=True)],
         "units": unit_list(offsets[0], samples, 10),
         "fields": {ASC + "/Audio Object Type": "42 (USAC)", ASC + "/UsacConfig/Core SBR Frame Length Index": "3 (1024 core samples, 2:1 SBR, 2048 output samples)",
                    ASC + "/UsacConfig/UsacDecoderConfig": "1 element", ASC + "/UsacConfig/UsacDecoderConfig/Element": "CPE"},
@@ -357,20 +357,20 @@ def usac_layout_config(fill_element):
 
 def xhe_layouts():
     """The element layout exhale writes, which names it as the encoder, the same with the fill element Fraunhofer's demonstration files and
-    libxaac write, which names none, exhale's layout with a tool atom that names other software, the same with a tool atom that names software that cannot write xHE-AAC, and MPEG Surround 2-1-2."""
+    libxaac write, which names none, exhale's layout with a tool atom that names other software, the same with a tool atom that names software that cannot write Extended HE-AAC, and MPEG Surround 2-1-2."""
     out = []
     for name, description, fill_element, tool, encoder, findings in [
-        ("xhe-aac-exhale-layout", "xHE-AAC whose UsacConfig has the layout exhale writes: an audio pre-roll element first, then a channel pair "
+        ("xhe-aac-exhale-layout", "Extended HE-AAC whose UsacConfig has the layout exhale writes: an audio pre-roll element first, then a channel pair "
          "element, no fill element, and loudness info as its only configuration extension. It names exhale as the encoder with medium "
          "confidence.", False, None, ("exhale", "Medium"), []),
-        ("xhe-aac-fill-element", "xHE-AAC with exhale's layout but for a fill element after the channel pair element, as Fraunhofer's "
+        ("xhe-aac-fill-element", "Extended HE-AAC with exhale's layout but for a fill element after the channel pair element, as Fraunhofer's "
          "demonstration files and libxaac write: no encoder is named.", True, None, None, []),
         ("xhe-aac-exhale-layout-claim", "exhale's layout of the UsacConfig with a tool atom that names other software: the stream's evidence "
          "names exhale as the encoder and the tool atom names the writer, two facts that do not conflict.", False, "hand-built", ("exhale", "Medium"),
          []),
         ("xhe-aac-writer-other-format", "exhale's layout of the UsacConfig with a tool atom that names FAAC 1.30: the stream's evidence "
-         "names exhale as the encoder, and FAAC, which writes AAC and not xHE-AAC, as the writer, which is a finding of its own.", False, "FAAC 1.30", ("exhale", "Medium"),
-         [["aac.writer-other-format", "which writes AAC, not xHE-AAC (USAC)"]]),
+         "names exhale as the encoder, and FAAC, which writes AAC and not Extended HE-AAC, as the writer, which is a finding of its own.", False, "FAAC 1.30", ("exhale", "Medium"),
+         [["aac.writer-other-format", "which writes AAC, not Extended HE-AAC (USAC)"]]),
     ]:
         config = usac_layout_config(fill_element)
         samples = silent_usac_units(30, 8, 8)
@@ -380,7 +380,7 @@ def xhe_layouts():
         elements = ASC + "/UsacConfig/UsacDecoderConfig"
         out.append((name, data, {
             "description": description, "length": len(data), "format": "MP4", "boxes": boxes_of(records, len(data)),
-            "streams": [stream("xHE-AAC (USAC)", 44100, 2, "Stereo", 30 * 1024, vbr=True, encoder=encoder, writer=(tool, "Low") if tool else None)],
+            "streams": [stream("Extended HE-AAC (USAC)", 44100, 2, "Stereo", 30 * 1024, vbr=True, encoder=encoder, writer=(tool, "Low") if tool else None)],
             "units": unit_list(offsets[0], samples, 10),
             "fields": {elements: f"{3 if fill_element else 2} elements", elements + "/Element[0]/Extension Element Type": "3 (audio pre-roll)",
                        elements + "/Element[1]": "CPE", ASC + "/UsacConfig/UsacConfigExtension/Extension Type": "2 (loudness info)"},
@@ -436,8 +436,8 @@ def xhe_mps212(index=2, variant=None):
     refused = ("Hand-built units that code silence (every tool's values are zero bits); the decoder refuses the stream, so there is no output. Built by make_mp4_fixtures.py; no encoder is named.")
     silence_tes = silence.replace("every tool's values", "every other tool's values")
     descriptions = {
-        (2, None): "xHE-AAC with 2:1 SBR whose channel pair element uses MPEG Surround 2-1-2 with residual coding: its Mps212Config is read and the fill element after it too. No encoder is named.",
-        (3, None): "xHE-AAC with 2:1 SBR whose channel pair element uses MPEG Surround 2-1-2 with residual coding and stereoConfigIndex 3 (the SBR data of the pair follows the core and its high band is made after the upmix): "
+        (2, None): "Extended HE-AAC with 2:1 SBR whose channel pair element uses MPEG Surround 2-1-2 with residual coding: its Mps212Config is read and the fill element after it too. No encoder is named.",
+        (3, None): "Extended HE-AAC with 2:1 SBR whose channel pair element uses MPEG Surround 2-1-2 with residual coding and stereoConfigIndex 3 (the SBR data of the pair follows the core and its high band is made after the upmix): "
                    "its Mps212Config is read and the fill element after it too. " + silence,
         (3, "harmonic"): "Hand-built, and kept only for the refusal: harmonic SBR in the configuration with stereoConfigIndex 3, which the decoder refuses because harmonic SBR after the MPEG Surround upmix is not defined by ISO/IEC 23003-3 "
                          "(every unit codes sbrPatchingMode 0 and zero values). " + refused,
@@ -447,7 +447,7 @@ def xhe_mps212(index=2, variant=None):
     return name, data, {
         "description": descriptions[(index, variant)],
         "length": len(data), "format": "MP4", "boxes": boxes_of(records, len(data)),
-        "streams": [stream("xHE-AAC (USAC)", 44100, 2, "Stereo", 30 * 2048, vbr=True)],
+        "streams": [stream("Extended HE-AAC (USAC)", 44100, 2, "Stereo", 30 * 2048, vbr=True)],
         "units": unit_list(offsets[0], samples, 10),
         "fields": {ASC + "/UsacConfig/UsacDecoderConfig": "3 elements", pair + "/Stereo Config Index": str(index),
                    mps + "/Frequency Resolution": "2 (20 parameter bands)", mps + "/Temporal Shaping Config": "2", mps + "/OTT Bands Phase": "7",

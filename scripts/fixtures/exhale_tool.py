@@ -1,4 +1,4 @@
-"""Builds exhale, Christian Helmrich's xHE-AAC (USAC) encoder, for encoder-written fixtures: version 1.2.2
+"""Builds exhale, Christian Helmrich's Extended HE-AAC (USAC) encoder, for encoder-written fixtures: version 1.2.2
 from gitlab.com/ecodis/exhale at its tag's commit (from a git bundle in the private repository where the
 original no longer serves it), with its own makefile.
 
