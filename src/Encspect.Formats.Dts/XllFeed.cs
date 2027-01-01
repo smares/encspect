@@ -75,7 +75,7 @@ internal sealed class XllFeed
 
     // What the parser adds to the planes of a frame that is handed on: for each lossless channel the core channel it is added to, and for the first plane whether the
     // core's planes hold the frame and whether the container's check fails.
-    public void SetCore(in SampleBuffers lent, IReadOnlyList<int>? map, bool isCoreRead, bool failsContainerCheck)
+    public void SetCore(in SampleBuffers lent, IReadOnlyList<int>? map, bool isCoreRead, bool failsContainerCheck, bool isExtensionLost = false)
     {
         if (_shape is null || lent.IsEmpty)
         {
@@ -87,7 +87,8 @@ internal sealed class XllFeed
             lent.Channel(plane)[XllLentLayout.CoreChannel] = map is null ? 0 : map[plane] + 1;
         }
 
-        lent.Channel(0)[XllLentLayout.CoreState] = (isCoreRead ? XllLentLayout.CoreRead : 0) | (failsContainerCheck ? XllLentLayout.ContainerFailed : 0);
+        lent.Channel(0)[XllLentLayout.CoreState] = (isCoreRead ? XllLentLayout.CoreRead : 0) | (failsContainerCheck ? XllLentLayout.ContainerFailed : 0)
+            | (isExtensionLost ? XllLentLayout.ExtensionLost : 0);
     }
 
     public void Gap() => _pendingGap = true;

@@ -58,10 +58,16 @@ internal sealed class XllFrameDecoder(DecodeContext context, XllShape shape) : I
                 throw new InvalidDataException("The frame's core was not read");
             }
 
-            int written = RunCore(lent);
+            bool isExtensionLost = (state & Layout.ExtensionLost) != 0;
+            int written = RunCore(lent, isExtensionLost);
             _isBreakPending = true;
             _withheldLeft -= Math.Min(_withheldLeft, written);
             _dependentLeft -= Math.Min(_dependentLeft, written);
+            if (isExtensionLost)
+            {
+                ForgetExtension(shape.Core!);
+            }
+
             return 0;
         }
 
@@ -73,7 +79,7 @@ internal sealed class XllFrameDecoder(DecodeContext context, XllShape shape) : I
         int coreSamples = 0;
         if (isCoreRead)
         {
-            coreSamples = RunCore(lent);
+            coreSamples = RunCore(lent, false);
         }
         else if (_core is not null)
         {
@@ -265,7 +271,7 @@ internal sealed class XllFrameDecoder(DecodeContext context, XllShape shape) : I
     }
 
     // The core's frame, for its state and the samples the channels take; what it may have wrong after a loss is counted as it goes.
-    private int RunCore(in SampleBuffers lent)
+    private int RunCore(in SampleBuffers lent, bool isExtensionLost)
     {
         XllCoreShape config = shape.Core!;
         int first = shape.Channels * lent.Stride;
@@ -280,9 +286,10 @@ internal sealed class XllFrameDecoder(DecodeContext context, XllShape shape) : I
             ForgetCore(config);
         }
 
-        context.AddWork(_core!.Units(_core.Blocks(planes)));
-        int samples = _core.Decode(planes, _coreOutput, CoreChannelSamples);
-        FollowPrediction(planes, config);
+        int held = isExtensionLost ? config.CoreHeaderChannels : config.Primary;
+        context.AddWork(_core!.Units(_core.Blocks(planes, held)));
+        int samples = _core.Decode(planes, _coreOutput, CoreChannelSamples, held);
+        FollowPrediction(planes, config, held);
         return samples;
     }
 
@@ -298,10 +305,30 @@ internal sealed class XllFrameDecoder(DecodeContext context, XllShape shape) : I
         _dependentReason = WithholdReason.AfterGap;
     }
 
+    // XCh's channel after a frame whose XCh was lost: its state starts at 0, and what follows is treated as after a lost core frame, but only this channel's subbands are in
+    // doubt.
+    private void ForgetExtension(XllCoreShape config)
+    {
+        int channel = config.Primary - 1;
+        _core!.Forget(channel);
+        _unknown[channel] = uint.MaxValue;
+        int settle = config.IsDoubled ? 2 * CoreSettle : CoreSettle;
+        if (_isFresh)
+        {
+            _dependentLeft = Math.Max(_dependentLeft, settle);
+        }
+        else
+        {
+            _withheldLeft = Math.Max(_withheldLeft, settle);
+        }
+
+        _dependentReason = WithholdReason.AfterGap;
+    }
+
     // Which subband histories may differ from the encoder's: known after a frame without predictor history (HFLAG 0) and after a subframe that does not predict the subband,
     // and for a subband that joint intensity coding copies, where its source is known. The samples up to the end of the last subframe with an unknown subband, and the filter
     // history after it, are left out of the measurements.
-    private void FollowPrediction(in SampleBuffers planes, XllCoreShape config)
+    private void FollowPrediction(in SampleBuffers planes, XllCoreShape config, int held)
     {
         if (planes.Channel(0)[10] == 0)
         {
@@ -316,7 +343,7 @@ internal sealed class XllFrameDecoder(DecodeContext context, XllShape shape) : I
         {
             end += planes.Channel(0)[LentLayout.Subframe(sf)] * 8 * perSlot;
             bool isOff = false;
-            for (int channel = 0; channel < config.Primary; channel++)
+            for (int channel = 0; channel < held; channel++)
             {
                 ReadOnlySpan<int> plane = planes.Channel(channel);
                 int source = plane[4] - 1;

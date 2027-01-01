@@ -353,7 +353,7 @@ internal sealed partial class DtsAnalysis
             long length = layout.Length;
             Findings.Add(Severity.Warning, "dts.streams-limited", () => new Node("Frame", offset, length) { Kind = NodeKind.Frame }, count =>
                 $"{(count == 1 ? "A unit is" : $"{Counts.Number(count)} units are")} in no stream and left out of the figures: the analyzer keeps at most {MaxStreams} streams, one per run of one configuration, and the unit at {At(offset)} is the first to start another.");
-            WalkLossless(facts, layout, source, default, false);
+            WalkLossless(facts, layout, source, default, false, false);
             return;
         }
 
@@ -379,9 +379,9 @@ internal sealed partial class DtsAnalysis
         }
 
         _current.Regions.Add(region);
-        ChooseLosslessSession(facts, layout, region);
-        WalkSubframes(facts, packed, layout, region, out SampleBuffers lossless, out bool isCoreRead);
-        WalkLossless(facts, layout, source, lossless, isCoreRead);
+        ChooseLosslessSession(facts, packed, layout, region);
+        WalkSubframes(facts, packed, layout, region, out SampleBuffers lossless, out bool isCoreRead, out bool isExtensionLost);
+        WalkLossless(facts, layout, source, lossless, isCoreRead, isExtensionLost);
         _current.Add(layout.Offset, layout.Length, Samples(facts), facts, layout);
     }
 
