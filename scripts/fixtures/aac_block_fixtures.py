@@ -814,7 +814,7 @@ def six_one_from_pce():
     man = manifest(
         "ADTS at 44100 Hz with channel configuration 0 and a program config element in every block: a front single channel element and channel pair element, a back channel "
         "pair element and single channel element, and an LFE element (6.1). The pair of the back list is named back left and back right, beside the back center.",
-        data, rows, [stream("AAC LC", RATE, 7, "7 channels", 6 * 1024, layout=layout)], {}, [], skip={}, rate=RATE)
+        data, rows, [stream("AAC LC", RATE, 7, "6.1", 6 * 1024, layout=layout)], {}, [], skip={}, rate=RATE)
     return ("adts", "pce-6-1.aac", data, man)
 
 
@@ -852,7 +852,7 @@ def faac_tags_swapped():
     man = manifest(
         "FAAC 3.2's 7.1 (faac-3.2-7.1-adts) with the instance tags of the two back list elements exchanged in every program config element (FAAC writes one every 32 blocks): the channel pair "
         "element that stands second among the two in the block is the one the list names first, so its channels are the side pair and the first one's the back pair.",
-        bytes(data), rows, [stream("AAC LC", RATE, 8, "8 channels", len(rows) * 1024, layout=layout)], {}, [], skip={}, rate=RATE)
+        bytes(data), rows, [stream("AAC LC", RATE, 8, "7.1", len(rows) * 1024, layout=layout)], {}, [], skip={}, rate=RATE)
     return ("adts", "faac-3.2-7.1-tags-swapped.aac", bytes(data), man)
 
 
@@ -1744,7 +1744,7 @@ def parametric_stereo_cores():
         "ADTS at a core rate of 22050 Hz with channel configuration 0 and a program config element in every block (a front single channel element "
         "and a front channel pair element, three channels), the single channel element followed by SBR data with the parametric stereo extension's "
         "ID: as with channel configuration 3, parametric stereo is not applied to a core of three channels, and the ID is reported.", data, rows,
-        [stream("HE-AAC", 44100, 3, "3 channels", 12 * 2048, ffprobe_profile="LC", layout=["front center", "front left", "front right"])],
+        [stream("HE-AAC", 44100, 3, "3.0", 12 * 2048, ffprobe_profile="LC", layout=["front center", "front left", "front right"])],
         {stats: share(12, 12, "access unit"), stats + "/Parametric Stereo": share(12, 12, "access unit")},
         [["aac.implicit-sbr", "ADTS cannot signal SBR or PS explicitly, but 12 of 12 raw data blocks hold SBR data: the stream is HE-AAC,"],
          ["aac.ps-without-mono-core", "12 of 12 raw data blocks carry the parametric stereo extension's ID, but the core has 3 channels"]],
@@ -2642,9 +2642,9 @@ def coupling_decoding():
     add("coupling-targets-pce.aac", make(6, front, targets, lambda n: {"domain": n % 2, "sign": 1, "scale": 2, "gains": [diffs, odd]} if n % 3 != 2 else {"domain": 0, "sign": 0, "scale": 2, "gains": [4, -3]},
         independent=lambda n: 1 if n % 3 == 2 else 0),
         "A single channel element and a channel pair that one coupling channel element couples to: the first target has no gain elements, the second has a list for each of its channels. "
-        "The element is dependently switched before and after TNS and, in every third block, independently switched.", 3, layout, "3 channels")
+        "The element is dependently switched before and after TNS and, in every third block, independently switched.", 3, layout, "3.0")
     add("coupling-shared-list-pce.aac", make(4, front, [(0, 0, 0, 0), (1, 0, 0, 0)], lambda n: {"domain": 0, "sign": 1, "scale": 1, "gains": [diffs]}),
-        "A single channel element and a channel pair with cc_l and cc_r both clear, whose one gain element list serves both channels.", 3, layout, "3 channels")
+        "A single channel element and a channel pair with cc_l and cc_r both clear, whose one gain element list serves both channels.", 3, layout, "3.0")
     add("coupling-short-windows-pce.aac", make(6, pair_only, pair_target,
         lambda n: {"domain": 0, "sign": 1, "scale": 2, "gains": [[1, 3, -1, 2, 5, 1, -2, 1, 1, 2, -3, 1]]} if n % 2 == 0 else {"domain": 0, "sign": 0, "scale": 2, "gains": [3]},
         independent=lambda n: n % 2, sequence=lambda n: (M.EIGHT_SHORT, (2, 2, 4))),
@@ -2652,7 +2652,7 @@ def coupling_decoding():
         2, stereo, "Stereo")
     add("coupling-silent-target-pce.aac", make(6, front, targets, lambda n: {"domain": n % 2, "sign": n % 2, "scale": n % 4, "gains": [diffs, odd]}, silent=True, cce_tns=long_tns),
         "A single channel element and a channel pair whose bands all use the zero codebook, so that they code no spectral data, and a dependently switched coupling channel element before and after TNS "
-        "that couples to both: what the element adds is the whole of their output.", 3, layout, "3 channels")
+        "that couples to both: what the element adds is the whole of their output.", 3, layout, "3.0")
     add("coupling-extreme-gain-pce.aac", make(4, pair_only, pair_target, lambda n: {"domain": n % 2, "sign": 0, "scale": 3, "gains": [[-60] * 8]}),
         "A dependently switched coupling channel element whose gain element differences are all -60 at the largest gain scale: the running sum is -480, which at the largest scale is a gain of 2^480, beyond what a float holds, "
         "which the decoder holds to a finite value.", 2, stereo, "Stereo",
@@ -2661,7 +2661,7 @@ def coupling_decoding():
         "A dependently switched coupling channel element of eight short windows coupled to a channel pair of long windows, which 14496-3 4.6.8.3.3 does not allow: the element's spectrum is added as it is.",
         2, stereo, "Stereo", skip={"decode": "the window states differ, which the standard does not allow: ffmpeg's decoder does not define the result."})
     add("coupling-element-tags-pce.aac", make(4, ((0, 1), (1, 1)), [(0, 1, 0, 0), (1, 1, 1, 1)], lambda n: {"domain": 0, "sign": 0, "scale": 1, "gains": [diffs, odd]}, tag=3),
-        "Targets with element instance tag 1 and a coupling channel element with tag 3.", 3, layout, "3 channels",
+        "Targets with element instance tag 1 and a coupling channel element with tag 3.", 3, layout, "3.0",
         skip={"decode": "ffmpeg's decoder couples to the elements with tag 0 only: its output has no coupling in the elements of tag 1."})
     return out
 

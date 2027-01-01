@@ -1,6 +1,16 @@
 {
- "goldens": ["tests/fixtures/aac/adts/pce-6-1.report.json"],
+ "goldens": [
+  "tests/fixtures/aac/adts/coupling-element-tags-pce.report.json",
+  "tests/fixtures/aac/adts/coupling-shared-list-pce.report.json",
+  "tests/fixtures/aac/adts/coupling-silent-target-pce.report.json",
+  "tests/fixtures/aac/adts/coupling-targets-pce.report.json",
+  "tests/fixtures/aac/adts/pce.report.json",
+  "tests/fixtures/aac/adts/pce-6-1.report.json",
+  "tests/fixtures/aac/adts/ps-in-pce-multichannel.report.json",
+  "tests/fixtures/mp4/pce-5-1.report.json"
+ ],
  "changed": [
-  {"scope": "stream", "fields": ["channelLayout"], "reason": "A pair of a program config element's back list is back left and back right, also beside a back center (ISO/IEC 13818-7:2006 8.5.3.2, to which ISO/IEC 14496-3 4.5.1.2.1.2 refers); it was named side left and side right."}
+  {"scope": "stream", "fields": ["channelMode"], "reason": "A program config element's channel mode is its layout's common name, and N channels only where it has none."},
+  {"scope": "stream", "fields": ["channelLayout"], "goldens": ["tests/fixtures/aac/adts/pce-6-1.report.json"], "reason": "A pair of a program config element's back list is back left and back right, also beside a back center (ISO/IEC 13818-7:2006 8.5.3.2, to which ISO/IEC 14496-3 4.5.1.2.1.2 refers); it was named side left and side right."}
  ]
 }

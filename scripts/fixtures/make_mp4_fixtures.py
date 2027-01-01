@@ -166,7 +166,7 @@ def he_aac_configs():
               asc(2, 22050, 1, sbr=True, signaling="hierarchical", extension_rate=44100), "mono", "HE-AAC", 22050, 1, "Mono",
               output_rate=44100, frame=2048, findings=[["aac.sbr-signaled-without-payload", "holds an SBR payload"]], faad="LC AAC", ffprobe_channels=2, faad_channels=2),
         plain("pce-5-1", "AAC LC 5.1 at 48000 Hz whose channel configuration 0 leaves the layout to a program config element in the configuration.",
-              asc(2, 48000, 0, pce=pce_5_1), "5.1", "AAC LC", 48000, 6, "6 channels", samples=units("5.1", 20),
+              asc(2, 48000, 0, pce=pce_5_1), "5.1", "AAC LC", 48000, 6, "5.1", samples=units("5.1", 20),
               fields={ASC + "/Channel Configuration": "0 (defined in a program config element)", ASC + "/Program Config Element": "6 channels",
                                            ASC + "/Program Config Element/Front Channel Elements": "2"}, faad="LC AAC", faad_channels=0),
     ]
@@ -242,7 +242,7 @@ def channel_layouts():
               skip={"faad": "faad 2.11.2 decodes no raw data block of a channel configuration 11 file and prints nothing (observed as a black box).", "faad_trace": "faad 2.11.2 decodes no raw data block of a channel configuration 11 file and prints nothing (observed as a black box)."}),
         *[with_layout(FFPROBE_6_1, plain(f"{kind}-pce-6-1", "AAC LC 6.1 whose program config element holds the surround pair in the back list, so that the pair is back left and back right, "
                 f"with {box_text}, which names the pair beside the back center side left and side right: with a back center and one pair, both are the same pair, and no "
-                "finding follows.", asc(2, 44100, 0, pce=pce_6_1), "6.1", lc, 44100, 7, "7 channels", samples=units("6.1", 20), findings=[], extra=[box],
+                "finding follows.", asc(2, 44100, 0, pce=pce_6_1), "6.1", lc, 44100, 7, "6.1", samples=units("6.1", 20), findings=[], extra=[box],
                 fields={path: AAC_6_1, ASC + "/Program Config Element": "7 channels"}, faad="LC AAC", faad_channels=0, skip=skip))
           for kind, box_text, box, path, skip in (
               ("chan", "a chan atom of Core Audio's tag AAC_6_1", chan(TAG_AAC_6_1), CHAN, None),
@@ -1904,7 +1904,7 @@ def adts_fixtures():
 
     data, rows = concat([adts_frame([pce_block()], rate=48000, channels=0) for _ in range(12)])
     add("pce", "Channel configuration 0: every raw data block starts with a program config element for 5.1.", data, rows,
-        [stream("AAC LC", 48000, 6, "6 channels", 12 * 1024, vbr=True)], [],
+        [stream("AAC LC", 48000, 6, "5.1", 12 * 1024, vbr=True)], [],
         {"ADTS/Frame/Raw Data Block": "PCE, SCE, CPE, CPE, LFE", "ADTS/Frame/Channel Configuration": "0 (defined in a program config element)"})
 
     # ADIF: the header with one program config element, then raw data blocks with nothing between them.
