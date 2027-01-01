@@ -54,7 +54,6 @@ import fdk_tool
 from crosscheck_mp4_fixtures import ffprobe_packets, mp4box_boxes, mp4box_fields, mp4box_sample_sizes, with_unlisted
 import joint_stereo
 from make_usac_fixtures import speech
-from mp4_boxes import sync_marks
 
 ROOT = pathlib.Path(__file__).resolve().parents[2] / "tests" / "fixtures"
 OUT = ROOT / "aac"
@@ -69,6 +68,8 @@ FAAC_2_0 = "FAAC 2.0.0"
 # differ from the defaults; the tag is the version's source, so it does not change with the build (faac_tool.py).
 FAAC_3_0 = "FAAC 3.0.0 (faac-3.0)"
 FAAC_3_2 = "FAAC 3.2.0 (faac-3.2)"
+# FAAC 3.2 writes no stss box, which makes every access unit a sync sample (ISO/IEC 14496-12 8.6.2), the dependent ones too.
+FAAC_NO_STSS = ["aac.usac-sync-sample-dependent", "track without an stss box"]
 FAAC_XHE = {"skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
                      "faad": "faad2 2.11 does not read USAC configurations."}}
 LAVC = "FFmpeg (Lavc60.31.102)"
@@ -310,13 +311,13 @@ FIXTURES = [
      [stream("AAC LC", 44100, 8, "7.1", 1024, True, None, "LC", layout=["front center", "front left", "front right", "side left", "side right", "back left", "back right", "LFE"])], {}, [], {"faad": "adts"}),
     ("faac-3.2-xhe-8khz", ".m4a", ["{faac 3.2-usac}", "--profile", "xhe-aac", "-b", "32", "--rate", "8000", "-o", "{out}", "{mix}"],
      [stream("Extended HE-AAC (USAC)", 8000, 2, "Joint stereo", 1024, True, None, writer=(FAAC_3_2 + ", ABR 32kbps, 44100Hz->8000Hz, cutoff 4000Hz, xHE", "Low"))], {ASC + "/Audio Object Type": "42 (USAC)"},
-     [MOOV_AFTER, ["mp4.duration-mismatch", "tkhd box of track 1"]], FAAC_XHE),
+     [MOOV_AFTER, ["mp4.duration-mismatch", "tkhd box of track 1"], FAAC_NO_STSS], FAAC_XHE),
     ("faac-3.2-xhe-speech", ".m4a", ["{faac 3.2-usac}", "--profile", "xhe-aac", "-b", "24", "-o", "{out}", "{speech}"],
      [stream("Extended HE-AAC (USAC)", 16000, 1, "Mono", 1024, True, None, writer=(FAAC_3_2 + ", ABR 24kbps, 16000Hz, cutoff 8000Hz, xHE", "Low"))], {ASC + "/Audio Object Type": "42 (USAC)"},
-     [MOOV_AFTER, ["mp4.duration-mismatch", "tkhd box of track 1"]], FAAC_XHE),
+     [MOOV_AFTER, ["mp4.duration-mismatch", "tkhd box of track 1"], FAAC_NO_STSS], FAAC_XHE),
     ("faac-3.2-xhe-drc", ".m4a", ["{faac 3.2-usac}", "--profile", "xhe-aac", "-b", "32", "--drc", "music", "-o", "{out}", "{mix}"],
      [stream("Extended HE-AAC (USAC)", 44100, 2, "Joint stereo", 2048, True, None, writer=(FAAC_3_2 + ", ABR 32kbps, 44100Hz, cutoff 7019Hz, xHE, drc music (ref -17.98 LUFS)", "Low"))], {ASC + "/Audio Object Type": "42 (USAC)"},
-     [MOOV_AFTER, ["mp4.duration-mismatch", "tkhd box of track 1"]], FAAC_XHE),
+     [MOOV_AFTER, ["mp4.duration-mismatch", "tkhd box of track 1"], FAAC_NO_STSS], FAAC_XHE),
     ("ffmpeg-fast", ".aac", ["ffmpeg", "-v", "error", "-y", "-i", "{mix}", "-c:a", "aac", "-b:a", "64k", "-aac_coder", "fast", "{out}"],
      [stream("AAC LC", 44100, 2, "Stereo", 1024, True, (LAVC, "High"), "LC")], {}, [], {"faad": "adts"}),
     ("ffmpeg-no-tools", ".aac", ["ffmpeg", "-v", "error", "-y", "-i", "{mix}", "-c:a", "aac", "-b:a", "64k", "-aac_tns", "0", "-aac_pns", "0", "-aac_is", "0",
@@ -944,7 +945,7 @@ def rewrite_manifests(names, entries_only):
         manifest = manifest_for(name, path, command, streams, fields, findings, check, None, old if entries_only else None)
         if "fdk_crc_errors" in old:
             manifest["fdk_crc_errors"] = old["fdk_crc_errors"]
-        manifest_path.write_text(json.dumps(joint_stereo.apply(manifest_path, sync_marks(path.read_bytes(), manifest)), indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+        manifest_path.write_text(json.dumps(joint_stereo.apply(manifest_path, manifest), indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
 def main(names):
@@ -998,7 +999,7 @@ def main(names):
             path.unlink(missing_ok=True)
             run(command, values, library)
             manifest = manifest_for(name, path, command, streams, fields, findings, check, values)
-            (OUT / (name + ".expected.json")).write_text(json.dumps(joint_stereo.apply(path, sync_marks(path.read_bytes(), manifest)), indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+            (OUT / (name + ".expected.json")).write_text(json.dumps(joint_stereo.apply(path, manifest), indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
             print(f"{path.name}: {len(manifest['units'])} access units")
     for tool in (fdkaac and fdkaac.parents[1], exhale and exhale.parents[1], *(binary.parent for binary in faacs.values())):
         if tool:

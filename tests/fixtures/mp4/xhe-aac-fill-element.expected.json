@@ -1,6 +1,6 @@
 {
  "description": "Extended HE-AAC with exhale's layout but for a fill element after the channel pair element, as Fraunhofer's demonstration files and libxaac write: no encoder is named.",
- "length": 981,
+ "length": 1009,
  "format": "MP4",
  "boxes": [
   [
@@ -11,7 +11,7 @@
   [
    "moov",
    24,
-   709
+   737
   ],
   [
    "moov/mvhd",
@@ -21,7 +21,7 @@
   [
    "moov/trak",
    140,
-   593
+   621
   ],
   [
    "moov/trak/tkhd",
@@ -31,7 +31,7 @@
   [
    "moov/trak/mdia",
    240,
-   493
+   521
   ],
   [
    "moov/trak/mdia/mdhd",
@@ -46,7 +46,7 @@
   [
    "moov/trak/mdia/minf",
    325,
-   408
+   436
   ],
   [
    "moov/trak/mdia/minf/smhd",
@@ -71,7 +71,7 @@
   [
    "moov/trak/mdia/minf/stbl",
    385,
-   348
+   376
   ],
   [
    "moov/trak/mdia/minf/stbl/stsd",
@@ -109,8 +109,13 @@
    28
   ],
   [
-   "mdat",
+   "moov/trak/mdia/minf/stbl/stss",
    733,
+   28
+  ],
+  [
+   "mdat",
+   761,
    248
   ]
  ],
@@ -130,123 +135,123 @@
  ],
  "units": [
   [
-   741,
+   769,
    8
   ],
   [
-   749,
+   777,
    8
   ],
   [
-   757,
+   785,
    8
   ],
   [
-   765,
+   793,
    8
   ],
   [
-   773,
+   801,
    8
   ],
   [
-   781,
+   809,
    8
   ],
   [
-   789,
+   817,
    8
   ],
   [
-   797,
+   825,
    8
   ],
   [
-   805,
+   833,
    8
   ],
   [
-   813,
+   841,
    8
   ],
   [
-   821,
+   849,
    8
   ],
   [
-   829,
+   857,
    8
   ],
   [
-   837,
+   865,
    8
   ],
   [
-   845,
+   873,
    8
   ],
   [
-   853,
+   881,
    8
   ],
   [
-   861,
+   889,
    8
   ],
   [
-   869,
+   897,
    8
   ],
   [
-   877,
+   905,
    8
   ],
   [
-   885,
+   913,
    8
   ],
   [
-   893,
+   921,
    8
   ],
   [
-   901,
+   929,
    8
   ],
   [
-   909,
+   937,
    8
   ],
   [
-   917,
+   945,
    8
   ],
   [
-   925,
+   953,
    8
   ],
   [
-   933,
+   961,
    8
   ],
   [
-   941,
+   969,
    8
   ],
   [
-   949,
+   977,
    8
   ],
   [
-   957,
+   985,
    8
   ],
   [
-   965,
+   993,
    8
   ],
   [
-   973,
+   1001,
    8
   ]
  ],
@@ -256,12 +261,7 @@
   "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/DecoderSpecificInfo/AudioSpecificConfig/UsacConfig/UsacDecoderConfig/Element[1]": "CPE",
   "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/DecoderSpecificInfo/AudioSpecificConfig/UsacConfig/UsacConfigExtension/Extension Type": "2 (loudness info)"
  },
- "findings": [
-  [
-   "aac.usac-sync-sample-dependent",
-   "in a track without an stss box"
-  ]
- ],
+ "findings": [],
  "crosscheck": {
   "ffprobe": false,
   "mp4box": true,

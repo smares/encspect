@@ -1,6 +1,6 @@
 {
  "description": "Extended HE-AAC with 2:1 SBR whose channel pair element uses MPEG Surround 2-1-2 with residual coding: its Mps212Config is read and the fill element after it too. No encoder is named.",
- "length": 1126,
+ "length": 1154,
  "format": "MP4",
  "boxes": [
   [
@@ -11,7 +11,7 @@
   [
    "moov",
    24,
-   704
+   732
   ],
   [
    "moov/mvhd",
@@ -21,7 +21,7 @@
   [
    "moov/trak",
    140,
-   588
+   616
   ],
   [
    "moov/trak/tkhd",
@@ -31,7 +31,7 @@
   [
    "moov/trak/mdia",
    240,
-   488
+   516
   ],
   [
    "moov/trak/mdia/mdhd",
@@ -46,7 +46,7 @@
   [
    "moov/trak/mdia/minf",
    325,
-   403
+   431
   ],
   [
    "moov/trak/mdia/minf/smhd",
@@ -71,7 +71,7 @@
   [
    "moov/trak/mdia/minf/stbl",
    385,
-   343
+   371
   ],
   [
    "moov/trak/mdia/minf/stbl/stsd",
@@ -109,8 +109,13 @@
    28
   ],
   [
-   "mdat",
+   "moov/trak/mdia/minf/stbl/stss",
    728,
+   28
+  ],
+  [
+   "mdat",
+   756,
    398
   ]
  ],
@@ -130,123 +135,123 @@
  ],
  "units": [
   [
-   736,
+   764,
    13
   ],
   [
-   749,
+   777,
    13
   ],
   [
-   762,
+   790,
    13
   ],
   [
-   775,
+   803,
    13
   ],
   [
-   788,
+   816,
    13
   ],
   [
-   801,
+   829,
    13
   ],
   [
-   814,
+   842,
    13
   ],
   [
-   827,
+   855,
    13
   ],
   [
-   840,
+   868,
    13
   ],
   [
-   853,
+   881,
    13
   ],
   [
-   866,
+   894,
    13
   ],
   [
-   879,
+   907,
    13
   ],
   [
-   892,
+   920,
    13
   ],
   [
-   905,
+   933,
    13
   ],
   [
-   918,
+   946,
    13
   ],
   [
-   931,
+   959,
    13
   ],
   [
-   944,
+   972,
    13
   ],
   [
-   957,
+   985,
    13
   ],
   [
-   970,
+   998,
    13
   ],
   [
-   983,
+   1011,
    13
   ],
   [
-   996,
+   1024,
    13
   ],
   [
-   1009,
+   1037,
    13
   ],
   [
-   1022,
+   1050,
    13
   ],
   [
-   1035,
+   1063,
    13
   ],
   [
-   1048,
+   1076,
    13
   ],
   [
-   1061,
+   1089,
    13
   ],
   [
-   1074,
+   1102,
    13
   ],
   [
-   1087,
+   1115,
    13
   ],
   [
-   1100,
+   1128,
    13
   ],
   [
-   1113,
+   1141,
    13
   ]
  ],
@@ -262,12 +267,7 @@
   "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/DecoderSpecificInfo/AudioSpecificConfig/UsacConfig/UsacDecoderConfig/Element[2]/Extension Element Type": "0 (fill)",
   "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/DecoderSpecificInfo/AudioSpecificConfig/UsacConfig/HasConfigExtension": "false"
  },
- "findings": [
-  [
-   "aac.usac-sync-sample-dependent",
-   "in a track without an stss box"
-  ]
- ],
+ "findings": [],
  "crosscheck": {
   "ffprobe": false,
   "mp4box": true,

@@ -19,7 +19,6 @@ import tempfile
 import ffmpeg91_tool
 import make_external_aac_fixtures as external
 import make_usac_fixtures
-from mp4_boxes import sync_marks
 import joint_stereo
 
 OUT = external.OUT
@@ -127,7 +126,7 @@ def switched_manifest(name):
     manifest["description"] = (f"FFmpeg 9.1: the first {SWITCH_UNIT} access units of {first}, then units {SWITCH_UNIT} to {SWITCH_UNIT + 5} (numbers count from 0) of {second}, both on {SIGNALS['mix1-48000-10.wav']}, "
                                "in an MP4 of our own (make_ffmpeg91_aac_fixtures.py): a change of bitrate at a random access point, whose audio pre-roll element, as the encoder wrote it, states the new "
                                "configuration with applyCrossfade 1.")
-    (OUT / f"{name}.expected.json").write_text(json.dumps(joint_stereo.apply(path, sync_marks(path.read_bytes(), manifest)), indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    (OUT / f"{name}.expected.json").write_text(json.dumps(joint_stereo.apply(path, manifest), indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     pins = {pin[0]: pin[1] for pin in ffmpeg91_tool.sources()}
     provenance = {
         "description": manifest["description"],
@@ -153,7 +152,7 @@ def write_manifest(entry):
     check = {"faad": faad} if faad else {}
     manifest = external.manifest_for(name, path, command, streams, fields, findings, check, None)
     manifest["description"] = f"FFmpeg 9.1: {' '.join(command)} on {SIGNALS[signal]} (make_ffmpeg91_aac_fixtures.py)."
-    (OUT / (name + ".expected.json")).write_text(json.dumps(joint_stereo.apply(path, sync_marks(path.read_bytes(), manifest)), indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    (OUT / (name + ".expected.json")).write_text(json.dumps(joint_stereo.apply(path, manifest), indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     pins = {pin[0]: pin[1] for pin in ffmpeg91_tool.sources()}
     provenance = {
         "description": manifest["description"],

@@ -61,7 +61,7 @@ public sealed partial class Mp4Parser
         }
         else if (state.ParentType is "rinf" or "cinf" && state.CurrentEntry is { } wrapped)
         {
-            wrapped.WrappedFormat ??= node.Value.ToString();
+            wrapped.WrappedFormats.Add(node.Value.ToString()!);
         }
     }
 

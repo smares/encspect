@@ -34,7 +34,7 @@ Box by box:
   - QuickTime's sound sample descriptions of version 1 and 2, with their wave box, are read where the file is QuickTime's (without ftyp, or with the brand `qt  `) or the stsd box is of version 0 (QuickTime File Format, "Sound sample descriptions" for version 1; MediaInfo's File_Mpeg4_Elements.cpp reads version 2).
   - ISO/IEC 14496-12's own version 1 keeps version 0's layout.
 - **Sample groups of audio pre-roll and roll** (ISO/IEC 14496-12 8.9): the samples of a group are the runs of `sbgp`, or of the compact box `csgp` (8.9.5), whose patterns are read and whose first 32 indexes are listed; a sample in no run is in the group `sgpd`'s default group description index names (version 2 or later).
-- **Sync samples** (8.6.2): a track without an `stss` box has every sample of its sample table as a sync sample. The codec's checks see them, so an Extended HE-AAC file that FAAC or a muxer wrote without the box, with access units that need the ones before them, is `aac.usac-sync-sample-dependent`. Samples of fragments take their flags.
+- **Sync samples** (8.6.2): a track without an `stss` box has every sample of its sample table as a sync sample. The codec's checks see them, so an Extended HE-AAC file that FAAC 3.2 wrote without the box, with access units that need the ones before them, is `aac.usac-sync-sample-dependent`. Samples of fragments take their flags.
 - **Fragments:** mvex, mehd, trex, moof, mfhd, traf, tfhd, tfdt, trun, sidx, mfra, tfra and mfro.
 - **Metadata boxes:** udta with QuickTime's international text atoms, meta (a full box, or QuickTime's plain container), keys, ilst, ID32, Nero's chpl and Nero's tags box, and the loudness box `ludt` with `tlou` and `alou`.
 

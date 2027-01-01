@@ -410,17 +410,11 @@ def elst(edits, version=0, flags=0):
     return box("edts", b"", fullbox("elst", version, flags, u32(len(edits)) + body))
 
 
-def sync_marks(data, manifest):
-    """Adds the finding an Extended HE-AAC file gets whose track has no stss box, which makes every sample a sync sample (ISO/IEC 14496-12 8.6.2), while an access unit that
-    starts with usacIndependencyFlag 0, its first bit, needs the ones before it. Where a manifest gives the units' sizes only, a stream of more than one is taken to have
-    such a unit, as the encoders' streams do."""
-    findings, units = manifest["findings"], manifest.get("units", [])
-    is_dependent = (any(offset < len(data) and not data[offset] & 0x80 for offset, _ in units if offset is not None)
-                    or len(units) > 1 and units[0][0] is None)
-    if (any(s["codec"].startswith("Extended HE-AAC") for s in manifest.get("streams", [])) and b"stss" not in data and b"moof" not in data and is_dependent
-            and not any(f[0] == "aac.usac-sync-sample-dependent" for f in findings)):
-        manifest["findings"] = [*findings, ["aac.usac-sync-sample-dependent", "in a track without an stss box"]]
-    return manifest
+def sync_table(samples):
+    """The stss box a writer gives Extended HE-AAC: the access units that start with usacIndependencyFlag 1, their first bit; no box where all do, which ISO/IEC 14496-12 8.6.2 reads
+    as every sample being a sync sample. Returns the boxes for a track's extra."""
+    listed = [number for number, sample in enumerate(samples, 1) if sample[:1] >= b"\x80"]
+    return [] if len(listed) == len(samples) else [fullbox("stss", 0, 0, u32(len(listed)) + b"".join(u32(number) for number in listed))]
 
 
 def sgpd_roll(distance, grouping=b"roll"):

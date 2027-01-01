@@ -11,7 +11,7 @@
    "-rap:1000"
   ]
  },
- "length": 5790,
+ "length": 5810,
  "format": "MP4",
  "boxes": [
   [
@@ -22,7 +22,7 @@
   [
    "moov",
    null,
-   615
+   635
   ],
   [
    "moov/mvhd",
@@ -32,7 +32,7 @@
   [
    "moov/trak",
    null,
-   499
+   519
   ],
   [
    "moov/trak/tkhd",
@@ -42,7 +42,7 @@
   [
    "moov/trak/mdia",
    null,
-   399
+   419
   ],
   [
    "moov/trak/mdia/mdhd",
@@ -57,7 +57,7 @@
   [
    "moov/trak/mdia/minf",
    null,
-   314
+   334
   ],
   [
    "moov/trak/mdia/minf/smhd",
@@ -82,7 +82,7 @@
   [
    "moov/trak/mdia/minf/stbl",
    null,
-   254
+   274
   ],
   [
    "moov/trak/mdia/minf/stbl/stsd",
@@ -103,6 +103,11 @@
    "moov/trak/mdia/minf/stbl/stts",
    null,
    24
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stss",
+   null,
+   20
   ],
   [
    "moov/trak/mdia/minf/stbl/stsc",
@@ -187,10 +192,6 @@
   [
    "aac.usac-preroll-unit-invalid",
    "an audio pre-roll element whose access unit breaks the syntax"
-  ],
-  [
-   "aac.usac-sync-sample-dependent",
-   "in a track without an stss box"
   ]
  ],
  "crosscheck": {

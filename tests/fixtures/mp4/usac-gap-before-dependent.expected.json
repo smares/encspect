@@ -1,6 +1,6 @@
 {
  "description": "Extended HE-AAC whose third access unit lies outside the file, so that the dependent unit after it follows a gap and has no arithmetic coder context to be read with.",
- "length": 655,
+ "length": 675,
  "format": "MP4",
  "boxes": [
   [
@@ -11,7 +11,7 @@
   [
    "moov",
    28,
-   604
+   624
   ],
   [
    "moov/mvhd",
@@ -21,7 +21,7 @@
   [
    "moov/trak",
    144,
-   488
+   508
   ],
   [
    "moov/trak/tkhd",
@@ -31,7 +31,7 @@
   [
    "moov/trak/mdia",
    244,
-   388
+   408
   ],
   [
    "moov/trak/mdia/mdhd",
@@ -46,7 +46,7 @@
   [
    "moov/trak/mdia/minf",
    329,
-   303
+   323
   ],
   [
    "moov/trak/mdia/minf/smhd",
@@ -71,7 +71,7 @@
   [
    "moov/trak/mdia/minf/stbl",
    389,
-   243
+   263
   ],
   [
    "moov/trak/mdia/minf/stbl/stsd",
@@ -109,8 +109,13 @@
    36
   ],
   [
-   "mdat",
+   "moov/trak/mdia/minf/stbl/stss",
    632,
+   20
+  ],
+  [
+   "mdat",
+   652,
    23
   ]
  ],
@@ -130,19 +135,19 @@
  ],
  "units": [
   [
-   640,
+   660,
    3
   ],
   [
-   643,
+   663,
    3
   ],
   [
-   649,
+   669,
    3
   ],
   [
-   652,
+   672,
    3
   ]
  ],
@@ -155,10 +160,6 @@
   [
    "aac.usac-dependent-without-context",
    "is not independent but follows no unit"
-  ],
-  [
-   "aac.usac-sync-sample-dependent",
-   "in a track without an stss box"
   ]
  ],
  "crosscheck": {

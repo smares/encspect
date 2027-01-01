@@ -40,7 +40,7 @@ import zlib
 import joint_stereo
 from mp4_boxes import (
     Bits, Box, Track, asc, box, chan, chnl, chnl_v1, dmix, cpe, data_atom, dinf, elng, entity_group, kind, labl, elst, esds, freeform, fullbox, ftyp, hdlr, ilst_meta, interleave, item, mdhd, meta_hdlr, movie, mp4a,
-    mvhd, pce_5_1, pce_6_1, raw_data_block, rate_index, frma, schm, sbgp, sync_marks, sgpd_roll, stco, stsc, stsd, stsz, stts, text_item, tkhd, u8, u16, u32, u64, udta, units, write,
+    mvhd, pce_5_1, pce_6_1, raw_data_block, rate_index, frma, schm, sinf, tenc, sbgp, sgpd_roll, sync_table, stco, stsc, stsd, stsz, stts, text_item, tkhd, u8, u16, u32, u64, udta, units, write,
 )
 
 ROOT = pathlib.Path(__file__).resolve().parents[2] / "tests" / "fixtures"
@@ -353,7 +353,8 @@ def xhe():
         "units": unit_list(offsets[0], samples, 10),
         "fields": {ASC + "/Audio Object Type": "42 (USAC)", ASC + "/UsacConfig/Core SBR Frame Length Index": "3 (1024 core samples, 2:1 SBR, 2048 output samples)",
                    ASC + "/UsacConfig/UsacDecoderConfig": "1 element", ASC + "/UsacConfig/UsacDecoderConfig/Element": "CPE"},
-        "findings": [],
+        # The one Extended HE-AAC file of these muxers kept without an stss box, as FAAC 3.2's are.
+        "findings": [["aac.usac-sync-sample-dependent", "track without an stss box"]],
         "crosscheck": {"ffprobe": False, "mp4box": True, "mp4box_samples": True, "faad": None,
                        "skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
                                 "faad": "faad2 2.11 does not read USAC configurations (it fails to open the file)."}},
@@ -402,7 +403,7 @@ def xhe_layouts():
     ]:
         config = usac_layout_config(fill_element)
         samples = silent_usac_units(30, 8, 8)
-        track = Track(1, samples, 44100, 2, aac_entry(config, 44100, 2))
+        track = Track(1, samples, 44100, 2, aac_entry(config, 44100, 2), extra=sync_table(samples))
         extra = [udta(ilst_meta(text_item(b"\xa9too", tool)))] if tool else []
         data, records, offsets = movie([track], ftyp_box=ftyp(b"mp42", 0, (b"mp42", b"isom")), moov_extra=extra)
         elements = ASC + "/UsacConfig/UsacDecoderConfig"
@@ -454,7 +455,7 @@ def xhe_mps212(index=2, variant=None):
     samples = silent_usac_units(30, independent_length, dependent_length, default_header_bit=64)
     if variant == 'tes':
         samples = [set_bit(set_bit(unit, TES_BIT), TES_BIT + 2) for unit in samples]
-    track = Track(1, samples, 44100, 2, aac_entry(config, 44100, 2), durations=[2048] * 30)
+    track = Track(1, samples, 44100, 2, aac_entry(config, 44100, 2), durations=[2048] * 30, extra=sync_table(samples))
     data, records, offsets = movie([track], ftyp_box=ftyp(b"mp42", 0, (b"mp42", b"isom")))
     pair = ASC + "/UsacConfig/UsacDecoderConfig/Element[1]"
     mps = pair + "/Mps212Config"
@@ -1003,7 +1004,7 @@ def route_fixtures():
     out.append(("chnl-v1-codec-order-pcm", data, {
         "description": "16-bit PCM of six channels with a chnl box of version 1 that gives ChannelConfiguration 6 in the codec's default order, so no channel layout is stated for the stream, and a dmix box of "
         "version 0, whose coefficients are shown as codes.",
-        "length": len(data), "format": "MP4", "boxes": boxes_of(records, len(data)), "streams": [stream("PCM", 8000, 6, "6 channels", 100)], "units": [],
+        "length": len(data), "format": "MP4", "boxes": boxes_of(records, len(data)), "streams": [{**stream("PCM", 8000, 6, "Multichannel", 100), "channel_layout": []}], "units": [],
         "fields": {"MP4/moov/trak/mdia/minf/stbl/stsd/ipcm/dmix/Downmix/Coefficients": "channel 1: code 0, code 15, code 6, code 10, code 15, code 0"}, "findings": [],
         "crosscheck": {"ffprobe": False, "mp4box": False, "faad": None, "skip": {
             "faad": "faad2 reads AAC only.", "ffprobe": "FFmpeg 8.0.1 does not open a file with a chnl box of version 1.", "mp4box": "MP4Box 2.2 does not know the dmix box, so its box list lacks it."}}}))
@@ -2112,6 +2113,27 @@ def track_labels():
         "boxes": boxes_of(records, len(data)), "streams": two()[:1], "units": unit_list(offsets[0], samples, 10), "fields": {"MP4/moov/trak/tref/chap": "tracks 0, 2, 2"},
         "findings": [["mp4.track-reference-invalid", "names track ID 0 or one track twice"]], "crosscheck": SKIP_ALL}))
 
+    # Apple's QuickTime File Format allows track ID 0 for an empty reference.
+    data, records, offsets = movie([Track(1, samples, 44100, 2, aac_entry(lc, 44100, 2), after_mdia=[box("tref", b"", box("chap", u32(0) + u32(2)))])], ftyp_box=ftyp(b"qt  ", 0, (b"qt  ",)))
+    out.append(("track-reference-empty-quicktime", data, {
+        "description": "A QuickTime file with a track reference whose first entry is track ID 0, an empty reference (Apple's QuickTime File Format): no finding.", "length": len(data), "format": "MP4",
+        "boxes": boxes_of(records, len(data)), "streams": two()[:1], "units": unit_list(offsets[0], samples, 10), "fields": {"MP4/moov/trak/tref/chap": "tracks 0, 2"},
+        "findings": [], "crosscheck": SKIP_ALL}))
+
+    # Restriction together with encryption, in both orders (13.5.2, 13.6.1): the format behind both is named, and the samples are encrypted.
+    protection = sinf(frma(b"mp4a"), schm(b"cenc"), box("schi", b"", tenc()))
+    for name, code, children, description in [
+        ("restricted-audio-under-encryption", b"enca", [sinf(frma(b"resa"), schm(b"cenc"), box("schi", b"", tenc())), box("rinf", b"", frma(b"mp4a"), schm(b"test"))],
+         "An encrypted audio sample entry over a restricted one over mp4a: the stream is MPEG-4 audio, and its encrypted samples are not read."),
+        ("encrypted-audio-under-restriction", b"resa", [box("rinf", b"", frma(b"enca"), schm(b"test")), protection],
+         "A restricted audio sample entry over an encrypted one over mp4a: the stream is MPEG-4 audio, and its encrypted samples are not read."),
+    ]:
+        entry = mp4a(2, 44100, esds(0x40, lc), *children, format=code)
+        data, records, offsets = movie([Track(1, samples, 44100, 2, entry)])
+        out.append((name, data, {
+            "description": description, "length": len(data), "format": "MP4", "boxes": boxes_of(records, len(data)), "streams": [{**two()[0], "protection": {"scheme": "Common Encryption, AES-CTR (cenc)", "is_encrypted": True, "systems": []}}], "units": [], "fields": {},
+            "findings": [["mp4.restricted-entry", "Its samples are encrypted and not read"], ["mp4.samples-encrypted", ""]], "crosscheck": SKIP_ALL}))
+
     for name, code, children, findings, description, read in [
         ("restricted-audio", b"resa", [box("rinf", b"", frma(b"mp4a"), schm(b"test"))], [["mp4.restricted-entry", "is restricted (resa"]],
          "A restricted audio sample entry over mp4a, with a rinf box of a made-up scheme: its samples are analyzed as MPEG-4 audio.", True),
@@ -2324,7 +2346,7 @@ def write_fixture(directory, name, data, manifest):
         path = directory / (name + ".mov")
     path.write_bytes(data)
     stem = path.with_suffix("")
-    (stem.parent / (stem.name + ".expected.json")).write_text(json.dumps(joint_stereo.apply(path, sync_marks(data, manifest)), indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    (stem.parent / (stem.name + ".expected.json")).write_text(json.dumps(joint_stereo.apply(path, manifest), indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
 def main():

@@ -11,7 +11,7 @@
    "-nf:1"
   ]
  },
- "length": 29555,
+ "length": 29587,
  "format": "MP4",
  "boxes": [
   [
@@ -22,7 +22,7 @@
   [
    "moov",
    null,
-   793
+   825
   ],
   [
    "moov/mvhd",
@@ -32,7 +32,7 @@
   [
    "moov/trak",
    null,
-   677
+   709
   ],
   [
    "moov/trak/tkhd",
@@ -42,7 +42,7 @@
   [
    "moov/trak/mdia",
    null,
-   577
+   609
   ],
   [
    "moov/trak/mdia/mdhd",
@@ -57,7 +57,7 @@
   [
    "moov/trak/mdia/minf",
    null,
-   492
+   524
   ],
   [
    "moov/trak/mdia/minf/smhd",
@@ -82,7 +82,7 @@
   [
    "moov/trak/mdia/minf/stbl",
    null,
-   432
+   464
   ],
   [
    "moov/trak/mdia/minf/stbl/stsd",
@@ -103,6 +103,11 @@
    "moov/trak/mdia/minf/stbl/stts",
    null,
    24
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stss",
+   null,
+   32
   ],
   [
    "moov/trak/mdia/minf/stbl/stsc",
@@ -364,10 +369,6 @@
   [
    "aac.usac-preroll-config-differs",
    "an audio pre-roll element whose UsacConfig differs from the one the stream is read with"
-  ],
-  [
-   "aac.usac-sync-sample-dependent",
-   "in a track without an stss box"
   ]
  ],
  "crosscheck": {

@@ -10,7 +10,7 @@
    "-rap:1000"
   ]
  },
- "length": 38327,
+ "length": 38359,
  "format": "MP4",
  "boxes": [
   [
@@ -21,7 +21,7 @@
   [
    "moov",
    null,
-   861
+   893
   ],
   [
    "moov/mvhd",
@@ -31,7 +31,7 @@
   [
    "moov/trak",
    null,
-   745
+   777
   ],
   [
    "moov/trak/tkhd",
@@ -41,7 +41,7 @@
   [
    "moov/trak/mdia",
    null,
-   645
+   677
   ],
   [
    "moov/trak/mdia/mdhd",
@@ -56,7 +56,7 @@
   [
    "moov/trak/mdia/minf",
    null,
-   560
+   592
   ],
   [
    "moov/trak/mdia/minf/smhd",
@@ -81,7 +81,7 @@
   [
    "moov/trak/mdia/minf/stbl",
    null,
-   500
+   532
   ],
   [
    "moov/trak/mdia/minf/stbl/stsd",
@@ -102,6 +102,11 @@
    "moov/trak/mdia/minf/stbl/stts",
    null,
    24
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stss",
+   null,
+   32
   ],
   [
    "moov/trak/mdia/minf/stbl/stsc",
@@ -435,10 +440,6 @@
   [
    "aac.usac-short-fac-differs",
    "a linear prediction frame whose short_fac_flag does not match the window of the frame before"
-  ],
-  [
-   "aac.usac-sync-sample-dependent",
-   "in a track without an stss box"
   ]
  ],
  "crosscheck": {

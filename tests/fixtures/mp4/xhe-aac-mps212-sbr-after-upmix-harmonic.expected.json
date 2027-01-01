@@ -1,6 +1,6 @@
 {
  "description": "Hand-built, and kept only for the refusal: harmonic SBR in the configuration with stereoConfigIndex 3, which the decoder refuses because harmonic SBR after the MPEG Surround upmix is not defined by ISO/IEC 23003-3 (every unit codes sbrPatchingMode 0 and zero values). Hand-built units that code silence (every tool's values are zero bits); the decoder refuses the stream, so there is no output. Built by make_mp4_fixtures.py; no encoder is named.",
- "length": 1246,
+ "length": 1274,
  "format": "MP4",
  "boxes": [
   [
@@ -11,7 +11,7 @@
   [
    "moov",
    24,
-   704
+   732
   ],
   [
    "moov/mvhd",
@@ -21,7 +21,7 @@
   [
    "moov/trak",
    140,
-   588
+   616
   ],
   [
    "moov/trak/tkhd",
@@ -31,7 +31,7 @@
   [
    "moov/trak/mdia",
    240,
-   488
+   516
   ],
   [
    "moov/trak/mdia/mdhd",
@@ -46,7 +46,7 @@
   [
    "moov/trak/mdia/minf",
    325,
-   403
+   431
   ],
   [
    "moov/trak/mdia/minf/smhd",
@@ -71,7 +71,7 @@
   [
    "moov/trak/mdia/minf/stbl",
    385,
-   343
+   371
   ],
   [
    "moov/trak/mdia/minf/stbl/stsd",
@@ -109,8 +109,13 @@
    28
   ],
   [
-   "mdat",
+   "moov/trak/mdia/minf/stbl/stss",
    728,
+   28
+  ],
+  [
+   "mdat",
+   756,
    518
   ]
  ],
@@ -130,123 +135,123 @@
  ],
  "units": [
   [
-   736,
+   764,
    17
   ],
   [
-   753,
+   781,
    17
   ],
   [
-   770,
+   798,
    17
   ],
   [
-   787,
+   815,
    17
   ],
   [
-   804,
+   832,
    17
   ],
   [
-   821,
+   849,
    17
   ],
   [
-   838,
+   866,
    17
   ],
   [
-   855,
+   883,
    17
   ],
   [
-   872,
+   900,
    17
   ],
   [
-   889,
+   917,
    17
   ],
   [
-   906,
+   934,
    17
   ],
   [
-   923,
+   951,
    17
   ],
   [
-   940,
+   968,
    17
   ],
   [
-   957,
+   985,
    17
   ],
   [
-   974,
+   1002,
    17
   ],
   [
-   991,
+   1019,
    17
   ],
   [
-   1008,
+   1036,
    17
   ],
   [
-   1025,
+   1053,
    17
   ],
   [
-   1042,
+   1070,
    17
   ],
   [
-   1059,
+   1087,
    17
   ],
   [
-   1076,
+   1104,
    17
   ],
   [
-   1093,
+   1121,
    17
   ],
   [
-   1110,
+   1138,
    17
   ],
   [
-   1127,
+   1155,
    17
   ],
   [
-   1144,
+   1172,
    17
   ],
   [
-   1161,
+   1189,
    17
   ],
   [
-   1178,
+   1206,
    17
   ],
   [
-   1195,
+   1223,
    17
   ],
   [
-   1212,
+   1240,
    17
   ],
   [
-   1229,
+   1257,
    17
   ]
  ],
@@ -262,12 +267,7 @@
   "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/DecoderSpecificInfo/AudioSpecificConfig/UsacConfig/UsacDecoderConfig/Element[2]/Extension Element Type": "0 (fill)",
   "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/DecoderSpecificInfo/AudioSpecificConfig/UsacConfig/HasConfigExtension": "false"
  },
- "findings": [
-  [
-   "aac.usac-sync-sample-dependent",
-   "in a track without an stss box"
-  ]
- ],
+ "findings": [],
  "crosscheck": {
   "ffprobe": false,
   "mp4box": true,

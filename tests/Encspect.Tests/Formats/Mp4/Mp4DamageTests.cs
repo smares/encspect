@@ -108,6 +108,37 @@ public class Mp4DamageTests
     public void AChannelLayoutBoxOfVersionOneIsNotRead() =>
         Raised(File(stsd: FullBox("stsd", U32(1), AudioEntry(Box("chnl", [2, 0, 0, 0, 1, 2])))), "mp4.chnl-version-not-read", "chnl");
 
+    // The indices behind the listed ones are passed over where the runs are not kept: the next pattern's are still read from their place.
+    [Fact]
+    public void ALongPatternOfAnotherGroupingListsTheNextPatternsIndices()
+    {
+        // Two patterns, fields of 8 bits: 200 indices of 1, then 3 of 2.
+        byte[] csgp = Box("csgp", [0, 0, 0, 0x15], "abcd"u8.ToArray(), U32(2), [200, 200, 3, 3], [.. Enumerable.Repeat((byte)1, 200), 2, 2, 2]);
+
+        Report report = Analyze(File(stsd: FullBox("stsd", U32(1), Mp4Builder.AacEntry()), trakChildren: [], stz2: Mp4Builder.Join(Mp4Builder.Sizes([Unit.Length]), csgp)));
+
+        Node box = Assert.Single(WmaStandardStreams.FindAll(report.Root, "csgp"));
+        Assert.Equal("2 2 2", box.Children.Last(n => n.Name == "Pattern Indices").Value?.ToString());
+    }
+
+    // A row of downmix gains is long text, so the file's rows are limited however many boxes state them.
+    [Fact]
+    public void TheRowsOfDownmixGainsAreLimitedAcrossBoxes()
+    {
+        // One downmix to 127 channels from the entry's 2000, version 0: 127 rows of 2000 codes of 4 bits.
+        byte[] dmix = FullBox("dmix", [0, 127, 1], new byte[127 * 2000 / 2]);
+        byte[] entry = AudioEntry([.. Enumerable.Repeat(dmix, 20).SelectMany(b => b)]);
+        entry[24] = 2000 >> 8;
+        entry[25] = 2000 & 255;
+
+        Report report = Analyze(File(stsd: FullBox("stsd", U32(1), entry)));
+
+        Node[] rows = [.. WmaStandardStreams.FindAll(report.Root, "Coefficients")];
+        Assert.Equal(1000, rows.Length);
+        Assert.Equal((20 * 127) - 1000, WmaStandardStreams.FindAll(report.Root, "More Entries").Sum(n => n.Value?.AsInteger() ?? 0));
+        Assert.True(rows.Sum(n => n.Value?.ToString()?.Length ?? 0) < 4_000_000);
+    }
+
     // Every byte outside mdat, set to 0 and to 255: the sizes, counts, flags and strings of the sample groups, channel layout, downmix, data reference, label and restricted entry boxes.
     [Theory]
     [InlineData("usac-prol-csgp.m4a")]

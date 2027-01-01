@@ -7,7 +7,7 @@
    "xaac-lpd-random-access"
   ]
  },
- "length": 14053,
+ "length": 14073,
  "format": "MP4",
  "boxes": [
   [
@@ -18,7 +18,7 @@
   [
    "moov",
    null,
-   680
+   700
   ],
   [
    "moov/mvhd",
@@ -28,7 +28,7 @@
   [
    "moov/trak",
    null,
-   564
+   584
   ],
   [
    "moov/trak/tkhd",
@@ -38,7 +38,7 @@
   [
    "moov/trak/mdia",
    null,
-   464
+   484
   ],
   [
    "moov/trak/mdia/mdhd",
@@ -53,7 +53,7 @@
   [
    "moov/trak/mdia/minf",
    null,
-   379
+   399
   ],
   [
    "moov/trak/mdia/minf/smhd",
@@ -78,7 +78,7 @@
   [
    "moov/trak/mdia/minf/stbl",
    null,
-   319
+   339
   ],
   [
    "moov/trak/mdia/minf/stbl/stsd",
@@ -99,6 +99,11 @@
    "moov/trak/mdia/minf/stbl/stts",
    null,
    24
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stss",
+   null,
+   20
   ],
   [
    "moov/trak/mdia/minf/stbl/stsc",
@@ -243,12 +248,7 @@
   "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/Sample Size": "16 bits",
   "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/DecoderSpecificInfo/AudioSpecificConfig/Audio Object Type": "42 (USAC)"
  },
- "findings": [
-  [
-   "aac.usac-sync-sample-dependent",
-   "in a track without an stss box"
-  ]
- ],
+ "findings": [],
  "crosscheck": {
   "ffprobe": false,
   "mp4box": true,

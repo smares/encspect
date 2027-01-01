@@ -1,6 +1,6 @@
 {
  "description": "Extended HE-AAC with 2:1 SBR whose channel pair element uses MPEG Surround 2-1-2 with residual coding and stereoConfigIndex 3 (the SBR data of the pair follows the core and its high band is made after the upmix): its Mps212Config is read and the fill element after it too. Hand-built units that code silence (every tool's values are zero bits): the output is the SBR noise floor made after the upmix, about -87 dBFS, and the upmix sees zeros. Built by make_mp4_fixtures.py; no encoder is named.",
- "length": 1216,
+ "length": 1244,
  "format": "MP4",
  "boxes": [
   [
@@ -11,7 +11,7 @@
   [
    "moov",
    24,
-   704
+   732
   ],
   [
    "moov/mvhd",
@@ -21,7 +21,7 @@
   [
    "moov/trak",
    140,
-   588
+   616
   ],
   [
    "moov/trak/tkhd",
@@ -31,7 +31,7 @@
   [
    "moov/trak/mdia",
    240,
-   488
+   516
   ],
   [
    "moov/trak/mdia/mdhd",
@@ -46,7 +46,7 @@
   [
    "moov/trak/mdia/minf",
    325,
-   403
+   431
   ],
   [
    "moov/trak/mdia/minf/smhd",
@@ -71,7 +71,7 @@
   [
    "moov/trak/mdia/minf/stbl",
    385,
-   343
+   371
   ],
   [
    "moov/trak/mdia/minf/stbl/stsd",
@@ -109,8 +109,13 @@
    28
   ],
   [
-   "mdat",
+   "moov/trak/mdia/minf/stbl/stss",
    728,
+   28
+  ],
+  [
+   "mdat",
+   756,
    488
   ]
  ],
@@ -130,123 +135,123 @@
  ],
  "units": [
   [
-   736,
+   764,
    16
   ],
   [
-   752,
+   780,
    16
   ],
   [
-   768,
+   796,
    16
   ],
   [
-   784,
+   812,
    16
   ],
   [
-   800,
+   828,
    16
   ],
   [
-   816,
+   844,
    16
   ],
   [
-   832,
+   860,
    16
   ],
   [
-   848,
+   876,
    16
   ],
   [
-   864,
+   892,
    16
   ],
   [
-   880,
+   908,
    16
   ],
   [
-   896,
+   924,
    16
   ],
   [
-   912,
+   940,
    16
   ],
   [
-   928,
+   956,
    16
   ],
   [
-   944,
+   972,
    16
   ],
   [
-   960,
+   988,
    16
   ],
   [
-   976,
+   1004,
    16
   ],
   [
-   992,
+   1020,
    16
   ],
   [
-   1008,
+   1036,
    16
   ],
   [
-   1024,
+   1052,
    16
   ],
   [
-   1040,
+   1068,
    16
   ],
   [
-   1056,
+   1084,
    16
   ],
   [
-   1072,
+   1100,
    16
   ],
   [
-   1088,
+   1116,
    16
   ],
   [
-   1104,
+   1132,
    16
   ],
   [
-   1120,
+   1148,
    16
   ],
   [
-   1136,
+   1164,
    16
   ],
   [
-   1152,
+   1180,
    16
   ],
   [
-   1168,
+   1196,
    16
   ],
   [
-   1184,
+   1212,
    16
   ],
   [
-   1200,
+   1228,
    16
   ]
  ],
@@ -262,12 +267,7 @@
   "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/DecoderSpecificInfo/AudioSpecificConfig/UsacConfig/UsacDecoderConfig/Element[2]/Extension Element Type": "0 (fill)",
   "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/DecoderSpecificInfo/AudioSpecificConfig/UsacConfig/HasConfigExtension": "false"
  },
- "findings": [
-  [
-   "aac.usac-sync-sample-dependent",
-   "in a track without an stss box"
-  ]
- ],
+ "findings": [],
  "crosscheck": {
   "ffprobe": false,
   "mp4box": true,

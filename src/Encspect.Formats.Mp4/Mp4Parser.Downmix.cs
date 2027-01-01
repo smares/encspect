@@ -6,6 +6,9 @@ namespace Encspect.Formats.Mp4;
 // The downmix instructions of an audio sample entry (ISO/IEC 14496-12 12.2.5).
 public sealed partial class Mp4Parser
 {
+    // A base layout can have no more channels than chnl can count; only a sample entry's channel count reaches further.
+    private const int MaxListedGains = 255;
+
     // Tables 9, 10 and 11, in dB by code; minus infinity as double.NegativeInfinity.
     private static readonly double[] DownmixGains = [0, -0.5, -1, -1.5, -2, -2.5, -3, -3.5, -4, -4.5, -5, -5.5, -6, -7.5, -9, double.NegativeInfinity];
     private static readonly double[] DownmixLfeGains = [10, 6, 4.5, 3, 1.5, 0, -1.5, -3, -4.5, -6, -10, -15, -20, -30, -40, double.NegativeInfinity];
@@ -88,11 +91,25 @@ public sealed partial class Mp4Parser
             bool isUnknownLfe = version == 0 && speakers is null && baseChannels > 2;
             for (int output = 0; output < channels && baseChannels > 0; output++)
             {
+                // A row of gains is long text: the file's downmixes together list as many rows as a table lists entries.
+                if (state.ListedDownmixRows == MaxListedEntries)
+                {
+                    int left = channels - output;
+                    fields.Add(Node.FromBits("More Entries", at, position, position + (left * (long)baseChannels * size), NodeValue.Integer(left, "entries", "entry"), description: Explain.MoreEntries));
+                    break;
+                }
+
+                state.ListedDownmixRows++;
                 int first = position;
-                var gains = new string[baseChannels];
+                var gains = new string[Math.Min(baseChannels, MaxListedGains)];
                 for (int input = 0; input < baseChannels; input++)
                 {
                     int code = Read(size);
+                    if (input >= gains.Length)
+                    {
+                        continue;
+                    }
+
                     bool isLfe = speakers is not null && input < speakers.Count && speakers[input] is Speaker.LowFrequency or Speaker.LowFrequency2;
                     double gain = version == 1 ? DownmixGainsVersion1[code] : isLfe ? DownmixLfeGains[code] : DownmixGains[code];
                     gains[input] = isUnknownLfe ? $"code {code}"
@@ -100,7 +117,7 @@ public sealed partial class Mp4Parser
                         : gain.ToString("0.0", CultureInfo.InvariantCulture) + " dB";
                 }
 
-                fields.Add(Node.FromBits("Coefficients", at, first, position, $"channel {output + 1}: {string.Join(", ", gains)}", description: Explain.DownmixRow));
+                fields.Add(Node.FromBits("Coefficients", at, first, position, $"channel {output + 1}: {string.Join(", ", gains)}{(baseChannels > gains.Length ? ", ..." : "")}", description: Explain.DownmixRow));
             }
         }
 

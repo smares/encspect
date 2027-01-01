@@ -39,8 +39,7 @@ public class UsacDrcDamagedInputTests
     {
         Report report = Analyze(File_());
 
-        // The fixture's muxer writes no stss box, so its dependent units are reported.
-        Assert.Equal(["aac.usac-sync-sample-dependent"], report.Findings.Select(f => f.Code));
+        Assert.Empty(report.Findings);
         Assert.NotEmpty(FindAll(report.Root, "UniDrcGain"));
     }
 

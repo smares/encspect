@@ -10,13 +10,13 @@
       "name": "File",
       "value": "MP4",
       "offset": 0,
-      "length": 625,
+      "length": 645,
       "children": [
         {
           "name": "MP4",
           "value": "M4A (Apple audio)",
           "offset": 0,
-          "length": 625,
+          "length": 645,
           "children": [
             {
               "name": "ftyp",
@@ -73,11 +73,11 @@
               "name": "moov",
               "value": "Movie",
               "offset": 28,
-              "length": 580,
+              "length": 600,
               "children": [
                 {
                   "name": "Size",
-                  "value": 580,
+                  "value": 600,
                   "unit": "bytes",
                   "offset": 28,
                   "length": 4
@@ -175,11 +175,11 @@
                   "name": "trak",
                   "value": "Track",
                   "offset": 144,
-                  "length": 464,
+                  "length": 484,
                   "children": [
                     {
                       "name": "Size",
-                      "value": 464,
+                      "value": 484,
                       "unit": "bytes",
                       "offset": 144,
                       "length": 4
@@ -296,11 +296,11 @@
                       "name": "mdia",
                       "value": "Media",
                       "offset": 244,
-                      "length": 364,
+                      "length": 384,
                       "children": [
                         {
                           "name": "Size",
-                          "value": 364,
+                          "value": 384,
                           "unit": "bytes",
                           "offset": 244,
                           "length": 4
@@ -436,11 +436,11 @@
                           "name": "minf",
                           "value": "Media Information",
                           "offset": 329,
-                          "length": 279,
+                          "length": 299,
                           "children": [
                             {
                               "name": "Size",
-                              "value": 279,
+                              "value": 299,
                               "unit": "bytes",
                               "offset": 329,
                               "length": 4
@@ -593,11 +593,11 @@
                               "name": "stbl",
                               "value": "Sample Table",
                               "offset": 389,
-                              "length": 219,
+                              "length": 239,
                               "children": [
                                 {
                                   "name": "Size",
-                                  "value": 219,
+                                  "value": 239,
                                   "unit": "bytes",
                                   "offset": 389,
                                   "length": 4
@@ -1256,8 +1256,54 @@
                                     },
                                     {
                                       "name": "Chunk Offset",
-                                      "value": 616,
+                                      "value": 636,
                                       "offset": 604,
+                                      "length": 4
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "stss",
+                                  "value": 1,
+                                  "unit": "sync samples",
+                                  "offset": 608,
+                                  "length": 20,
+                                  "children": [
+                                    {
+                                      "name": "Size",
+                                      "value": 20,
+                                      "unit": "bytes",
+                                      "offset": 608,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Type",
+                                      "value": "stss",
+                                      "offset": 612,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Version",
+                                      "value": 0,
+                                      "offset": 616,
+                                      "length": 1
+                                    },
+                                    {
+                                      "name": "Flags",
+                                      "value": 0,
+                                      "offset": 617,
+                                      "length": 3
+                                    },
+                                    {
+                                      "name": "Entries",
+                                      "value": 1,
+                                      "offset": 620,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Sample Number",
+                                      "value": 2,
+                                      "offset": 624,
                                       "length": 4
                                     }
                                   ]
@@ -1272,21 +1318,21 @@
                       "name": "Gapless",
                       "kind": "Statistics",
                       "offset": 144,
-                      "length": 464,
+                      "length": 484,
                       "children": [
                         {
                           "name": "Container Duration",
                           "value": 0.06965986394557823,
                           "unit": "s",
                           "offset": 144,
-                          "length": 464
+                          "length": 484
                         },
                         {
                           "name": "Container Samples",
                           "value": 3072,
                           "unit": "samples",
                           "offset": 144,
-                          "length": 464
+                          "length": 484
                         }
                       ]
                     }
@@ -1297,34 +1343,34 @@
             {
               "name": "mdat",
               "value": "Media Data",
-              "offset": 608,
+              "offset": 628,
               "length": 17,
               "children": [
                 {
                   "name": "Size",
                   "value": 17,
                   "unit": "bytes",
-                  "offset": 608,
+                  "offset": 628,
                   "length": 4
                 },
                 {
                   "name": "Type",
                   "value": "mdat",
-                  "offset": 612,
+                  "offset": 632,
                   "length": 4
                 },
                 {
                   "name": "Data",
                   "value": 9,
                   "unit": "bytes",
-                  "offset": 616,
+                  "offset": 636,
                   "length": 9
                 },
                 {
                   "name": "Track 1 Samples",
                   "value": 3,
                   "unit": "samples",
-                  "offset": 616,
+                  "offset": 636,
                   "length": 9,
                   "children": [
                     {
@@ -1332,93 +1378,93 @@
                       "kind": "Stream",
                       "value": 3,
                       "unit": "access units",
-                      "offset": 616,
+                      "offset": 636,
                       "length": 9,
                       "children": [
                         {
                           "name": "Statistics",
                           "kind": "Statistics",
-                          "offset": 616,
+                          "offset": 636,
                           "length": 9,
                           "children": [
                             {
                               "name": "Access Units",
                               "value": 3,
                               "unit": "access units",
-                              "offset": 616,
+                              "offset": 636,
                               "length": 9
                             },
                             {
                               "name": "Samples",
                               "value": 3072,
                               "unit": "samples",
-                              "offset": 616,
+                              "offset": 636,
                               "length": 9
                             },
                             {
                               "name": "Lost Samples",
                               "value": 1024,
                               "unit": "samples",
-                              "offset": 616,
+                              "offset": 636,
                               "length": 9
                             },
                             {
                               "name": "Duration",
                               "value": 0.06965986394557823,
                               "unit": "s",
-                              "offset": 616,
+                              "offset": 636,
                               "length": 9
                             },
                             {
                               "name": "Average Bitrate",
                               "value": 1.03359375,
                               "unit": "kbps",
-                              "offset": 616,
+                              "offset": 636,
                               "length": 9
                             },
                             {
                               "name": "Smallest Access Unit",
                               "value": 3,
                               "unit": "bytes",
-                              "offset": 616,
+                              "offset": 636,
                               "length": 9
                             },
                             {
                               "name": "Largest Access Unit",
                               "value": 3,
                               "unit": "bytes",
-                              "offset": 616,
+                              "offset": 636,
                               "length": 9
                             },
                             {
                               "name": "Minimum Bitrate",
                               "value": 1.03359375,
                               "unit": "kbps",
-                              "offset": 616,
+                              "offset": 636,
                               "length": 9
                             },
                             {
                               "name": "Maximum Bitrate",
                               "value": 1.03359375,
                               "unit": "kbps",
-                              "offset": 616,
+                              "offset": 636,
                               "length": 9
                             },
                             {
                               "name": "Bitrate Mode",
                               "value": "variable",
-                              "offset": 616,
+                              "offset": 636,
                               "length": 9
                             },
                             {
                               "name": "Bitrate Distribution",
-                              "offset": 616,
+                              "offset": 636,
                               "length": 9,
                               "children": [
                                 {
                                   "name": "0 to 31 kbps",
                                   "value": "3 access units (100.0%)",
-                                  "offset": 616,
+                                  "offset": 636,
                                   "length": 9
                                 }
                               ]
@@ -1427,13 +1473,13 @@
                               "name": "Access Units Read",
                               "value": 3,
                               "unit": "access units",
-                              "offset": 616,
+                              "offset": 636,
                               "length": 9,
                               "children": [
                                 {
                                   "name": "Unreadable Access Units",
                                   "value": "1 access unit (33.3%)",
-                                  "offset": 616,
+                                  "offset": 636,
                                   "length": 9
                                 }
                               ]
@@ -1442,14 +1488,14 @@
                               "name": "Elements",
                               "value": 2,
                               "unit": "elements",
-                              "offset": 616,
+                              "offset": 636,
                               "length": 9,
                               "children": [
                                 {
                                   "name": "SCE",
                                   "value": 2,
                                   "unit": "elements",
-                                  "offset": 616,
+                                  "offset": 636,
                                   "length": 9
                                 }
                               ]
@@ -1458,20 +1504,20 @@
                               "name": "Independent Access Units",
                               "value": 1,
                               "unit": "access units",
-                              "offset": 616,
+                              "offset": 636,
                               "length": 9
                             },
                             {
                               "name": "Core Modes",
                               "value": 2,
                               "unit": "channel streams",
-                              "offset": 616,
+                              "offset": 636,
                               "length": 9,
                               "children": [
                                 {
                                   "name": "Frequency domain",
                                   "value": "2 channel streams (100.0%)",
-                                  "offset": 616,
+                                  "offset": 636,
                                   "length": 9
                                 }
                               ]
@@ -1480,13 +1526,13 @@
                               "name": "Block Usage",
                               "value": 2,
                               "unit": "channel streams",
-                              "offset": 616,
+                              "offset": 636,
                               "length": 9,
                               "children": [
                                 {
                                   "name": "Only Long",
                                   "value": "2 channel streams (100.0%)",
-                                  "offset": 616,
+                                  "offset": 636,
                                   "length": 9
                                 }
                               ]
@@ -1495,13 +1541,13 @@
                               "name": "Block Sizes",
                               "value": 2,
                               "unit": "channel streams",
-                              "offset": 616,
+                              "offset": 636,
                               "length": 9,
                               "children": [
                                 {
                                   "name": "Long, start and stop",
                                   "value": "2 channel streams (100.0%)",
-                                  "offset": 616,
+                                  "offset": 636,
                                   "length": 9
                                 }
                               ]
@@ -1510,13 +1556,13 @@
                               "name": "Window Shapes",
                               "value": 2,
                               "unit": "channel streams",
-                              "offset": 616,
+                              "offset": 636,
                               "length": 9,
                               "children": [
                                 {
                                   "name": "Sine",
                                   "value": "2 channel streams (100.0%)",
-                                  "offset": 616,
+                                  "offset": 636,
                                   "length": 9
                                 }
                               ]
@@ -1524,19 +1570,19 @@
                             {
                               "name": "Noise Filling",
                               "value": "0 channel streams (0.0%)",
-                              "offset": 616,
+                              "offset": 636,
                               "length": 9
                             },
                             {
                               "name": "TNS",
                               "value": "0 channel streams (0.0%)",
-                              "offset": 616,
+                              "offset": 636,
                               "length": 9,
                               "children": [
                                 {
                                   "name": "Only Long",
                                   "value": "0 of 2 (0.0%)",
-                                  "offset": 616,
+                                  "offset": 636,
                                   "length": 9
                                 }
                               ]
@@ -1545,41 +1591,41 @@
                               "name": "Max SFB (Long Windows)",
                               "value": 1,
                               "unit": "values",
-                              "offset": 616,
+                              "offset": 636,
                               "length": 9,
                               "children": [
                                 {
                                   "name": "0",
                                   "value": "2 channel streams (100.0%)",
-                                  "offset": 616,
+                                  "offset": 636,
                                   "length": 9
                                 }
                               ]
                             },
                             {
                               "name": "Coded Bandwidth",
-                              "offset": 616,
+                              "offset": 636,
                               "length": 9,
                               "children": [
                                 {
                                   "name": "Lowest",
                                   "value": 0,
                                   "unit": "Hz",
-                                  "offset": 616,
+                                  "offset": 636,
                                   "length": 9
                                 },
                                 {
                                   "name": "Most Common",
                                   "value": 0,
                                   "unit": "Hz",
-                                  "offset": 616,
+                                  "offset": 636,
                                   "length": 9
                                 },
                                 {
                                   "name": "Highest",
                                   "value": 0,
                                   "unit": "Hz",
-                                  "offset": 616,
+                                  "offset": 636,
                                   "length": 9
                                 }
                               ]
@@ -1590,13 +1636,13 @@
                           "name": "Access Unit",
                           "kind": "Frame",
                           "value": "3 bytes, SCE, dependent",
-                          "offset": 616,
+                          "offset": 636,
                           "length": 3,
                           "children": [
                             {
                               "name": "IsIndependent",
                               "value": false,
-                              "offset": 616,
+                              "offset": 636,
                               "length": 1,
                               "bitOffset": 0,
                               "bitLength": 1
@@ -1604,7 +1650,7 @@
                             {
                               "name": "SCE",
                               "value": "single channel element",
-                              "offset": 616,
+                              "offset": 636,
                               "length": 3,
                               "bitOffset": 1,
                               "bitLength": 21,
@@ -1612,7 +1658,7 @@
                                 {
                                   "name": "Core Mode",
                                   "value": "0 (FD)",
-                                  "offset": 616,
+                                  "offset": 636,
                                   "length": 1,
                                   "bitOffset": 1,
                                   "bitLength": 1
@@ -1620,7 +1666,7 @@
                                 {
                                   "name": "TNS Data Present",
                                   "value": false,
-                                  "offset": 616,
+                                  "offset": 636,
                                   "length": 1,
                                   "bitOffset": 2,
                                   "bitLength": 1
@@ -1628,7 +1674,7 @@
                                 {
                                   "name": "FD Channel Stream",
                                   "value": "only long window, max_sfb 0",
-                                  "offset": 616,
+                                  "offset": 636,
                                   "length": 3,
                                   "bitOffset": 3,
                                   "bitLength": 19,
@@ -1636,14 +1682,14 @@
                                     {
                                       "name": "Global Gain",
                                       "value": 0,
-                                      "offset": 616,
+                                      "offset": 636,
                                       "length": 2,
                                       "bitOffset": 3,
                                       "bitLength": 8
                                     },
                                     {
                                       "name": "ICS Info",
-                                      "offset": 617,
+                                      "offset": 637,
                                       "length": 2,
                                       "bitOffset": 3,
                                       "bitLength": 9,
@@ -1651,7 +1697,7 @@
                                         {
                                           "name": "Window Sequence",
                                           "value": "Only Long",
-                                          "offset": 617,
+                                          "offset": 637,
                                           "length": 1,
                                           "bitOffset": 3,
                                           "bitLength": 2
@@ -1659,7 +1705,7 @@
                                         {
                                           "name": "Window Shape",
                                           "value": "sine",
-                                          "offset": 617,
+                                          "offset": 637,
                                           "length": 1,
                                           "bitOffset": 5,
                                           "bitLength": 1
@@ -1667,7 +1713,7 @@
                                         {
                                           "name": "Max SFB",
                                           "value": 0,
-                                          "offset": 617,
+                                          "offset": 637,
                                           "length": 2,
                                           "bitOffset": 6,
                                           "bitLength": 6
@@ -1677,7 +1723,7 @@
                                     {
                                       "name": "HasArithmeticReset",
                                       "value": false,
-                                      "offset": 618,
+                                      "offset": 638,
                                       "length": 1,
                                       "bitOffset": 4,
                                       "bitLength": 1
@@ -1686,7 +1732,7 @@
                                       "name": "Spectral Data",
                                       "value": 0,
                                       "unit": "bits",
-                                      "offset": 618,
+                                      "offset": 638,
                                       "length": 1,
                                       "bitOffset": 5,
                                       "bitLength": 0
@@ -1694,7 +1740,7 @@
                                     {
                                       "name": "HasFacData",
                                       "value": false,
-                                      "offset": 618,
+                                      "offset": 638,
                                       "length": 1,
                                       "bitOffset": 5,
                                       "bitLength": 1
@@ -1709,13 +1755,13 @@
                           "name": "Access Unit",
                           "kind": "Frame",
                           "value": "3 bytes, SCE, independent",
-                          "offset": 619,
+                          "offset": 639,
                           "length": 3,
                           "children": [
                             {
                               "name": "IsIndependent",
                               "value": true,
-                              "offset": 619,
+                              "offset": 639,
                               "length": 1,
                               "bitOffset": 0,
                               "bitLength": 1
@@ -1723,7 +1769,7 @@
                             {
                               "name": "SCE",
                               "value": "single channel element",
-                              "offset": 619,
+                              "offset": 639,
                               "length": 3,
                               "bitOffset": 1,
                               "bitLength": 20,
@@ -1731,7 +1777,7 @@
                                 {
                                   "name": "Core Mode",
                                   "value": "0 (FD)",
-                                  "offset": 619,
+                                  "offset": 639,
                                   "length": 1,
                                   "bitOffset": 1,
                                   "bitLength": 1
@@ -1739,7 +1785,7 @@
                                 {
                                   "name": "TNS Data Present",
                                   "value": false,
-                                  "offset": 619,
+                                  "offset": 639,
                                   "length": 1,
                                   "bitOffset": 2,
                                   "bitLength": 1
@@ -1747,7 +1793,7 @@
                                 {
                                   "name": "FD Channel Stream",
                                   "value": "only long window, max_sfb 0",
-                                  "offset": 619,
+                                  "offset": 639,
                                   "length": 3,
                                   "bitOffset": 3,
                                   "bitLength": 18,
@@ -1755,14 +1801,14 @@
                                     {
                                       "name": "Global Gain",
                                       "value": 0,
-                                      "offset": 619,
+                                      "offset": 639,
                                       "length": 2,
                                       "bitOffset": 3,
                                       "bitLength": 8
                                     },
                                     {
                                       "name": "ICS Info",
-                                      "offset": 620,
+                                      "offset": 640,
                                       "length": 2,
                                       "bitOffset": 3,
                                       "bitLength": 9,
@@ -1770,7 +1816,7 @@
                                         {
                                           "name": "Window Sequence",
                                           "value": "Only Long",
-                                          "offset": 620,
+                                          "offset": 640,
                                           "length": 1,
                                           "bitOffset": 3,
                                           "bitLength": 2
@@ -1778,7 +1824,7 @@
                                         {
                                           "name": "Window Shape",
                                           "value": "sine",
-                                          "offset": 620,
+                                          "offset": 640,
                                           "length": 1,
                                           "bitOffset": 5,
                                           "bitLength": 1
@@ -1786,7 +1832,7 @@
                                         {
                                           "name": "Max SFB",
                                           "value": 0,
-                                          "offset": 620,
+                                          "offset": 640,
                                           "length": 2,
                                           "bitOffset": 6,
                                           "bitLength": 6
@@ -1797,7 +1843,7 @@
                                       "name": "Spectral Data",
                                       "value": 0,
                                       "unit": "bits",
-                                      "offset": 621,
+                                      "offset": 641,
                                       "length": 1,
                                       "bitOffset": 4,
                                       "bitLength": 0
@@ -1805,7 +1851,7 @@
                                     {
                                       "name": "HasFacData",
                                       "value": false,
-                                      "offset": 621,
+                                      "offset": 641,
                                       "length": 1,
                                       "bitOffset": 4,
                                       "bitLength": 1
@@ -1820,13 +1866,13 @@
                           "name": "Access Unit",
                           "kind": "Frame",
                           "value": "3 bytes, SCE, dependent",
-                          "offset": 622,
+                          "offset": 642,
                           "length": 3,
                           "children": [
                             {
                               "name": "IsIndependent",
                               "value": false,
-                              "offset": 622,
+                              "offset": 642,
                               "length": 1,
                               "bitOffset": 0,
                               "bitLength": 1
@@ -1834,7 +1880,7 @@
                             {
                               "name": "SCE",
                               "value": "single channel element",
-                              "offset": 622,
+                              "offset": 642,
                               "length": 3,
                               "bitOffset": 1,
                               "bitLength": 21,
@@ -1842,7 +1888,7 @@
                                 {
                                   "name": "Core Mode",
                                   "value": "0 (FD)",
-                                  "offset": 622,
+                                  "offset": 642,
                                   "length": 1,
                                   "bitOffset": 1,
                                   "bitLength": 1
@@ -1850,7 +1896,7 @@
                                 {
                                   "name": "TNS Data Present",
                                   "value": false,
-                                  "offset": 622,
+                                  "offset": 642,
                                   "length": 1,
                                   "bitOffset": 2,
                                   "bitLength": 1
@@ -1858,7 +1904,7 @@
                                 {
                                   "name": "FD Channel Stream",
                                   "value": "only long window, max_sfb 0",
-                                  "offset": 622,
+                                  "offset": 642,
                                   "length": 3,
                                   "bitOffset": 3,
                                   "bitLength": 19,
@@ -1866,14 +1912,14 @@
                                     {
                                       "name": "Global Gain",
                                       "value": 0,
-                                      "offset": 622,
+                                      "offset": 642,
                                       "length": 2,
                                       "bitOffset": 3,
                                       "bitLength": 8
                                     },
                                     {
                                       "name": "ICS Info",
-                                      "offset": 623,
+                                      "offset": 643,
                                       "length": 2,
                                       "bitOffset": 3,
                                       "bitLength": 9,
@@ -1881,7 +1927,7 @@
                                         {
                                           "name": "Window Sequence",
                                           "value": "Only Long",
-                                          "offset": 623,
+                                          "offset": 643,
                                           "length": 1,
                                           "bitOffset": 3,
                                           "bitLength": 2
@@ -1889,7 +1935,7 @@
                                         {
                                           "name": "Window Shape",
                                           "value": "sine",
-                                          "offset": 623,
+                                          "offset": 643,
                                           "length": 1,
                                           "bitOffset": 5,
                                           "bitLength": 1
@@ -1897,7 +1943,7 @@
                                         {
                                           "name": "Max SFB",
                                           "value": 0,
-                                          "offset": 623,
+                                          "offset": 643,
                                           "length": 2,
                                           "bitOffset": 6,
                                           "bitLength": 6
@@ -1907,7 +1953,7 @@
                                     {
                                       "name": "HasArithmeticReset",
                                       "value": false,
-                                      "offset": 624,
+                                      "offset": 644,
                                       "length": 1,
                                       "bitOffset": 4,
                                       "bitLength": 1
@@ -1916,7 +1962,7 @@
                                       "name": "Spectral Data",
                                       "value": 0,
                                       "unit": "bits",
-                                      "offset": 624,
+                                      "offset": 644,
                                       "length": 1,
                                       "bitOffset": 5,
                                       "bitLength": 0
@@ -1924,7 +1970,7 @@
                                     {
                                       "name": "HasFacData",
                                       "value": false,
-                                      "offset": 624,
+                                      "offset": 644,
                                       "length": 1,
                                       "bitOffset": 5,
                                       "bitLength": 1
@@ -1978,9 +2024,9 @@
             "concept": "bitDistribution",
             "quantity": "Bitrate",
             "x": [
-              616,
-              619,
-              622
+              636,
+              639,
+              642
             ],
             "values": [
               1.03359375,
@@ -2008,8 +2054,8 @@
             "concept": "codedBandwidth",
             "quantity": "Coded Bandwidth",
             "x": [
-              619,
-              622
+              639,
+              642
             ],
             "values": [
               0,
@@ -2287,24 +2333,9 @@
     "findings": [
       {
         "severity": "Warning",
-        "code": "aac.usac-sync-sample-dependent",
-        "message": "2 access units are sync samples by the container (marked as such, or in a track without an stss box) but have usacIndependencyFlag 0, first the one at 0x268, so a decoder that starts there lacks the context it needs.",
-        "offset": 616,
-        "length": 3,
-        "path": [
-          0,
-          2,
-          3,
-          0,
-          1
-        ],
-        "count": 2
-      },
-      {
-        "severity": "Warning",
         "code": "aac.usac-dependent-without-context",
-        "message": "The access unit at 0x268 is not independent but follows no unit that gives it the arithmetic coder's context.",
-        "offset": 616,
+        "message": "The access unit at 0x27C is not independent but follows no unit that gives it the arithmetic coder's context.",
+        "offset": 636,
         "length": 3,
         "path": [
           0,

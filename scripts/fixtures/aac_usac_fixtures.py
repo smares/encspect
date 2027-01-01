@@ -19,7 +19,7 @@ from pathlib import Path
 from aac_block_fixtures import mp4_only, stream
 from aac_model import Writer, sbr_bands, sbr_envelope, sbr_grid, sbr_noise
 from alac_model import find
-from mp4_boxes import Bits, Track, csgp, fullbox, movie, rate_index, sgpd_prol, sgpd_roll, u32
+from mp4_boxes import Bits, Track, csgp, fullbox, movie, rate_index, sgpd_prol, sgpd_roll, sync_table, u32
 
 RATE = 44100
 ASC_PATH = "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/DecoderSpecificInfo/AudioSpecificConfig"
@@ -194,7 +194,7 @@ def fixture(name, description, cfg, units, finding, channels=1, frame=1024, fiel
     findings = [finding] if isinstance(finding, tuple) else list(finding)
     return mp4_only(name, description, cfg, RATE, channels, units, [frame] * len(units),
                     [stream("Extended HE-AAC (USAC)", RATE, channels, {1: "Mono", 2: "Stereo", 6: "5.1"}[channels], len(units) * frame, vbr=True, lost_samples=lost * frame)],
-                    fields or {}, [list(f) for f in findings], CHECK)
+                    fields or {}, [list(f) for f in findings], CHECK, extra=sync_table(units))
 
 
 def filled(head, zeros, seed, length, ones=0.5):
@@ -334,7 +334,7 @@ def gap_fixtures():
          [("mp4.sample-outside-file", "lies outside the file")], 0),
     ]:
         units = [independent, dependent, dependent, after, dependent]
-        track = Track(1, units, RATE, 1, aac_entry(cfg, RATE, 1), durations=[1024] * len(units), chunk=1)
+        track = Track(1, units, RATE, 1, aac_entry(cfg, RATE, 1), durations=[1024] * len(units), chunk=1, extra=sync_table(units))
         data, records, offsets = movie([track])
         stco = next(o for p, o, s in records if p.endswith("stco"))
         data = data[:stco + 16 + 4 * 2] + u32(len(data) + 1000) + data[stco + 16 + 4 * 2 + 4:]
@@ -366,7 +366,7 @@ def roll_fixtures():
         sgpd = sgpd_roll(1, b"prol")
         sbgp = fullbox("sbgp", 0, 0, b"prol" + u32(len(runs)) + b"".join(u32(c) + u32(i) for c, i in runs))
         out.append(("mp4",) + mp4_only(name, description, cfg, RATE, 1, units, [1024] * len(units),
-                                       [stream("Extended HE-AAC (USAC)", RATE, 1, "Mono", len(units) * 1024, vbr=True)], {}, [list(f) for f in findings], CHECK, extra=[sgpd, sbgp]))
+                                       [stream("Extended HE-AAC (USAC)", RATE, 1, "Mono", len(units) * 1024, vbr=True)], {}, [list(f) for f in findings], CHECK, extra=[*sync_table(units), sgpd, sbgp]))
     differs = ("aac.usac-preroll-group-differs", "access units are dependent (usacIndependencyFlag 0) and their samples are in the audio pre-roll group")
     for name, description, extra, findings in [
         ("usac-prol-default-group", "Extended HE-AAC whose audio pre-roll group is the default one of every sample (sgpd version 2, no sample-to-group box): the two dependent access units are in it.",
@@ -381,6 +381,10 @@ def roll_fixtures():
          [("aac.usac-preroll-group-differs", "is dependent (usacIndependencyFlag 0) and its sample is in the audio pre-roll group")]),
         ("usac-prol-csgp-invalid", "Extended HE-AAC whose csgp box states a pattern of two indices for one sample.", [sgpd_roll(1, b"prol"), csgp([(1, [1, 0])])],
          [("mp4.csgp-invalid", "fewer samples than its pattern")]),
+        ("usac-prol-csgp-unread", "Extended HE-AAC whose audio pre-roll group is the default one of every sample, with a csgp box of version 1, which is not read: the samples' groups are unknown, "
+         "so no access unit is compared with them.", [sgpd_prol([1], default=1), csgp([(4, [0])], version=1)], [("mp4.csgp-invalid", "has version 1")]),
+        ("usac-prol-csgp-cut", "Extended HE-AAC whose audio pre-roll group is the default one of every sample, with a csgp box that declares four patterns and holds one: the samples' groups are "
+         "unknown, so no access unit is compared with them.", [sgpd_prol([1], default=1), fullbox("csgp", 0, 0, b"prol" + u32(4) + bytes([0x14, 0x00]))], [("mp4.box-fields-truncated", "csgp")]),
     ]:
         out.append(("mp4",) + mp4_only(name, description, cfg, RATE, 1, units, [1024] * len(units),
                                        [stream("Extended HE-AAC (USAC)", RATE, 1, "Mono", len(units) * 1024, vbr=True)], {}, [list(f) for f in findings], CHECK,
@@ -398,7 +402,7 @@ def sync_fixtures():
         ("usac-sync-samples-unordered", "Extended HE-AAC whose stss box lists the sync samples out of order (4, 1, 7): they are still the independent units.", [4, 1, 7],
          [("mp4.sync-samples-unordered", "sample numbers that do not increase")]),
         ("usac-sync-sample-dependent", "Extended HE-AAC whose stss box lists a sample 5 as a sync sample, an access unit that starts with usacIndependencyFlag 0.", [1, 4, 5, 7],
-         [("aac.usac-sync-sample-dependent", "is a sync sample by the container (marked as one, or in a track without an stss box) but its usacIndependencyFlag is 0")]),
+         [("aac.usac-sync-sample-dependent", "is marked as a sync sample by the container but its usacIndependencyFlag is 0")]),
     ]:
         stss = fullbox("stss", 0, 0, u32(len(listed)) + b"".join(u32(n) for n in listed))
         out.append(("mp4",) + mp4_only(name, description, cfg, RATE, 1, units, [1024] * len(units),
@@ -454,7 +458,7 @@ def gain_span_fixtures():
     description = ("Extended HE-AAC at 48,000 Hz, mono, of linear prediction units of fdk-aac's xhe-fdk-mono-rap1.m4a in another order, with the harmonic transposer switched on and one ACELP "
                    "gain raised: the gain's threshold after a loss reaches the second unit after its own through the transposer's delay.")
     return [("mp4",) + mp4_only(name, description, bytes(cfg), 48000, 1, out, [4096] * len(out),
-                                [stream("Extended HE-AAC (USAC)", 48000, 1, "Mono", len(out) * 4096, vbr=True, encoder=("Fraunhofer FDK xHE-AAC encoder (libfdk-xhe-aac)", "Medium"))], {}, [], CHECK)]
+                                [stream("Extended HE-AAC (USAC)", 48000, 1, "Mono", len(out) * 4096, vbr=True, encoder=("Fraunhofer FDK xHE-AAC encoder (libfdk-xhe-aac)", "Medium"))], {}, [], CHECK, extra=sync_table(out))]
 
 
 def fixtures():

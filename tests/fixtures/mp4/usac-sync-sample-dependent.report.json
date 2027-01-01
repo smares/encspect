@@ -2830,7 +2830,7 @@
       {
         "severity": "Warning",
         "code": "aac.usac-sync-sample-dependent",
-        "message": "The access unit at 0x2A4 is a sync sample by the container (marked as one, or in a track without an stss box) but its usacIndependencyFlag is 0, so a decoder that starts there lacks the context it needs.",
+        "message": "The access unit at 0x2A4 is marked as a sync sample by the container but its usacIndependencyFlag is 0, so a decoder that starts there lacks the context it needs.",
         "offset": 676,
         "length": 3,
         "path": [

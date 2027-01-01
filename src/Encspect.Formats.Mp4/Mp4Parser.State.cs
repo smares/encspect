@@ -13,6 +13,9 @@ public sealed partial class Mp4Parser
 
         public FindingCollector Findings { get; } = new();
 
+        // The rows of downmix gains listed so far, of all dmix boxes.
+        public int ListedDownmixRows { get; set; }
+
         public Node File { get; set; } = null!;
 
         public string? MajorBrand { get; set; }
@@ -254,11 +257,16 @@ public sealed partial class Mp4Parser
         // Which description of the audio pre-roll group each sample names, where the sample table has an sbgp or csgp box of type prol.
         public GroupRuns? PreRollRuns { get; set; }
 
+        // Whether a csgp box of a version that is not read stands in the sample table: where no other box gives the runs, the samples' groups are unknown.
+        public bool HasUnreadCompactGroups { get; set; }
+
         // The description of the samples in no run: default_group_description_index of the prol sgpd box, 0 for none (ISO/IEC 14496-12 8.9.3.3).
         public uint PreRollDefault { get; set; }
 
         // The sample numbers of the stss box (from 1, as stored), where the track has one.
         public uint[]? SyncSamples { get; set; }
+
+        public bool HasSyncSampleBox { get; set; }
 
         public Node? ChunkOffsetNode { get; set; }
 
@@ -321,12 +329,20 @@ public sealed partial class Mp4Parser
         // The protection scheme information of a protected entry.
         public EntryProtection? Protection { get; set; }
 
+        // The formats the frma boxes of the entry's rinf and cinf boxes name (ISO/IEC 14496-12 13.5, 13.6).
+        public List<string> WrappedFormats { get; } = [];
+
         // The coding the samples have once decrypted: the original format a protected entry names, and for Audible's
         // aavd, whose layout is that of mp4a (GStreamer's qtdemux reads it so), mp4a.
-        // The format the frma box of a restricted or incomplete entry's rinf or cinf box names (ISO/IEC 14496-12 13.5, 13.6).
-        public string? WrappedFormat { get; set; }
+        public string EffectiveFormat => Unwrapped ?? Protection?.OriginalFormat ?? (format == "aavd" ? "mp4a" : format);
 
-        public string EffectiveFormat => Protection?.OriginalFormat ?? WrappedFormat ?? (format == "aavd" ? "mp4a" : format);
+        // The format behind restriction and incompleteness, which can stand around one another and around encryption (13.5.2, 13.6.1): the first one that is no wrapper itself.
+        // A rinf or cinf box means nothing in an entry that is neither.
+        private string? Unwrapped => IsWrapper(Format) || IsWrapper(Protection?.OriginalFormat)
+            ? WrappedFormats.Prepend(Protection?.OriginalFormat).FirstOrDefault(f => f is not null && !IsWrapper(f) && f != "enca")
+            : null;
+
+        public static bool IsWrapper(string? format) => format is "resa" or "icpa";
 
         public int Channels { get; set; }
 

@@ -1,6 +1,6 @@
 {
  "description": "exhale's layout of the UsacConfig with a tool atom that names FAAC 1.30: the stream's evidence names exhale as the encoder, and FAAC, which writes AAC and not Extended HE-AAC, as the writer, which is a finding of its own.",
- "length": 1073,
+ "length": 1101,
  "format": "MP4",
  "boxes": [
   [
@@ -11,7 +11,7 @@
   [
    "moov",
    24,
-   801
+   829
   ],
   [
    "moov/mvhd",
@@ -21,7 +21,7 @@
   [
    "moov/trak",
    140,
-   591
+   619
   ],
   [
    "moov/trak/tkhd",
@@ -31,7 +31,7 @@
   [
    "moov/trak/mdia",
    240,
-   491
+   519
   ],
   [
    "moov/trak/mdia/mdhd",
@@ -46,7 +46,7 @@
   [
    "moov/trak/mdia/minf",
    325,
-   406
+   434
   ],
   [
    "moov/trak/mdia/minf/smhd",
@@ -71,7 +71,7 @@
   [
    "moov/trak/mdia/minf/stbl",
    385,
-   346
+   374
   ],
   [
    "moov/trak/mdia/minf/stbl/stsd",
@@ -109,38 +109,43 @@
    28
   ],
   [
-   "moov/udta",
+   "moov/trak/mdia/minf/stbl/stss",
    731,
+   28
+  ],
+  [
+   "moov/udta",
+   759,
    94
   ],
   [
    "moov/udta/meta",
-   739,
+   767,
    86
   ],
   [
    "moov/udta/meta/hdlr",
-   751,
+   779,
    33
   ],
   [
    "moov/udta/meta/ilst",
-   784,
+   812,
    41
   ],
   [
    "moov/udta/meta/ilst/©too",
-   792,
+   820,
    33
   ],
   [
    "moov/udta/meta/ilst/©too/data",
-   800,
+   828,
    25
   ],
   [
    "mdat",
-   825,
+   853,
    248
   ]
  ],
@@ -168,123 +173,123 @@
  ],
  "units": [
   [
-   833,
+   861,
    8
   ],
   [
-   841,
+   869,
    8
   ],
   [
-   849,
+   877,
    8
   ],
   [
-   857,
+   885,
    8
   ],
   [
-   865,
+   893,
    8
   ],
   [
-   873,
+   901,
    8
   ],
   [
-   881,
+   909,
    8
   ],
   [
-   889,
+   917,
    8
   ],
   [
-   897,
+   925,
    8
   ],
   [
-   905,
+   933,
    8
   ],
   [
-   913,
+   941,
    8
   ],
   [
-   921,
+   949,
    8
   ],
   [
-   929,
+   957,
    8
   ],
   [
-   937,
+   965,
    8
   ],
   [
-   945,
+   973,
    8
   ],
   [
-   953,
+   981,
    8
   ],
   [
-   961,
+   989,
    8
   ],
   [
-   969,
+   997,
    8
   ],
   [
-   977,
+   1005,
    8
   ],
   [
-   985,
+   1013,
    8
   ],
   [
-   993,
+   1021,
    8
   ],
   [
-   1001,
+   1029,
    8
   ],
   [
-   1009,
+   1037,
    8
   ],
   [
-   1017,
+   1045,
    8
   ],
   [
-   1025,
+   1053,
    8
   ],
   [
-   1033,
+   1061,
    8
   ],
   [
-   1041,
+   1069,
    8
   ],
   [
-   1049,
+   1077,
    8
   ],
   [
-   1057,
+   1085,
    8
   ],
   [
-   1065,
+   1093,
    8
   ]
  ],
@@ -298,10 +303,6 @@
   [
    "aac.writer-other-format",
    "which writes AAC, not Extended HE-AAC (USAC)"
-  ],
-  [
-   "aac.usac-sync-sample-dependent",
-   "in a track without an stss box"
   ]
  ],
  "crosscheck": {

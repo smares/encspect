@@ -1053,7 +1053,8 @@ public sealed partial class Mp4Parser
             }
 
             // A sample of the sample table is a sync sample where the stss box lists it, and every one is where there is no such box (8.6.2); a fragment's samples state it themselves.
-            bool? isSync = entry.IsSync ?? (sync is not null ? Array.BinarySearch(sync, (uint)Math.Min(number, uint.MaxValue)) >= 0 : number <= tableSamples ? true : null);
+            bool isSyncByDefault = entry.IsSync is null && !track.HasSyncSampleBox && number <= tableSamples;
+            bool? isSync = entry.IsSync ?? (sync is not null ? Array.BinarySearch(sync, (uint)Math.Min(number, uint.MaxValue)) >= 0 : isSyncByDefault ? true : null);
             number += entry.Count;
             int? roll = rolls?.Next(entry.Count);
             isGap |= entry.FollowsElsewhere;
@@ -1069,7 +1070,7 @@ public sealed partial class Mp4Parser
             {
                 // A sample the file ends inside is handed with the bytes present, flagged as cut: the codec's own syntax cannot show it. One after samples that lie outside the file
                 // follows a gap.
-                yield return MappedBytes.Read(state.Reader, [new ByteRange(sample.Offset, present)], isCut: present < sample.Size, isSyncSample: isSync, followsGap: isGap, rollDistance: roll);
+                yield return MappedBytes.Read(state.Reader, [new ByteRange(sample.Offset, present)], isCut: present < sample.Size, isSyncSample: isSync, followsGap: isGap, rollDistance: roll, isSyncSampleByDefault: isSyncByDefault);
                 isGap = false;
             }
             else if (sample.Size > 0 || entry.Count > 1)
@@ -1099,7 +1100,8 @@ public sealed partial class Mp4Parser
         public static RollTable? Of(Track track)
         {
             int[] distances = [.. track.Rolls.Where(r => r.Type == "prol").Select(r => r.Distance)];
-            return distances.Length > 0 && (track.PreRollRuns is not null || track.PreRollDefault > 0) ? new RollTable(distances, track.PreRollRuns, track.PreRollDefault) : null;
+            bool isUnknown = track.PreRollRuns is { IsComplete: false } || (track.PreRollRuns is null && track.HasUnreadCompactGroups);
+            return distances.Length > 0 && !isUnknown && (track.PreRollRuns is not null || track.PreRollDefault > 0) ? new RollTable(distances, track.PreRollRuns, track.PreRollDefault) : null;
         }
 
         // The distance of the next sample, after which count samples are used up (the sample and, for a run of samples that lie nowhere, the others).

@@ -23,7 +23,7 @@ public class UsacPreRollCutTests
         byte[] data = Read("xaac-fd-preroll-cut-fill.m4a");
         for (int bit = 4358; bit < 4367; bit++)
         {
-            data[647 + (bit / 8)] ^= (byte)(0x80 >> (bit % 8));
+            data[MediaData(data) + (bit / 8)] ^= (byte)(0x80 >> (bit % 8));
         }
 
         Assert.Equal(Lines, First(data));
@@ -32,20 +32,23 @@ public class UsacPreRollCutTests
     // One flipped bit in a pre-roll unit's audio shifts the arithmetic decoding: every element still reads to its end and the unit breaks only in what is then taken for a later element.
     // The unit's state is not taken, since what follows the audio is no fill element cut in its own bytes (without that rule the first unit was measured, up to 24,000 LSB of 16 bits off).
     [Theory]
-    [InlineData("xaac-fd-mono.m4a", 1485, 2)]
-    [InlineData("xaac-fd-1024.m4a", 1305, 8)]
-    [InlineData("xaac-drc-stereo.m4a", 1514, 32)]
-    [InlineData("xaac-esbr-copy-up.m4a", 1473, 32)]
+    [InlineData("xaac-fd-mono.m4a", 502, 2)]
+    [InlineData("xaac-fd-1024.m4a", 322, 8)]
+    [InlineData("xaac-drc-stereo.m4a", 483, 32)]
+    [InlineData("xaac-esbr-copy-up.m4a", 676, 32)]
     public void APreRollUnitBrokenBehindItsAudioIsNotTaken(string file, int at, int mask)
     {
         byte[] data = Read(file);
-        data[at] ^= (byte)mask;
+        data[MediaData(data) + at] ^= (byte)mask;
         (Report report, VorbisStreams.RecordingSink sink) = VorbisStreams.Decode(data, "test.m4a");
         Assert.Contains(report.Findings, f => f.Code == "aac.usac-preroll-unit-invalid");
         Assert.True(sink.Blocks.Min(b => b.Position) > 0);
     }
 
     private static byte[] Read(string file) => File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "aac", file));
+
+    // Where the first access unit begins: the positions above count from there.
+    private static int MediaData(byte[] data) => data.AsSpan().IndexOf("mdat"u8) + 4;
 
     private static long First(byte[] data)
     {

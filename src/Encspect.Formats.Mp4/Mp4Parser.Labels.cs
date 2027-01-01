@@ -54,7 +54,8 @@ public sealed partial class Mp4Parser
 
             long at = f.Position;
             uint id = (uint)f.Take(4);
-            isInvalid |= id == 0 || (ids.Count < MaxListedEntries && !seen.Add(id));
+            // Apple's QuickTime File Format ("Finding an original media track from a hint track") allows track ID 0 as an empty reference, in any number.
+            isInvalid |= id == 0 ? !state.HasQuickTimeBrand && !state.IsQuickTime : ids.Count < MaxListedEntries && !seen.Add(id);
             if (ids.Count < MaxListedEntries)
             {
                 ids.Add(id);
@@ -66,8 +67,8 @@ public sealed partial class Mp4Parser
         node.Value = ids.Count == 0 ? "no track" : $"{(ids.Count == 1 ? "track" : "tracks")} {string.Join(", ", ids.Take(8))}{(count > 8 ? ", ..." : "")}";
         if (isInvalid)
         {
-            state.Findings.AddNow(Severity.Warning, "mp4.track-reference-invalid",
-                $"The {node.Name} reference at 0x{node.Offset:X} names track ID 0 or one track twice, which ISO/IEC 14496-12 8.3.3.3 does not allow.", node);
+            state.Findings.Add(Severity.Warning, "mp4.track-reference-invalid", node,
+                boxes => $"The {node.Name} reference at 0x{node.Offset:X} names track ID 0 or one track twice, which ISO/IEC 14496-12 8.3.3.3 does not allow{(boxes > 1 ? $"; {Counts.Number(boxes)} references do so" : "")}.");
         }
     }
 

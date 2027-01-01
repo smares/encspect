@@ -21,6 +21,11 @@ public sealed partial class Mp4Parser
         CheckGroupPlacement(state, node);
         if (version != 0)
         {
+            if (state.ParentType == "stbl" && state.Track is { } owner)
+            {
+                owner.HasUnreadCompactGroups = true;
+            }
+
             state.Findings.AddNow(Severity.Warning, "mp4.csgp-invalid", $"The csgp box at 0x{node.Offset:X} has version {version}; ISO/IEC 14496-12 8.9.5 defines 0, so its runs are not read.", node);
             return;
         }
@@ -42,6 +47,13 @@ public sealed partial class Mp4Parser
             f.U32(node, "Grouping Type Parameter", Explain.GroupingTypeParameter);
         }
 
+        // Claimed before the patterns are read: runs that are not read whole leave every sample's group unknown.
+        GroupRuns? runs = KeptRuns(state, grouping);
+        if (f.Remaining > MaxKeptCompactBytes)
+        {
+            runs = null;
+        }
+
         uint count = f.Count32(node, "Patterns", Explain.PatternCount);
         int pairBits = patternBits + countBits;
         if (count * (long)pairBits > f.Remaining * 8)
@@ -53,7 +65,6 @@ public sealed partial class Mp4Parser
         long pairsAt = f.Position;
         var pairs = new BitCursor(f, pairsAt);
         var indices = new BitCursor(f, pairsAt + (((count * (long)pairBits) + 7) / 8));
-        GroupRuns? runs = f.Remaining <= MaxKeptCompactBytes ? KeptRuns(state, grouping) : null;
         long listedIndexBit = 0;
         var listed = new List<(uint Length, uint Samples)>();
         bool isInvalid = false;
@@ -88,7 +99,9 @@ public sealed partial class Mp4Parser
 
         // A second pass over the pairs, now that the indices are known to be there.
         pairs = new BitCursor(f, pairsAt);
-        for (uint i = 0; i < count; i++)
+        uint read = runs is null ? Math.Min(count, MaxListedEntries) : count;
+        var shown = new List<uint>(MaxListedIndices);
+        for (uint i = 0; i < read; i++)
         {
             if (i % 4096 == 0)
             {
@@ -97,10 +110,16 @@ public sealed partial class Mp4Parser
 
             uint length = pairs.Read(patternBits);
             uint samples = pairs.Read(countBits);
-            var shown = new List<uint>();
+            shown.Clear();
             runs?.Start(samples);
             for (uint j = 0; j < length; j++)
             {
+                if (runs is null && j == MaxListedIndices)
+                {
+                    indices.Skip((length - j) * (long)indexBits);
+                    break;
+                }
+
                 if (j % 4096 == 4095)
                 {
                     state.Context.CancellationToken.ThrowIfCancellationRequested();
@@ -123,6 +142,7 @@ public sealed partial class Mp4Parser
             }
         }
 
+        runs?.Complete();
         MoreEntries(node, count, pairsAt + (MaxListedEntries * (long)pairBits / 8), pairsAt + (((count * (long)pairBits) + 7) / 8));
         if (isInvalid)
         {
@@ -134,6 +154,9 @@ public sealed partial class Mp4Parser
     private sealed class BitCursor(BoxFields f, long start)
     {
         private readonly BoxFields _bytes = new(f.Reader, start, f.End);
+        private readonly byte[] _buffer = new byte[4096];
+        private int _buffered;
+        private int _next;
         private int _held;
         private int _left;
 
@@ -146,7 +169,7 @@ public sealed partial class Mp4Parser
             {
                 if (_left == 0)
                 {
-                    _held = (int)_bytes.Take(1);
+                    _held = NextByte();
                     _left = 8;
                 }
 
@@ -158,6 +181,50 @@ public sealed partial class Mp4Parser
 
             return value;
         }
+
+        public void Skip(long bits)
+        {
+            if (bits <= _left)
+            {
+                _left -= (int)bits;
+                return;
+            }
+
+            bits -= _left;
+            _left = 0;
+            long bytes = bits / 8;
+            if (bytes <= _buffered - _next)
+            {
+                _next += (int)bytes;
+            }
+            else
+            {
+                _bytes.Skip(bytes - (_buffered - _next));
+                _next = _buffered;
+            }
+
+            if (bits % 8 != 0)
+            {
+                Read((int)(bits % 8));
+            }
+        }
+
+        private byte NextByte()
+        {
+            if (_next == _buffered)
+            {
+                if (_bytes.Remaining == 0)
+                {
+                    throw new EndOfStreamException();
+                }
+
+                _buffered = (int)Math.Min(_buffer.Length, _bytes.Remaining);
+                _bytes.Fill(_buffer.AsSpan(0, _buffered));
+                _next = 0;
+            }
+
+            return _buffer[_next++];
+        }
     }
 
     // The runs of a sample group: a count of samples and the description indices they cycle through (one for an sbgp run).
@@ -167,6 +234,11 @@ public sealed partial class Mp4Parser
         private readonly List<uint> _indices = [];
 
         public int Count => _runs.Count;
+
+        // Whether every run of the box was read.
+        public bool IsComplete { get; private set; }
+
+        public void Complete() => IsComplete = true;
 
         public void Add(uint samples, uint index)
         {
