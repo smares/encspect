@@ -226,6 +226,38 @@
    "format": "DTS"
   },
   {
+   "file": "chronos - 96-24.dts",
+   "url": "https://samples.ffmpeg.org/A-codecs/DTS/dts/chronos%20-%2096-24.dts",
+   "sha256": "720665bda4ea895c6f6ea722740b6fbdc1e584a6a91114f7e6df16ee04d6d8a3",
+   "size": 55703736,
+   "codec": "DTS 96/24",
+   "sample_rate": 96000,
+   "channels": 5,
+   "layout": [
+    "front center",
+    "front left",
+    "front right",
+    "back left",
+    "back right"
+   ],
+   "bits_per_sample": 24,
+   "findings": [],
+   "info_findings": [],
+   "ffprobe": {
+    "profile": "DTS 96/24",
+    "channel_layout": "5.0(side)"
+   },
+   "mediainfo": {
+    "Channels": "5",
+    "SamplingRate": "96000",
+    "BitDepth": "24",
+    "Compression_Mode": "Lossy",
+    "Format_Commercial_IfAny": "DTS 96/24"
+   },
+   "source": "ffmpeg",
+   "format": "DTS"
+  },
+  {
    "file": "ES 6.1 - 5.1 16bit.dts",
    "url": "https://samples.ffmpeg.org/A-codecs/DTS/dts/ES%206.1%20-%205.1%2016bit.dts",
    "sha256": "57469d05109a39bdc48fc3af77ad873822844d4a90686e58e794f1e2237fc2d4",
