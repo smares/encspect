@@ -38,7 +38,7 @@ public class SummaryColumnsTests
     [InlineData("ogg/external-ffmpeg-libopus-bitexact.opus")]
     public void A_column_the_csv_has_too_has_the_same_text(string fixture)
     {
-        Core.Report report = Analyzer.CreateDefault().AnalyzeFile(Path.Combine(Fixtures.FixtureDirectory, fixture));
+        Encspect.Core.Report report = Analyzer.CreateDefault().AnalyzeFile(Path.Combine(Fixtures.FixtureDirectory, fixture));
         var writer = new StringWriter();
         ReportCsvWriter.Write([report], writer);
         string[] lines = writer.ToString().Split("\r\n");
