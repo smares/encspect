@@ -1,3 +1,4 @@
+using System.Globalization;
 namespace Encspect.Core;
 
 // The software whose output formats the project has seen, to tell a writer claim that cannot be true of the format it stands in
@@ -29,7 +30,7 @@ public static class KnownWriters
     {
         // LAME 3.100: the external-lame-* fixtures (make_external_mpeg_fixtures.py), Layer III only.
         ["LAME"] = (MpegAudio, "MPEG audio"),
-        // FAAC 1.30 to 2.2 (faac_tool.py, make_external_aac_fixtures.py): AAC in ADTS and MP4.
+        // FAAC 1.30 to 3.2 (faac_tool.py, make_external_aac_fixtures.py): AAC in ADTS and MP4, and from 3.2 xHE-AAC too (IsFaacBeforeUsac).
         ["faac"] = (Aac, "AAC"),
         // fdkaac 1.0.0 with libfdk-aac 2.0.2 (fdk_tool.py, make_external_aac_fixtures.py): AAC in ADTS and MP4.
         ["fdkaac"] = (Aac, "AAC"),
@@ -47,6 +48,35 @@ public static class KnownWriters
         ["flac"] = (Flac, "FLAC"),
     };
 
+    // FAAC 3.2 added an xHE-AAC encoder (its release notes), so a text that names FAAC contradicts xHE-AAC only when it states an earlier version. rest is the text
+    // after "faac": the version is the first run of digits and dots after an optional ".exe", white space and "v"; a lone major number counts as its ".0".
+    private static bool IsFaacBeforeUsac(ReadOnlySpan<char> rest)
+    {
+        if (rest.StartsWith(".exe", StringComparison.OrdinalIgnoreCase))
+        {
+            rest = rest[4..];
+        }
+
+        rest = rest.TrimStart();
+        if (rest.StartsWith("v", StringComparison.OrdinalIgnoreCase))
+        {
+            rest = rest[1..];
+        }
+
+        int end = rest.IndexOfAnyExcept("0123456789.");
+        ReadOnlySpan<char> digits = (end < 0 ? rest : rest[..end]).TrimEnd('.');
+        int dot = digits.IndexOf('.');
+        if (!int.TryParse(dot < 0 ? digits : digits[..dot], NumberStyles.None, CultureInfo.InvariantCulture, out int major))
+        {
+            return false;
+        }
+
+        ReadOnlySpan<char> after = dot < 0 ? default : digits[(dot + 1)..];
+        int next = after.IndexOf('.');
+        int minor = int.TryParse(next < 0 ? after : after[..next], NumberStyles.None, CultureInfo.InvariantCulture, out int value) ? value : 0;
+        return major < 3 || (major == 3 && minor < 2);
+    }
+
     // What the software named by a writer's text writes, as a label such as "MPEG audio", when it is listed and writes another kind
     // of stream than kind; null when the text names software that is not listed or writes that kind. A row matches only a text that
     // starts with the software's name, optionally followed by ".exe", and then white space, a digit (its version, as in "LAME3.100")
@@ -62,7 +92,7 @@ public static class KnownWriters
         {
             if (text.StartsWith(name, StringComparison.OrdinalIgnoreCase) && EndsName(text.AsSpan(name.Length)))
             {
-                return rowKind != kind ? label : null;
+                return rowKind != kind && (kind != Usac || name != "faac" || IsFaacBeforeUsac(text.AsSpan(name.Length))) ? label : null;
             }
         }
 
