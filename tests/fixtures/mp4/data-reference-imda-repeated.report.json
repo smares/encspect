@@ -8776,10 +8776,11 @@
         "severity": "Warning",
         "code": "mp4.imda-identifier-repeated",
         "message": "The imda box at 0x4FE has the identifier 7 of one before it, where ISO/IEC 14496-12 8.1.4.3 asks for different ones; the first is read.",
-        "offset": 0,
-        "length": 1873,
+        "offset": 1278,
+        "length": 595,
         "path": [
-          0
+          0,
+          3
         ],
         "count": 1
       }
