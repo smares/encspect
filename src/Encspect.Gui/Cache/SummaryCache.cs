@@ -452,7 +452,7 @@ public sealed class SummaryCache : IDisposable
             reader.ReadBoolean() ? ReadConfidence(reader) : null,
             ReadShared(reader, shared),
             reader.ReadBoolean() ? ReadConfidence(reader) : null,
-            [.. Enumerable.Range(0, Bounded(reader.ReadInt32(), 1 << 10)).Select(_ => Share(reader.ReadString(), shared))],
+            ReadTexts(reader, shared),
             reader.ReadInt32(),
             reader.ReadInt32(),
             reader.ReadInt32(),
@@ -468,15 +468,70 @@ public sealed class SummaryCache : IDisposable
             Length = reader.ReadBoolean() ? reader.ReadInt64() : null,
             BitsPerSample = reader.ReadBoolean() ? reader.ReadInt32() : null,
             CompressionRatio = reader.ReadBoolean() ? reader.ReadDouble() : null,
+            LostSamples = reader.ReadInt64(),
+            Processor = ReadShared(reader, shared),
+            ProcessorConfidence = reader.ReadBoolean() ? ReadConfidence(reader) : null,
+            LossyPart = ReadShared(reader, shared),
+            LossyPartConfidence = reader.ReadBoolean() ? ReadConfidence(reader) : null,
+            Correction = reader.ReadBoolean() ? (CorrectionStatus)reader.ReadInt32() : null,
+            Extension = reader.ReadBoolean() ? (ExtensionStatus)reader.ReadInt32() : null,
+            Stated = reader.ReadBoolean() ? ReadStated(reader, shared) : null,
         };
-        var companions = new CompanionKey[Bounded(reader.ReadInt32(), 1 << 10)];
+        int companionCount = Bounded(reader.ReadInt32(), 1 << 10);
+        CompanionKey[] companions = companionCount == 0 ? [] : new CompanionKey[companionCount];
         for (int i = 0; i < companions.Length; i++)
         {
             companions[i] = new CompanionKey(reader.ReadString(), reader.ReadBoolean() ? ReadFingerprint(reader) : null);
         }
 
-        var cached = new FileSummary(summary, isVbr, problem) { Correction = correction, CompanionPaths = [.. companions.Select(c => c.Path)] };
+        var cached = new FileSummary(summary, isVbr, problem) { Correction = correction, CompanionPaths = companions.Length == 0 ? [] : [.. companions.Select(c => c.Path)] };
         return new Entry(fingerprint, version, schemaVersion, lastUsed, cached, companions);
+    }
+
+    private static StatedSummary ReadStated(BinaryReader reader, Dictionary<string, string> shared) => new()
+    {
+        Count = reader.ReadInt32(),
+        TrackGain = ReadNumber(reader),
+        AlbumGain = ReadNumber(reader),
+        GainReference = ReadShared(reader, shared),
+        Peak = ReadNumber(reader),
+        TruePeak = ReadNumber(reader),
+        IntegratedLoudness = ReadNumber(reader),
+        LoudnessRange = ReadNumber(reader),
+        DialogueLevel = ReadNumber(reader),
+    };
+
+    private static void WriteStated(BinaryWriter writer, StatedSummary stated)
+    {
+        writer.Write(stated.Count);
+        WriteOptional(writer, stated.TrackGain, writer.Write);
+        WriteOptional(writer, stated.AlbumGain, writer.Write);
+        WriteText(writer, stated.GainReference);
+        WriteOptional(writer, stated.Peak, writer.Write);
+        WriteOptional(writer, stated.TruePeak, writer.Write);
+        WriteOptional(writer, stated.IntegratedLoudness, writer.Write);
+        WriteOptional(writer, stated.LoudnessRange, writer.Write);
+        WriteOptional(writer, stated.DialogueLevel, writer.Write);
+    }
+
+    private static int? ReadNumber(BinaryReader reader) => reader.ReadBoolean() ? reader.ReadInt32() : null;
+
+    // A list of texts, shared with the others of the same texts: most files have no companions, schemes or systems, and few different sets of tags.
+    private static IReadOnlyList<string> ReadTexts(BinaryReader reader, Dictionary<string, string> shared)
+    {
+        int count = Bounded(reader.ReadInt32(), 1 << 10);
+        if (count == 0)
+        {
+            return [];
+        }
+
+        var texts = new string[count];
+        for (int i = 0; i < count; i++)
+        {
+            texts[i] = Share(reader.ReadString(), shared);
+        }
+
+        return texts;
     }
 
     private static FileFingerprint ReadFingerprint(BinaryReader reader)
@@ -657,6 +712,19 @@ public sealed class SummaryCache : IDisposable
         WriteOptional(writer, summary.Length, writer.Write);
         WriteOptional(writer, summary.BitsPerSample, writer.Write);
         WriteOptional(writer, summary.CompressionRatio, writer.Write);
+        writer.Write(summary.LostSamples);
+        WriteText(writer, summary.Processor);
+        WriteOptional(writer, (int?)summary.ProcessorConfidence, writer.Write);
+        WriteText(writer, summary.LossyPart);
+        WriteOptional(writer, (int?)summary.LossyPartConfidence, writer.Write);
+        WriteOptional(writer, (int?)summary.Correction, writer.Write);
+        WriteOptional(writer, (int?)summary.Extension, writer.Write);
+        writer.Write(summary.Stated is not null);
+        if (summary.Stated is { } stated)
+        {
+            WriteStated(writer, stated);
+        }
+
         writer.Write(entry.Companions.Count);
         foreach (CompanionKey companion in entry.Companions)
         {
@@ -689,8 +757,8 @@ public sealed class SummaryCache : IDisposable
     private static ReportSummary ReadProtection(BinaryReader reader, ReportSummary summary, Dictionary<string, string> shared)
     {
         bool isProtected = reader.ReadBoolean();
-        string[] schemes = [.. Enumerable.Range(0, Bounded(reader.ReadInt32(), 1 << 10)).Select(_ => Share(reader.ReadString(), shared))];
-        string[] systems = [.. Enumerable.Range(0, Bounded(reader.ReadInt32(), 1 << 10)).Select(_ => Share(reader.ReadString(), shared))];
+        IReadOnlyList<string> schemes = ReadTexts(reader, shared);
+        IReadOnlyList<string> systems = ReadTexts(reader, shared);
         return summary with { IsProtected = isProtected, ProtectionSchemes = schemes, DrmSystems = systems };
     }
 

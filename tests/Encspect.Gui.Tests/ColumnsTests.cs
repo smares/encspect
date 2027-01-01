@@ -316,6 +316,68 @@ public sealed class ColumnsTests : IDisposable
         Assert.Null(ColumnText.Of(SummaryColumns.Find("compression-ratio")!, main.Model.Rows[1]));
     }
 
+    // A row from the summary cache reads as one just analyzed, in every column.
+    [Theory]
+    [InlineData("flac/external-16-6ch.flac")]
+    [InlineData("mpeg-audio/layer3/external-lame-tagged.mp3")]
+    [InlineData("mp4/cenc-aac.m4a")]
+    [InlineData("ac3/joc-atmos.eac3")]
+    [InlineData("ogg/external-ffmpeg-libopus-bitexact.opus")]
+    public void Every_column_survives_the_cache(string fixture)
+    {
+        string file = _folder.Copy(Path.Combine(Fixtures.Directory, fixture), Path.GetFileName(fixture));
+        FileSummary summary = FileSummary.From(Analyzer.CreateDefault().AnalyzeFile(file));
+        Same(summary.Summary, file, summary);
+
+        // Figures that no fixture above has.
+        ReportSummary all = summary.Summary with
+        {
+            LostSamples = 12,
+            Processor = "lossyWAV",
+            ProcessorConfidence = Encspect.Core.Confidence.Medium,
+            LossyPart = "DualStream",
+            LossyPartConfidence = Encspect.Core.Confidence.Low,
+            Correction = Encspect.Core.CorrectionStatus.Consistent,
+            Extension = Encspect.Core.ExtensionStatus.Consistent,
+            Stated = new StatedSummary { Count = 2, TrackGain = -648, AlbumGain = 12, GainReference = "89 dB SPL", Peak = -1, TruePeak = 2, IntegratedLoudness = -2300, LoudnessRange = 700, DialogueLevel = -2700 },
+        };
+        Same(all, file, summary with { Summary = all });
+    }
+
+    private void Same(ReportSummary expected, string file, FileSummary summary)
+    {
+        string store = _folder["cache.bin"];
+        using (var cache = new Cache.SummaryCache(store, "test"))
+        {
+            cache.Put(file, Cache.FileFingerprint.Read(file)!, summary);
+        }
+
+        using var later = new Cache.SummaryCache(store, "test");
+        ReportSummary read = later.TryGet(file, Cache.FileFingerprint.Read(file)!)!.Summary;
+        Assert.All(SummaryColumns.All, c => Assert.Equal((c.Id, c.ValueOf(expected)), (c.Id, c.ValueOf(read))));
+    }
+
+    [Fact]
+    public void A_large_store_is_written_less_often_and_holds_150_000_files()
+    {
+        using var cache = new Cache.SummaryCache(_folder["cache.bin"], "test");
+
+        Assert.Equal(150_000, cache.MaxEntries);
+        Assert.Equal(TimeSpan.FromSeconds(2), cache.DelayFor(100_000));
+        Assert.Equal(TimeSpan.FromSeconds(150), cache.DelayFor(150 * 256 * 1024));
+    }
+
+    [AvaloniaFact]
+    public void A_finished_run_writes_the_cache_at_once()
+    {
+        _folder.Copy(Fixtures.Mpeg("external-lame-cbr128-joint.mp3"), "a/a.mp3");
+        using var cache = new Cache.SummaryCache(_folder["cache.bin"], "test", flushDelay: TimeSpan.FromHours(1));
+        var model = new MainViewModel(Analyzer.CreateDefault(), roots: [], cache: cache);
+        model.Open(FileSource.ForFolder(_folder["a"]));
+
+        UiPump.Until(() => !model.IsRunning && File.Exists(_folder["cache.bin"]));
+    }
+
     [Theory]
     [InlineData(0L, "0 bytes")]
     [InlineData(999L, "999 bytes")]

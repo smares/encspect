@@ -19,7 +19,7 @@
   </Window.Styles>
   <Window.DataTemplates>
     <DataTemplate DataType="vm:ColumnEntry">
-      <TextBlock Text="{Binding Name}" Classes.heading="{Binding IsHeading}" VerticalAlignment="Center" />
+      <TextBlock Text="{Binding Name}" Classes.heading="{Binding IsHeading}" Margin="0" VerticalAlignment="Center" />
     </DataTemplate>
   </Window.DataTemplates>
 
@@ -35,10 +35,10 @@
 
     <ListBox Name="AvailableList" Grid.Row="2" ItemsSource="{Binding Available}" AutomationProperties.Name="Available Columns"
              BorderThickness="1" BorderBrush="{DynamicResource DividerBrush}" />
-    <Button Name="AddButton" Grid.Row="3" Content="Add" HorizontalAlignment="Center" Margin="0,8,0,0" MinWidth="88" />
+    <Button Name="AddButton" Grid.Row="3" Content="Add" HorizontalContentAlignment="Center" HorizontalAlignment="Center" Margin="0,8,0,0" MinWidth="88" />
     <ListBox Name="ShownList" Grid.Row="2" Grid.Column="2" ItemsSource="{Binding Shown}" AutomationProperties.Name="Shown Columns"
              BorderThickness="1" BorderBrush="{DynamicResource DividerBrush}" />
-    <Button Name="RemoveButton" Grid.Row="3" Grid.Column="2" Content="Remove" HorizontalAlignment="Center" Margin="0,8,0,0" MinWidth="88" />
+    <Button Name="RemoveButton" Grid.Row="3" Grid.Column="2" Content="Remove" HorizontalContentAlignment="Center" HorizontalAlignment="Center" Margin="0,8,0,0" MinWidth="88" />
     <StackPanel Grid.Row="2" Grid.Column="3" Spacing="8" Margin="12,0,0,0" VerticalAlignment="Center">
       <Button Name="UpButton" Content="Up" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
       <Button Name="DownButton" Content="Down" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
