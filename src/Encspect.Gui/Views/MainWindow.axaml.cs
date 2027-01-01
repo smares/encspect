@@ -247,6 +247,16 @@ public partial class MainWindow : Window
     private void SetUp(TableViewColumnHeader header)
     {
         header.ContextMenu = HeaderMenu(header);
+        // The styles pad a header on the left, where its text starts; over figures it ends on the right.
+        if (ColumnOf(header) is { } column && FileListColumns.IsFigure(column))
+        {
+            header.Padding = new Thickness(0, 0, 10, 0);
+        }
+        else
+        {
+            header.ClearValue(TemplatedControl.PaddingProperty);
+        }
+
         // Avalonia leaves a header out of what a screen reader walks.
         AutomationProperties.SetAccessibilityView(header, AccessibilityView.Control);
         AutomationProperties.SetControlTypeOverride(header, AutomationControlType.HeaderItem);

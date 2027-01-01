@@ -39,6 +39,7 @@ What the columns show:
   - Reset to Defaults restores the default columns, order and widths. OK applies and saves; Cancel and Esc change nothing.
 - **Menu of a column header:** Hide Column (dimmed for Name), Fit Columns to Window and Columns…. Fit Columns to Window is in the View menu too.
 
+- **Alignment:** figures, and their headers, end on the right of their column; text starts on the left.
 - **Column widths:**
   - Every column has a fixed width in pixels; the list never squeezes a column on its own.
   - A column starts at a set width, or at the width its header needs where that is more: the header text, padding and sort glyph, measured at run time with the font in use, so no header is cut off whatever the system font.
