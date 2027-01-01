@@ -235,7 +235,7 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
                     : null);
             }
 
-            Figures.Add(offset, length, samples);
+            Figures.Add(offset, length, samples, layout.CoreLength);
             if (samples != 0)
             {
                 XllFigures.Add(WalkedFrame, Figures.Points);
@@ -418,6 +418,8 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
 
     public Node? RatioNode { get; private set; }
 
+    public Node? CoreNode { get; private set; }
+
     public Node? StereoCodingNode { get; private set; }
 
     // The dialog normalization gains as claims (docs/design/stated-gain.md), after Statistics built the nodes they point at: the core's DIALNORM and, per asset, the extension
@@ -557,6 +559,14 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
             Add("Lossless Source PCM Resolution", _losslessResolutions.Count == 1 ? NodeValue.Integer(_losslessResolutions.First(), "bits", "bit")
                 : string.Join(", ", _losslessResolutions.Order().Select(r => Counts.Of(r, "bit", "bits"))), Explain.StatLosslessResolution, Topics.Lossless);
             Add("Lossless Storage Bit Width", NodeValue.Integer(sets.Max(s => s.StorageWidth), "bits", "bit"), Explain.StatLosslessWidth, Topics.Lossless);
+        }
+
+        CoreNode = null;
+        if (Lossless is not null && key.HasCore && Figures.AverageBitrate is { } average && Figures.Bytes > 0)
+        {
+            double core = average * Figures.CoreBytes / Figures.Bytes;
+            CoreNode = Add("Core Bitrate", NodeValue.Decimal(DecimalRounding.Round(core, 1), 1, "kbps"), Explain.StatCoreBitrate, Topics.Lossless);
+            Add("Lossless Bitrate", NodeValue.Decimal(DecimalRounding.Round(average - core, 1), 1, "kbps"), Explain.StatLosslessBitrate, Topics.Lossless);
         }
 
         XllAnchors = XllFigures.AddTo(statistics, cover);

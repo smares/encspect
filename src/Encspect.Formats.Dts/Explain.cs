@@ -370,6 +370,10 @@ internal static class Explain
     public const string XllOrderOverTime = "The highest order of an adaptive predictor of the frames that start in each second of audio (8.3.2).";
     public const string XllPairsSeries = "The share of each frame's channel pairs that have a pairwise decorrelation coefficient (8.5.5).";
     public const string XllSegmentsSeries = "The segments of each frame (8.3.1).";
+    public const string StatCoreBitrate = "The bits of the core frames over the stream's duration: the lossy part of the stream, which a decoder without the lossless extension plays.";
+    public const string StatLosslessBitrate = "The bits of the extension substreams over the stream's duration, which hold the lossless data; with the core bitrate they add up to the average bitrate.";
+    public const string CoreBitrateSeries = "The bitrate of each unit's core frame; the unit's whole bitrate less this is the extension substream's, which holds the lossless data.";
+    public const string CoreBitrateOverTimeSeries = "The bitrate of the core frames that start in each second of audio.";
     public const string HasDtsX = "Whether a frame of the first asset's lossless extension has the sync word of DTS:X after its band data, the signal MediaInfo's File_Dts.cpp reads. The audio data of DTS:X is not described by the specification and not read.";
     public const string HasDtsXImax = "Whether a frame of the first asset's lossless extension has the sync word ffprobe reads as DTS:X IMAX (0xF14000D0 or 0xF14000D1) after its band data.";
 

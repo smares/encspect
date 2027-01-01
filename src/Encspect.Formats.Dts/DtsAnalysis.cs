@@ -600,7 +600,7 @@ internal sealed partial class DtsAnalysis
         first.Leading.Add(statistics);
         (string? encoderName, Confidence? encoderConfidence) = ClaimRoles.Resolved(encoder);
         (string? writerName, Confidence? writerConfidence) = ClaimRoles.Resolved(writer);
-        List<Series> series = stream.Figures.Series(bitrate, Cancellation);
+        List<Series> series = stream.Figures.Series(bitrate, Cancellation, stream.CoreNode);
         List<CategorySeries> categories = series.Count > 0 ? [.. stream.Figures.Categories(series[0], stream.StereoCodingNode)] : [];
         if (series.Count > 0 && stream.XllAnchors is { } anchors)
         {

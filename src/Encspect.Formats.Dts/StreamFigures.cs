@@ -248,7 +248,7 @@ internal sealed class StreamFigures(int sampleRate)
         for (int i = 0; i < _points.Count; i++)
         {
             Point point = _points[i];
-            figures.Add(point.Offset, point.Length, point.Samples);
+            figures.Add(point.Offset, point.Length, point.Samples, _core[i]);
         }
 
         for (int i = 0; i < _range.Count; i++)
@@ -263,7 +263,12 @@ internal sealed class StreamFigures(int sampleRate)
 
     public void AddCut(int samples) => _cut += samples;
 
-    public void Add(long offset, int length, int samples)
+    // The core's bytes of each point, and their sum, where the stream's units are a core and a lossless extension; 2 bytes a point.
+    private readonly ChunkedList<ushort> _core = new();
+
+    public long CoreBytes { get; private set; }
+
+    public void Add(long offset, int length, int samples, int coreBytes = 0)
     {
         if (samples == 0)
         {
@@ -275,6 +280,8 @@ internal sealed class StreamFigures(int sampleRate)
 
         double bitrate = Bitrate(length, samples);
         _points.Add(new Point(offset, length, samples));
+        _core.Add((ushort)coreBytes);
+        CoreBytes += coreBytes;
         if (sampleRate > 0)
         {
             // A unit is shorter than a second, so every second has one that starts in it.
@@ -300,7 +307,7 @@ internal sealed class StreamFigures(int sampleRate)
 
     // Per unit, its bitrate at its offset; per second of audio, the bits of the units that start in
     // it over their duration, rounded half to even. Only these arrays grow with the number of units.
-    public List<Series> Series(Node? anchor, CancellationToken cancellation)
+    public List<Series> Series(Node? anchor, CancellationToken cancellation, Node? coreAnchor = null)
     {
         if (_points.Count == 0 && _range.Count == 0)
         {
@@ -332,6 +339,11 @@ internal sealed class StreamFigures(int sampleRate)
             double[] starts = Enumerable.Range(0, _seconds.Count).Select(s => (double)s).ToArray();
             double[] values = _seconds.Select(s => s.Samples > 0 ? Math.Round(s.Bits * (double)sampleRate / s.Samples / 1000, MidpointRounding.ToEven) : 0).ToArray();
             series.Add(new("Bitrate Over Time", "kbps", SeriesAxis.Seconds, starts, values, anchor) { Description = Explain.BitrateOverTimeSeries, Concept = GraphConcept.BitDistribution, Quantity = "Bitrate" });
+        }
+
+        if (coreAnchor is not null && _points.Count > 0)
+        {
+            series.AddRange(CoreSeries(series[0], coreAnchor, cancellation));
         }
 
         if (_range.Count > 0)
@@ -389,6 +401,46 @@ internal sealed class StreamFigures(int sampleRate)
 
     // The statistics node: counts, duration and bitrates, with the extra figures a caller adds.
     // cover makes a node over the stream's bytes, with its description.
+    // The core frames' bitrate per unit (of the units' times, so that it and the lossless part add up to "Bitrate") and per second of audio.
+    private List<Series> CoreSeries(Series bitrate, Node anchor, CancellationToken cancellation)
+    {
+        var core = new double[_points.Count];
+        for (int i = 0; i < core.Length; i++)
+        {
+            if (i % 4096 == 0)
+            {
+                cancellation.ThrowIfCancellationRequested();
+            }
+
+            core[i] = Bitrate(_core[i], _points[i].Samples);
+        }
+
+        var series = new List<Series>
+        {
+            new("Core Bitrate", "kbps", SeriesAxis.FrameOffset, bitrate.X, core) { Description = Explain.CoreBitrateSeries, Concept = GraphConcept.BitDistribution, Quantity = "Core Bitrate" },
+        };
+        if (_seconds.Count > 0)
+        {
+            var values = new double[_seconds.Count];
+            for (int second = 0; second < values.Length; second++)
+            {
+                int end = second + 1 < values.Length ? _firstUnits[second + 1] : _points.Count;
+                long bytes = 0;
+                for (int i = _firstUnits[second]; i < end; i++)
+                {
+                    bytes += _core[i];
+                }
+
+                long samples = _seconds[second].Samples;
+                values[second] = samples > 0 ? Math.Round(bytes * 8.0 * sampleRate / samples / 1000, MidpointRounding.ToEven) : 0;
+            }
+
+            series.Add(new("Core Bitrate Over Time", "kbps", SeriesAxis.Seconds, Enumerable.Range(0, values.Length).Select(s => (double)s).ToArray(), values, anchor) { Description = Explain.CoreBitrateOverTimeSeries, Concept = GraphConcept.BitDistribution, Quantity = "Core Bitrate" });
+        }
+
+        return series;
+    }
+
     public Node Statistics(Func<string, NodeValue?, NodeKind, string, Node> cover, string unitName, string unitPlural, out Node bitrate, Action<Node>? afterSamples = null)
     {
         Node statistics = cover("Statistics", null, NodeKind.Statistics, Explain.Statistics);
