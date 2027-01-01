@@ -1,6 +1,8 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
+using Avalonia.Styling;
 using Encspect.Core;
 using Encspect.Gui.Cache;
 using Encspect.Gui.ViewModels;
@@ -169,6 +171,33 @@ public sealed class DecodeAgainTests : IDisposable
             main.Files.RaiseEvent(new ContextRequestedEventArgs());
             UiPump.Until(() => main.Files.ContextMenu!.IsOpen);
         }
+    }
+
+    [AvaloniaTheory]
+    [InlineData("light")]
+    [InlineData("dark")]
+    public async Task RendersTheDecodedColumns(string variant)
+    {
+        Application.Current!.RequestedThemeVariant = variant == "dark" ? ThemeVariant.Dark : ThemeVariant.Light;
+        _folder.Copy(Path.Combine(Fixtures.Directory, "flac", "external-16-stereo-l5.flac"), "verified.flac");
+        _folder.Copy(Path.Combine(Fixtures.Directory, "flac", "built-md5-mismatch-stored.flac"), "damaged.flac");
+        _folder.Copy(Path.Combine(Fixtures.Directory, "measurement", "synthetic-short-1000-samples.wav"), "too-short.wav");
+        _folder.Copy(Path.Combine(Fixtures.Directory, "mpeg-audio", "layer3", "external-lame-tagged.mp3"), "lossy.mp3");
+        _folder.Copy(Path.Combine(Fixtures.Directory, "flac", "external-16-6ch.flac"), "not-decoded-yet.flac");
+        var main = new MainWindow(Analyzer.CreateDefault(), new Settings(), new MainViewModel(Analyzer.CreateDefault(), roots: [])) { Width = 1400, Height = 400 };
+        main.Show();
+        main.SetColumns([.. new[] { "name", "codec", "findings", "verified", "spectral-cutoff", "integrated-loudness", "maximum-true-peak-level", "decoded-on" }.Select(id => new ColumnSetting(id))]);
+        main.Model.Open(FileSource.ForFolder(_folder.Path));
+        UiPump.Until(() => main.Model.Rows.Count == 5 && !main.Model.IsRunning);
+
+        foreach (FileRow row in main.Model.Rows.Where(r => r.Name != "not-decoded-yet.flac").ToList())
+        {
+            await main.Model.DecodeAgainAsync(row);
+        }
+
+        UiPump.Until(() => main.Model.Rows.Count(r => Cell(r, "verified") is { } text && text != "…") == 4);
+        ScreenshotTests.Save(main, $"decoded-columns-{variant}.png");
+        main.Close();
     }
 
     private DecodedCache Decoded() => new(_folder["store/decoded.bin"]);

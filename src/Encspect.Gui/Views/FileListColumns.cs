@@ -103,6 +103,7 @@ internal static class FileListColumns
         "written-by" => 150,
         "processor" or "lossy-part" => 130,
         "findings" => 100,
+        "decoded-on" => 190,
         "stated-gain-reference" => 150,
         "title" or "artist" or "album" or "album-artist" or "composer" or "tag-differences" => 150,
         "genre" => 100,
