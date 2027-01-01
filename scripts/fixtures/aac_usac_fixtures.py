@@ -386,8 +386,9 @@ def roll_fixtures():
         ("usac-prol-csgp-cut", "Extended HE-AAC whose audio pre-roll group is the default one of every sample, with a csgp box that declares four patterns and holds one: the samples' groups are "
          "unknown, so no access unit is compared with them.", [sgpd_prol([1], default=1), fullbox("csgp", 0, 0, b"prol" + u32(4) + bytes([0x14, 0x00]))], [("mp4.box-fields-truncated", "csgp")]),
     ]:
+        check = {**CHECK, "mp4box": False, "mp4box_samples": False, "skip": {**CHECK.get("skip", {}), "mp4box": "MP4Box (GPAC 2.2.1) does not read a file with a box cut short."}} if name == "usac-prol-csgp-cut" else CHECK
         out.append(("mp4",) + mp4_only(name, description, cfg, RATE, 1, units, [1024] * len(units),
-                                       [stream("Extended HE-AAC (USAC)", RATE, 1, "Mono", len(units) * 1024, vbr=True)], {}, [list(f) for f in findings], CHECK,
+                                       [stream("Extended HE-AAC (USAC)", RATE, 1, "Mono", len(units) * 1024, vbr=True)], {}, [list(f) for f in findings], check,
                                        extra=[fullbox("stss", 0, 0, u32(2) + u32(1) + u32(3)), *extra]))
     return out
 

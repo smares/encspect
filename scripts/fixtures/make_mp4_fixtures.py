@@ -2132,7 +2132,9 @@ def track_labels():
         data, records, offsets = movie([Track(1, samples, 44100, 2, entry)])
         out.append((name, data, {
             "description": description, "length": len(data), "format": "MP4", "boxes": boxes_of(records, len(data)), "streams": [{**two()[0], "protection": {"scheme": "Common Encryption, AES-CTR (cenc)", "is_encrypted": True, "systems": []}}], "units": [], "fields": {},
-            "findings": [["mp4.restricted-entry", "Its samples are encrypted and not read"], ["mp4.samples-encrypted", ""]], "crosscheck": SKIP_ALL}))
+            "findings": [["mp4.restricted-entry", "Its samples are encrypted and not read"], ["mp4.samples-encrypted", ""]],
+            # MediaInfo goes by the sample entry: enca is encrypted, whatever stands behind it.
+            "crosscheck": {**SKIP_ALL, **({"encryption": {"mediainfo": "Encrypted"}} if code == b"enca" else {})}}))
 
     for name, code, children, findings, description, read in [
         ("restricted-audio", b"resa", [box("rinf", b"", frma(b"mp4a"), schm(b"test"))], [["mp4.restricted-entry", "is restricted (resa"]],
