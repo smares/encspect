@@ -249,6 +249,8 @@ def build(api):
              8, (), range(5))):
         tones = api["xch_tones"](count, unreadable=unreadable)
         manifest = crosscheck(cc, core=True, decode=False, ffprobe=False, skip={"decode": "the lossless data is coreless beside an XCh core", "ffprobe": "the lossless data is coreless beside an XCh core"})
+        # libdca reads the core without XCh: 5.1.
+        manifest["libdca_channels"] = 6
         findings = [*(damaged_findings if headers else []), *([sync] if unreadable else [])]
         coded(name, description, six_one, count=count, core=lambda u, tones=tones: tones[u], patch=flip_in(headers), md5=False, segments=2, samples=8,
               findings=findings, check=lambda s, manifest=manifest: manifest)

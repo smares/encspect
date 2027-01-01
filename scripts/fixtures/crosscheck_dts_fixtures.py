@@ -432,6 +432,9 @@ MEDIAINFO_READS_OTHERWISE["stereo-coding-left-total"] = {"channel layout": "Medi
 
 MEDIAINFO_READS_OTHERWISE["xch-lost-long-start"] = dict.fromkeys(["commercial name", "channels", "channel layout"], "MediaInfo reports one 6.1 stream by the frame header, where the analyzer's "
     "first stream is the core of the frames without XCh (" + MEASURED + ")")
+for fixture_name in ("xch-begins", "xch-begins-damaged"):
+    MEDIAINFO_READS_OTHERWISE[fixture_name] = dict.fromkeys(["commercial name", "channels", "channel layout"], "MediaInfo reports one 6.1 stream where the file begins without XCh and the "
+        "analyzer's first stream is the 5.1 core (" + MEASURED + ")")
 MEDIAINFO_READS_OTHERWISE["xch-lost-start"] = {"commercial name": "MediaInfo names the file DTS-ES by the header flags where the first frame's XCh cannot be read (" + MEASURED + ")"}
 MEDIAINFO_READS_OTHERWISE["xch-sync-word"] = {"channel layout": "MediaInfo gives a stereo core with XCh no channel layout (" + MEASURED + ")"}
 

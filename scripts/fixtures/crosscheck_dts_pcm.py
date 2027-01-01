@@ -118,7 +118,7 @@ FLOAT_MAX = 2.0 ** -14
 # 1.9e-5; 06_NEW_JAZZ channels 1 to 4 1.4e-4 to 9.0e-4, RMS 1.5e-5 in channel 3; dtswavsample14 channels 1 and 2 1.4e-4 and 1.5e-4, RMS 9.9e-6 and 1.2e-5. libdca's tool
 # also reads raw streams only, not a WAVE file.
 REAL_LIBDCA_SKIP = {name: "libdca's nominal quantizer step sizes (ABITS 11 to 26), which put it outside the bounds where FFmpeg agrees (see REAL_LIBDCA_SKIP)" for name in (
-    "real-5.1-24bit.dts", "real-96-24.dts", "real-ES-6.1-16bit.dts", "real-padded.dts", "real-scissorhands-4.0-48_24.dts", "real-06_NEW_JAZZ_SSQ3_ENERGY_DTS.wav",
+    "real-5.1-24bit.dts", "real-96-24.dts", "real-ES-6.1-16bit.dts", "real-ES-6.1---5.1-16bit.dts", "real-padded.dts", "real-scissorhands-4.0-48_24.dts", "real-06_NEW_JAZZ_SSQ3_ENERGY_DTS.wav",
     "real-dtswavsample14.wav")}
 
 # The hand-built files not compared with libdca, each with the reason (the causes below apply to the hand-built subframe files as a set). A listed name that is no fixture, a listed file that
