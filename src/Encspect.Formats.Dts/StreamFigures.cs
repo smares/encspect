@@ -156,9 +156,15 @@ internal sealed class StreamFigures(int sampleRate)
         return bandwidth;
     }
 
+    // The units that have a point of their own, which every series counts.
+    public int Points => _points.Count;
+
+    // The seconds of audio and the first unit that starts in each, null without a duration.
+    public TimeIndex? Time => _seconds.Count == 0 ? null : new TimeIndex(Enumerable.Range(0, _seconds.Count).Select(s => (double)s).ToArray(), _firstUnits.ToArray());
+
     public IReadOnlyList<CategorySeries> Categories(Series bitrate, Node? stereoAnchor)
     {
-        TimeIndex? time = _seconds.Count == 0 ? null : new TimeIndex(Enumerable.Range(0, _seconds.Count).Select(s => (double)s).ToArray(), _firstUnits.ToArray());
+        TimeIndex? time = Time;
         var categories = new List<CategorySeries>();
         if (_stereo is not null && StereoUnits > 0 && stereoAnchor is not null)
         {

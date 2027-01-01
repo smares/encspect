@@ -20,6 +20,9 @@ internal static class Topics
     public const string FilterBank = "dts-core-frames";
     public const string EncoderDetection = "encoder-detection";
     public const string Lossless = "dts-lossless-extension";
+    public const string LosslessCoding = "dts-lossless-coding";
+    public const string LinearPrediction = "linear-prediction";
+    public const string RiceCoding = "rice-coding";
     public const string CodedBandwidth = "coded-bandwidth";
     public const string BlockSwitching = "block-switching";
     public const string Subframes = "dts-subframes";
@@ -331,6 +334,42 @@ internal static class Explain
     public const string StatLosslessRate = "The sampling frequency the channel sets of the lossless extension state in their sub-headers (8.3.2).";
     public const string StatLosslessChannels = "The channels of the lossless extension: all its channel sets together.";
     public const string StatLosslessSets = "The number of channel sets of the lossless extension.";
+    public const string StatXllPredictorTypes = "How the channels of the walked lossless frames are predicted, over every channel of every frame: no prediction, a fixed or an adaptive predictor (8.3.2).";
+    public const string XllTypeNone = "Channels with no predictor: the residual is the signal the coding starts from (adaptive and fixed order 0, 8.3.2).";
+    public const string XllTypeFixed = "Channels predicted by one of the fixed polynomial predictors of order 1 to 3 (8.5.3).";
+    public const string XllTypeAdaptive = "Channels predicted by an adaptive predictor, whose reflection coefficients the channel set sub-header states (8.5.4).";
+    public const string StatXllFixedOrders = "The orders of the fixed predictors of the channels that have one (8.5.3).";
+    public static readonly string[] XllFixedOrderCategories =
+    [
+        "Channels whose fixed predictor has order 1: each sample is predicted as the one before it (8.5.3).",
+        "Channels whose fixed predictor has order 2: each sample is predicted by a straight line through the two before it (8.5.3).",
+        "Channels whose fixed predictor has order 3: each sample is predicted from the three before it (8.5.3).",
+    ];
+    public const string StatXllAverageOrder = "The average order of the adaptive predictors, over the channels that have one (8.3.2).";
+    public const string StatXllHighestOrder = "The highest order of an adaptive predictor in any walked frame, 0 to 15 (8.3.2).";
+    public const string StatXllCoding = "How the residuals of the lossless band data are coded, counted per channel and segment (8.5.2.2).";
+    public const string XllCodingRice = "Channel segments whose residuals are Rice codes (8.5.2.2).";
+    public const string XllCodingHybrid = "Channel segments coded with hybrid Rice codes: isolated large samples are listed and coded linearly, the others as Rice codes (8.5.2.3).";
+    public const string XllCodingLinear = "Channel segments whose residuals are stored as plain binary numbers of a fixed width (8.5.2.2).";
+    public const string StatXllPairs = "The channel pairs with a pairwise decorrelation coefficient other than 0, of all pairs of the channel sets over the walked frames (8.3.2, 8.5.5).";
+    public const string StatXllSegments = "The segments a lossless frame is cut into (8.3.1); where frames differ, each value with its frames.";
+    public const string StatXllSegmentValue = "Walked frames cut into this many segments (8.3.1).";
+    public const string StatXllParts = "Channels, over the walked frames, whose lowest bits are stored apart from the coded residual as plain numbers, with the narrowest and widest part (8.3.2, 8.5.2.5).";
+    public const string StatXllPartLowest = "The narrowest least significant part of a channel (8.3.2).";
+    public const string StatXllPartHighest = "The widest least significant part of a channel (8.3.2).";
+    public const string StatXllAdjustment = "Channels, over the walked frames, that state a bit width adjustment: bits removed from their samples in authoring, which the lossless coding does not restore (8.6.1).";
+    public const string StatXllAdjustmentLowest = "The smallest stated bit width adjustment above 0 (8.6.1).";
+    public const string StatXllAdjustmentHighest = "The largest stated bit width adjustment (8.6.1).";
+    public const string XllCategoryAdjusted = "Frames in which some channel states a bit width adjustment above 0 (8.6.1).";
+    public const string XllCategoryNotAdjusted = "Frames in which no channel states a bit width adjustment (8.6.1).";
+    public const string XllTypesSeries = "The predictor types of the channels of each frame (8.3.2).";
+    public const string XllFixedOrdersSeries = "The orders of the fixed predictors of each frame (8.5.3).";
+    public const string XllCodingsSeries = "How the channel segments of each frame are coded (8.5.2.2).";
+    public const string XllAdjustedSeries = "Whether a frame states a bit width adjustment (8.6.1).";
+    public const string XllOrderSeries = "The highest order of an adaptive predictor in each frame (8.3.2).";
+    public const string XllOrderOverTime = "The highest order of an adaptive predictor of the frames that start in each second of audio (8.3.2).";
+    public const string XllPairsSeries = "The share of each frame's channel pairs that have a pairwise decorrelation coefficient (8.5.5).";
+    public const string XllSegmentsSeries = "The segments of each frame (8.3.1).";
     public const string HasDtsX = "Whether a frame of the first asset's lossless extension has the sync word of DTS:X after its band data, the signal MediaInfo's File_Dts.cpp reads. The audio data of DTS:X is not described by the specification and not read.";
     public const string HasDtsXImax = "Whether a frame of the first asset's lossless extension has the sync word ffprobe reads as DTS:X IMAX (0xF14000D0 or 0xF14000D1) after its band data.";
 

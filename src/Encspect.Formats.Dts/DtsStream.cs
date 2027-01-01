@@ -203,6 +203,9 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
     // lossless layer, which is what a decoder delivers.
     private IReadOnlyList<XllSetFacts>? Lossless => _firstAsset is { IsXllComplete: true, XllSets.Count: > 0 } asset ? asset.XllSets : null;
 
+    // The PCM the lossless layer holds, which the compression ratio is against: the coded size is the whole unit's, as the layer is the core and the extension.
+    public long LosslessPcmBitsPerSecond => Lossless is null ? 0 : CompressionRatio.PcmBitsPerSecond(DeliveredRate, Channels, BitsPerSample);
+
     public string? ChannelMode => key.HasCore ? Tables.ArrangementShort(key.Amode) : null;
 
     public void Add(long offset, int length, int samples, UnitFacts facts, UnitLayout layout)
@@ -233,6 +236,11 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
             }
 
             Figures.Add(offset, length, samples);
+            if (samples != 0)
+            {
+                XllFigures.Add(WalkedFrame, Figures.Points);
+            }
+
             if (facts.HasHeaderOverrun)
             {
                 Figures.AddLost(samples);
@@ -401,6 +409,15 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
         return Layouts.Speakers(positions);
     }
 
+    // The coding figures of the lossless frames, the plan of the walked frame the unit being added holds, and the nodes their series hang under.
+    public XllFigures XllFigures { get; } = new();
+
+    public XllWalkPlan? WalkedFrame { get; set; }
+
+    public XllFigures.Anchors? XllAnchors { get; private set; }
+
+    public Node? RatioNode { get; private set; }
+
     public Node? StereoCodingNode { get; private set; }
 
     // The dialog normalization gains as claims (docs/design/stated-gain.md), after Statistics built the nodes they point at: the core's DIALNORM and, per asset, the extension
@@ -541,6 +558,10 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
                 : string.Join(", ", _losslessResolutions.Order().Select(r => Counts.Of(r, "bit", "bits"))), Explain.StatLosslessResolution, Topics.Lossless);
             Add("Lossless Storage Bit Width", NodeValue.Integer(sets.Max(s => s.StorageWidth), "bits", "bit"), Explain.StatLosslessWidth, Topics.Lossless);
         }
+
+        XllAnchors = XllFigures.AddTo(statistics, cover);
+        RatioNode = Lossless is null ? null : CompressionRatio.AddTo(statistics, (name, value, description) => cover(name, value, NodeKind.Detail, description, null),
+            LosslessPcmBitsPerSecond, Figures.AverageBitrate, Figures.MinimumBitrate, Figures.MaximumBitrate);
 
         if (_firstAsset is not null)
         {

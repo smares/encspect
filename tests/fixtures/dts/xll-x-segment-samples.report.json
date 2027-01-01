@@ -287,6 +287,34 @@
                   "length": 2944
                 },
                 {
+                  "name": "Compression Ratio",
+                  "offset": 0,
+                  "length": 2944,
+                  "children": [
+                    {
+                      "name": "Lowest",
+                      "value": 24,
+                      "unit": "%",
+                      "offset": 0,
+                      "length": 2944
+                    },
+                    {
+                      "name": "Overall",
+                      "value": 24,
+                      "unit": "%",
+                      "offset": 0,
+                      "length": 2944
+                    },
+                    {
+                      "name": "Highest",
+                      "value": 24,
+                      "unit": "%",
+                      "offset": 0,
+                      "length": 2944
+                    }
+                  ]
+                },
+                {
                   "name": "Audio Assets",
                   "value": 1,
                   "unit": "assets",
@@ -9483,6 +9511,38 @@
             ],
             "values": [
               552
+            ]
+          },
+          {
+            "name": "Compression Ratio",
+            "unit": "%",
+            "axis": "frameOffset",
+            "concept": "bitDistribution",
+            "quantity": "Compression Ratio",
+            "x": [
+              0,
+              736,
+              1472,
+              2208
+            ],
+            "values": [
+              24,
+              24,
+              24,
+              24
+            ]
+          },
+          {
+            "name": "Compression Ratio Over Time",
+            "unit": "%",
+            "axis": "seconds",
+            "concept": "bitDistribution",
+            "quantity": "Compression Ratio",
+            "x": [
+              0
+            ],
+            "values": [
+              24
             ]
           }
         ],

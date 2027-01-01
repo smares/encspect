@@ -1,7 +1,7 @@
 ---
 id: dts-lossless-extension
 title: DTS lossless extension (XLL)
-related: dts-extension-substream, dts-channel-arrangements, crc, bitrate-modes
+related: dts-lossless-coding, dts-extension-substream, dts-channel-arrangements, crc, bitrate-modes
 references: ETSI TS 102 114 V1.6.1 (2019-08), clause 8; MediaInfoLib v24.01 File_Dts.cpp; the real files of check_dts_hd_samples.py (FFmpeg sample archive, A-codecs/DTS/dts)
 ---
 
