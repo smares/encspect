@@ -560,22 +560,23 @@ internal sealed class UsacLpd
         }
     }
 
-    // ixheaacd_lsp_to_lp_conversion: the LPC filter, a[0] = 1, from the cosines of the line spectral frequencies.
+    // ixheaacd_lsp_to_lp_conversion: the LPC filter, a[0] = 1, from the cosines of the line spectral frequencies (ISO/IEC 23003-3 7.13.11).
+    // In double precision: a filter with sharp low-frequency resonances amplifies the rounding of single precision (FAAC 3.2's decoder is matched this way), and the standard sets none.
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private static void LspToLp(ReadOnlySpan<float> lsp, Span<float> a)
     {
-        Span<float> poly1 = stackalloc float[(Order / 2) + 2];
-        Span<float> poly2 = stackalloc float[(Order / 2) + 2];
+        Span<double> poly1 = stackalloc double[(Order / 2) + 2];
+        Span<double> poly2 = stackalloc double[(Order / 2) + 2];
         poly1.Clear();
         poly2.Clear();
-        poly1[1] = 1f;
-        poly2[1] = 1f;
+        poly1[1] = 1.0;
+        poly2[1] = 1.0;
         for (int i = 1; i <= Order / 2; i++)
         {
-            float b1 = -2f * lsp[2 * (i - 1)];
-            float b2 = -2f * lsp[(2 * (i - 1)) + 1];
-            poly1[i + 1] = (b1 * poly1[i]) + (2f * poly1[i - 1]);
-            poly2[i + 1] = (b2 * poly2[i]) + (2f * poly2[i - 1]);
+            double b1 = -2.0 * lsp[2 * (i - 1)];
+            double b2 = -2.0 * lsp[(2 * (i - 1)) + 1];
+            poly1[i + 1] = (b1 * poly1[i]) + (2.0 * poly1[i - 1]);
+            poly2[i + 1] = (b2 * poly2[i]) + (2.0 * poly2[i - 1]);
             for (int j = i - 1; j > 0; j--)
             {
                 poly1[j + 1] += (b1 * poly1[j]) + poly1[j - 1];
@@ -593,8 +594,8 @@ internal sealed class UsacLpd
         a[0] = 1f;
         for (int i = 0; i < Order / 2; i++)
         {
-            a[1 + i] = 0.5f * (poly1[2 + i] + poly2[2 + i]);
-            a[Order - i] = 0.5f * (poly1[2 + i] - poly2[2 + i]);
+            a[1 + i] = (float)(0.5 * (poly1[2 + i] + poly2[2 + i]));
+            a[Order - i] = (float)(0.5 * (poly1[2 + i] - poly2[2 + i]));
         }
     }
 
