@@ -66,7 +66,7 @@ internal sealed partial class UnitSyntax
             (ch, v) => v + 2 > 32 ? $"channel {ch + 1} has {v + 2} active subbands, where there are 32" : null, Issue.SubbandCount);
         PerChannel("High Frequency VQ Start Subband", 5, Explain.Vqsub, channels, _vqsub, v => NodeValue.Integer(v + 1, "subbands", "subband"), Topics.CoreCodingHeader);
         // JOINX counts the frame's channels from 1: XCh's channel counts on from the core's primary channels, which its source is one of (the specification's syntax does not
-        // say how an extension counts; a source within the extension would not exist, where the extension has one channel, and a real 6.1 file name the side surround).
+        // say how an extension counts; a source within the extension would not exist, where the extension has one channel, and a real 6.1 file names the side surround).
         int before = isCore ? 0 : Facts.PrimaryChannels;
         PerChannel("Joint Intensity Coding Index", 3, Explain.Joinx, channels, _joinx, v => v == 0 ? "0 (disabled)" : $"{v} (copies channel {v})", Topics.CoreCodingHeader,
             (ch, v) => v > before + ch ? $"channel {before + ch + 1} copies channel {v}, which does not come before it" : null, Issue.JointSource);
