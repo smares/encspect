@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.ComponentModel;
+using Encspect.Host;
 
 namespace Encspect.Gui.ViewModels;
 
@@ -10,28 +11,10 @@ namespace Encspect.Gui.ViewModels;
 // durations and bitrates sort as numbers, and equal figures keep the files' paths' order, so the order of a sorted list is always the same.
 public sealed class FileListView : IList, IEnumerable<FileRow>, INotifyCollectionChanged
 {
-    // The property each sortable column sorts by, with how it compares two rows.
-    private static readonly Dictionary<string, Comparison<FileRow>> Comparisons = new()
-    {
-        [nameof(FileRow.Name)] = (a, b) => string.Compare(a.Name, b.Name, StringComparison.Ordinal),
-        [nameof(FileRow.FormatText)] = (a, b) => string.Compare(a.FormatText, b.FormatText, StringComparison.Ordinal),
-        [nameof(FileRow.Codec)] = (a, b) => string.Compare(a.Codec, b.Codec, StringComparison.Ordinal),
-        [nameof(FileRow.Duration)] = (a, b) => Nullable.Compare(a.Duration, b.Duration),
-        [nameof(FileRow.Bitrate)] = (a, b) => Nullable.Compare(a.Bitrate, b.Bitrate),
-        [nameof(FileRow.SampleRate)] = (a, b) => Nullable.Compare(a.SampleRate, b.SampleRate),
-        [nameof(FileRow.ChannelMode)] = (a, b) => string.Compare(a.ChannelMode, b.ChannelMode, StringComparison.Ordinal),
-        [nameof(FileRow.ChannelLayout)] = (a, b) => string.Compare(a.ChannelLayout, b.ChannelLayout, StringComparison.Ordinal),
-        [nameof(FileRow.EncoderText)] = (a, b) => string.Compare(a.EncoderText, b.EncoderText, StringComparison.Ordinal),
-        [nameof(FileRow.WriterText)] = (a, b) => string.Compare(a.WriterText, b.WriterText, StringComparison.Ordinal),
-        [nameof(FileRow.Tags)] = (a, b) => string.Compare(a.Tags, b.Tags, StringComparison.Ordinal),
-        [nameof(FileRow.ProtectionText)] = (a, b) => string.Compare(a.ProtectionText, b.ProtectionText, StringComparison.Ordinal),
-        [nameof(FileRow.FindingsRank)] = (a, b) => Nullable.Compare(a.FindingsRank, b.FindingsRank),
-    };
-
     private readonly ObservableCollection<FileRow> _rows;
     private readonly Func<FileRow, bool> _filter;
     private readonly List<FileRow> _shown = [];
-    private Comparison<FileRow>? _order;
+    private SummaryColumn? _column;
 
     public FileListView(ObservableCollection<FileRow> rows, Func<FileRow, bool> filter)
     {
@@ -56,12 +39,10 @@ public sealed class FileListView : IList, IEnumerable<FileRow>, INotifyCollectio
 
     public int Count => _shown.Count;
 
-    // The column the list is sorted by, as the name of its property, with the direction; null while the files stand in the order they were listed.
+    // The column the list is sorted by, as its ID, with the direction; null while the files stand in the order they were listed.
     public (string Key, ListSortDirection Direction)? Sort { get; private set; }
 
     public string? SortKey => Sort?.Key;
-
-    public static bool CanSortBy(string key) => Comparisons.ContainsKey(key);
 
     public FileRow GetItemAt(int index) => _shown[index];
 
@@ -69,15 +50,11 @@ public sealed class FileListView : IList, IEnumerable<FileRow>, INotifyCollectio
 
     public bool Contains(FileRow row) => _shown.Contains(row);
 
+    // Sorts by the column with the ID, by its figure or text; empty cells last in both directions, and equal values in the order of the files' paths.
     public void SortBy(string key, ListSortDirection direction)
     {
-        Comparison<FileRow> by = Comparisons[key];
+        _column = SummaryColumns.Find(key) ?? throw new ArgumentException($"There is no column \"{key}\".", nameof(key));
         Sort = (key, direction);
-        _order = (a, b) =>
-        {
-            int result = direction == ListSortDirection.Ascending ? by(a, b) : by(b, a);
-            return result != 0 ? result : string.CompareOrdinal(a.Path, b.Path);
-        };
         Rebuild();
         SortChanged?.Invoke();
     }
@@ -90,7 +67,7 @@ public sealed class FileListView : IList, IEnumerable<FileRow>, INotifyCollectio
         }
 
         Sort = null;
-        _order = null;
+        _column = null;
         Rebuild();
         SortChanged?.Invoke();
     }
@@ -116,7 +93,7 @@ public sealed class FileListView : IList, IEnumerable<FileRow>, INotifyCollectio
     }
 
     // The rows in the order the sort gives, for rows that are not in the list.
-    public IEnumerable<FileRow> Order(IEnumerable<FileRow> rows) => _order is { } order ? rows.OrderBy(r => r, Comparer<FileRow>.Create(order)) : rows;
+    public IEnumerable<FileRow> Order(IEnumerable<FileRow> rows) => Sort is null ? rows : Sorted(rows);
 
     public IEnumerator<FileRow> GetEnumerator() => _shown.GetEnumerator();
 
@@ -161,7 +138,7 @@ public sealed class FileListView : IList, IEnumerable<FileRow>, INotifyCollectio
     private void Resort()
     {
         IEnumerable<FileRow> passing = _rows.Where(_filter);
-        List<FileRow> now = _order is { } order ? [.. passing.OrderBy(r => r, Comparer<FileRow>.Create(order))] : [.. passing];
+        List<FileRow> now = Sort is null ? [.. passing] : [.. Sorted(passing)];
         _shown.Clear();
         _shown.AddRange(now);
         CollectionChanged?.Invoke(this, new NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Reset));
@@ -173,7 +150,7 @@ public sealed class FileListView : IList, IEnumerable<FileRow>, INotifyCollectio
         {
             if (_filter(row))
             {
-                int at = _order is { } order ? Position(row, order) : _shown.Count;
+                int at = Sort is null ? _shown.Count : Position(row);
                 _shown.Insert(at, row);
                 CollectionChanged?.Invoke(this, new NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Add, row, at));
             }
@@ -184,15 +161,24 @@ public sealed class FileListView : IList, IEnumerable<FileRow>, INotifyCollectio
         }
     }
 
-    // Where a row goes in the sorted rows: after every row that is not greater.
-    private int Position(FileRow row, Comparison<FileRow> order)
+    // The rows in sorted order, each row's value made once.
+    private IEnumerable<FileRow> Sorted(IEnumerable<FileRow> rows)
     {
+        (FileRow Row, SummaryValue Value)[] keyed = [.. rows.Select(r => (r, r.SortValue(_column!)))];
+        Array.Sort(keyed, (a, b) => Compare(a.Row, a.Value, b.Row, b.Value));
+        return keyed.Select(k => k.Row);
+    }
+
+    // Where a row goes in the sorted rows: after every row that is not greater.
+    private int Position(FileRow row)
+    {
+        SummaryValue value = row.SortValue(_column!);
         int low = 0;
         int high = _shown.Count;
         while (low < high)
         {
             int middle = (low + high) / 2;
-            if (order(_shown[middle], row) <= 0)
+            if (Compare(_shown[middle], _shown[middle].SortValue(_column!), row, value) <= 0)
             {
                 low = middle + 1;
             }
@@ -203,5 +189,35 @@ public sealed class FileListView : IList, IEnumerable<FileRow>, INotifyCollectio
         }
 
         return low;
+    }
+
+    // A row without a value comes after every row with one, whatever the direction; ties, and rows without a value, are in the order of their paths.
+    private int Compare(FileRow a, SummaryValue x, FileRow b, SummaryValue y)
+    {
+        bool hasX = x.Number is not null || x.Text is not null;
+        bool hasY = y.Number is not null || y.Text is not null;
+        if (hasX != hasY)
+        {
+            return hasX ? -1 : 1;
+        }
+
+        int result = 0;
+        if (hasX)
+        {
+            result = x.Number is { } first && y.Number is { } second ? first.CompareTo(second) : CompareText(x.Text, y.Text);
+            if (Sort!.Value.Direction == ListSortDirection.Descending)
+            {
+                result = -result;
+            }
+        }
+
+        return result != 0 ? result : string.CompareOrdinal(a.Path, b.Path);
+    }
+
+    // Without regard to case, then by character code.
+    private static int CompareText(string? a, string? b)
+    {
+        int result = string.Compare(a, b, StringComparison.OrdinalIgnoreCase);
+        return result != 0 ? result : string.CompareOrdinal(a, b);
     }
 }

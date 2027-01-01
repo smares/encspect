@@ -65,7 +65,7 @@ public sealed class NavigationTests
     public void Neighbors_stay_right_as_rows_are_inserted_in_sorted_order()
     {
         var model = new MainViewModel(Analyzer.CreateDefault(), new TestDispatcher().Post, roots: []);
-        model.RowsView.SortBy(nameof(FileRow.Duration), ListSortDirection.Ascending);
+        model.RowsView.SortBy("duration", ListSortDirection.Ascending);
         var neighbors = new ListNeighbors(model.RowsView);
         model.RowsView.CollectionChanged += (_, e) => neighbors.Update(e);
         var random = new Random(5);
