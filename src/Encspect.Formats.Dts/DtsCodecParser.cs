@@ -294,7 +294,7 @@ public sealed class DtsCodecParser : ICodecParser
                 HighestRate = Math.Max(HighestRate, StreamKey.RateOf(asset));
             }
 
-            if (facts.Extension == CoreExtension.X96 && facts.HasCore)
+            if (facts.X96 is not null)
             {
                 HighestRate = Math.Max(HighestRate, facts.Core.SampleRate * 2);
             }

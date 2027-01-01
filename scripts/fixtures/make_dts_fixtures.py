@@ -768,6 +768,63 @@ def build_xch():
             crosscheck={"libdca": False, "decode": False, "skip": {"libdca": "libdca reads no XCh.", "decode": "ffmpeg takes the damaged extension differently."}})
 
 
+SURROUND_5_1_LEFT_RIGHT = ["front center", "front left", "front right", "back left", "back right", "LFE"]
+
+
+def x96_tones(frames, unreadable=(), plain=()):
+    """The frames of a 3/2 + LFE stream with X96 whose primary channels each carry one tone in the core's subbands and one above 24 kHz, in the X96 subbands 34, 36, 38, 40 and 42."""
+    def core_channel(subband):
+        row = {name: [0] * 32 for name in ("abits", "tmode", "scale0", "scale1", "pmode", "pvq", "join", "vq")}
+        row["samples"] = [[0] * 32 for _ in range(32)]
+        row["abits"][subband], row["scale0"][subband] = 15, 72
+        row["samples"][subband] = [1200, 1200, -1200, -1200] * 8
+        return row
+
+    core = [core_channel(1 + 2 * ch) for ch in range(5)]
+    high = [dict(abits={34 + 2 * ch: 15}, scale={34 + 2 * ch: 50}, pvq={}, vq={}, join={}, join_shuff=0, samples={34 + 2 * ch: [200, 200, -200, -200] * 8}) for ch in range(5)]
+    header = dict(highres=1, start=27, end=[44] * 5)
+    parts = []
+    for i in range(frames):
+        lfe = [40, 40, 40, 40, -40, -40, -40, -40] * 2
+        description = dict(amode=9, lff=2, filts=0, hflag=1, rate=None, subs=[14] * 5, vqsub=[14] * 5, joinx=[0] * 5, subframes=[dict(ssc=4, channels=core, lfe=lfe, lfe_index=72)])
+        extension = m.x96(p=m.defaults(amode=9, nch=5, dsync=0x1234 if i in unreadable else 0xFFFF), ssc=[4], highres=1, nch=5, content=dict(header, subframes=[high]))
+        parts.append(m.values_frame(description, ext_id=2, ext=0 if i in plain else 1, extensions=[] if i in plain else [extension]))
+    return parts
+
+
+def build_x96():
+    """Streams with X96 whose subbands carry audio, and streams in which it cannot be read (docs/design/dts-extension-decoders.md)."""
+    ffmpeg_decodes = cc(libdca=False, skip={"libdca": "libdca 0.0.7 reads the core alone, at 48 kHz"})
+    parts = x96_tones(6)
+    fixture("x96-tones", ".dts", "Six 3/2 core frames with an LFE channel and X96: each primary channel has one tone below 24 kHz in the core's subbands and one above it in X96's subbands 34, 36, 38, 40 and 42.",
+            b"".join(parts), rows(parts), [stream("DTS 96/24", 96000, SURROUND_5_1_LEFT_RIGHT, "3/2", 6 * 2048)], [], crosscheck=ffmpeg_decodes)
+
+    selects = [[0, 1, 0, 2, 1, 0, 3, 5, 7, 1], [1, 3, 2, 0, 3, 7, 7, 6, 2, 7]]
+    for name, description, highres, revno, aspf, ssc, header, count in (
+            ("x96-coded", "Twelve 3/2 core frames with an LFE channel and X96 with content: every coding of a subband (Huffman codes, block codes, linear samples, vectors and noise), subband prediction and "
+             "joint intensity coding, from subband 27, with subframes of two and one subsubframes.", 0, 1, 0, [2, 1, 1],
+             dict(start=27, end=[46, 40, 40, 44, 36], joinx=[0, 1, 0, 3, 4], shuff=[0, 2, 3, 4, 5], bhuff=[0, 2, 4, 6, 7], sel=[selects[0], selects[1], selects[0], selects[1], selects[0]]), 12),
+            ("x96-coded-highres", "Eight 3/2 core frames with X96 of REVNO 8, which starts at subband 32, with the 33-level bit allocation, a synchronization word after every subsubframe, subframes of four and "
+             "three subsubframes and the remaining bit allocation books.", 1, 8, 1, [4, 3, 1],
+             dict(start=32, end=[42, 40, 40, 38, 64], joinx=[0, 1, 1, 0, 1], shuff=[1, 2, 5, 0, 4], bhuff=[1, 3, 5, 7, 0], sel=[selects[1], selects[0], selects[1], selects[0], selects[1]]), 8)):
+        parts = []
+        for i in range(count):
+            extension = m.x96(p=m.defaults(amode=9, nch=5, aspf=aspf), ssc=ssc, highres=highres, revno=revno, nch=5, content=dict(header, highres=highres, seed=40 + i, scale_range=(5, 30)))
+            parts.append(m.core_frame(coded=True, seed=1 + i, amode=9, nch=5, rate=29, lff=2, filts=1, ext_id=2, ext=1, extensions=[extension], subs=[28] * 5, vqsub=[26] * 5, bhuff=[1, 2, 5, 6, 0],
+                                      shuff=[0, 2, 3, 4, 1], thuff=[0, 1, 2, 3, 0], sel=[selects[0], selects[1], selects[0], selects[1], selects[0]], ssc=ssc, nblks=8 * sum(ssc) - 1, aspf=aspf, adpcm=True,
+                                      scale_range=(5, 30)))
+        fixture(name, ".dts", description, b"".join(parts), rows(parts), [stream("DTS 96/24", 96000, SURROUND_5_1_LEFT_RIGHT, "3/2", count * 2 * 256 * sum(ssc), vbr=True)], [], crosscheck=ffmpeg_decodes)
+
+    alone = {"ffprobe": False, "decode": False, "libdca": False, "skip": {key: "ffmpeg and libdca treat a damaged X96 extension differently." for key in ("ffprobe", "decode", "libdca")}}
+    parts = x96_tones(8, unreadable={3})
+    fixture("x96-unreadable", ".dts", "Eight frames of x96-tones, the fourth with subframes of X96 that do not end with the word 0xFFFF: that frame is decoded from its core and left out of the measurements.",
+            b"".join(parts), rows(parts), [stream("DTS 96/24", 96000, SURROUND_5_1_LEFT_RIGHT, "3/2", 8 * 2048)], [("dts.subframe-sync", "X96 subframe 1")], crosscheck=alone)
+    parts = x96_tones(8)
+    parts = [p[:p.rindex(bytes([0x1D, 0x95, 0xF2, 0x62]))] + b"\x00" + p[p.rindex(bytes([0x1D, 0x95, 0xF2, 0x62])) + 1:] if i in (0, 4) else p for i, p in enumerate(parts)]
+    fixture("x96-lost-frame", ".dts", "Eight frames of x96-tones, the first and the fifth with a damaged X96 sync word: one 96 kHz stream, whose two frames are decoded from their core.",
+            b"".join(parts), rows(parts), [stream("DTS 96/24", 96000, SURROUND_5_1_LEFT_RIGHT, "3/2", 8 * 2048)], [("dts.extension-missing", "X96")], crosscheck=alone)
+
+
 def patch_xch(frame, bit, width, value):
     """The frame with a field of XCh's audio header (Table 6-18) overwritten: bit counts from the sync word."""
     at = frame.rindex(bytes([0x5A, 0x5A, 0x5A, 0x5A]))
@@ -1299,6 +1356,7 @@ def main():
     build_stereo_coding()
     build_coded()
     build_xch()
+    build_x96()
     import dts_lossless_fixtures
     api = dict(fixture=fixture, rows=rows, cc=cc, stream=stream, xch_tones=xch_tones)
     dts_lossless_fixtures.build(api)
