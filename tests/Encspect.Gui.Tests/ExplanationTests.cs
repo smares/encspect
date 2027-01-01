@@ -120,7 +120,8 @@ public sealed class ExplanationTests : IDisposable
     public void Column_headers_of_the_file_list_explain_their_columns()
     {
         _folder.Copy(Fixtures.Mpeg("external-lame-cbr128-joint.mp3"), "a.mp3");
-        var main = new MainWindow(Analyzer.CreateDefault(), new Settings(), new MainViewModel(Analyzer.CreateDefault(), roots: []));
+        var settings = new Settings { FileListColumns = [new("name"), new("encoder"), new("written-by"), new("findings")] };
+        var main = new MainWindow(Analyzer.CreateDefault(), settings, new MainViewModel(Analyzer.CreateDefault(), roots: []));
         main.Width = 3000;
         main.Show();
         main.Model.Open(FileSource.ForFolder(_folder.Path));
