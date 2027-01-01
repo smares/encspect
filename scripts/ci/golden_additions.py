@@ -42,6 +42,9 @@ every child of that name. A change file:
 
 "separators": true lets a text gain thousands separators in its whole numbers of four digits or more, and "renamedTexts": {"Bits Per Sample": "Bits per Sample"}
 requires every text with those words, wherever in the golden it stands, to have the new ones; both hold for all three kinds of golden, and the rest of the text must be the same.
+"rewritten": [{"fixtures": ["tests/fixtures/aac/some.m4a"], "reason": "why the bytes differ"}] names fixtures whose bytes the pull request changes, such as a muxer that now writes
+one more box: every offset behind it moves, which no entry above can state, so the goldens of those files are not compared. A listed fixture that the pull request does not change fails.
+
 "addedUnits": {"Tag Size": "bytes"} lets a node of that name gain that unit where it had none.
 
 A decode golden (*.decode.json, the JSON object {"verification": ..., "findings": ...} or {"streams": [...]} that the decoder fixture tests write) is compared the same way,
@@ -690,6 +693,14 @@ def run(repo, base, head, change_files):
 
     problems = []
     checked = 0
+    modified = {line.partition("\t")[2] for line in status if line[0] == "M"}
+    rewritten = set()
+    for name, change in changes.items():
+        for fixture in [fixture for entry in change.get("rewritten", []) for fixture in entry["fixtures"]]:
+            if fixture in modified:
+                rewritten.add(fixture.rpartition(".")[0])
+            else:
+                problems.append(f"{name}: lists {fixture} as rewritten, which is not changed")
     for line in status:
         code, _, path = line.partition("\t")
         if not path.endswith(GOLDENS):
@@ -700,6 +711,9 @@ def run(repo, base, head, change_files):
             problems.append(f"{path}: the golden is deleted")
             continue
         owners = [name for name, change in changes.items() if covers(change, path)]
+        if path.rsplit(".", 2)[0] in rewritten:
+            checked += 1
+            continue
         if not owners:
             problems.append(f"{path}: changed, and no change file covers it")
             continue
