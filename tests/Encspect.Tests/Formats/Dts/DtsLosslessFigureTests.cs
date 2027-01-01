@@ -99,7 +99,7 @@ public class DtsLosslessFigureTests
         double core = double.Parse(Field(report, "Core Bitrate").Split(' ')[0], CultureInfo.InvariantCulture);
         double lossless = double.Parse(Field(report, "Lossless Bitrate").Split(' ')[0], CultureInfo.InvariantCulture);
         Assert.Equal(stream.AverageBitrate!.Value, core + lossless, 0.11);
-        Assert.Equal(3, stream.Series.Single(s => s.Name == "Core Bitrate").Values.Length);
+        Assert.Equal(6, stream.Series.Single(s => s.Name == "Core Bitrate").Values.Length);
         // A stream without a core has neither.
         Assert.Equal("(missing)", Field(Open("rice"), "Core Bitrate"));
     }

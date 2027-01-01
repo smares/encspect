@@ -280,6 +280,73 @@
                   "length": 123568
                 },
                 {
+                  "name": "Predictor Types",
+                  "value": 14,
+                  "unit": "channels",
+                  "offset": 0,
+                  "length": 123568,
+                  "children": [
+                    {
+                      "name": "None",
+                      "value": "14 channels (100.0%)",
+                      "offset": 0,
+                      "length": 123568
+                    },
+                    {
+                      "name": "Fixed Predictor",
+                      "value": "0 channels (0.0%)",
+                      "offset": 0,
+                      "length": 123568
+                    },
+                    {
+                      "name": "Adaptive Predictor",
+                      "value": "0 channels (0.0%)",
+                      "offset": 0,
+                      "length": 123568
+                    }
+                  ]
+                },
+                {
+                  "name": "Residual Coding",
+                  "value": 56,
+                  "unit": "channel segments",
+                  "offset": 0,
+                  "length": 123568,
+                  "children": [
+                    {
+                      "name": "Rice",
+                      "value": "56 channel segments (100.0%)",
+                      "offset": 0,
+                      "length": 123568
+                    },
+                    {
+                      "name": "Hybrid Rice",
+                      "value": "0 channel segments (0.0%)",
+                      "offset": 0,
+                      "length": 123568
+                    },
+                    {
+                      "name": "Linear",
+                      "value": "0 channel segments (0.0%)",
+                      "offset": 0,
+                      "length": 123568
+                    }
+                  ]
+                },
+                {
+                  "name": "Pairwise Decorrelation",
+                  "value": "0 of 6 pairs (0.0%)",
+                  "offset": 0,
+                  "length": 123568
+                },
+                {
+                  "name": "Segments per Frame",
+                  "value": 4,
+                  "unit": "segments",
+                  "offset": 0,
+                  "length": 123568
+                },
+                {
                   "name": "Audio Assets",
                   "value": 1,
                   "unit": "assets",
@@ -17630,6 +17697,20 @@
             "values": [
               9000
             ]
+          },
+          {
+            "name": "Pairwise Decorrelation",
+            "unit": "%",
+            "axis": "frameOffset",
+            "quantity": "Pairwise Decorrelation",
+            "x": [
+              82388,
+              102976
+            ],
+            "values": [
+              0,
+              0
+            ]
           }
         ],
         "categorySeries": [
@@ -17693,6 +17774,91 @@
               [
                 1,
                 6
+              ]
+            ],
+            "seconds": [
+              0
+            ]
+          },
+          {
+            "name": "Predictor Types",
+            "concept": "prediction",
+            "valueLabel": "channel",
+            "categories": [
+              {
+                "name": "None",
+                "count": 14
+              },
+              {
+                "name": "Fixed Predictor",
+                "count": 0
+              },
+              {
+                "name": "Adaptive Predictor",
+                "count": 0
+              }
+            ],
+            "total": 14,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                0,
+                4
+              ],
+              [
+                7,
+                2
+              ]
+            ],
+            "runs": [
+              [
+                0,
+                14
+              ]
+            ],
+            "seconds": [
+              0
+            ]
+          },
+          {
+            "name": "Residual Coding",
+            "valueLabel": "channel segment",
+            "categories": [
+              {
+                "name": "Rice",
+                "count": 56
+              },
+              {
+                "name": "Hybrid Rice",
+                "count": 0
+              },
+              {
+                "name": "Linear",
+                "count": 0
+              }
+            ],
+            "total": 56,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                0,
+                4
+              ],
+              [
+                1,
+                2
+              ]
+            ],
+            "runs": [
+              [
+                0,
+                2
+              ]
+            ],
+            "weights": [
+              [
+                28,
+                2
               ]
             ],
             "seconds": [
