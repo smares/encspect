@@ -1,7 +1,6 @@
 {
   "goldens": ["tests/fixtures/dts/"],
   "added": [
-    {"scope": "stream", "key": "verification"},
     {"scope": "stream", "array": "series", "name": "Highest Predictor Order"},
     {"scope": "stream", "array": "series", "name": "Highest Predictor Order Over Time"},
     {"scope": "stream", "array": "series", "name": "Pairwise Decorrelation"},
