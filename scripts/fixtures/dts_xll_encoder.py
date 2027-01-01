@@ -7,6 +7,8 @@ segment that reuses segment 0's parameters, the unsigned least significant parts
 (Table 8-2; the range of the CRC-16 over the least significant part is the least certain of them). One frequency band (at most 96 kHz) only.
 """
 
+import statistics
+
 import dts_model as m
 from dts_model import crc16
 
@@ -161,6 +163,11 @@ def _parameters(s, sets, residual, ranges, plan):
             for c in group:
                 head += residual[c][start:start + part1]
                 tail += residual[c][start + part1:end]
+        # A hybrid code lists the samples far above the others and chooses its parameter for those that stay, as an encoder would.
+        threshold = 16 * statistics.median(fold(v) for v in tail) if plan == "hybrid" and tail else None
+        listed = [] if threshold is None else [v for v in tail if fold(v) > threshold]
+        if listed:
+            tail = [v for v in tail if fold(v) <= threshold]
         if rice:
             limit = min(28, 1 << nabit)
             k0, k1 = _best_k(head, limit), _best_k(tail, limit)
@@ -168,8 +175,8 @@ def _parameters(s, sets, residual, ranges, plan):
             k0, k1 = _width(head), _width(tail)
         aux = 0
         if plan == "hybrid":
-            aux = max(1, max((fold(v).bit_length() for v in tail), default=1))
-        out.append(dict(rice=rice, k0=k0, k1=k1, aux=aux, part1=part1))
+            aux = max(1, max((fold(v).bit_length() for v in listed + tail), default=1))
+        out.append(dict(rice=rice, k0=k0, k1=k1, aux=aux, part1=part1, threshold=threshold))
     return dict(joint=joint, groups=out)
 
 
@@ -212,7 +219,7 @@ def _segment(s, sets, residual, segment, samples, parameters, reuse):
         rest = values[part1:]
         if g["aux"] and g["rice"]:
             location = (samples - 1).bit_length()
-            isolated = [i for i, v in enumerate(rest) if (fold(v) >> g["k1"]) > 12][: (1 << location) - 1]
+            isolated = [i for i, v in enumerate(rest) if fold(v) > g["threshold"]][: (1 << location) - 1]
             bits.put(len(isolated), location)
             for i in isolated:
                 bits.put(i, location)

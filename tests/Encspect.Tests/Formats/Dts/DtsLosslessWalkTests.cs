@@ -69,6 +69,15 @@ public class DtsLosslessWalkTests
     }
 
     [Fact]
+    public void AHybridRiceSegmentThatFitsHasNoProblem()
+    {
+        // 16 samples of k = 1, one of them listed at position 9 (in 4 bits) and coded linearly in 8 bits; the others are 0 ("10").
+        byte[] data = Bits(
+            [(0, 1), (1, 1), (1, 1), (7, 5), (1, 5), (1, 5), (1, 4), (9, 4), .. Enumerable.Repeat((2, 2), 9), (255, 8), .. Enumerable.Repeat((2, 2), 6)]);
+        Assert.Null(Problem(data, Set(), samples: 16));
+    }
+
+    [Fact]
     public void TheLeastSignificantPartFitsItsSize()
     {
         // 8 samples of 2 bits take 2 bytes.
