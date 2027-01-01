@@ -230,12 +230,16 @@
  },
  "findings": [],
  "crosscheck": {
-  "ffprobe": true,
-  "mp4box": true,
+  "ffprobe": false,
+  "mp4box": false,
   "faad": {
    "label": "LC AAC",
    "channels": 6,
    "rate": 48000
+  },
+  "skip": {
+   "ffprobe": "FFmpeg 8.0.1 does not open a file with a chnl box of version 1 (\"Unsupported 'chnl' box with version 1\").",
+   "mp4box": "MP4Box 2.2 does not know the dmix box (\"Unknown box type dmix\", observed), so its box list lacks it."
   }
  }
 }

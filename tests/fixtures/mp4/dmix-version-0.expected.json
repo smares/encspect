@@ -232,11 +232,14 @@
  "findings": [],
  "crosscheck": {
   "ffprobe": true,
-  "mp4box": true,
+  "mp4box": false,
   "faad": {
    "label": "LC AAC",
    "channels": 6,
    "rate": 48000
+  },
+  "skip": {
+   "mp4box": "MP4Box 2.2 does not know the dmix box (\"Unknown box type dmix\", observed), so its box list lacks it."
   }
  }
 }

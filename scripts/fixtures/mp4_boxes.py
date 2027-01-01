@@ -594,7 +594,7 @@ def elng(tag):
 
 
 def kind(scheme, value=b""):
-    return fullbox("kind", 0, 0, scheme + b"\0" + (value + b"\0" if value else b""))
+    return fullbox("kind", 0, 0, scheme + b"\0" + value + b"\0")
 
 
 def labl(label_id, language, text, group=False):

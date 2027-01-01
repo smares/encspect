@@ -263,12 +263,15 @@
  },
  "findings": [],
  "crosscheck": {
-  "ffprobe": true,
+  "ffprobe": false,
   "mp4box": true,
   "faad": {
    "label": "LC AAC",
    "channels": 2,
    "rate": 44100
+  },
+  "skip": {
+   "ffprobe": "FFmpeg 8.0.1 does not open a file with a chnl box of version 1 (\"Unsupported 'chnl' box with version 1\")."
   }
  }
 }

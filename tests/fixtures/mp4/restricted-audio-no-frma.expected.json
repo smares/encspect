@@ -142,7 +142,9 @@
   "mp4box": false,
   "faad": null,
   "skip": {
-   "all": "a damaged or oddly built file, which tools read in their own ways"
-  }
+   "all": "a damaged or oddly built file, which tools read in their own ways",
+   "mediainfo": "MediaInfo reports a track for a wrapper entry that names no original format."
+  },
+  "mediainfo": false
  }
 }

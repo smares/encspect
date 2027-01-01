@@ -97,6 +97,11 @@ def aac_entry(config, rate, channels, average=0, maximum=0, oti=0x40, extra=()):
 
 # --- MP4 fixtures ---------------------------------------------------------------------------------
 
+SKIP_CHNL_V1 = {"ffprobe": "FFmpeg 8.0.1 does not open a file with a chnl box of version 1 (\"Unsupported 'chnl' box with version 1\")."}
+
+SKIP_DMIX = {"mp4box": "MP4Box 2.2 does not know the dmix box (\"Unknown box type dmix\", observed), so its box list lacks it."}
+
+
 def faad_line(label, channels, rate):
     return {"label": label, "channels": channels, "rate": rate}
 
@@ -280,27 +285,27 @@ def channel_layouts():
               skip={"mp4box": "MP4Box 2.2 reports \"not enough bytes in box chnl\" and skips the box (observed), so its box list lacks it."}),
         plain("chnl-v1-defined", "AAC LC 5.1 with a chnl box of version 1 that gives ChannelConfiguration 6 in the order ISO/IEC 23091-3 lists it, and a base channel count of 6.",
               five, "5.1", lc, 48000, 6, "5.1", samples=units("5.1", 20), findings=[], extra=[chnl_v1(defined=6, base=6)],
-              fields={CHNL: AAC_5_1, CHNL + "/Base Channel Count": "6 channels", CHNL + "/Channel Order Definition": "0 (as ISO/IEC 23091-3 lists the configuration)"}, faad="LC AAC"),
+              fields={CHNL: AAC_5_1, CHNL + "/Base Channel Count": "6 channels", CHNL + "/Channel Order Definition": "0 (as ISO/IEC 23091-3 lists the configuration)"}, faad="LC AAC", skip=SKIP_CHNL_V1),
         plain("chnl-v1-codec-order", "AAC LC 5.1 with a chnl box of version 1 that gives ChannelConfiguration 6 in the codec's default order and omits no channel.",
               five, "5.1", lc, 48000, 6, "5.1", samples=units("5.1", 20), findings=[], extra=[chnl_v1(defined=6, order=1, omitted=0, base=6)],
-              fields={CHNL: AAC_5_1, CHNL + "/Channel Order Definition": "1 (the codec's default order)", CHNL + "/Omitted Channels": "0x0000000000000000"}, faad="LC AAC"),
+              fields={CHNL: AAC_5_1, CHNL + "/Channel Order Definition": "1 (the codec's default order)", CHNL + "/Omitted Channels": "0x0000000000000000"}, faad="LC AAC", skip=SKIP_CHNL_V1),
         plain("chnl-v1-positions", "AAC LC stereo with a chnl box of version 1 that lists two speaker positions (left and right front) and a base channel count of 3: one object beside them.",
               asc(2, 44100, 2), "stereo", lc, 44100, 2, "Stereo", findings=[], extra=[chnl_v1(positions=(0, 1), objects=1)],
               fields={CHNL: "stereo (front left, front right)", CHNL + "/Stream Structure": "3 (channels and objects)", CHNL + "/Base Channel Count": "3 channels",
-                      CHNL + "/Layout Channel Count": "2 channels"}, faad="LC AAC"),
+                      CHNL + "/Layout Channel Count": "2 channels"}, faad="LC AAC", skip=SKIP_CHNL_V1),
         plain("dmix-version-0", "AAC LC 5.1 with a chnl box (ChannelConfiguration 6) and a dmix box of version 0: one downmix to stereo, its LFE coefficients in Table 10's codes.",
               five, "5.1", lc, 48000, 6, "5.1", samples=units("5.1", 20), findings=[], extra=[chnl(defined=6), dmix([(2, 1, [(0, 15, 6, 10, 15, 5), (15, 0, 6, 15, 10, 15)])])],
               fields={STSD + "/dmix": "to 2 channels", STSD + "/dmix/Downmix/Downmix ID": "1", STSD + "/dmix/Downmix/Coefficients": "channel 1: 0.0 dB, off, -3.0 dB, -5.0 dB, off, 0.0 dB"},
-              faad="LC AAC"),
+              faad="LC AAC", skip=SKIP_DMIX),
         plain("dmix-version-1", "AAC LC 5.1 with a chnl box (version 1, ChannelConfiguration 6) and a dmix box of version 1: a downmix to stereo with stored coefficients and one to "
               "mono whose coefficients are in the stream.", five, "5.1", lc, 48000, 6, "5.1", samples=units("5.1", 20), findings=[],
               extra=[chnl_v1(defined=6, base=6), dmix([(2, 1, [(11, 31, 5, 17, 31, 31), (31, 11, 5, 31, 17, 31)]), (1, 2, 1)], version=1)],
               fields={STSD + "/dmix": "to 2 channels, to 1 channel", STSD + "/dmix/Downmix/Coefficients": "channel 1: -3.0 dB, off, 0.0 dB, -6.0 dB, off, off"},
-              faad="LC AAC"),
+              faad="LC AAC", skip={**SKIP_CHNL_V1, **SKIP_DMIX}),
         plain("dmix-version-unknown", "AAC LC stereo with a dmix box of version 2, which ISO/IEC 14496-12 does not define.", asc(2, 44100, 2), "stereo", lc, 44100, 2, "Stereo",
-              extra=[dmix([(1, 1, [(6, 6)])], version=2)], findings=[["mp4.dmix-version-not-read", "is of version 2, which is not read"]], fields={}, faad="LC AAC"),
+              extra=[dmix([(1, 1, [(6, 6)])], version=2)], findings=[["mp4.dmix-version-not-read", "is of version 2, which is not read"]], fields={}, faad="LC AAC", skip=SKIP_DMIX),
         plain("dmix-reserved-id", "AAC LC stereo with a dmix box of version 0 whose downmix_ID is 0, which is reserved.", asc(2, 44100, 2), "stereo", lc, 44100, 2, "Stereo",
-              extra=[dmix([(1, 0, [(6, 6)])])], findings=[["mp4.dmix-reserved-id", "has downmix_ID 0, which"]], fields={}, faad="LC AAC"),
+              extra=[dmix([(1, 0, [(6, 6)])])], findings=[["mp4.dmix-reserved-id", "has downmix_ID 0, which"]], fields={}, faad="LC AAC", skip=SKIP_DMIX),
     ]
 
 
@@ -2086,7 +2091,8 @@ def track_labels():
         "fields": {"MP4/moov/trak/mdia/elng": "en-US", "MP4/moov/trak/tref/cdsc": "track 2", "MP4/moov/trak/udta/kind": "main", "MP4/moov/trak/udta/labl": "Dialog",
                    "MP4/meta/grpl/altr": "group 100 of 1, 2", "MP4/meta/grpl/prsl": "group 101 of 2", "MP4/meta/grpl/prsl/Selection Priority": "1",
                    "MP4/meta/grpl/prsl/Interleaving Tag": "mhm2", "MP4/meta/grpl/prsl/kind": "dub"},
-        "findings": [], "crosscheck": {"ffprobe": True, "mp4box": True, "faad": None, "skip": {"faad": "faad2 reads one track.", "faad_trace": "faad2 reads one track."}}}))
+        "findings": [], "crosscheck": {"ffprobe": True, "mp4box": False, "faad": None, "skip": {"mp4box": "MP4Box 2.2 does not list the label boxes (observed).", "faad": "faad2 reads one track.",
+                       "faad_trace": "faad2 reads one track."}}}))
 
     data, records, offsets = movie([Track(1, samples, 44100, 2, aac_entry(lc, 44100, 2), after_mdia=[box("tref", b"", box("chap", u32(0) + u32(2) + u32(2)))])])
     out.append(("track-reference-invalid", data, {
@@ -2109,7 +2115,7 @@ def track_labels():
         out.append((name, data, {
             "description": description, "length": len(data), "format": "MP4", "boxes": boxes_of(records, len(data)),
             "streams": two()[:1] if read else [], "units": unit_list(offsets[0], samples, 10) if read else [], "fields": {}, "findings": findings,
-            "crosscheck": SKIP_ALL}))
+            "crosscheck": SKIP_ALL if read else {**SKIP_ALL, "mediainfo": False, "skip": {**SKIP_ALL["skip"], "mediainfo": "MediaInfo reports a track for a wrapper entry that names no original format."}}}))
     return out
 
 
