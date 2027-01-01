@@ -16,7 +16,7 @@ namespace Encspect.Gui.ViewModels;
 // Opening another source, or changing whether subfolders are included, cancels the run before it.
 // Listing the same source again keeps the selected file selected once it is listed again; Refresh
 // and Clear Summary Cache also mean the open detail windows read their files again.
-public sealed class MainViewModel : ObservableObject, IDisposable
+public sealed partial class MainViewModel : ObservableObject, IDisposable
 {
     // Rows are handed to the UI thread in batches, so a folder of thousands of files does not post
     // thousands of separate updates while it is listed.
@@ -37,9 +37,6 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     private readonly SummaryCache? _cache;
     private readonly DecodedCache? _decodedCache;
 
-    // The files Decode Again decodes at the same time, each on one thread.
-    private readonly SemaphoreSlim _decodeSlots;
-    private CancellationTokenSource _decodes = new();
     private Run? _run;
     private FileSource? _source;
     private FolderItem? _selectedFolder;
@@ -65,7 +62,6 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         _cache = cache;
         _decodedCache = decodedCache;
         Parallelism = parallelism ?? Math.Clamp(Environment.ProcessorCount / 2, 1, 4);
-        _decodeSlots = new SemaphoreSlim(Parallelism);
         RowsView = new FileListView(Rows, row => !_showOnlyAudio || !row.HasNoAudio);
         Folders = roots ?? FolderRoots.Create(_post);
     }
@@ -226,7 +222,22 @@ public sealed class MainViewModel : ObservableObject, IDisposable
                 return _isListed ? $"Analyzing {_analyzed:N0} of {files}…" : $"Analyzing {_analyzed:N0} of {files} found so far…";
             }
 
-            return _wasCanceled ? $"Stopped after {_analyzed:N0} of {files}" : files;
+            if (IsDecodingRun)
+            {
+                return DecodingStatus();
+            }
+
+            if (_wasCanceled)
+            {
+                return $"Stopped after {_analyzed:N0} of {files}";
+            }
+
+            if (_isDecodingStopped)
+            {
+                return $"Stopped after {_decodeDone:N0} of {Format.Count(_decodeTotal, "file", "files")} decoded";
+            }
+
+            return _decodeNotRead > 0 ? $"{files}, {Format.Count(_decodeNotRead, "file", "files")} not read" : files;
         }
     }
 
@@ -322,7 +333,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     public void ClearCache()
     {
         _run?.Cancellation.Cancel();
-        CancelDecodes();
+        StopDecoding();
         _cache?.Clear();
         _decodedCache?.Clear();
         Refresh();
@@ -334,6 +345,9 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         {
             run.Cancellation.Cancel();
         }
+
+        StopDecoding();
+        RaiseProgress();
     }
 
     // The row delta places after (or before) the given one in the list's order, or null at either
@@ -366,109 +380,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     {
         _run?.Cancellation.Cancel();
         _run = null;
-        CancelDecodes();
-    }
-
-    public static bool CanDecode(FileRow row)
-    {
-        ArgumentNullException.ThrowIfNull(row);
-        return row is { State: FileState.Analyzed, FolderError: null, IsDecoding: false };
-    }
-
-    // Decodes the file of a row now and measures it, whether or not its figures are cached. The file is analyzed again first, so the row shows it
-    // as it is now; a file that changes while it is read gets no figures.
-    public Task DecodeAgainAsync(FileRow row)
-    {
-        ArgumentNullException.ThrowIfNull(row);
-        if (!CanDecode(row))
-        {
-            return Task.CompletedTask;
-        }
-
-        string path = row.Path;
-        row.ShowDecoding();
-        CancellationToken token = _decodes.Token;
-        return Task.Run(
-            async () =>
-            {
-                await _decodeSlots.WaitAsync(token).ConfigureAwait(false);
-                try
-                {
-                    DecodeResult result = Decode(path, token);
-                    _post(() => Show(path, result, token));
-                }
-                finally
-                {
-                    _decodeSlots.Release();
-                }
-            },
-            token);
-    }
-
-    private void CancelDecodes()
-    {
-        _decodes.Cancel();
-        _decodes = new CancellationTokenSource();
-    }
-
-    // The summary with the decoded figures, or else what the row says instead of them, with the reason.
-    private sealed record DecodeResult(FileSummary? Summary, string? Failure = null, string? Reason = null);
-
-    private DecodeResult Decode(string path, CancellationToken token)
-    {
-        FileFingerprint? before = FileFingerprint.Read(path);
-        DateTime started = DateTime.UtcNow;
-        FileSummary structure = FileSummary.From(AnalyzeFile(path, new AnalysisOptions { CancellationToken = token }));
-        if (structure.Problem is { } problem)
-        {
-            return new DecodeResult(null, "Not read", problem);
-        }
-
-        Core.Report report = AnalyzeFile(path, new AnalysisOptions { CancellationToken = token, Decoding = new DecodeOptions { Measure = new MeasureOptions() } });
-        FileSummary decoding = FileSummary.From(report);
-        if (decoding.Problem is { } failure)
-        {
-            return new DecodeResult(null, "Not read", failure);
-        }
-
-        if (before is null || FileFingerprint.Read(path) is not { } after || !before.Matches(after))
-        {
-            return new DecodeResult(null, "Changed while it was read");
-        }
-
-        ReportSummary with = ReportSummary.From(report);
-        DecodedSummary decoded = DecodedSummary.From(report) with
-        {
-            AddedErrors = Math.Max(0, with.Errors - structure.Summary.Errors),
-            AddedWarnings = Math.Max(0, with.Warnings - structure.Summary.Warnings),
-            AddedInfos = Math.Max(0, with.Infos - structure.Summary.Infos),
-            DecodedAt = DateTime.UtcNow,
-            DecodedBy = ReportJsonWriter.ToolVersion,
-        };
-        _cache?.Put(path, before, structure, started);
-        _decodedCache?.Put(path, before, decoded, decoding.CompanionPaths, decoding.CompanionLengths, started);
-        FileSummary dated = Dated(structure, new DateTime(before.LastWriteTicks, DateTimeKind.Utc));
-        return new DecodeResult(dated with { Summary = dated.Summary with { Decoded = decoded } });
-    }
-
-    // On the UI thread: gives the result to the row that lists the file now, which a refresh since may have replaced.
-    private void Show(string path, DecodeResult result, CancellationToken token)
-    {
-        if (token.IsCancellationRequested || Rows.FirstOrDefault(r => r.Path == path) is not { } row)
-        {
-            return;
-        }
-
-        if (result.Summary is { } summary)
-        {
-            row.Apply(summary);
-        }
-        else
-        {
-            row.ShowDecodeFailure(result.Failure!, result.Reason);
-        }
-
-        SortAgain();
+        StopDecoding();
     }
 
     private void OpenSource(FileSource source)
@@ -484,6 +396,9 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     private void Start(bool keepSelection, bool isRereading)
     {
         _run?.Cancellation.Cancel();
+        StopDecoding();
+        _isDecodingStopped = false;
+        _decodeNotRead = 0;
         IsRereading = isRereading;
         _reselectPath = keepSelection ? _selectedRow?.Path : null;
         SelectedRow = null;
@@ -630,6 +545,20 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
         IsRunning = false;
         SortAgain();
+
+        // The structure of the listed files comes first, then their audio. A stopped analysis leaves the decoding to Continue.
+        if (_decodeListedFiles && failure is null)
+        {
+            if (_wasCanceled)
+            {
+                _isDecodingStopped = true;
+            }
+            else
+            {
+                QueueListed();
+            }
+        }
+
         RaiseProgress();
     }
 
@@ -808,6 +737,12 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         Raise(nameof(Analyzed));
         Raise(nameof(IsListed));
         Raise(nameof(Status));
+        Raise(nameof(IsBusy));
+        Raise(nameof(CanContinue));
+        Raise(nameof(CanStopOrContinue));
+        Raise(nameof(StopText));
+        Raise(nameof(ProgressValue));
+        Raise(nameof(ProgressMaximum));
         RaiseHidden();
     }
 
