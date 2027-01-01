@@ -105,7 +105,11 @@ public class ChannelLayoutTests
     // The program config element's lists: front from the center outward, side from front to back,
     // back from the sides to the center, then the LFE elements.
     [Theory]
-    [InlineData(new[] { false, true }, new bool[0], new[] { true, false }, 1, new[] { C, L, R, Sl, Sr, Bc, Lfe })]
+    [InlineData(new[] { false, true }, new bool[0], new[] { true, false }, 1, new[] { C, L, R, Bl, Br, Bc, Lfe })]
+    [InlineData(new[] { false, true }, new bool[0], new[] { true, false }, 0, new[] { C, L, R, Bl, Br, Bc })]
+    [InlineData(new[] { false, true }, new[] { true }, new[] { false }, 0, new[] { C, L, R, Sl, Sr, Bc })]
+    [InlineData(new[] { false, true }, new bool[0], new[] { true, true, false }, 0, new[] { C, L, R, Sl, Sr, Bl, Br, Bc })]
+    [InlineData(new[] { false, true }, new[] { true }, new bool[0], 1, new[] { C, L, R, Sl, Sr, Lfe })]
     [InlineData(new[] { false, true }, new[] { true }, new[] { true, false }, 1, new[] { C, L, R, Sl, Sr, Bl, Br, Bc, Lfe })]
     [InlineData(new[] { true, true }, new bool[0], new bool[0], 0, new[] { Speaker.FrontLeftOfCenter, Speaker.FrontRightOfCenter, L, R })]
     [InlineData(new[] { false, true }, new bool[0], new[] { true, true }, 1, new[] { C, L, R, Sl, Sr, Bl, Br, Lfe })]

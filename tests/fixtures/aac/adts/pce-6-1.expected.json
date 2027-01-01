@@ -1,5 +1,5 @@
 {
- "description": "ADTS at 44100 Hz with channel configuration 0 and a program config element in every block: a front single channel element and channel pair element, a back channel pair element and single channel element, and an LFE element (6.1). The back pair beside the back center is named side left and side right.",
+ "description": "ADTS at 44100 Hz with channel configuration 0 and a program config element in every block: a front single channel element and channel pair element, a back channel pair element and single channel element, and an LFE element (6.1). The pair of the back list is named back left and back right, beside the back center.",
  "length": 1949,
  "format": "AAC",
  "boxes": [],
@@ -13,22 +13,13 @@
     "front center",
     "front left",
     "front right",
-    "side left",
-    "side right",
-    "back center",
-    "LFE"
-   ],
-   "samples": 6144,
-   "is_vbr": true,
-   "ffprobe_channel_layout": [
-    "front center",
-    "front left",
-    "front right",
     "back left",
     "back right",
     "back center",
     "LFE"
-   ]
+   ],
+   "samples": 6144,
+   "is_vbr": true
   }
  ],
  "units": [

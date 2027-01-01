@@ -808,13 +808,11 @@ def six_one_from_pce():
         elements[3].fields["tag"] = 1
         blocks.append(M.raw_data_block([M.Element(M.PCE, write=pce), *elements], rate_index=rate_index(RATE)))
     data, rows = concat(adts_frames(blocks, rate=RATE, channels=0))
-    layout = ["front center", "front left", "front right", "side left", "side right", "back center", "LFE"]
+    layout = ["front center", "front left", "front right", "back left", "back right", "back center", "LFE"]
     man = manifest(
         "ADTS at 44100 Hz with channel configuration 0 and a program config element in every block: a front single channel element and channel pair element, a back channel "
-        "pair element and single channel element, and an LFE element (6.1). The back pair beside the back center is named side left and side right.",
+        "pair element and single channel element, and an LFE element (6.1). The pair of the back list is named back left and back right, beside the back center.",
         data, rows, [stream("AAC LC", RATE, 7, "7 channels", 6 * 1024, layout=layout)], {}, [], skip={}, rate=RATE)
-    # FFmpeg's decoder names the pair back left and back right ("6.1(back)"), as for channel configuration 11.
-    man["streams"][0]["ffprobe_channel_layout"] = ["front center", "front left", "front right", "back left", "back right", "back center", "LFE"]
     return ("adts", "pce-6-1.aac", data, man)
 
 

@@ -13,15 +13,15 @@ internal static class ProgramConfigElement
     public static int Read(BitFields f, Node node, int anchor, Action<Severity, string, string, Node> report) => Read(f, node, anchor, report, out _);
 
     // As Read, with the speakers the element's lists give, in its own order: the front elements,
-    // then the side, back and LFE elements. The lists name no speakers, only where each element is:
-    // the front list runs from the center outward, so a single channel element first is the center
-    // and its pairs are the left and right fronts, beside the center first where there are two or
-    // more (as in channel configuration 7) and wide third; the side list runs from front to back and
-    // the back list from the sides to the center, so a back single channel element is the back
-    // center, and two back pairs without side elements are the side and back pairs (as in channel
-    // configuration 12), and one back pair beside a back center, without side pairs, is the side pair
-    // (as in configuration 11). Elements beyond those positions are discrete, and so is a front single
-    // channel element after the first element.
+    // then the side, back and LFE elements. The lists name no speakers, only where each element is
+    // (ISO/IEC 13818-7:2006 8.5.3.2, to which ISO/IEC 14496-3 4.5.1.2.1.2 refers): the front list runs
+    // from the center outward, so a single channel element first is the center and its pairs are the
+    // left and right fronts, beside the center first where there are two or more (as in channel
+    // configuration 7) and wide third; a pair of the side list is side left and right; the back list
+    // runs from the sides to the center, so a pair of it is back left and right and a last single
+    // channel element the back center. Two back pairs without side pairs are the side and back pairs
+    // (as in channel configuration 12), the first being the outer one. Elements beyond those positions
+    // are discrete, and so is a front single channel element after the first element.
     public static int Read(BitFields f, Node node, int anchor, Action<Severity, string, string, Node> report, out IReadOnlyList<Speaker> layout)
     {
         f.Read(node, "Element Instance Tag", 4, Explain.PceTag);
@@ -117,8 +117,7 @@ internal static class ProgramConfigElement
             : [Speaker.FrontLeft, Speaker.FrontRight];
         Add(front, i => i == 0 ? Speaker.FrontCenter : Speaker.Discrete, frontPairs);
         Add(side, _ => Speaker.Discrete, [Speaker.SideLeft, Speaker.SideRight]);
-        bool hasBackCenter = back.Count > 1 && !back[^1] && back.Take(back.Count - 1).All(p => p);
-        Speaker[] backPairs = (back.Count(p => p) >= 2 || hasBackCenter) && !side.Any(p => p)
+        Speaker[] backPairs = back.Count(p => p) >= 2 && !side.Any(p => p)
             ? [Speaker.SideLeft, Speaker.SideRight, Speaker.BackLeft, Speaker.BackRight]
             : [Speaker.BackLeft, Speaker.BackRight];
         Add(back, i => i == back.Count - 1 && back.Take(i).All(p => p) ? Speaker.BackCenter : Speaker.Discrete, backPairs);
