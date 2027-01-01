@@ -98,6 +98,7 @@ public partial class MainWindow : Window
 
         AddHandler(DragDrop.DragOverEvent, OnDragOver);
         AddHandler(DragDrop.DropEvent, OnDrop);
+        PickListTarget = PickListTargetAsync;
         NativeMenu.SetMenu(this, CreateMenu());
         Closed += (_, _) =>
         {
@@ -113,6 +114,60 @@ public partial class MainWindow : Window
     public MainViewModel Model { get; }
 
     public DetailWindows DetailWindows { get; }
+
+    // Where an export of the list goes: the save dialog's choice, or null when it was canceled. Tests replace the dialog, which the headless platform
+    // does not have.
+    internal Func<Task<ListTarget?>> PickListTarget { get; set; }
+
+    // Asks where to export the list and writes it there, with the shown columns or with all of the catalog. Never throws: what goes wrong shows in the
+    // window.
+    internal async Task ExportListAsync(bool isAllColumns)
+    {
+        try
+        {
+            if (await PickListTarget() is not { } target)
+            {
+                return;
+            }
+
+            IReadOnlyList<SummaryColumn> columns = isAllColumns ? SummaryColumns.All : [.. _columns.Select(c => SummaryColumns.Find(c.Id)!)];
+            Model.BeginExport();
+            (Action<Stream> write, int files, int withoutFigures) = Model.ExportList(columns);
+            if (target.Path is { } path)
+            {
+                await Task.Run(() => ExportFile.Write(path, write));
+            }
+            else if (target.File is { } file)
+            {
+                await using Stream stream = await file.OpenWriteAsync();
+                await Task.Run(() => write(stream));
+            }
+
+            Model.NoteExport(files, withoutFigures);
+        }
+        catch (Exception ex) when (UnhandledErrors.IsRecoverable(ex))
+        {
+            ShowError("The list was not exported", ex);
+        }
+    }
+
+    private async Task<ListTarget?> PickListTargetAsync()
+    {
+        if (!StorageProvider.CanSave)
+        {
+            return null;
+        }
+
+        IStorageFile? file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            Title = ExportListTitle,
+            SuggestedFileName = "file-list.csv",
+            DefaultExtension = "csv",
+            FileTypeChoices = [new FilePickerFileType("CSV") { Patterns = ["*.csv"], MimeTypes = ["text/csv"], AppleUniformTypeIdentifiers = ["public.comma-separated-values-text"] }],
+            ShowOverwritePrompt = true,
+        });
+        return file is null ? null : new ListTarget(file.TryGetLocalPath(), file);
+    }
 
     // The Columns window while it is open.
     internal ColumnsWindow? ColumnsDialog { get; private set; }
@@ -224,6 +279,7 @@ public partial class MainWindow : Window
 
     internal const string OpenFolderTitle = "Open Folder";
     internal const string OpenFilesTitle = "Open Files";
+    internal const string ExportListTitle = "Export List";
 
     // The grid's selected row and the model's are one: a row the model selects (Previous and Next, keeping the selection through a refresh) is selected in the grid,
     // and a row the user selects is the model's. A refresh empties the grid's selection while it moves the rows, which says nothing, so it is ignored.
@@ -376,6 +432,20 @@ public partial class MainWindow : Window
             new NativeMenuItemSeparator(),
             Shortcuts.Item(this, "Open Selected File", null, () => OpenSelected(newWindow: false)),
             Shortcuts.Item(this, "Open Selected File in New Window", Shortcuts.WithCommand(Key.Enter), () => OpenSelected(newWindow: true)));
+        NativeMenuItem export = Shortcuts.Submenu(
+            "Export List",
+            Shortcuts.Item(this, "Shown Columns…", null, () => _ = ExportListAsync(isAllColumns: false)),
+            Shortcuts.Item(this, "All Columns…", null, () => _ = ExportListAsync(isAllColumns: true)));
+        export.IsEnabled = Model.HasSource;
+        Model.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(MainViewModel.HasSource))
+            {
+                export.IsEnabled = Model.HasSource;
+            }
+        };
+        file.Menu!.Add(new NativeMenuItemSeparator());
+        file.Menu.Add(export);
         file.Menu!.Add(new NativeMenuItemSeparator());
         file.Menu.Add(OperatingSystem.IsMacOS()
             ? Shortcuts.Item(this, "Close Window", Shortcuts.WithCommand(Key.W), Close)
@@ -493,3 +563,6 @@ public partial class MainWindow : Window
         }
     }
 }
+
+// Where an export of the file list goes: a local path, or the file the dialog gave.
+internal readonly record struct ListTarget(string? Path, IStorageFile? File);

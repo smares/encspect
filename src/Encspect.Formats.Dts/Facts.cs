@@ -56,6 +56,19 @@ internal sealed class UnitFacts
 
     public int XchDataEnd { get; set; }
 
+    // X96's channel set header in a core frame whose REVNO a decoder reads, and the bit range of its subframes (the analysis only); null where the frame has none.
+    public X96Header? X96 { get; set; }
+
+    public int X96DataStart { get; set; }
+
+    public int X96DataEnd { get; set; }
+
+    // The frame header says that the X96 extension follows (EXT_AUDIO and EXT_AUDIO_ID 2), whether or not it is there.
+    public bool ClaimsX96 => HasCore && Core.HasExtendedAudio && Core.ExtensionAudioId == 2;
+
+    // The extension the frame header says follows, of those the decoder adds to the core.
+    public CoreExtension Claim => ClaimsXch ? CoreExtension.Xch : ClaimsX96 ? CoreExtension.X96 : CoreExtension.None;
+
     // The frame header says that the XCh extension follows (EXT_AUDIO and EXT_AUDIO_ID 0), whether or not it is there.
     public bool ClaimsXch => HasCore && Core.HasExtendedAudio && Core.ExtensionAudioId == 0;
 

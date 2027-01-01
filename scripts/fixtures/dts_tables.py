@@ -409,6 +409,8 @@ def write_decoder(lines):
     for (name, comment), column in zip(names, columns):
         out.append(f"    // {comment}")
         out.append(f"    public static ReadOnlySpan<double> {name} => new double[]\n    {{\n" + format_doubles(column) + "\n    };\n")
+    out.append("    // D.9, the synthesis filter of X96's 64 subbands: 1,024 taps.")
+    out.append("    public static ReadOnlySpan<double> Synthesis64 => new double[]\n    {\n" + format_doubles(x96_taps(lines)) + "\n    };\n")
     out.append("}\n")
     return "\n".join(out)
 

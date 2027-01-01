@@ -1,0 +1,68 @@
+{
+ "description": "Eight 3/2 core frames with X96 of REVNO 8, which starts at subband 32, with the 33-level bit allocation, a synchronization word after every subsubframe, subframes of four and three subsubframes and the remaining bit allocation books.",
+ "length": 60212,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   7940
+  ],
+  [
+   7940,
+   7028
+  ],
+  [
+   14968,
+   7304
+  ],
+  [
+   22272,
+   7240
+  ],
+  [
+   29512,
+   7204
+  ],
+  [
+   36716,
+   8132
+  ],
+  [
+   44848,
+   7816
+  ],
+  [
+   52664,
+   7548
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS 96/24",
+   "sample_rate": 96000,
+   "channels": 6,
+   "channel_mode": "3/2",
+   "channel_layout": [
+    "front center",
+    "front left",
+    "front right",
+    "back left",
+    "back right",
+    "LFE"
+   ],
+   "samples": 32768,
+   "is_vbr": true
+  }
+ ],
+ "fields": {},
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": true,
+  "libdca": false,
+  "skip": {
+   "libdca": "libdca 0.0.7 reads the core alone, at 48 kHz"
+  }
+ }
+}

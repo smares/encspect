@@ -450,6 +450,14 @@ def build(api):
     cored("core-residual-6-1-center-alone", "Twenty units like core-residual-6-1-long whose center surround is coded as it is, without the core.", six_one_source, 9, 2,
           [0, 1, 2, 3, 4, 6, 5], "3/2", core_channels=6, xch=True, count=20, pattern=every_subband, alone=lambda unit: {6})
 
+    def center_unpredicted(unit):
+        """Like every_subband, but for unit 10, whose center surround has no prediction."""
+        return [1.0] * 5 + [0.0 if unit == 10 else 1.0], False, False
+
+    cored("core-residual-6-1-center-turns", "Twenty units like core-residual-6-1-long of which the ninth and the tenth code the center surround as it is, without the core, "
+          "and the eleventh codes it against a core that does not predict it.", six_one_source, 9, 2, [0, 1, 2, 3, 4, 6, 5], "3/2", core_channels=6, xch=True, count=20,
+          pattern=center_unpredicted, alone=lambda unit: {6} if unit in (8, 9) else set())
+
     cored("core-residual-band-crc", "Six units like core-residual whose band data holds a CRC-16: it holds, and covers only the coded residual.", lambda u: [stereo(u)],
           2, 0, [0, 1], "2/0", band_crc=1)
 

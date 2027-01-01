@@ -206,6 +206,36 @@ public class DtsLosslessDecoderTests
         Assert.StartsWith("In 5 frames the core passes the range", finding.Message);
     }
 
+    // A core with X96 is not one the lossless decoder can work over: the stream is decoded as the lossy stream it contains, X96 included (docs/design/dts-extension-decoders.md,
+    // "Beside the lossless extension"). The units are the frames of x96-tones, each with the extension substream of a stream whose lossless channels are coded against the core.
+    [Fact]
+    public void ALosslessStreamBesideACoreWithX96IsDecodedAsItsCoreAndX96()
+    {
+        byte[] core = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "dts/x96-tones.dts"));
+        byte[] lossless = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "dts/xll-coded/residual-coded-beside-core.dts"));
+        static int[] Starts(byte[] data, byte[] sync) => [.. Enumerable.Range(0, data.Length - 3).Where(i => data.AsSpan(i, 4).SequenceEqual(sync))];
+        int[] frames = Starts(core, [0x7F, 0xFE, 0x80, 0x01]);
+        int[] substreams = Units(lossless);
+        int[] cores = Starts(lossless, [0x7F, 0xFE, 0x80, 0x01]);
+        var data = new MemoryStream();
+        for (int i = 0; i < substreams.Length; i++)
+        {
+            data.Write(core.AsSpan(frames[i], frames[i + 1] - frames[i]));
+            int end = i + 1 < cores.Length ? cores[i + 1] : lossless.Length;
+            data.Write(lossless.AsSpan(substreams[i], end - substreams[i]));
+        }
+
+        data.Position = 0;
+        var sink = new VorbisStreams.RecordingSink();
+        Report report = Analyzer.CreateDefault().Analyze("x96-xll.dts", data, new AnalysisOptions { Decoding = new DecodeOptions { Output = _ => sink } });
+
+        StreamInfo stream = Assert.Single(report.Streams);
+        Assert.Equal(96000, stream.SampleRate);
+        Finding finding = Assert.Single(report.Findings, f => f.Code == "dts.lossless-not-decoded");
+        Assert.Contains("the core has an extension (X96)", finding.Message);
+        Assert.Equal(substreams.Length * 2048, sink.Blocks.Sum(b => b.Channels[0].Length));
+    }
+
     // A change from the fourth of six units on that the running decoder cannot take: those units are lost, and one finding counts them and says why.
     [Theory]
     [InlineData("mid-residual", "against a core the stream does not have")]
@@ -431,6 +461,22 @@ public class DtsLosslessDecoderTests
 
         Assert.Contains(report.Findings, f => f.Code.StartsWith("dts.subframe", StringComparison.Ordinal));
         Assert.DoesNotContain(report.Findings, f => f.Message.Contains("XCh extension is missing", StringComparison.Ordinal));
+    }
+
+    // Nor while the choice of the decoder waits for XCh: of the two units without a session, only the one whose core was read is said to lack it.
+    [Fact]
+    public void ADamagedCoreIsNotCountedAsALostXchWhileTheChoiceWaits()
+    {
+        const string name = "dts/xll-coded/core-residual-6-1-long.dts";
+        byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, name));
+        data.AsSpan(CoreStart(data, 0) + 24, 16).Fill(0xFF);
+        int core = CoreStart(data, 1);
+        data[core + data.AsSpan(core).IndexOf(new byte[] { 0x5A, 0x5A, 0x5A, 0x5A })] = 0;
+
+        (Report report, _) = Decode(name, data);
+
+        Finding finding = Assert.Single(report.Findings, f => f.Code == "dts.lossless-not-decoded");
+        Assert.StartsWith("A lossless frame is", finding.Message, StringComparison.Ordinal);
     }
 
     private static int CoreStart(byte[] data, int unit) =>

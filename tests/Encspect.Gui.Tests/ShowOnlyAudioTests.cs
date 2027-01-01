@@ -262,7 +262,7 @@ public class ShowOnlyAudioTests
     }
 
     // What the platform's menu does when the user chooses an item; Avalonia keeps the method off its public surface.
-    private static void Click(NativeMenuItem item) =>
+    internal static void Click(NativeMenuItem item) =>
         typeof(NativeMenuItem).GetMethods(System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic)
             .First(m => m.Name.EndsWith("RaiseClick", StringComparison.Ordinal) || m.Name.EndsWith("RaiseClicked", StringComparison.Ordinal))
             .Invoke(item, null);

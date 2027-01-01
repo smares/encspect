@@ -7,7 +7,7 @@ namespace Encspect.Formats.Dts;
 // high-frequency subbands, the LFE samples and the samples of every other subband in its coding (plain, Huffman or block code). Run in every analysis, it finds the figures the
 // reports need and the damage the headers cannot show; where a decode session lends buffers it also stores the values in the layout of LentLayout. An instance belongs to one
 // analysis and serves one frame at a time.
-internal sealed class SubframeWalker
+internal sealed partial class SubframeWalker
 {
     private const int Dsync = 0xFFFF;
 
@@ -422,7 +422,7 @@ internal sealed class SubframeWalker
                         continue;
                     }
 
-                    if (!Samples(walk, a, ch, abits, sf))
+                    if (!Samples(walk, a.Sel[ch], abits, sf))
                     {
                         return false;
                     }
@@ -463,7 +463,7 @@ internal sealed class SubframeWalker
 
     // The quantization indexes of one subband's subsubframe in _samples.
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
-    private bool Samples(SubframeWalk walk, CoreAudioHeader a, int ch, int abits, int sf)
+    private bool Samples(SubframeWalk walk, int[] selections, int abits, int sf)
     {
         if (abits >= 11)
         {
@@ -477,7 +477,7 @@ internal sealed class SubframeWalker
         }
 
         string[] books = QuantizerBooks[abits - 1];
-        int sel = a.Sel[ch][abits - 1];
+        int sel = selections[abits - 1];
         if (sel < books.Length)
         {
             HuffmanBook book = Quantizer[abits - 1][sel];

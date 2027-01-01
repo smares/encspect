@@ -42,7 +42,7 @@ public partial class MeasuredBoundTests(ITestOutputHelper output)
         new("E-AC-3", "e-ac-3", OwnChecks, ["ac3/external-ffmpeg-eac3-stereo-96k.eac3", "ac3/external-*.eac3", "ac3/eac3-*.eac3"]),
         new("E-AC-3 transients", "e-ac-3", OwnChecks, ["ac3/eac3-signal-transient.eac3"]),
         new("E-AC-3 enhanced coupling", "e-ac-3", OwnChecks, ["ac3/eac3-signal-ecpl.eac3"]),
-        new("DTS", "dts", [DamageKind.LostUnit, DamageKind.ZeroedUnit], ["dts/external-ffmpeg-stereo-44k-256k.dts", "dts/external-*.dts", "dts/subframes-*.dts", "dts/core-*.dts", "dts/amode-*.dts", "dts/xch-coded.dts", "dts/xch-tones.dts"]),
+        new("DTS", "dts", [DamageKind.LostUnit, DamageKind.ZeroedUnit], ["dts/external-ffmpeg-stereo-44k-256k.dts", "dts/external-*.dts", "dts/subframes-*.dts", "dts/core-*.dts", "dts/amode-*.dts", "dts/xch-coded.dts", "dts/xch-tones.dts", "dts/x96-coded.dts", "dts/x96-tones.dts"]),
         new("DTS in Matroska", "dts", [DamageKind.LostPacket, DamageKind.FailedPacket], ["matroska/external-mkvmerge-dts.mka", "matroska/external-ffmpeg-dts-51.mka", "matroska/dts-frames.mka"]),
         // The lossless extension's streams with band data CRC-16 words, which show a damaged frame.
         new("DTS-HD Master Audio lossless", "dts-xll", OwnChecks, ["dts/xll-coded/long-band-crc.dts"]),
@@ -377,6 +377,20 @@ public partial class MeasuredBoundTests(ITestOutputHelper output)
         var bench = new DamageBench(path, data, "dts-xll") { Bits = [XchSyncBit(data, unit) + (spoilsHeader ? 46 : 0)] };
 
         DamageOutcome outcome = bench.Apply(new Damage(DamageKind.FlippedUnit, unit, 0));
+
+        Assert.Equal((0.0, 0L), (outcome.LargestInStep, outcome.Uncompared));
+    }
+
+    // The center surround's history is still unknown in units that do not take it, and the unit that takes it next does not predict it: its filter's history is wrong all
+    // the same, and nothing of it is measured.
+    [Fact]
+    public void WhatIsMeasuredWhereTheCenterSurroundIsTakenUpAgainIsTheUndamagedDecode()
+    {
+        string path = Path.Combine(Fixtures.FixtureDirectory, "dts/xll-coded/core-residual-6-1-center-turns.dts");
+        byte[] data = File.ReadAllBytes(path);
+        var bench = new DamageBench(path, data, "dts-xll") { Bits = [XchSyncBit(data, 6)] };
+
+        DamageOutcome outcome = bench.Apply(new Damage(DamageKind.FlippedUnit, 6, 0));
 
         Assert.Equal((0.0, 0L), (outcome.LargestInStep, outcome.Uncompared));
     }

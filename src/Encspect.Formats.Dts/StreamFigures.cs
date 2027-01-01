@@ -21,6 +21,17 @@ internal sealed class StreamFigures(int sampleRate)
     // The lowest dynamic range gain of each unit that states one (of the core and of the assets): where it starts and the gain in quarter dB.
     private readonly ChunkedList<(double Offset, short Quarters)> _range = new();
 
+    // X96's noise per frame that was read: where it starts and the share of its subbands that carry something which are noise, in percent.
+    private readonly ChunkedList<(double Offset, double Share)> _noise = new();
+
+    // The subbands of X96 that carry something, and those of them that are noise, over all frames read.
+    public long ActiveSubbands { get; private set; }
+
+    public long NoiseSubbands { get; private set; }
+
+    // The node of the noise figure, once Statistics has made it.
+    public Node? NoiseNode { get; set; }
+
     // The node of the dynamic range coefficient tally, which the "DRC Gain" series follows.
     public Node? RangeNode { get; set; }
 
@@ -118,6 +129,13 @@ internal sealed class StreamFigures(int sampleRate)
             while (_switching.Count < _points.Count)
             {
                 _switching.Add(ReadOnlySpan<byte>.Empty);
+            }
+
+            if (walk.ActiveSubbands > 0)
+            {
+                ActiveSubbands += walk.ActiveSubbands;
+                NoiseSubbands += walk.NoiseSubbands;
+                _noise.Add((offset, DecimalRounding.Round(walk.NoiseSubbands * 100.0 / walk.ActiveSubbands, 1)));
             }
 
             Span<byte> codes = stackalloc byte[walk.Subframes];
@@ -357,6 +375,29 @@ internal sealed class StreamFigures(int sampleRate)
             }
 
             series.Add(new Series("DRC Gain", "dB", SeriesAxis.FrameOffset, rangeX, rangeDb, RangeNode) { Description = Explain.DrcGainSeries, Quantity = "DRC Gain", DeclaredRange = ValueRange.Between(-31.75, 32) });
+        }
+
+        if (_noise.Count > 0 && NoiseNode is not null)
+        {
+            var x = new double[_noise.Count];
+            var share = new double[_noise.Count];
+            for (int i = 0; i < x.Length; i++)
+            {
+                if (i % 4096 == 0)
+                {
+                    cancellation.ThrowIfCancellationRequested();
+                }
+
+                (x[i], share[i]) = _noise[i];
+            }
+
+            series.Add(new Series("Noise-Substituted Subbands", "%", SeriesAxis.FrameOffset, x, share, NoiseNode)
+            {
+                Description = Explain.NoiseSubbandsSeries,
+                Concept = GraphConcept.CodedBandwidth,
+                Quantity = "Noise-Substituted Subbands",
+                DeclaredRange = ValueRange.Between(0, 100),
+            });
         }
 
         if (_bandwidth.Count > 0 && BandwidthNode is not null)

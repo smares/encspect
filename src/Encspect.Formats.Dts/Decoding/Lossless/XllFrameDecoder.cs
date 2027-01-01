@@ -34,6 +34,9 @@ internal sealed class XllFrameDecoder(DecodeContext context, XllShape shape) : I
 
     // XCh's channel started at 0 after a frame whose XCh was lost: the next unit that takes it in settles like one after a lost core frame.
     private bool _isCenterLost;
+
+    // A frame that does not take XCh's channel left its prediction history unknown: the next one that does is left out of the measurements as long as its filter reaches back.
+    private bool _isCenterDoubted;
     private bool _isBreakPending;
     private int _withheldLeft;
     private int _dependentLeft;
@@ -319,9 +322,18 @@ internal sealed class XllFrameDecoder(DecodeContext context, XllShape shape) : I
         {
             ForgetExtension(config);
         }
-        else if (usesCenter && _isCenterLost)
+        else if (usesCenter)
         {
-            Settle(config);
+            if (_isCenterDoubted)
+            {
+                _isCenterDoubted = false;
+                _dependentLeft = Math.Max(_dependentLeft, config.IsDoubled ? 2 * CoreSettle : CoreSettle);
+            }
+
+            if (_isCenterLost)
+            {
+                Settle(config);
+            }
         }
 
         return samples;
@@ -334,6 +346,7 @@ internal sealed class XllFrameDecoder(DecodeContext context, XllShape shape) : I
         _core!.Reset();
         _isCoreLost = false;
         _isCenterLost = false;
+        _isCenterDoubted = false;
         Array.Fill(_unknown, uint.MaxValue);
         int settle = config.IsDoubled ? 2 * CoreSettle : CoreSettle;
         (_withheldLeft, _dependentLeft) = _isFresh ? (0, settle) : (settle, 0);
@@ -403,6 +416,8 @@ internal sealed class XllFrameDecoder(DecodeContext context, XllShape shape) : I
                 }
 
                 isOff |= channel < heard && _unknown[channel] != 0;
+
+                _isCenterDoubted |= channel >= heard && _unknown[channel] != 0;
             }
 
             if (isOff)
