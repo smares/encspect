@@ -110,6 +110,7 @@ FIXTURE_DIFFERENCES = {
     "xaac-switched-cut-preroll.m4a": "libxaac takes the SBR mode of a pair's second channel from the frame before (noise index one frame behind in every frame); the first channel is within 2 LSB (as in xaac-switched-random-access.m4a, which it is cut from)",
     "xaac-switched-preroll-ends-fd-lpd.m4a": "libxaac takes the SBR mode of a pair's second channel from the frame before (noise index one frame behind in every frame); outside the samples of LIBXAAC_START_UP the first channel is within 7 LSB (derived from xaac-switched-random-access.m4a)",
     "xaac-switched-preroll-ends-fd-fd.m4a": "libxaac takes the SBR mode of a pair's second channel from the frame before (noise index one frame behind in every frame); the first channel is within 7 LSB (derived from xaac-switched-random-access.m4a)",
+    "xaac-switched-crossfade.m4a": "libxaac takes the SBR mode of a pair's second channel from the frame before (noise index one frame behind in every frame); outside the samples of LIBXAAC_START_UP the first channel is within 3 LSB",
     "xaac-esbr-tools.m4a": "libxaac takes the SBR mode of a pair's second channel from the frame before (noise index one frame behind in every frame); the first channel is within 1 LSB, with bs_sbr_preprocessing and inter-TES in use",
 }
 
@@ -147,12 +148,15 @@ ANALYZER_NOTHING = {
 }
 
 # The positions of a fixture that rest on the stand-in filter of ISO/IEC 23003-3 7.13.12, which libxaac does not apply (docs/design/usac.md, "Where libxaac departs from the standard"):
-# and those of a first unit where libxaac windows the pre-roll's last unit with the next one's window slope, not its own (7.9.3.2, 7.9.3.3): name -> FIRST:END, left out of the comparison (the stale-entry rule: a file whose first channel meets the bound with them in fails the run). UsacLpdWithheldTests checks the filter itself.
+# and those of a first unit where libxaac windows the pre-roll's last unit with the next one's window slope, not its own (7.9.3.2, 7.9.3.3), and the 128 samples of a crossfade (applyCrossfade, 7.18.3.3), which libxaac does not apply: name -> FIRST:END, left out of the comparison (the stale-entry rule: a file whose first channel meets the bound with them in fails the run). UsacLpdWithheldTests checks the filter itself.
 LIBXAAC_START_UP = {
     "xaac-switched-cut-preroll-one.m4a": "0:2048",
     "xaac-switched-preroll-ends-fd-lpd.m4a": "0:4096",
     "xaac-fd-preroll-cut-fill.m4a": "0:1024",
     "usac-gain-span-harmonic-sbr.m4a": "0:16384",
+    "xaac-switched-crossfade.m4a": "92160:92288",
+    "xaac-lpd-crossfade-no-sbr.m4a": "28672:28800",
+    "xhe-fdk-mono-switch.m4a": "90112:90240",
 }
 
 # The fixtures libxaac decodes nothing of where the analyzer decodes some, each with the reason. A listed file libxaac decodes, and an unlisted file it does not, fails the run.

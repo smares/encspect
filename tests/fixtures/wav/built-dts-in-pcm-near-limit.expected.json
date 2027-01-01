@@ -1,0 +1,39 @@
+{
+ "description": "16-bit stereo PCM of 18,000 bytes of a tone, then six DTS frames: the frames start within the largest core frame's length, so the samples hold a DTS stream.",
+ "length": 21500,
+ "container": {
+  "id": "RIFF",
+  "size": 21492,
+  "end": 21500
+ },
+ "chunks": [
+  {
+   "id": "fmt ",
+   "offset": 12,
+   "end": 36,
+   "size": 16,
+   "length": 16
+  },
+  {
+   "id": "data",
+   "offset": 36,
+   "end": 21500,
+   "size": 21456,
+   "length": 21456
+  }
+ ],
+ "stream": {
+  "routed": "dts",
+  "carried": true,
+  "sample_rate": 48000,
+  "channels": 2
+ },
+ "findings": [
+  {
+   "code": "wav.dts-in-pcm"
+  },
+  {
+   "code": "dts.leading-junk"
+  }
+ ]
+}

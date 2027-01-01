@@ -287,7 +287,7 @@ internal sealed class SubframeWalker
                     return false;
                 }
 
-                _join[ch][n] = BitConverter.SingleToInt32Bits((float)SubframeTables.JointScale[index]);
+                _join[ch][n] = index;
             }
         }
 

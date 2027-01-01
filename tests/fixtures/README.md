@@ -9,7 +9,7 @@ Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. Every fol
 
 ## Folders
 
-- [`aac`](aac/README.md): 162 fixtures. MP4 and AAC.
+- [`aac`](aac/README.md): 165 fixtures. MP4 and AAC.
 - [`aac/adts`](aac/adts/README.md): 134 fixtures. MP4 and AAC.
 - [`aac/apple`](aac/apple/README.md): 31 fixtures. Files written by Apple's AAC encoder (`afconvert`) on macOS runners, with their `.provenance.json` records.
 - [`aac/hydrogenaudio`](aac/hydrogenaudio/README.md): 3 fixtures. Files of the HydrogenAudio decoder test packs (MIT; copyright HydrogenAudio) whose cases no other fixture covers.
@@ -25,7 +25,7 @@ Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. Every fol
 - [`asf`](asf/README.md): 272 fixtures. ASF and WMA.
 - [`asf/sample-kit`](asf/sample-kit/README.md): 12 fixtures. A selection of the files of a private sample kit, imported without running an encoder.
 - [`dcc-studio`](dcc-studio/README.md): 20 fixtures. MPEG audio.
-- [`dts`](dts/README.md): 244 fixtures. DTS and DTS-HD files.
+- [`dts`](dts/README.md): 252 fixtures. DTS and DTS-HD files.
 - [`dts/xll-coded`](dts/xll-coded/README.md): 34 fixtures. A topic folder of `dts`; its scripts are those of that format.
 - [`flac`](flac/README.md): 282 fixtures, 173 without a description. FLAC.
 - [`flac/damaged-units`](flac/damaged-units/README.md): 1 fixture. Files whose stored checksum of one unit was changed, so that unit fails its check while its data stays intact (docs/design/damaged-units.md).
@@ -66,7 +66,7 @@ Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. Every fol
 - [`tak`](tak/README.md): 58 fixtures, 55 without a description. TAK.
 - [`truehd`](truehd/README.md): 91 fixtures, 39 without a description. Dolby TrueHD and MLP.
 - [`tta`](tta/README.md): 75 fixtures, 28 without a description. TTA.
-- [`wav`](wav/README.md): 304 fixtures, 253 without a description. WAV, Wave64 and AIFF.
+- [`wav`](wav/README.md): 308 fixtures, 253 without a description. WAV, Wave64 and AIFF.
 - [`wav/hydrogenaudio`](wav/hydrogenaudio/README.md): 2 fixtures. Files of the HydrogenAudio decoder test packs (MIT; copyright HydrogenAudio) whose cases no other fixture covers.
 - [`wavpack`](wavpack/README.md): 205 fixtures, 101 without a description. WavPack.
 - [`wavpack/damaged-units`](wavpack/damaged-units/README.md): 2 fixtures. Files whose stored checksum of one unit was changed, so that unit fails its check while its data stays intact (docs/design/damaged-units.md).

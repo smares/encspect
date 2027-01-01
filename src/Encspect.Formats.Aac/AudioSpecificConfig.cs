@@ -838,6 +838,7 @@ internal static class AudioSpecificConfig
                 StreamId = streamId,
                 StreamIdBit = streamIdBit,
                 ComparedBits = f.Copy(usacStart, streamIdEnd ?? f.Position),
+                AllBits = f.Copy(usacStart, f.Position),
             };
             if (index == 31)
             {

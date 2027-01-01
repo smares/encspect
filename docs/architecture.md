@@ -231,7 +231,7 @@ Parsers never reference each other; they reach other parsers only through routes
 
 - **`ParseStream(codecId, parent, payload)`** hands a payload that is one byte range (a WAV data chunk) to the `ICodecParser` with that ID.
 - **`Recognizes(codecId, parent, payload)`** asks the codec parser whether a payload starts with a stream of its coding, before a container whose own fields do not say what the data holds hands it over, as WAV does for a DTS stream in 16-bit stereo PCM samples.
-  - `ICodecParser.Recognizes` looks for a chain of consistent frames at the start of the data, after any silence, the evidence the coding's own raw files are recognized by; the default says no.
+  - `ICodecParser.Recognizes` looks for a chain of consistent frames at the start of the data, after any silence (and, for DTS, after the rest of a frame that the data starts inside), the evidence the coding's own raw files are recognized by; the default says no.
 - **`ParsePackets(codecId, parent, packets)`** hands packets as mapped bytes (Ogg pages, MP4 samples), enumerated while the codec parser runs, so a container reads them lazily.
 - **`ParseTag(tagName, slice, parent)`** hands a tag that a container holds whole (an ID3v2 tag in a RIFF or AIFF chunk, a FLAC Vorbis comment block) to the tag parser of that name, through `ITagParser.ParseWhole`.
   - With mapped bytes, it hands a tag a container or codec took apart (a Speex, Vorbis or Opus comment packet, which may span Ogg pages), through `ITagParser.ParseWhole(MappedBytes, CancellationToken)`. A tag parser that does not read mapped bytes finds no tag there.

@@ -2,7 +2,7 @@
 
 The scoping the plan asks for before the XLL decoder: does ETSI TS 102 114 V1.6.1 (2019-08), clause 8 with Annexes B to D, describe XLL completely enough to build a decoder from, when no permissively licensed implementation is known. Reading only; no decoder code was written. The specification is fetched by `scripts/fixtures/dts_specs.py`; clause and table numbers below are its.
 
-The decoder's first step is designed in [dts-xll-decoding.md](dts-xll-decoding.md), whose experiments settle the predictor's sign, the least significant parts and the reuse of segment parameters.
+The decoder's first step is designed in [dts-xll-decoding.md](dts-xll-decoding.md), whose experiments settle the predictor's sign, the least significant parts and the reuse of segment parameters. The second step is designed in [dts-xll-core.md](dts-xll-core.md), whose experiments close the two gaps named in the verdict: the lossy core's integer output and the arithmetic of the downmix reversal. The text below is the state before them.
 
 ## Verdict
 
@@ -78,7 +78,7 @@ Each stage says whether the text is complete, what is missing or ambiguous, and 
 ### Channel sets: hierarchy, replacement sets and the downmix reversal (8.6.2, C.9, D.11)
 
 - **Complete:** the coefficient codes (9 bits: sign and index) and their tables (D.11 holds the 241 entries of DmixTable and the 201 of InvDmixTable), the product rule `UndoDmixScale` of C.9, the order of reversal for the parallel and the hierarchical forms (in words and in three figures).
-- **Missing:** the arithmetic of the reversal itself. Which channels the scale applies to, in what Q format the matrix product is formed and rounded, and whether the core's samples enter before or after it are not stated.
+- **Missing** (since found by experiment, [dts-xll-core.md](dts-xll-core.md#the-downmix-reversal)): the arithmetic of the reversal itself. Which channels the scale applies to, in what Q format the matrix product is formed and rounded, and whether the core's samples enter before or after it are not stated.
   - **What the 7.1 sample shows:** the center, left and right outputs are about 1.41 times the core's (the primary set carries an embedded downmix with a scale of 3 dB), so the reversal has to be applied to the core's samples as well as to the residual, and the lossless output is only exact if both pass through the same fixed-point step.
 - **Replacement sets** (Table 8-7) and the active flag: described as selection, no arithmetic; FFmpeg's decoder refuses them (see [dts-extension-checks.md](dts-extension-checks.md)), so no oracle.
 - **Channel sets that are not loudspeaker feeds** (`bOne2OneMapChannels2Speakers` false: mapping coefficients, Ambisonic): described as a mapping equation with Q3.(n-4) coefficients; no real file; FFmpeg refuses them unless the only set has 2 channels and no coefficients.
@@ -99,7 +99,7 @@ Each stage says whether the text is complete, what is missing or ambiguous, and 
   - The unpacked residuals equal FFmpeg's output minus its core-only output for 252 of 256 samples of a frame. The other 4 differ by one: the core that the lossless decoder uses is not the core-only output rounded.
   - Taking the integer core as the output minus the residual, it differs from the float core (FFmpeg's, in least significant bits) by -0.58 to +0.56, with 99.3 % within 0.5. It is a different arithmetic, not a different rounding of the same float.
   - Encspect's core decoder agrees with FFmpeg's float core to 3e-6 RMS; the lossless extension needs agreement to the bit.
-- **Consequence:** a lossless decoder with a core needs a bit-exact integer core. The text cannot supply it. The decoder of a stream without a core (nuCodingMode 1, or a core-less asset) does not need it, and no real file of that kind could be found.
+- **Consequence:** a lossless decoder with a core needs a bit-exact integer core. The text cannot supply it; experiments did ([dts-xll-core.md](dts-xll-core.md#the-integer-core)). The decoder of a stream without a core (nuCodingMode 1, or a core-less asset) does not need it, and no real file of that kind could be found.
 
 ### Checksums and verification
 

@@ -65,12 +65,16 @@ internal sealed partial class UnitSyntax
         PerChannel("Subband Activity Count", 5, Explain.Subs, channels, _subs, v => NodeValue.Integer(v + 2, "subbands", "subband"), Topics.CoreCodingHeader,
             (ch, v) => v + 2 > 32 ? $"channel {ch + 1} has {v + 2} active subbands, where there are 32" : null, Issue.SubbandCount);
         PerChannel("High Frequency VQ Start Subband", 5, Explain.Vqsub, channels, _vqsub, v => NodeValue.Integer(v + 1, "subbands", "subband"), Topics.CoreCodingHeader);
+        // JOINX counts the frame's channels from 1: XCh's channel counts on from the core's primary channels, which its source is one of (the specification's syntax does not
+        // say how an extension counts; a source within the extension would not exist, where the extension has one channel, and a real 6.1 file names the side surround).
+        int before = isCore ? 0 : Facts.PrimaryChannels;
         PerChannel("Joint Intensity Coding Index", 3, Explain.Joinx, channels, _joinx, v => v == 0 ? "0 (disabled)" : $"{v} (copies channel {v})", Topics.CoreCodingHeader,
-            (ch, v) => v > ch ? $"channel {ch + 1} copies channel {v}, which does not come before it" : null, Issue.JointSource);
+            (ch, v) => v > before + ch ? $"channel {before + ch + 1} copies channel {v}, which does not come before it" : null, Issue.JointSource);
         // A source is another channel of the frame, earlier or later (the decoder copies from whichever JOINX names); a later one and a channel that names itself are findings.
-        if (isCore && !inSubstream)
+        if (!inSubstream)
         {
-            Facts.HasJointIntensity = _joinx.Take(channels).Select((v, ch) => v > 0 && v <= channels && v - 1 != ch).Any(copies => copies);
+            bool joins = _joinx.Take(channels).Select((v, ch) => v > 0 && v <= before + channels && v - 1 != before + ch).Any(copies => copies);
+            Facts.HasJointIntensity = joins || (!isCore && Facts.HasJointIntensity);
         }
 
         PerChannel("Transient Mode Code Book", 2, Explain.Thuff, channels, _thuff, v => ((char)('A' + v)) + "4", Topics.CoreCodingHeader);

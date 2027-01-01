@@ -11,6 +11,9 @@ internal sealed record UsacLayout(Node Config, int CoreSbrFrameLengthIndex, IRea
     // running decoder compares a new configuration with. Two layouts can be equal and these differ.
     public byte[] ComparedBits { get; init; } = [];
 
+    // All of the UsacConfig's bits, laid out like ComparedBits: the bits after the stream ID extension (loudness data) need not be compared, but a decoder may rebuild where they differ.
+    public byte[] AllBits { get; init; } = [];
+
     // The sampling rate the UsacConfig states.
     public int SampleRate { get; init; }
 
