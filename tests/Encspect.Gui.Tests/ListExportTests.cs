@@ -48,7 +48,7 @@ public sealed class ListExportTests : IDisposable
         string[] lines = Export(main, Item(main, "Export List"), "Shown Columns…");
 
         Assert.Equal([_folder["b.mp3"], _folder["a.flac"]], lines.Skip(1).Select(l => l.Split(',')[0]));
-        Assert.Null(main.Model.ExportNote);
+        Assert.Equal("Exported 2 files", main.Model.ExportNote);
     }
 
     [AvaloniaFact]
@@ -60,7 +60,7 @@ public sealed class ListExportTests : IDisposable
         string[] lines = Export(main, Item(main, "Export List"), "Shown Columns…");
 
         Assert.Equal("/later.mp3,later.mp3,,,,,,,,,,,", Assert.Single(lines, l => l.StartsWith("/later", StringComparison.Ordinal)));
-        Assert.Equal("Exported 1 file not analyzed yet without figures", main.Model.ExportNote);
+        Assert.Equal("Exported 3 files, 1 of them not analyzed yet", main.Model.ExportNote);
         Assert.Equal(main.Model.ExportNote, main.FindControl<TextBlock>("ExportText")!.Text);
         main.Model.Refresh();
         Assert.Null(main.Model.ExportNote);
@@ -79,6 +79,23 @@ public sealed class ListExportTests : IDisposable
         Task failed = main.ExportListAsync(isAllColumns: false);
         UiPump.Until(() => failed.IsCompleted);
         Assert.StartsWith("The list was not exported: ", main.Model.Error, StringComparison.Ordinal);
+
+        Export(main, Item(main, "Export List"), "Shown Columns…");
+        UiPump.Until(() => main.Model.ExportNote is not null);
+        Assert.Null(main.Model.Error);
+    }
+
+    [AvaloniaFact]
+    public void The_file_starts_with_a_byte_order_mark()
+    {
+        MainWindow main = Open(new Settings());
+        string path = _folder["list.csv"];
+        main.PickListTarget = () => Task.FromResult<ListTarget?>(new ListTarget(path, null));
+
+        Task written = main.ExportListAsync(isAllColumns: false);
+        UiPump.Until(() => written.IsCompleted);
+
+        Assert.Equal([0xEF, 0xBB, 0xBF, (byte)'P'], File.ReadAllBytes(path).Take(4));
     }
 
     [AvaloniaFact]

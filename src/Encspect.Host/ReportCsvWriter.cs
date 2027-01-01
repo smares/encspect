@@ -79,8 +79,7 @@ public static class ReportCsvWriter
         WriteRow(writer, [Columns[0], .. fields.Select(f => f.Header)]);
         foreach ((string path, ReportSummary? summary) in files)
         {
-            ReportSummary? s = summary is null ? null : summary with { Source = path };
-            string?[]? shared = s is null ? null : Fields(s, isVerifying: false, s.Stated);
+            string?[]? shared = summary is null ? null : Fields(summary, isVerifying: false, summary.Stated);
             WriteRow(writer,
             [
                 path,
@@ -88,8 +87,8 @@ public static class ReportCsvWriter
                 {
                     "name" => Path.GetFileName(path),
                     "folder" => Path.GetDirectoryName(path),
-                    _ when s is null => null,
-                    _ => f.Index >= 0 ? shared![f.Index] : f.Column.ValueOf(s).Text,
+                    _ when summary is null => null,
+                    _ => f.Index >= 0 ? shared![f.Index] : f.Column.ValueOf(summary).Text,
                 }),
             ], numeric);
         }
