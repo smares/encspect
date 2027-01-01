@@ -1,0 +1,53 @@
+{
+ "description": "Four stereo core frames in which channel 1 copies the subbands above 7 of channel 2, the channel after it: 5.4.3 assumes the source's index is smaller, which the analyzer reports, and C.3.4 copies from whichever channel JOINX names.",
+ "length": 2048,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   512
+  ],
+  [
+   512,
+   512
+  ],
+  [
+   1024,
+   512
+  ],
+  [
+   1536,
+   512
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS",
+   "sample_rate": 48000,
+   "channels": 2,
+   "channel_mode": "2/0",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 2048,
+   "is_vbr": false
+  }
+ ],
+ "fields": {},
+ "findings": [
+  [
+   "dts.joint-source",
+   "copies a later channel"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": true,
+  "libdca": false,
+  "skip": {
+   "libdca": "libdca 0.0.7 does not decode joint intensity coding: it prints 'Joint stereo coding not supported' and rejects every frame (measured with Ubuntu's libdca 0.0.7); ffmpeg decodes the frames"
+  }
+ }
+}

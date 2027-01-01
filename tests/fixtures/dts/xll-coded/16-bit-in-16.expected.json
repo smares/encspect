@@ -1,0 +1,47 @@
+{
+ "description": "Three units of a stereo set of 16 bits stored in 16, at 44100 Hz.",
+ "length": 5444,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   1820
+  ],
+  [
+   1820,
+   1808
+  ],
+  [
+   3628,
+   1816
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS-HD Master Audio",
+   "sample_rate": 44100,
+   "channels": 2,
+   "channel_mode": null,
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 1536,
+   "is_vbr": true
+  }
+ ],
+ "fields": {},
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": true,
+  "libdca": false,
+  "ffprobe_bitrate": false,
+  "pcm_md5": "e159d37f81ed63b51840afd51e2c7d68",
+  "skip": {
+   "libdca": "libdca reads raw DTS with a core only.",
+   "ffprobe_bitrate": "ffmpeg's lossless decoder sets the bit rate to 0 so ffprobe lists none"
+  }
+ }
+}

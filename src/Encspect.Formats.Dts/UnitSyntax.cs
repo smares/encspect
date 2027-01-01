@@ -29,11 +29,16 @@ internal sealed partial class UnitSyntax
     private readonly ISource? _source;
     private readonly bool _isBuilding;
     private readonly StaticState?[]? _staticStates;
+    private readonly XllWalker? _walker;
+    private readonly CancellationToken _cancellation;
     private int _pos;
 
-    // The analysis, which also needs the file's bytes where the syntax follows sizes to other parts of a unit.
-    public UnitSyntax(UnitView view, UnitLayout layout, ISource source, IssueSink issues, StaticState?[] staticStates)
+    // The analysis, which also needs the file's bytes where the syntax follows sizes to other parts of a unit, and walks the band data
+    // of the lossless extension.
+    public UnitSyntax(UnitView view, UnitLayout layout, ISource source, IssueSink issues, StaticState?[] staticStates, XllWalker walker, CancellationToken cancellation)
     {
+        _walker = walker;
+        _cancellation = cancellation;
         _staticStates = staticStates;
         _view = view;
         _layout = layout;
@@ -120,6 +125,9 @@ internal sealed partial class UnitSyntax
 
         _issues(issue, field, startBit, endBit, detail, isGroup);
     }
+
+    // What the walk over the lossless band data found, which is no header CRC (Failed Frame Checksums) and needs no node of its own.
+    private void ReportData(Issue issue, int startBit, int endBit, string detail) => _issues?.Invoke(issue, "Band Data", startBit, endBit, detail, false);
 
     // The end of the group being read, in bits: a field never runs past it, so every node lies inside its parent. A read that would is the
     // data ending inside the group.

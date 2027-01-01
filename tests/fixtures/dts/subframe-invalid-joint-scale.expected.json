@@ -1,0 +1,54 @@
+{
+ "description": "Four stereo core frames with joint intensity coding, the third with the 7-bit joint scale factor code 65 (JOIN_SHUFF 6), whose index 129 is beyond the table of D.3.",
+ "length": 2048,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   512
+  ],
+  [
+   512,
+   512
+  ],
+  [
+   1024,
+   512
+  ],
+  [
+   1536,
+   512
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS",
+   "sample_rate": 48000,
+   "channels": 2,
+   "channel_mode": "2/0",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 2048,
+   "is_vbr": false
+  }
+ ],
+ "fields": {},
+ "findings": [
+  [
+   "dts.subframe-invalid",
+   "joint scale factor"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": false,
+  "libdca": false,
+  "skip": {
+   "decode": "ffmpeg rejects the frame ('Invalid joint scale factor index')",
+   "libdca": "libdca 0.0.7 does not decode joint intensity coding: it prints 'Joint stereo coding not supported' and rejects every frame (measured with Ubuntu's libdca 0.0.7); ffmpeg decodes the frames"
+  }
+ }
+}

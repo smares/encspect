@@ -26,7 +26,7 @@ internal sealed class UnitFacts
 
     public bool IsSumDifferenceSurround { get; set; }
 
-    // Some primary channel copies subbands from an earlier one by joint intensity coding (JOINX above 0).
+    // Some primary channel copies subbands from another one by joint intensity coding (JOINX above 0).
     public bool HasJointIntensity { get; set; }
 
     // The dialog normalization gain in dB, or null where VERNUM carries none.
@@ -241,7 +241,7 @@ internal sealed class AssetFacts
 }
 
 // One channel set of the lossless extension (8.3.2, Table 8-4).
-internal sealed record XllSetFacts(int Channels, int Resolution, int StorageWidth, int SampleRate, int FrequencyBands, uint ChannelMask, bool HasChannelMask, bool IsPrimary);
+internal sealed record XllSetFacts(int Channels, int Resolution, int StorageWidth, int SampleRate, int FrequencyBands, uint ChannelMask, bool HasChannelMask, bool IsPrimary, XllBandParameters? Parameters = null);
 
 internal enum XllExtension : byte
 {

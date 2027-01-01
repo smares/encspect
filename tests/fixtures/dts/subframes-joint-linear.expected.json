@@ -1,0 +1,56 @@
+{
+ "description": "Six stereo core frames in which channel 2 copies the subbands above 7 of channel 1 with joint scale factors in the linear codes: JOIN_SHUFF 5 (6 bits, indexes 64, 96 and 127) and JOIN_SHUFF 6 (7 bits, indexes 64, 96 and 128). The codes are unsigned, as those of SCALES (5.5.1, Table 5-24), and the index is the value plus 64 (Table 5-28).",
+ "length": 3072,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   512
+  ],
+  [
+   512,
+   512
+  ],
+  [
+   1024,
+   512
+  ],
+  [
+   1536,
+   512
+  ],
+  [
+   2048,
+   512
+  ],
+  [
+   2560,
+   512
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS",
+   "sample_rate": 48000,
+   "channels": 2,
+   "channel_mode": "2/0",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 3072,
+   "is_vbr": false
+  }
+ ],
+ "fields": {},
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": true,
+  "libdca": false,
+  "skip": {
+   "libdca": "libdca 0.0.7 does not decode joint intensity coding: it prints 'Joint stereo coding not supported' and rejects every frame (measured with Ubuntu's libdca 0.0.7); ffmpeg decodes the frames"
+  }
+ }
+}

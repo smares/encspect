@@ -315,7 +315,8 @@ internal sealed class FrameDecoder : IFrameDecoder
         {
             ReadOnlySpan<int> plane = lent.Channel(channel);
             int source = plane[4] - 1;
-            if (source < 0 || source >= channel)
+            // 5.4.3 assumes the source comes first (dts.joint-source where it does not); C.3.4 copies from whichever channel JOINX names.
+            if (source < 0 || source >= primary || source == channel)
             {
                 continue;
             }
@@ -338,6 +339,14 @@ internal sealed class FrameDecoder : IFrameDecoder
                     {
                         _subbands[channel][(n * MaxBlocks) + start + m] = scale * _subbands[source][(n * MaxBlocks) + start + m];
                     }
+
+                    // The copied samples are the subband's history for a later frame that predicts it (C.3.3 works on the same array as C.3.4).
+                    for (int k = 0; k < History; k++)
+                    {
+                        _history[channel][(n * History) + k] = _subbands[channel][(n * MaxBlocks) + start + count - 1 - k];
+                    }
+
+                    _prediction.CopyHistory(channel, source, n, scale);
                 }
 
                 start += count;

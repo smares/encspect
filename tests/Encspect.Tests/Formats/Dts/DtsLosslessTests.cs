@@ -35,6 +35,21 @@ public class DtsLosslessTests
         Assert.Equal("2 sizes", Field(report, $"{Xll}/Navigation Index/Band Data Sizes"));
     }
 
+    // A header whose CRC-16 fails may state other sizes than the encoder used, so the band data is not walked: the header's finding stands alone.
+    [Fact]
+    public void AFrameWithAFailingHeaderCrcIsNotWalked()
+    {
+        byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "dts", "xll-coded", "band-crc-1.dts"));
+        int sync = file.AsSpan().IndexOf((ReadOnlySpan<byte>)[0x41, 0xA2, 0x95, 0x47]);
+        // The second bit of nBandDataCRCEn, the header's bit 91: a walk would take the CRC-16 words for codes.
+        file[sync + 11] ^= 0x10;
+
+        Report report = Analyzer.CreateDefault().Analyze("a.dts", new MemoryStream(file));
+
+        Finding finding = Assert.Single(report.Findings);
+        Assert.Equal("dts.crc-mismatch", finding.Code);
+    }
+
     // The primary set mixes to the channels its downmix type names; a set after it has a row for each channel before it, with a scale (9 bits
     // each): the 7.1 file of the FFmpeg archive has 12 and 18, as these do.
     [Fact]

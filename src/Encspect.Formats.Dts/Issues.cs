@@ -28,6 +28,7 @@ internal enum Issue
     CodingModeAuxiliary,
     SubstreamMisaligned,
     LosslessInconsistent,
+    LosslessDataInvalid,
     SubframeSync,
     SubframeOverrun,
     SubframeInvalid,

@@ -1,0 +1,117 @@
+{
+ "description": "Nine stereo core frames with HFLAG 1 and 512 zero bytes after the fourth: in the first frame after the gap channel 1 predicts subband 10 from a history the gap left unknown, and channel 2 copies it; in the four frames after, only channel 2 predicts it, from the copied history, which is as unknown as its source, so the measurements leave those samples out too.",
+ "length": 5120,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   512
+  ],
+  [
+   512,
+   512
+  ],
+  [
+   1024,
+   512
+  ],
+  [
+   1536,
+   512
+  ],
+  [
+   2560,
+   512
+  ],
+  [
+   3072,
+   512
+  ],
+  [
+   3584,
+   512
+  ],
+  [
+   4096,
+   512
+  ],
+  [
+   4608,
+   512
+  ]
+ ],
+ "gaps": [
+  [
+   2048,
+   512
+  ]
+ ],
+ "streams": [
+  {
+   "codec": "DTS",
+   "sample_rate": 48000,
+   "channels": 2,
+   "channel_mode": "2/0",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 4608,
+   "is_vbr": false
+  }
+ ],
+ "fields": {},
+ "findings": [
+  [
+   "dts.sync-lost",
+   "Sync is lost for 512 bytes"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": true,
+  "libdca": false,
+  "skip": {
+   "libdca": "libdca 0.0.7 does not decode joint intensity coding: it prints 'Joint stereo coding not supported' and rejects every frame (measured with Ubuntu's libdca 0.0.7); ffmpeg decodes the frames"
+  },
+  "ffprobe_packets": [
+   [
+    0,
+    512
+   ],
+   [
+    512,
+    512
+   ],
+   [
+    1024,
+    512
+   ],
+   [
+    1536,
+    1024
+   ],
+   [
+    2560,
+    512
+   ],
+   [
+    3072,
+    512
+   ],
+   [
+    3584,
+    512
+   ],
+   [
+    4096,
+    512
+   ],
+   [
+    4608,
+    512
+   ]
+  ],
+  "ffprobe_packets_reason": "ffmpeg's parser ends a packet at the next sync word, so the zero bytes belong to the fourth packet"
+ }
+}

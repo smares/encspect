@@ -2,6 +2,8 @@
 
 The scoping the plan asks for before the XLL decoder: does ETSI TS 102 114 V1.6.1 (2019-08), clause 8 with Annexes B to D, describe XLL completely enough to build a decoder from, when no permissively licensed implementation is known. Reading only; no decoder code was written. The specification is fetched by `scripts/fixtures/dts_specs.py`; clause and table numbers below are its.
 
+The decoder's first step is designed in [dts-xll-decoding.md](dts-xll-decoding.md), whose experiments settle the predictor's sign, the least significant parts and the reuse of segment parameters.
+
 ## Verdict
 
 **Buildable with named gaps.** The parts that are exact for a lossless coding (the syntax, the entropy codes, the predictors and the pairwise decorrelation) are described completely enough to build from, with three values the text leaves out and the real files settle. Two stages are not described well enough, and they decide whether the output is lossless:

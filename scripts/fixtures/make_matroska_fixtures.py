@@ -1998,6 +1998,15 @@ def _():
     return coded_track("A_DTS", 6, 48000.0, frames, 21.333, strip=common_prefix(frames, 8))
 
 
+@fixture("dts-xll-frames", "The three units of dts/xll-coded/beside-core.dts (a stereo core frame and a lossless set with real residuals each) in an A_DTS track.",
+         streams=[("DTS-HD Master Audio", 48000, 2)])
+def _():
+    data = (FIXTURES_ROOT / "dts" / "xll-coded" / "beside-core.dts").read_bytes()
+    # Every unit starts with the same core frame header.
+    units = [data[:10] + unit for unit in data.split(data[:10])[1:]]
+    return coded_track("A_DTS", 2, 48000.0, units, 10.667)
+
+
 def cut_last(frames):
     """The frames with the last one cut to a third of its length: a finding that quotes where the last frame is."""
     return frames[:-1] + [frames[-1][:len(frames[-1]) // 3]]
