@@ -6,8 +6,8 @@ DTS and DTS-HD files.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_dts_fixtures.py`, `dts_lossless_fixtures.py`, `dts_xll_fixtures.py`, `dts_xll_encoder.py`, `make_external_dts_fixtures.py`.
 
-- Fixtures: 261.
-- With a manifest: 261, of which without a description: 0.
+- Fixtures: 273.
+- With a manifest: 273, of which without a description: 0.
 - Without a manifest: 0.
 
 Subfolders: [`xll-coded`](xll-coded/README.md).
@@ -38,7 +38,7 @@ Back to the [index of the folders](../README.md).
   - Encoded by ffmpeg's dca encoder from 2 channels at 44100 Hz and 256kbit/s.
   - Alongside: [manifest](external-ffmpeg-stereo-44k-256k.expected.json), [report](external-ffmpeg-stereo-44k-256k.report.json), [decode golden](external-ffmpeg-stereo-44k-256k.decode.json).
 
-## Origin not recorded (254)
+## Origin not recorded (266)
 
 - [`14be-extension-missing.dts`](14be-extension-missing.dts): DTS; origin not recorded.
   - Four stereo core frames whose header says an XCh extension follows, with no sync word where its size would put it, written in 14-bit words, big endian.
@@ -529,12 +529,18 @@ Back to the [index of the folders](../README.md).
 - [`xch-begins.dts`](xch-begins.dts): DTS; origin not recorded.
   - Three 3/2 frames, then three 6.1 frames: two streams.
   - Alongside: [manifest](xch-begins.expected.json), [report](xch-begins.report.json).
+- [`xch-begins-damaged.dts`](xch-begins-damaged.dts): DTS; origin not recorded.
+  - Three 3/2 frames, then five 6.1 frames, the first of them with a damaged XCh sync word: two streams, and the change is at that frame.
+  - Alongside: [manifest](xch-begins-damaged.expected.json), [report](xch-begins-damaged.report.json).
 - [`xch-coded.dts`](xch-coded.dts): DTS; origin not recorded.
   - Twelve 3/2 core frames with an LFE channel and an XCh extension with content: Huffman codes, block codes and linear samples, subband prediction, vector quantization, and joint intensity coding of the extension channel above its own subbands from the left surround.
   - Alongside: [manifest](xch-coded.expected.json), [report](xch-coded.report.json), [decode golden](xch-coded.decode.json).
 - [`xch-ends.dts`](xch-ends.dts): DTS; origin not recorded.
   - Three 6.1 frames, then three 3/2 frames whose headers say that no extension follows: two streams.
   - Alongside: [manifest](xch-ends.expected.json), [report](xch-ends.report.json).
+- [`xch-figures.dts`](xch-figures.dts): DTS; origin not recorded.
+  - Four 6.1 frames whose XCh channel reaches the 23rd subband, above the core's 16th, and has a transient: Coded Bandwidth and Block Switching count it.
+  - Alongside: [manifest](xch-figures.expected.json), [report](xch-figures.report.json).
 - [`xch-legacy-size.dts`](xch-legacy-size.dts): DTS; origin not recorded.
   - Four 3/2 core frames whose XCh size field gives the extension's size itself, not one less.
   - Alongside: [manifest](xch-legacy-size.expected.json), [report](xch-legacy-size.report.json).
@@ -556,6 +562,36 @@ Back to the [index of the folders](../README.md).
 - [`xch-tones.dts`](xch-tones.dts): DTS; origin not recorded.
   - Six 3/2 core frames with an LFE channel and XCh, each of the seven channels with one tone of its own: center, left, right, left surround, right surround and center surround in the subbands 1, 3, 5, 7, 9 and 11, and the LFE channel. The core's surround pair also holds the center surround at -3 dB, as 6.4.1 puts it.
   - Alongside: [manifest](xch-tones.expected.json), [report](xch-tones.report.json), [decode golden](xch-tones.decode.json).
+- [`xch-unreadable.dts`](xch-unreadable.dts): DTS; origin not recorded.
+  - Six 6.1 frames whose XCh subframes all end with a wrong synchronization word: the core is decoded.
+  - Alongside: [manifest](xch-unreadable.expected.json), [report](xch-unreadable.report.json).
+- [`xch-unreadable-bits.dts`](xch-unreadable-bits.dts): DTS; origin not recorded.
+  - Six 6.1 frames whose XCh audio headers state BHUFF 7: the core is decoded.
+  - Alongside: [manifest](xch-unreadable-bits.expected.json), [report](xch-unreadable-bits.report.json).
+- [`xch-unreadable-channels.dts`](xch-unreadable-channels.dts): DTS; origin not recorded.
+  - Six 6.1 frames whose XCh audio headers state a PCHS of 2 channels: the core is decoded.
+  - Alongside: [manifest](xch-unreadable-channels.expected.json), [report](xch-unreadable-channels.report.json).
+- [`xch-unreadable-four.dts`](xch-unreadable-four.dts): DTS; origin not recorded.
+  - Eight 6.1 frames, the XCh subframes of the first four ending with a wrong synchronization word: the choice of the session still waits for the fifth.
+  - Alongside: [manifest](xch-unreadable-four.expected.json), [report](xch-unreadable-four.report.json).
+- [`xch-unreadable-gaps.dts`](xch-unreadable-gaps.dts): DTS; origin not recorded.
+  - Eight 6.1 frames, none of whose XCh can be read, with 100 bytes that are no audio between two of the frames it waits on: the choice of the session waits for four frames.
+  - Alongside: [manifest](xch-unreadable-gaps.expected.json), [report](xch-unreadable-gaps.report.json).
+- [`xch-unreadable-late-gap.dts`](xch-unreadable-late-gap.dts): DTS; origin not recorded.
+  - Eight 6.1 frames, none of whose XCh can be read, with 100 bytes that are no audio between the last frame it waits on and the one that makes it: the choice of the session waits for four frames.
+  - Alongside: [manifest](xch-unreadable-late-gap.expected.json), [report](xch-unreadable-late-gap.report.json).
+- [`xch-unreadable-middle.dts`](xch-unreadable-middle.dts): DTS; origin not recorded.
+  - Eight 6.1 frames, the XCh subframe of the fourth ending with a wrong synchronization word: that frame is not decoded.
+  - Alongside: [manifest](xch-unreadable-middle.expected.json), [report](xch-unreadable-middle.report.json).
+- [`xch-unreadable-scales.dts`](xch-unreadable-scales.dts): DTS; origin not recorded.
+  - Six 6.1 frames whose XCh audio headers state SHUFF 7: the core is decoded.
+  - Alongside: [manifest](xch-unreadable-scales.expected.json), [report](xch-unreadable-scales.report.json).
+- [`xch-unreadable-short.dts`](xch-unreadable-short.dts): DTS; origin not recorded.
+  - Three 6.1 frames, none of whose XCh can be read, which is fewer than the choice of the session waits for: the stream ends, and the core is decoded.
+  - Alongside: [manifest](xch-unreadable-short.expected.json), [report](xch-unreadable-short.report.json).
+- [`xch-unreadable-start.dts`](xch-unreadable-start.dts): DTS; origin not recorded.
+  - Eight 6.1 frames, the XCh subframes of the first two ending with a wrong synchronization word: one 6.1 stream, whose first two frames are not decoded.
+  - Alongside: [manifest](xch-unreadable-start.expected.json), [report](xch-unreadable-start.report.json).
 - [`xll-2-0-16bit-48k.dts`](xll-2-0-16bit-48k.dts): DTS; origin not recorded.
   - Four units of a stereo core frame and a lossless extension of a stereo set of 16 bits stored in 16.
   - Alongside: [manifest](xll-2-0-16bit-48k.expected.json), [report](xll-2-0-16bit-48k.report.json).
