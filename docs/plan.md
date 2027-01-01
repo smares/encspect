@@ -171,6 +171,7 @@ What is missing in the formats and format families that Encspect reads comes bef
   - What 3.1 and 3.2 changed in AAC: the program config elements of the unusual channel layouts, 5.1.2, HE-AAC and HE-AAC v2. The rule that recognizes FAAC's HE-AAC is checked against these files, and whether xHE-AAC files show their encoder is looked at.
   - The kind of crafted MP4 file that made FAAC's own reader use gigabytes of memory or minutes of time (its advisory GHSA-vr3r-hp3p-9h2p), built by our own script and given to Encspect.
   - Done ([aac.md](formats/aac.md), [development.md](development.md)): the comparisons; a fix of the USAC scale factor band tables for core rates below 9,391 Hz (found with an 8 kHz file); FAAC 3.2's xHE-AAC files no longer get `aac.writer-other-format`; the advisory's two shapes are read in bounded time and memory (no code change).
+  - Left: the channel names of program config elements, in a change of its own (the lead, 2027-01-01): a pair of the back list is back left and back right, a pair of the side list side left and side right (ISO/IEC 13818-7:2006 8.5.3.2, to which ISO/IEC 14496-3 4.5.1.2.1.2 refers).
 - **MPEG audio: rare damage that is still measured:** Planned, with 0.7 (the user, 2026-12-30, moved from 0.6). Cases left open by the traces, in which samples more than 4 LSB of 16 bits off are measured ([measured-bound.md](design/measured-bound.md#mpeg-audio-as-built)):
   - a first frame damaged to one channel makes the whole file mono;
   - a damaged protection bit can select a table that does not exist;
