@@ -156,7 +156,12 @@
   ]
  ],
  "fields": {},
- "findings": [],
+ "findings": [
+  [
+   "aac.usac-sync-sample-dependent",
+   "in a track without an stss box"
+  ]
+ ],
  "crosscheck": {
   "ffprobe": false,
   "mp4box": true,

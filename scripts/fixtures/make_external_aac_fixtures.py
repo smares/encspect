@@ -54,6 +54,7 @@ import fdk_tool
 from crosscheck_mp4_fixtures import ffprobe_packets, mp4box_boxes, mp4box_fields, mp4box_sample_sizes, with_unlisted
 import joint_stereo
 from make_usac_fixtures import speech
+from mp4_boxes import sync_marks
 
 ROOT = pathlib.Path(__file__).resolve().parents[2] / "tests" / "fixtures"
 OUT = ROOT / "aac"
@@ -943,7 +944,7 @@ def rewrite_manifests(names, entries_only):
         manifest = manifest_for(name, path, command, streams, fields, findings, check, None, old if entries_only else None)
         if "fdk_crc_errors" in old:
             manifest["fdk_crc_errors"] = old["fdk_crc_errors"]
-        manifest_path.write_text(json.dumps(joint_stereo.apply(manifest_path, manifest), indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+        manifest_path.write_text(json.dumps(joint_stereo.apply(manifest_path, sync_marks(path.read_bytes(), manifest)), indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
 def main(names):
@@ -997,7 +998,7 @@ def main(names):
             path.unlink(missing_ok=True)
             run(command, values, library)
             manifest = manifest_for(name, path, command, streams, fields, findings, check, values)
-            (OUT / (name + ".expected.json")).write_text(json.dumps(joint_stereo.apply(path, manifest), indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+            (OUT / (name + ".expected.json")).write_text(json.dumps(joint_stereo.apply(path, sync_marks(path.read_bytes(), manifest)), indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
             print(f"{path.name}: {len(manifest['units'])} access units")
     for tool in (fdkaac and fdkaac.parents[1], exhale and exhale.parents[1], *(binary.parent for binary in faacs.values())):
         if tool:

@@ -1,7 +1,7 @@
 ---
 id: mp4-sample-tables
 title: MP4 sample tables
-related: iso-base-media-format, fragmented-mp4, audio-specific-config, edit-lists-and-priming
+related: mp4-sample-groups, iso-base-media-format, fragmented-mp4, audio-specific-config, edit-lists-and-priming
 references: ISO/IEC 14496-12 8.5.1, 8.5.2, 8.6.1.2, 8.6.2, 8.7.2, 8.7.3, 8.7.4, 8.7.5
 ---
 

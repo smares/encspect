@@ -124,6 +124,34 @@ public sealed partial class Mp4Parser
         ReadChildren(state, node, f.Position, header.End, depth + 1);
         state.CurrentEntry = outer;
         CheckProtectedEntry(state, entry);
+        CheckWrappedEntry(state, entry);
+    }
+
+    // A restricted entry (13.5) and an incomplete one (13.6) stand in place of the format that their rinf or cinf box names, which is then read.
+    private static void CheckWrappedEntry(State state, SampleEntry entry)
+    {
+        if (entry.Format is not ("resa" or "icpa"))
+        {
+            return;
+        }
+
+        bool isRestricted = entry.Format == "resa";
+        string container = isRestricted ? "rinf" : "cinf";
+        if (entry.WrappedFormat is not { } format)
+        {
+            state.Findings.AddNow(Severity.Warning, isRestricted ? "mp4.restricted-entry-no-frma" : "mp4.incomplete-entry-no-frma",
+                $"The {entry.Format} sample entry at 0x{entry.Node.Offset:X} has no frma box in a {container} box, so the original format is not stated (ISO/IEC 14496-12 {(isRestricted ? "13.5" : "13.6")}).", entry.Node);
+        }
+        else if (isRestricted)
+        {
+            state.Findings.AddNow(Severity.Info, "mp4.restricted-entry",
+                $"The sample entry at 0x{entry.Node.Offset:X} is restricted (resa, ISO/IEC 14496-12 13.5): a player is to do what its scheme asks or not play the track. Its samples are analyzed as {format}.", entry.Node);
+        }
+        else
+        {
+            state.Findings.AddNow(Severity.Info, "mp4.incomplete-entry",
+                $"The sample entry at 0x{entry.Node.Offset:X} is of an incomplete track (icpa, ISO/IEC 14496-12 13.6), some of whose samples may be empty or not received. Its samples are analyzed as {format}.", entry.Node);
+        }
     }
 
     private static string FormatName(string format) => format switch
@@ -148,6 +176,8 @@ public sealed partial class Mp4Parser
         "samr" => "AMR",
         "sawb" => "AMR-WB",
         "enca" => "encrypted audio",
+        "resa" => "restricted audio",
+        "icpa" => "incomplete audio track",
         "encv" => "encrypted video",
         "drms" => "iTunes protected audio",
         "drmi" => "iTunes protected video",

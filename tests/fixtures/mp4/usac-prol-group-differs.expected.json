@@ -160,6 +160,10 @@
   [
    "aac.usac-preroll-group-differs",
    "is dependent (usacIndependencyFlag 0) and its sample is in the audio pre-roll group of roll distance 1"
+  ],
+  [
+   "aac.usac-sync-sample-dependent",
+   "in a track without an stss box"
   ]
  ],
  "crosscheck": {

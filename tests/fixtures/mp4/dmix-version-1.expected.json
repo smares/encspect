@@ -1,0 +1,241 @@
+{
+ "description": "AAC LC 5.1 with a chnl box (version 1, ChannelConfiguration 6) and a dmix box of version 1: a downmix to stereo with stored coefficients and one to mono whose coefficients are in the stream.",
+ "length": 1570,
+ "format": "MP4",
+ "boxes": [
+  [
+   "ftyp",
+   0,
+   28
+  ],
+  [
+   "moov",
+   28,
+   691
+  ],
+  [
+   "moov/mvhd",
+   36,
+   108
+  ],
+  [
+   "moov/trak",
+   144,
+   575
+  ],
+  [
+   "moov/trak/tkhd",
+   152,
+   92
+  ],
+  [
+   "moov/trak/mdia",
+   244,
+   475
+  ],
+  [
+   "moov/trak/mdia/mdhd",
+   252,
+   32
+  ],
+  [
+   "moov/trak/mdia/hdlr",
+   284,
+   45
+  ],
+  [
+   "moov/trak/mdia/minf",
+   329,
+   390
+  ],
+  [
+   "moov/trak/mdia/minf/smhd",
+   337,
+   16
+  ],
+  [
+   "moov/trak/mdia/minf/dinf",
+   353,
+   36
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref",
+   361,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref/url ",
+   377,
+   12
+  ],
+  [
+   "moov/trak/mdia/minf/stbl",
+   389,
+   330
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd",
+   397,
+   146
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a",
+   413,
+   130
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a/esds",
+   449,
+   51
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a/chnl",
+   500,
+   16
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a/dmix",
+   516,
+   27
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stts",
+   543,
+   24
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsc",
+   567,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsz",
+   595,
+   100
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stco",
+   695,
+   24
+  ],
+  [
+   "mdat",
+   719,
+   851
+  ]
+ ],
+ "streams": [
+  {
+   "codec": "AAC LC",
+   "sample_rate": 48000,
+   "channels": 6,
+   "channel_mode": "5.1",
+   "channel_layout": [
+    "front center",
+    "front left",
+    "front right",
+    "back left",
+    "back right",
+    "LFE"
+   ],
+   "samples": 20480,
+   "is_vbr": true
+  }
+ ],
+ "units": [
+  [
+   727,
+   19
+  ],
+  [
+   746,
+   58
+  ],
+  [
+   804,
+   55
+  ],
+  [
+   859,
+   52
+  ],
+  [
+   911,
+   49
+  ],
+  [
+   960,
+   46
+  ],
+  [
+   1006,
+   43
+  ],
+  [
+   1049,
+   40
+  ],
+  [
+   1089,
+   37
+  ],
+  [
+   1126,
+   33
+  ],
+  [
+   1159,
+   30
+  ],
+  [
+   1189,
+   27
+  ],
+  [
+   1216,
+   24
+  ],
+  [
+   1240,
+   21
+  ],
+  [
+   1261,
+   59
+  ],
+  [
+   1320,
+   56
+  ],
+  [
+   1376,
+   53
+  ],
+  [
+   1429,
+   50
+  ],
+  [
+   1479,
+   47
+  ],
+  [
+   1526,
+   44
+  ]
+ ],
+ "fields": {
+  "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/dmix": "to 2 channels, to 1 channel",
+  "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/dmix/Downmix/Coefficients": "channel 1: -3.0 dB, off, 0.0 dB, -6.0 dB, off, off"
+ },
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": true,
+  "mp4box": true,
+  "faad": {
+   "label": "LC AAC",
+   "channels": 6,
+   "rate": 48000
+  }
+ }
+}

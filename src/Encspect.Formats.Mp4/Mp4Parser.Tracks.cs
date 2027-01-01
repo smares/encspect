@@ -21,11 +21,28 @@ public sealed partial class Mp4Parser
                 continue;
             }
 
+            PlaceDescriptions(state, track);
             CheckTables(state, track);
             CheckDurations(state, track);
             Route(state, track, first);
             Gapless(state, track, first);
             first = false;
+        }
+    }
+
+    // Where the samples of each of the track's sample descriptions lie: in this file, in an imda box of it, or elsewhere.
+    private static void PlaceDescriptions(State state, Track track)
+    {
+        for (int i = 0; i < track.Entries.Count; i++)
+        {
+            if (ImdaPayload(state, track, track.Entries[i], null) is { } payload)
+            {
+                track.ImdaBases[(uint)i + 1] = payload;
+            }
+            else if (PlaceOf(track, track.Entries[i]) != DataPlace.ThisFile)
+            {
+                track.ElsewhereDescriptions.Add((uint)i + 1);
+            }
         }
     }
 
@@ -116,10 +133,6 @@ public sealed partial class Mp4Parser
                     : $"{Counts.Number(times)} sample descriptions name data references that their dref boxes do not hold, first the one at 0x{described.Offset:X}; their samples are read from this file.");
             }
 
-            if (PlaceOf(track, track.Entries[i]) != DataPlace.ThisFile)
-            {
-                track.ElsewhereDescriptions.Add((uint)i + 1);
-            }
         }
 
         List<ByteRange> ranges = SampleRanges(state, track);
@@ -239,6 +252,50 @@ public sealed partial class Mp4Parser
         {
             state.Context.UpdateStream(stream, WithStated(track, WithUnkept(track, stream)) with { PlaybackGroup = isTogether ? 1 : null });
         }
+    }
+
+    // Where the payload of the imda box starts that the entry's data reference names (ISO/IEC 14496-12 8.7.2.3): by its identifier for an imdt entry, by the movie
+    // fragment's sequence number for an snim one; null for another reference or where the file has no such box.
+    private static long? ImdaPayload(State state, Track track, SampleEntry entry, uint? sequenceNumber)
+    {
+        uint? identifier = PlaceOf(track, entry) switch
+        {
+            DataPlace.ImdaById => track.ImdaReferences.TryGetValue(entry.DataReferenceIndex, out uint named) ? named : null,
+            DataPlace.ImdaByFragment => sequenceNumber,
+            _ => null,
+        };
+        if (identifier is not { } id)
+        {
+            return null;
+        }
+
+        return (state.ImdaPayloads ??= ImdaBoxes(state)).TryGetValue(id, out long start) ? start : null;
+    }
+
+    // The imda boxes are top-level boxes and may follow the moov and moof boxes that refer to them, so the file is walked for them.
+    private static Dictionary<uint, long> ImdaBoxes(State state)
+    {
+        var boxes = new Dictionary<uint, long>();
+        long position = state.Reader.Start;
+        while (position < state.Reader.End && ReadHeader(state.Reader, position, state.Reader.End) is { } header && header.End > position)
+        {
+            state.Context.CancellationToken.ThrowIfCancellationRequested();
+            if (header.Type == "imda" && header.PayloadStart + 4 <= header.End)
+            {
+                var fields = new BoxFields(state.Reader, header.PayloadStart, header.End);
+                uint identifier = (uint)fields.Take(4);
+                if (!boxes.TryAdd(identifier, header.PayloadStart))
+                {
+                    long at = position;
+                    state.Findings.AddNow(Severity.Warning, "mp4.imda-identifier-repeated",
+                        $"The imda box at 0x{at:X} has the identifier {identifier} of one before it, where ISO/IEC 14496-12 8.1.4.3 asks for different ones; the first is read.", state.File);
+                }
+            }
+
+            position = header.End;
+        }
+
+        return boxes;
     }
 
     private static DataPlace PlaceOf(Track track, SampleEntry entry) =>
@@ -697,7 +754,8 @@ public sealed partial class Mp4Parser
                     run++;
                 }
 
-                long position = offsets[chunk];
+                // An offset too large to add to the imda box's start stays too large.
+                long position = track.ImdaBases.TryGetValue(runs[run].Description, out long payload) ? payload + Math.Min(offsets[chunk], long.MaxValue / 2) : offsets[chunk];
                 long inChunk = Math.Min(runs[run].Samples, sizes - index);
                 if (track.ElsewhereDescriptions.Contains(runs[run].Description))
                 {
@@ -949,8 +1007,8 @@ public sealed partial class Mp4Parser
             return (entry is null ? DataPlace.ThisFile : PlaceOf(track, entry)) switch
             {
                 DataPlace.OtherFile => $"data reference {entry!.DataReferenceIndex}, which sample description {description} uses, names another file (a url or urn entry without the same-file flag)",
-                DataPlace.ImdaById => $"data reference {entry!.DataReferenceIndex}, which sample description {description} uses, names an imda box by its identifier (an imdt entry)",
-                DataPlace.ImdaByFragment => $"data reference {entry!.DataReferenceIndex}, which sample description {description} uses, names the imda boxes of the movie fragments (an snim entry)",
+                DataPlace.ImdaById => $"data reference {entry!.DataReferenceIndex}, which sample description {description} uses, names an imda box (an imdt entry) that the file does not have",
+                DataPlace.ImdaByFragment => $"data reference {entry!.DataReferenceIndex}, which sample description {description} uses, names the imda boxes of the movie fragments (an snim entry), of which none has the fragment's sequence number or the sample is in no fragment",
                 _ => $"those of sample description {description} continue from the data of a track fragment that is not in this file",
             };
         }).ToList();

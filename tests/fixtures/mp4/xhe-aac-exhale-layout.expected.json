@@ -260,7 +260,12 @@
   "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/DecoderSpecificInfo/AudioSpecificConfig/UsacConfig/UsacDecoderConfig/Element[1]": "CPE",
   "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/DecoderSpecificInfo/AudioSpecificConfig/UsacConfig/UsacConfigExtension/Extension Type": "2 (loudness info)"
  },
- "findings": [],
+ "findings": [
+  [
+   "aac.usac-sync-sample-dependent",
+   "in a track without an stss box"
+  ]
+ ],
  "crosscheck": {
   "ffprobe": false,
   "mp4box": true,

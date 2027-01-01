@@ -106,7 +106,7 @@ public class Mp4DamageTests
 
     [Fact]
     public void AChannelLayoutBoxOfVersionOneIsNotRead() =>
-        Raised(File(stsd: FullBox("stsd", U32(1), AudioEntry(Box("chnl", [1, 0, 0, 0, 1, 2])))), "mp4.chnl-version-not-read", "chnl");
+        Raised(File(stsd: FullBox("stsd", U32(1), AudioEntry(Box("chnl", [2, 0, 0, 0, 1, 2])))), "mp4.chnl-version-not-read", "chnl");
 
     [Fact]
     public void ASampleToChunkTableThatDoesNotStartAtChunkOneIsReported() =>

@@ -1,0 +1,238 @@
+{
+ "description": "An incomplete audio sample entry over mp4a: its samples are analyzed as MPEG-4 audio.",
+ "length": 1290,
+ "format": "MP4",
+ "boxes": [
+  [
+   "ftyp",
+   0,
+   28
+  ],
+  [
+   "moov",
+   28,
+   671
+  ],
+  [
+   "moov/mvhd",
+   36,
+   108
+  ],
+  [
+   "moov/trak",
+   144,
+   555
+  ],
+  [
+   "moov/trak/tkhd",
+   152,
+   92
+  ],
+  [
+   "moov/trak/mdia",
+   244,
+   455
+  ],
+  [
+   "moov/trak/mdia/mdhd",
+   252,
+   32
+  ],
+  [
+   "moov/trak/mdia/hdlr",
+   284,
+   45
+  ],
+  [
+   "moov/trak/mdia/minf",
+   329,
+   370
+  ],
+  [
+   "moov/trak/mdia/minf/smhd",
+   337,
+   16
+  ],
+  [
+   "moov/trak/mdia/minf/dinf",
+   353,
+   36
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref",
+   361,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref/url ",
+   377,
+   12
+  ],
+  [
+   "moov/trak/mdia/minf/stbl",
+   389,
+   310
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd",
+   397,
+   126
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/icpa",
+   413,
+   110
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/icpa/esds",
+   449,
+   54
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/icpa/cinf",
+   503,
+   20
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/icpa/cinf/frma",
+   511,
+   12
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stts",
+   523,
+   24
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsc",
+   547,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsz",
+   575,
+   100
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stco",
+   675,
+   24
+  ],
+  [
+   "mdat",
+   699,
+   591
+  ]
+ ],
+ "streams": [
+  {
+   "codec": "AAC LC",
+   "sample_rate": 44100,
+   "channels": 2,
+   "channel_mode": "Stereo",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 20480,
+   "is_vbr": true
+  }
+ ],
+ "units": [
+  [
+   707,
+   6
+  ],
+  [
+   713,
+   45
+  ],
+  [
+   758,
+   42
+  ],
+  [
+   800,
+   39
+  ],
+  [
+   839,
+   36
+  ],
+  [
+   875,
+   33
+  ],
+  [
+   908,
+   30
+  ],
+  [
+   938,
+   27
+  ],
+  [
+   965,
+   24
+  ],
+  [
+   989,
+   20
+  ],
+  [
+   1009,
+   17
+  ],
+  [
+   1026,
+   14
+  ],
+  [
+   1040,
+   11
+  ],
+  [
+   1051,
+   8
+  ],
+  [
+   1059,
+   46
+  ],
+  [
+   1105,
+   43
+  ],
+  [
+   1148,
+   40
+  ],
+  [
+   1188,
+   37
+  ],
+  [
+   1225,
+   34
+  ],
+  [
+   1259,
+   31
+  ]
+ ],
+ "fields": {},
+ "findings": [
+  [
+   "mp4.incomplete-entry",
+   "is of an incomplete track (icpa"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": false,
+  "mp4box": false,
+  "faad": null,
+  "skip": {
+   "all": "a damaged or oddly built file, which tools read in their own ways"
+  }
+ }
+}

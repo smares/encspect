@@ -364,6 +364,10 @@
   [
    "aac.usac-preroll-config-differs",
    "an audio pre-roll element whose UsacConfig differs from the one the stream is read with"
+  ],
+  [
+   "aac.usac-sync-sample-dependent",
+   "in a track without an stss box"
   ]
  ],
  "crosscheck": {

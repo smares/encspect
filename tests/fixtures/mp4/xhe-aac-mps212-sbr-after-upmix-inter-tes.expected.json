@@ -262,7 +262,12 @@
   "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/DecoderSpecificInfo/AudioSpecificConfig/UsacConfig/UsacDecoderConfig/Element[2]/Extension Element Type": "0 (fill)",
   "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/DecoderSpecificInfo/AudioSpecificConfig/UsacConfig/HasConfigExtension": "false"
  },
- "findings": [],
+ "findings": [
+  [
+   "aac.usac-sync-sample-dependent",
+   "in a track without an stss box"
+  ]
+ ],
  "crosscheck": {
   "ffprobe": false,
   "mp4box": true,

@@ -39,8 +39,8 @@ import zlib
 
 import joint_stereo
 from mp4_boxes import (
-    Bits, Box, Track, asc, box, chan, chnl, cpe, data_atom, dinf, elst, esds, freeform, fullbox, ftyp, hdlr, ilst_meta, interleave, item, mdhd, meta_hdlr, movie, mp4a,
-    mvhd, pce_5_1, pce_6_1, raw_data_block, rate_index, sbgp, sgpd_roll, stco, stsc, stsd, stsz, stts, text_item, tkhd, u8, u16, u32, u64, udta, units, write,
+    Bits, Box, Track, asc, box, chan, chnl, chnl_v1, dmix, cpe, data_atom, dinf, elng, entity_group, kind, labl, elst, esds, freeform, fullbox, ftyp, hdlr, ilst_meta, interleave, item, mdhd, meta_hdlr, movie, mp4a,
+    mvhd, pce_5_1, pce_6_1, raw_data_block, rate_index, frma, schm, sbgp, sync_marks, sgpd_roll, stco, stsc, stsd, stsz, stts, text_item, tkhd, u8, u16, u32, u64, udta, units, write,
 )
 
 ROOT = pathlib.Path(__file__).resolve().parents[2] / "tests" / "fixtures"
@@ -278,6 +278,27 @@ def channel_layouts():
               fields={CHNL: "stereo (front left, front right)", CHNL + "/Stream Structure": "3 (channels and objects)",
                       CHNL + "/Speaker Position": "0 (left front)", CHNL + "/Object Count": "0"}, faad="LC AAC",
               skip={"mp4box": "MP4Box 2.2 reports \"not enough bytes in box chnl\" and skips the box (observed), so its box list lacks it."}),
+        plain("chnl-v1-defined", "AAC LC 5.1 with a chnl box of version 1 that gives ChannelConfiguration 6 in the order ISO/IEC 23091-3 lists it, and a base channel count of 6.",
+              five, "5.1", lc, 48000, 6, "5.1", samples=units("5.1", 20), findings=[], extra=[chnl_v1(defined=6, base=6)],
+              fields={CHNL: AAC_5_1, CHNL + "/Base Channel Count": "6 channels", CHNL + "/Channel Order Definition": "0 (as ISO/IEC 23091-3 lists the configuration)"}, faad="LC AAC"),
+        plain("chnl-v1-codec-order", "AAC LC 5.1 with a chnl box of version 1 that gives ChannelConfiguration 6 in the codec's default order and omits no channel.",
+              five, "5.1", lc, 48000, 6, "5.1", samples=units("5.1", 20), findings=[], extra=[chnl_v1(defined=6, order=1, omitted=0, base=6)],
+              fields={CHNL: AAC_5_1, CHNL + "/Channel Order Definition": "1 (the codec's default order)", CHNL + "/Omitted Channels": "0x0000000000000000"}, faad="LC AAC"),
+        plain("chnl-v1-positions", "AAC LC stereo with a chnl box of version 1 that lists two speaker positions (left and right front) and a base channel count of 3: one object beside them.",
+              asc(2, 44100, 2), "stereo", lc, 44100, 2, "Stereo", findings=[], extra=[chnl_v1(positions=(0, 1), objects=1)],
+              fields={CHNL: "stereo (front left, front right)", CHNL + "/Stream Structure": "3 (channels and objects)", CHNL + "/Base Channel Count": "3 channels",
+                      CHNL + "/Layout Channel Count": "2 channels"}, faad="LC AAC"),
+        plain("dmix-version-0", "AAC LC 5.1 with a chnl box (ChannelConfiguration 6) and a dmix box of version 0: one downmix to stereo, its LFE coefficients in Table 10's codes.",
+              five, "5.1", lc, 48000, 6, "5.1", samples=units("5.1", 20), findings=[], extra=[chnl(defined=6), dmix([(2, 1, [(0, 15, 6, 10, 15, 5), (15, 0, 6, 15, 10, 15)])])],
+              fields={STSD + "/dmix": "to 2 channels", STSD + "/dmix/Downmix/Downmix ID": "1", STSD + "/dmix/Downmix/Coefficients": "channel 1: -3.0 dB, off, 0.0 dB, -5.0 dB, off, 0.0 dB"},
+              faad="LC AAC"),
+        plain("dmix-version-1", "AAC LC 5.1 with a chnl box (version 1, ChannelConfiguration 6) and a dmix box of version 1: a downmix to stereo with stored coefficients and one to "
+              "mono whose coefficients are in the stream.", five, "5.1", lc, 48000, 6, "5.1", samples=units("5.1", 20), findings=[],
+              extra=[chnl_v1(defined=6, base=6), dmix([(2, 1, [(11, 31, 5, 17, 31, 31), (31, 11, 5, 31, 17, 31)]), (1, 2, 1)], version=1)],
+              fields={STSD + "/dmix": "to 2 channels, to 1 channel", STSD + "/dmix/Downmix/Coefficients": "channel 1: -3.0 dB, off, 0.0 dB, -6.0 dB, off, off"},
+              faad="LC AAC"),
+        plain("dmix-reserved-id", "AAC LC stereo with a dmix box of version 0 whose downmix_ID is 0, which is reserved.", asc(2, 44100, 2), "stereo", lc, 44100, 2, "Stereo",
+              extra=[dmix([(1, 0, [(6, 6)])])], findings=[["mp4.dmix-reserved-id", "has downmix_ID 0, which"]], fields={}, faad="LC AAC"),
     ]
 
 
@@ -2040,6 +2061,56 @@ def edition_2026():
     return out
 
 
+def track_labels():
+    """The boxes that tell tracks apart and restrict them (ISO/IEC 14496-12 8.3.3, 8.4.6, 8.10.4, 8.10.5, 8.15, 13.5, 13.6)."""
+    lc = asc(2, 44100, 2, sbr=False, signaling="backward")
+    samples = units("stereo", 20)
+    role = b"urn:mpeg:dash:role:2011"
+    two = lambda: [stream("AAC LC", 44100, 2, "Stereo", 20 * 1024, vbr=True)] * 2
+    out = []
+
+    first = Track(1, samples, 44100, 2, aac_entry(lc, 44100, 2), after_mdhd=[elng(b"en-US")], after_mdia=[
+        box("tref", b"", box("cdsc", u32(2)), box("adda", u32(2))),
+        box("udta", b"", kind(role, b"main"), labl(1, b"en-US", b"Dialog"), labl(2, b"en", b"Languages", group=True))])
+    second = Track(2, samples, 44100, 2, aac_entry(lc, 44100, 2), after_mdhd=[elng(b"de-CH")], after_mdia=[box("udta", b"", kind(b"urn:example:kind"))])
+    groups = box("grpl", b"", entity_group("altr", 100, [1, 2]),
+                 entity_group("prsl", 101, [2], 0x7000, b"de\0" + u8(1) + b"mhm2\0", elng(b"de"), kind(role, b"dub"), labl(1, b"de", b"Deutsch")))
+    meta = fullbox("meta", 0, 0, b"", hdlr(b"null", b""), groups)
+    data, records, offsets = movie([first, second], after=(meta,))
+    out.append(("track-labels", data, {
+        "description": "Two AAC LC tracks told apart by elng boxes, kind and label boxes in their user data, track references and, in a meta box, a group of alternatives and a preselection with all its optional fields.",
+        "length": len(data), "format": "MP4", "boxes": boxes_of(records, len(data)), "streams": two(),
+        "units": unit_list(offsets[0], samples, 10) + unit_list(offsets[1], samples, 10),
+        "fields": {"MP4/moov/trak/mdia/elng": "en-US", "MP4/moov/trak/tref/cdsc": "track 2", "MP4/moov/trak/udta/kind": "main", "MP4/moov/trak/udta/labl": "Dialog",
+                   "MP4/meta/grpl/altr": "group 100 of 1, 2", "MP4/meta/grpl/prsl": "group 101 of 2", "MP4/meta/grpl/prsl/Selection Priority": "1",
+                   "MP4/meta/grpl/prsl/Interleaving Tag": "mhm2", "MP4/meta/grpl/prsl/kind": "dub"},
+        "findings": [], "crosscheck": {"ffprobe": True, "mp4box": True, "faad": None, "skip": {"faad": "faad2 reads one track.", "faad_trace": "faad2 reads one track."}}}))
+
+    data, records, offsets = movie([Track(1, samples, 44100, 2, aac_entry(lc, 44100, 2), after_mdia=[box("tref", b"", box("chap", u32(0) + u32(2) + u32(2)))])])
+    out.append(("track-reference-invalid", data, {
+        "description": "A track reference that names track ID 0 and track 2 twice, where the file has no track 2.", "length": len(data), "format": "MP4",
+        "boxes": boxes_of(records, len(data)), "streams": two()[:1], "units": unit_list(offsets[0], samples, 10), "fields": {"MP4/moov/trak/tref/chap": "tracks 0, 2, 2"},
+        "findings": [["mp4.track-reference-invalid", "names track ID 0 or one track twice"]], "crosscheck": SKIP_ALL}))
+
+    for name, code, children, findings, description, read in [
+        ("restricted-audio", b"resa", [box("rinf", b"", frma(b"mp4a"), schm(b"test"))], [["mp4.restricted-entry", "is restricted (resa"]],
+         "A restricted audio sample entry over mp4a, with a rinf box of a made-up scheme: its samples are analyzed as MPEG-4 audio.", True),
+        ("restricted-audio-no-frma", b"resa", [box("rinf", b"", schm(b"test"))], [["mp4.restricted-entry-no-frma", "has no frma box in a rinf box"], ["mp4.codec-not-analyzed", "resa"]],
+         "A restricted audio sample entry whose rinf box names no original format.", False),
+        ("incomplete-audio", b"icpa", [box("cinf", b"", frma(b"mp4a"))], [["mp4.incomplete-entry", "is of an incomplete track (icpa"]],
+         "An incomplete audio sample entry over mp4a: its samples are analyzed as MPEG-4 audio.", True),
+        ("incomplete-audio-no-frma", b"icpa", [], [["mp4.incomplete-entry-no-frma", "has no frma box in a cinf box"], ["mp4.codec-not-analyzed", "icpa"]],
+         "An incomplete audio sample entry without a cinf box.", False),
+    ]:
+        entry = mp4a(2, 44100, esds(0x40, lc), *children, format=code)
+        data, records, offsets = movie([Track(1, samples, 44100, 2, entry)])
+        out.append((name, data, {
+            "description": description, "length": len(data), "format": "MP4", "boxes": boxes_of(records, len(data)),
+            "streams": two()[:1] if read else [], "units": unit_list(offsets[0], samples, 10) if read else [], "fields": {}, "findings": findings,
+            "crosscheck": SKIP_ALL}))
+    return out
+
+
 def data_references():
     """Tracks whose dref box says that the media data is not in this file as the sample tables count it (ISO/IEC 14496-12 8.7.2)."""
     lc = asc(2, 44100, 2, sbr=False, signaling="backward")
@@ -2061,21 +2132,31 @@ def data_references():
         "length": len(data), "format": "MP4", "boxes": boxes_of(records, len(data)), "streams": [stream("AAC LC", 44100, 2, "Stereo", 10 * 1024, vbr=True)],
         "units": unit_list(offsets[0][:10], samples[:10], 10), "fields": {}, "findings": [["mp4.samples-elsewhere", "10 samples of track 1"]], "crosscheck": skip_mediainfo("MediaInfo takes the sample tables' offsets as this file's, whatever the data reference names.")}))
 
-    # The media in an imda box of identifier 7, which an imdt entry names; offsets count from the box's payload, past the identifier.
-    track = Track(1, samples, 44100, 2, aac_entry(lc, 44100, 2), data_entries=[fullbox("imdt", 0, 0, u32(7))])
-    chunks = track.chunks()
-    offsets = [4 + sum(len(s) for c in chunks[:i] for s in c) for i in range(len(chunks))]
-    length = 20 * 1024 * 1000 // 44100
-    data, records = write([ftyp(), box("moov", b"", mvhd(1000, length, next_track=2), track.trak(offsets, 1000)), box("imda", u32(7) + b"".join(samples))])
-    out.append(("data-reference-imda", data, {
-        "description": "A track whose data reference is an imdt entry, naming the imda box of identifier 7 that holds its samples: they are not read.",
-        "length": len(data), "format": "MP4", "boxes": boxes_of(records, len(data)), "streams": [], "units": [],
-        "fields": {"MP4/moov/trak/mdia/minf/dinf/dref/imdt/Identified Media Data ID": "7", "MP4/imda/Identified Media Data ID": "7"},
-        "findings": [["mp4.samples-elsewhere", "imdt entry"]], "crosscheck": skip_mediainfo("MediaInfo takes the sample tables' offsets as this file's, whatever the data reference names.")}))
+    # The media in an imda box of identifier 7, which an imdt entry names; offsets count from the box's payload, which starts with the identifier.
+    for name, named, boxes, description, streams, findings in [
+        ("data-reference-imda", 7, 1, "A track whose data reference is an imdt entry, naming the imda box of identifier 7 that holds its samples and follows the moov box: they are read.",
+         True, []),
+        ("data-reference-imda-missing", 9, 1, "A track whose data reference is an imdt entry naming identifier 9, where the file's imda box has identifier 7: its samples are not read.",
+         False, [["mp4.samples-elsewhere", "that the file does not have"]]),
+        ("data-reference-imda-repeated", 7, 2, "A track whose data reference names identifier 7, which two imda boxes have: the first is read.",
+         True, [["mp4.imda-identifier-repeated", "has the identifier 7 of one before it"]]),
+    ]:
+        track = Track(1, samples, 44100, 2, aac_entry(lc, 44100, 2), data_entries=[fullbox("imdt", 0, 0, u32(named))])
+        chunks = track.chunks()
+        offsets = [4 + sum(len(s) for c in chunks[:i] for s in c) for i in range(len(chunks))]
+        length = 20 * 1024 * 1000 // 44100
+        data, records = write([ftyp(), box("moov", b"", mvhd(1000, length, next_track=2), track.trak(offsets, 1000))] + [box("imda", u32(7) + b"".join(samples)) for _ in range(boxes)])
+        first = next(o for p, o, s in records if p.endswith("imda"))
+        out.append((name, data, {
+            "description": description, "length": len(data), "format": "MP4", "boxes": boxes_of(records, len(data)),
+            "streams": [stream("AAC LC", 44100, 2, "Stereo", 20 * 1024, vbr=True)] if streams else [],
+            "units": unit_list([first + 8 + o for o in offsets], samples, 10) if streams else [],
+            "fields": {"MP4/moov/trak/mdia/minf/dinf/dref/imdt/Identified Media Data ID": str(named)},
+            "findings": findings, "crosscheck": skip_mediainfo("MediaInfo takes the sample tables' offsets as this file's, whatever the data reference names.")}))
 
     snim = [fullbox("snim", 0, 0)]
-    fragments = fragmented("data-reference-snim", description="A fragmented MP4 whose data reference is an snim entry, with neither a base data offset nor default-base-is-moof: the offsets count from the payload of the imda box of the fragment's sequence number, and the samples are not read.",
-                           findings=[("mp4.samples-elsewhere", "snim entry")], data_entries=snim, imda=True, moof_base=False)
+    fragments = fragmented("data-reference-snim", description="A fragmented MP4 whose data reference is an snim entry, with neither a base data offset nor default-base-is-moof: the offsets count from the payload of the imda box of the fragment's sequence number, which follows the moof box, so the samples are read there.",
+                           data_entries=snim, imda=True, moof_base=False)
     fragments += fragmented("data-reference-snim-moof", description="An snim data reference with default-base-is-moof: the offsets count from the moof box, whatever the reference names, so the samples in the imda boxes after it are read (ISO/IEC 14496-12 8.8.7.1, Table 6).",
                             data_entries=snim, imda=True)
     fragments += fragmented("data-reference-url-moof", description="A url data reference without the same-file flag with default-base-is-moof: the offsets count from the moof box, so the samples are read from this file.",
@@ -2223,13 +2304,13 @@ def write_fixture(directory, name, data, manifest):
         path = directory / (name + ".mov")
     path.write_bytes(data)
     stem = path.with_suffix("")
-    (stem.parent / (stem.name + ".expected.json")).write_text(json.dumps(joint_stereo.apply(path, manifest), indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    (stem.parent / (stem.name + ".expected.json")).write_text(json.dumps(joint_stereo.apply(path, sync_marks(data, manifest)), indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
 def main():
     import aac_block_fixtures
 
-    fixtures = he_aac_configs() + [xhe(), eld()] + xhe_layouts() + layout_variants() + channel_layouts() + gapless() + too_lavc() + metadata() + id32() + mp3_in_mp4() + opus_in_mp4() + opus_edit_list() + opus_too_lavf() + opus_version() + route_fixtures() + quicktime() + chapters() + fragmented() + mp4_pack_gaps() + structure() + mp3_gap() + corrupt() + trailing_tags() + loudness() + edition_2026() + data_references() + unknown_versions() + compressed_movie() + review_cases()
+    fixtures = he_aac_configs() + [xhe(), eld()] + xhe_layouts() + layout_variants() + channel_layouts() + gapless() + too_lavc() + metadata() + id32() + mp3_in_mp4() + opus_in_mp4() + opus_edit_list() + opus_too_lavf() + opus_version() + route_fixtures() + quicktime() + chapters() + fragmented() + mp4_pack_gaps() + structure() + mp3_gap() + corrupt() + trailing_tags() + loudness() + edition_2026() + data_references() + unknown_versions() + track_labels() + compressed_movie() + review_cases()
     for name, data, manifest in fixtures:
         write_fixture(MP4, name, data, manifest)
     for name, data, manifest in adts_fixtures():

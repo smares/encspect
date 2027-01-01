@@ -172,6 +172,10 @@
   [
    "aac.usac-short-fac-differs",
    "a linear prediction frame whose short_fac_flag does not match the window of the frame before"
+  ],
+  [
+   "aac.usac-sync-sample-dependent",
+   "in a track without an stss box"
   ]
  ],
  "crosscheck": {

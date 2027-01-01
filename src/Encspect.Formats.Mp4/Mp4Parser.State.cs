@@ -99,6 +99,12 @@ public sealed partial class Mp4Parser
 
         public long? LastFragmentMoof { get; set; }
 
+        // The sequence number of the movie fragment that is open (its mfhd box).
+        public uint SequenceNumber { get; set; }
+
+        // Where the payload of each imda box starts, by its identifier; read once, where a data reference first names one.
+        public Dictionary<uint, long>? ImdaPayloads { get; set; }
+
         // Whether the data of the last track fragment is not in this file, where a fragment that continues from it lies too.
         public bool IsLastFragmentElsewhere { get; set; }
 
@@ -189,8 +195,14 @@ public sealed partial class Mp4Parser
         // Where the entries of the track's dref box say the media data is, null without one.
         public List<DataPlace>? DataReferences { get; set; }
 
-        // The sample descriptions whose data reference names another file or an imda box: their samples are not read.
+        // The identifiers of the imda boxes that the entries of the dref box name, by data reference (from 1).
+        public Dictionary<int, uint> ImdaReferences { get; } = [];
+
+        // The sample descriptions whose data reference names another file or an imda box that the file does not have: their samples are not read.
         public HashSet<uint> ElsewhereDescriptions { get; } = [];
+
+        // The sample descriptions whose chunk offsets count from the payload of an imda box: where that payload starts.
+        public Dictionary<uint, long> ImdaBases { get; } = [];
 
         public uint? Id { get; set; }
 
@@ -311,7 +323,10 @@ public sealed partial class Mp4Parser
 
         // The coding the samples have once decrypted: the original format a protected entry names, and for Audible's
         // aavd, whose layout is that of mp4a (GStreamer's qtdemux reads it so), mp4a.
-        public string EffectiveFormat => Protection?.OriginalFormat ?? (format == "aavd" ? "mp4a" : format);
+        // The format the frma box of a restricted or incomplete entry's rinf or cinf box names (ISO/IEC 14496-12 13.5, 13.6).
+        public string? WrappedFormat { get; set; }
+
+        public string EffectiveFormat => Protection?.OriginalFormat ?? WrappedFormat ?? (format == "aavd" ? "mp4a" : format);
 
         public int Channels { get; set; }
 
@@ -346,6 +361,14 @@ public sealed partial class Mp4Parser
 
         // The speakers a chan or chnl box in the entry states, the box's node and its type.
         public IReadOnlyList<Speaker>? Layout { get; set; }
+
+        // False where the chnl box says that the channels are in the codec's own order.
+        public bool IsLayoutInListedOrder { get; set; } = true;
+
+        // The channels a downmix starts from, and their speakers, as the chnl box states them (ISO/IEC 14496-12 12.2.4, 12.2.5).
+        public int? BaseChannels { get; set; }
+
+        public IReadOnlyList<Speaker>? BaseLayout { get; set; }
 
         public Node? LayoutNode { get; set; }
 
