@@ -120,7 +120,7 @@ def switched_manifest(name):
     first, second = switch_command(name)
     skip = {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
             "faad": "faad2 2.11 does not read USAC configurations."}
-    manifest = external.manifest_for(name, path, ["make_ffmpeg91_aac_fixtures.py", name], [external.stream("xHE-AAC (USAC)", 48000, 1, "Mono", 4096, True, None)],
+    manifest = external.manifest_for(name, path, ["make_ffmpeg91_aac_fixtures.py", name], [external.stream("xHE-AAC (USAC)", 48000, 1, "Mono", 4096, True, "Fraunhofer FDK xHE-AAC encoder (libfdk-xhe-aac)")],
                                      {ASC + "/Audio Object Type": "42 (USAC)"}, [["aac.usac-preroll-config-differs", "an audio pre-roll element whose UsacConfig differs from the one the stream is read with"]],
                                      {"skip": skip}, None)
     manifest["description"] = (f"FFmpeg 9.1: the first {SWITCH_UNIT} access units of {first}, then units {SWITCH_UNIT} to {SWITCH_UNIT + 5} (numbers count from 0) of {second}, both on {SIGNALS['mix1-48000-10.wav']}, "

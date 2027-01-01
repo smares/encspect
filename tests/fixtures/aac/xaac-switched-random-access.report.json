@@ -39956,6 +39956,24 @@
     "findings": [
       {
         "severity": "Warning",
+        "code": "aac.usac-short-fac-differs",
+        "message": "The access unit at 0xF30 holds a linear prediction frame whose short_fac_flag does not match the window of the frame before (ISO/IEC 23003-3 8.3.5.2 asks for 1 after eight short windows and 0 after any other).",
+        "offset": 3888,
+        "length": 1,
+        "path": [
+          0,
+          2,
+          3,
+          0,
+          4,
+          2,
+          2,
+          13
+        ],
+        "count": 1
+      },
+      {
+        "severity": "Warning",
         "code": "aac.usac-preroll-unit-invalid",
         "message": "The access unit at 0x619A holds an audio pre-roll element whose access unit breaks the syntax.",
         "offset": 24986,

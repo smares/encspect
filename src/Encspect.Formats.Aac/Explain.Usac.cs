@@ -45,7 +45,7 @@ internal static partial class Explain
     public const string UsacPreRoll = "An audio pre-roll element (AudioPreRoll): a UsacConfig and the access units that precede this one, with which a decoder that starts here rebuilds the state its first frames need.";
     public const string UsacPreRollConfigLength = "The length in bytes of the UsacConfig that follows, 0 where the configuration is left out.";
     public const string UsacPreRollConfig = "The UsacConfig the pre-roll access units are decoded with, which a decoder compares with the one it has.";
-    public const string UsacPreRollCrossfade = "applyCrossfade: whether the decoder crossfades from what it output before into the audio of this frame.";
+    public const string UsacPreRollCrossfade = "applyCrossfade: whether the decoder, where this unit changes the configuration, fades over 128 samples from what the old one would put out next (ISO/IEC 23003-3 7.18.3.3).";
     public const string UsacPreRollReserved = "A reserved bit of AudioPreRoll.";
     public const string UsacPreRollCount = "numPreRollFrames: how many access units follow the configuration.";
     public const string UsacPreRollUnit = "An access unit that precedes this one in the stream and that the decoder decodes, dropping its output, before this one.";

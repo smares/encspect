@@ -465,7 +465,7 @@ FIXTURES = [
      {"skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
                "faad": "faad2 2.11 does not read USAC configurations."}}),
     ("xaac-switched-preroll-ends-fd-fd", ".m4a", ["make_usac_fixtures.py", "--derive", "xaac-switched-random-access"],
-     [stream("xHE-AAC (USAC)", 48000, 2, "Joint stereo", 2048, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [],
+     [stream("xHE-AAC (USAC)", 48000, 2, "Joint stereo", 2048, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [["aac.usac-short-fac-differs", "a linear prediction frame whose short_fac_flag does not match the window of the frame before"]],
      {"skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
                "faad": "faad2 2.11 does not read USAC configurations."}}),
     ("xaac-switched-preroll-ends-fd-lpd", ".m4a", ["make_usac_fixtures.py", "--derive", "xaac-switched-random-access"],
@@ -814,7 +814,7 @@ def description(command, name=None):
         undefined = (" Unit 45 states Previous Core 1 (linear prediction) although its pre-roll now ends in the frequency domain core, which no clause of ISO/IEC 23003-3 defines a result for (8.3.5.2 asks for the core of the frame before)."
                      if name.endswith("lpd") else "")
         return (f"xaac-switched-random-access.m4a's access units from its unit {unit} on, five of them, with that unit's pre-roll rebuilt from its access units 43 (a linear prediction unit stating Previous Core 1) and 2 "
-                "(a frequency domain unit; make_usac_fixtures.py --derive): the frequency domain frame ends what the first leaves unknown, so only what eSBR carries over is left out (start-up filter) and there is no finding (numbers count from 0)." + undefined)
+                "(a frequency domain unit; make_usac_fixtures.py --derive): the frequency domain frame ends what the first leaves unknown, so only what eSBR carries over is left out (start-up filter); the source's access unit 3 keeps its short_fac_flag against the window before it (numbers count from 0)." + undefined)
     if command[0] == "make_usac_fixtures.py" and command[-1] == "xaac-lpd-random-access":
         return ("xaac-lpd-random-access.m4a cut at its 46th access unit, the independent one that carries pre-roll units, whose pre-roll units are replaced by copies of the two access units before it "
                 "(make_usac_fixtures.py --derive), as the pre-roll of a stream made for random access holds: the first of them starts from a filter that is not in the file (Previous Core 1). The first "

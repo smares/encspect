@@ -408,7 +408,8 @@ internal sealed partial class BlockReader
                 bool shortFac = bits.ReadBit();
                 Field(n, "HasShortFac", at, at + 1, NodeValue.Boolean(shortFac), Explain.UsacShortFac, Topics.Fac);
                 int window = _usacState!.Windows[channel];
-                if (window >= 0 && shortFac != (window == 2))
+                // One finding a unit, whichever of its channel streams state it.
+                if (window >= 0 && shortFac != (window == 2) && !_soft.Exists(finding => finding.Code == "aac.usac-short-fac-differs"))
                 {
                     Soft("aac.usac-short-fac-differs", "a linear prediction frame whose short_fac_flag does not match the window of the frame before (ISO/IEC 23003-3 8.3.5.2 asks for 1 after eight short windows and 0 after any other)", at, at + 1, "HasShortFac");
                 }
