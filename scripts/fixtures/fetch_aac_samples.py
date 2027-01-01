@@ -6,7 +6,7 @@ official-decoder cross-checks (docs/design/official-decoder-crosschecks.md, "Fix
 
 With SECONDS, no further sample is started after that time since the start: the rest is listed as not fetched, so that a host that is down for hours costs the job SECONDS and no more.
 
-A sample that no address serves (the xHE-AAC files of Fraunhofer need the private repository's token when their own address is gone) is listed on the standard
+A sample that no address serves (the Extended HE-AAC files of Fraunhofer need the private repository's token when their own address is gone) is listed on the standard
 output and skipped: the cross-check runs on what was fetched. The folder holds media and is never uploaded: artifacts and caches hold records only.
 """
 

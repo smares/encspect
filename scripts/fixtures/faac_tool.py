@@ -17,7 +17,7 @@ bundle in the private repository (downloads.fetch_commit).
   encoder (HE-AAC v2) is behind the build option -Dencoder-ps=true, off by default, and is the variant "3.0-ps".
   Its tool atom is "FAAC <version> (<tag>)" (git describe names the release's tag, not a commit) followed by the
   rate or mode, the sample rate, the cutoff and the profile, and then the settings that differ from the defaults.
-- 3.2 builds like 3.0; its xHE-AAC encoder (USAC, mono and stereo, MP4 or raw only) is behind -Dencoder-usac=true, the variant "3.2-usac".
+- 3.2 builds like 3.0; its Extended HE-AAC encoder (USAC, mono and stereo, MP4 or raw only) is behind -Dencoder-usac=true, the variant "3.2-usac".
   Its releases 3.0.1 to 3.1.2 were built too and are not pinned: Encspect's reading of their files (codec, layouts, findings) is 3.0's.
 - FAAC refuses to overwrite its output, and 1.x writes the current time into the MP4 movie header: regenerating
   an M4A fixture changes its bytes (the 2.x files are the same each time).
@@ -77,7 +77,7 @@ BUNDLES = {
 
 # Builds of a release with other meson options, named "<version>-<variant>": 3.0 builds its parametric stereo encoder
 # (HE-AAC v2) only with -Dencoder-ps=true, off by default (the release notes: the patents have not expired), and 3.2 its
-# xHE-AAC encoder only with -Dencoder-usac=true, also off by default.
+# Extended HE-AAC encoder only with -Dencoder-usac=true, also off by default.
 VARIANTS = {"3.0-ps": ("3.0", ["-Dencoder-ps=true"]), "3.2-usac": ("3.2", ["-Dencoder-usac=true"])}
 
 

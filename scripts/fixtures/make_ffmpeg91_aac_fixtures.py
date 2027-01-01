@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Writes the fixtures of FFmpeg 9.1's two AAC encoders into tests/fixtures/aac: its own encoder (AAC LC; the default coder, nmr, and the twoloop coder with mid/side forced for
-every band) and libfdk_xhe_aac (xHE-AAC, fdk-aac 3.0.0), each on a signal that brings a case no other committed fixture has (docs/formats/aac.md). FFmpeg 9.1 is built by
+every band) and libfdk_xhe_aac (Extended HE-AAC, fdk-aac 3.0.0), each on a signal that brings a case no other committed fixture has (docs/formats/aac.md). FFmpeg 9.1 is built by
 ffmpeg91_tool.py; xhe-fdk-mono-switch is two of the encoder's streams joined at a random access point (SWITCHED); the signals are written by the system's ffmpeg 6.1.1. Each file has a manifest (<name>.expected.json, as make_external_aac_fixtures.py writes them, from
 ffprobe and MP4Box) and a provenance file (<name>.provenance.json). The same command gave the same bytes on two x86-64 machines; no other CPU was tried.
 
@@ -63,14 +63,14 @@ def native(rate, channels, mode, extension):
 
 
 def xhe(rate, channels, mode, frame):
-    return external.stream("xHE-AAC (USAC)", rate, channels, mode, frame, True, ("Fraunhofer FDK xHE-AAC encoder (libfdk-xhe-aac)", "Medium"), writer=LAVF)
+    return external.stream("Extended HE-AAC (USAC)", rate, channels, mode, frame, True, ("Fraunhofer FDK xHE-AAC encoder (libfdk-xhe-aac)", "Medium"), writer=LAVF)
 
 
 def fdk(*arguments):
     return ["-c:a", "libfdk_xhe_aac", *arguments]
 
 
-# name, extension, signal, arguments after -i, streams, fields, findings, faad's check (None: faad reads no xHE-AAC)
+# name, extension, signal, arguments after -i, streams, fields, findings, faad's check (None: faad reads no Extended HE-AAC)
 FIXTURES = [
     ("ffmpeg91-nmr-default", ".aac", "mix2-44100-1.5.wav", ["-c:a", "aac", "-b:a", "128k"], [native(44100, 2, "Stereo", ".aac")], {}, [], "adts"),
     ("ffmpeg91-nmr-mono", ".m4a", "mix1-44100-1.5.wav", ["-c:a", "aac", "-aac_coder", "nmr", "-b:a", "32k"], [native(44100, 1, "Mono", ".m4a")], {},
@@ -120,7 +120,7 @@ def switched_manifest(name):
     first, second = switch_command(name)
     skip = {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
             "faad": "faad2 2.11 does not read USAC configurations."}
-    manifest = external.manifest_for(name, path, ["make_ffmpeg91_aac_fixtures.py", name], [external.stream("xHE-AAC (USAC)", 48000, 1, "Mono", 4096, True, ("Fraunhofer FDK xHE-AAC encoder (libfdk-xhe-aac)", "Medium"))],
+    manifest = external.manifest_for(name, path, ["make_ffmpeg91_aac_fixtures.py", name], [external.stream("Extended HE-AAC (USAC)", 48000, 1, "Mono", 4096, True, ("Fraunhofer FDK xHE-AAC encoder (libfdk-xhe-aac)", "Medium"))],
                                      {ASC + "/Audio Object Type": "42 (USAC)"}, [["aac.usac-preroll-config-differs", "an audio pre-roll element whose UsacConfig differs from the one the stream is read with"]],
                                      {"skip": skip}, None)
     manifest["description"] = (f"FFmpeg 9.1: the first {SWITCH_UNIT} access units of {first}, then units {SWITCH_UNIT} to {SWITCH_UNIT + 5} (numbers count from 0) of {second}, both on {SIGNALS['mix1-48000-10.wav']}, "

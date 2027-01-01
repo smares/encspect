@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compares what the analyzer reads of the MPEG-D DRC data of an xHE-AAC file (the DRC sets, the stated loudness and the lowest gain of each access unit's DRC payload) with what libxaac's
+"""Compares what the analyzer reads of the MPEG-D DRC data of an Extended HE-AAC file (the DRC sets, the stated loudness and the lowest gain of each access unit's DRC payload) with what libxaac's
 decoder reads (a copy of libxaac at the pinned commit with fprintf calls in decoder/drc_src, made and built here).
 
     python3 scripts/fixtures/usac_drc_trace.py [--build DIRECTORY] [--xaacdec PATH] [--encspect PATH] file.m4a...

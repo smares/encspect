@@ -171,7 +171,7 @@ public class AacEvidenceBoundTests
     {
         var config = new AacConfig { ObjectType = 3, CoreSampleRate = 44100, ChannelConfiguration = 2, CoreFrameLength = 1024 };
 
-        Assert.Equal("Only AAC Main, LC and LTP, ER AAC LC, LTP, LD and ELD, and xHE-AAC are decoded", BlockLog.Refusal(config));
+        Assert.Equal("Only AAC Main, LC and LTP, ER AAC LC, LTP, LD and ELD, and Extended HE-AAC are decoded", BlockLog.Refusal(config));
     }
 
     private static BlockLog Log() => new(new StreamSetup(new AacConfig { ObjectType = 2, CoreSampleRate = 44100, ChannelConfiguration = 2, CoreFrameLength = 1024 }), new FindingCollector());

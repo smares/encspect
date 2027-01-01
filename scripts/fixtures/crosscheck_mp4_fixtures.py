@@ -615,7 +615,7 @@ def check_trace(path, report, problems, skipped=()):
 LAYERS = {"I": "1", "II": "2", "III": "3"}
 # MediaInfo's format and its AAC profile (Format_AdditionalFeatures) for each of the analyzer's codecs.
 MEDIAINFO_FORMATS = {"Dolby TrueHD": ("MLP FBA", None), "AAC LC": ("AAC", "LC"), "HE-AAC": ("AAC", "LC SBR"), "HE-AAC v2": ("AAC", "LC SBR PS"), "AAC Main": ("AAC", "Main"),
-                     "AAC LTP": ("AAC", "LTP"), "AAC SSR": ("AAC", "SSR"), "xHE-AAC (USAC)": ("USAC", None), "ER AAC LC": ("ER AAC", "LC"),
+                     "AAC LTP": ("AAC", "LTP"), "AAC SSR": ("AAC", "SSR"), "Extended HE-AAC (USAC)": ("USAC", None), "ER AAC LC": ("ER AAC", "LC"),
                      "ER AAC LTP": ("ER AAC", "LTP"), "ER AAC ELD": ("ER AAC ELD", None),
                      "ER AAC ELD with SBR": ("ER AAC ELD", None), "ER AAC ELD with MPEG Surround": ("ER AAC ELD", None), "ER AAC ELD with SBR and MPEG Surround": ("ER AAC ELD", None)}
 # MediaInfo's format of the streams whose frames the analyzer does not read; the analyzer's name for the others is MediaInfo's.

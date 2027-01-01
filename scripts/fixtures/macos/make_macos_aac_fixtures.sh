@@ -304,11 +304,11 @@ eld aacg-m4a-default-b24-st44 st44h 0 24000
 eld aacg-m4a-default-b64-st44 st44h 0 64000
 eld aacg-m4a-dual-b32-st44 st44h 44100 32000
 
-# ---- xHE-AAC: -hf lists usac for caff, loas and mp4f only, and the first run's CAF encode failed with
+# ---- Extended HE-AAC: -hf lists usac for caff, loas and mp4f only, and the first run's CAF encode failed with
 # "ExtAudioFileSetProperty ('cfmt') failed ('fmt?')", the client format being refused. Tried over the file types
 # that list it, 44.1 and 48 kHz, 16-bit integer and 32-bit float sources, mono and stereo, with and without a bitrate.
 if listed usac; then
-    say "== xHE-AAC (usac)"
+    say "== Extended HE-AAC (usac)"
     for ft in mp4f caff loas; do
         for src in st44 st48 st48f32 mono48f32; do
             encode "usac-$ft-$src"        "$src" "$ft" usac default

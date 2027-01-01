@@ -1,5 +1,5 @@
 {
- "description": "exhale's layout of the UsacConfig with a tool atom that names FAAC 1.30: the stream's evidence names exhale as the encoder, and FAAC, which writes AAC and not xHE-AAC, as the writer, which is a finding of its own.",
+ "description": "exhale's layout of the UsacConfig with a tool atom that names FAAC 1.30: the stream's evidence names exhale as the encoder, and FAAC, which writes AAC and not Extended HE-AAC, as the writer, which is a finding of its own.",
  "length": 1073,
  "format": "MP4",
  "boxes": [
@@ -146,7 +146,7 @@
  ],
  "streams": [
   {
-   "codec": "xHE-AAC (USAC)",
+   "codec": "Extended HE-AAC (USAC)",
    "sample_rate": 44100,
    "channels": 2,
    "channel_mode": "Stereo",
@@ -297,7 +297,7 @@
  "findings": [
   [
    "aac.writer-other-format",
-   "which writes AAC, not xHE-AAC (USAC)"
+   "which writes AAC, not Extended HE-AAC (USAC)"
   ]
  ],
  "crosscheck": {

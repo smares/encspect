@@ -141,7 +141,7 @@ internal sealed record AacConfig
         {
             if (IsUsac)
             {
-                return "xHE-AAC (USAC)";
+                return "Extended HE-AAC (USAC)";
             }
 
             string core = AacTables.ObjectTypeName(ObjectType);

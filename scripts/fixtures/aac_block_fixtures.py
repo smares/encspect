@@ -2016,9 +2016,9 @@ def rate_fixtures():
     bits.put(0, 1)  # usacConfigExtensionPresent
     config = bits.align().bytes()
     out.append(("mp4",) + mp4_only(
-        "usac-reserved-rate", "xHE-AAC whose UsacConfig states usacSamplingFrequencyIndex 13, which ISO/IEC 23003-3 reserves: the sample rate is unknown.",
+        "usac-reserved-rate", "Extended HE-AAC whose UsacConfig states usacSamplingFrequencyIndex 13, which ISO/IEC 23003-3 reserves: the sample rate is unknown.",
         config, 48000, 1, [bytes([0x80, 0, 0x01])] * 10, [1024] * 10,
-        [{**stream("xHE-AAC (USAC)", 0, 1, "Mono", 10 * 1024, vbr=True)}],
+        [{**stream("Extended HE-AAC (USAC)", 0, 1, "Mono", 10 * 1024, vbr=True)}],
         {asc_path + "/UsacConfig/Sample Rate": "13 (reserved)"},
         [["aac.reserved-sample-rate", "usacSamplingFrequencyIndex 13 is reserved"]],
         {"ffprobe": False, "mp4box": True, "mp4box_samples": True, "faad": None,

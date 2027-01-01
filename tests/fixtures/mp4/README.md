@@ -1115,130 +1115,130 @@ Back to the [index of the folders](../README.md).
   - Two AAC tracks: ReplayGain freeform items of the file (with a reference loudness, an album gain that is no number and one of another mean, which is not read) and of the second track, and iTunNORM in a freeform item and in an ID32 box's comment that do not hold ten hexadecimal words.
   - Alongside: [manifest](two-tracks-replaygain.expected.json), [report](two-tracks-replaygain.report.json), [decode golden](two-tracks-replaygain.decode.json).
 - [`usac-extension-lengths.m4a`](usac-extension-lengths.m4a): MP4; origin not recorded.
-  - xHE-AAC with two fill extension elements: the first of a default length of 3 bytes with payload fragmentation (a whole payload), the second of an escaped length of 300 bytes, and in the last two units of 253 and 254 bytes, whose escape adds 0 and 1 to 255 and takes 2 off (ISO/IEC 23003-3 Table 31).
+  - Extended HE-AAC with two fill extension elements: the first of a default length of 3 bytes with payload fragmentation (a whole payload), the second of an escaped length of 300 bytes, and in the last two units of 253 and 254 bytes, whose escape adds 0 and 1 to 255 and takes 2 off (ISO/IEC 23003-3 Table 31).
   - Alongside: [manifest](usac-extension-lengths.expected.json), [report](usac-extension-lengths.report.json), [decode golden](usac-extension-lengths.decode.json).
 - [`usac-extension-past-end.m4a`](usac-extension-past-end.m4a): MP4; origin not recorded.
-  - xHE-AAC whose fill extension element states a payload of 200 bytes in an access unit of 12.
+  - Extended HE-AAC whose fill extension element states a payload of 200 bytes in an access unit of 12.
   - Alongside: [manifest](usac-extension-past-end.expected.json), [report](usac-extension-past-end.report.json), [decode golden](usac-extension-past-end.decode.json).
 - [`usac-fac-invalid.m4a`](usac-fac-invalid.m4a): MP4; origin not recorded.
-  - xHE-AAC whose linear prediction frame's forward aliasing cancellation data codes a quantizer beyond what the syntax allows.
+  - Extended HE-AAC whose linear prediction frame's forward aliasing cancellation data codes a quantizer beyond what the syntax allows.
   - Alongside: [manifest](usac-fac-invalid.expected.json), [report](usac-fac-invalid.report.json), [decode golden](usac-fac-invalid.decode.json).
 - [`usac-gain-span-harmonic-sbr.m4a`](usac-gain-span-harmonic-sbr.m4a): MP4; origin not recorded.
-  - xHE-AAC at 48,000 Hz, mono, of linear prediction units of fdk-aac's xhe-fdk-mono-rap1.m4a in another order, with the harmonic transposer switched on and one ACELP gain raised: the gain's threshold after a loss reaches the second unit after its own through the transposer's delay.
+  - Extended HE-AAC at 48,000 Hz, mono, of linear prediction units of fdk-aac's xhe-fdk-mono-rap1.m4a in another order, with the harmonic transposer switched on and one ACELP gain raised: the gain's threshold after a loss reaches the second unit after its own through the transposer's delay.
   - Alongside: [manifest](usac-gain-span-harmonic-sbr.expected.json), [report](usac-gain-span-harmonic-sbr.report.json), [decode golden](usac-gain-span-harmonic-sbr.decode.json).
 - [`usac-gap-before-dependent.m4a`](usac-gap-before-dependent.m4a): MP4; origin not recorded.
-  - xHE-AAC whose third access unit lies outside the file, so that the dependent unit after it follows a gap and has no arithmetic coder context to be read with.
+  - Extended HE-AAC whose third access unit lies outside the file, so that the dependent unit after it follows a gap and has no arithmetic coder context to be read with.
   - Alongside: [manifest](usac-gap-before-dependent.expected.json), [report](usac-gap-before-dependent.report.json), [decode golden](usac-gap-before-dependent.decode.json).
 - [`usac-gap-before-independent.m4a`](usac-gap-before-independent.m4a): MP4; origin not recorded.
-  - xHE-AAC whose third access unit lies outside the file, followed by an independent unit, which needs nothing before it.
+  - Extended HE-AAC whose third access unit lies outside the file, followed by an independent unit, which needs nothing before it.
   - Alongside: [manifest](usac-gap-before-independent.expected.json), [report](usac-gap-before-independent.report.json), [decode golden](usac-gap-before-independent.decode.json).
 - [`usac-gap-before-resetting-dependent.m4a`](usac-gap-before-resetting-dependent.m4a): MP4; origin not recorded.
-  - xHE-AAC whose third access unit lies outside the file, followed by a dependent unit whose spectrum states arith_reset_flag: it is read.
+  - Extended HE-AAC whose third access unit lies outside the file, followed by a dependent unit whose spectrum states arith_reset_flag: it is read.
   - Alongside: [manifest](usac-gap-before-resetting-dependent.expected.json), [report](usac-gap-before-resetting-dependent.report.json), [decode golden](usac-gap-before-resetting-dependent.decode.json).
 - [`usac-lpd-mode-reserved.m4a`](usac-lpd-mode-reserved.m4a): MP4; origin not recorded.
-  - xHE-AAC whose linear prediction domain frame states lpd_mode 31, which the standard reserves.
+  - Extended HE-AAC whose linear prediction domain frame states lpd_mode 31, which the standard reserves.
   - Alongside: [manifest](usac-lpd-mode-reserved.expected.json), [report](usac-lpd-mode-reserved.report.json), [decode golden](usac-lpd-mode-reserved.decode.json).
 - [`usac-lpd-tcx.m4a`](usac-lpd-tcx.m4a): MP4; origin not recorded.
-  - xHE-AAC of three units of the linear prediction domain core, each one TCX frame of 1,024 lines (core_mode 1, acelp_core_mode 0, lpd_mode 25, then the pseudo-random bits of seed 12 as the seeded cases have them, which the walk reads to the last byte).
+  - Extended HE-AAC of three units of the linear prediction domain core, each one TCX frame of 1,024 lines (core_mode 1, acelp_core_mode 0, lpd_mode 25, then the pseudo-random bits of seed 12 as the seeded cases have them, which the walk reads to the last byte).
   - Alongside: [manifest](usac-lpd-tcx.expected.json), [report](usac-lpd-tcx.report.json), [decode golden](usac-lpd-tcx.decode.json).
 - [`usac-lpd-unit.m4a`](usac-lpd-unit.m4a): MP4; origin not recorded.
-  - xHE-AAC of frequency domain units with one unit of the linear prediction domain core between them (core_mode 1, acelp_core_mode 0, lpd_mode 0, all values zero): valid, and not decoded by the frequency domain decoder, which withholds its samples.
+  - Extended HE-AAC of frequency domain units with one unit of the linear prediction domain core between them (core_mode 1, acelp_core_mode 0, lpd_mode 0, all values zero): valid, and not decoded by the frequency domain decoder, which withholds its samples.
   - Alongside: [manifest](usac-lpd-unit.expected.json), [report](usac-lpd-unit.report.json), [decode golden](usac-lpd-unit.decode.json).
 - [`usac-max-sfb-invalid.m4a`](usac-max-sfb-invalid.m4a): MP4; origin not recorded.
-  - xHE-AAC whose first window states max_sfb 63, more scalefactor bands than a long window of 1,024 lines at 44.1 kHz has.
+  - Extended HE-AAC whose first window states max_sfb 63, more scalefactor bands than a long window of 1,024 lines at 44.1 kHz has.
   - Alongside: [manifest](usac-max-sfb-invalid.expected.json), [report](usac-max-sfb-invalid.report.json), [decode golden](usac-max-sfb-invalid.decode.json).
 - [`usac-mps-data-invalid.m4a`](usac-mps-data-invalid.m4a): MP4; origin not recorded.
-  - xHE-AAC whose MPEG Surround 2-1-2 data states what the standard does not allow.
+  - Extended HE-AAC whose MPEG Surround 2-1-2 data states what the standard does not allow.
   - Alongside: [manifest](usac-mps-data-invalid.expected.json), [report](usac-mps-data-invalid.report.json), [decode golden](usac-mps-data-invalid.decode.json).
 - [`usac-preroll-config-changes.m4a`](usac-preroll-config-changes.m4a): MP4; origin not recorded.
-  - xHE-AAC whose third access unit carries an audio pre-roll element with a UsacConfig of other settings (noise filling) than the first's: the decoder is rebuilt with it there, and the unit and those after it are read with noise filling.
+  - Extended HE-AAC whose third access unit carries an audio pre-roll element with a UsacConfig of other settings (noise filling) than the first's: the decoder is rebuilt with it there, and the unit and those after it are read with noise filling.
   - Alongside: [manifest](usac-preroll-config-changes.expected.json), [report](usac-preroll-config-changes.report.json), [decode golden](usac-preroll-config-changes.decode.json).
 - [`usac-preroll-config-differs.m4a`](usac-preroll-config-differs.m4a): MP4; origin not recorded.
-  - xHE-AAC whose audio pre-roll element carries a UsacConfig of other settings than the stream's (noise filling): the first unit rebuilds the decoder with it, as libxaac does, and the units after it are read with noise filling too.
+  - Extended HE-AAC whose audio pre-roll element carries a UsacConfig of other settings than the stream's (noise filling): the first unit rebuilds the decoder with it, as libxaac does, and the units after it are read with noise filling too.
   - Alongside: [manifest](usac-preroll-config-differs.expected.json), [report](usac-preroll-config-differs.report.json), [decode golden](usac-preroll-config-differs.decode.json).
 - [`usac-preroll-config-invalid.m4a`](usac-preroll-config-invalid.m4a): MP4; origin not recorded.
-  - xHE-AAC whose audio pre-roll element carries a configuration that is no UsacConfig.
+  - Extended HE-AAC whose audio pre-roll element carries a configuration that is no UsacConfig.
   - Alongside: [manifest](usac-preroll-config-invalid.expected.json), [report](usac-preroll-config-invalid.report.json), [decode golden](usac-preroll-config-invalid.decode.json).
 - [`usac-preroll-config-unreadable.m4a`](usac-preroll-config-unreadable.m4a): MP4; origin not recorded.
-  - xHE-AAC whose audio pre-roll element carries a UsacConfig of 33 channel pair elements, which the walk reads and cannot walk (66 channel streams): libxaac rebuilds the decoder with it, so the unit and those after it are not read.
+  - Extended HE-AAC whose audio pre-roll element carries a UsacConfig of 33 channel pair elements, which the walk reads and cannot walk (66 channel streams): libxaac rebuilds the decoder with it, so the unit and those after it are not read.
   - Alongside: [manifest](usac-preroll-config-unreadable.expected.json), [report](usac-preroll-config-unreadable.report.json), [decode golden](usac-preroll-config-unreadable.decode.json).
 - [`usac-preroll-dependent.m4a`](usac-preroll-dependent.m4a): MP4; origin not recorded.
-  - xHE-AAC whose audio pre-roll element starts with an access unit that is not independent (usacIndependencyFlag 0), where ISO/IEC 23003-3 7.18.2 asks for 1.
+  - Extended HE-AAC whose audio pre-roll element starts with an access unit that is not independent (usacIndependencyFlag 0), where ISO/IEC 23003-3 7.18.2 asks for 1.
   - Alongside: [manifest](usac-preroll-dependent.expected.json), [report](usac-preroll-dependent.report.json), [decode golden](usac-preroll-dependent.decode.json).
 - [`usac-preroll-invalid.m4a`](usac-preroll-invalid.m4a): MP4; origin not recorded.
-  - xHE-AAC whose audio pre-roll element states a pre-roll access unit of 100 bytes in a payload of a few.
+  - Extended HE-AAC whose audio pre-roll element states a pre-roll access unit of 100 bytes in a payload of a few.
   - Alongside: [manifest](usac-preroll-invalid.expected.json), [report](usac-preroll-invalid.report.json), [decode golden](usac-preroll-invalid.decode.json).
 - [`usac-preroll-mid-stream.m4a`](usac-preroll-mid-stream.m4a): MP4; origin not recorded.
-  - xHE-AAC whose first and last access units carry an audio pre-roll element with the stream's own configuration and one access unit, and whose middle unit carries none.
+  - Extended HE-AAC whose first and last access units carry an audio pre-roll element with the stream's own configuration and one access unit, and whose middle unit carries none.
   - Alongside: [manifest](usac-preroll-mid-stream.expected.json), [report](usac-preroll-mid-stream.report.json), [decode golden](usac-preroll-mid-stream.decode.json).
 - [`usac-preroll-position.m4a`](usac-preroll-position.m4a): MP4; origin not recorded.
-  - xHE-AAC whose audio pre-roll extension element comes after the channel element, where libxaac reads one only as the first element of the unit.
+  - Extended HE-AAC whose audio pre-roll extension element comes after the channel element, where libxaac reads one only as the first element of the unit.
   - Alongside: [manifest](usac-preroll-position.expected.json), [report](usac-preroll-position.report.json), [decode golden](usac-preroll-position.decode.json).
 - [`usac-preroll-unit-invalid.m4a`](usac-preroll-unit-invalid.m4a): MP4; origin not recorded.
-  - xHE-AAC whose audio pre-roll element holds an access unit that ends before its channel element does.
+  - Extended HE-AAC whose audio pre-roll element holds an access unit that ends before its channel element does.
   - Alongside: [manifest](usac-preroll-unit-invalid.expected.json), [report](usac-preroll-unit-invalid.report.json), [decode golden](usac-preroll-unit-invalid.decode.json).
 - [`usac-prol-group.m4a`](usac-prol-group.m4a): MP4; origin not recorded.
-  - xHE-AAC whose audio pre-roll group (roll distance 1) holds the first and third access units, which are the independent ones.
+  - Extended HE-AAC whose audio pre-roll group (roll distance 1) holds the first and third access units, which are the independent ones.
   - Alongside: [manifest](usac-prol-group.expected.json), [report](usac-prol-group.report.json), [decode golden](usac-prol-group.decode.json).
 - [`usac-prol-group-differs.m4a`](usac-prol-group-differs.m4a): MP4; origin not recorded.
-  - xHE-AAC whose audio pre-roll group holds the second access unit, which is dependent, as well as the independent ones.
+  - Extended HE-AAC whose audio pre-roll group holds the second access unit, which is dependent, as well as the independent ones.
   - Alongside: [manifest](usac-prol-group-differs.expected.json), [report](usac-prol-group-differs.report.json), [decode golden](usac-prol-group-differs.decode.json).
 - [`usac-prol-group-partial.m4a`](usac-prol-group-partial.m4a): MP4; origin not recorded.
-  - xHE-AAC whose audio pre-roll group holds only the first of its two independent access units (both carry pre-roll units; the conformance streams leave out such units): no finding.
+  - Extended HE-AAC whose audio pre-roll group holds only the first of its two independent access units (both carry pre-roll units; the conformance streams leave out such units): no finding.
   - Alongside: [manifest](usac-prol-group-partial.expected.json), [report](usac-prol-group-partial.report.json), [decode golden](usac-prol-group-partial.decode.json).
 - [`usac-reserved-rate.m4a`](usac-reserved-rate.m4a): MP4; origin not recorded.
-  - xHE-AAC whose UsacConfig states usacSamplingFrequencyIndex 13, which ISO/IEC 23003-3 reserves: the sample rate is unknown.
+  - Extended HE-AAC whose UsacConfig states usacSamplingFrequencyIndex 13, which ISO/IEC 23003-3 reserves: the sample rate is unknown.
   - Alongside: [manifest](usac-reserved-rate.expected.json), [report](usac-reserved-rate.report.json), [decode golden](usac-reserved-rate.decode.json).
 - [`usac-sbr-data-invalid.m4a`](usac-sbr-data-invalid.m4a): MP4; origin not recorded.
-  - xHE-AAC whose eSBR data states what the standard does not allow.
+  - Extended HE-AAC whose eSBR data states what the standard does not allow.
   - Alongside: [manifest](usac-sbr-data-invalid.expected.json), [report](usac-sbr-data-invalid.report.json), [decode golden](usac-sbr-data-invalid.decode.json).
 - [`usac-sbr-envelope-borders.m4a`](usac-sbr-envelope-borders.m4a): MP4; origin not recorded.
-  - xHE-AAC whose eSBR frame is of class VARVAR with a lead border of 3 and three relative borders after it of 8 slots each: its envelopes start at 3, 11, 19 and 27 and end at 16, borders that do not rise.
+  - Extended HE-AAC whose eSBR frame is of class VARVAR with a lead border of 3 and three relative borders after it of 8 slots each: its envelopes start at 3, 11, 19 and 27 and end at 16, borders that do not rise.
   - Alongside: [manifest](usac-sbr-envelope-borders.expected.json), [report](usac-sbr-envelope-borders.report.json), [decode golden](usac-sbr-envelope-borders.decode.json).
 - [`usac-sbr-pvc-switch.m4a`](usac-sbr-pvc-switch.m4a): MP4; origin not recorded.
-  - xHE-AAC whose eSBR switches from envelopes coded along time to predictive vector coding and back.
+  - Extended HE-AAC whose eSBR switches from envelopes coded along time to predictive vector coding and back.
   - Alongside: [manifest](usac-sbr-pvc-switch.expected.json), [report](usac-sbr-pvc-switch.report.json), [decode golden](usac-sbr-pvc-switch.decode.json).
 - [`usac-spectral-value-invalid.m4a`](usac-spectral-value-invalid.m4a): MP4; origin not recorded.
-  - xHE-AAC whose arithmetic-coded spectrum escapes beyond the largest value decoders take.
+  - Extended HE-AAC whose arithmetic-coded spectrum escapes beyond the largest value decoders take.
   - Alongside: [manifest](usac-spectral-value-invalid.expected.json), [report](usac-spectral-value-invalid.report.json), [decode golden](usac-spectral-value-invalid.decode.json).
 - [`usac-starts-dependent.m4a`](usac-starts-dependent.m4a): MP4; origin not recorded.
-  - xHE-AAC whose first access unit is dependent, as in a file cut from a longer stream: the arithmetic coder's context is missing.
+  - Extended HE-AAC whose first access unit is dependent, as in a file cut from a longer stream: the arithmetic coder's context is missing.
   - Alongside: [manifest](usac-starts-dependent.expected.json), [report](usac-starts-dependent.report.json), [decode golden](usac-starts-dependent.decode.json).
 - [`usac-sync-sample-dependent.m4a`](usac-sync-sample-dependent.m4a): MP4; origin not recorded.
-  - xHE-AAC whose stss box lists a sample 5 as a sync sample, an access unit that starts with usacIndependencyFlag 0.
+  - Extended HE-AAC whose stss box lists a sample 5 as a sync sample, an access unit that starts with usacIndependencyFlag 0.
   - Alongside: [manifest](usac-sync-sample-dependent.expected.json), [report](usac-sync-sample-dependent.report.json), [decode golden](usac-sync-sample-dependent.decode.json).
 - [`usac-sync-samples.m4a`](usac-sync-samples.m4a): MP4; origin not recorded.
-  - xHE-AAC whose stss box lists exactly the access units that start with usacIndependencyFlag 1.
+  - Extended HE-AAC whose stss box lists exactly the access units that start with usacIndependencyFlag 1.
   - Alongside: [manifest](usac-sync-samples.expected.json), [report](usac-sync-samples.report.json), [decode golden](usac-sync-samples.decode.json).
 - [`usac-sync-samples-unordered.m4a`](usac-sync-samples-unordered.m4a): MP4; origin not recorded.
-  - xHE-AAC whose stss box lists the sync samples out of order (4, 1, 7): they are still the independent units.
+  - Extended HE-AAC whose stss box lists the sync samples out of order (4, 1, 7): they are still the independent units.
   - Alongside: [manifest](usac-sync-samples-unordered.expected.json), [report](usac-sync-samples-unordered.report.json), [decode golden](usac-sync-samples-unordered.decode.json).
 - [`usac-three-channel-elements.m4a`](usac-three-channel-elements.m4a): MP4; origin not recorded.
-  - xHE-AAC of 5.1: a single channel element, two channel pair elements and a low frequency element, each in the order of the configuration.
+  - Extended HE-AAC of 5.1: a single channel element, two channel pair elements and a low frequency element, each in the order of the configuration.
   - Alongside: [manifest](usac-three-channel-elements.expected.json), [report](usac-three-channel-elements.report.json), [decode golden](usac-three-channel-elements.decode.json).
 - [`usac-time-warped-mdct.m4a`](usac-time-warped-mdct.m4a): MP4; origin not recorded.
-  - xHE-AAC with time-warped MDCT: the time warping data of a channel stream is read, not applied.
+  - Extended HE-AAC with time-warped MDCT: the time warping data of a channel stream is read, not applied.
   - Alongside: [manifest](usac-time-warped-mdct.expected.json), [report](usac-time-warped-mdct.report.json), [decode golden](usac-time-warped-mdct.decode.json).
 - [`usac-units-not-read.m4a`](usac-units-not-read.m4a): MP4; origin not recorded.
-  - xHE-AAC whose UsacConfig lists 33 channel pair elements, 66 channel streams, more than the walk reads (64).
+  - Extended HE-AAC whose UsacConfig lists 33 channel pair elements, 66 channel streams, more than the walk reads (64).
   - Alongside: [manifest](usac-units-not-read.expected.json), [report](usac-units-not-read.report.json), [decode golden](usac-units-not-read.decode.json).
 - [`xhe-aac-config.m4a`](xhe-aac-config.m4a): MP4; origin not recorded.
-  - xHE-AAC: audio object type 42 with a UsacConfig of one channel pair element with 2:1 SBR; each access unit starts with usacIndependencyFlag.
+  - Extended HE-AAC: audio object type 42 with a UsacConfig of one channel pair element with 2:1 SBR; each access unit starts with usacIndependencyFlag.
   - Alongside: [manifest](xhe-aac-config.expected.json), [report](xhe-aac-config.report.json), [decode golden](xhe-aac-config.decode.json).
 - [`xhe-aac-exhale-layout.m4a`](xhe-aac-exhale-layout.m4a): MP4; origin not recorded.
-  - xHE-AAC whose UsacConfig has the layout exhale writes: an audio pre-roll element first, then a channel pair element, no fill element, and loudness info as its only configuration extension. It names exhale as the encoder with medium confidence.
+  - Extended HE-AAC whose UsacConfig has the layout exhale writes: an audio pre-roll element first, then a channel pair element, no fill element, and loudness info as its only configuration extension. It names exhale as the encoder with medium confidence.
   - Alongside: [manifest](xhe-aac-exhale-layout.expected.json), [report](xhe-aac-exhale-layout.report.json), [decode golden](xhe-aac-exhale-layout.decode.json).
 - [`xhe-aac-exhale-layout-claim.m4a`](xhe-aac-exhale-layout-claim.m4a): MP4; origin not recorded.
   - exhale's layout of the UsacConfig with a tool atom that names other software: the stream's evidence names exhale as the encoder and the tool atom names the writer, two facts that do not conflict.
   - Alongside: [manifest](xhe-aac-exhale-layout-claim.expected.json), [report](xhe-aac-exhale-layout-claim.report.json), [decode golden](xhe-aac-exhale-layout-claim.decode.json).
 - [`xhe-aac-fill-element.m4a`](xhe-aac-fill-element.m4a): MP4; origin not recorded.
-  - xHE-AAC with exhale's layout but for a fill element after the channel pair element, as Fraunhofer's demonstration files and libxaac write: no encoder is named.
+  - Extended HE-AAC with exhale's layout but for a fill element after the channel pair element, as Fraunhofer's demonstration files and libxaac write: no encoder is named.
   - Alongside: [manifest](xhe-aac-fill-element.expected.json), [report](xhe-aac-fill-element.report.json), [decode golden](xhe-aac-fill-element.decode.json).
 - [`xhe-aac-mps212.m4a`](xhe-aac-mps212.m4a): MP4; origin not recorded.
-  - xHE-AAC with 2:1 SBR whose channel pair element uses MPEG Surround 2-1-2 with residual coding: its Mps212Config is read and the fill element after it too. No encoder is named.
+  - Extended HE-AAC with 2:1 SBR whose channel pair element uses MPEG Surround 2-1-2 with residual coding: its Mps212Config is read and the fill element after it too. No encoder is named.
   - Alongside: [manifest](xhe-aac-mps212.expected.json), [report](xhe-aac-mps212.report.json), [decode golden](xhe-aac-mps212.decode.json).
 - [`xhe-aac-mps212-sbr-after-upmix.m4a`](xhe-aac-mps212-sbr-after-upmix.m4a): MP4; origin not recorded.
-  - xHE-AAC with 2:1 SBR whose channel pair element uses MPEG Surround 2-1-2 with residual coding and stereoConfigIndex 3 (the SBR data of the pair follows the core and its high band is made after the upmix): its Mps212Config is read and the fill element after it too. Hand-built units that code silence (every tool's values are zero bits): the output is the SBR noise floor made after the upmix, about -87 dBFS, and the upmix sees zeros. Built by make_mp4_fixtures.py; no encoder is named.
+  - Extended HE-AAC with 2:1 SBR whose channel pair element uses MPEG Surround 2-1-2 with residual coding and stereoConfigIndex 3 (the SBR data of the pair follows the core and its high band is made after the upmix): its Mps212Config is read and the fill element after it too. Hand-built units that code silence (every tool's values are zero bits): the output is the SBR noise floor made after the upmix, about -87 dBFS, and the upmix sees zeros. Built by make_mp4_fixtures.py; no encoder is named.
   - Alongside: [manifest](xhe-aac-mps212-sbr-after-upmix.expected.json), [report](xhe-aac-mps212-sbr-after-upmix.report.json), [decode golden](xhe-aac-mps212-sbr-after-upmix.decode.json).
 - [`xhe-aac-mps212-sbr-after-upmix-harmonic.m4a`](xhe-aac-mps212-sbr-after-upmix-harmonic.m4a): MP4; origin not recorded.
   - Hand-built, and kept only for the refusal: harmonic SBR in the configuration with stereoConfigIndex 3, which the decoder refuses because harmonic SBR after the MPEG Surround upmix is not defined by ISO/IEC 23003-3 (every unit codes sbrPatchingMode 0 and zero values). Hand-built units that code silence (every tool's values are zero bits); the decoder refuses the stream, so there is no output. Built by make_mp4_fixtures.py; no encoder is named.
@@ -1247,7 +1247,7 @@ Back to the [index of the folders](../README.md).
   - The same with inter-TES in the configuration and in the first envelope of the first channel of every unit (mode 1), derived by setting those bits, which the high band after the upmix takes as the single channel element does. The comparison with libxaac runs at the noise floor (about -87 dBFS, one LSB of 16 bits), not on signal. Hand-built units that code silence (every other tool's values are zero bits): the output is the SBR noise floor made after the upmix, about -87 dBFS, and the upmix sees zeros. Built by make_mp4_fixtures.py; no encoder is named.
   - Alongside: [manifest](xhe-aac-mps212-sbr-after-upmix-inter-tes.expected.json), [report](xhe-aac-mps212-sbr-after-upmix-inter-tes.report.json), [decode golden](xhe-aac-mps212-sbr-after-upmix-inter-tes.decode.json).
 - [`xhe-aac-writer-other-format.m4a`](xhe-aac-writer-other-format.m4a): MP4; origin not recorded.
-  - exhale's layout of the UsacConfig with a tool atom that names FAAC 1.30: the stream's evidence names exhale as the encoder, and FAAC, which writes AAC and not xHE-AAC, as the writer, which is a finding of its own.
+  - exhale's layout of the UsacConfig with a tool atom that names FAAC 1.30: the stream's evidence names exhale as the encoder, and FAAC, which writes AAC and not Extended HE-AAC, as the writer, which is a finding of its own.
   - Alongside: [manifest](xhe-aac-writer-other-format.expected.json), [report](xhe-aac-writer-other-format.report.json), [decode golden](xhe-aac-writer-other-format.decode.json).
 
 ## Other files

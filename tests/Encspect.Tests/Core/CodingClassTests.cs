@@ -29,7 +29,7 @@ public class CodingClassTests
     [InlineData("MPEG-1 audio", CodingClass.Lossy)]
     [InlineData("AAC LC", CodingClass.Lossy)]
     [InlineData("HE-AAC v2", CodingClass.Lossy)]
-    [InlineData("xHE-AAC (USAC)", CodingClass.Lossy)]
+    [InlineData("Extended HE-AAC (USAC)", CodingClass.Lossy)]
     [InlineData("AC-3", CodingClass.Lossy)]
     [InlineData("E-AC-3", CodingClass.Lossy)]
     [InlineData("DTS", CodingClass.Lossy)]
