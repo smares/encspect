@@ -6,7 +6,7 @@
 CMD runs a built tests/Encspect.PcmDump, as for crosscheck_musepack_pcm.py. With no FILE the script takes every file of tests/fixtures/dts the decoder decodes, the ones with a decode golden: FFmpeg's encoder files
 (external-ffmpeg-*.dts) and the hand-built subframes-* files, the reconstruct ones of which use no prediction and no vector quantization (frames with prediction and vector quantization decode with the tables of Annex D.10, which dts_tables.py reads from FFmpeg 6.1.1 because the PDF omits them).
 
-The three real DTS-HD Master Audio files of tests/conformance/dts-hd-samples.json, if downloaded to .cache/dts-hd (check_dts_hd_samples.py does it), are compared too, their first 3 MB, as cores (`-core_only 1`): they use vector quantization.
+The three real DTS-HD Master Audio files of tests/conformance/dts-hd-samples.json and its 6.1 file with joint intensity coding, if downloaded to .cache/dts-hd (check_dts_hd_samples.py does it), are compared too, their first 3 MB, as cores (`-core_only 1`): they use vector quantization.
 
 For each file the analyzer's samples (floats at full scale 1.0, in the core's channel order, the LFE channel last) are compared by position with FFmpeg's decoder's (`ffmpeg -f dts`, 32-bit
 float output in WAVE order, which the script puts into the core's order by the names of the speakers) under compare_pcm.py's bounds for a float reference: per channel the RMS of the
@@ -80,9 +80,10 @@ def default_files():
 
 
 def real_files(work):
-    """The first 3 MB of each real DTS-HD Master Audio file in the cache, where they are."""
+    """The first 3 MB of each of these real files in the cache, where they are."""
     files = []
-    for path in sorted((ROOT / ".cache" / "dts-hd").glob("*.dts")):
+    cache = ROOT / ".cache" / "dts-hd"
+    for path in sorted([*cache.glob("Master*.dts"), *cache.glob("lotr*.dts")]):
         cut = work / ("real-" + path.name.replace(" ", "-"))
         cut.write_bytes(path.read_bytes()[: 3 * 1024 * 1024])
         files.append(cut)

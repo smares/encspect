@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""Checks tests/conformance/dts-hd-samples.json against real DTS-HD Master Audio files from the FFmpeg sample archive, which this repository
-does not commit: a 7.1 stream of two lossless channel sets, a 96 kHz 5.0 stream and a 16-bit stereo stream. The script downloads them into
+"""Checks tests/conformance/dts-hd-samples.json against real DTS files from the FFmpeg sample archive, which this repository does not commit: DTS-HD
+Master Audio streams, 6.1, 96/24 and plain cores, frames padded with zero bytes and DTS in a WAVE file. The script downloads them into
 a cache directory and checks each file's SHA-256 against the manifest before using it.
 
-They are the only real source of the lossless extension's channel set sub-headers and navigation index (ETSI TS 102 114 8.3.2, 8.4.2): that
+The Master Audio files are the only real source of the lossless extension's channel set sub-headers and navigation index (ETSI TS 102 114 8.3.2, 8.4.2): that
 every CRC-16 of the headers holds, that the channel masks are in the order of Table 6-22 (the 7.1 file's sets are 0x627 and 0x180), and that
 the downmix coefficients are counted as 8.3.2 (DownmixCoeffs) counts them (12 and 18) are what the real data settles. No real DTS:X or .dtshd file
 could be found at a public address, so those have hand-built fixtures only.
 
 Per file, ffprobe and MediaInfo must agree with the manifest, with their words mapped to the analyzer's (ffprobe's profile "DTS-HD MA" and
 channel layout names, channel_layouts.py; MediaInfo's channels, sampling rate, bit depth, compression mode and commercial name). With --analyzer, the
-analyzer's report (encspect --ndjson --hide frames) must match instead: the first stream, the lossless statistics, the DTS:X flags and exactly
+analyzer's report (encspect --ndjson --hide frames) must match instead: the first stream, of a Master Audio file the lossless statistics and the DTS:X flags, and exactly
 the warnings "findings" and the infos "info_findings" list.
 
 Needs curl, ffprobe and mediainfo. Usage:
@@ -53,7 +53,7 @@ def normalized(speakers):
 
 def tool_problems(path, sample):
     problems = []
-    probe = json.loads(subprocess.run(["ffprobe", "-v", "error", "-f", "dts", "-select_streams", "a:0", "-show_entries",
+    probe = json.loads(subprocess.run(["ffprobe", "-v", "error", *(["-f", "dts"] if sample["format"] == "DTS" else []), "-select_streams", "a:0", "-show_entries",
                                        "stream=codec_name,profile,sample_rate,channels,channel_layout,bits_per_raw_sample", "-of", "json", str(path)],
                                       capture_output=True, text=True, check=True).stdout)["streams"][0]
     expected = sample["ffprobe"]
@@ -66,7 +66,7 @@ def tool_problems(path, sample):
     known = channel_layouts.FFMPEG.get(probe.get("channel_layout"))
     if known is None or normalized(known) != normalized(sample["layout"]):
         problems.append(f"ffprobe's channel layout {probe.get('channel_layout')} does not feed the manifest's speakers {sample['layout']}")
-    if int(probe.get("bits_per_raw_sample", 0)) != sample["storage_width"]:
+    if "storage_width" in sample and int(probe.get("bits_per_raw_sample", 0)) != sample["storage_width"]:
         problems.append(f"ffprobe's bits per raw sample {probe.get('bits_per_raw_sample')} is not the storage width {sample['storage_width']}")
     info = mi.read_or_problem(path, problems, full=True)
     if info is None:
@@ -82,6 +82,18 @@ def statistic(report, name):
     return next((n["value"] for n in mi.walk(report["root"]) if n["name"] == name and n.get("kind") != "Frame"), None)
 
 
+def lossless_problems(report, sample):
+    problems = []
+    for name, expected in (("Lossless Channel Sets", sample["channel_sets"]), ("Lossless Channels", sample["channels"]), ("Lossless Sample Rate", sample["sample_rate"]),
+                           ("Lossless Source PCM Resolution", sample["bits_per_sample"]), ("Lossless Storage Bit Width", sample["storage_width"])):
+        if statistic(report, name) != expected:
+            problems.append(f"the analyzer's {name} is {statistic(report, name)}, the manifest {expected}")
+    for name in ("HasDtsX", "HasDtsXImax"):
+        if statistic(report, name) is not sample["has_dts_x"]:
+            problems.append(f"the analyzer's {name} is {statistic(report, name)}, the manifest {sample['has_dts_x']}")
+    return problems
+
+
 def analyzer_problems(analyzer, path, sample):
     report = json.loads(subprocess.run([analyzer, "--ndjson", "--hide", "frames", str(path)], capture_output=True, text=True, check=True).stdout)
     problems = []
@@ -94,13 +106,8 @@ def analyzer_problems(analyzer, path, sample):
                           ("bitsPerSample", sample["bits_per_sample"])):
         if stream.get(key) != expected:
             problems.append(f"the analyzer's {key} is {stream.get(key)}, the manifest {expected}")
-    for name, expected in (("Lossless Channel Sets", sample["channel_sets"]), ("Lossless Channels", sample["channels"]), ("Lossless Sample Rate", sample["sample_rate"]),
-                           ("Lossless Source PCM Resolution", sample["bits_per_sample"]), ("Lossless Storage Bit Width", sample["storage_width"])):
-        if statistic(report, name) != expected:
-            problems.append(f"the analyzer's {name} is {statistic(report, name)}, the manifest {expected}")
-    for name in ("HasDtsX", "HasDtsXImax"):
-        if statistic(report, name) is not sample["has_dts_x"]:
-            problems.append(f"the analyzer's {name} is {statistic(report, name)}, the manifest {sample['has_dts_x']}")
+    if "channel_sets" in sample:
+        problems += lossless_problems(report, sample)
     serious = sorted({f["code"] for f in report["findings"] if f["severity"] != "Info"})
     if serious != sorted(sample["findings"]):
         problems.append(f"the analyzer reports {serious}, the manifest {sample['findings']}")
@@ -129,7 +136,7 @@ def main():
             problems += 1
             print(f"{sample['file']}: {problem}")
     what = "Analyzed" if analyzer else "Checked"
-    print(f"{what} {len(manifest['samples'])} DTS-HD Master Audio samples, {problems} problems.", file=sys.stderr)
+    print(f"{what} {len(manifest['samples'])} DTS samples, {problems} problems.", file=sys.stderr)
     sys.exit(1 if problems else 0)
 
 
