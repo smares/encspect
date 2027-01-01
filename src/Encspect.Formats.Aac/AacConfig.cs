@@ -161,7 +161,7 @@ internal sealed record AacConfig
         }
     }
 
-    // A program config element whose two channels are one channel pair element names a left and right pair for them; two single channel elements name none.
+    // A program config element whose two channels are a pair (a channel pair element or two single channel elements) names them left and right.
     private bool IsPceChannelPair => !IsUsac && ChannelConfiguration == 0
         && Layout is [Speaker.FrontLeft, Speaker.FrontRight] or [Speaker.SideLeft, Speaker.SideRight] or [Speaker.BackLeft, Speaker.BackRight];
 
