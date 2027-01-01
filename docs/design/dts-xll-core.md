@@ -90,7 +90,8 @@ For a subband with ABITS above 0, per part of the subframe (before and after a t
 ### 4. Joint intensity coding (C.3.4, D.3)
 
 - sample = clip24(R(source * factor, 17)). **[measured]**
-- factor = round(n / 15625 * 2^17), with n = 15625 * 10^((index - 64) / 40) rounded to an integer, for the 129 indexes 0 to 128. n / 15625 is the exact value behind D.3's printed digits. The half at index 24 (1562.5) goes down: n = 1562. **[measured]**
+- factor = round(n / 15625 * 2^17), with n = 15625 * 10^((index - 64) / 40) rounded to an integer, for the 129 indexes 0 to 128. D.3 prints n / 15625, from index 65 on to six significant digits only. The half at index 24 (1562.5) goes down: n = 1562. **[measured]**
+- A channel copies from the channel JOINX names whether that channel comes before or after it: after it, it copies the source's subbands as they are after prediction. **[measured]** The float decoder copies only from an earlier channel.
 - The parser lends the factor as the bits of a float today. It will lend the index, and the float decoder looks the factor up; its output does not change.
 
 ### 5. The filter bank for 32 subbands (C.3.6)
@@ -133,6 +134,7 @@ The pseudo-code of C.3.6 fixes what is computed, not how it is rounded. The stru
 - even = sum over r = 0, 2, ..., 14 of C[r][i] * D of the slot r before this one, at i;
 - odd = sum over r = 1, 3, ..., 15 of C[r][i] * E of the slot r before this one, at i;
 - output[i] = clip24(R(even, 21) + R(odd, 21)).
+- As in C.3.6, the sum `odd` of a slot is formed with the filter of the slot before it (C.3.6 carries the second half of its sums to the next slot). The two differ only where FILTS changes between frames. **[measured]**
 
 The taps are round(tap of D.8 * 2^28.5), but for 9 pairs of taps of the filter for perfect reconstruction and 2 of the other, which are one unit off. **[measured]** Neither single precision, the printed digits nor a rounding in two steps explains them. They stand in [`dts_core_tables.json`](../../scripts/fixtures/dts_core_tables.json). The sum of the two rounded halves is why the output differs from a rounded float in places.
 
@@ -174,7 +176,8 @@ Only for the record, since [refused](#refused). In its core-only output FFmpeg a
 ### Overflow
 
 - The arithmetic was compared up to full scale and beyond, clipping included.
-- **64 subbands:** where the magnitudes of a slot sum to more than 8 * 2^22, about 14 % of such slots differ from FFmpeg in some sample. Not solved. For 32 subbands no such case was found.
+- **64 subbands:** where the magnitudes of a slot sum to more than 8 * 2^22, about 14 % of such slots differ from FFmpeg in some sample. Not solved.
+- **32 subbands:** exact in random streams whose loudest slot sums to 22 * 2^22, with some samples different at 26 * 2^22 and far above. Not solved, and not flagged by the finding below: such a slot is more than 20 times the rule for a loud slot.
 - **Downmix scales below -7.5 dB** at full level: 99.85 % of the samples equal, where the scaled core passes 24 bits.
 - No real signal comes near either: a slot at that limit is four times full scale.
 - **Handling:** the samples are written. A frame with such a slot, or with a scaled core value beyond 24 bits, counts in the finding `dts.lossless-core-overflow` ([Findings](#findings)). Its samples are left out of nothing.
@@ -270,7 +273,7 @@ All in `Encspect.Formats.Dts.Decoding.Lossless`, integers only.
 
 - `dts_tables.py` also extracts D.9 (1,024 taps) and D.11 (241 and 201 entries).
 - It writes the measured constants of `dts_core_tables.json` into the generated source, whose header names their origin: measured from FFmpeg's fixed-point output as a black box.
-- `scripts/fixtures/measure_dts_core.py` measures them again: it builds the core frames, runs FFmpeg and derives the taps. `--check` compares with the committed file. It runs by hand, not in CI, since it needs many runs of FFmpeg.
+- `scripts/fixtures/measure_dts_core.py` measures them again: it builds core frames, decodes them with FFmpeg (`-core_only 1 -flags +bitexact`, no lossless extension needed) and derives the taps. `--check` compares with the committed file. It runs by hand, not in CI.
 - [`docs/development.md`](../development.md) names the table's source and check, as for the tables measured from Microsoft's decoder.
 
 ### Feeding
@@ -449,3 +452,4 @@ The lead followed the design's recommendation in all five questions (2026-12-31)
 - Core rates other than 44.1 and 48 kHz. The arithmetic does not depend on the rate.
 - An embedded downmix over a first set with least significant parts and more than one channel order in hand-built streams; the 7.1 file has both.
 - A core frame of another length than the lossless frame.
+- The LFE channel's history across frames of 256 samples, or where a frame is longer than every frame before it: there FFmpeg's output differs from the history of 7 samples above, apparently a matter of its buffers. Real streams have one frame length.

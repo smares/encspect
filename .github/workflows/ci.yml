@@ -195,6 +195,7 @@ jobs:
           python3 scripts/fixtures/windows/test_check_wma_std_variants.py
           python3 scripts/ci/test_sources_plan.py
           python3 scripts/ci/test_alac_model.py
+          python3 scripts/ci/test_dts_integer_core.py
           python3 scripts/ci/test_official_decoders.py
           python3 scripts/ci/test_compare_pcm.py
           python3 scripts/fixtures/test_crosscheck_ac3_coreaudio.py
