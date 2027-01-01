@@ -1,5 +1,5 @@
 {
- "description": "xaac-switched-random-access.m4a's access units from its unit 0 (frequency domain) on, five of them, with that unit's pre-roll rebuilt from its access units 43 (a linear prediction unit stating Previous Core 1) and 2 (a frequency domain unit; make_usac_fixtures.py --derive): the frequency domain frame ends what the first leaves unknown, so only what eSBR carries over is left out (start-up filter) and there is no finding (numbers count from 0).",
+ "description": "xaac-switched-random-access.m4a's access units from its unit 0 (frequency domain) on, five of them, with that unit's pre-roll rebuilt from its access units 43 (a linear prediction unit stating Previous Core 1) and 2 (a frequency domain unit; make_usac_fixtures.py --derive): the frequency domain frame ends what the first leaves unknown, so only what eSBR carries over is left out (start-up filter); the source's access unit 3 keeps its short_fac_flag against the window before it (numbers count from 0).",
  "encoder": {
   "command": [
    "make_usac_fixtures.py",
@@ -168,7 +168,12 @@
   "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/Sample Size": "16 bits",
   "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/DecoderSpecificInfo/AudioSpecificConfig/Audio Object Type": "42 (USAC)"
  },
- "findings": [],
+ "findings": [
+  [
+   "aac.usac-short-fac-differs",
+   "a linear prediction frame whose short_fac_flag does not match the window of the frame before"
+  ]
+ ],
  "crosscheck": {
   "ffprobe": false,
   "mp4box": true,

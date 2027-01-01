@@ -4,13 +4,13 @@ Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. A new fix
 
 Inputs the fuzzer (`tests/Encspect.Fuzz`) once failed on, kept as regression inputs of `FuzzRegressionTests`; the name starts with the format. Covers several formats and has no manifests.
 
-- Fixtures: 106.
+- Fixtures: 107.
 - With a manifest: 0, of which without a description: 0.
-- Without a manifest: 106.
+- Without a manifest: 107.
 
 Back to the [index of the folders](../README.md).
 
-## Files without a manifest (106)
+## Files without a manifest (107)
 
 - [`aac-eld-mps-header-with-a-channel-pair.bin`](aac-eld-mps-header-with-a-channel-pair.bin): Raw bytes; no manifest.
 - [`aac-eld-sbr-border-beyond-slots.bin`](aac-eld-sbr-border-beyond-slots.bin): Raw bytes; no manifest.
@@ -98,6 +98,7 @@ Back to the [index of the folders](../README.md).
 - [`truehd-search-for-a-sync-word-behind-the-unit.bin`](truehd-search-for-a-sync-word-behind-the-unit.bin): Raw bytes; no manifest.
 - [`truehd-substream-count-above-four.bin`](truehd-substream-count-above-four.bin): Raw bytes; no manifest.
 - [`usac-empty-access-unit.bin`](usac-empty-access-unit.bin): Raw bytes; no manifest.
+- [`usac-finding-past-the-node-the-tree-ends-at.bin`](usac-finding-past-the-node-the-tree-ends-at.bin): Raw bytes; no manifest.
 - [`usac-preroll-position-node.bin`](usac-preroll-position-node.bin): Raw bytes; no manifest.
 - [`vorbis-partitions-without-books-255-channels.bin`](vorbis-partitions-without-books-255-channels.bin): Raw bytes; no manifest.
 - [`vorbis-residue-book-without-dimensions.bin`](vorbis-residue-book-without-dimensions.bin): Raw bytes; no manifest.
