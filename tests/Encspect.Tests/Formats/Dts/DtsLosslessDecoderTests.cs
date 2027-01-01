@@ -307,6 +307,35 @@ public class DtsLosslessDecoderTests
         Assert.Empty(wrong);
     }
 
+    // No checksum covers the core that channels are built on, so a verdict of such a stream says that it is not about all of the audio.
+    [Fact]
+    public void AStreamBuiltOnTheCoreSaysSoInItsVerdict()
+    {
+        (Report report, _) = Decode("dts/xll-coded/core-residual-band-crc.dts");
+
+        ChecksumTally[] partial = [.. Assert.Single(report.Streams).Verification!.Checksums.Where(c => c.PartialReason is not null)];
+        Assert.NotEmpty(partial);
+        Assert.All(partial, c => Assert.Contains("built on the DTS core", c.PartialReason, StringComparison.Ordinal));
+        Assert.Null(Assert.Single(report.Streams).Verification!.IsVerified);
+    }
+
+    // A stream whose first bytes are no audio starts a session after a loss: every sample is written, and those the core's history reaches into are left out of the
+    // measurements as following a gap.
+    [Fact]
+    public void ASessionThatStartsAfterALossWritesEverySample()
+    {
+        const string name = "dts/xll-coded/core-residual-long.dts";
+        byte[] data = [.. Enumerable.Repeat((byte)0x55, 100), .. File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, name))];
+
+        (Report report, _) = Decode(name, data);
+
+        StreamInfo stream = Assert.Single(report.Streams);
+        Assert.Equal(stream.Samples, stream.Verification!.DecodedSamples);
+        StreamMeasurements m = stream.Measurements!;
+        Assert.Equal((m.WithheldSamples, m.WithheldSamples), (m.WithheldByReason.AfterGap, m.LeadingWithheldSamples));
+        Assert.True(m.WithheldSamples > 0);
+    }
+
     // Where the extension substreams of a stream of these start.
     private static int[] Units(byte[] data) => [.. Enumerable.Range(0, data.Length - 3).Where(i => data.AsSpan(i, 4).SequenceEqual(new byte[] { 0x64, 0x58, 0x20, 0x25 }))];
 

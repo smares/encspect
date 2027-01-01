@@ -323,6 +323,23 @@ public partial class MeasuredBoundTests(ITestOutputHelper output)
         Assert.True(outcome.LeftOut > 0, "no sample was left out");
     }
 
+    // A lost core frame followed by units whose lossless headers cannot be read: those give the core's state only, and what the loss leaves in doubt is still left out
+    // behind them.
+    [Theory]
+    [InlineData("dts/xll-coded/core-residual-long-96k.dts", 5, 2)]
+    [InlineData("dts/xll-coded/core-residual-long-96k.dts", 6, 1)]
+    [InlineData("dts/xll-coded/core-residual-long.dts", 6, 1)]
+    [InlineData("dts/xll-coded/core-residual-long.dts", 10, 1)]
+    public void WhatIsMeasuredAfterALostCoreFrameAndUnreadLosslessHeadersIsTheUndamagedDecode(string file, int unit, int unread)
+    {
+        string path = Path.Combine(Fixtures.FixtureDirectory, file);
+        var bench = new DamageBench(path, File.ReadAllBytes(path), "dts-xll") { Spoiled = [.. Enumerable.Range(unit + 1, unread)], SpoiledAt = [0x41, 0xA2, 0x95, 0x47] };
+
+        DamageOutcome outcome = bench.Apply(new Damage(DamageKind.LostUnit, unit, 0));
+
+        Assert.Equal((0.0, 0L), (outcome.LargestInStep, outcome.Uncompared));
+    }
+
     // A file whose start is cut off, inside a frame or at its end, with bytes that are no audio before the rest: the stream starts late, and what is measured is still the undamaged decode's.
     // Formats whose decoding starts from a header at the file's start (Musepack, TTA, ADIF and the like) cannot start late.
     [Theory]
