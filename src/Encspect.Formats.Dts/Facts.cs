@@ -213,6 +213,14 @@ internal sealed class AssetFacts
     // The core component of the asset's core frame, read like a core frame: its header, if the core is in the substream.
     public CoreHeader? Core { get; set; }
 
+    // nuInitLLDecDlyFrames and nuExSSXLLSyncOffset of the lossless component (7.5.3.4), 0 where the descriptor states none.
+    public int XllDelay { get; set; }
+
+    public int XllSyncOffset { get; set; }
+
+    // nVersion + 1 of the lossless common header, 0 before it is read (8.3.1).
+    public int XllVersion { get; set; }
+
     // XLL's common header: samples per frame of the first frequency band, or 0.
     public int XllSamples { get; set; }
 
@@ -241,7 +249,22 @@ internal sealed class AssetFacts
 }
 
 // One channel set of the lossless extension (8.3.2, Table 8-4).
-internal sealed record XllSetFacts(int Channels, int Resolution, int StorageWidth, int SampleRate, int FrequencyBands, uint ChannelMask, bool HasChannelMask, bool IsPrimary, XllBandParameters? Parameters = null);
+internal sealed record XllSetFacts(int Channels, int Resolution, int StorageWidth, int SampleRate, int FrequencyBands, uint ChannelMask, bool HasChannelMask, bool IsPrimary, XllBandParameters? Parameters = null)
+{
+    // nResidualChEncode: bit c set where channel c is coded as the original audio, clear where it is coded against the lossy core.
+    public uint Residual { get; init; }
+
+    public bool IsDownmixEmbedded { get; init; }
+
+    public bool HasInterpolation { get; init; }
+
+    public int Replacement { get; init; }
+
+    // Each channel is a loudspeaker feed (bOne2OneMapChannels2Speakers).
+    public bool IsLoudspeaker { get; init; } = true;
+
+    public bool HasMappingCoefficients { get; init; }
+}
 
 internal enum XllExtension : byte
 {

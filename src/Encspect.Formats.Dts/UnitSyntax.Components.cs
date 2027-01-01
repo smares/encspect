@@ -417,14 +417,16 @@ internal sealed partial class UnitSyntax
         }, Topics.Crc);
         bool scalable = Flag("HasScalableLsbs", Explain.XllScalable, Topics.Lossless);
         int maskBits = Num("Channel Mask Bits", 5, Explain.XllMaskBits, Topics.Lossless, "bits", 1) + 1;
+        int fixedWidth = 0;
         if (scalable)
         {
-            Num("Fixed LSB Width", 4, Explain.XllLsbWidth, Topics.Lossless, "bits");
+            fixedWidth = Num("Fixed LSB Width", 4, Explain.XllLsbWidth, Topics.Lossless, "bits");
         }
 
         bool isHeaderSound = ReadHeaderCrc(at, headerSize, "XLL", Explain.XllCrc, "The lossless extension's header CRC-16 (8.3.1) fails");
 
         int bands = asset.MaxSampleRate > 192000 ? 4 : asset.MaxSampleRate > 96000 ? 2 : 1;
+        asset.XllVersion = version;
         asset.XllSamples = (1 << segmentsLog) * (1 << samplesLog) * bands;
         if (version > 1)
         {
@@ -434,6 +436,6 @@ internal sealed partial class UnitSyntax
         }
 
         bool refused = IsXllCommonRefused(sets, frameSize, segmentsLog, samplesLog);
-        ReadXllFrame(at, endBit, asset, headerSize, new XllCommon(sets, frameSize, segmentsLog, samplesLog, segmentBits, bandCrc, scalable, maskBits, frameSizeStart, frameSizeEnd, isHeaderSound, refused));
+        ReadXllFrame(at, endBit, asset, headerSize, new XllCommon(sets, frameSize, segmentsLog, samplesLog, segmentBits, bandCrc, scalable, maskBits, frameSizeStart, frameSizeEnd, isHeaderSound, refused, fixedWidth));
     }
 }
