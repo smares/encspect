@@ -34,7 +34,7 @@ The main window lists a folder's files on the right, with these columns:
 
 - **Sorting and selection:**
   - Shift+click for a second sort column is not offered: one column sorts at a time.
-  - Columns keep their order; a Columns window that sets the order and the visible columns is planned (see the [plan](plan.md)).
+  - Columns keep their order; a Columns window that sets the order and the visible columns is planned (see the [plan](plan.md) and the [design](design/file-list-columns.md)).
   - A click on a header sorts by its column, ascending and then descending; an arrow on the header shows the direction. Ctrl+click (Cmd+click on macOS) clears the sort. Each column sorts by the figure behind its text, so durations and bitrates sort as numbers; text sorts by ordinal comparison, and equal figures stay in the order of the files' paths.
   - One row is selected at a time. Page Up and Page Down move the selection by a page; Up, Down, Home and End move it by a row or to an end; Enter opens the file.
 

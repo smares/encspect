@@ -203,6 +203,7 @@ The details of the plan's items that are not formats and have no design of their
 
 ### Columns the user chooses
 
+- **Design:** [file-list-columns.md](../design/file-list-columns.md).
 - **What:** which columns the GUI's file list shows, with a set per format and the fields the formats share (0.7, a design first).
 - **Merged tag columns:** an "Artist" from ID3v1, ID3v2, APEv2, Vorbis comments or MP4 metadata, whichever the file holds, with a rule for tags that disagree.
 - **The CSV export:** what it does with the chosen columns.
