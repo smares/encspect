@@ -321,6 +321,20 @@
                   "length": 19768
                 },
                 {
+                  "name": "Core Bitrate",
+                  "value": 219,
+                  "unit": "kbps",
+                  "offset": 0,
+                  "length": 19768
+                },
+                {
+                  "name": "Lossless Bitrate",
+                  "value": 2252,
+                  "unit": "kbps",
+                  "offset": 0,
+                  "length": 19768
+                },
+                {
                   "name": "Predictor Types",
                   "value": 12,
                   "unit": "channels",
@@ -15507,6 +15521,42 @@
             ],
             "values": [
               2471
+            ]
+          },
+          {
+            "name": "Core Bitrate",
+            "unit": "kbps",
+            "axis": "frameOffset",
+            "concept": "bitDistribution",
+            "quantity": "Core Bitrate",
+            "x": [
+              0,
+              3308,
+              6616,
+              9912,
+              13208,
+              16500
+            ],
+            "values": [
+              228,
+              228,
+              219,
+              219,
+              219,
+              201
+            ]
+          },
+          {
+            "name": "Core Bitrate Over Time",
+            "unit": "kbps",
+            "axis": "seconds",
+            "concept": "bitDistribution",
+            "quantity": "Core Bitrate",
+            "x": [
+              0
+            ],
+            "values": [
+              219
             ]
           },
           {

@@ -1,3 +1,4 @@
+using System.Globalization;
 using Encspect.Core;
 
 namespace Encspect.Tests.Formats.Dts;
@@ -88,6 +89,19 @@ public class DtsLosslessFigureTests
         double expected = stream.AverageBitrate!.Value * 1000 * 100 / (stream.SampleRate * stream.Channels * stream.BitsPerSample!.Value);
         Assert.Equal($"{expected:F1} %", Field(report, "Compression Ratio/Overall"));
         Assert.Equal(3, stream.Series.Single(s => s.Name == "Compression Ratio").Values.Length);
+    }
+
+    [Fact]
+    public void TheCoreAndTheLosslessPartAddUpToTheBitrate()
+    {
+        Report report = Open("core-residual");
+        StreamInfo stream = Assert.Single(report.Streams);
+        double core = double.Parse(Field(report, "Core Bitrate").Split(' ')[0], CultureInfo.InvariantCulture);
+        double lossless = double.Parse(Field(report, "Lossless Bitrate").Split(' ')[0], CultureInfo.InvariantCulture);
+        Assert.Equal(stream.AverageBitrate!.Value, core + lossless, 0.11);
+        Assert.Equal(3, stream.Series.Single(s => s.Name == "Core Bitrate").Values.Length);
+        // A stream without a core has neither.
+        Assert.Equal("(missing)", Field(Open("rice"), "Core Bitrate"));
     }
 
     [Fact]

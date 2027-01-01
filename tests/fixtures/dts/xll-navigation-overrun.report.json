@@ -294,6 +294,20 @@
                   "length": 1332
                 },
                 {
+                  "name": "Core Bitrate",
+                  "value": 384,
+                  "unit": "kbps",
+                  "offset": 0,
+                  "length": 1332
+                },
+                {
+                  "name": "Lossless Bitrate",
+                  "value": 115.5,
+                  "unit": "kbps",
+                  "offset": 0,
+                  "length": 1332
+                },
+                {
                   "name": "Compression Ratio",
                   "offset": 0,
                   "length": 1332,
@@ -4929,6 +4943,34 @@
             ],
             "values": [
               500
+            ]
+          },
+          {
+            "name": "Core Bitrate",
+            "unit": "kbps",
+            "axis": "frameOffset",
+            "concept": "bitDistribution",
+            "quantity": "Core Bitrate",
+            "x": [
+              0,
+              666
+            ],
+            "values": [
+              384,
+              384
+            ]
+          },
+          {
+            "name": "Core Bitrate Over Time",
+            "unit": "kbps",
+            "axis": "seconds",
+            "concept": "bitDistribution",
+            "quantity": "Core Bitrate",
+            "x": [
+              0
+            ],
+            "values": [
+              384
             ]
           },
           {

@@ -65,6 +65,14 @@
     {"scope": "node", "parent": ["STRMDATA", "DTS", "Statistics", "Residual Coding"], "name": "Hybrid Rice"},
     {"scope": "node", "parent": ["STRMDATA", "DTS", "Statistics", "Residual Coding"], "name": "Linear"},
     {"scope": "node", "parent": ["STRMDATA", "DTS", "Statistics", "Residual Coding"], "name": "Rice"},
-    {"scope": "node", "parent": ["STRMDATA", "DTS", "Statistics"], "name": "Segments per Frame"}
+    {"scope": "node", "parent": ["STRMDATA", "DTS", "Statistics"], "name": "Segments per Frame"},
+    {"scope": "node", "parent": ["DTS", "Statistics"], "name": "Core Bitrate"},
+    {"scope": "node", "parent": ["DTS", "Statistics"], "name": "Lossless Bitrate"},
+    {"scope": "node", "parent": ["MP4", "mdat", "Track 1 Samples", "DTS", "Statistics"], "name": "Core Bitrate"},
+    {"scope": "node", "parent": ["MP4", "mdat", "Track 1 Samples", "DTS", "Statistics"], "name": "Lossless Bitrate"},
+    {"scope": "node", "parent": ["STRMDATA", "DTS", "Statistics"], "name": "Core Bitrate"},
+    {"scope": "node", "parent": ["STRMDATA", "DTS", "Statistics"], "name": "Lossless Bitrate"},
+    {"scope": "stream", "array": "series", "name": "Core Bitrate"},
+    {"scope": "stream", "array": "series", "name": "Core Bitrate Over Time"}
   ]
 }
