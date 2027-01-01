@@ -226,15 +226,14 @@
  },
  "findings": [],
  "crosscheck": {
-  "ffprobe": true,
+  "ffprobe": false,
   "mp4box": false,
-  "faad": {
-   "label": "LC AAC",
-   "channels": 0,
-   "rate": 44100
-  },
+  "faad": null,
   "skip": {
-   "mp4box": "MP4Box 2.2 reports \"not enough bytes in box chnl\" and skips the box (observed), so its box list lacks it."
+   "faad": "faad 2.11.2 prints nothing for this 6.1 program config element (observed as a black box).",
+   "faad_trace": "faad 2.11.2 prints nothing for this 6.1 program config element (observed as a black box).",
+   "mp4box": "MP4Box 2.2 reports \"not enough bytes in box chnl\" and skips the box (observed), so its box list lacks it.",
+   "ffprobe": "FFmpeg 8.0.1 does not open the file (\"error reading header\"); 6.1.1 does."
   }
  }
 }

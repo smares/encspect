@@ -228,10 +228,10 @@
  "crosscheck": {
   "ffprobe": true,
   "mp4box": true,
-  "faad": {
-   "label": "LC AAC",
-   "channels": 0,
-   "rate": 44100
+  "faad": null,
+  "skip": {
+   "faad": "faad 2.11.2 prints nothing for this 6.1 program config element (observed as a black box).",
+   "faad_trace": "faad 2.11.2 prints nothing for this 6.1 program config element (observed as a black box)."
   }
  }
 }

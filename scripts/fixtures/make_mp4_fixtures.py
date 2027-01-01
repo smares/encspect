@@ -132,6 +132,10 @@ def plain(name, description, config, layout, codec, rate, channels, mode, sample
     return name, data, manifest
 
 
+FAAD_PCE_6_1 = {"faad": "faad 2.11.2 prints nothing for this 6.1 program config element (observed as a black box).",
+                "faad_trace": "faad 2.11.2 prints nothing for this 6.1 program config element (observed as a black box)."}
+
+
 def with_layout(layout, fixture):
     """A fixture of plain() whose stream names other speakers than its layout name does."""
     fixture[2]["streams"][0]["channel_layout"] = layout
@@ -243,11 +247,12 @@ def channel_layouts():
         *[with_layout(FFPROBE_6_1, plain(f"{kind}-pce-6-1", "AAC LC 6.1 whose program config element holds the surround pair in the back list, so that the pair is back left and back right, "
                 f"with {box_text}, which names the pair beside the back center side left and side right: with a back center and one pair, both are the same pair, and no "
                 "finding follows.", asc(2, 44100, 0, pce=pce_6_1), "6.1", lc, 44100, 7, "6.1", samples=units("6.1", 20), findings=[], extra=[box],
-                fields={path: AAC_6_1, ASC + "/Program Config Element": "7 channels"}, faad="LC AAC", faad_channels=0, skip=skip))
+                fields={path: AAC_6_1, ASC + "/Program Config Element": "7 channels"}, skip={**FAAD_PCE_6_1, **skip}))
           for kind, box_text, box, path, skip in (
-              ("chan", "a chan atom of Core Audio's tag AAC_6_1", chan(TAG_AAC_6_1), CHAN, None),
+              ("chan", "a chan atom of Core Audio's tag AAC_6_1", chan(TAG_AAC_6_1), CHAN, {}),
               ("chnl", "a chnl box of ISO/IEC 23091-3's ChannelConfiguration 11", chnl(defined=11), CHNL,
-               {"mp4box": "MP4Box 2.2 reports \"not enough bytes in box chnl\" and skips the box (observed), so its box list lacks it."}))],
+               {"mp4box": "MP4Box 2.2 reports \"not enough bytes in box chnl\" and skips the box (observed), so its box list lacks it.",
+               "ffprobe": "FFmpeg 8.0.1 does not open the file (\"error reading header\"); 6.1.1 does."}))],
         plain("chnl-defined", "AAC LC 5.1 with a chnl box that gives ISO/IEC 23091-3's ChannelConfiguration 6 (C L R Ls Rs LFE) and omits "
               "no channel.", five, "5.1", lc, 48000, 6, "5.1", samples=units("5.1", 20), findings=[], extra=[chnl(defined=6)],
               fields={CHNL: AAC_5_1, CHNL + "/Defined Layout": "6 (" + AAC_5_1 + ")", CHNL + "/Omitted Channels": "0x0000000000000000"},
