@@ -71,6 +71,13 @@ internal sealed partial class FileReader
         }
 
         Add(TagFieldKind.Title, track, "TITLE");
+        // FFmpeg's muxer writes a stream's title as the track's Name, which is the file's title where no other is given and the track is all it holds.
+        if (!track.Any(t => t.Name == "TITLE") && segment.Title is null && !segment.Tracks.Any(t => t.HasVideo)
+            && segment.Tracks.Where(t => t.IsAudio).ToList() is [{ Name: { Length: > 0 } name, NameNode: { } nameNode }])
+        {
+            _context.AddTagField(TagFieldKind.Title, name, Carrier, nameNode);
+        }
+
         // A title at the album's level that repeats the Segment's is the track's, from a writer that states no levels.
         Add(TagFieldKind.Album, [.. album.Where(t => t.Name != "TITLE" || t.Text != segment.Title)], "TITLE", "ALBUM");
         Add(TagFieldKind.Album, track, "ALBUM");
@@ -207,7 +214,7 @@ internal sealed partial class FileReader
         }
 
         // Which track is the only audio one is known once the whole Segment is read, so a Tag about tracks is held with their UIDs. One that states
-        // no level is about its track: ffmpeg's muxer writes a stream's title and artist so.
+        // no level is about its track: ffmpeg's muxer writes a stream's artist so.
         ulong[] about = tag.IsForAllTracks ? [] : [.. tag.Tracks];
         ulong level = about.Length > 0 && !tag.HasTargetType ? 30 : tag.TargetType;
         foreach (SimpleTagValues simple in tag.Simple)

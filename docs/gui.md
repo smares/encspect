@@ -80,8 +80,8 @@ Each column shows one value over all of a file's tags.
   - APEv1 and APEv2 items of those names, Vorbis comments, MP4's iTunes items, ASF's description and attributes;
   - Matroska's Tags about the whole file or about its only audio track, with the segment's title;
   - a WAV file's INFO list (name, artist, product, genre, ITRK or IPRT, and creation date), AIFF's name and author chunks, and the extended title, artist and album of Lyrics3 v2.
-  - Not read: an Enhanced TAG, MP4 metadata inside a track, Lyrics3 v2's author field (AUT names the author of the lyrics or of the music), a tag or metadata of one track or chapter only, and an APE item that is not text.
-- **Matroska:** a Tag at the track's level states the track's fields; one at the album's level (which a Tag without a level has) states the album's, so a title there is the album. Where no Tag states the track's level, the artist and part number of the album's level are the track's.
+  - Not read: an Enhanced TAG, MP4 metadata inside a track, Lyrics3 v2's author field (AUT names the author of the lyrics or of the music), a tag or metadata of one track among several or of a chapter only, and an APE item that is not text.
+- **Matroska:** a Tag at the track's level states the track's fields; one at the album's level (which a Tag without a level has, unless it names a track, which counts as the track's level) states the album's, so a title there is the album. Where no Tag states the track's level, the artist and part number of the album's level are the track's.
 - **Which tag's value shows,** the first that has the field:
   1. the format's own metadata (a Vorbis comment, MP4, ASF, Matroska, and APEv2 in Monkey's Audio, Musepack, WavPack, OptimFROG and TAK);
   2. ID3v2;
@@ -94,12 +94,16 @@ Each column shows one value over all of a file's tags.
 - **Values that are the same:**
   - they differ only in spaces (leading, trailing or repeated), in characters nobody sees (zero width), or in typographic quotes, dashes and the ellipsis against what a keyboard types for them;
   - an ID3v1 title, artist or album that fills its 30 characters (or all but the last) and is the start of the other value;
-  - in ID3v1, RIFF INFO, AIFF's text chunks and Lyrics3 v2, which hold one byte a character in a code page they do not state: "?" or a character of that code page where the other tag has a character beyond ASCII (ID3v1, RIFF INFO and AIFF text are read as UTF-8 where they are that, else as Windows-1252);
+  - in ID3v1, RIFF INFO, AIFF's text chunks and Lyrics3 v2, which hold one byte a character in a code page they do not state: "?" where the other tag has a character beyond ASCII, or a character of Windows-1252 where the other tag has one that it does not, which is how a value in another code page reads (ID3v1, RIFF INFO and AIFF text are read as UTF-8 where they are that, else as Windows-1252). AIFF's text chunks may stand with any character beyond ASCII, since a Mac writes MacRoman there;
+  - in ID3v1, an ASCII letter for the Latin Extended-A letter it is the base of, since LAME drops such an accent ("Dvořák" and "Dvorák"); "oe" for "œ" and "EUR" for "€" stay differences;
   - a year and a date of that year ("2004", "2004-05-17" and "20040517"), or a date and a longer form of it; one tag that has both shows the date once;
   - a track or disc with and without its total or leading zeros ("3", "03", "3/12" and "3/0"); two different totals differ;
-  - for artist, album artist and composer, "/" and ";" as the same separator, and a list and its first entry where ";" (or a value of its own) ends that entry ("Alpha; Beta" and "Alpha", but not "AC/DC" and "AC").
+  - for artist, album artist and composer, "/" and ";" as the same separator, and a list and its first entry where ";" (or a value of its own) ends that entry ("Alpha; Beta" and "Alpha", with the first entry compared as any other value, but not "AC/DC" and "AC").
   - A genre number is shown as its name.
-- **Not the same:** one letter stored in two Unicode forms (as one character, or as the letter and its accent), a letter written without its accent, and a code page with two bytes a character.
+- **Not the same:** one letter stored in two Unicode forms (as one character, or as the letter and its accent), a letter written without its accent (but as above in ID3v1), and a code page with two bytes a character.
+- **Title in Matroska:** where no Tag and no Segment Title gives one, and the file holds one audio track and no video, the track's name is the title (FFmpeg's muxer writes a stream's title there).
+- **Year in WMA:** the attribute `WM/Year`, or `date`, which FFmpeg writes.
+- **Shows nothing:** FFmpeg's .mov files, and MP4 written with `use_metadata_tags`: only iTunes metadata items are read.
 - **Text from a tag** is shown as one line: control characters and line breaks become spaces, the characters that override the direction of text are removed (right-to-left text itself is kept), and a value past 256 characters is cut and ends with "…". A field keeps at most 64 values of one tag.
 - **Exported,** the columns hold the value shown, without "≠"; Tag Differences says which fields differ.
 
