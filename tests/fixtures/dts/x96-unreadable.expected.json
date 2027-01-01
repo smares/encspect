@@ -1,0 +1,75 @@
+{
+ "description": "Eight frames of x96-tones, the fourth with subframes of X96 that do not end with the word 0xFFFF: that frame is decoded from its core and left out of the measurements.",
+ "length": 5856,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   732
+  ],
+  [
+   732,
+   732
+  ],
+  [
+   1464,
+   732
+  ],
+  [
+   2196,
+   732
+  ],
+  [
+   2928,
+   732
+  ],
+  [
+   3660,
+   732
+  ],
+  [
+   4392,
+   732
+  ],
+  [
+   5124,
+   732
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS 96/24",
+   "sample_rate": 96000,
+   "channels": 6,
+   "channel_mode": "3/2",
+   "channel_layout": [
+    "front center",
+    "front left",
+    "front right",
+    "back left",
+    "back right",
+    "LFE"
+   ],
+   "samples": 16384,
+   "is_vbr": false
+  }
+ ],
+ "fields": {},
+ "findings": [
+  [
+   "dts.subframe-sync",
+   "X96 subframe 1"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": false,
+  "decode": false,
+  "libdca": false,
+  "skip": {
+   "ffprobe": "ffmpeg and libdca treat a damaged X96 extension differently.",
+   "decode": "ffmpeg and libdca treat a damaged X96 extension differently.",
+   "libdca": "ffmpeg and libdca treat a damaged X96 extension differently."
+  }
+ }
+}

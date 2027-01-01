@@ -6,8 +6,8 @@ DTS and DTS-HD files.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_dts_fixtures.py`, `dts_lossless_fixtures.py`, `dts_xll_fixtures.py`, `dts_xll_encoder.py`, `make_external_dts_fixtures.py`.
 
-- Fixtures: 273.
-- With a manifest: 273, of which without a description: 0.
+- Fixtures: 278.
+- With a manifest: 278, of which without a description: 0.
 - Without a manifest: 0.
 
 Subfolders: [`xll-coded`](xll-coded/README.md).
@@ -38,7 +38,7 @@ Back to the [index of the folders](../README.md).
   - Encoded by ffmpeg's dca encoder from 2 channels at 44100 Hz and 256kbit/s.
   - Alongside: [manifest](external-ffmpeg-stereo-44k-256k.expected.json), [report](external-ffmpeg-stereo-44k-256k.report.json), [decode golden](external-ffmpeg-stereo-44k-256k.decode.json).
 
-## Origin not recorded (266)
+## Origin not recorded (271)
 
 - [`14be-extension-missing.dts`](14be-extension-missing.dts): DTS; origin not recorded.
   - Four stereo core frames whose header says an XCh extension follows, with no sync word where its size would put it, written in 14-bit words, big endian.
@@ -519,7 +519,22 @@ Back to the [index of the folders](../README.md).
   - Alongside: [manifest](user-defined-arrangement.expected.json), [report](user-defined-arrangement.report.json).
 - [`x96.dts`](x96.dts): DTS; origin not recorded.
   - Four 3/2 core frames with an X96 extension, which doubles the sampling frequency to 96 kHz.
-  - Alongside: [manifest](x96.expected.json), [report](x96.report.json).
+  - Alongside: [manifest](x96.expected.json), [report](x96.report.json), [decode golden](x96.decode.json).
+- [`x96-coded.dts`](x96-coded.dts): DTS; origin not recorded.
+  - Twelve 3/2 core frames with an LFE channel and X96 with content: every coding of a subband (Huffman codes, block codes, linear samples, vectors and noise), subband prediction and joint intensity coding, from subband 27, with subframes of two and one subsubframes.
+  - Alongside: [manifest](x96-coded.expected.json), [report](x96-coded.report.json), [decode golden](x96-coded.decode.json).
+- [`x96-coded-highres.dts`](x96-coded-highres.dts): DTS; origin not recorded.
+  - Eight 3/2 core frames with X96 of REVNO 8, which starts at subband 32, with the 33-level bit allocation, a synchronization word after every subsubframe, subframes of four and three subsubframes and the remaining bit allocation books.
+  - Alongside: [manifest](x96-coded-highres.expected.json), [report](x96-coded-highres.report.json), [decode golden](x96-coded-highres.decode.json).
+- [`x96-lost-frame.dts`](x96-lost-frame.dts): DTS; origin not recorded.
+  - Eight frames of x96-tones, the first and the fifth with a damaged X96 sync word: one 96 kHz stream, whose two frames are decoded from their core.
+  - Alongside: [manifest](x96-lost-frame.expected.json), [report](x96-lost-frame.report.json), [decode golden](x96-lost-frame.decode.json).
+- [`x96-tones.dts`](x96-tones.dts): DTS; origin not recorded.
+  - Six 3/2 core frames with an LFE channel and X96: each primary channel has one tone below 24 kHz in the core's subbands and one above it in X96's subbands 34, 36, 38, 40 and 42.
+  - Alongside: [manifest](x96-tones.expected.json), [report](x96-tones.report.json), [decode golden](x96-tones.decode.json).
+- [`x96-unreadable.dts`](x96-unreadable.dts): DTS; origin not recorded.
+  - Eight frames of x96-tones, the fourth with subframes of X96 that do not end with the word 0xFFFF: that frame is decoded from its core and left out of the measurements.
+  - Alongside: [manifest](x96-unreadable.expected.json), [report](x96-unreadable.report.json), [decode golden](x96-unreadable.decode.json).
 - [`xbr-bad-crc.dts`](xbr-bad-crc.dts): DTS; origin not recorded.
   - Three units whose extension substream has an XBR component with a frame header CRC-16 that fails.
   - Alongside: [manifest](xbr-bad-crc.expected.json), [report](xbr-bad-crc.report.json).

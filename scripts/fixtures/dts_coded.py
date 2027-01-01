@@ -262,3 +262,107 @@ def write_subframes(bits, p, nch, subs, vqsub, joinx, bhuff, shuff, thuff, sel, 
         facts.subbands = max(facts.subbands, highest)
         facts.transient_mask.append(any(t > 0 for row in tmode for t in row))
     return facts
+
+
+# X96 (6.2.4, Tables 6-4, 6-9 and 6-10): its 64 subbands in the core's subframes. The header h holds start (nSBS96), end (one past the last subband of each channel), joinx, shuff, bhuff, sel
+# (per channel the SEL96 of ABITS96 - 1) and highres. A subframe is a list of one dict per channel whose keys are subband numbers: "abits", "scale" (the scale factor index), "pvq" (a
+# predicted subband), "vq" (a list of 10-bit indexes), "samples" (8 values for each subsubframe), "join" (the joint scale factor index) and the channel's "join_shuff".
+
+
+def x96_rows(rng, h, ssc, adpcm=True, scale_range=(5, 30)):
+    """One subframe of X96 with content of every coding from the generator."""
+    rows = []
+    for ch, end in enumerate(h["end"]):
+        row = {name: {} for name in ("abits", "scale", "pvq", "vq", "samples", "join")}
+        row["join_shuff"] = rng.randrange(7)
+        value = 0
+        for n in range(h["start"], end):
+            # Small steps, as the differences of both bit allocation books cover them.
+            value = min(15 if h["highres"] else 7, max(0, value + rng.choice([-2, -1, 0, 1, 2])))
+            row["abits"][n] = value
+            row["scale"][n] = rng.randrange(*scale_range) if value or rng.randrange(3) else 0
+            if adpcm and rng.randrange(4) == 0:
+                row["pvq"][n] = rng.randrange(4096)
+            if value == 1:
+                row["vq"][n] = [rng.randrange(1024) for _ in range((ssc + 1) // 2)]
+        source = h["joinx"][ch] - 1
+        if source >= 0:
+            for n in range(end, h["end"][source]):
+                # The linear codes (5 and 6) are read as unsigned, so their indexes are 64 and above.
+                row["join"][n] = rng.randrange(40 if row["join_shuff"] < 5 else 64, 70)
+        rows.append(row)
+    return rows
+
+
+def write_x96_subframes(bits, p, h, ssc_list, subframes, rng=None):
+    """The subframes of X96 in the core frame. Returns (the highest subband that carries something, the subbands that do, those of them that are noise)."""
+    highest, active, noise = 0, 0, 0
+    nch = len(h["end"])
+    rng = rng or random.Random(0)
+    for ssc, rows in zip(ssc_list, subframes):
+        bands = [range(h["start"], h["end"][ch]) for ch in range(nch)]
+        for ch in range(nch):
+            for n in bands[ch]:
+                bits.put(1 if n in rows[ch]["pvq"] else 0, 1)
+        for ch in range(nch):
+            for n in bands[ch]:
+                if n in rows[ch]["pvq"]:
+                    bits.put(rows[ch]["pvq"][n], 12)
+        for ch in range(nch):
+            total = 0
+            for n in bands[ch]:
+                value = rows[ch]["abits"].get(n, 0)
+                if h["bhuff"][ch] < 7:
+                    put_huffman(bits, "ABCDEFG"[h["bhuff"][ch]] + ("33" if h["highres"] else "17"), value - total)
+                    total = value
+                else:
+                    bits.put(value, 4 if h["highres"] else 3)
+        for ch in range(nch):
+            total = 0
+            for n in bands[ch]:
+                index = rows[ch]["scale"].get(n, 0)
+                if h["shuff"][ch] < 5:
+                    put_huffman(bits, SCALE_BOOKS[h["shuff"][ch]], index - total)
+                    total = index
+                else:
+                    bits.put(index, 6)
+        for ch in range(nch):
+            if h["joinx"][ch]:
+                bits.put(rows[ch]["join_shuff"], 3)
+        for ch in range(nch):
+            if h["joinx"][ch]:
+                select = rows[ch]["join_shuff"]
+                for n in range(h["end"][ch], h["end"][h["joinx"][ch] - 1]):
+                    value = rows[ch]["join"][n] - 64
+                    if select < 5:
+                        put_huffman(bits, SCALE_BOOKS[select], value)
+                    else:
+                        bits.put(value & ((1 << (select + 1)) - 1), select + 1)
+        if p.get("cpf"):
+            bits.put(0, 16)
+        for ch in range(nch):
+            for n in bands[ch]:
+                if rows[ch]["abits"].get(n, 0) == 1:
+                    for index in rows[ch]["vq"][n]:
+                        bits.put(index, 10)
+        for ssf in range(ssc):
+            for ch in range(nch):
+                for n in bands[ch]:
+                    a = rows[ch]["abits"].get(n, 0) - 1
+                    if a > 0:
+                        given = rows[ch]["samples"].get(n)
+                        fixed = list(given[8 * ssf:8 * ssf + 8]) if given else None
+                        put_samples(bits, rng, a, h["sel"][ch][a - 1] if a <= 10 else 0, None, fixed)
+            if ssf == ssc - 1 or p.get("aspf"):
+                bits.put(p.get("dsync", 0xFFFF), 16)
+        for ch in range(nch):
+            source = h["joinx"][ch] - 1
+            if source >= 0 and h["end"][source] > h["end"][ch]:
+                highest = max(highest, h["end"][source])
+            for n in bands[ch]:
+                value, scale = rows[ch]["abits"].get(n, 0), rows[ch]["scale"].get(n, 0)
+                if value or scale:
+                    highest = max(highest, n + 1)
+                    active += 1
+                    noise += 1 if value == 0 else 0
+    return highest, active, noise

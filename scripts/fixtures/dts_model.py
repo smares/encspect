@@ -18,6 +18,7 @@ rate (LBR), an extended bit rate (XBR), a 96 kHz (X96) and an extra channels (XX
 component's sync word at the place the descriptor's sizes give.
 """
 
+import random
 import dts_coded
 from mp4_boxes import Bits
 
@@ -323,9 +324,10 @@ def xch(size=None, legacy=False, subs=30, vqsub=31, p=None, ssc=None, fsize_adju
     return bytes(out)
 
 
-def x96(size=None, revno=1, p=None, ssc=None, highres=0, nch=None, fsize_adjust=0, start=27, sbe=31):
+def x96(size=None, revno=1, p=None, ssc=None, highres=0, nch=None, fsize_adjust=0, start=27, sbe=31, content=None):
     """X96 in the core (6.2.4.2 and 6.2.4.4): the frame header, then the channel set header (Table 6-4) and silent subframes: every
-    extension subband from start has bit allocation 0 (3 bits each, BHUFF96 7) and scale factor index 0 (6 bits, SHUFF96 5)."""
+    extension subband from start has bit allocation 0 (3 bits each, BHUFF96 7) and scale factor index 0 (6 bits, SHUFF96 5).
+    With content, a dict of the header (dts_coded's: end per channel, joinx, shuff, bhuff, sel) and "subframes", or a "seed" to generate them from, the subframes have content."""
     p = p or defaults()
     ssc = ssc or p["ssc"]
     nch = nch or p["nch"]
@@ -333,38 +335,44 @@ def x96(size=None, revno=1, p=None, ssc=None, highres=0, nch=None, fsize_adjust=
     bits.put(SYNC_X96, 32)
     bits.put(0, 12)
     bits.put(revno, 4)
+    h = dict(highres=highres, start=start if revno < 8 else 32, end=[sbe + 1] * nch, joinx=[0] * nch, shuff=[5] * nch, bhuff=[7] * nch,
+             sel=[[1 if n == 0 else 0 for n in range(10)] for _ in range(nch)])
+    h.update({key: value for key, value in (content or {}).items() if key in h})
     bits.put(highres, 1)
-    bits.put(start, 5)
-    for _ in range(nch):
-        bits.put(sbe, 6)
-    for _ in range(nch):
-        bits.put(0, 3)
-    for _ in range(nch):
-        bits.put(5, 3)
-    for _ in range(nch):
-        bits.put(7, 3)
+    if revno < 8:
+        bits.put(h["start"], 5)
+    for end in h["end"]:
+        bits.put(end - 1, 6)
+    for name in ("joinx", "shuff", "bhuff"):
+        for value in h[name]:
+            bits.put(value, 3)
     for n in range(6 + 4 * highres):
-        for _ in range(nch):
-            bits.put(0 if n else 1, SEL_BITS[n])
+        for ch in range(nch):
+            bits.put(h["sel"][ch][n], SEL_BITS[n])
     if p["cpf"]:
         bits.put(0, 16)
-    low = start
-    high = sbe + 1
-    for _ in ssc:
-        for _ in range(nch):
-            for _ in range(low, high):
-                bits.put(0, 1)
-        for _ in range(nch):
-            for _ in range(low, high):
-                bits.put(0, 3 + highres)
-        for _ in range(nch):
-            for _ in range(low, high):
-                bits.put(0, 6)
-        if p["cpf"]:
-            bits.put(0, 16)
-        for ssf in range(ssc[0]):
-            if ssf == ssc[0] - 1 or p["aspf"]:
-                bits.put(0xFFFF, 16)
+    if content is None:
+        low = h["start"]
+        high = sbe + 1
+        for _ in ssc:
+            for _ in range(nch):
+                for _ in range(low, high):
+                    bits.put(0, 1)
+            for _ in range(nch):
+                for _ in range(low, high):
+                    bits.put(0, 3 + highres)
+            for _ in range(nch):
+                for _ in range(low, high):
+                    bits.put(0, 6)
+            if p["cpf"]:
+                bits.put(0, 16)
+            for ssf in range(ssc[0]):
+                if ssf == ssc[0] - 1 or p["aspf"]:
+                    bits.put(0xFFFF, 16)
+    else:
+        rng = random.Random(content.get("seed", 1))
+        subframes = content.get("subframes") or [dts_coded.x96_rows(rng, h, count, content.get("adpcm", True), content.get("scale_range", (5, 30))) for count in ssc]
+        dts_coded.write_x96_subframes(bits, p, h, ssc, subframes, rng)
     body = bits.align().bytes()
     total = size or max(96, -(-len(body) // 4) * 4)
     assert total >= len(body) and total % 4 == 0 and 96 <= total <= 4096, (total, len(body))

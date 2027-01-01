@@ -11,8 +11,8 @@ namespace Encspect.Formats.Dts;
 // configuration of the same core and structure whatever the figures, which the stream then takes.
 internal readonly record struct StreamKey(bool HasCore, int SampleRate, int Amode, bool HasLfe, CoreExtension Extension, StreamForm Form, int Substreams, int Figures = 0, bool IsPartial = false)
 {
-    // The frame header says that XCh follows, whether or not it is found.
-    public bool ClaimsXch { get; init; }
+    // The extension the frame header says follows (XCh or X96), whether or not it is found.
+    public CoreExtension Claim { get; init; }
 
     public bool Matches(StreamKey other)
     {
@@ -26,11 +26,11 @@ internal readonly record struct StreamKey(bool HasCore, int SampleRate, int Amod
         return sameCore && Substreams == other.Substreams && (IsPartial || other.IsPartial || (SampleRate == other.SampleRate && Figures == other.Figures));
     }
 
-    // A frame whose header says XCh and that holds none is a damaged frame of the stream with XCh, not another stream. Of two frames that hold no extension, one
-    // whose header says XCh and one whose header does not are of different streams.
+    // A frame whose header says XCh or X96 and that holds none is a damaged frame of the stream with that extension, not another stream. Of two frames that hold no
+    // extension, one whose header says one and one whose header does not are of different streams.
     private bool IsSameExtension(StreamKey other) => Extension == other.Extension
-        ? Extension != CoreExtension.None || ClaimsXch == other.ClaimsXch
-        : ClaimsXch && other.ClaimsXch && (Extension == CoreExtension.None || other.Extension == CoreExtension.None);
+        ? Extension != CoreExtension.None || Claim == other.Claim
+        : Claim != CoreExtension.None && Claim == other.Claim && (Extension == CoreExtension.None || other.Extension == CoreExtension.None);
 
     // Whether both are core frames of one sampling frequency, arrangement and form, whatever their extensions and substreams are.
     public bool HasSameCore(StreamKey other) =>
@@ -64,7 +64,7 @@ internal readonly record struct StreamKey(bool HasCore, int SampleRate, int Amod
 
         if (facts.HasCore)
         {
-            return new StreamKey(true, facts.Core.SampleRate, facts.Core.Amode, facts.Core.Lff is 1 or 2, facts.Extension, facts.Form, structure, figures, isPartial) { ClaimsXch = facts.ClaimsXch };
+            return new StreamKey(true, facts.Core.SampleRate, facts.Core.Amode, facts.Core.Lff is 1 or 2, facts.Extension, facts.Form, structure, figures, isPartial) { Claim = facts.Claim };
         }
 
         AssetFacts? first = facts.Substreams.SelectMany(s => s.Assets).FirstOrDefault();
@@ -93,6 +93,7 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
     private int _componentUnion;
     private int _profileUnion;
     private int _extensionRate;
+    private bool _x96InCore;
     private int _assetChannels;
     private int _assets;
     private AssetFacts? _firstAsset;
@@ -158,10 +159,10 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
 
     public int FirstFrame => firstFrame;
 
-    // The session took the core alone although the headers say XCh, none having been read in the first units: XCh read later starts another stream.
+    // The session took the core alone although the headers say XCh or X96, none having been read in the first units: one read later starts another stream.
     public bool IsCoreOnly { get; set; }
 
-    // The first XCh found in a stream whose earlier frames held none: the stream's channels include the center surround.
+    // The first extension found in a stream whose earlier frames held none: the stream is one with it.
     public void Found(CoreExtension extension) => key = key with { Extension = extension };
 
     public HashSet<DtsAnalysis.Region> Regions { get; } = [];
@@ -214,6 +215,9 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
     // its own); the core's is key.SampleRate.
     public int DeliveredRate => Math.Max(key.SampleRate, _extensionRate);
 
+    // The core's rate where X96 in the core frame doubles the delivered one: a container that states it is as right as one that states the output's.
+    public int CoreSampleRate => _x96InCore && DeliveredRate == 2 * key.SampleRate ? key.SampleRate : 0;
+
     public string Codec => Profile.Name(_profileUnion);
 
     // The bits per sample the stream states: the highest source PCM resolution of the lossless extension's frames, else the core's, else the asset's.
@@ -248,7 +252,7 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
                 Figures.AddStereo(facts is { HasCore: true, HasAudioHeader: true, PrimaryChannels: >= 2 }
                     ? (Tables.IsSumDifferenceArrangement(facts.Core.Amode)
                         || (facts.IsSumDifferenceFront && Tables.HasFrontPair(facts.Core.Amode))
-                        || (facts.IsSumDifferenceSurround && Tables.HasSurroundPair(facts.Core.Amode)) ? 1 : 0) + (facts.HasJointIntensity ? 2 : 0)
+                        || (facts.IsSumDifferenceSurround && Tables.HasSurroundPair(facts.Core.Amode)) ? 1 : 0) + (facts.HasJointIntensity || facts.X96?.Joinx.Any(v => v > 0) == true ? 2 : 0)
                     : null);
             }
 
@@ -290,7 +294,9 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
                     break;
                 case CoreExtension.X96:
                     X96Frames++;
-                    _extensionRate = Math.Max(_extensionRate, core.SampleRate * 2);
+                    // Above REVNO 8 a decoder ignores the extension (Table 6-2), so only a frame whose header it reads doubles the rate.
+                    _extensionRate = Math.Max(_extensionRate, facts.X96 is null ? 0 : core.SampleRate * 2);
+                    _x96InCore |= facts.X96 is not null;
                     break;
                 case CoreExtension.Xxch:
                     XxchFrames++;
@@ -478,6 +484,13 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
 
         Add("Core Frames", Counted(CoreFrames), Explain.StatCoreFrames, Topics.CoreFrames);
         Figures.AddBandwidthTo(statistics, cover);
+        if (Figures.ActiveSubbands > 0)
+        {
+            double percent = DecimalRounding.Round(Figures.NoiseSubbands * 100.0 / Figures.ActiveSubbands, 1);
+            string share = $"{Counts.Number(Figures.NoiseSubbands)} of {Counts.Number(Figures.ActiveSubbands)} subbands ({percent.ToString("F1", System.Globalization.CultureInfo.InvariantCulture)}%)";
+            Figures.NoiseNode = Add("Noise-Substituted Subbands", share, Explain.StatNoiseSubbands, Topics.NoiseSubstitution);
+        }
+
         if (Figures.SubframesRead > 0)
         {
             Add("Subframes Read", NodeValue.Integer(Figures.SubframesRead, "subframes", "subframe"), Explain.StatSubframesRead, Topics.Subframes);
@@ -682,4 +695,4 @@ internal static class Profile
 }
 
 // A unit a stream with a core passed by while it waited for lossless headers it could read, with what a core session needs to take it over.
-internal sealed record PassedUnit(UnitFacts Facts, byte[]? Packed, UnitLayout Layout, DtsAnalysis.Region Region, bool FailsContainerCheck, bool FollowsGap, bool ReadsXch);
+internal sealed record PassedUnit(UnitFacts Facts, byte[]? Packed, UnitLayout Layout, DtsAnalysis.Region Region, bool FailsContainerCheck, bool FollowsGap, bool ReadsExtension);
