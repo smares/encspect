@@ -171,14 +171,25 @@ def build(api):
     coded("beside-core", "Three units of a stereo core frame and a lossless set whose channels are all coded without the core.", lambda u: [stereo(u)], core=True)
 
     # What the analyzer's decoder does not decode (docs/design/dts-xll-decoding.md, "What step 1 refuses"), of the reasons no other fixture gives.
-    coded("residual-coded", "Three units without a core whose lossless set states that its channels are coded against a core.", lambda u: [stereo(u, residual=0)], md5=False)
+    refused = "ffmpeg refuses the frames"
+    coded("residual-coded", "Three units without a core whose lossless set states that its channels are coded against a core.", lambda u: [stereo(u, residual=0)], md5=False,
+          check=lambda starts: crosscheck(cc, decode=False, ffprobe=False, decode_errors={str(s): "Residual encoded channels are present without core" for s in starts},
+                                          skip={"decode": refused, "ffprobe": "ffprobe gives no channels for a stream ffmpeg's decoder refuses"}))
     coded("residual-coded-beside-core", "Three units of a stereo core frame and a lossless set whose channels are coded against the core.", lambda u: [stereo(u, residual=0)],
           core=True, md5=False)
     coded("sets-differ", "Three units of two lossless sets without a core, the first of 24 bits and the second of 20.",
-          lambda u: [stereo(u), xll.ChannelSet([xll.signal(512, 20, u + 4)], 0x01 << 7, resolution=20, primary=False)], md5=False)
+          lambda u: [stereo(u), xll.ChannelSet([xll.signal(512, 20, u * 2 + c + 4) for c in range(2)], 0x180, resolution=20, primary=False)], md5=False,
+          check=lambda starts: crosscheck(cc, decode=False, ffprobe=False, decode_errors={str(s): "No valid DCA sub-stream found" for s in starts},
+                                          skip={"decode": refused, "ffprobe": "ffprobe gives no channels for a stream ffmpeg's decoder refuses"}))
+    def nine_channels_check():
+        manifest = crosscheck(cc)
+        manifest["ffprobe_layout"] = "9 channels (FL+FR+FC+LFE+BL+BR+BC+SL+SR)"
+        manifest["skip"] = {**manifest["skip"], "ffprobe_layout": "channel_layouts.py has no name for ffmpeg's nine speakers of this set"}
+        return manifest
+
     coded("nine-channels", "Three units of two lossless sets without a core, of eight channels and of one: more channels than the analyzer decodes.",
           lambda u: [xll.ChannelSet([xll.signal(512, 24, u * 9 + c) for c in range(8)], 0x627 | 0x180),
-                     xll.ChannelSet([xll.signal(512, 24, u * 9 + 8)], 1 << 13, primary=False)], md5=False)
+                     xll.ChannelSet([xll.signal(512, 24, u * 9 + 8)], 1 << 6, primary=False)], md5=False, check=nine_channels_check())
     coded("decoding-delay", "Three units whose asset descriptor states a decoding delay of one frame for the lossless decoder.", lambda u: [stereo(u)], core=True, md5=False, delay=1)
 
     # Damage.

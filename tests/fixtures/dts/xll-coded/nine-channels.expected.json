@@ -1,18 +1,18 @@
 {
  "description": "Three units of two lossless sets without a core, of eight channels and of one: more channels than the analyzer decodes.",
- "length": 38576,
+ "length": 38568,
  "format": "DTS",
  "frames": [
   [
    0,
-   12872
+   12868
   ],
   [
-   12872,
-   12856
+   12868,
+   12852
   ],
   [
-   25728,
+   25720,
    12848
   ]
  ],
@@ -28,11 +28,11 @@
     "front left",
     "front right",
     "LFE",
+    "back center",
     "back left",
     "back right",
     "side left",
-    "side right",
-    "top front left"
+    "side right"
    ],
    "samples": 1536,
    "is_vbr": true
@@ -47,7 +47,9 @@
   "ffprobe_bitrate": false,
   "skip": {
    "libdca": "libdca reads raw DTS with a core only.",
-   "ffprobe_bitrate": "ffmpeg's lossless decoder sets the bit rate to 0 so ffprobe lists none"
-  }
+   "ffprobe_bitrate": "ffmpeg's lossless decoder sets the bit rate to 0 so ffprobe lists none",
+   "ffprobe_layout": "channel_layouts.py has no name for ffmpeg's nine speakers of this set"
+  },
+  "ffprobe_layout": "9 channels (FL+FR+FC+LFE+BL+BR+BC+SL+SR)"
  }
 }

@@ -34,13 +34,20 @@
  "fields": {},
  "findings": [],
  "crosscheck": {
-  "ffprobe": true,
-  "decode": true,
+  "ffprobe": false,
+  "decode": false,
   "libdca": false,
   "ffprobe_bitrate": false,
+  "decode_errors": {
+   "0": "Residual encoded channels are present without core",
+   "2904": "Residual encoded channels are present without core",
+   "5808": "Residual encoded channels are present without core"
+  },
   "skip": {
    "libdca": "libdca reads raw DTS with a core only.",
-   "ffprobe_bitrate": "ffmpeg's lossless decoder sets the bit rate to 0 so ffprobe lists none"
+   "ffprobe_bitrate": "ffmpeg's lossless decoder sets the bit rate to 0 so ffprobe lists none",
+   "decode": "ffmpeg refuses the frames",
+   "ffprobe": "ffprobe gives no channels for a stream ffmpeg's decoder refuses"
   }
  }
 }
