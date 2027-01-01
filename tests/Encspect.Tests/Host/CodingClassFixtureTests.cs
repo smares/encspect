@@ -142,7 +142,9 @@ public partial class CodingClassFixtureTests
     [Fact]
     public void AMp4DtsHdTrackNoParserReadsHasNoClass() => Assert.Null(CodingClasses.OfName(Mp4Parser.StreamCodecName("dtsh", null)));
 
-    private static IEnumerable<JsonElement> Streams()
+    private static IEnumerable<JsonElement> Streams() => GoldenStreams().Select(s => s.Stream);
+
+    private static IEnumerable<(string Golden, JsonElement Stream)> GoldenStreams()
     {
         foreach (string path in Directory.EnumerateFiles(Fixtures.FixtureDirectory, "*.report.json", SearchOption.AllDirectories))
         {
@@ -152,7 +154,7 @@ public partial class CodingClassFixtureTests
             {
                 foreach (JsonElement stream in streams.EnumerateArray())
                 {
-                    yield return stream.Clone();
+                    yield return (path, stream.Clone());
                 }
             }
         }
@@ -213,13 +215,24 @@ public partial class CodingClassFixtureTests
         Assert.True(found >= 10);
     }
 
+    private static IEnumerable<string> DecodedFindings(string golden)
+    {
+        string name = golden[..^".report.json".Length];
+        string file = Directory.EnumerateFiles(Path.GetDirectoryName(name)!, Path.GetFileName(name) + ".*")
+            .Single(f => !f.EndsWith(".json", StringComparison.Ordinal));
+        using FileStream stream = File.OpenRead(file);
+        var options = new AnalysisOptions { Decoding = new DecodeOptions { Measure = new MeasureOptions() } };
+        return Analyzer.CreateDefault().Analyze(Path.GetFileName(file), stream, options).Findings.Select(f => f.Code);
+    }
+
     // IsLossy and isCorrected agree with the class: lossy output only from a lossy or a hybrid coding, never where a consistent correction file is applied, and a
-    // correction file only for a hybrid coding.
+    // correction file only for a hybrid coding. One exception: a DTS-HD Master Audio stream (a lossless coding) whose lossless extension is not decoded gives the
+    // lossy core's output. It is never verified, and an analysis that decodes says so with dts.lossless-not-decoded.
     [Fact]
     public void TheVerificationsIsLossyAndIsCorrectedAgreeWithTheClass()
     {
         int lossy = 0;
-        foreach (JsonElement stream in Streams().Where(s => !IsCorrectionFile(s)))
+        foreach ((string golden, JsonElement stream) in GoldenStreams().Where(s => !IsCorrectionFile(s.Stream)))
         {
             if (!stream.TryGetProperty("verification", out JsonElement verification))
             {
@@ -230,8 +243,15 @@ public partial class CodingClassFixtureTests
             bool isLossy = verification.TryGetProperty("isLossy", out JsonElement l) && l.GetBoolean();
             bool isCorrected = verification.TryGetProperty("isCorrected", out JsonElement w) && w.GetBoolean();
             string codec = stream.GetProperty("codec").GetString()!;
+            bool isCoreOfLossless = isLossy && codec.StartsWith("DTS-HD Master Audio", StringComparison.Ordinal);
 
-            if (isLossy)
+            if (isCoreOfLossless)
+            {
+                Assert.False(verification.TryGetProperty("isVerified", out JsonElement v) && v.ValueKind == JsonValueKind.True, $"{golden}: the core's output is never verified.");
+                Assert.True(DecodedFindings(golden).Contains("dts.lossless-not-decoded"), golden);
+                lossy++;
+            }
+            else if (isLossy)
             {
                 Assert.True(word is "lossy" or "hybrid" || word is null && codec == "WavPack lossy", $"A stream of \"{codec}\" is verified as lossy output and has the class {word ?? "none"}.");
                 Assert.False(isCorrected, $"A stream of \"{codec}\" is verified as lossy output and with its correction file.");
@@ -243,7 +263,7 @@ public partial class CodingClassFixtureTests
                 Assert.Equal("hybrid", word);
             }
 
-            if (word is "lossless")
+            if (word is "lossless" && !isCoreOfLossless)
             {
                 Assert.False(isLossy);
             }

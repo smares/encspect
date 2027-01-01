@@ -95,6 +95,52 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
     // The decoder's feed, once the stream's first core frame has an audio header.
     public DecodeFeed? Feed { get; set; }
 
+    // The session of a stream whose lossless extension is decoded, or that says why it is not.
+    public XllFeed? LosslessFeed { get; set; }
+
+    // Why a stream with a core decodes the core only.
+    public string? LosslessRefusal { get; set; }
+
+    // The units with a lossless component in the first asset.
+    public long LosslessUnits { get; set; }
+
+    // The units passed by before a session could start, waiting for lossless headers that can be read: their number, the facts of the last, and of the whole ones among
+    // them the number and where the first lies.
+    public int UnreadUnits { get; set; }
+
+    public UnitFacts? UnreadFacts { get; set; }
+
+    public long UnreadWhole { get; set; }
+
+    public long UnreadOffset { get; set; }
+
+    // Those of a stream with a core, at most the units it waits, for a core session that takes them over.
+    public List<PassedUnit> Passed { get; } = [];
+
+    // Data was lost since the last passed unit: the next unit handed to a session that takes them over follows a gap.
+    public bool IsLossPending { get; set; }
+
+    // A stream with a core that has passed units by and has no session yet.
+    public bool IsAwaitingLossless => Key.HasCore && UnreadUnits > 0 && Feed is null && LosslessFeed is null && LosslessRefusal is null;
+
+    // The units the lossless session was handed as not read for a reason no finding about their band data gives: per reason, how many and where the first lies.
+    public List<(string Reason, long Count, long Offset)> LosslessLost { get; } = [];
+
+    public XllCrcCounts Crcs { get; } = new();
+
+    public void CountLosslessLost(string reason, long offset, long count = 1)
+    {
+        int at = LosslessLost.FindIndex(l => l.Reason == reason);
+        if (at < 0)
+        {
+            LosslessLost.Add((reason, count, offset));
+        }
+        else
+        {
+            LosslessLost[at] = (reason, LosslessLost[at].Count + count, LosslessLost[at].Offset);
+        }
+    }
+
     public int FirstFrame => firstFrame;
 
     public HashSet<DtsAnalysis.Region> Regions { get; } = [];
@@ -602,3 +648,6 @@ internal static class Profile
         return "DTS";
     }
 }
+
+// A unit a stream with a core passed by while it waited for lossless headers it could read, with what a core session needs to take it over.
+internal sealed record PassedUnit(UnitFacts Facts, byte[]? Packed, UnitLayout Layout, DtsAnalysis.Region Region, bool FailsContainerCheck, bool FollowsGap);

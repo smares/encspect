@@ -1,0 +1,60 @@
+{
+ "description": "Six units with a change from the fourth on: lossless frames with a resolution of 16 bits in place of 24.",
+ "length": 14348,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   2904
+  ],
+  [
+   2904,
+   2904
+  ],
+  [
+   5808,
+   2904
+  ],
+  [
+   8712,
+   1880
+  ],
+  [
+   10592,
+   1880
+  ],
+  [
+   12472,
+   1876
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS-HD Master Audio",
+   "sample_rate": 48000,
+   "channels": 2,
+   "channel_mode": null,
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 3072,
+   "is_vbr": true
+  }
+ ],
+ "fields": {},
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": false,
+  "decode": false,
+  "libdca": false,
+  "ffprobe_bitrate": false,
+  "skip": {
+   "libdca": "libdca reads raw DTS with a core only.",
+   "ffprobe_bitrate": "ffmpeg's lossless decoder sets the bit rate to 0 so ffprobe lists none",
+   "decode": "the units change in mid-stream",
+   "ffprobe": "the units change in mid-stream"
+  }
+ }
+}

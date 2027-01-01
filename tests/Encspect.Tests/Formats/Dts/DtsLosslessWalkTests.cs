@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Numerics;
 using Encspect.Formats.Dts;
 
 namespace Encspect.Tests.Formats.Dts;
@@ -24,11 +25,13 @@ public class DtsLosslessWalkTests
     // Segment type 0, Rice code without hybrid coding, ABIT0 = ABIT = k.
     private static byte[] Rice(int k, params (int Value, int Width)[] codes) => Bits([(0, 1), (1, 1), (0, 1), (k, 5), (k, 5), .. codes]);
 
-    private static XllWalk Walk(byte[] data, XllSetFacts set, int samples = 8, int crcMode = 0, int segments = 1, params int[] sizes)
+    private static XllWalk Walk(byte[] data, XllSetFacts set, int samples = 8, int crcMode = 0, int segments = 1, params int[] sizes) =>
+        Run(data, [set], samples, crcMode, segments, sizes.Length > 0 ? sizes : [data.Length]);
+
+    private static XllWalk Run(byte[] data, XllSetFacts[] sets, int samples, int crcMode, int segments, int[] sizes)
     {
-        var walker = new XllWalker();
-        walker.Sizes.AddRange(sizes.Length > 0 ? sizes : [data.Length]);
-        return walker.Walk(data, [set], segments, samples, crcMode, CancellationToken.None);
+        var common = new XllCommon(sets.Length, data.Length, BitOperations.Log2((uint)segments), BitOperations.Log2((uint)samples), 16, crcMode, false, 8, 0, 0, true);
+        return new XllWalker().Walk(data, new XllWalkPlan(sets, common, 0, data.Length, data.Length, sizes), default, CancellationToken.None);
     }
 
     private static string? Problem(byte[] data, XllSetFacts set, int samples = 8, int crcMode = 0) => Walk(data, set, samples, crcMode).Invalid?.Detail;
@@ -82,9 +85,7 @@ public class DtsLosslessWalkTests
     public void HybridCodesOfASegmentOfNoPowerOfTwoSamplesAreNotJudged()
     {
         byte[] hybrid = Bits((0, 1), (1, 1), (1, 1), (7, 5), (1, 5), (1, 5), (0, 8));
-        var walker = new XllWalker();
-        walker.Sizes.AddRange([Linear().Length, hybrid.Length]);
-        XllWalk walk = walker.Walk([.. Linear(), .. hybrid], [Set(rate: 32000), Set(rate: 48000)], 1, 8, 0, CancellationToken.None);
+        XllWalk walk = Run([.. Linear(), .. hybrid], [Set(rate: 32000), Set(rate: 48000)], 8, 0, 1, [Linear().Length, hybrid.Length]);
         Assert.Null(walk.Invalid);
     }
 
@@ -104,7 +105,7 @@ public class DtsLosslessWalkTests
         byte[] msb = Linear();
         int crc = Crc16.Compute(msb);
         byte[] data = [.. msb, (byte)(crc >> 8), (byte)crc];
-        Assert.Equal(new XllWalk(null, null), Walk(data, Set(), crcMode: 1));
+        Assert.Equal(new XllWalk(null, null, 1, 1, 0), Walk(data, Set(), crcMode: 1));
         data[3] ^= 1;
         XllWalk walk = Walk(data, Set(), crcMode: 1);
         Assert.Null(walk.Invalid);
@@ -120,8 +121,8 @@ public class DtsLosslessWalkTests
         int crc = Crc16.Compute(msb);
         byte[] one = [.. msb, (byte)(crc >> 8), (byte)crc];
         byte[] two = [.. one, 0xFF, 0xFF];
-        Assert.Equal(new XllWalk(null, null), Walk(one, Set(), crcMode: crcMode));
-        Assert.Equal(new XllWalk(null, null), Walk(two, Set(), crcMode: crcMode));
+        Assert.Equal(new XllWalk(null, null, 1, 1, 0), Walk(one, Set(), crcMode: crcMode));
+        Assert.Equal(new XllWalk(null, null, 1, 1, 0), Walk(two, Set(), crcMode: crcMode));
         two[3] ^= 1;
         XllWalk walk = Walk(two, Set(), crcMode: crcMode);
         Assert.Null(walk.Invalid);
@@ -134,12 +135,8 @@ public class DtsLosslessWalkTests
     public void ALaterSetsSegmentsScaleWithItsRate()
     {
         XllSetFacts first = Set();
-        var walker = new XllWalker();
-        walker.Sizes.AddRange([Linear().Length, Linear(samples: 16).Length]);
-        Assert.Null(walker.Walk([.. Linear(), .. Linear(samples: 16)], [first, Set(rate: 96000)], 1, 8, 0, CancellationToken.None).Invalid);
-        walker.Sizes.Clear();
-        walker.Sizes.AddRange([Linear().Length, 1]);
-        XllWalk walk = walker.Walk([.. Linear(), 0], [first, Set(rate: 44100)], 1, 8, 0, CancellationToken.None);
+        Assert.Null(Run([.. Linear(), .. Linear(samples: 16)], [first, Set(rate: 96000)], 8, 0, 1, [Linear().Length, Linear(samples: 16).Length]).Invalid);
+        XllWalk walk = Run([.. Linear(), 0], [first, Set(rate: 44100)], 8, 0, 1, [Linear().Length, 1]);
         Assert.Contains("no whole number", walk.Invalid!.Value.Detail, StringComparison.Ordinal);
     }
 }

@@ -54,6 +54,7 @@ public sealed class DamagedInputCoverageTests
         ["mp3surround"] = "mpeg-audio/mp3-surround/",
         ["musepack"] = "musepack/",
         ["dts"] = "dts/",
+        ["dts-xll"] = "dts/xll-coded/",
         ["aac"] = "aac/",
         ["usac"] = "aac/",
         ["wma"] = "asf/",

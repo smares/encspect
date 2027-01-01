@@ -2911,6 +2911,28 @@
         "duration": 0.032,
         "averageBitrate": 2186,
         "isVbr": true,
+        "verification": {
+          "decoding": "notRequested",
+          "decodedSamples": 0,
+          "checksums": [
+            {
+              "name": "Lossless Header CRC-16",
+              "covers": "header",
+              "coversAllAudio": false,
+              "stored": 9,
+              "checked": 9,
+              "failed": 0
+            },
+            {
+              "name": "Lossless Band Data CRC-16",
+              "covers": "codedData",
+              "coversAllAudio": false,
+              "stored": 12,
+              "checked": 6,
+              "failed": 0
+            }
+          ]
+        },
         "series": [
           {
             "name": "Bitrate",

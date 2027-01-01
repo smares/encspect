@@ -76,7 +76,8 @@ public sealed record StreamVerification
 
     // True where the audio the checksums vouch for is a lossy coding's output: a WavPack hybrid file decoded without its
     // correction file. The host copies it from DecodeSetup.IsLossy, which the parser sets. Where IsVerified is true, the
-    // text output and the GUI say "verified (lossy stream)"; JSON writes isLossy where it is true.
+    // text output and the GUI say "verified (lossy stream)"; JSON writes isLossy where it is true. It is also true, of a stream of a lossless coding, where the
+    // decoder's output is a lossy part of it: a DTS-HD Master Audio stream whose core is decoded, which is never verified.
     public bool IsLossy { get; init; }
 
     // True where the checksums vouch for the stream together with its correction file (a consistent pair): the text output and the front ends then say
