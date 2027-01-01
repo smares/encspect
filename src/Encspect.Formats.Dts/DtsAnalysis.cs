@@ -323,8 +323,8 @@ internal sealed partial class DtsAnalysis
     {
         StreamKey key = StreamKey.Of(facts);
         bool changed = _previousKey is { } previous && !previous.Matches(key) && !(layout.IsTruncated && LacksOnly(facts, key, previous));
-        // A stream with a lossless extension is not split for XCh that is read late: its verdict and its counts are of one stream.
-        changed |= _current is { IsCoreOnly: true, HasLossless: false } && key.Extension == CoreExtension.Xch && CanReadXch(facts, packed);
+        // A stream with a lossless extension is not split for an extension that is read late: its verdict and its counts are of one stream.
+        changed |= _current is { IsCoreOnly: true, HasLossless: false } && key.Extension == _current.Key.Claim && CanAdd(key.Extension, facts, packed);
         if (changed)
         {
             RecordChange(_previousKey!.Value, key, layout);
@@ -335,8 +335,8 @@ internal sealed partial class DtsAnalysis
             _isLimited = true;
         }
 
-        // A frame that lacks the XCh its header says says nothing about the stream's channels.
-        bool isUnread = key is { ClaimsXch: true, Extension: CoreExtension.None } && _previousKey is { Extension: CoreExtension.Xch };
+        // A frame that lacks the extension its header says says nothing about the stream's channels or rate.
+        bool isUnread = key is { Claim: not CoreExtension.None, Extension: CoreExtension.None } && _previousKey?.Extension == key.Claim;
         if (changed || (!isUnread && (!key.IsPartial || _previousKey is not { IsPartial: false })))
         {
             _previousKey = key;
@@ -369,9 +369,9 @@ internal sealed partial class DtsAnalysis
             _current.Complete(key);
         }
 
-        if (_current.Key is { ClaimsXch: true, Extension: CoreExtension.None } && facts.Extension == CoreExtension.Xch)
+        if (_current.Key is { Claim: not CoreExtension.None, Extension: CoreExtension.None } && facts.Extension == _current.Key.Claim)
         {
-            _current.Found(CoreExtension.Xch);
+            _current.Found(_current.Key.Claim);
         }
 
         _current.Regions.Add(region);
@@ -414,17 +414,12 @@ internal sealed partial class DtsAnalysis
         string to = key.Describe();
         if (from == to)
         {
-            // Neither what a header says of XCh where none is found, the form nor the extension substream's figures are in the description, so say which one differs.
-            if (previous.ClaimsXch != key.ClaimsXch)
+            // Neither what a header says of an extension where none is found, the form nor the extension substream's figures are in the description, so say which one differs.
+            if (previous.Claim != key.Claim)
             {
-                if (previous.ClaimsXch)
-                {
-                    from += " (its headers say that XCh follows)";
-                }
-                else
-                {
-                    to += " (its headers say that XCh follows)";
-                }
+                static string Says(CoreExtension claim) => claim == CoreExtension.None ? string.Empty : $" (its headers say that {(claim == CoreExtension.Xch ? "XCh" : "X96")} follows)";
+                from += Says(previous.Claim);
+                to += Says(key.Claim);
             }
             else if (previous.Form != key.Form)
             {

@@ -16,7 +16,7 @@ public sealed class DtsDecoder : IDecoder
     // A 5.1 frame costs (22 + 112) x 5 + (22 + 8) + 5 x 5 = 725 units a sample. The smallest frame the syntax allows at 512 samples (NBLKS 15, FSIZE 95: 96 bytes) is about 371,000
     // units, 3,900 a byte, and a 5.1 stream at 48 kHz and the lowest rate, 32 kbps (RATE 0, Table 5-7), needs about 34.8 million units a second against 4,000 bytes: 8,700 a byte.
     // 9,216 covers both, and XCh's channel more (a frame that holds it is over 96 bytes, at most about 4,600 units a byte); a frame of more samples in fewer bytes (valid syntax, no encoder writes one) can exceed it and stops with decode.limit.
-    public long WorkPerInputByte => 9216;
+    public long WorkPerInputByte => 24576;
 
     public IFrameDecoder Open(DecodeContext context)
     {

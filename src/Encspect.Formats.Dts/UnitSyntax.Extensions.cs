@@ -225,6 +225,9 @@ internal sealed partial class UnitSyntax
         }
     }
 
+    // nSBS96 of the X96 header in hand.
+    private int _x96First;
+
     // 6.2.4.2 Table 6-1, 6.2.4.4 Table 6-4.
     private void ReadX96(CoreHeader header, int endBit)
     {
@@ -247,12 +250,14 @@ internal sealed partial class UnitSyntax
         {
             start = _pos;
             int first = Num("First Encoded Subband", 5, Explain.X96Sbs, Topics.CoreExtensions);
+            _x96First = first;
             if (first > 27)
             {
                 Report(Issue.ReservedValue, "First Encoded Subband", start, _pos, $"nSBS96 is {first}, above the 27 that 6.2.4.4 allows");
             }
         }
 
+        int firstSubband = revision < 8 ? _x96First : 32;
         int channels = Math.Max(1, Facts.PrimaryChannels);
         PerChannel("Last Encoded Subband", 6, Explain.X96Sbe, channels, _subs, v => NodeValue.Integer(v, "subband"), Topics.CoreExtensions);
         PerChannel("Joint Intensity Coding Index", 3, Explain.Joinx, channels, _joinx, v => v == 0 ? "0 (disabled)" : $"{v} (copies channel {v})", Topics.CoreExtensions);
@@ -260,6 +265,7 @@ internal sealed partial class UnitSyntax
             (_, v) => v > 5 ? $"SHUFF96 {v} is invalid (Table 6-6)" : null, Issue.ReservedValue);
         PerChannel("Bit Allocation Quantizer Select", 3, Explain.X96Bhuff, channels, _bhuff, v => v <= 6 ? $"{v}: {(char)('A' + v)}{(highResolution ? 33 : 17)}" : $"7: linear, {Counts.Number(highResolution ? 4 : 3)} bits", Topics.CoreExtensions);
         _tree?.Open("Quantization Index Codebook Select", _pos, Explain.X96Sel, Topics.CoreExtensions);
+        int[][] sel = [.. Enumerable.Range(0, channels).Select(_ => new int[10])];
         for (int n = 0; n < (highResolution ? 10 : 6); n++)
         {
             _tree?.Open($"ABITS {n + 2}", _pos, Explain.X96Sel, Topics.CoreExtensions);
@@ -267,6 +273,7 @@ internal sealed partial class UnitSyntax
             {
                 int at = _pos;
                 int value = (int)Read(SelBits[n]);
+                sel[ch][n] = value;
                 _tree?.Field($"Channel {ch + 1}", at, _pos, NodeValue.Integer(value), Explain.X96Sel, Topics.CoreExtensions);
             }
 
@@ -280,6 +287,13 @@ internal sealed partial class UnitSyntax
         }
 
         _tree?.Close(Here);
+        if (revision is >= 1 and <= X96Header.HighestRevision && channels <= CoreAudioHeader.MaxCoreChannels)
+        {
+            Facts.X96 = new X96Header(highResolution, firstSubband, [.. _subs.Take(channels).Select(v => v + 1)], [.. _joinx.Take(channels)], [.. _shuff.Take(channels)], [.. _bhuff.Take(channels)], sel);
+            Facts.X96DataStart = _pos;
+            Facts.X96DataEnd = endBit;
+        }
+
         AddCoreData(_pos, endBit, "Extension Audio Data", Explain.X96Data);
     }
 

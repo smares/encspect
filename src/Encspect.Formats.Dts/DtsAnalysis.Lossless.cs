@@ -226,7 +226,7 @@ internal sealed partial class DtsAnalysis
         // A stream that ended while it waited for headers it could read gets the core's session all the same, whose frames are gone by.
         if (stream.Feed is null && stream.Passed.Count > 0)
         {
-            stream.Feed = CoreFeed(stream, streamNode, streamNode.Offset, 0, stream.Passed.Any(unit => unit.ReadsXch));
+            stream.Feed = CoreFeed(stream, streamNode, streamNode.Offset, 0, PassedExtension(stream));
         }
 
         IReadOnlyList<ChecksumTally> tallies = stream.Crcs.Tallies(stream, _hasLoss, "the lossless extension was not decoded");
