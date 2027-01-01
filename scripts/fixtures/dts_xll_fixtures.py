@@ -81,8 +81,9 @@ def build(api):
     def stereo(unit, **options):
         resolution = options.get("resolution", 24)
         count = options.pop("samples", 512)
-        shape = options.pop("signal", {})
-        pcm = [xll.signal(count, resolution, unit * 2 + c, **shape) for c in range(2)]
+        # left_signal shapes the left channel alone; the right one stays as signal() makes it.
+        shape, left = options.pop("signal", {}), options.pop("left_signal", {})
+        pcm = [xll.signal(count, resolution, unit * 2 + c, **(left if c == 0 and left else shape)) for c in range(2)]
         return xll.ChannelSet(pcm, STEREO_MASK, **options)
 
     set_path = "DTS/Frame[0]/Extension Substream/Asset 1 Data/XLL/Channel Set 1"
@@ -103,13 +104,13 @@ def build(api):
     coded("linear", "Three units whose lossless set is coded with linear codes, the left channel silent (codes of 0 bits), in four segments.",
           lambda u: [xll.ChannelSet([[0] * 512, xll.signal(512, 24, u)], STEREO_MASK)], plan="linear", segments=2, samples=7)
     coded("hybrid", "Three units whose lossless set is coded with hybrid Rice codes: large samples every 50 are listed and coded linearly.",
-          lambda u: [stereo(u, signal=dict(spikes=50, amplitude=1000, noise=16))], plan="hybrid", segments=1, samples=8)
+          lambda u: [stereo(u, left_signal=dict(spikes=50, amplitude=1000, noise=16))], plan="hybrid", segments=1, samples=8)
     plans = ["linear", "rice", "hybrid", "joint-rice", "joint-linear", "linear", "joint-rice", "rice"]
     coded("segment-types", "Three units of eight segments of 64 samples, each segment with another code: linear, Rice, hybrid Rice, and both with one parameter set for all channels.",
-          lambda u: [stereo(u, signal=dict(spikes=90))], plan=lambda s, i: plans[s], segments=3, samples=6)
+          lambda u: [stereo(u, left_signal=dict(spikes=90))], plan=lambda s, i: plans[s], segments=3, samples=6)
     reuse = ["rice", "reuse", "reuse", "linear", "reuse", "hybrid", "reuse", "reuse"]
     coded("parameter-reuse", "Three units of eight segments in which most reuse the parameters of the one before, those of segment 0 with the first samples coded with the parameter of part 1 (adaptive orders 3 and 5).",
-          lambda u: [stereo(u, adaptive=[[40, -20, 10], [30, -12, 8, -4, 2]], signal=dict(spikes=100))], plan=lambda s, i: reuse[s], segments=3, samples=6)
+          lambda u: [stereo(u, adaptive=[[40, -20, 10], [30, -12, 8, -4, 2]], left_signal=dict(spikes=100))], plan=lambda s, i: reuse[s], segments=3, samples=6)
 
     # Prediction (8.5.3, 8.5.4).
     def three(u, seed=0, **options):
@@ -120,8 +121,11 @@ def build(api):
     fifteen = [100, -60, 40, -25, 18, -12, 9, -7, 5, -4, 3, -2, 2, -1, 1]
     coded("adaptive-prediction", "Three units of three channels with adaptive predictors of the orders 1, 2 and 15.", lambda u: three(u, adaptive=[[100], [110, -90], fifteen]),
           fields={f"{set_path}/Band Parameters/Adaptive Predictor Order/Channel 3": "15", f"{set_path}/Band Parameters/Reflection Coefficient Indexes/Channel 2/Index 2": "-90"})
-    loud = lambda u: [stereo(u, adaptive=[[127, -127], [-127, 127]], signal=dict(amplitude=(1 << 23) - 200, noise=100))]
-    coded("prediction-clip", "Three units of a full-scale signal whose predictions leave the 24-bit range and are clipped to it (8.5.4).", loud, plan="rice")
+    full = dict(amplitude=(1 << 23) - 200, noise=100)
+    coded("prediction-clip", "Three units with a full-scale left channel and adaptive predictors of order 2, whose predictions come close to the 24-bit range and stay inside it.",
+          lambda u: [stereo(u, adaptive=[[127, -127], [-127, 127]], left_signal=full)], plan="rice")
+    coded("clipped-prediction", "Three units of a full-scale signal in both channels whose predictions leave the 24-bit range and are clipped to it (8.5.4).",
+          lambda u: [stereo(u, adaptive=[[127, -127], [-127, 127]], signal=full)], plan="rice")
 
     # Order 15 with the largest reflection coefficients and full-scale samples: the shifted sum passes 32 bits, which 8.5.4 cuts off before it limits the prediction.
     coded("prediction-wrap", "Three units of a full-scale signal predicted with order 15 and the largest reflection coefficients, so that predictions pass 32 bits (8.5.4).",
@@ -241,7 +245,7 @@ def build(api):
 
     # Segment type 1 (one parameter set for all channels) in segment 0 codes part 1 with the parameter of the highest adaptive order.
     coded("joint-first-segment", "Three units whose first segment has one linear parameter set for both channels, with adaptive orders 1 and 5, which two later segments reuse.",
-          lambda u: [stereo(u, adaptive=[[-127], [-127, 30, -12, 8, -4]], signal=dict(noise=4))], plan=lambda s, i: ["joint-linear", "reuse", "rice", "reuse"][s], segments=2, samples=7)
+          lambda u: [stereo(u, adaptive=[[-127], [-127, 30, -12, 8, -4]], left_signal=dict(noise=4))], plan=lambda s, i: ["joint-linear", "reuse", "rice", "reuse"][s], segments=2, samples=7)
 
     # Band data CRC-16 words (Table 8-2), with least significant parts so that the modes differ.
     crc_sets = lambda u: [stereo(u, lsb=[2, 3])]

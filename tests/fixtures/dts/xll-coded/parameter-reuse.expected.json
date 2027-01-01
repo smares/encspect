@@ -1,6 +1,6 @@
 {
  "description": "Three units of eight segments in which most reuse the parameters of the one before, those of segment 0 with the first samples coded with the parameter of part 1 (adaptive orders 3 and 5).",
- "length": 8972,
+ "length": 8936,
  "format": "DTS",
  "frames": [
   [
@@ -9,11 +9,11 @@
   ],
   [
    2980,
-   2996
+   2980
   ],
   [
-   5976,
-   2996
+   5960,
+   2976
   ]
  ],
  "gaps": [],
@@ -38,7 +38,7 @@
   "decode": true,
   "libdca": false,
   "ffprobe_bitrate": false,
-  "pcm_md5": "fb23b6496f24f0d2d48b36e90d3f4527",
+  "pcm_md5": "88803130a2c5602f83c5434ac0c16ce9",
   "skip": {
    "libdca": "libdca reads raw DTS with a core only.",
    "ffprobe_bitrate": "ffmpeg's lossless decoder sets the bit rate to 0 so ffprobe lists none"
