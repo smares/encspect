@@ -23,6 +23,11 @@ public static class TagMerge
     // The tags whose writers have only one byte for a character, in a code page that the tag does not state.
     private static readonly string[] ByteTags = [Id3v1, "RIFF INFO", "AIFF text", "Lyrics3 v2"];
 
+    // The letter each character of Latin Extended-A (U+0100 to U+017F) is built on, in their order; a space where it is not one letter (the
+    // ligatures IJ and OE). LAME drops an accent that ID3v1 cannot store, so "Dvořák" is written "Dvorák".
+    private const string LatinExtendedABases =
+        "AaAaAaCcCcCcCcDdDdEeEeEeEeEeGgGgGgGgHhHhIiIiIiIiIi  JjKkkLlLlLlLlLlNnNnNnnNnOoOoOo  RrRrRrSsSsSsSsTtTtTtUuUuUuUuUuUuWwYyYZzZzZzs";
+
     public static string Name(TagFieldKind kind) => kind == TagFieldKind.AlbumArtist ? "Album Artist" : kind.ToString();
 
     // The fields in the order of TagFieldKind. Tags of one kind count as one: several comment blocks of one Ogg chain, or two ID3v2 tags.
@@ -89,7 +94,7 @@ public static class TagMerge
         bool isList = kind is TagFieldKind.Artist or TagFieldKind.AlbumArtist or TagFieldKind.Composer;
         string one = isList ? first.Replace('/', ';') : first;
         string other = isList ? second.Replace('/', ';') : second;
-        if (Plain(one) == Plain(other) || Stands(a, one, other) || Stands(b, other, one))
+        if (Same(a, one, b, other))
         {
             return true;
         }
@@ -98,10 +103,12 @@ public static class TagMerge
         {
             TagFieldKind.Year => AreOneDate(first, second),
             TagFieldKind.Track or TagFieldKind.Disc => AreOneNumber(first, second),
-            TagFieldKind.Artist or TagFieldKind.AlbumArtist or TagFieldKind.Composer => IsFirstOf(first, second) || IsFirstOf(second, first),
+            TagFieldKind.Artist or TagFieldKind.AlbumArtist or TagFieldKind.Composer => IsFirstOf(a, first, b, second) || IsFirstOf(b, second, a, first),
             _ => false,
         };
     }
+
+    private static bool Same(Carried a, string one, Carried b, string other) => Plain(one) == Plain(other) || Stands(a, one, other) || Stands(b, other, one);
 
     // The text as it is compared: one space for each run of spaces, none around the separators of a list, and no zero-width characters, which
     // nobody sees.
@@ -143,7 +150,8 @@ public static class TagMerge
     };
 
     // Whether the text of a tag of one byte a character stands for the other: character by character, where "?" stands for one the writer could not
-    // store and a byte from 0x80 for one of its own code page; and, in an ID3v1 field that is full, as its start.
+    // store, a letter of Windows-1252 for one that it does not have (the writer's own code page), and in ID3v1 an ASCII letter for the letter of
+    // Latin Extended-A built on it; and, in an ID3v1 field that is full, as its start.
     private static bool Stands(Carried tag, string text, string other)
     {
         if (!ByteTags.Contains(tag.Carrier))
@@ -170,7 +178,7 @@ public static class TagMerge
                 at++;
                 i += 2;
             }
-            else if (o > '\u007F' && (c == '?' || c > '\u007F'))
+            else if (MayStandFor(tag.Carrier, c, o))
             {
                 // A character of two UTF-16 units is one character to the writer, which may still store two "?" for it.
                 bool isPair = char.IsHighSurrogate(o) && at + 1 < other.Length;
@@ -189,10 +197,26 @@ public static class TagMerge
         return tag.IsFull || at == other.Length;
     }
 
+    private static bool MayStandFor(string carrier, char c, char o) => c switch
+    {
+        _ when o <= '\u007F' => false,
+        '?' => true,
+        <= '\u007F' => carrier == Id3v1 && o is >= '\u0100' and <= '\u017F' && LatinExtendedABases[o - '\u0100'] == c && c != ' ',
+
+        // A Mac writes MacRoman into AIFF's text chunks, whose bytes read as Windows-1252 are other letters, also of that code page.
+        _ when carrier == "AIFF text" => true,
+        _ => IsWindows1252(c) && !IsWindows1252(o),
+    };
+
+    // A character that a byte from 0x80 reads as: TagFieldList.Windows1252 gives U+FFFD for a byte the code page leaves undefined.
+    private static bool IsWindows1252(char c) => c is >= '\u00A0' and <= '\u00FF' or '\uFFFD' || Windows1252High.Contains(c);
+
+    private static readonly string Windows1252High = TagFieldList.Windows1252(string.Concat(Enumerable.Range(0x80, 32).Select(i => (char)i)));
+
     // "Alpha" beside "Alpha;Beta": a tag that holds one value of a list holds the first. Only ";" (and separate values, which are joined with it)
     // ends that first entry here, so that "AC" is not the first of "AC/DC".
-    private static bool IsFirstOf(string one, string list) =>
-        !one.Contains(';') && list.Length > one.Length && list[one.Length] == ';' && list.StartsWith(one, StringComparison.Ordinal);
+    private static bool IsFirstOf(Carried a, string one, Carried b, string list) =>
+        !one.Contains(';') && list.IndexOf(';') is > 0 and var end && Same(a, one, b, list[..end]);
 
     // A year agrees with a date of that year, and a date with a longer form of itself.
     private static bool AreOneDate(string a, string b)

@@ -214,6 +214,7 @@ internal sealed partial class FileReader
                 break;
             case 0x536E:
                 track.Name = leaf.Text;
+                track.NameNode = node;
                 break;
             case 0x22B59C when track.Language is null:
                 track.Language = leaf.Text;

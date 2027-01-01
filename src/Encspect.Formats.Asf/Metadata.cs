@@ -244,7 +244,8 @@ public sealed partial class AsfParser
         "WM/Genre" => TagFieldKind.Genre,
         "WM/TrackNumber" => TagFieldKind.Track,
         "WM/PartOfSet" => TagFieldKind.Disc,
-        "WM/Year" => TagFieldKind.Year,
+        // "date" is what FFmpeg's ASF muxer writes.
+        "WM/Year" or "date" => TagFieldKind.Year,
         _ => null,
     };
 
