@@ -25,16 +25,24 @@ internal sealed partial class DtsAnalysis
     private void WalkSubframes(UnitFacts facts, byte[]? packed, UnitLayout layout, Region region)
     {
         DtsStream stream = _current!;
+        if (facts.Extension == CoreExtension.Xch && !Tables.IsEs(facts.Pcmr) && Tables.SourceResolution(facts.Pcmr) > 0)
+        {
+            OnIssue(Issue.XchWithoutEsFlag, "Source PCM Resolution", facts.PcmrStart, facts.PcmrStart + 3, string.Empty, false);
+        }
+
         bool waits = false;
         if (stream.Feed is null && stream.Key.HasCore && facts.HasCore)
         {
             // The session starts with the stream's first core frame, whether or not its header can be read: the channels are those of the key. Where the headers say XCh
-            // and the frame holds none, the choice waits for a frame that does, so that the channels do not depend on one damaged frame.
-            waits = stream.Key.ClaimsXch && facts.Extension != CoreExtension.Xch && HasSurroundPair(stream.Key.Amode) && stream.Waiting.Count < MaxWaitingFrames;
+            // and the frame holds none that can be read, the choice waits for a frame that does, so that the channels do not depend on one damaged frame.
+            bool hasPair = HasSurroundPair(stream.Key.Amode);
+            bool readsXch = hasPair && CanReadXch(facts, packed);
+            bool lacksXch = hasPair && stream.Key.ClaimsXch && !readsXch;
+            waits = lacksXch && stream.Waiting.Count < MaxWaitingFrames;
             if (!waits)
             {
-                stream.IsCoreOnly = stream.Waiting.Count > 0 && facts.Extension != CoreExtension.Xch;
-                StartSession(stream, region, layout, facts.PrimaryChannels, facts.Extension == CoreExtension.Xch && HasSurroundPair(stream.Key.Amode));
+                stream.IsCoreOnly = lacksXch;
+                StartSession(stream, region, layout, facts.PrimaryChannels, readsXch);
             }
         }
 
@@ -103,6 +111,19 @@ internal sealed partial class DtsAnalysis
         }
     }
 
+    // Whether the frame's XCh can be read to its end: the choice of the session waits for such a frame, not for its sync word alone.
+    private bool CanReadXch(UnitFacts facts, byte[]? packed)
+    {
+        if (packed is null || facts.Audio is not { } audio || facts.CoreDataEnd <= facts.CoreDataStart || facts.XchAudio is not { Channels: 1 } xch)
+        {
+            return false;
+        }
+
+        SubframeWalk core = _walker.Walk(packed, facts.CoreDataStart, facts.CoreDataEnd, audio, default, audio.Channels, Cancellation);
+        return core.IsComplete && core.Samples == audio.Blocks
+            && _walker.WalkExtension(packed, facts.XchDataStart, facts.XchDataEnd, audio.With(xch), default, audio.Channels, Cancellation).IsComplete;
+    }
+
     private void Report(SubframeWalk walk, string field, int start, int end, string unit)
     {
         if (walk.Problem == WalkProblem.None)
@@ -135,7 +156,7 @@ internal sealed partial class DtsAnalysis
         _isWaitingGap = false;
     }
 
-    // A stream that ends while it waits for XCh, its headers saying it and no frame holding it, is decoded as its core.
+    // A stream that ends while it waits for XCh, its headers saying it and no frame holding one that can be read, is decoded as its core.
     private void StartCoreSession()
     {
         if (_current is { Feed: null, Waiting: [var first, ..] } stream)

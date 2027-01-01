@@ -186,6 +186,10 @@ internal sealed partial class DtsAnalysis
         string at = $"the frame at {At(offset)}";
         switch (issue)
         {
+            case Issue.XchWithoutEsFlag:
+                Findings.AddInFile(Severity.Info, "dts.xch-without-es-flag", Field, count =>
+                    $"The frame holds XCh, and PCMR does not state that the surround channels are mastered in DTS ES format (Table 5-17); 6.4.1 has every XCh stream mix its center surround into the surround pair at -3 dB. First in {at} ({Times(count)}).");
+                break;
             case Issue.ReservedValue:
                 Findings.AddInFile(Severity.Warning, "dts.reserved-value", Field, count =>
                     $"{field} holds a value ETSI TS 102 114 reserves or calls invalid: {detail}. First in {at} ({Times(count)}).");
@@ -315,7 +319,7 @@ internal sealed partial class DtsAnalysis
     {
         StreamKey key = StreamKey.Of(facts);
         bool changed = _previousKey is { } previous && !previous.Matches(key) && !(layout.IsTruncated && LacksOnly(facts, key, previous));
-        changed |= _current is { IsCoreOnly: true } && key.Extension == CoreExtension.Xch;
+        changed |= _current is { IsCoreOnly: true } && key.Extension == CoreExtension.Xch && CanReadXch(facts, packed);
         if (changed)
         {
             RecordChange(_previousKey!.Value, key, layout);
@@ -397,8 +401,19 @@ internal sealed partial class DtsAnalysis
         string to = key.Describe();
         if (from == to)
         {
-            // Neither the form nor the extension substream's figures are in the description, so say which one differs.
-            if (previous.Form != key.Form)
+            // Neither what a header says of XCh where none is found, the form nor the extension substream's figures are in the description, so say which one differs.
+            if (previous.ClaimsXch != key.ClaimsXch)
+            {
+                if (previous.ClaimsXch)
+                {
+                    from += " (its headers say that XCh follows)";
+                }
+                else
+                {
+                    to += " (its headers say that XCh follows)";
+                }
+            }
+            else if (previous.Form != key.Form)
             {
                 from += $" ({previous.Form.Describe()})";
                 to += $" ({key.Form.Describe()})";

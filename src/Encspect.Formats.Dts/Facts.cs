@@ -20,6 +20,9 @@ internal sealed class UnitFacts
 
     public int Pcmr { get; set; }
 
+    // Where PCMR starts, in bits of the unit.
+    public int PcmrStart { get; set; }
+
     public bool IsPerfectReconstruction { get; set; }
 
     public bool IsSumDifferenceFront { get; set; }

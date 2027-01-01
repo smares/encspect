@@ -6206,6 +6206,21 @@
     "findings": [
       {
         "severity": "Info",
+        "code": "dts.xch-without-es-flag",
+        "message": "The frame holds XCh, and PCMR does not state that the surround channels are mastered in DTS ES format (Table 5-17); 6.4.1 has every XCh stream mix its center surround into the surround pair at -3 dB. First in the frame at 0x0 (4 times).",
+        "offset": 11,
+        "length": 2,
+        "path": [
+          0,
+          1,
+          0,
+          1,
+          21
+        ],
+        "count": 4
+      },
+      {
+        "severity": "Info",
         "code": "dts.extension-size-legacy",
         "message": "The extension's size field gives the distance itself, not one less, which 6.4.2's note accepts for legacy streams: XChFSIZE is 96, the distance to the end of the frame, where 6.4.2 gives XChFSIZE + 1. First in the frame at 0x0 (4 times).",
         "offset": 932,

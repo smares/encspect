@@ -1223,6 +1223,11 @@ def build_gate2():
                           skip={"decode": "ffmpeg's decoder refuses the XXCH header ('Invalid number of bits for XXCH speaker mask')"}))
 
 
+# The fixtures whose frames hold XCh while their PCMR leaves the ES flag clear, which is a finding (the generator's default PCMR, 6, is 24 bits without it).
+XCH_WITHOUT_ES = ["core-joint-xch.dts", "core-xch-joint-self.dts", "core-xch-joint.dts", "xch.dts", "xch-legacy-size.dts", "14be-xch.dts", "14le-xch.dts", "16le-xch.dts",
+                  "mp4-dtsc-xch-chan.mp4", "xch-sync-word.dts", "xch-not-es.dts", "truncated-unit-plain.dts", "zero-bytes-before-extension-change.dts"]
+
+
 def main():
     build()
     build_gate2()
@@ -1235,6 +1240,8 @@ def main():
     dts_lossless_fixtures.build_dtshd(api)
     import dts_xll_fixtures
     dts_xll_fixtures.build(api)
+    for name in XCH_WITHOUT_ES:
+        FIXTURES[name][1]["findings"].append(["dts.xch-without-es-flag", "PCMR"])
     for name, (data, manifest) in FIXTURES.items():
         (OUT / name).parent.mkdir(parents=True, exist_ok=True)
         (OUT / name).write_bytes(data)

@@ -26,9 +26,11 @@ internal readonly record struct StreamKey(bool HasCore, int SampleRate, int Amod
         return sameCore && Substreams == other.Substreams && (IsPartial || other.IsPartial || (SampleRate == other.SampleRate && Figures == other.Figures));
     }
 
-    // A frame whose header says XCh and that holds none is a damaged frame of the stream with XCh, not another stream.
-    private bool IsSameExtension(StreamKey other) =>
-        Extension == other.Extension || (ClaimsXch && other.ClaimsXch && (Extension == CoreExtension.None || other.Extension == CoreExtension.None));
+    // A frame whose header says XCh and that holds none is a damaged frame of the stream with XCh, not another stream. Of two frames that hold no extension, one
+    // whose header says XCh and one whose header does not are of different streams.
+    private bool IsSameExtension(StreamKey other) => Extension == other.Extension
+        ? Extension != CoreExtension.None || ClaimsXch == other.ClaimsXch
+        : ClaimsXch && other.ClaimsXch && (Extension == CoreExtension.None || other.Extension == CoreExtension.None);
 
     // Whether both are core frames of one sampling frequency, arrangement and form, whatever their extensions and substreams are.
     public bool HasSameCore(StreamKey other) =>

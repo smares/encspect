@@ -2543,6 +2543,21 @@
     ],
     "findings": [
       {
+        "severity": "Info",
+        "code": "dts.xch-without-es-flag",
+        "message": "The frame holds XCh, and PCMR does not state that the surround channels are mastered in DTS ES format (Table 5-17); 6.4.1 has every XCh stream mix its center surround into the surround pair at -3 dB. First in the frame at 0x0 (2 times).",
+        "offset": 11,
+        "length": 2,
+        "path": [
+          0,
+          1,
+          0,
+          1,
+          21
+        ],
+        "count": 2
+      },
+      {
         "severity": "Warning",
         "code": "dts.subframe-sync",
         "message": "A subframe does not end with the synchronization word 0xFFFF that 5.6 puts at the end of every subframe (and of every subsubframe when ASPF is set): XCh subframe 1: the subframe does not end with the word 0xFFFF. The frame's samples are not read. First in the frame at 0x0 (2 times).",
