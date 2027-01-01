@@ -10,6 +10,8 @@ Scripts of `scripts/fixtures` that write this folder (docs/development.md): `mak
 - With a manifest: 239, of which without a description: 0.
 - Without a manifest: 0.
 
+Subfolders: [`xll-coded`](xll-coded/README.md).
+
 Back to the [index of the folders](../README.md).
 
 ## Written by an encoder (7)
