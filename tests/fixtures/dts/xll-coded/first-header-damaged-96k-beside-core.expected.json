@@ -1,0 +1,69 @@
+{
+ "description": "Six units of 96 kHz lossless sets beside a 48 kHz core whose first lossless common header fails its CRC-16.",
+ "length": 38112,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   6356
+  ],
+  [
+   6356,
+   6356
+  ],
+  [
+   12712,
+   6352
+  ],
+  [
+   19064,
+   6352
+  ],
+  [
+   25416,
+   6348
+  ],
+  [
+   31764,
+   6348
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS-HD Master Audio",
+   "sample_rate": 96000,
+   "channels": 2,
+   "channel_mode": "2/0",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 6144,
+   "is_vbr": true
+  }
+ ],
+ "fields": {},
+ "findings": [
+  [
+   "dts.crc-mismatch",
+   "header CRC-16 (8.3.1) fails"
+  ],
+  [
+   "dts.reserved-value",
+   "XLL version"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": false,
+  "decode": false,
+  "libdca": true,
+  "ffprobe_bitrate": false,
+  "libdca_channels": 2,
+  "skip": {
+   "ffprobe_bitrate": "ffmpeg's lossless decoder sets the bit rate to 0 so ffprobe lists none",
+   "decode": "headers are damaged",
+   "ffprobe": "headers are damaged"
+  }
+ }
+}

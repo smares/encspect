@@ -390,6 +390,9 @@ for fixture_name in ("le16-exss-high-resolution", "xbr-bad-crc"):
 MEDIAINFO_READS_OTHERWISE["xll-future-version"] = dict.fromkeys(
     MIXED, "MediaInfo's XLL() returns at once for a lossless extension whose version is not 0 (File_Dts.cpp: Version=Begin>>12, if (Version) return), so it finds no lossless "
            "extension and reports the core: the format of the core, its bitrate, constant")
+MEDIAINFO_READS_OTHERWISE["headers-damaged-all-beside-core"] = dict.fromkeys(
+    MIXED, CORE_ONLY.format(why="every lossless common header of this file fails its CRC-16, which the analyzer reports as dts.crc-mismatch and still names the stream from the "
+                                 "asset descriptor's component mask (" + MEASURED + ")"))
 MEDIAINFO_READS_OTHERWISE["xll-lt-rt"] = {"channel layout": "MediaInfo reads the channel mask of a lossless channel set only where each channel feeds a loudspeaker (File_Dts.cpp, XLL(): "
                                                           "One2OneMapChannels2Speakers), so it gives an Lt/Rt asset no channel layout (measured with MediaInfo 26.01)"}
 MEDIAINFO_READS_OTHERWISE["xll-x-imax-d1"] = dict.fromkeys(
