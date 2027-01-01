@@ -401,7 +401,7 @@ public readonly record struct SummaryValue(string? Text, double? Number, string?
 
 - **`ReportSummary`** gains the file's length, the bit depth, the compression ratio, the merged tag fields, and whether a stream can be decoded.
 - **`DecodedSummary`** is a record of its own that `ReportSummary.Decoded` holds, null without decoding. The measured properties and the verdict move into it. A front end can keep it apart from the rest and put it back (`summary with { Decoded = … }`).
-- **`ReportCsvWriter`** gets an overload that takes summaries and columns. The one the command line calls stays.
+- **`ReportCsvWriter`** gets an overload that takes paths with their summaries, where there is one, and columns. The one the command line calls stays.
 - **The merge rule** for tags, since a command line option or another GUI would need the same one.
 - **Decoding needs nothing new:** `AnalyzeFile` with `DecodeOptions.Measure`, a cancellation token and one thread per call is the whole interface. [library.md](../library.md) gets a paragraph that shows it.
 

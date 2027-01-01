@@ -70,6 +70,23 @@ What the columns show:
   - "Include Subfolders" walks the whole tree as the CLI does. In the View menu, Include Subfolders and Show Only Audio are check items: each shows a checkmark while its setting is on and is bound to the same setting as the checkbox above the list, so a change in either shows in the other; Include Subfolders is dimmed while nothing is open.
   - Rows keep a file's summary, not its report.
 
+## Export List
+
+File, Export List writes the list as CSV, through a save dialog. It has two entries:
+
+- **Shown Columns…** writes the columns the list shows, from left to right;
+- **All Columns…** writes every column there is, in the catalog's order.
+
+What is written:
+
+- the rows the list shows, in its sort order, so files hidden by Show Only Audio are left out;
+- first the full path of each file;
+- raw values with the unit in the header, not the list's texts: "3:25" in the list is `205.123` under "Duration (s)";
+- for a column the command line's CSV has too, the same header and text ([cli.md](cli.md)). So Bitrate is "Average Bitrate (kbps)", Encoder is followed by its confidence, Findings is three counts, and Protection is "IsProtected" with the schemes and DRM systems;
+- as UTF-8, with the command line's guard against spreadsheet formulas.
+
+A file not analyzed yet has its path, name and folder only; the status bar then says how many such files were written.
+
 ## Summary cache
 
 A folder seen before fills in from the summary cache. A file takes its row from the cache without being analyzed when all of these are unchanged and it was analyzed by the same build:

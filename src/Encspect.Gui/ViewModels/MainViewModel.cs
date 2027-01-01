@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Diagnostics;
+using System.Text;
 using System.Threading.Channels;
 using Encspect.Gui.Cache;
 using Encspect.Host;
@@ -45,6 +46,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     private bool _wasCanceled;
     private bool _isSorting;
     private string? _reselectPath;
+    private string? _exportNote;
     private string? _error;
 
     public MainViewModel(Analyzer analyzer, Action<Action>? post = null, int? parallelism = null, IReadOnlyList<FolderItem>? roots = null, SummaryCache? cache = null)
@@ -144,6 +146,38 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
     // Says how many files the list hides, or nothing when it hides none.
     public string HiddenText => HiddenCount > 0 ? $"{Format.Count(HiddenCount, "file", "files")} without audio hidden" : string.Empty;
+
+    // What the last export of the list left out: rows without figures yet. Cleared when the list is listed again.
+    public string? ExportNote
+    {
+        get => _exportNote;
+        private set
+        {
+            if (Set(ref _exportNote, value))
+            {
+                Raise(nameof(HasExportNote));
+            }
+        }
+    }
+
+    public bool HasExportNote => _exportNote is not null;
+
+    // Writes the rows the list shows now, in its order, as CSV with the columns given; a row not analyzed yet has no figures, which the returned
+    // count says. What is written is taken here, on the UI thread, so the write can run on another.
+    public (Action<Stream> Write, int WithoutFigures) ExportList(IReadOnlyList<SummaryColumn> columns)
+    {
+        ArgumentNullException.ThrowIfNull(columns);
+
+        (string Path, ReportSummary? Summary)[] files = [.. RowsView.Select(r => (r.Path, r.Summary?.Summary))];
+        return (output =>
+        {
+            using var writer = new StreamWriter(output, new UTF8Encoding(false), 1 << 16, leaveOpen: true);
+            ReportCsvWriter.Write(files, columns, writer);
+        }, files.Count(f => f.Summary is null));
+    }
+
+    public void NoteExport(int withoutFigures) =>
+        ExportNote = withoutFigures > 0 ? $"Exported {Format.Count(withoutFigures, "file", "files")} not analyzed yet without figures" : null;
 
     public bool IsRunning
     {
@@ -335,6 +369,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         _isListed = false;
         _wasCanceled = false;
         Error = null;
+        ExportNote = null;
         if (_source is null)
         {
             _run = null;
