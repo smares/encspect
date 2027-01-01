@@ -249,4 +249,33 @@ public class AacDecoderFixtureTests
         Assert.All(from, (source, channel) => Assert.Equal(written[source], swapped[channel]));
         Assert.NotEqual(written[3], written[5]);
     }
+
+    // FAAC 3.2's 7.1 with the instance tag of one channel pair element of its third block changed: to one the program config element does not list, and to the other pair's.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AnElementTheProgramConfigElementDoesNotListOrHoldsTwiceIsReported(bool isRepeated)
+    {
+        byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "aac", "faac-3.2-7.1-adts.aac"));
+        var analyzer = Analyzer.CreateDefault();
+        Report written = analyzer.Analyze("faac.aac", new MemoryStream(data), new AnalysisOptions());
+        Assert.DoesNotContain(written.Findings, f => f.Code == "aac.element-not-listed");
+        Node block = Nodes(written.Root).Where(n => n.Name == "Raw Data Block").ElementAt(2);
+        List<Node> tags = [.. block.Children.Where(n => n.Name == "CPE").Select(n => n.Children.First(c => c.Name == "Element Instance Tag"))];
+        long target = (tags[^1].Offset * 8) + tags[^1].BitOffset!.Value;
+        long source = (tags[0].Offset * 8) + tags[0].BitOffset!.Value;
+        for (int i = 0; i < 4; i++)
+        {
+            int bit = isRepeated ? data[(source + i) / 8] >> (int)(7 - ((source + i) % 8)) & 1 : 1;
+            int mask = 0x80 >> (int)((target + i) % 8);
+            data[(target + i) / 8] = (byte)(bit == 1 ? data[(target + i) / 8] | mask : data[(target + i) / 8] & ~mask);
+        }
+
+        Finding finding = Assert.Single(analyzer.Analyze("faac.aac", new MemoryStream(data), new AnalysisOptions()).Findings, f => f.Code == "aac.element-not-listed");
+        Assert.Equal(Severity.Warning, finding.Severity);
+        Assert.Contains("13818-7:2006 8.5.3.2", finding.Message);
+        Assert.Equal(block.Children.Last(n => n.Name == "CPE").Offset, finding.Node!.Offset);
+    }
+
+    private static IEnumerable<Node> Nodes(Node node) => node.Children.SelectMany(Nodes).Prepend(node);
 }

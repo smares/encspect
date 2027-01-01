@@ -364,9 +364,14 @@ internal sealed partial class BlockReader
                 Field(n, "LFE Element Tag", tagStart, tagStart + 4, NodeValue.Integer(lfeTags[^1]), Explain.LfeTag);
             }
 
-            if (_store is not null)
+            if (_tally is not null || _store is not null)
             {
-                _store.Program = ProgramConfigElement.Channels(lists[0], lists[1], lists[2], lfeTags);
+                PceChannels program = ProgramConfigElement.Channels(lists[0], lists[1], lists[2], lfeTags);
+                _programElements = program.Elements;
+                if (_store is not null)
+                {
+                    _store.Program = program;
+                }
             }
 
             for (int i = 0; i < data; i++)

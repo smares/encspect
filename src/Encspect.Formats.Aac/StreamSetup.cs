@@ -37,6 +37,7 @@ internal sealed class StreamSetup
         ErElements = IsEr ? ErElementOrder(config.ChannelConfiguration, config.ObjectType) : [];
         PredictionBands = BandTables.PredictionMax[index];
         ChannelConfiguration = config.ChannelConfiguration;
+        Elements = config.Elements;
         // SBR's frequency tables are derived at twice the core rate whatever extension rate the
         // configuration states (ISO/IEC 14496-3 4.6.18, SBR's sampling rate); the stated
         // rate only sets the output rate.
@@ -168,6 +169,9 @@ internal sealed class StreamSetup
     public int PredictionBands { get; }
 
     public int ChannelConfiguration { get; }
+
+    // The channel elements a program config element in the configuration lists (PceChannels.Elements), null without one.
+    public int[]? Elements { get; }
 
     public int SbrSampleRate { get; }
 
