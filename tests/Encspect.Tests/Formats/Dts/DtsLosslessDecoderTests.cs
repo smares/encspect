@@ -239,6 +239,26 @@ public class DtsLosslessDecoderTests
         Assert.Equal(DecodeStatus.Decoded, Assert.Single(report.Streams).Verification!.Decoding);
     }
 
+    // A lossless stream over a 6.1 core is decoded as that core. The units that wait at the start, for lossless headers or for XCh that can be read, wait once for both,
+    // four units at most, and are decoded; a stream with a lossless extension is not split for XCh that is read late (DtsAnalysis.Xch).
+    [Theory]
+    [InlineData("beside-xch-core", 7, 6 * 1024, 0)]
+    [InlineData("beside-xch-core-headers-late", 7, 6 * 1024, 0)]
+    [InlineData("beside-xch-core-both-late", 7, (4 * 1024) - 480, 2048)]
+    [InlineData("beside-xch-core-unreadable", 6, 8 * 1024, 0)]
+    public void ALosslessStreamOverAnXchCoreIsDecodedAsItsCore(string name, int measuredChannels, long measured, long lost)
+    {
+        (Report report, _) = Decode($"dts/xll-coded/{name}.dts");
+
+        StreamInfo stream = Assert.Single(report.Streams);
+        Assert.Equal(7, stream.Channels);
+        Assert.True(stream.Verification!.IsLossy);
+        StreamMeasurements m = stream.Measurements!;
+        Assert.Equal((measuredChannels, measured, lost), (m.Channels, m.Samples, m.LostSamples));
+        Finding finding = Assert.Single(report.Findings, f => f.Code == "dts.lossless-not-decoded");
+        Assert.Contains("its core has the XCh extension", finding.Message, StringComparison.Ordinal);
+    }
+
     // Samples beyond the storage width are confined to it, counted and left out of the measurements.
     [Fact]
     public void ASampleBeyondTheStorageWidthIsConfinedAndReported()

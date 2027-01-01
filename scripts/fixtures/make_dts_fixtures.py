@@ -1300,7 +1300,7 @@ def main():
     build_coded()
     build_xch()
     import dts_lossless_fixtures
-    api = dict(fixture=fixture, rows=rows, cc=cc, stream=stream)
+    api = dict(fixture=fixture, rows=rows, cc=cc, stream=stream, xch_tones=xch_tones)
     dts_lossless_fixtures.build(api)
     dts_lossless_fixtures.build_dtshd(api)
     import dts_xll_fixtures

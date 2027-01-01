@@ -1,0 +1,78 @@
+{
+ "description": "Eight units beside a core with XCh whose first five XCh subframes end with a wrong synchronization word: the core alone is decoded, in one stream.",
+ "length": 164720,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   20620
+  ],
+  [
+   20620,
+   20596
+  ],
+  [
+   41216,
+   20588
+  ],
+  [
+   61804,
+   20584
+  ],
+  [
+   82388,
+   20588
+  ],
+  [
+   102976,
+   20592
+  ],
+  [
+   123568,
+   20580
+  ],
+  [
+   144148,
+   20572
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS-HD Master Audio",
+   "sample_rate": 48000,
+   "channels": 7,
+   "channel_mode": "3/2",
+   "channel_layout": [
+    "front center",
+    "front left",
+    "front right",
+    "side left",
+    "side right",
+    "LFE",
+    "back center"
+   ],
+   "samples": 8192,
+   "is_vbr": true
+  }
+ ],
+ "fields": {},
+ "findings": [
+  [
+   "dts.subframe-sync",
+   "XCh subframe 1"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": false,
+  "decode": false,
+  "libdca": true,
+  "ffprobe_bitrate": false,
+  "libdca_channels": 2,
+  "skip": {
+   "ffprobe_bitrate": "ffmpeg's lossless decoder sets the bit rate to 0 so ffprobe lists none",
+   "decode": "the lossless data is coreless beside an XCh core",
+   "ffprobe": "the lossless data is coreless beside an XCh core"
+  }
+ }
+}
