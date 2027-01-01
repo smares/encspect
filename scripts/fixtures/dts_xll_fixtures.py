@@ -157,6 +157,17 @@ def build(api):
           plan=lambda s, i: "rice" if i == 0 else "linear", segments=2, samples=7,
           fields={f"{set_path}/Band Parameters/Adaptive Predictor Order/Channel 1": "1"})
 
+    # The loads DecoderWorkTests measures (docs/design/dts-xll-decoding.md, "Work units and bounds"): silence in eight channels, which takes the fewest bytes a sample, predictors
+    # of the order 15 in eight channels, and pairs with least significant parts.
+    def eight(u, sample, **options):
+        return [xll.ChannelSet([sample(c) for c in range(8)], 0x7A7, **options)]
+
+    coded("silence-7-1", "Three units of eight silent channels coded with linear codes of 0 bits.", lambda u: eight(u, lambda c: [0] * 512), plan="linear")
+    coded("order-15-7-1", "Three units of eight channels, each with an adaptive predictor of the order 15.",
+          lambda u: eight(u, lambda c: xll.signal(512, 24, u * 8 + c), adaptive=[fifteen] * 8))
+    coded("pairs-lsb-7-1", "Three units of eight channels in four decorrelated pairs with least significant parts of 4 bits.",
+          lambda u: eight(u, lambda c: xll.signal(512, 24, u * 8 + c), pairs=[7, -4, 3, 5], lsb=[4] * 8))
+
     # Several sets add a bit to the width of the coding parameters (8.3.2), which shows where the storage width is 16 bits or less.
     def two_sets_16(u):
         options = dict(resolution=16, storage=16)

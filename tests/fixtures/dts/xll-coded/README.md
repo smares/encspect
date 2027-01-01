@@ -6,15 +6,15 @@ A topic folder of `dts`; its scripts are those of that format.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_dts_fixtures.py`, `dts_lossless_fixtures.py`, `dts_xll_fixtures.py`, `dts_xll_encoder.py`, `make_external_dts_fixtures.py`.
 
-- Fixtures: 40.
-- With a manifest: 40, of which without a description: 0.
+- Fixtures: 43.
+- With a manifest: 43, of which without a description: 0.
 - Without a manifest: 0.
 
 Parent folder: [`dts`](../README.md).
 
 Back to the [index of the folders](../../README.md).
 
-## Origin not recorded (40)
+## Origin not recorded (43)
 
 - [`16-bit-in-16.dts`](16-bit-in-16.dts): DTS; origin not recorded.
   - Three units of a stereo set of 16 bits stored in 16, at 44100 Hz.
@@ -97,12 +97,18 @@ Back to the [index of the folders](../../README.md).
 - [`nine-channels.dts`](nine-channels.dts): DTS; origin not recorded.
   - Three units of two lossless sets without a core, of eight channels and of one: more channels than the analyzer decodes.
   - Alongside: [manifest](nine-channels.expected.json), [report](nine-channels.report.json).
+- [`order-15-7-1.dts`](order-15-7-1.dts): DTS; origin not recorded.
+  - Three units of eight channels, each with an adaptive predictor of the order 15.
+  - Alongside: [manifest](order-15-7-1.expected.json).
 - [`out-of-range.dts`](out-of-range.dts): DTS; origin not recorded.
   - Three units whose 16-bit set states samples beyond 16 bits, which a decoder confines to the storage width.
   - Alongside: [manifest](out-of-range.expected.json), [report](out-of-range.report.json).
 - [`pairs.dts`](pairs.dts): DTS; origin not recorded.
   - Three units of four channels in two pairs decorrelated with a positive coefficient (7 eighths) and a negative one (-4 eighths).
   - Alongside: [manifest](pairs.expected.json), [report](pairs.report.json).
+- [`pairs-lsb-7-1.dts`](pairs-lsb-7-1.dts): DTS; origin not recorded.
+  - Three units of eight channels in four decorrelated pairs with least significant parts of 4 bits.
+  - Alongside: [manifest](pairs-lsb-7-1.expected.json).
 - [`parameter-reuse.dts`](parameter-reuse.dts): DTS; origin not recorded.
   - Three units of eight segments in which most reuse the parameters of the one before, those of segment 0 with the first samples coded with the parameter of part 1 (adaptive orders 3 and 5).
   - Alongside: [manifest](parameter-reuse.expected.json), [report](parameter-reuse.report.json).
@@ -133,6 +139,9 @@ Back to the [index of the folders](../../README.md).
 - [`sets-differ.dts`](sets-differ.dts): DTS; origin not recorded.
   - Three units of two lossless sets without a core, the first of 24 bits and the second of 20.
   - Alongside: [manifest](sets-differ.expected.json), [report](sets-differ.report.json).
+- [`silence-7-1.dts`](silence-7-1.dts): DTS; origin not recorded.
+  - Three units of eight silent channels coded with linear codes of 0 bits.
+  - Alongside: [manifest](silence-7-1.expected.json).
 - [`two-sets-16-bit.dts`](two-sets-16-bit.dts): DTS; origin not recorded.
   - Three units of two channel sets of 16 bits, 5.1 and the rear pair, with each code in one of four segments: the parameters are one bit wider than in a frame of one set.
   - Alongside: [manifest](two-sets-16-bit.expected.json), [report](two-sets-16-bit.report.json).
