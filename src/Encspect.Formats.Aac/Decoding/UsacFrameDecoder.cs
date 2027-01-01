@@ -192,7 +192,8 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
     private bool _lostBefore;
 
     // For the crossfade: the access unit that stands for the clause's "unit of all zero samples" (the channel streams of the last unit decoded, silent, with its SBR and MPEG Surround
-    // slots, whose values the decoder goes on with), and the first samples the old decoder gives for it. A stream without an audio pre-roll element has no change of configuration.
+    // slots, whose coded values the decoder reads again: those coded across time are added a second time, which in the 128 samples differs from cleared slots by 0.4 LSB of 16 bits at most
+    // (36 switch points), and the first samples the old decoder gives for it. A stream without an audio pre-roll element has no change of configuration.
     private readonly bool _hasPreRoll;
     private int[] _silent = [];
     private readonly float[] _flush;
@@ -818,6 +819,7 @@ internal sealed class UsacFrameDecoder : IFrameDecoder
         int keptSbr = CountOwn(record, slots, sbrSlots, SbrRecord.Unit);
         int keptMps = CountOwn(record, slots + sbrSlots, mpsSlots, MpsRecord.Unit);
         int length = (_channels + keptSbr + keptMps) * BlockRecord.Stride;
+        _context.AddWork(length / 4);
         if (_silent.Length != length)
         {
             _silent = new int[length];

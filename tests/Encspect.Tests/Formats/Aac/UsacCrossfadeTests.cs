@@ -27,7 +27,8 @@ public class UsacCrossfadeTests
         Assert.Equal([5f, 5f], output[UsacFrameDecoder.CrossfadeLength..]);
     }
 
-    // The old and new output are far apart at these changes (the two streams of xaac-*-crossfade code a signal and its reverse), so a decoder without the crossfade misses the bound by thousands.
+    // The old and new output are far apart at these changes (the two streams of xaac-*-crossfade code a signal and its reverse): over all 128 samples the largest differences from FDK AAC are 62, 128 and
+    // 244 LSB, and 8,512, 723 and 4,590 without the crossfade.
     [Theory]
     [InlineData("xaac-switched-crossfade", 45, 2048, 0, new[] { 117, 2, 288, 7, 68, 47, -53, -157, -117, -162, -146 }, 80)]
     [InlineData("xaac-switched-crossfade", 45, 2048, 1, new[] { 104, -4, 293, 10, 71, 46, -12, -162, -80, -136, -181 }, 80)]
@@ -64,6 +65,30 @@ public class UsacCrossfadeTests
         Assert.InRange(differing[^1], first, first + UsacFrameDecoder.CrossfadeLength - 1);
         Assert.Equal(with.Keys.Order(), without.Keys.Order());
     }
+
+    // 7.18.3.3: the old decoder is flushed with an access unit of all zero samples. The samples faded from are exactly those the old stream gives for such a unit coded after its last one: all bits zero,
+    // which is a dependent unit with no pre-roll, a silent frequency domain frame of one long window with no band, and no fill element. This holds the flush to the clause at this switch point; FDK AAC's
+    // own flush is elsewhere (docs/formats/aac.md).
+    [Fact]
+    public void TheSamplesFadedFromAreThoseOfASilentAccessUnit()
+    {
+        const int unit = 28;
+        const int frame = 1024;
+        byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "aac", "xaac-lpd-crossfade-no-sbr.m4a"));
+        (byte[] entry, List<byte[]> units) = DecoderWorkTests.AacCases.Mp4Units(file);
+        byte[] silent = LdMpsWithheldTests.MovieOf(entry, [.. units.Take(unit), new byte[4]], frame);
+
+        Dictionary<long, float> faded = Decoded(file, 0);
+        Dictionary<long, float> plain = Decoded(WithoutCrossfade(file, unit), 0);
+        Dictionary<long, float> old = Decoded(silent, 0);
+
+        float[] expected = Samples(plain, unit * frame);
+        UsacFrameDecoder.Crossfade(Samples(old, unit * frame), expected);
+        Assert.Equal(expected, Samples(faded, unit * frame));
+    }
+
+    private static float[] Samples(Dictionary<long, float> samples, long first) =>
+        [.. Enumerable.Range(0, UsacFrameDecoder.CrossfadeLength).Select(i => samples[first + i])];
 
     private static Dictionary<long, float> Decoded(byte[] file, int channel)
     {
