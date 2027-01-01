@@ -579,6 +579,7 @@ internal sealed partial class SubframeWalker
             p[13] = source >= 0 && source < a.Channels ? a.Subs[source] : 0;
             p[14] = a.Lff > 0 ? 1 : 0;
             p[15] = 0;
+            p[LentLayout.IsDownmixed..LentLayout.HeaderInts].Clear();
         }
     }
 

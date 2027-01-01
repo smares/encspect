@@ -1,3 +1,4 @@
+using System.Numerics;
 using Encspect.Core;
 
 namespace Encspect.Formats.Dts;
@@ -298,6 +299,73 @@ internal sealed partial class UnitSyntax
         AddCoreData(_pos, endBit, "Extension Audio Data", Explain.X96Data);
     }
 
+    // 6.5.3 Table 6-23: the downmix of a channel set into the speakers below it, which targets names by the bits of Table 6-22. A code of the scale or of a coefficient
+    // stands for DmixTable's entry 4 (code - 1) (D.11), from 1 to 61 (the scale from 11, the first entry InvDmixTable has); a coefficient's top bit is its sign, 1 for plus,
+    // and 0 is none. A set with another code cannot be read.
+    private XxchDownmix? ReadXxchDownmix(int set, int channels, int maskBits, uint targets, ref bool isReadable)
+    {
+        if (!Flag("HasDownmixCoefficients", Explain.XxchHasDownmix, Topics.CoreExtensions))
+        {
+            return null;
+        }
+
+        bool isEmbedded = Flag("IsDownmixEmbedded", Explain.XxchDownmixEmbedded, Topics.CoreExtensions);
+        int start = _pos;
+        int scale = (int)Read(6);
+        _tree?.Field("Downmix Scale Code", start, _pos, NodeValue.Integer(scale), Explain.XxchDownmixScale, Topics.CoreExtensions);
+        if (scale is < 11 or > 61)
+        {
+            Report(Issue.ReservedValue, "Downmix Scale Code", start, _pos, $"channel set {set}'s scale code {scale} names no entry of the inverse table, which takes codes from 11 to 61 (D.11)");
+            isReadable = false;
+        }
+
+        var maps = new uint[channels];
+        _tree?.Open("Downmix Channel Maps", _pos, Explain.XxchDownmixMap, Topics.CoreExtensions);
+        for (int ch = 0; ch < channels; ch++)
+        {
+            int at = _pos;
+            maps[ch] = Read(maskBits);
+            _tree?.Field($"Channel {ch + 1}", at, _pos, NodeValue.Hex(maps[ch], 8), Explain.XxchDownmixMap, Topics.CoreExtensions);
+            if ((maps[ch] & ~targets) != 0)
+            {
+                Report(Issue.ReservedValue, $"Channel {ch + 1}", at, _pos, $"channel {ch + 1} of channel set {set} is mixed into a position that neither the core's channels nor the sets before it feed (6.5.3)");
+                isReadable = false;
+            }
+        }
+
+        _tree?.Close(Here);
+        var coefficients = new int[channels][];
+        _tree?.Open("Downmix Coefficients", _pos, Explain.XxchDownmixCoefficients, Topics.CoreExtensions);
+        for (int ch = 0; ch < channels; ch++)
+        {
+            coefficients[ch] = new int[32];
+            for (int bit = 0; bit < maskBits; bit++)
+            {
+                if ((maps[ch] & (1u << bit)) == 0)
+                {
+                    continue;
+                }
+
+                int at = _pos;
+                int raw = (int)Read(7);
+                int code = raw & 63;
+                _tree?.Field($"Channel {ch + 1} to Bit {bit}", at, _pos, NodeValue.Integer(raw), Explain.XxchDownmixCoefficients, Topics.CoreExtensions);
+                if (code > 61)
+                {
+                    Report(Issue.ReservedValue, $"Channel {ch + 1} to Bit {bit}", at, _pos, $"the downmix coefficient code {code} is beyond the 61 that name an entry of the table (D.11)");
+                    isReadable = false;
+                }
+                else if (code > 0)
+                {
+                    coefficients[ch][bit] = ((raw & 64) != 0 ? 1 : -1) * ((4 * (code - 1)) + 1);
+                }
+            }
+        }
+
+        _tree?.Close(Here);
+        return new XxchDownmix(isEmbedded, Math.Clamp(4 * (scale - 1), 40, 240), coefficients);
+    }
+
     // 6.5.2 Table 6-21, 6.5.3 Table 6-23: the frame header with its CRC, and the first fields of each channel set's header.
     private void ReadXxch(FoundExtension found, int endBit, bool readSync = true)
     {
@@ -331,7 +399,8 @@ internal sealed partial class UnitSyntax
         _tree?.Close(Here);
         uint coreMask = Hex("Core Speaker Activity Mask", maskBits, Explain.XxchCoreMask, Topics.DtsChannelArrangements);
         Facts.XxchCoreMask = (int)coreMask;
-        ReadHeaderCrc(syncByte, headerSize, "XXCH", Explain.XxchCrc, "The XXCH frame header's CRC-16 (6.5.2) fails");
+        // The decoder does not take the frame header's word where its CRC-16 fails, though the word is still listed.
+        bool isReadable = ReadHeaderCrc(syncByte, headerSize, "XXCH", Explain.XxchCrc, "The XXCH frame header's CRC-16 (6.5.2) fails");
         if (isMaskTooNarrow)
         {
             // ffprobe checks the header's CRC-16 before it looks at the width, and refuses the extension: the frame is not an extension frame.
@@ -348,6 +417,8 @@ internal sealed partial class UnitSyntax
         int setStart = Math.Max(syncByte + headerSize, Aligned(_pos) / 8);
         uint mask = 0;
         int channels = 0;
+        XxchPlan? plan = null;
+        bool isJoint = false;
         for (int i = 0; i < sets && setStart < endBit / 8; i++)
         {
             int setEnd = Math.Min(setStart + sizes[i], endBit / 8);
@@ -362,12 +433,22 @@ internal sealed partial class UnitSyntax
             int start = _pos;
             uint layout = Read(maskBits - 6) << 6;
             _tree?.Field("Speaker Layout Mask", start, _pos, NodeValue.Hex(layout, 8), Explain.XxchSetMask, Topics.DtsChannelArrangements);
+            if (BitOperations.PopCount(layout) != count)
+            {
+                Report(Issue.ReservedValue, "Speaker Layout Mask", start, _pos, $"the mask of channel set {i + 1} names {Counts.Of(BitOperations.PopCount(layout), "position", "positions")} for its {Counts.Of(count, "channel", "channels")} (6.5.3)");
+                isReadable = false;
+            }
+
+            XxchDownmix? downmix = ReadXxchDownmix(i + 1, count, maskBits, coreMask | mask, ref isReadable);
+            ReadCodingFields(count, (readSync ? Facts.PrimaryChannels : 0) + channels, false, !readSync);
+            isJoint |= _joinx.Take(count).Any(v => v > 0);
             mask |= layout;
             channels += count;
             int headerEnd = (setStart + size) * 8;
             if (_pos > headerEnd - (setCrc ? 16 : 0))
             {
                 Report(Issue.SubstreamOverrun, "Header Size", sizeStart, sizeEnd, $"channel set {i + 1}'s header fields end at byte {((_pos + 7) / 8) - setStart}, past the {Counts.Bytes(size)} its size field gives");
+                isReadable = false;
             }
             else if (setCrc)
             {
@@ -376,6 +457,7 @@ internal sealed partial class UnitSyntax
                 Crc("Header CRC", Explain.XxchSetCrcField, crcVerdict, "not checked");
                 if (crcVerdict == 0)
                 {
+                    isReadable = false;
                     Report(Issue.CrcMismatch, "Header CRC", _pos - 16, _pos, $"The CRC-16 of XXCH channel set {i + 1}'s header (6.5.3) fails");
                 }
             }
@@ -385,6 +467,12 @@ internal sealed partial class UnitSyntax
             }
 
             AddCoreData(_pos, setEnd * 8, "Channel Set Data", Explain.XxchSetData);
+            // A set the frame cuts holds less than its size says; one that has no header fields to read holds no audio header.
+            if (!_isBuilding && sets == 1 && Facts.Audio is { } core && isReadable && setStart + sizes[i] <= endBit / 8)
+            {
+                plan = new XxchPlan((int)coreMask, CoreAudioHeader.Of(count, core.Subframes, _subs, _vqsub, _joinx, _thuff, _shuff, _bhuff, _sel, _adj, Facts.Core, Facts), layout, _pos, setEnd * 8, downmix);
+            }
+
             _tree?.Close(setEnd * 8, NodeValue.Integer(setEnd - setStart, "bytes"));
             _limit = outerSet;
             setStart += sizes[i];
@@ -392,6 +480,17 @@ internal sealed partial class UnitSyntax
 
         Facts.XxchChannels = channels;
         Facts.XxchSpeakerMask = mask;
+        // The decoder adds XXCH's channels to a core of up to 5.1, and outputs up to 8 channels in all. Several channel sets and joint intensity coding within XXCH are not decoded: no
+        // other decoder reads them as the text does, and no real file at hand has them (docs/design/dts-extension-decoders.md).
+        if (readSync && isReadable && !_isBuilding && Facts.Audio is { } audio)
+        {
+            Facts.XxchUnsupported = sets > 1 ? $"its XXCH has {Counts.Number(sets)} channel sets"
+                : isJoint ? "its XXCH uses joint intensity coding"
+                : Tables.ArrangementChannels(Facts.Core.Amode) is not (> 0 and <= 5) ? "the core's arrangement is not one XXCH is added to"
+                : audio.Channels + channels + (audio.Lff > 0 ? 1 : 0) > CoreAudioHeader.MaxChannels ? $"it would have more than {CoreAudioHeader.MaxChannels} channels"
+                : null;
+            Facts.XxchPlan = Facts.XxchUnsupported is null ? plan : null;
+        }
         _pos = endBit;
     }
 }

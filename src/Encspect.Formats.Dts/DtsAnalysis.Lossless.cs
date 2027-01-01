@@ -310,7 +310,7 @@ internal sealed partial class DtsAnalysis
         // A stream that ended while it waited for headers it could read gets the core's session all the same, whose frames are gone by.
         if (stream.Feed is null && stream.Passed.Count > 0)
         {
-            stream.Feed = CoreFeed(stream, streamNode, streamNode.Offset, 0, PassedExtension(stream));
+            stream.Feed = CoreFeed(stream, streamNode, streamNode.Offset, 0, PassedExtension(stream), PassedPlan(stream));
         }
 
         IReadOnlyList<ChecksumTally> tallies = stream.Crcs.Tallies(stream, _hasLoss, "the lossless extension was not decoded");
@@ -328,6 +328,12 @@ internal sealed partial class DtsAnalysis
         {
             Findings.AddNow(Severity.Info, "dts.xbr-not-decoded",
                 $"The XBR extension of {Counts.Of(stream.XbrNotAdded, "frame", "frames")} is not decoded beside X96 in the core frame: the decoded audio and the measurements are of the core and X96.", streamNode);
+        }
+
+        if (core.WasDecoding && stream.XxchNotDecoded > 0)
+        {
+            Findings.AddNow(Severity.Info, "dts.xxch-not-decoded",
+                $"The XXCH extension of {Counts.Of(stream.XxchNotDecoded, "frame", "frames")} is not decoded ({stream.XxchUnsupported}): the decoded audio and the measurements are of the core, whose channels hold the extension's downmix.", streamNode);
         }
 
         return core.Finish(tallies);

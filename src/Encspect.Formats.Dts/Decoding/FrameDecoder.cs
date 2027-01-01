@@ -1,5 +1,6 @@
 using System.Runtime.CompilerServices;
 using Encspect.Core;
+using Encspect.Formats.Dts.Decoding.Lossless;
 
 namespace Encspect.Formats.Dts.Decoding;
 
@@ -92,7 +93,7 @@ internal sealed partial class FrameDecoder : IFrameDecoder
                 case Position.RightSurround:
                     _rightSurround = i;
                     break;
-                case Position.CenterSurround:
+                case Position.CenterSurround when shared.HasXch:
                     _centerSurround = i;
                     break;
             }
@@ -187,6 +188,8 @@ internal sealed partial class FrameDecoder : IFrameDecoder
             Lfe(lent.Channel(primary), header[9], subframes, _highBand is null ? _planar.AsSpan(primary * _stride, samples) : _highBand.Lfe.AsSpan(0, samples / 2));
             _highBand?.DoubleLfe(samples / 2, _planar.AsSpan(primary * _stride, samples));
         }
+
+        TakeOutDownmix(lent, samples, primary);
 
         // A frame whose X96 cannot be read is its core alone: left out of the measurements, with what the filter bank keeps of it.
         // A frame whose XBR cannot be read is coarser than the stream: left out likewise.
@@ -426,6 +429,61 @@ internal sealed partial class FrameDecoder : IFrameDecoder
                 plane[i] *= scale;
             }
         }
+    }
+
+    // XXCH's downmix taken out (6.5.3): every channel of the core, the LFE channel too, is scaled by the inverse of the set's scale, and each channel of the set is subtracted from those it was mixed into, its
+    // coefficient times that inverse.
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+    private void TakeOutDownmix(SampleBuffers lent, int samples, int primary)
+    {
+        int first = 0;
+        while (first < primary && lent.Channel(first)[LentLayout.IsDownmixed] == 0)
+        {
+            first++;
+        }
+
+        if (first == primary)
+        {
+            return;
+        }
+
+        float inverse = (float)(CoreTableData.InverseDownmix[lent.Channel(first)[LentLayout.DownmixScale] - 40] / 65536.0);
+        long scaled = 0;
+        for (int target = 0; target < _channels; target++)
+        {
+            // The core's channels: those before the set's first, and the LFE channel behind them.
+            if (target >= first && target != primary)
+            {
+                continue;
+            }
+
+            Span<float> into = _planar.AsSpan(target * _stride, samples);
+            for (int i = 0; i < into.Length; i++)
+            {
+                into[i] *= inverse;
+            }
+
+            scaled += samples;
+            for (int channel = first; channel < primary; channel++)
+            {
+                int code = lent.Channel(channel)[LentLayout.DownmixCoefficients + target];
+                if (code == 0)
+                {
+                    continue;
+                }
+
+                float weight = Math.Sign(code) * (float)(CoreTableData.Downmix[Math.Abs(code) - 1] / 32768.0) * inverse;
+                ReadOnlySpan<float> source = _planar.AsSpan(channel * _stride, samples);
+                for (int i = 0; i < into.Length; i++)
+                {
+                    into[i] -= weight * source[i];
+                }
+
+                scaled += samples;
+            }
+        }
+
+        _context.AddWork(DownmixUnits * scaled);
     }
 
     // The discrete 6.1 channels from the downmix: Ls = Lsdm - 0.7071 Cs and Rs = Rsdm - 0.7071 Cs (6.4.1).

@@ -31,7 +31,7 @@ A second reference, libdca 0.0.7 (Ubuntu's libdca-dev; dca_pcm.c, a black box us
   agreeing to 1e-5); sum/difference coding (libdca's output differs by a factor of about 2) and ADJ (about 1% in gain) are applied differently too; joint intensity coding is not decoded (the manifests say so).
 
 - REAL_LIBDCA_SKIP lists the real files that only FFmpeg is compared with: libdca is outside the bounds on them by its step sizes (the figures stand there).
-- FFMPEG_SKIP lists the files FFmpeg is not compared with: those whose X96 it cannot read in some frame, so that its output has another length, and the real file whose XXCH is not decoded yet.
+- FFMPEG_SKIP lists the files FFmpeg is not compared with: those whose X96 it cannot read in some frame, so that its output has another length.
 - FFMPEG_DIFFERENCES lists the hand-built and real files where FFmpeg's decoder differs from the analyzer on purpose (subframes-prediction-vector-quantized.dts: FFmpeg predicts on vector quantized subbands, where the
   reading of 5.6, Table 5-29 does not). A listed file is held to caps of its own on the RMS and the largest magnitude, fails when FFmpeg agrees within the plain bounds, and is still compared with libdca.
 
@@ -181,7 +181,6 @@ HAND_BUILT_SKIP |= {name: XBR_LIBDCA for name in ("xbr-tones.dts", "xbr-coded.dt
 REAL_LIBDCA_SKIP |= {name: XBR_LIBDCA for name in ("real-Hi-Res-5.1-24bit.dts", "real-Hi-Res-6.1-24bit.dts")}
 # The files whose samples FFmpeg cannot be compared with position by position.
 FFMPEG_SKIP = {name: "FFmpeg gives a frame whose X96 it cannot read at 48 kHz, so its output is shorter than the analyzer's" for name in ("x96-unreadable.dts", "x96-lost-frame.dts")}
-FFMPEG_SKIP["real-Hi-Res-5.1-24bit.dts"] = "its core holds XXCH, which is not decoded yet: FFmpeg's channels are other ones with XXCH, and without XBR too with -core_only"
 
 
 def build_libdca(work):
@@ -391,7 +390,7 @@ def main():
                 print(f"{path.name}: FFmpeg skipped: {FFMPEG_SKIP[path.name]}")
             else:
                 # FFmpeg's core alone, but for a stream with XCh, whose sixth channel FFmpeg decodes and takes out of the pair as the analyzer does, and for one with X96, which it decodes at 96 kHz.
-                core_only = [] if has_xch(info["channelLayout"]) or info["streamCodec"] in ("DTS 96/24", "DTS-HD High Resolution Audio") else ["-core_only", "1"]
+                core_only = [] if has_xch(info["channelLayout"]) or len(info["channelLayout"]) > 6 or info["streamCodec"] in ("DTS 96/24", "DTS-HD High Resolution Audio") else ["-core_only", "1"]
                 reference = subprocess.run([args.ffmpeg, "-v", "error", "-nostdin", *(["-f", "dts"] if path.suffix == ".dts" else []), *core_only, "-i", str(path), "-f", "f32le", "-acodec", "pcm_f32le", "-"], capture_output=True)
                 if reference.returncode != 0 or not reference.stdout:
                     print(f"{path.name}: FFmpeg did not decode it: {reference.stderr.decode(errors='replace')[:300]}")

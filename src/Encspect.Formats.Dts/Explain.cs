@@ -124,9 +124,14 @@ internal static class Explain
     public const string XxchSetChannels = "nuChInChSetXXCH: the number of channels in the channel set (6.5.3).";
     public const string XxchSetMask = "nuXXCHSpkrLayoutMask: the positions of the channel set's channels, in addition to the core's, by the bits of Table 6-22 (6.5.3).";
     public const string XxchSetCrcField = "nCRC16HeaderChSet: the CRC-16 of the channel set header (6.5.3, Annex B).";
+    public const string XxchHasDownmix = "bDownMixCoeffCodeEmbedded: whether the set states how its channels were mixed into the core's and the lower sets' (6.5.3).";
+    public const string XxchDownmixEmbedded = "bDownMixEmbedded: whether the encoder has made the downmix, which a decoder then undoes (6.5.3).";
+    public const string XxchDownmixScale = "nDmixScaleFactor: the code of the attenuation the downmix applied to the channels it went into (6.5.3, D.11).";
+    public const string XxchDownmixMap = "DownMixChMapMask: the positions, by the bits of Table 6-22, that a channel of the set was mixed into (6.5.3).";
+    public const string XxchDownmixCoefficients = "DownMixCoeffs: 7 bits for each position of the channel's map; the top bit is the sign (1 for plus) and the rest the code of the gain (6.5.3, D.11).";
     public const string XxchRefusedData = "The channel sets of an extension whose speaker mask width leaves their masks no reading (6.5.3). Not read.";
 
-    public const string XxchSetData = "The channel set header's remaining fields and its audio data. Not read (6.5.3, 6.5.4).";
+    public const string XxchSetData = "The subframes of the channel set, coded as the core's channels' are (6.5.4).";
 
     public const string Substream = "An extension substream: a header that describes up to eight audio assets and the data of each asset, which may hold extensions of the core or standalone audio (7.2, 7.5).";
     public const string SubstreamSync = "SYNCEXTSSH: 0x64582025, the sync word of an extension substream on a 32-bit boundary (7.5.2, Table 7-2).";

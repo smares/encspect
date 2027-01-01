@@ -11,7 +11,7 @@ namespace Encspect.Formats.Dts;
 // configuration of the same core and structure whatever the figures, which the stream then takes.
 internal readonly record struct StreamKey(bool HasCore, int SampleRate, int Amode, bool HasLfe, CoreExtension Extension, StreamForm Form, int Substreams, int Figures = 0, bool IsPartial = false)
 {
-    // The extension the frame header says follows (XCh or X96), whether or not it is found.
+    // The extension the frame header says follows (XCh, X96 or XXCH), whether or not it is found.
     public CoreExtension Claim { get; init; }
 
     public bool Matches(StreamKey other)
@@ -156,6 +156,11 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
 
     // Frames whose XBR is left out because the stream's X96 is in the core frame.
     public int XbrNotAdded { get; set; }
+
+    // Frames whose XXCH is not decoded though its headers can be read, and why the first is not.
+    public int XxchNotDecoded { get; set; }
+
+    public string? XxchUnsupported { get; set; }
 
     public int FirstFrame => firstFrame;
 
@@ -425,7 +430,7 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
         }
         else if (facts.Extension == CoreExtension.Xxch && Tables.ArrangementChannels(amode) <= 5)
         {
-            positions.AddRange(Layouts.XxchMask(facts.XxchSpeakerMask));
+            positions.AddRange(facts.XxchPlan?.Positions ?? Layouts.XxchMask(facts.XxchSpeakerMask));
         }
 
         if (facts.Core.Lff is 1 or 2)

@@ -3,10 +3,10 @@ namespace Encspect.Formats.Dts;
 // What the primary audio coding header (5.4.3) and the frame header state that the syntax of the subframes (5.5, 5.6) depends on, kept while the analysis reads the headers.
 internal sealed class CoreAudioHeader
 {
-    // The core has up to 5 primary channels; XCh adds one behind them.
+    // The core has up to 5 primary channels; XCh adds one behind them, XXCH several, up to 8 in all.
     public const int MaxCoreChannels = 5;
 
-    public const int MaxChannels = 6;
+    public const int MaxChannels = 8;
 
     public int Channels { get; private init; }
 

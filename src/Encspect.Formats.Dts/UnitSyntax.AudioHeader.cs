@@ -57,6 +57,35 @@ internal sealed partial class UnitSyntax
             throw new EndOfStreamException();
         }
 
+        // JOINX counts the frame's channels from 1: XCh's channel counts on from the core's primary channels, which its source is one of (the specification's syntax does not
+        // say how an extension counts; a source within the extension would not exist, where the extension has one channel, and a real 6.1 file names the side surround).
+        ReadCodingFields(channels, isCore ? 0 : Facts.PrimaryChannels, isCore, inSubstream);
+        if (hasCrc)
+        {
+            Crc("Audio Header CRC", Explain.Ahcrc, 2, "not verified: 5.4.3 says the CRC value test shall not be applied");
+        }
+
+        // The walk of the subframes is the core stream's: the header of a core component inside an extension substream does not replace it.
+        if (!inSubstream && !_isBuilding)
+        {
+            if (isCore)
+            {
+                Facts.Audio = CoreAudioHeader.Of(channels, subframes, _subs, _vqsub, _joinx, _thuff, _shuff, _bhuff, _sel, _adj, header, Facts);
+            }
+            else if (Facts.Audio is { } core)
+            {
+                Facts.XchAudio = CoreAudioHeader.Of(channels, core.Subframes, _subs, _vqsub, _joinx, _thuff, _shuff, _bhuff, _sel, _adj, header, Facts);
+            }
+        }
+
+        _tree?.Close(Here);
+        return channels;
+    }
+
+    // The fields of an audio header from SUBS on, which XXCH's channel set headers hold too (Table 6-23). before: the channels of the frame ahead of these, which JOINX
+    // counts on from. isFirst: these are the core's.
+    private void ReadCodingFields(int channels, int before, bool isFirst, bool inSubstream)
+    {
         foreach (int[] row in _adj)
         {
             Array.Clear(row);
@@ -65,16 +94,13 @@ internal sealed partial class UnitSyntax
         PerChannel("Subband Activity Count", 5, Explain.Subs, channels, _subs, v => NodeValue.Integer(v + 2, "subbands", "subband"), Topics.CoreCodingHeader,
             (ch, v) => v + 2 > 32 ? $"channel {ch + 1} has {v + 2} active subbands, where there are 32" : null, Issue.SubbandCount);
         PerChannel("High Frequency VQ Start Subband", 5, Explain.Vqsub, channels, _vqsub, v => NodeValue.Integer(v + 1, "subbands", "subband"), Topics.CoreCodingHeader);
-        // JOINX counts the frame's channels from 1: XCh's channel counts on from the core's primary channels, which its source is one of (the specification's syntax does not
-        // say how an extension counts; a source within the extension would not exist, where the extension has one channel, and a real 6.1 file names the side surround).
-        int before = isCore ? 0 : Facts.PrimaryChannels;
         PerChannel("Joint Intensity Coding Index", 3, Explain.Joinx, channels, _joinx, v => v == 0 ? "0 (disabled)" : $"{v} (copies channel {v})", Topics.CoreCodingHeader,
             (ch, v) => v > before + ch ? $"channel {before + ch + 1} copies channel {v}, which does not come before it" : null, Issue.JointSource);
         // A source is another channel of the frame, earlier or later (the decoder copies from whichever JOINX names); a later one and a channel that names itself are findings.
         if (!inSubstream)
         {
             bool joins = _joinx.Take(channels).Select((v, ch) => v > 0 && v <= before + channels && v - 1 != before + ch).Any(copies => copies);
-            Facts.HasJointIntensity = joins || (!isCore && Facts.HasJointIntensity);
+            Facts.HasJointIntensity = joins || (!isFirst && Facts.HasJointIntensity);
         }
 
         PerChannel("Transient Mode Code Book", 2, Explain.Thuff, channels, _thuff, v => ((char)('A' + v)) + "4", Topics.CoreCodingHeader);
@@ -98,26 +124,6 @@ internal sealed partial class UnitSyntax
 
         _tree?.Close(Here);
         ReadAdjustments(channels);
-        if (hasCrc)
-        {
-            Crc("Audio Header CRC", Explain.Ahcrc, 2, "not verified: 5.4.3 says the CRC value test shall not be applied");
-        }
-
-        // The walk of the subframes is the core stream's: the header of a core component inside an extension substream does not replace it.
-        if (!inSubstream && !_isBuilding)
-        {
-            if (isCore)
-            {
-                Facts.Audio = CoreAudioHeader.Of(channels, subframes, _subs, _vqsub, _joinx, _thuff, _shuff, _bhuff, _sel, _adj, header, Facts);
-            }
-            else if (Facts.Audio is { } core)
-            {
-                Facts.XchAudio = CoreAudioHeader.Of(channels, core.Subframes, _subs, _vqsub, _joinx, _thuff, _shuff, _bhuff, _sel, _adj, header, Facts);
-            }
-        }
-
-        _tree?.Close(Here);
-        return channels;
     }
 
     // ADJ for each quantizer whose SEL names a Huffman code (Table 5-21); nothing where no channel has one.
