@@ -6,8 +6,8 @@ MP4 and AAC.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_mp4_fixtures.py`, `aac_block_fixtures.py`, `make_protection_fixtures.py`, `make_external_aac_fixtures.py`, `make_external_protection_fixtures.py`, `make_external_mp4_fixtures.py`, `make_external_mpeg_in_mp4_fixtures.py`, `make_ffmpeg91_aac_fixtures.py`, `import_macos_aac_fixtures.py`, `import_windows_aac_fixtures.py`.
 
-- Fixtures: 436.
-- With a manifest: 436, of which without a description: 0.
+- Fixtures: 437.
+- With a manifest: 437, of which without a description: 0.
 - Without a manifest: 0.
 
 Subfolders: [`hydrogenaudio`](hydrogenaudio/README.md).
@@ -119,7 +119,7 @@ Back to the [index of the folders](../README.md).
   - MP4Box -quiet -crypt {crypt} {clear} -out {out} on 1.5 s of a 440/660 Hz tone, with the test key and key ID of this script.
   - Alongside: [manifest](mp4box-cens-aac.expected.json), [report](mp4box-cens-aac.report.json), [decode golden](mp4box-cens-aac.decode.json).
 
-## Origin not recorded (402)
+## Origin not recorded (403)
 
 - [`aac-too-lavc.m4a`](aac-too-lavc.m4a): MP4; origin not recorded.
   - AAC LC with ffmpeg's signature in a fill element of its first access unit, laid out as the first access unit of tests/fixtures/aac/ffmpeg-adts.aac shows it, and a tool atom set to a libavcodec encoder ID: the atom adds to the encoder's evidence and names no writer.
@@ -445,6 +445,9 @@ Back to the [index of the folders](../README.md).
 - [`chunk-sample-mismatch.m4a`](chunk-sample-mismatch.m4a): MP4; origin not recorded.
   - stsc puts 5 samples into each of the 2 chunks, while stsz sizes 20: the last 10 samples have no place.
   - Alongside: [manifest](chunk-sample-mismatch.expected.json), [report](chunk-sample-mismatch.report.json), [decode golden](chunk-sample-mismatch.decode.json).
+- [`clear-audio-under-restriction.m4a`](clear-audio-under-restriction.m4a): MP4; origin not recorded.
+  - A restricted audio sample entry over an encrypted one over mp4a whose tenc box says not protected: the samples are read, and no finding calls them encrypted.
+  - Alongside: [manifest](clear-audio-under-restriction.expected.json), [report](clear-audio-under-restriction.report.json).
 - [`co64-largesize.m4a`](co64-largesize.m4a): MP4; origin not recorded.
   - 64-bit chunk offsets (co64) and an mdat box with a 64-bit size (size 1 and largesize), before moov.
   - Alongside: [manifest](co64-largesize.expected.json), [report](co64-largesize.report.json), [decode golden](co64-largesize.decode.json).

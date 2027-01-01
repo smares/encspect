@@ -145,16 +145,17 @@ public sealed partial class Mp4Parser
             return;
         }
 
-        string samples = entry.Protection is not null || entry.WrappedFormats.Contains("enca") ? "Its samples are encrypted and not read." : $"Its samples are analyzed as {entry.EffectiveFormat}.";
+        // Whether the samples are encrypted, and whether a parser reads the format, is each said by a finding of its own.
+        string original = $"Its original format is {entry.EffectiveFormat}.";
         if (isRestricted)
         {
             state.Findings.AddNow(Severity.Info, "mp4.restricted-entry",
-                $"The sample entry at 0x{entry.Node.Offset:X} is restricted (resa, ISO/IEC 14496-12 13.5): a player is to do what its scheme asks or not play the track. {samples}", entry.Node);
+                $"The sample entry at 0x{entry.Node.Offset:X} is restricted (resa, ISO/IEC 14496-12 13.5): a player is to do what its scheme asks or not play the track. {original}", entry.Node);
         }
         else
         {
             state.Findings.AddNow(Severity.Info, "mp4.incomplete-entry",
-                $"The sample entry at 0x{entry.Node.Offset:X} is of an incomplete track (icpa, ISO/IEC 14496-12 13.6), some of whose samples may be empty or not received. {samples}", entry.Node);
+                $"The sample entry at 0x{entry.Node.Offset:X} is of an incomplete track (icpa, ISO/IEC 14496-12 13.6), some of whose samples may be empty or not received. {original}", entry.Node);
         }
     }
 

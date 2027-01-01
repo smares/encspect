@@ -2132,9 +2132,19 @@ def track_labels():
         data, records, offsets = movie([Track(1, samples, 44100, 2, entry)])
         out.append((name, data, {
             "description": description, "length": len(data), "format": "MP4", "boxes": boxes_of(records, len(data)), "streams": [{**two()[0], "protection": {"scheme": "Common Encryption, AES-CTR (cenc)", "is_encrypted": True, "systems": []}}], "units": [], "fields": {},
-            "findings": [["mp4.restricted-entry", "Its samples are encrypted and not read"], ["mp4.samples-encrypted", ""]],
+            "findings": [["mp4.restricted-entry", "Its original format is mp4a"], ["mp4.samples-encrypted", ""]],
             # MediaInfo goes by the sample entry: enca is encrypted, whatever stands behind it.
             "crosscheck": {**SKIP_ALL, **({"encryption": {"mediainfo": "Encrypted"}} if code == b"enca" else {})}}))
+
+    entry = mp4a(2, 44100, esds(0x40, lc), box("rinf", b"", frma(b"enca"), schm(b"test")), sinf(frma(b"mp4a"), schm(b"cenc"), box("schi", b"", tenc(is_protected=0, iv_size=0))), format=b"resa")
+    data, records, offsets = movie([Track(1, samples, 44100, 2, entry)])
+    out.append(("clear-audio-under-restriction", data, {
+        "description": "A restricted audio sample entry over an encrypted one over mp4a whose tenc box says not protected: the samples are read, and no finding calls them encrypted.",
+        "length": len(data), "format": "MP4", "boxes": boxes_of(records, len(data)), "streams": [{**two()[0], "protection": {"scheme": "Common Encryption, AES-CTR (cenc)", "is_encrypted": False, "systems": []}}],
+        "units": unit_list(offsets[0], samples, 10), "fields": {},
+        "findings": [["mp4.restricted-entry", "Its original format is mp4a"], ["mp4.protected-samples-clear", "no sample is protected"]],
+        # MediaInfo goes by the sample entry, and faad2 rejects a restricted one.
+        "crosscheck": {**SKIP_ALL}}))
 
     for name, code, children, findings, description, read in [
         ("restricted-audio", b"resa", [box("rinf", b"", frma(b"mp4a"), schm(b"test"))], [["mp4.restricted-entry", "is restricted (resa"]],
