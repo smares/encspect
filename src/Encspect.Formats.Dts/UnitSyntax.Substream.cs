@@ -679,7 +679,7 @@ internal sealed partial class UnitSyntax
             Num("Peak Bit Rate Smoothing Buffer Size", 4, Explain.XllBuffer, v => NodeValue.Integer(v << 4, "kB"), Topics.ExtensionSubstream);
             int delayBits = Num("Initial Decoding Delay Bits", 5, Explain.XllDelayBits, Topics.ExtensionSubstream, "bits", 1) + 1;
             asset.XllDelay = Num("Initial Decoding Delay", delayBits, Explain.XllDelay, Topics.ExtensionSubstream, "frames");
-            asset.XllSyncOffset = Num("Sync Offset", fsizeBits, Explain.XllSyncOffset, Topics.ExtensionSubstream, "bytes");
+            Num("Sync Offset", fsizeBits, Explain.XllSyncOffset, Topics.ExtensionSubstream, "bytes");
         }
 
         return size;

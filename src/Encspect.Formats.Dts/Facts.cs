@@ -216,7 +216,6 @@ internal sealed class AssetFacts
     // nuInitLLDecDlyFrames and nuExSSXLLSyncOffset of the lossless component (7.5.3.4), 0 where the descriptor states none.
     public int XllDelay { get; set; }
 
-    public int XllSyncOffset { get; set; }
 
     // nVersion + 1 of the lossless common header, 0 before it is read (8.3.1).
     public int XllVersion { get; set; }

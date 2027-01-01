@@ -24,7 +24,7 @@ internal sealed partial class DtsAnalysis
         return refusal ?? (isReadable ? null : UnreadableHeaders);
     }
 
-    private const string UnreadableHeaders = "its lossless headers cannot be read";
+    private const string UnreadableHeaders = "its lossless headers cannot be read or state values that no frame can have";
 
     // The units a stream with a core waits at most for lossless headers that can be read before it takes the core's decoder.
     private const int MaxDeferredUnits = 4;
@@ -227,7 +227,7 @@ internal sealed partial class DtsAnalysis
 
         if (core.WasDecoding && stream.HasLossless)
         {
-            Findings.AddNow(Severity.Info, "dts.lossless-not-decoded", $"The lossless extension is not decoded ({stream.LosslessRefusal ?? UnreadableHeaders}): the decoded audio and the measurements are of the DTS core.", streamNode);
+            Findings.AddNow(Severity.Info, "dts.lossless-not-decoded", $"The lossless extension is not decoded ({stream.LosslessRefusal ?? (stream.LosslessUnits > 0 ? UnreadableHeaders : "its first asset has no lossless component")}): the decoded audio and the measurements are of the DTS core.", streamNode);
         }
 
         return core.Finish(tallies);

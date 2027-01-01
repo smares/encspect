@@ -8,21 +8,19 @@ namespace Encspect.Formats.Dts;
 // plane's index in its set (8.6.1), zeros where the set has no such part. Width and Adjustment are those of that original channel too.
 internal static class XllLentLayout
 {
-    public const int SetChannels = 0;
-    public const int CodedIndex = 1;
-    public const int SetIndex = 2;
-    public const int Samples = 3;
-    public const int AdaptiveOrder = 4;
-    public const int FixedOrder = 5;
-    public const int Original = 6;
+    public const int CodedIndex = 0;
+    public const int Samples = 1;
+    public const int AdaptiveOrder = 2;
+    public const int FixedOrder = 3;
+    public const int Original = 4;
 
     // The pair coefficient, on the second channel of a pair; 0 elsewhere.
-    public const int PairCoefficient = 7;
-    public const int LsbWidth = 8;
-    public const int Adjustment = 9;
-    public const int FixedLsbWidth = 10;
-    public const int Resolution = 11;
-    public const int StorageWidth = 12;
+    public const int PairCoefficient = 5;
+    public const int LsbWidth = 6;
+    public const int Adjustment = 7;
+    public const int FixedLsbWidth = 8;
+    public const int Resolution = 9;
+    public const int StorageWidth = 10;
     public const int Reflections = 16;
     public const int HeaderInts = Reflections + XllBandParameters.MaxOrder;
 
@@ -41,9 +39,7 @@ internal static class XllLentLayout
             {
                 Span<int> header = lent.Channel(plane)[..HeaderInts];
                 header.Clear();
-                header[SetChannels] = set.Channels;
                 header[CodedIndex] = channel;
-                header[SetIndex] = index;
                 header[Samples] = samples;
                 header[AdaptiveOrder] = parameters.AdaptiveOrders[channel];
                 header[FixedOrder] = parameters.FixedOrders[channel];
