@@ -1,0 +1,227 @@
+using Encspect.Core;
+
+namespace Encspect.Formats.Dts;
+
+// The lossless extension of a unit (docs/design/dts-xll-decoding.md): the choice of the stream's session, the walk over the band data of every component, the unit handed
+// to the lossless decoder, and the checksum words counted.
+internal sealed partial class DtsAnalysis
+{
+    // The first asset's lossless component, which is the one a decoder plays.
+    private static AssetFacts? LosslessAsset(UnitFacts facts) =>
+        facts.Substreams.Count > 0 && facts.Substreams[0].Assets.FirstOrDefault() is { } asset && (asset.Components & Tables.ExtensionXll) != 0 ? asset : null;
+
+    // Why the unit's lossless frame cannot be decoded, null where it can. isReadable is false where its headers say neither.
+    private static string? LosslessRefusal(AssetFacts asset, out bool isReadable)
+    {
+        string? refusal = XllSupport.Refusal(asset.XllVersion, asset.XllSetCount, asset.XllSets, asset.XllDelay);
+        isReadable = refusal is not null || (asset.XllPlan is { } plan && plan.Sets.All(s => s.Parameters is { IsValid: true }));
+        return refusal ?? (isReadable ? null : UnreadableHeaders);
+    }
+
+    private const string UnreadableHeaders = "its lossless headers cannot be read";
+
+    // A stream has one session. A stream with a core takes the lossless one where its first unit with a core has a lossless frame that can be decoded; a stream without a
+    // core takes it at the first unit whose lossless headers can be read, and the units before count as not read.
+    private void ChooseLosslessSession(UnitFacts facts, UnitLayout layout, Region region, int samples)
+    {
+        DtsStream stream = _current!;
+        AssetFacts? asset = LosslessAsset(facts);
+        if (stream.LosslessFeed is not null || asset is null)
+        {
+            return;
+        }
+
+        if (stream.Key.HasCore)
+        {
+            if (stream.Feed is not null || !facts.HasCore || stream.LosslessRefusal is not null)
+            {
+                return;
+            }
+
+            stream.LosslessRefusal = LosslessRefusal(asset, out _);
+            if (stream.LosslessRefusal is null)
+            {
+                Start(XllFeed.Decoding(_context, StreamNode(region, layout), asset.XllSets, asset.SpeakerMask));
+            }
+
+            return;
+        }
+
+        string? reason = LosslessRefusal(asset, out bool isReadable);
+        if (!isReadable)
+        {
+            stream.UnreadUnits++;
+            stream.UnreadSamples = samples;
+            return;
+        }
+
+        Start(reason is null
+            ? XllFeed.Decoding(_context, StreamNode(region, layout), asset.XllSets, asset.SpeakerMask)
+            : XllFeed.Refused(_context, StreamNode(region, layout), asset.XllSets.Sum(s => s.Channels), reason));
+
+        void Start(XllFeed feed)
+        {
+            stream.LosslessFeed = feed;
+            if (_hasLoss || _streams.Count > 1)
+            {
+                feed.Gap();
+            }
+
+            for (int unit = 0; unit < stream.UnreadUnits; unit++)
+            {
+                feed.Frame(layout.Offset, 0, stream.UnreadSamples, false);
+            }
+        }
+    }
+
+    private Node StreamNode(Region region, UnitLayout layout) =>
+        region.Node ?? _fallbackStream ?? new Node("DTS", layout.Offset, layout.Length) { Kind = NodeKind.Stream };
+
+    // Walks the band data of every lossless component of the unit, into the session's planes for the one that is decoded, and hands the unit to the lossless session.
+    private void WalkLossless(UnitFacts facts, UnitLayout layout, ISource source)
+    {
+        DtsStream? stream = _isLimited ? null : _current;
+        XllFeed? feed = stream?.LosslessFeed;
+        AssetFacts? played = LosslessAsset(facts);
+        int samples = feed is null ? 0 : LosslessSamples(facts, feed.SampleRate);
+        bool isWalked = false;
+        bool failsChecksum = false;
+        foreach (SubstreamFacts substream in facts.Substreams)
+        {
+            foreach (AssetFacts asset in substream.Assets)
+            {
+                stream?.Crcs.AddHeaders(asset);
+                if (asset.XllPlan is not { } plan || !plan.Sets.All(s => s.Parameters is { IsValid: true }))
+                {
+                    continue;
+                }
+
+                ReadOnlySpan<byte> data = _xllWalker.Load(source, layout.Offset, layout.Form, layout.Length, plan.DataAt, plan.Length);
+                if (data.Length < plan.Length)
+                {
+                    continue;
+                }
+
+                bool isDecoded = asset == played && feed is { IsDecoding: true } && !layout.IsCut && !layout.IsTruncated && plan.Samples == samples && feed.Matches(plan.Sets, asset.SpeakerMask)
+                    && LosslessRefusal(asset, out _) is null;
+                SampleBuffers lent = isDecoded ? feed!.Lend(plan.Samples) : default;
+                XllWalk walk = _xllWalker.Walk(data, plan, lent, Cancellation);
+                if (asset == played)
+                {
+                    isWalked = !lent.IsEmpty && walk.Invalid is null;
+                    failsChecksum = walk.FailedCrcs > 0;
+                    stream?.Crcs.AddBands(walk, plan, walk.Invalid is null && !layout.IsCut && !layout.IsTruncated);
+                }
+
+                Report(walk, plan);
+            }
+        }
+
+        if (played is not null && stream is not null)
+        {
+            stream.LosslessUnits++;
+        }
+
+        feed?.Frame(layout.Offset, layout.Length, samples, isWalked, failsChecksum || FailsContainerCheck);
+    }
+
+    // The samples the unit declares, at the sets' sampling frequency.
+    private static int LosslessSamples(UnitFacts facts, int rate)
+    {
+        if (facts.HasCore)
+        {
+            return facts.Core.SampleRate > 0 ? (int)((long)facts.Core.Samples * rate / facts.Core.SampleRate) : 0;
+        }
+
+        return facts.Substreams.FirstOrDefault(s => s.Duration > 0) is { } substream ? (int)Math.Round(substream.Duration * rate) : 0;
+    }
+
+    private void Report(XllWalk walk, XllWalkPlan plan)
+    {
+        if (walk.Invalid is { } invalid)
+        {
+            OnIssue(Issue.LosslessDataInvalid, "Band Data", plan.DataAt * 8, plan.DataLimit * 8, $"in segment {invalid.Segment + 1} of channel set {invalid.Set + 1} {invalid.Detail}", false);
+        }
+
+        if (walk.CrcFailure is { } failure)
+        {
+            OnIssue(Issue.CrcMismatch, "Band Data", plan.DataAt * 8, plan.DataLimit * 8, $"The lossless extension's band data CRC-16 (8.4.4) fails in segment {failure.Segment + 1} of channel set {failure.Set + 1}", false);
+        }
+    }
+
+    // The stream's verification: its session's, with the checksum words of the lossless frames, and for a stream whose extension is not decoded, the finding that says so.
+    private StreamVerification? FinishSessions(DtsStream stream, Node streamNode)
+    {
+        if (stream.LosslessFeed is null && !stream.Key.HasCore && stream.LosslessUnits > 0 && stream.UnreadUnits > 0)
+        {
+            stream.LosslessFeed = XllFeed.Refused(_context, streamNode, stream.Channels, UnreadableHeaders);
+        }
+
+        if (stream.LosslessFeed is { } lossless)
+        {
+            return lossless.Finish(stream.Crcs.Tallies(stream, _hasLoss, null));
+        }
+
+        IReadOnlyList<ChecksumTally> tallies = stream.Crcs.Tallies(stream, _hasLoss, "the lossless extension was not decoded");
+        if (stream.Feed is not { } core)
+        {
+            return null;
+        }
+
+        if (core.WasDecoding && stream.HasLossless)
+        {
+            Findings.AddNow(Severity.Info, "dts.lossless-not-decoded", $"The lossless extension is not decoded ({stream.LosslessRefusal ?? UnreadableHeaders}): the decoded audio and the measurements are of the DTS core.", streamNode);
+        }
+
+        return core.Finish(tallies);
+    }
+}
+
+// The checksum words of a stream's lossless frames, counted for its two tallies.
+internal sealed class XllCrcCounts
+{
+    private long _headers;
+    private long _headersChecked;
+    private long _headersFailed;
+    private long _bands;
+    private long _bandsChecked;
+    private long _bandsFailed;
+    private long _coveredUnits;
+    private bool _hasLeastSignificantParts;
+
+    public void AddHeaders(AssetFacts asset)
+    {
+        _headers += asset.XllCrcs;
+        _headersChecked += asset.XllCrcsChecked;
+        _headersFailed += asset.XllCrcsFailed;
+    }
+
+    // A walk over the component that is decoded; isWhole where every segment of the frame was read.
+    public void AddBands(XllWalk walk, XllWalkPlan plan, bool isWhole)
+    {
+        _bands += walk.StoredCrcs;
+        _bandsChecked += walk.CheckedCrcs;
+        _bandsFailed += walk.FailedCrcs;
+        bool hasParts = plan.Sets.Any(s => s.Parameters!.LsbSize > 0);
+        _hasLeastSignificantParts |= hasParts;
+        _coveredUnits += isWhole && plan.Common.BandCrc > 0 && !hasParts ? 1 : 0;
+    }
+
+    public IReadOnlyList<ChecksumTally> Tallies(DtsStream stream, bool hasLoss, string? notDecoded)
+    {
+        var tallies = new List<ChecksumTally>();
+        if (_headers > 0)
+        {
+            tallies.Add(new ChecksumTally { Name = "Lossless Header CRC-16", Covers = ChecksumCoverage.Header, Stored = _headers, Checked = _headersChecked, Failed = _headersFailed });
+        }
+
+        if (_bands > 0)
+        {
+            string? partial = notDecoded ?? (_hasLeastSignificantParts ? "the CRC-16 words over the least significant parts are not compared" : null);
+            bool covers = partial is null && !hasLoss && _coveredUnits == stream.LosslessUnits && stream.Figures.LostSamples == 0;
+            tallies.Add(new ChecksumTally { Name = "Lossless Band Data CRC-16", Covers = ChecksumCoverage.CodedData, CoversAllAudio = covers, Stored = _bands, Checked = _bandsChecked, Failed = _bandsFailed, PartialReason = partial });
+        }
+
+        return tallies;
+    }
+}

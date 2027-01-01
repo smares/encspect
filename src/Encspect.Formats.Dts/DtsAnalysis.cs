@@ -9,7 +9,7 @@ namespace Encspect.Formats.Dts;
 // by field once (UnitSyntax), checked, and kept as a compact record from which its nodes are built
 // again when read; findings of a kind are counted once per file; the units are grouped into streams
 // (one sampling frequency, arrangement and extension), each with its statistics and series.
-internal sealed class DtsAnalysis
+internal sealed partial class DtsAnalysis
 {
     private readonly AnalysisContext _context;
     // The most streams a file gets: a file whose configuration changes at every unit would otherwise make a stream, a statistics node and
@@ -81,7 +81,7 @@ internal sealed class DtsAnalysis
         _unitIndex = index;
         _unitOffset = layout.Offset;
         _locator = new Locator(layout.Form, layout.Offset, layout.Length);
-        var syntax = new UnitSyntax(view, layout, source, OnIssue, _staticStates, _xllWalker, Cancellation);
+        var syntax = new UnitSyntax(view, layout, source, OnIssue, _staticStates);
         syntax.Run();
         UnitFacts facts = syntax.Facts;
         LastFacts = facts;
@@ -99,7 +99,7 @@ internal sealed class DtsAnalysis
                 $"{(count == 1 ? "A frame is" : $"{Counts.Number(count)} frames are")} cut short by the next frame's sync word, first at {At(layout.Offset)}: their header or data is damaged, or bytes are missing.");
         }
 
-        Assign(region, index, facts, layout, packed);
+        Assign(region, index, facts, layout, packed, source);
     }
 
     private readonly SubframeWalker _walker = new();
@@ -113,7 +113,7 @@ internal sealed class DtsAnalysis
     private void WalkSubframes(UnitFacts facts, byte[]? packed, UnitLayout layout, Region region)
     {
         DtsStream stream = _current!;
-        if (stream.Feed is null && stream.Key.HasCore && facts.HasCore)
+        if (stream.Feed is null && stream.LosslessFeed is null && stream.Key.HasCore && facts.HasCore)
         {
             // The session starts with the stream's first core frame, whether or not its header can be read: the channels are those of the key.
             int primary = Tables.CoreChannels(stream.Key.Amode) is > 0 and var channels ? channels : Math.Max(1, facts.PrimaryChannels);
@@ -169,6 +169,7 @@ internal sealed class DtsAnalysis
     {
         _hasLoss = true;
         _current?.Feed?.Gap();
+        _current?.LosslessFeed?.Gap();
     }
 
     // Set from the first unit that is missing on: a decoding that starts after it, or after a stream of another configuration, does not start at the stream's beginning.
@@ -349,7 +350,7 @@ internal sealed class DtsAnalysis
     // (dts.streams-limited), while the changes are still counted. A unit whose assets have no figures yet (before any header with
     // static fields) matches a configuration of the same core and structure, which the stream then takes: it joins the stream after
     // it, or one before it that has the same structure, and any other structure is a change.
-    private void Assign(Region region, int index, UnitFacts facts, UnitLayout layout, byte[]? packed)
+    private void Assign(Region region, int index, UnitFacts facts, UnitLayout layout, byte[]? packed, ISource source)
     {
         StreamKey key = StreamKey.Of(facts);
         bool changed = _previousKey is { } previous && !previous.Matches(key);
@@ -374,6 +375,7 @@ internal sealed class DtsAnalysis
             long length = layout.Length;
             Findings.Add(Severity.Warning, "dts.streams-limited", () => new Node("Frame", offset, length) { Kind = NodeKind.Frame }, count =>
                 $"{(count == 1 ? "A unit is" : $"{Counts.Number(count)} units are")} in no stream and left out of the figures: the analyzer keeps at most {MaxStreams} streams, one per run of one configuration, and the unit at {At(offset)} is the first to start another.");
+            WalkLossless(facts, layout, source);
             return;
         }
 
@@ -388,7 +390,9 @@ internal sealed class DtsAnalysis
         }
 
         _current.Regions.Add(region);
+        ChooseLosslessSession(facts, layout, region, Samples(facts));
         WalkSubframes(facts, packed, layout, region);
+        WalkLossless(facts, layout, source);
         _current.Add(layout.Offset, layout.Length, Samples(facts), facts, layout);
     }
 
@@ -508,7 +512,7 @@ internal sealed class DtsAnalysis
             Writer = writerName,
             WriterConfidence = writerConfidence,
             Series = series,
-            Verification = stream.Feed?.Finish(),
+            Verification = FinishSessions(stream, first.Node!),
             CategorySeries = series.Count > 0 ? stream.Figures.Categories(series[0], stream.StereoCodingNode) : [],
         });
     }

@@ -424,9 +424,14 @@ internal sealed partial class UnitSyntax
         }
 
         bool isHeaderSound = ReadHeaderCrc(at, headerSize, "XLL", Explain.XllCrc, "The lossless extension's header CRC-16 (8.3.1) fails");
+        if (headerSize >= 6)
+        {
+            asset.CountXllCrc(CrcVerdict(at + 4, headerSize - 4));
+        }
 
         int bands = asset.MaxSampleRate > 192000 ? 4 : asset.MaxSampleRate > 96000 ? 2 : 1;
         asset.XllVersion = version;
+        asset.XllSetCount = sets;
         asset.XllSamples = (1 << segmentsLog) * (1 << samplesLog) * bands;
         if (version > 1)
         {

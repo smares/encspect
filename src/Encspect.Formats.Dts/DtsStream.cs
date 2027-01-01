@@ -91,6 +91,21 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
     // The decoder's feed, once the stream's first core frame has an audio header.
     public DecodeFeed? Feed { get; set; }
 
+    // The session of a stream whose lossless extension is decoded, or that says why it is not.
+    public XllFeed? LosslessFeed { get; set; }
+
+    // Why a stream with a core decodes the core only.
+    public string? LosslessRefusal { get; set; }
+
+    // The units with a lossless component in the first asset, and those before a session could start.
+    public long LosslessUnits { get; set; }
+
+    public int UnreadUnits { get; set; }
+
+    public int UnreadSamples { get; set; }
+
+    public XllCrcCounts Crcs { get; } = new();
+
     public int FirstFrame => firstFrame;
 
     public HashSet<DtsAnalysis.Region> Regions { get; } = [];

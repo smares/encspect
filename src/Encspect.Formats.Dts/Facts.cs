@@ -221,6 +221,26 @@ internal sealed class AssetFacts
     // nVersion + 1 of the lossless common header, 0 before it is read (8.3.1).
     public int XllVersion { get; set; }
 
+    // The lossless component's header CRC-16 words (common header, channel set sub-headers, navigation index): how many the frame has, compares and fails.
+    public int XllCrcs { get; private set; }
+
+    public int XllCrcsChecked { get; private set; }
+
+    public int XllCrcsFailed { get; private set; }
+
+    // nNumChSetsInFrame + 1 of the lossless common header, 0 before it is read.
+    public int XllSetCount { get; set; }
+
+    // What the walk over the band data needs, where the headers and the navigation index are sound.
+    public XllWalkPlan? XllPlan { get; set; }
+
+    public void CountXllCrc(int verdict)
+    {
+        XllCrcs++;
+        XllCrcsChecked += verdict == 2 ? 0 : 1;
+        XllCrcsFailed += verdict == 0 ? 1 : 0;
+    }
+
     // XLL's common header: samples per frame of the first frequency band, or 0.
     public int XllSamples { get; set; }
 

@@ -157,6 +157,7 @@ internal sealed partial class UnitSyntax
 
                 int crcStart = _pos;
                 Crc("Header CRC", Explain.XllSetCrc, verdict, "not checked");
+                asset.CountXllCrc(verdict);
                 if (verdict == 0)
                 {
                     Report(Issue.CrcMismatch, "Header CRC", crcStart, _pos, $"The lossless extension's channel set {index + 1} sub-header CRC-16 (8.3.2) fails");
@@ -581,12 +582,13 @@ internal sealed partial class UnitSyntax
         int naviBytes = (int)((entries * common.SegmentBits + 7) / 8) + 2;
         EnsureBytes(naviAt, naviBytes);
         int verdict = CrcVerdict(naviAt, naviBytes);
+        asset.CountXllCrc(verdict);
         _tree?.Open("Navigation Index", _pos, Explain.XllNavigation, Topics.Lossless);
         long total = 0;
         int depth = (_tree?.Depth ?? 1) - 1;
         int sizesStart = _pos;
-        bool isWalked = _walker is not null && walkable is not null && common.IsHeaderSound && !common.IsRefused && !IsIncomplete && verdict == 1 && bandsOf.All(b => b > 0);
-        _walker?.Sizes.Clear();
+        bool isWalked = !_isBuilding && walkable is not null && common.IsHeaderSound && !common.IsRefused && !IsIncomplete && verdict == 1 && bandsOf.All(b => b > 0);
+        var baseSizes = new List<int>();
         long baseBandBytes = 0;
         try
         {
@@ -602,7 +604,7 @@ internal sealed partial class UnitSyntax
                             total += size + 1;
                             if (band == 0 && isWalked)
                             {
-                                _walker!.Sizes.Add((int)Math.Min(size + 1, int.MaxValue / 2));
+                                baseSizes.Add((int)Math.Min(size + 1, int.MaxValue / 2));
                                 baseBandBytes += size + 1;
                             }
                         }
@@ -655,7 +657,7 @@ internal sealed partial class UnitSyntax
 
         if (isWalked && dataAt + baseBandBytes <= dataLimit)
         {
-            WalkXllBandData(walkable!, common, dataAt, dataLimit, (int)baseBandBytes);
+            asset.XllPlan = new XllWalkPlan(walkable!, common, dataAt, dataLimit, (int)baseBandBytes, [.. baseSizes]);
         }
 
         // The word is not looked for after a navigation index whose CRC-16 fails. A band data size of the frame's size or more puts the end
@@ -663,28 +665,6 @@ internal sealed partial class UnitSyntax
         if (verdict == 1)
         {
             ReadXllExtensionData(at, endBit, asset, dataEnd, common, areSetsAccepted);
-        }
-    }
-
-    // 8.4.4: the walk over the segments of band 0, which compares the byte counts and, where nBandDataCRCEn says there are any, the
-    // CRC-16 words.
-    private void WalkXllBandData(List<XllSetFacts> sets, XllCommon common, int dataAt, int dataLimit, int length)
-    {
-        ReadOnlySpan<byte> data = _walker!.Load(_source!, _layout.Offset, _layout.Form, _layout.Length, dataAt, length);
-        if (data.Length < length)
-        {
-            return;
-        }
-
-        XllWalk walk = _walker.Walk(data, sets, 1 << common.SegmentsLog, 1 << common.SamplesLog, common.BandCrc, _cancellation);
-        if (walk.Invalid is { } invalid)
-        {
-            ReportData(Issue.LosslessDataInvalid, dataAt * 8, dataLimit * 8, $"in segment {invalid.Segment + 1} of channel set {invalid.Set + 1} {invalid.Detail}");
-        }
-
-        if (walk.CrcFailure is { } failure)
-        {
-            ReportData(Issue.CrcMismatch, dataAt * 8, dataLimit * 8, $"The lossless extension's band data CRC-16 (8.4.4) fails in segment {failure.Segment + 1} of channel set {failure.Set + 1}");
         }
     }
 
