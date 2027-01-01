@@ -252,8 +252,9 @@ def build(api):
             ("beside-xch-core-residual-unreadable", "Eight units beside a core with XCh whose sets are coded against it, the first five XCh subframes ending with a wrong synchronization word: "
              "the core alone is decoded, in one stream.", 8, (), range(5), 0)):
         tones = api["xch_tones"](count, unreadable=unreadable)
-        decoded = residual is None and not headers
-        reason = "the lossless data is coreless beside an XCh core" if residual is None else "the sets are coded against a core they were not made with"
+        decoded = residual is None and not headers and not unreadable
+        reason = ("the sets are coded against a core they were not made with" if residual is not None else "ffmpeg rejects the damaged XCh subframes of the core" if unreadable
+                  else "the lossless data is coreless beside an XCh core")
         manifest = crosscheck(cc, core=True, decode=decoded, ffprobe=False, skip={**({} if decoded else {"decode": reason}), "ffprobe": reason})
         # libdca reads the core without XCh: 5.1.
         manifest["libdca_channels"] = 6
