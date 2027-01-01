@@ -1,0 +1,50 @@
+{
+ "description": "Three 3/2 core frames with sum/difference front and surround channels whose two channels code different numbers of subbands (28 and 20 in front, 12 and 28 behind), without prediction or vector quantization.",
+ "length": 8368,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   2856
+  ],
+  [
+   2856,
+   2800
+  ],
+  [
+   5656,
+   2712
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS",
+   "sample_rate": 48000,
+   "channels": 5,
+   "channel_mode": "3/2",
+   "channel_layout": [
+    "front center",
+    "front left",
+    "front right",
+    "back left",
+    "back right"
+   ],
+   "samples": 3072,
+   "is_vbr": true
+  }
+ ],
+ "fields": {
+  "DTS/Statistics/Coded Bandwidth/Lowest": "24000 Hz",
+  "DTS/Statistics/Coded Bandwidth/Most Common": "24000 Hz",
+  "DTS/Statistics/Coded Bandwidth/Highest": "24000 Hz",
+  "DTS/Statistics/Subframes Read": "6 subframes",
+  "DTS/Statistics/Subframes with Block Switching": "6 subframes"
+ },
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": true,
+  "libdca": true
+ }
+}
