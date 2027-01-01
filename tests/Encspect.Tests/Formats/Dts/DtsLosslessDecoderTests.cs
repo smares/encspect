@@ -336,6 +336,23 @@ public class DtsLosslessDecoderTests
         Assert.True(m.WithheldSamples > 0);
     }
 
+    // A unit that needs no core is decoded although its XCh is lost, in a session over an XCh core: it is written, the decoder raises nothing, and of the next unit, which
+    // takes the center surround, the 480 samples that its filter's history reaches into are not written.
+    [Fact]
+    public void ACorelessUnitWithALostXchIsDecoded()
+    {
+        const string name = "dts/xll-coded/core-residual-6-1-mixed.dts";
+        byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, name));
+        int core = Enumerable.Range(0, data.Length - 3).Where(i => data.AsSpan(i, 4).SequenceEqual(new byte[] { 0x7F, 0xFE, 0x80, 0x01 })).ElementAt(6);
+        data[core + data.AsSpan(core).IndexOf(new byte[] { 0x5A, 0x5A, 0x5A, 0x5A })] = 0;
+
+        (Report report, _) = Decode(name, data);
+
+        StreamInfo stream = Assert.Single(report.Streams);
+        Assert.Equal(((20L * 512) - 480, 0L), (stream.Verification!.DecodedSamples, stream.Measurements!.LostSamples));
+        Assert.DoesNotContain(report.Findings, f => f.Code is "decode.frame-invalid" or "dts.lossless-not-decoded");
+    }
+
     // Where the extension substreams of a stream of these start.
     private static int[] Units(byte[] data) => [.. Enumerable.Range(0, data.Length - 3).Where(i => data.AsSpan(i, 4).SequenceEqual(new byte[] { 0x64, 0x58, 0x20, 0x25 }))];
 

@@ -245,7 +245,7 @@ internal sealed partial class DtsAnalysis
         if (isWalked && (!usesCore || isCoreRead))
         {
             IReadOnlyList<int>? map = usesCore ? XllSupport.CoreChannels(core!.Value, played!.XllSets) : null;
-            feed.SetCore(walked, map, isCoreRead, FailsContainerCheck);
+            feed.SetCore(walked, map, isCoreRead, FailsContainerCheck, isExtensionLost);
             feed.Frame(layout.Offset, layout.Length, samples, true, failsChecksum || FailsContainerCheck);
         }
         else if (isCoreRead && !isWalked)
