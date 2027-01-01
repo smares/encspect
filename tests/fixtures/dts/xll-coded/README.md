@@ -105,7 +105,7 @@ Back to the [index of the folders](../../README.md).
   - Alongside: [manifest](core-residual-6-1-center-alone.expected.json), [report](core-residual-6-1-center-alone.report.json).
 - [`core-residual-6-1-center-turns.dts`](core-residual-6-1-center-turns.dts): DTS; origin not recorded.
   - Twenty units like core-residual-6-1-long of which the ninth and the tenth code the center surround as it is, without the core, and the eleventh codes it against a core that does not predict it.
-  - Alongside: [manifest](core-residual-6-1-center-turns.expected.json).
+  - Alongside: [manifest](core-residual-6-1-center-turns.expected.json), [report](core-residual-6-1-center-turns.report.json).
 - [`core-residual-6-1-long.dts`](core-residual-6-1-long.dts): DTS; origin not recorded.
   - Twenty units of a 6.1 core frame with XCh, subband prediction in every subband of most of them, and a lossless 6.1 set coded against it.
   - Alongside: [manifest](core-residual-6-1-long.expected.json), [report](core-residual-6-1-long.report.json).
