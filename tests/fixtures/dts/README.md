@@ -38,7 +38,7 @@ Back to the [index of the folders](../README.md).
   - Encoded by ffmpeg's dca encoder from 2 channels at 44100 Hz and 256kbit/s.
   - Alongside: [manifest](external-ffmpeg-stereo-44k-256k.expected.json), [report](external-ffmpeg-stereo-44k-256k.report.json), [decode golden](external-ffmpeg-stereo-44k-256k.decode.json).
 
-## Origin not recorded (237)
+## Origin not recorded (242)
 
 - [`14be-extension-missing.dts`](14be-extension-missing.dts): DTS; origin not recorded.
   - Four stereo core frames whose header says an XCh extension follows, with no sync word where its size would put it, written in 14-bit words, big endian.
@@ -160,6 +160,12 @@ Back to the [index of the folders](../README.md).
 - [`core-rev2-sync-in-audio.dts`](core-rev2-sync-in-audio.dts): DTS; origin not recorded.
   - Two core frames, the second with the sync word of a Rev2 auxiliary data chunk and a size that fits inside its audio data: not a chunk.
   - Alongside: [manifest](core-rev2-sync-in-audio.expected.json), [report](core-rev2-sync-in-audio.report.json).
+- [`core-xch-joint-self.dts`](core-xch-joint-self.dts): DTS; origin not recorded.
+  - Four 3/2 core frames with the XCh extension, whose channel names itself, the sixth, as its joint intensity source.
+  - Alongside: [manifest](core-xch-joint-self.expected.json), [report](core-xch-joint-self.report.json).
+- [`core-xch-joint.dts`](core-xch-joint.dts): DTS; origin not recorded.
+  - Four 3/2 core frames with the XCh extension, whose channel copies channel 4, the left surround, by joint intensity coding, as a real 6.1 stream does: the source comes before the extension channel, which is the sixth.
+  - Alongside: [manifest](core-xch-joint.expected.json), [report](core-xch-joint.report.json).
 - [`cut-frame.dts`](cut-frame.dts): DTS; origin not recorded.
   - Six stereo core frames, the third cut to its first 300 bytes.
   - Alongside: [manifest](cut-frame.expected.json), [report](cut-frame.report.json).
@@ -241,6 +247,9 @@ Back to the [index of the folders](../README.md).
 - [`exss-descriptor-overrun.dts`](exss-descriptor-overrun.dts): DTS; origin not recorded.
   - Four units whose asset descriptor gives a size of 4 bytes, less than its fields take.
   - Alongside: [manifest](exss-descriptor-overrun.expected.json), [report](exss-descriptor-overrun.report.json).
+- [`exss-descriptor-v131.dts`](exss-descriptor-v131.dts): DTS; origin not recorded.
+  - Four units of a stereo core frame and an extension substream with an XBR asset whose descriptor, as V1.3.1 of the specification lays it out, is 10 bytes that end after the secondary decoder flag: the revision 2 flag of V1.4.1 has no bit there, and the set bit that follows the descriptor is the header's bBcCorePresent.
+  - Alongside: [manifest](exss-descriptor-v131.expected.json), [report](exss-descriptor-v131.report.json).
 - [`exss-drc-late-static.dts`](exss-drc-late-static.dts): DTS; origin not recorded.
   - Four extension substreams alone, each with an LBR asset and a dynamic range code (-5, -10, 0 and -15 dB); the first two do not state the static fields, so their duration is not known.
   - Alongside: [manifest](exss-drc-late-static.expected.json), [report](exss-drc-late-static.report.json).
@@ -319,6 +328,9 @@ Back to the [index of the folders](../README.md).
 - [`extension-missing.dts`](extension-missing.dts): DTS; origin not recorded.
   - Four stereo core frames whose header says an XCh extension follows, with no sync word where its size would put it.
   - Alongside: [manifest](extension-missing.expected.json), [report](extension-missing.report.json).
+- [`frames-zero-padded.dts`](frames-zero-padded.dts): DTS; origin not recorded.
+  - Six stereo core frames of 1,000 bytes, each followed by 24 zero bytes up to the next frame's place, 1,024 bytes after its own, the last one too: the zero bytes pad the frames and the frames are one stream.
+  - Alongside: [manifest](frames-zero-padded.expected.json), [report](frames-zero-padded.report.json).
 - [`fsize-too-large.dts`](fsize-too-large.dts): DTS; origin not recorded.
   - Six stereo core frames, the fourth with an FSIZE that reaches 256 bytes into the fifth.
   - Alongside: [manifest](fsize-too-large.expected.json), [report](fsize-too-large.report.json).
@@ -487,6 +499,9 @@ Back to the [index of the folders](../README.md).
 - [`trailing-substream-sync.dts`](trailing-substream-sync.dts): DTS; origin not recorded.
   - Three stereo core frames, then two extension substream sync words with headers that state 4,096 bytes and fail their CRC-16.
   - Alongside: [manifest](trailing-substream-sync.expected.json), [report](trailing-substream-sync.report.json).
+- [`truncated-unit.dts`](truncated-unit.dts): DTS; origin not recorded.
+  - Three stereo core frames, each with an extension substream (an XBR asset), then a fourth cut after 300 bytes of its core frame: the cut frame belongs to the stream, although its substream is lost with the cut.
+  - Alongside: [manifest](truncated-unit.expected.json), [report](truncated-unit.report.json).
 - [`truncated.dts`](truncated.dts): DTS; origin not recorded.
   - Six stereo core frames, the last cut after 300 bytes.
   - Alongside: [manifest](truncated.expected.json), [report](truncated.report.json).
