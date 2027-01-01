@@ -110,7 +110,8 @@ What the file states is listed in the stream's Stated block ([cli.md](../cli.md#
 - **Not decoded** (the reason the finding gives):
   - channels coded against the lossy core (a residual flag 0), whose exact integers the analyzer does not have, and an embedded downmix in a channel set after the first;
   - an XLL version above 1, a sampling frequency above 96 kHz or interpolated, a replacement set, a storage width other than 16, 20 or 24 bits, channel sets that differ in sampling frequency, resolution or storage width;
-  - a set that is no loudspeaker feed or has mapping coefficients, more than three channel sets or more than eight channels, a decoding delay.
+  - a set that is no loudspeaker feed or has mapping coefficients, more than three channel sets or more than eight channels, a decoding delay;
+  - more than one primary set, a first set that is not primary, several sets of which one is not hierarchical, two sets that name the same loudspeaker (FFmpeg's decoder gives no samples of the first three).
 - **Checksums:** the parser compares the CRC-16 of the headers and of the band data after the most significant part; the ones after a least significant part are not compared. The verdict is "matches" only where compared checksums cover all audio, so a stream with least significant parts, or without band data CRCs, stays "unknown". No checksum covers decoded audio.
 - **Damage,** by frame; nothing crosses frames:
   - a frame the running decoder cannot take (a channel coded against the core or another refused feature from there on, other channels, sampling frequency, resolution or storage width than the stream started with, another sample count than its unit's, headers that cannot be read, or no lossless component) is lost, and the warning `dts.lossless-not-decoded` counts such frames per reason;

@@ -6,15 +6,15 @@ A topic folder of `dts`; its scripts are those of that format.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_dts_fixtures.py`, `dts_lossless_fixtures.py`, `dts_xll_fixtures.py`, `dts_xll_encoder.py`, `make_external_dts_fixtures.py`.
 
-- Fixtures: 52.
-- With a manifest: 52, of which without a description: 0.
+- Fixtures: 56.
+- With a manifest: 56, of which without a description: 0.
 - Without a manifest: 0.
 
 Parent folder: [`dts`](../README.md).
 
 Back to the [index of the folders](../../README.md).
 
-## Origin not recorded (52)
+## Origin not recorded (56)
 
 - [`16-bit-in-16.dts`](16-bit-in-16.dts): DTS; origin not recorded.
   - Three units of a stereo set of 16 bits stored in 16, at 44100 Hz.
@@ -70,6 +70,9 @@ Back to the [index of the folders](../../README.md).
 - [`first-header-damaged-beside-core.dts`](first-header-damaged-beside-core.dts): DTS; origin not recorded.
   - Six units beside a core whose first lossless common header fails its CRC-16 with a version bit flipped.
   - Alongside: [manifest](first-header-damaged-beside-core.expected.json), [report](first-header-damaged-beside-core.report.json).
+- [`first-set-not-primary.dts`](first-set-not-primary.dts): DTS; origin not recorded.
+  - Three units without a core whose first channel set is not a primary set.
+  - Alongside: [manifest](first-set-not-primary.expected.json), [report](first-set-not-primary.report.json).
 - [`fixed-prediction.dts`](fixed-prediction.dts): DTS; origin not recorded.
   - Three units of three channels predicted with fixed predictors of the orders 1, 2 and 3.
   - Alongside: [manifest](fixed-prediction.expected.json), [report](fixed-prediction.report.json).
@@ -127,6 +130,9 @@ Back to the [index of the folders](../../README.md).
 - [`out-of-range.dts`](out-of-range.dts): DTS; origin not recorded.
   - Three units whose 16-bit set states samples beyond 16 bits, which a decoder confines to the storage width.
   - Alongside: [manifest](out-of-range.expected.json), [report](out-of-range.report.json).
+- [`overlapping-masks.dts`](overlapping-masks.dts): DTS; origin not recorded.
+  - Three units without a core whose two channel sets name the same loudspeakers.
+  - Alongside: [manifest](overlapping-masks.expected.json), [report](overlapping-masks.report.json).
 - [`pairs.dts`](pairs.dts): DTS; origin not recorded.
   - Three units of four channels in two pairs decorrelated with a positive coefficient (7 eighths) and a negative one (-4 eighths).
   - Alongside: [manifest](pairs.expected.json), [report](pairs.report.json).
@@ -163,12 +169,18 @@ Back to the [index of the folders](../../README.md).
 - [`segment-types.dts`](segment-types.dts): DTS; origin not recorded.
   - Three units of eight segments of 64 samples, each segment with another code: linear, Rice, hybrid Rice, and both with one parameter set for all channels.
   - Alongside: [manifest](segment-types.expected.json), [report](segment-types.report.json).
+- [`set-not-hierarchical.dts`](set-not-hierarchical.dts): DTS; origin not recorded.
+  - Three units without a core whose second channel set is not hierarchical.
+  - Alongside: [manifest](set-not-hierarchical.expected.json), [report](set-not-hierarchical.report.json).
 - [`sets-differ.dts`](sets-differ.dts): DTS; origin not recorded.
   - Three units of two lossless sets without a core, the first of 24 bits and the second of 20.
   - Alongside: [manifest](sets-differ.expected.json), [report](sets-differ.report.json).
 - [`silence-7-1.dts`](silence-7-1.dts): DTS; origin not recorded.
   - Three units of eight silent channels coded with linear codes of 0 bits.
   - Alongside: [manifest](silence-7-1.expected.json), [report](silence-7-1.report.json).
+- [`two-primary-sets.dts`](two-primary-sets.dts): DTS; origin not recorded.
+  - Three units without a core both of whose channel sets are primary sets.
+  - Alongside: [manifest](two-primary-sets.expected.json), [report](two-primary-sets.report.json).
 - [`two-sets-16-bit.dts`](two-sets-16-bit.dts): DTS; origin not recorded.
   - Three units of two channel sets of 16 bits, 5.1 and the rear pair, with each code in one of four segments: the parameters are one bit wider than in a frame of one set.
   - Alongside: [manifest](two-sets-16-bit.expected.json), [report](two-sets-16-bit.report.json).

@@ -26,6 +26,32 @@ internal static class XllSupport
             return "a channel set carries an embedded downmix";
         }
 
+        if (sets.Skip(1).Any(s => s.HasRoleFlags && s.IsPrimary))
+        {
+            return "more than one of its channel sets is a primary set";
+        }
+
+        if (sets.Count > 0 && sets[0] is { HasRoleFlags: true, IsPrimary: false })
+        {
+            return "its first channel set is not a primary set";
+        }
+
+        if (commonSets > 1 && sets.Any(s => !s.IsHierarchical))
+        {
+            return "it has several channel sets and one of them is not hierarchical";
+        }
+
+        uint named = 0;
+        foreach (XllSetFacts set in sets.Where(s => s.HasChannelMask))
+        {
+            if ((named & set.ChannelMask) != 0)
+            {
+                return "two of its channel sets name the same loudspeaker";
+            }
+
+            named |= set.ChannelMask;
+        }
+
         if (sets.Any(s => s.SampleRate > MaxSampleRate || s.HasInterpolation))
         {
             return "its sampling frequency is above 96 kHz or interpolated";

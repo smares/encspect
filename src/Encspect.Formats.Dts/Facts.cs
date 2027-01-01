@@ -280,6 +280,11 @@ internal sealed record XllSetFacts(int Channels, int Resolution, int StorageWidt
 
     public bool IsDownmixEmbedded { get; init; }
 
+    // The sub-header says whether the set is a primary set and whether it is in the hierarchy, which it does where the asset's channels map one to one to loudspeakers.
+    public bool HasRoleFlags { get; init; }
+
+    public bool IsHierarchical { get; init; } = true;
+
     public bool HasInterpolation { get; init; }
 
     public int Replacement { get; init; }

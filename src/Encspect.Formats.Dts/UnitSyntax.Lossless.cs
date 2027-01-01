@@ -233,6 +233,7 @@ internal sealed partial class UnitSyntax
 
         bool hasInterpolation = interpolation != 0;
         bool primary = true;
+        bool isHierarchical = true;
         bool isEmbedded = false;
         bool isLoudspeaker = true;
         bool hasMapping = false;
@@ -275,7 +276,7 @@ internal sealed partial class UnitSyntax
                 }
             }
 
-            bool isHierarchical = Flag("IsHierarchicalChannelSet", Explain.XllHierarchical, Topics.Lossless);
+            isHierarchical = Flag("IsHierarchicalChannelSet", Explain.XllHierarchical, Topics.Lossless);
             hierAdd = isHierarchical ? channels : 0;
             if (!isHierarchical && common.Sets != 1)
             {
@@ -370,6 +371,8 @@ internal sealed partial class UnitSyntax
         return new XllSetFacts(channels, resolution, width, rate, bands, mask, hasMask, primary, parameters)
         {
             Residual = residual,
+            HasRoleFlags = asset.IsOneToOne,
+            IsHierarchical = isHierarchical,
             IsDownmixEmbedded = isEmbedded,
             HasInterpolation = hasInterpolation,
             Replacement = replacement,

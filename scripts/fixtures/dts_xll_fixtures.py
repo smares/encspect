@@ -44,7 +44,10 @@ def build(api):
     fixture, rows, cc = api["fixture"], api["rows"], api["cc"]
 
     def layout(sets):
-        return lossless.layout_of(sum(s.mask for s in sets))
+        mask = 0
+        for s in sets:
+            mask |= s.mask
+        return lossless.layout_of(mask)
 
     def coded(name, description, make, plan="rice", count=3, segments=1, samples=8, band_crc=0, fixed_width=0, core=False, findings=(), fields=None,
               md5=True, check=None, damage=None, container=None, delay=0, patch=None, declared=None):
@@ -202,6 +205,19 @@ def build(api):
         coded(name, f"Six units with a change from the fourth on: lossless frames {description}.", lambda u, options=options, later=later: [stereo(u, **(later if u >= 3 else options))],
               count=6, md5=False, check=lambda s, manifest=start: manifest, **more)
 
+    # Sets that the text alone would let a decoder read and FFmpeg gives no sample of.
+    for name, description, options in (("two-primary-sets", "both of whose channel sets are primary sets", dict(mask=0x180)),
+                                       ("first-set-not-primary", "whose first channel set is not a primary set", dict(mask=0x180, primary=False)),
+                                       ("set-not-hierarchical", "whose second channel set is not hierarchical", dict(mask=0x180, primary=False, hier=False)),
+                                       ("overlapping-masks", "whose two channel sets name the same loudspeakers", dict(mask=STEREO_MASK, primary=False))):
+        def refused_sets(u, name=name, options=options):
+            later = dict(options)
+            second = xll.ChannelSet([xll.signal(512, 24, u * 2 + c + 4) for c in range(2)], later.pop("mask"), **later)
+            return [stereo(u, primary=name != "first-set-not-primary"), second]
+
+        skip = crosscheck(cc, decode=False, ffprobe=False, skip={"decode": "the channel sets are refused", "ffprobe": "the channel sets are refused"})
+        coded(name, f"Three units without a core {description}.", refused_sets, md5=False, check=lambda s, manifest=skip: manifest)
+
     # Several sets add a bit to the width of the coding parameters (8.3.2), which shows where the storage width is 16 bits or less.
     def two_sets_16(u):
         options = dict(resolution=16, storage=16)
@@ -323,7 +339,9 @@ def build(api):
 
 def m_speakers(sets):
     """The activity mask of Table 7-10 whose speakers the sets' masks of Table 6-22 name."""
-    wanted = sum(s.mask for s in sets)
+    wanted = 0
+    for s in sets:
+        wanted |= s.mask
     mask = 0
     for bit, targets in enumerate(m.MASK_7_10_TO_6_22):
         speakers = sum(1 << t for t in targets)

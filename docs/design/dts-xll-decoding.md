@@ -188,6 +188,8 @@ The result is the plane of the set: integers at the source resolution. This is [
 9. a decoding delay above 0, or a frame that does not start in its unit;
 10. storage other than 16, 20 or 24 bits: no run has checked it (as built; the design said above 24).
 
+Added in the review of the built decoder, checked after line 3: more than one primary set; a first set that is not primary; several sets of which one is not hierarchical (FFmpeg's decoder, run as a program, gives no samples of such streams); two sets whose channel masks name the same loudspeaker.
+
 As built, the reason for line 9 is the delay alone: a frame that does not start in its unit has no sync word there, and the parser reports that.
 
 These are not the conditions of the DTS:X gate ([dts-extension-checks.md](dts-extension-checks.md)), which stay as they are.

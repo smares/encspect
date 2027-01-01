@@ -416,6 +416,8 @@ MEDIAINFO_READS_OTHERWISE["exss-only-static-first-only"] = {"bitrate": "MediaInf
 MEDIAINFO_READS_OTHERWISE["exss-static-never-5-1"] = dict.fromkeys(["channels", "channel layout", "samples per frame"],
     "MediaInfo gives a stream whose extension substream headers never state the static fields, with a lossless asset, no channels and no layout and a frame of 130,560 samples, "
     "where the analyzer reports the core's two channels and 512 samples (measured with MediaInfo 24.01)")
+MEDIAINFO_READS_OTHERWISE["overlapping-masks"] = {"channels": "the two channel sets name the same two loudspeakers; MediaInfo counts the asset's four channels, where the analyzer counts "
+    "the loudspeakers the asset's activity mask names (measured with MediaInfo 26.01)"}
 MEDIAINFO_READS_OTHERWISE["rate-lossless"] = {"bitrate": MEDIAINFO_READS_OTHERWISE["rate-code"]["bitrate"]}
 for amode in range(10, 16):
     MEDIAINFO_READS_OTHERWISE[f"amode-{amode}"] = {"channel layout": "MediaInfo's speaker positions for the arrangements above 9 differ from Table 5-4's (" + MEASURED + "); the analyzer's rest on the table"}
