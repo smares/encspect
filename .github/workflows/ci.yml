@@ -2278,7 +2278,7 @@ jobs:
       - name: Cross-check the DTS fixtures, the .dtshd files and DTS:X
         run: python3 scripts/fixtures/crosscheck_dts_fixtures.py
 
-      # The decoder's PCM against FFmpeg's decoder: FFmpeg's encoder files, the hand-built subframes fixtures and the cores of the real DTS-HD Master Audio files and of one real 6.1 file.
+      # The decoder's PCM against FFmpeg's decoder: FFmpeg's encoder files, the hand-built subframes fixtures and the cores of the real DTS files.
       - name: Build the PCM dump
         run: dotnet build --configuration Release tests/Encspect.PcmDump
 

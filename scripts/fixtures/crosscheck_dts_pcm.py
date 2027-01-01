@@ -6,7 +6,7 @@
 CMD runs a built tests/Encspect.PcmDump, as for crosscheck_musepack_pcm.py. With no FILE the script takes every file of tests/fixtures/dts the decoder decodes, the ones with a decode golden: FFmpeg's encoder files
 (external-ffmpeg-*.dts) and the hand-built subframes-* files, the reconstruct ones of which use no prediction and no vector quantization (frames with prediction and vector quantization decode with the tables of Annex D.10, which dts_tables.py reads from FFmpeg 6.1.1 because the PDF omits them).
 
-The three real DTS-HD Master Audio files of tests/conformance/dts-hd-samples.json and its 6.1 file with joint intensity coding, if downloaded to .cache/dts-hd (check_dts_hd_samples.py does it), are compared too, their first 3 MB, as cores (`-core_only 1`): they use vector quantization.
+The real files of tests/conformance/dts-hd-samples.json, if downloaded to .cache/dts-hd (check_dts_hd_samples.py does it), are compared too, their first 3 MB, as cores (`-core_only 1`): they use vector quantization.
 
 For each file the analyzer's samples (floats at full scale 1.0, in the core's channel order, the LFE channel last) are compared by position with FFmpeg's decoder's (`ffmpeg -f dts`, 32-bit
 float output in WAVE order, which the script puts into the core's order by the names of the speakers) under compare_pcm.py's bounds for a float reference: per channel the RMS of the
@@ -28,6 +28,7 @@ A second reference, libdca 0.0.7 (Ubuntu's libdca-dev; dca_pcm.c, a black box us
 - The hand-built subframe files in HAND_BUILT_SKIP (the subframes-* files but the two quantizer ones and subframes-prediction-vector-quantized, and 14le-subframes) are not compared with libdca, each for the reason the script prints; the run fails when libdca agrees with one of them: its default is FILTS 1, the perfect reconstruction bank, which libdca decodes differently from the specification and FFmpeg (a gain of about 0.03 on the same frames with FILTS 0
   agreeing to 1e-5); sum/difference coding (libdca's output differs by a factor of about 2) and ADJ (about 1% in gain) are applied differently too; joint intensity coding is not decoded (the manifests say so).
 
+- REAL_LIBDCA_SKIP lists the real files that only FFmpeg is compared with: libdca is outside the bounds on them by its step sizes (the figures stand there).
 - FFMPEG_DIFFERENCES lists the hand-built files where FFmpeg's decoder differs from the analyzer on purpose (subframes-prediction-vector-quantized.dts: FFmpeg predicts on vector quantized subbands, where the
   reading of 5.6, Table 5-29 does not). A listed file is held to caps of its own on the RMS and the largest magnitude, fails when FFmpeg agrees within the plain bounds, and is still compared with libdca.
 
@@ -80,10 +81,10 @@ def default_files():
 
 
 def real_files(work):
-    """The first 3 MB of each of these real files in the cache, where they are."""
+    """The first 3 MB of each real file in the cache, where they are; the two WAVE files hold their stream in the samples."""
     files = []
     cache = ROOT / ".cache" / "dts-hd"
-    for path in sorted([*cache.glob("Master*.dts"), *cache.glob("lotr*.dts")]):
+    for path in sorted([*cache.glob("*.dts"), *cache.glob("*.wav")]):
         cut = work / ("real-" + path.name.replace(" ", "-"))
         cut.write_bytes(path.read_bytes()[: 3 * 1024 * 1024])
         files.append(cut)
@@ -98,6 +99,17 @@ def real_files(work):
 LIBDCA_STEP_MARGIN = {"real-Master-Audio-2.0-16bit.dts": 1.5e-3, "real-Master-Audio-7.1.dts": 1.5e-3, "external-ffmpeg-5.1-11k-384k.dts": 5e-4}
 FLOAT_RMS = 2.0 ** -15 / math.sqrt(12.0)
 FLOAT_MAX = 2.0 ** -14
+
+# The real files not compared with libdca. The cause is its step sizes alone (LIBDCA_STEP_MARGIN above): for ABITS 11 to 26 it uses the nominal values of Table D.2.1's third
+# column where the table has integers over 2^22. With the nominal values built into the analyzer in a test build, libdca agreed with it in every channel of each of these files
+# (largest difference 5.4e-6, RMS at most 1.7e-7), and FFmpeg then differed by what libdca differs now. Measured as the tables stand (first 3 MB, libdca 0.0.7; bounds: RMS
+# 8.8e-6, largest 6.1e-5), largest difference and RMS where that is outside too: 5.1 24bit channel 0 7.9e-5; 96-24 channels 1 to 4 1.3e-4 to 6.7e-4, RMS 1.7e-5 to 4.2e-5;
+# ES 6.1 16bit channels 0 and 4 6.5e-5 and 6.2e-5; padded channels 0 to 2 1.0e-4 to 4.7e-4, RMS 1.0e-5 to 1.4e-5; scissorhands channels 0 to 2 9.4e-5 to 4.0e-4, RMS 1.3e-5 to
+# 1.9e-5; 06_NEW_JAZZ channels 1 to 4 1.4e-4 to 9.0e-4, RMS 1.5e-5 in channel 3; dtswavsample14 channels 1 and 2 1.4e-4 and 1.5e-4, RMS 9.9e-6 and 1.2e-5. libdca's tool
+# also reads raw streams only, not a WAVE file.
+REAL_LIBDCA_SKIP = {name: "libdca's nominal quantizer step sizes (ABITS 11 to 26), which put it outside the bounds where FFmpeg agrees (see REAL_LIBDCA_SKIP)" for name in (
+    "real-5.1-24bit.dts", "real-96-24.dts", "real-ES-6.1-16bit.dts", "real-padded.dts", "real-scissorhands-4.0-48_24.dts", "real-06_NEW_JAZZ_SSQ3_ENERGY_DTS.wav",
+    "real-dtswavsample14.wav")}
 
 # The hand-built files not compared with libdca, each with the reason (the causes below apply to the hand-built subframe files as a set). A listed name that is no fixture, a listed file that
 # is not decoded, and a listed file that libdca now agrees with, fail the run; every other file is compared with libdca.
@@ -281,7 +293,7 @@ def main():
                 continue
             manifest = dump / f"0000-{path.name}.pcm.json"
             info = json.loads(manifest.read_text())["streams"][0]
-            reference = subprocess.run([args.ffmpeg, "-v", "error", "-nostdin", "-f", "dts", "-core_only", "1", "-i", str(path), "-f", "f32le", "-acodec", "pcm_f32le", "-"], capture_output=True)
+            reference = subprocess.run([args.ffmpeg, "-v", "error", "-nostdin", *(["-f", "dts"] if path.suffix == ".dts" else []), "-core_only", "1", "-i", str(path), "-f", "f32le", "-acodec", "pcm_f32le", "-"], capture_output=True)
             if reference.returncode != 0 or not reference.stdout:
                 print(f"{path.name}: FFmpeg did not decode it: {reference.stderr.decode(errors='replace')[:300]}")
                 status = 2
@@ -309,7 +321,9 @@ def main():
                     print(output.stdout)
                     status = 1
             if tool is not None:
-                if path.name in HAND_BUILT_SKIP:
+                if path.name in REAL_LIBDCA_SKIP:
+                    print(f"  libdca skipped: {REAL_LIBDCA_SKIP[path.name]}")
+                elif path.name in HAND_BUILT_SKIP:
                     seen_skipped.add(path.name)
                     with contextlib.redirect_stdout(io.StringIO()):
                         differs = compare_libdca(path, args.pcmdump, tool, work)
