@@ -8,7 +8,9 @@ CMD runs a built tests/Encspect.PcmDump, as for crosscheck_musepack_pcm.py. With
 
 The real files of tests/conformance/dts-hd-samples.json, if downloaded to .cache/dts-hd (check_dts_hd_samples.py does it), are compared too, their first 3 MB, as cores (`-core_only 1`): they use vector quantization.
 
-For each file the analyzer's samples (floats at full scale 1.0, in the core's channel order, the LFE channel last) are compared by position with FFmpeg's decoder's (`ffmpeg -f dts`, 32-bit
+A stream with XCh is compared with FFmpeg's decoder with the extension on (7 channels), and with libdca, which reads no XCh, as the core's downmix made of the analyzer's channels.
+
+For each file the analyzer's samples (floats at full scale 1.0, in the stream's channel order, the LFE channel last) are compared by position with FFmpeg's decoder's (`ffmpeg -f dts`, 32-bit
 float output in WAVE order, which the script puts into the core's order by the names of the speakers) under compare_pcm.py's bounds for a float reference: per channel the RMS of the
 difference at most 2^-15 / sqrt(12) of full scale and its largest magnitude at most 2^-14. FFmpeg is a black box here; no source of it is read.
 
@@ -54,7 +56,7 @@ FIXTURES = ROOT / "tests" / "fixtures" / "dts"
 DEFAULT_PCMDUMP = f"dotnet {ROOT / 'tests' / 'Encspect.PcmDump' / 'bin' / 'Release' / 'net11.0' / 'Encspect.PcmDump.dll'}"
 
 # FFmpeg writes the channels of a layout in WAVE order.
-WAVE_ORDER = ["front left", "front right", "front center", "LFE", "back left", "back right", "back center"]
+WAVE_ORDER = ["front left", "front right", "front center", "LFE", "back left", "back right", "back center", "side left", "side right"]
 
 
 def wave_rank(name):
@@ -73,6 +75,11 @@ def reorder(reference, layout):
     for position, core in enumerate(wave):
         out[core::channels] = samples[position::channels]
     return out.tobytes()
+
+
+def has_xch(layout):
+    """Whether the analyzer's channels are those of a 6.1 stream with XCh: a back center beside a side pair (the back center of a core's single surround comes without one)."""
+    return "back center" in layout and "side left" in layout
 
 
 def default_files():
@@ -132,6 +139,10 @@ FFMPEG_DIFFERENCES = {
         "and libdca 0.0.7 (compared on this file, within 1.4e-8) and oxideav-dts (MIT, commit 1a994ea, a black-box run) agree with it. Measured against FFmpeg: RMS 1.3e-4 and largest 5.8e-4 in channel 1, "
         "9e-6 and 3.5e-5 in channel 0",
         3e-4, 1e-3),
+    "xch-not-es.dts": (
+        "FFmpeg 8.0.1 takes the XCh channel out of the surround pair only where the ES flag of PCMR is set (observed on this file and its twin xch-tones.dts, which differ in that flag alone); the analyzer "
+        "always does, as 6.4.1 makes the down-mix a condition of XCh. Measured against FFmpeg: channels 3 and 4 RMS 5.3e-3 and largest 8.2e-3, the center surround's share",
+        6e-3, 9e-3),
 }
 
 
@@ -159,6 +170,19 @@ def compare_libdca(path, dump_command, tool, work):
     info = json.loads((dump / f"0000-{path.name}.pcm.json").read_text())["streams"][0]
     channels = info["channels"]
     mine = read_floats((dump / info["pcm"]).read_bytes())
+    layout = info["channelLayout"]
+    if has_xch(layout):
+        # libdca reads no XCh, so its surround pair is the core's downmix: the same is made of the analyzer's channels, Ls + 0.7071 Cs and Rs + 0.7071 Cs (6.4.1).
+        center = layout.index("back center")
+        kept = [mine[c::channels] for c in range(channels)]
+        for pair in ("side left", "side right"):
+            c = layout.index(pair)
+            kept[c] = array.array("f", (x + math.sqrt(0.5) * y for x, y in zip(kept[c], kept[center])))
+        del kept[center]
+        channels -= 1
+        mine = array.array("f", bytes(4 * channels * len(kept[0])))
+        for c, plane in enumerate(kept):
+            mine[c::channels] = plane
     out = work / (path.stem + ".libdca.f32")
     run = subprocess.run([str(tool), str(path), str(out)], capture_output=True, text=True)
     if run.returncode != 0 or not out.exists():
@@ -293,7 +317,9 @@ def main():
                 continue
             manifest = dump / f"0000-{path.name}.pcm.json"
             info = json.loads(manifest.read_text())["streams"][0]
-            reference = subprocess.run([args.ffmpeg, "-v", "error", "-nostdin", *(["-f", "dts"] if path.suffix == ".dts" else []), "-core_only", "1", "-i", str(path), "-f", "f32le", "-acodec", "pcm_f32le", "-"], capture_output=True)
+            # FFmpeg's core alone, but for a stream with XCh, whose sixth channel FFmpeg decodes and takes out of the pair as the analyzer does.
+            core_only = [] if has_xch(info["channelLayout"]) else ["-core_only", "1"]
+            reference = subprocess.run([args.ffmpeg, "-v", "error", "-nostdin", *(["-f", "dts"] if path.suffix == ".dts" else []), *core_only, "-i", str(path), "-f", "f32le", "-acodec", "pcm_f32le", "-"], capture_output=True)
             if reference.returncode != 0 or not reference.stdout:
                 print(f"{path.name}: FFmpeg did not decode it: {reference.stderr.decode(errors='replace')[:300]}")
                 status = 2

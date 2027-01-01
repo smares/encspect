@@ -32,6 +32,11 @@ public class DtsDecoderFixtureTests
         "dts/14le-subframes.dts",
         "dts/subframes-quantizer-d65.dts",
         "dts/subframes-quantizer-d129.dts",
+        "dts/xch.dts",
+        "dts/core-joint-xch.dts",
+        "dts/xch-tones.dts",
+        "dts/xch-coded.dts",
+        "dts/xch-not-es.dts",
     };
 
     private static (Report Report, List<PcmHashSink> Sinks) Decode(string name)

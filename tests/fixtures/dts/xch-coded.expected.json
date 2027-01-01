@@ -1,0 +1,53 @@
+{
+ "description": "Four 3/2 core frames with an LFE channel and an XCh extension with content: Huffman codes, block codes and linear samples, subband prediction, vector quantization, and joint intensity coding of the extension channel above its own subbands from the left surround.",
+ "length": 14160,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   3544
+  ],
+  [
+   3544,
+   3256
+  ],
+  [
+   6800,
+   3664
+  ],
+  [
+   10464,
+   3696
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS-ES",
+   "sample_rate": 48000,
+   "channels": 7,
+   "channel_mode": "3/2",
+   "channel_layout": [
+    "front center",
+    "front left",
+    "front right",
+    "side left",
+    "side right",
+    "back center",
+    "LFE"
+   ],
+   "samples": 4096,
+   "is_vbr": true
+  }
+ ],
+ "fields": {},
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": true,
+  "libdca": false,
+  "skip": {
+   "libdca": "libdca 0.0.7 reads the core's channels without the XCh channel"
+  }
+ }
+}

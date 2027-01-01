@@ -1,0 +1,61 @@
+{
+ "description": "The frames of xch-tones with a PCMR whose ES flag is clear: the center surround is taken out of the surround pair all the same, as 6.4.1 makes the down-mix a condition of XCh. FFmpeg's decoder leaves it in the pair.",
+ "length": 3336,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   556
+  ],
+  [
+   556,
+   556
+  ],
+  [
+   1112,
+   556
+  ],
+  [
+   1668,
+   556
+  ],
+  [
+   2224,
+   556
+  ],
+  [
+   2780,
+   556
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS-ES",
+   "sample_rate": 48000,
+   "channels": 7,
+   "channel_mode": "3/2",
+   "channel_layout": [
+    "front center",
+    "front left",
+    "front right",
+    "side left",
+    "side right",
+    "back center",
+    "LFE"
+   ],
+   "samples": 6144,
+   "is_vbr": false
+  }
+ ],
+ "fields": {},
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": true,
+  "libdca": false,
+  "skip": {
+   "libdca": "libdca 0.0.7 reads the core's channels without the XCh channel"
+  }
+ }
+}

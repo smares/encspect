@@ -673,6 +673,96 @@ def build_joint(probe_cc):
         cc(decode=False, libdca=False, skip={"decode": "ffmpeg rejects the frame ('Invalid joint scale factor index')", "libdca": JOINT_INTENSITY_LIBDCA}))
 
 
+# One tone per channel of a 6.1 stream, each in a subband of its own (750 Hz wide at 48 kHz): C 1, L 3, R 5, Ls 7, Rs 9 and Cs 11, and a low tone in the LFE channel. The core's
+# surround pair also holds Cs at -3 dB (6.4.1): the same subband with the sample 985 where XCh has 1,393, whose ratio is 1/sqrt(2) within 3e-7.
+def xch_tones(frames, pcmr=0b101):
+    """The frames of a 3/2 + LFE stream with XCh whose decoded channels each carry one tone; PCMR with the ES flag, as real 6.1 streams have it."""
+    def channel(tones):
+        row = {name: [0] * 32 for name in ("abits", "tmode", "scale0", "scale1", "pmode", "pvq", "join", "vq")}
+        row["samples"] = [[0] * 32 for _ in range(32)]
+        for subband, level in tones:
+            row["abits"][subband], row["scale0"][subband] = 15, 72
+            row["samples"][subband] = [level, level, -level, -level] * 8
+        return row
+
+    core = [channel([(1, 1200)]), channel([(3, 1200)]), channel([(5, 1200)]), channel([(7, 1200), (11, 985)]), channel([(9, 1200), (11, 985)])]
+    parts = []
+    for _ in range(frames):
+        # The LFE channel: a square wave of 8 decimated samples, which holds whole periods in each frame.
+        lfe = [40, 40, 40, 40, -40, -40, -40, -40] * 2
+        description = dict(amode=9, lff=2, filts=0, hflag=1, rate=None, subs=[14] * 5, vqsub=[14] * 5, joinx=[0] * 5, subframes=[dict(ssc=4, channels=core, lfe=lfe, lfe_index=72)])
+        extension = m.xch(p=m.defaults(amode=9), subs=12, vqsub=13, ssc=[4], values=[dict(ssc=4, channels=[channel([(11, 1393)])])], core_subs=[14] * 5,
+                          channel=dict(bhuff=[6], shuff=[6]))
+        parts.append(m.values_frame(description, ext_id=0, ext=1, pcmr=pcmr, extensions=[extension]))
+    return parts
+
+
+SURROUND_6_1 = ["front center", "front left", "front right", "side left", "side right", "back center", "LFE"]
+
+
+def build_xch():
+    """Streams with XCh whose sixth channel carries audio, and streams in which it cannot be read, begins or ends (docs/design/lossy-decoders.md, "DTS XCh")."""
+    ffmpeg_decodes = cc(libdca=False, skip={"libdca": "libdca 0.0.7 reads the core's channels without the XCh channel"})
+    parts = xch_tones(6)
+    fixture("xch-tones", ".dts", "Six 3/2 core frames with an LFE channel and XCh, each of the seven channels with one tone of its own: center, left, right, left surround, right surround and "
+            "center surround in the subbands 1, 3, 5, 7, 9 and 11, and the LFE channel. The core's surround pair also holds the center surround at -3 dB, as 6.4.1 puts it.", b"".join(parts), rows(parts),
+            [stream("DTS-ES", 48000, SURROUND_6_1, "3/2", 6 * 1024)], [], crosscheck=ffmpeg_decodes)
+
+    core_subs = [30] * 5
+    selects = [[0, 1, 0, 2, 1, 0, 3, 5, 7, 1], [1, 3, 2, 0, 3, 7, 7, 6, 2, 7]]
+    parts = []
+    for i in range(4):
+        extension = m.xch(p=m.defaults(amode=9), subs=16, vqsub=15, ssc=[2, 2], joinx=4, core_subs=core_subs, channel=dict(bhuff=[1], shuff=[2], thuff=[1], sel=[selects[i % 2]]),
+                          coded=dict(seed=20 + i, adpcm=True, scale_range=(5, 30)))
+        parts.append(m.core_frame(coded=True, seed=1 + i, amode=9, nch=5, rate=29, lff=2, pcmr=0b101, filts=0, ext_id=0, ext=1, extensions=[extension], subs=[28] * 5, vqsub=[26] * 5, bhuff=[1, 2, 5, 6, 0],
+                                  shuff=[0, 2, 3, 4, 1], thuff=[0, 1, 2, 3, 0], sel=[selects[0], selects[1], selects[0], selects[1], selects[0]], ssc=[2, 2], nblks=31, adpcm=True, scale_range=(5, 30)))
+    fixture("xch-coded", ".dts", "Four 3/2 core frames with an LFE channel and an XCh extension with content: Huffman codes, block codes and linear samples, subband prediction, vector "
+            "quantization, and joint intensity coding of the extension channel above its own subbands from the left surround.", b"".join(parts), rows(parts),
+            [stream("DTS-ES", 48000, SURROUND_6_1, "3/2", 4 * 1024, vbr=True)], [], crosscheck=ffmpeg_decodes)
+
+    parts = xch_tones(6, pcmr=0b110)
+    fixture("xch-not-es", ".dts", "The frames of xch-tones with a PCMR whose ES flag is clear: the center surround is taken out of the surround pair all the same, as 6.4.1 makes the down-mix a "
+            "condition of XCh. FFmpeg's decoder leaves it in the pair.", b"".join(parts), rows(parts), [stream("DTS-ES", 48000, SURROUND_6_1, "3/2", 6 * 1024)], [], crosscheck=ffmpeg_decodes)
+
+    def unread(frame):
+        """The frame with the first byte of XCh's sync word changed."""
+        at = frame.rindex(bytes([0x5A, 0x5A, 0x5A, 0x5A]))
+        return frame[:at] + bytes([0xA5]) + frame[at + 1:]
+
+    def damaged(name, description, damage, streams, findings):
+        frames = [unread(f) if i in damage else f for i, f in enumerate(xch_tones(8))]
+        fixture(name, ".dts", description, b"".join(frames), rows(frames), streams, findings,
+                crosscheck={"ffprobe": False, "decode": False, "libdca": False, "skip": {key: "ffmpeg and libdca go on without the XCh channel of a damaged frame." for key in ("ffprobe", "decode", "libdca")}})
+
+    missing = ("dts.extension-missing", "XCh")
+    damaged("xch-lost-frame", "Eight frames of a 6.1 stream, the fourth with a damaged XCh sync word: one stream, and that frame is not decoded.", {3},
+            [stream("DTS-ES", 48000, SURROUND_6_1, "3/2", 8 * 1024)], [missing])
+    damaged("xch-lost-start", "Eight frames of a 6.1 stream whose first two have a damaged XCh sync word: one 6.1 stream, whose first two frames are not decoded.", {0, 1},
+            [stream("DTS-ES", 48000, SURROUND_6_1, "3/2", 8 * 1024)], [missing])
+    core_layout = ["front center", "front left", "front right", "back left", "back right", "LFE"]
+    damaged("xch-lost-long-start", "Eight frames whose headers say XCh, the first five with a damaged XCh sync word: the choice of the session waits for four frames, then takes the core, "
+            "and the XCh found after that starts a stream of its own.", {0, 1, 2, 3, 4},
+            [stream("DTS", 48000, core_layout, "3/2", 5 * 1024), stream("DTS-ES", 48000, SURROUND_6_1, "3/2", 3 * 1024)], [missing, ("dts.stream-changed", "XCH")])
+
+    with_xch = xch_tones(3)
+    plain = [m.values_frame(dict(amode=9, lff=0, filts=0, hflag=1, rate=None, subs=[2] * 5, vqsub=[2] * 5, joinx=[0] * 5,
+                                 subframes=[dict(ssc=4, channels=[{**{k: [0] * 32 for k in ("abits", "tmode", "scale0", "scale1", "pmode", "pvq", "join", "vq")}, "samples": [[0] * 32] * 32}] * 5)]), size=512)
+             for _ in range(3)]
+    five = ["front center", "front left", "front right", "back left", "back right"]
+    for name, description, frames, streams in (
+            ("xch-ends", "Three 6.1 frames, then three 3/2 frames whose headers say that no extension follows: two streams.", with_xch + plain,
+             [stream("DTS-ES", 48000, SURROUND_6_1, "3/2", 3 * 1024), stream("DTS", 48000, five, "3/2", 3 * 1024)]),
+            ("xch-begins", "Three 3/2 frames, then three 6.1 frames: two streams.", plain + with_xch,
+             [stream("DTS", 48000, five, "3/2", 3 * 1024), stream("DTS-ES", 48000, SURROUND_6_1, "3/2", 3 * 1024)])):
+        fixture(name, ".dts", description, b"".join(frames), rows(frames), streams, [("dts.stream-changed", "DTS")],
+                crosscheck={"ffprobe": False, "decode": False, "libdca": False, "skip": {key: "ffmpeg and libdca give one configuration for the file." for key in ("ffprobe", "decode", "libdca")}})
+
+    parts = [m.core_frame(size=1024, ext_id=0, ext=1, extensions=[m.xch(p=m.defaults(), dsync=0x1234)], amode=2, subs=[30] * 2, vqsub=[31] * 2) for _ in range(2)]
+    fixture("xch-sync-word", ".dts", "Two stereo core frames whose XCh subframes do not end with the word 0xFFFF.", b"".join(parts), rows(parts),
+            [stream("DTS-ES", 48000, ["front left", "front right", "back center"], "2/0", 2 * 512)], [("dts.subframe-sync", "XCh subframe 1")],
+            crosscheck={"libdca": False, "decode": False, "skip": {"libdca": "libdca reads no XCh.", "decode": "ffmpeg takes the damaged extension differently."}})
+
+
 def build_coded():
     """Core frames whose subframes have content (dts_coded.py): every coding of the samples, the scale factors and the bit allocation, with the figures the analyzer reports from them."""
     sel_a = [[0, 1, 0, 2, 1, 0, 3, 5, 7, 1], [1, 3, 2, 0, 3, 7, 7, 6, 2, 7]]
@@ -1138,6 +1228,7 @@ def main():
     build_gate2()
     build_stereo_coding()
     build_coded()
+    build_xch()
     import dts_lossless_fixtures
     api = dict(fixture=fixture, rows=rows, cc=cc, stream=stream)
     dts_lossless_fixtures.build(api)

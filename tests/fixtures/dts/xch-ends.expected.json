@@ -1,0 +1,83 @@
+{
+ "description": "Three 6.1 frames, then three 3/2 frames whose headers say that no extension follows: two streams.",
+ "length": 3204,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   556
+  ],
+  [
+   556,
+   556
+  ],
+  [
+   1112,
+   556
+  ],
+  [
+   1668,
+   512
+  ],
+  [
+   2180,
+   512
+  ],
+  [
+   2692,
+   512
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS-ES",
+   "sample_rate": 48000,
+   "channels": 7,
+   "channel_mode": "3/2",
+   "channel_layout": [
+    "front center",
+    "front left",
+    "front right",
+    "side left",
+    "side right",
+    "back center",
+    "LFE"
+   ],
+   "samples": 3072,
+   "is_vbr": false
+  },
+  {
+   "codec": "DTS",
+   "sample_rate": 48000,
+   "channels": 5,
+   "channel_mode": "3/2",
+   "channel_layout": [
+    "front center",
+    "front left",
+    "front right",
+    "back left",
+    "back right"
+   ],
+   "samples": 3072,
+   "is_vbr": false
+  }
+ ],
+ "fields": {},
+ "findings": [
+  [
+   "dts.stream-changed",
+   "DTS"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": false,
+  "decode": false,
+  "libdca": false,
+  "skip": {
+   "ffprobe": "ffmpeg and libdca give one configuration for the file.",
+   "decode": "ffmpeg and libdca give one configuration for the file.",
+   "libdca": "ffmpeg and libdca give one configuration for the file."
+  }
+ }
+}
