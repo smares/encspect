@@ -146,7 +146,7 @@ internal static class FileListColumns
         }
 
         // Figures are aligned right; a unit or a count of units makes a column a figure.
-        bool isNumeric = column.Unit is not null || column.Id is "streams" or "samples" or "lost-samples";
+        bool isNumeric = column.Unit is not null || column.Id is "streams" or "samples" or "lost-samples" or "clipping-runs" or "silence-stretches" or "low-bits-changes";
         var cell = new TextBlock
         {
             Margin = new Avalonia.Thickness(12, 0),
@@ -159,6 +159,16 @@ internal static class FileListColumns
         if (Tip(column.Id) is { } tip)
         {
             cell.Bind(ToolTip.TipProperty, Bound(tip));
+        }
+
+        if (column.NeedsDecoding)
+        {
+            cell.Bind(ToolTip.TipProperty, Bound(row => ColumnText.DecodedTip(column, row)));
+
+            // The tooltip belongs to what the cell says, which a screen reader reads too: the "*" alone means nothing there.
+            cell.Bind(AutomationProperties.NameProperty, Bound(row => ColumnText.Of(column, row) is { } text
+                ? ColumnText.DecodedTip(column, row) is { } more ? $"{column.Name}: {text.TrimEnd('*', ' ')}. {more}" : $"{column.Name}: {text}"
+                : null));
         }
 
         // Below the opened folder a name starts with its folders, which are what a narrow column leaves out.

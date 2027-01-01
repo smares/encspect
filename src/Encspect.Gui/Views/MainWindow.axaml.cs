@@ -43,7 +43,7 @@ public partial class MainWindow : Window
     }
 
     // Without a cache, as in tests, every folder is analyzed in full.
-    public MainWindow(Analyzer analyzer, Settings settings, MainViewModel? model = null, SummaryCache? cache = null)
+    public MainWindow(Analyzer analyzer, Settings settings, MainViewModel? model = null, SummaryCache? cache = null, DecodedCache? decodedCache = null)
     {
         InitializeComponent();
         if (Screens.Primary is { } screen)
@@ -52,7 +52,7 @@ public partial class MainWindow : Window
         }
 
         Icon = AppIcon.Window;
-        Model = model ?? new MainViewModel(analyzer, cache: cache);
+        Model = model ?? new MainViewModel(analyzer, cache: cache, decodedCache: decodedCache);
         DataContext = Model;
         DetailWindows = new DetailWindows(this, Model, analyzer, settings);
         WindowList.Register(this);
@@ -109,6 +109,7 @@ public partial class MainWindow : Window
             DetailWindows.CloseAll();
             Model.Dispose();
             Model.Cache?.Flush();
+            Model.DecodedCache?.Flush();
         };
     }
 
@@ -574,7 +575,9 @@ public partial class MainWindow : Window
         if (Model.Cache is not null)
         {
             view.Menu!.Add(new NativeMenuItemSeparator());
-            view.Menu.Add(Shortcuts.Item(this, "Clear Summary Cache", null, Model.ClearCache));
+            NativeMenuItem clear = Shortcuts.Item(this, "Clear Summary Cache", null, Model.ClearCache);
+            clear.ToolTip = "Forgets what is cached about every file, the decoded figures included, and analyzes this folder again.";
+            view.Menu.Add(clear);
         }
         var menu = new NativeMenu { file, view };
         if (OperatingSystem.IsMacOS())
@@ -646,6 +649,27 @@ public partial class MainWindow : Window
     private void OnOpenSelected(object? sender, RoutedEventArgs e) => OpenSelected(newWindow: false);
 
     private void OnOpenSelectedInNewWindow(object? sender, RoutedEventArgs e) => OpenSelected(newWindow: true);
+
+    private void OnRowMenuOpening(object? sender, CancelEventArgs e) =>
+        DecodeAgainItem.IsEnabled = Model.SelectedRow is { } row && MainViewModel.CanDecode(row);
+
+    private async void OnDecodeAgain(object? sender, RoutedEventArgs e)
+    {
+        try
+        {
+            if (Model.SelectedRow is { } row)
+            {
+                await Model.DecodeAgainAsync(row);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+        }
+        catch (Exception ex) when (UnhandledErrors.IsRecoverable(ex))
+        {
+            ShowError("The file could not be decoded", ex);
+        }
+    }
 
     private async void OnCopyPath(object? sender, RoutedEventArgs e)
     {

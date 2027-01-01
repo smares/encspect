@@ -29,6 +29,7 @@ public static class ReportCsvWriter
         ["processor"] = ["Processor", "Processor Confidence"],
         ["lossy-part"] = ["Lossy Part", "Lossy Part Confidence"],
         ["findings"] = ["Errors", "Warnings", "Infos"],
+        ["verified"] = ["IsVerified"],
     };
 
     public static void Write(IEnumerable<Report> reports, TextWriter writer) => Write(reports, writer, isVerifying: false);
@@ -79,7 +80,7 @@ public static class ReportCsvWriter
         WriteRow(writer, [Columns[0], .. fields.Select(f => f.Header)]);
         foreach ((string path, ReportSummary? summary) in files)
         {
-            string?[]? shared = summary is null ? null : Fields(summary, isVerifying: false, summary.Stated);
+            string?[]? shared = summary is null ? null : Fields(summary, isVerifying: summary.Decoded is not null, summary.Stated);
             WriteRow(writer,
             [
                 path,
@@ -102,16 +103,16 @@ public static class ReportCsvWriter
         s.Source, s.Format, Count(s.Streams), s.Codec, CodingText.Word(s.CodingClass), Fixed(s.Duration, 3), s.Samples?.ToString(CultureInfo.InvariantCulture),
         s.Samples is null ? null : s.LostSamples.ToString(CultureInfo.InvariantCulture),
         Fixed(s.AverageBitrate, 1), s.SampleRate?.ToString(CultureInfo.InvariantCulture), s.ChannelMode, s.ChannelLayoutText, s.Encoder,
-        s.EncoderConfidence?.ToString(), s.Writer, s.WriterConfidence?.ToString(), s.Processor, s.ProcessorConfidence?.ToString(), s.LossyPart, s.LossyPartConfidence?.ToString(), s.Correction is { } correction ? CorrectionText.Word(correction) : null, s.Extension is { } extension ? ExtensionText.Word(extension) : null, string.Join(", ", s.Tags), Count(s.Errors), Count(s.Warnings), Count(s.Infos),
+        s.EncoderConfidence?.ToString(), s.Writer, s.WriterConfidence?.ToString(), s.Processor, s.ProcessorConfidence?.ToString(), s.LossyPart, s.LossyPartConfidence?.ToString(), s.Correction is { } correction ? CorrectionText.Word(correction) : null, s.Extension is { } extension ? ExtensionText.Word(extension) : null, string.Join(", ", s.Tags), Count(s.TotalErrors), Count(s.TotalWarnings), Count(s.TotalInfos),
         s.Streams == 0 ? null : s.HasObjectAudio ? "true" : "false", s.JocObjectCount?.ToString(CultureInfo.InvariantCulture),
         s.Streams == 0 ? null : s.IsProtected ? "true" : "false",
-        string.Join("; ", s.ProtectionSchemes), string.Join("; ", s.DrmSystems), isVerifying && s.IsVerified is { } verified ? (verified ? "true" : "false") : null, s.SpectralCutoff?.ToString(CultureInfo.InvariantCulture),
-        s.SpectralBandwidth?.ToString(CultureInfo.InvariantCulture), s.NyquistEdgeRate?.ToString(CultureInfo.InvariantCulture), s.SpectralSlopeTenths is { } slopeTenths ? MeasurementText.Tenths(slopeTenths) : null, s.PartialCutoff?.ToString(CultureInfo.InvariantCulture), s.SideCutoff?.ToString(CultureInfo.InvariantCulture), s.CoherenceFrom?.ToString(CultureInfo.InvariantCulture), s.ReplicatedBandsFrom?.ToString(CultureInfo.InvariantCulture), s.SpectralHolesTenths is { } holes ? MeasurementText.Tenths(holes) : null,
+        string.Join("; ", s.ProtectionSchemes), string.Join("; ", s.DrmSystems), isVerifying && s.Decoded?.IsVerified is { } verified ? (verified ? "true" : "false") : null, s.Decoded?.SpectralCutoff?.ToString(CultureInfo.InvariantCulture),
+        s.Decoded?.SpectralBandwidth?.ToString(CultureInfo.InvariantCulture), s.Decoded?.NyquistEdgeRate?.ToString(CultureInfo.InvariantCulture), s.Decoded?.SpectralSlopeTenths is { } slopeTenths ? MeasurementText.Tenths(slopeTenths) : null, s.Decoded?.PartialCutoff?.ToString(CultureInfo.InvariantCulture), s.Decoded?.SideCutoff?.ToString(CultureInfo.InvariantCulture), s.Decoded?.CoherenceFrom?.ToString(CultureInfo.InvariantCulture), s.Decoded?.ReplicatedBandsFrom?.ToString(CultureInfo.InvariantCulture), s.Decoded?.SpectralHolesTenths is { } holes ? MeasurementText.Tenths(holes) : null,
         stated is { } claims ? Count(claims.Count) : null, Hundredths(stated?.TrackGain), Hundredths(stated?.AlbumGain), stated?.GainReference, Hundredths(stated?.Peak), Hundredths(stated?.TruePeak),
         Hundredths(stated?.IntegratedLoudness), Hundredths(stated?.LoudnessRange), Hundredths(stated?.DialogueLevel),
-        s.SamplePeakTenths is { } peak ? MeasurementText.Tenths(peak) : null, s.TruePeakTenths is { } truePeak ? MeasurementText.Tenths(truePeak) : null, s.ClippingRuns?.ToString(CultureInfo.InvariantCulture),
-        s.IntegratedLoudnessTenths is { } loudness ? MeasurementText.Tenths(loudness) : null, s.LoudnessRangeTenths is { } range ? MeasurementText.Tenths(range) : null,
-        s.SilentStretches?.ToString(CultureInfo.InvariantCulture), s.LowBitsChanges?.ToString(CultureInfo.InvariantCulture), s.LowBitsGrid?.ToString(CultureInfo.InvariantCulture),
+        s.Decoded?.SamplePeakTenths is { } peak ? MeasurementText.Tenths(peak) : null, s.Decoded?.TruePeakTenths is { } truePeak ? MeasurementText.Tenths(truePeak) : null, s.Decoded?.ClippingRuns?.ToString(CultureInfo.InvariantCulture),
+        s.Decoded?.IntegratedLoudnessTenths is { } loudness ? MeasurementText.Tenths(loudness) : null, s.Decoded?.LoudnessRangeTenths is { } range ? MeasurementText.Tenths(range) : null,
+        s.Decoded?.SilentStretches?.ToString(CultureInfo.InvariantCulture), s.Decoded?.LowBitsChanges?.ToString(CultureInfo.InvariantCulture), s.Decoded?.LowBitsGrid?.ToString(CultureInfo.InvariantCulture),
     ];
 
     private static string? Hundredths(int? value) => value is { } number ? StatedText.Number(number) : null;
