@@ -4,7 +4,7 @@ using Encspect.Host;
 
 namespace Encspect.Tests.Formats.Mp4;
 
-// The sync samples of a track reach the codec parser as MappedBytes.IsSyncSample: from the stss box, and in a fragmented file from the sample flags (trex, tfhd and trun);
+// The sync samples of a track reach the codec parser as MappedBytes.IsSyncSample: from the stss box (a track without one has every sample a sync sample), and in a fragmented file from the sample flags (trex, tfhd and trun);
 // null where the container says nothing. The AAC parser's side is the finding of usac-sync-sample-dependent.
 public class Mp4SyncSampleTests
 {
@@ -35,12 +35,12 @@ public class Mp4SyncSampleTests
     }
 
     [Fact]
-    public void ATrackWithoutAnStssBoxStatesNothing()
+    public void EverySampleOfATrackWithoutAnStssBoxIsASyncSample()
     {
         bool?[] flags = Flags(Read("mp4", "xhe-aac-config.m4a"));
 
         Assert.NotEmpty(flags);
-        Assert.All(flags, f => Assert.Null(f));
+        Assert.All(flags, f => Assert.True(f));
     }
 
     [Fact]

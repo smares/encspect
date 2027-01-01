@@ -15165,6 +15165,21 @@
     "findings": [
       {
         "severity": "Warning",
+        "code": "aac.usac-sync-sample-dependent",
+        "message": "44 access units are sync samples by the container (marked as such, or in a track without an stss box) but have usacIndependencyFlag 0, first the one at 0x976, so a decoder that starts there lacks the context it needs.",
+        "offset": 2422,
+        "length": 502,
+        "path": [
+          0,
+          2,
+          3,
+          0,
+          2
+        ],
+        "count": 44
+      },
+      {
+        "severity": "Warning",
         "code": "aac.unit-trailing-bytes",
         "message": "31 access units hold bytes after the last element of their unit, first the one at 0x976.",
         "offset": 2923,

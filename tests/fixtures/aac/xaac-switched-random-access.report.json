@@ -39956,6 +39956,21 @@
     "findings": [
       {
         "severity": "Warning",
+        "code": "aac.usac-sync-sample-dependent",
+        "message": "65 access units are sync samples by the container (marked as such, or in a track without an stss box) but have usacIndependencyFlag 0, first the one at 0x99A, so a decoder that starts there lacks the context it needs.",
+        "offset": 2458,
+        "length": 512,
+        "path": [
+          0,
+          2,
+          3,
+          0,
+          2
+        ],
+        "count": 65
+      },
+      {
+        "severity": "Warning",
         "code": "aac.usac-short-fac-differs",
         "message": "The access unit at 0xF30 holds a linear prediction frame whose short_fac_flag does not match the window of the frame before (ISO/IEC 23003-3 8.3.5.2 asks for 1 after eight short windows and 0 after any other).",
         "offset": 3888,

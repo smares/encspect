@@ -290,13 +290,15 @@ def channel_layouts():
                       CHNL + "/Layout Channel Count": "2 channels"}, faad="LC AAC"),
         plain("dmix-version-0", "AAC LC 5.1 with a chnl box (ChannelConfiguration 6) and a dmix box of version 0: one downmix to stereo, its LFE coefficients in Table 10's codes.",
               five, "5.1", lc, 48000, 6, "5.1", samples=units("5.1", 20), findings=[], extra=[chnl(defined=6), dmix([(2, 1, [(0, 15, 6, 10, 15, 5), (15, 0, 6, 15, 10, 15)])])],
-              fields={STSD + "/dmix": "to 2 channels", STSD + "/dmix/Downmix/Downmix ID": "1", STSD + "/dmix/Downmix/Coefficients": "channel 1: -3.0 dB, off, 0.0 dB, -5.0 dB, off, 0.0 dB"},
+              fields={STSD + "/dmix": "to 2 channels", STSD + "/dmix/Downmix/Downmix ID": "1", STSD + "/dmix/Downmix/Coefficients": "channel 1: 0.0 dB, off, -3.0 dB, -5.0 dB, off, 0.0 dB"},
               faad="LC AAC"),
         plain("dmix-version-1", "AAC LC 5.1 with a chnl box (version 1, ChannelConfiguration 6) and a dmix box of version 1: a downmix to stereo with stored coefficients and one to "
               "mono whose coefficients are in the stream.", five, "5.1", lc, 48000, 6, "5.1", samples=units("5.1", 20), findings=[],
               extra=[chnl_v1(defined=6, base=6), dmix([(2, 1, [(11, 31, 5, 17, 31, 31), (31, 11, 5, 31, 17, 31)]), (1, 2, 1)], version=1)],
               fields={STSD + "/dmix": "to 2 channels, to 1 channel", STSD + "/dmix/Downmix/Coefficients": "channel 1: -3.0 dB, off, 0.0 dB, -6.0 dB, off, off"},
               faad="LC AAC"),
+        plain("dmix-version-unknown", "AAC LC stereo with a dmix box of version 2, which ISO/IEC 14496-12 does not define.", asc(2, 44100, 2), "stereo", lc, 44100, 2, "Stereo",
+              extra=[dmix([(1, 1, [(6, 6)])], version=2)], findings=[["mp4.dmix-version-not-read", "is of version 2, which is not read"]], fields={}, faad="LC AAC"),
         plain("dmix-reserved-id", "AAC LC stereo with a dmix box of version 0 whose downmix_ID is 0, which is reserved.", asc(2, 44100, 2), "stereo", lc, 44100, 2, "Stereo",
               extra=[dmix([(1, 0, [(6, 6)])])], findings=[["mp4.dmix-reserved-id", "has downmix_ID 0, which"]], fields={}, faad="LC AAC"),
     ]

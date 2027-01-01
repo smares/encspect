@@ -24,7 +24,11 @@ public class Mp4NodeLimitTests
         int ftyp = (data[0] << 24) | (data[1] << 16) | (data[2] << 8) | data[3];
         byte[] free = Mp4Builder.Join([.. Enumerable.Repeat(Mp4Builder.Box("free"), 90_000)]);
         byte[] padded = Mp4Builder.Join(data[..ftyp], free, data[ftyp..]);
-        ShiftChunkOffsets(padded, ftyp + free.Length, free.Length);
+        // The offsets of a track whose samples lie in an imda box count from that box, so the padding does not move them.
+        if (data.AsSpan().IndexOf("imda"u8) < 0)
+        {
+            ShiftChunkOffsets(padded, ftyp + free.Length, free.Length);
+        }
 
         Report report = Analyzer.CreateDefault().Analyze(fileName, new MemoryStream(padded));
 

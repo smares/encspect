@@ -17874,6 +17874,21 @@
     ],
     "findings": [
       {
+        "severity": "Warning",
+        "code": "aac.usac-sync-sample-dependent",
+        "message": "33 access units are sync samples by the container (marked as such, or in a track without an stss box) but have usacIndependencyFlag 0, first the one at 0x12D, so a decoder that starts there lacks the context it needs.",
+        "offset": 301,
+        "length": 136,
+        "path": [
+          0,
+          2,
+          3,
+          0,
+          3
+        ],
+        "count": 33
+      },
+      {
         "severity": "Info",
         "code": "mp4.moov-after-mdat",
         "message": "The moov box follows the mdat box, so a player must read to the end of the file before it can play it (not optimized for streaming, no fast start).",

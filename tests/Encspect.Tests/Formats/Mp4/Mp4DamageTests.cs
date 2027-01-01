@@ -108,6 +108,46 @@ public class Mp4DamageTests
     public void AChannelLayoutBoxOfVersionOneIsNotRead() =>
         Raised(File(stsd: FullBox("stsd", U32(1), AudioEntry(Box("chnl", [2, 0, 0, 0, 1, 2])))), "mp4.chnl-version-not-read", "chnl");
 
+    // Every byte outside mdat, set to 0 and to 255: the sizes, counts, flags and strings of the sample groups, channel layout, downmix, data reference, label and restricted entry boxes.
+    [Theory]
+    [InlineData("usac-prol-csgp.m4a")]
+    [InlineData("chnl-v1-positions.m4a")]
+    [InlineData("dmix-version-1.m4a")]
+    [InlineData("data-reference-imda.m4a")]
+    [InlineData("track-labels.m4a")]
+    [InlineData("restricted-audio.m4a")]
+    public void ADamagedByteOutsideTheMediaDataIsNoBug(string fixture)
+    {
+        byte[] file = System.IO.File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mp4", fixture));
+        // A file whose samples lie in an imda box has no mdat, and every byte of it is damaged.
+        int type = file.AsSpan().IndexOf("mdat"u8);
+        int mdat = type < 0 ? file.Length : type - 4;
+        int mdatEnd = type < 0 ? file.Length : mdat + (int)System.Buffers.Binary.BinaryPrimitives.ReadUInt32BigEndian(file.AsSpan(mdat));
+        var analyzer = Analyzer.CreateDefault();
+        for (int at = 0; at < file.Length; at++)
+        {
+            if (at >= mdat + 8 && at < mdatEnd)
+            {
+                continue;
+            }
+
+            foreach (byte value in (byte[])[0, 255])
+            {
+                if (file[at] == value)
+                {
+                    continue;
+                }
+
+                byte[] data = [.. file];
+                data[at] = value;
+
+                Report report = analyzer.Analyze("damage.m4a", new MemoryStream(data));
+
+                Assert.False(report.Findings.Any(finding => finding.Code is "parse.failed" or "decode.failed"), $"Byte 0x{at:X} set to {value}.");
+            }
+        }
+    }
+
     [Fact]
     public void ASampleToChunkTableThatDoesNotStartAtChunkOneIsReported() =>
         Raised(File(stsc: FullBox("stsc", U32(1), U32(2), U32(1), U32(1))), "mp4.stsc-order", "stsc");

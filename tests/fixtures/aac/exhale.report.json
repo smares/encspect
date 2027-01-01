@@ -2217,7 +2217,7 @@
                                 },
                                 {
                                   "name": "csgp",
-                                  "value": "Compact Sample to Group",
+                                  "value": "prol",
                                   "offset": 984,
                                   "length": 55,
                                   "children": [
@@ -2235,11 +2235,99 @@
                                       "length": 4
                                     },
                                     {
-                                      "name": "Data",
-                                      "value": 47,
-                                      "unit": "bytes",
+                                      "name": "Version",
+                                      "value": 0,
                                       "offset": 992,
-                                      "length": 47
+                                      "length": 1
+                                    },
+                                    {
+                                      "name": "Flags",
+                                      "value": 20,
+                                      "offset": 993,
+                                      "length": 3
+                                    },
+                                    {
+                                      "name": "Fragment Local Indices",
+                                      "value": false,
+                                      "offset": 995,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Has Grouping Type Parameter",
+                                      "value": false,
+                                      "offset": 995,
+                                      "length": 1,
+                                      "bitOffset": 1,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Pattern Length Size",
+                                      "value": 8,
+                                      "unit": "bits",
+                                      "offset": 995,
+                                      "length": 1,
+                                      "bitOffset": 2,
+                                      "bitLength": 2
+                                    },
+                                    {
+                                      "name": "Sample Count Size",
+                                      "value": 8,
+                                      "unit": "bits",
+                                      "offset": 995,
+                                      "length": 1,
+                                      "bitOffset": 4,
+                                      "bitLength": 2
+                                    },
+                                    {
+                                      "name": "Index Size",
+                                      "value": 4,
+                                      "unit": "bits",
+                                      "offset": 995,
+                                      "length": 1,
+                                      "bitOffset": 6,
+                                      "bitLength": 2
+                                    },
+                                    {
+                                      "name": "Grouping Type",
+                                      "value": "prol",
+                                      "offset": 996,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Patterns",
+                                      "value": 1,
+                                      "offset": 1000,
+                                      "length": 4
+                                    },
+                                    {
+                                      "name": "Pattern",
+                                      "value": "65 samples, pattern of 65",
+                                      "offset": 1004,
+                                      "length": 2,
+                                      "children": [
+                                        {
+                                          "name": "Pattern Length",
+                                          "value": 65,
+                                          "offset": 1004,
+                                          "length": 1
+                                        },
+                                        {
+                                          "name": "Sample Count",
+                                          "value": 65,
+                                          "offset": 1005,
+                                          "length": 1
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "name": "Pattern Indices",
+                                      "value": "0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ...",
+                                      "offset": 1006,
+                                      "length": 33,
+                                      "bitOffset": 0,
+                                      "bitLength": 260
                                     }
                                   ]
                                 }

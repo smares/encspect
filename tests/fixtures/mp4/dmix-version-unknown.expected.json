@@ -1,0 +1,274 @@
+{
+ "description": "AAC LC stereo with a dmix box of version 2, which ISO/IEC 14496-12 does not define.",
+ "length": 1589,
+ "format": "MP4",
+ "boxes": [
+  [
+   "ftyp",
+   0,
+   28
+  ],
+  [
+   "moov",
+   28,
+   710
+  ],
+  [
+   "moov/mvhd",
+   36,
+   108
+  ],
+  [
+   "moov/trak",
+   144,
+   594
+  ],
+  [
+   "moov/trak/tkhd",
+   152,
+   92
+  ],
+  [
+   "moov/trak/mdia",
+   244,
+   494
+  ],
+  [
+   "moov/trak/mdia/mdhd",
+   252,
+   32
+  ],
+  [
+   "moov/trak/mdia/hdlr",
+   284,
+   45
+  ],
+  [
+   "moov/trak/mdia/minf",
+   329,
+   409
+  ],
+  [
+   "moov/trak/mdia/minf/smhd",
+   337,
+   16
+  ],
+  [
+   "moov/trak/mdia/minf/dinf",
+   353,
+   36
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref",
+   361,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref/url ",
+   377,
+   12
+  ],
+  [
+   "moov/trak/mdia/minf/stbl",
+   389,
+   349
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd",
+   397,
+   121
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a",
+   413,
+   105
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a/esds",
+   449,
+   51
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a/dmix",
+   500,
+   18
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stts",
+   518,
+   24
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsc",
+   542,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsz",
+   570,
+   140
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stco",
+   710,
+   28
+  ],
+  [
+   "mdat",
+   738,
+   851
+  ]
+ ],
+ "streams": [
+  {
+   "codec": "AAC LC",
+   "sample_rate": 44100,
+   "channels": 2,
+   "channel_mode": "Stereo",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 30720,
+   "is_vbr": true
+  }
+ ],
+ "units": [
+  [
+   746,
+   6
+  ],
+  [
+   752,
+   45
+  ],
+  [
+   797,
+   42
+  ],
+  [
+   839,
+   39
+  ],
+  [
+   878,
+   36
+  ],
+  [
+   914,
+   33
+  ],
+  [
+   947,
+   30
+  ],
+  [
+   977,
+   27
+  ],
+  [
+   1004,
+   24
+  ],
+  [
+   1028,
+   20
+  ],
+  [
+   1048,
+   17
+  ],
+  [
+   1065,
+   14
+  ],
+  [
+   1079,
+   11
+  ],
+  [
+   1090,
+   8
+  ],
+  [
+   1098,
+   46
+  ],
+  [
+   1144,
+   43
+  ],
+  [
+   1187,
+   40
+  ],
+  [
+   1227,
+   37
+  ],
+  [
+   1264,
+   34
+  ],
+  [
+   1298,
+   31
+  ],
+  [
+   1329,
+   28
+  ],
+  [
+   1357,
+   25
+  ],
+  [
+   1382,
+   21
+  ],
+  [
+   1403,
+   18
+  ],
+  [
+   1421,
+   15
+  ],
+  [
+   1436,
+   12
+  ],
+  [
+   1448,
+   9
+  ],
+  [
+   1457,
+   47
+  ],
+  [
+   1504,
+   44
+  ],
+  [
+   1548,
+   41
+  ]
+ ],
+ "fields": {},
+ "findings": [
+  [
+   "mp4.dmix-version-not-read",
+   "is of version 2, which is not read"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": true,
+  "mp4box": true,
+  "faad": {
+   "label": "LC AAC",
+   "channels": 2,
+   "rate": 44100
+  }
+ }
+}

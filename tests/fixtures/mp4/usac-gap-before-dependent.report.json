@@ -2829,6 +2829,21 @@
       },
       {
         "severity": "Warning",
+        "code": "aac.usac-sync-sample-dependent",
+        "message": "3 access units are sync samples by the container (marked as such, or in a track without an stss box) but have usacIndependencyFlag 0, first the one at 0x283, so a decoder that starts there lacks the context it needs.",
+        "offset": 643,
+        "length": 3,
+        "path": [
+          0,
+          2,
+          3,
+          0,
+          2
+        ],
+        "count": 3
+      },
+      {
+        "severity": "Warning",
         "code": "aac.usac-dependent-without-context",
         "message": "2 access units are not read to their end; in the first, the access unit at 0x289 is not independent but follows no unit that gives it the arithmetic coder's context.",
         "offset": 649,

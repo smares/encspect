@@ -12542,6 +12542,22 @@
         ]
       }
     ],
-    "findings": []
+    "findings": [
+      {
+        "severity": "Warning",
+        "code": "aac.usac-sync-sample-dependent",
+        "message": "20 access units are sync samples by the container (marked as such, or in a track without an stss box) but have usacIndependencyFlag 0, first the one at 0x134D, so a decoder that starts there lacks the context it needs.",
+        "offset": 4941,
+        "length": 1021,
+        "path": [
+          0,
+          2,
+          3,
+          0,
+          2
+        ],
+        "count": 20
+      }
+    ]
   }
 ]

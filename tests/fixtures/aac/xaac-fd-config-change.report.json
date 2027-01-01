@@ -14049,6 +14049,21 @@
     "findings": [
       {
         "severity": "Warning",
+        "code": "aac.usac-sync-sample-dependent",
+        "message": "35 access units are sync samples by the container (marked as such, or in a track without an stss box) but have usacIndependencyFlag 0, first the one at 0xC36, so a decoder that starts there lacks the context it needs.",
+        "offset": 3126,
+        "length": 768,
+        "path": [
+          0,
+          2,
+          3,
+          0,
+          2
+        ],
+        "count": 35
+      },
+      {
+        "severity": "Warning",
         "code": "aac.usac-preroll-config-differs",
         "message": "The access unit at 0x3336 holds an audio pre-roll element whose UsacConfig differs from the one the stream is read with.",
         "offset": 13110,

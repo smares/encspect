@@ -3322,6 +3322,21 @@
     "findings": [
       {
         "severity": "Warning",
+        "code": "aac.usac-sync-sample-dependent",
+        "message": "2 access units are sync samples by the container (marked as such, or in a track without an stss box) but have usacIndependencyFlag 0, first the one at 0x2D0, so a decoder that starts there lacks the context it needs.",
+        "offset": 720,
+        "length": 3,
+        "path": [
+          0,
+          2,
+          3,
+          0,
+          2
+        ],
+        "count": 2
+      },
+      {
+        "severity": "Warning",
         "code": "aac.usac-preroll-group-differs",
         "message": "The access unit at 0x2D0 is dependent (usacIndependencyFlag 0) and its sample is in the audio pre-roll group of roll distance 1, which holds samples a decoder can start at.",
         "offset": 720,
