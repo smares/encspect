@@ -91,6 +91,72 @@ class Facts:
         self.transient_mask = []
 
 
+def write_values(bits, p, nch, subs, vqsub, joinx, bhuff, shuff, thuff, sel, description):
+    """The subframes of a core frame whose values are given (a dict with, for each subframe, its subsubframes "ssc" and for each channel the lists of 32 values and samples), with no random choice: 5-bit allocation indexes (BHUFF 6),
+    7-bit scale factor indexes (SHUFF 6) and joint scale factors in the code book of JOIN_SHUFF 4, or in the one a channel of the first subframe names as "join_shuff" (5 and 6 are the linear codes
+    of 6 and 7 bits). The samples are coded in the coding the allocation and SEL name."""
+    assert all(v == 6 for v in bhuff[:nch]) and all(v == 6 for v in shuff[:nch]), "the writer takes BHUFF 6 and SHUFF 6"
+    for sf in description:
+        channels, count = sf["channels"], sf["ssc"]
+        bits.put(count - 1, 2)
+        bits.put(0, 3)
+        for ch in range(nch):
+            for n in range(subs[ch]):
+                bits.put(channels[ch]["pmode"][n], 1)
+        for ch in range(nch):
+            for n in range(subs[ch]):
+                if channels[ch]["pmode"][n]:
+                    bits.put(channels[ch]["pvq"][n], 12)
+        for ch in range(nch):
+            for n in range(vqsub[ch]):
+                bits.put(channels[ch]["abits"][n], 5)
+        if count > 1:
+            for ch in range(nch):
+                for n in range(vqsub[ch]):
+                    if channels[ch]["abits"][n] > 0:
+                        put_huffman(bits, TRANSIENT_BOOKS[thuff[ch]], channels[ch]["tmode"][n])
+        for ch in range(nch):
+            for n in range(vqsub[ch]):
+                if channels[ch]["abits"][n] > 0:
+                    bits.put(channels[ch]["scale0"][n], 7)
+                    if channels[ch]["tmode"][n] > 0:
+                        bits.put(channels[ch]["scale1"][n], 7)
+            for n in range(vqsub[ch], subs[ch]):
+                bits.put(channels[ch]["scale0"][n], 7)
+        for ch in range(nch):
+            if joinx[ch]:
+                bits.put(channels[ch].get("join_shuff", 4), 3)
+        for ch in range(nch):
+            if joinx[ch]:
+                select = channels[ch].get("join_shuff", 4)
+                for n in range(subs[ch], subs[joinx[ch] - 1]):
+                    value = channels[ch]["join"][n] - 64
+                    if select < 5:
+                        put_huffman(bits, SCALE_BOOKS[select], value)
+                    else:
+                        bits.put(value, select + 1)
+        if p.get("dynf"):
+            bits.put(p.get("range", 0), 8)
+        if p.get("cpf"):
+            bits.put(0, 16)
+        for ch in range(nch):
+            for n in range(vqsub[ch], subs[ch]):
+                bits.put(channels[ch]["vq"][n], 10)
+        if p.get("lff"):
+            for v in sf["lfe"]:
+                bits.put(v & 0xFF, 8)
+            bits.put(sf["lfe_index"], 8)
+        for ssf in range(count):
+            for ch in range(nch):
+                for n in range(vqsub[ch]):
+                    abits = channels[ch]["abits"][n]
+                    if abits > 0:
+                        fixed = list(channels[ch]["samples"][n][8 * ssf:8 * ssf + 8])
+                        put_samples(bits, None, abits, sel[ch][abits - 1] if abits <= 10 else 0, None, fixed)
+            if ssf == count - 1 or p.get("aspf"):
+                bits.put(0xFFFF, 16)
+
+
 def write_subframes(bits, p, nch, subs, vqsub, joinx, bhuff, shuff, thuff, sel, ssc_list, seed=1):
     """The subframes of a core frame with content. p carries cpf, dynf, aspf and lff; the arrays are per channel. Returns the facts the walk must find."""
     rng = random.Random(seed)

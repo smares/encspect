@@ -102,7 +102,19 @@ internal sealed class PredictionBound(int channels)
         }
     }
 
-    // A subband copied from a channel before it, scaled (joint intensity coding, C.3.4), takes its error.
+    // The history of a subband copied from another channel is that channel's, scaled, and depends on what is unknown as it does.
+    public void CopyHistory(int channel, int source, int band, double scale)
+    {
+        int to = (channel * Bands) + band;
+        int from = (source * Bands) + band;
+        _isUnknown[to] = _isUnknown[from];
+        for (int i = 0; i < Order * Order; i++)
+        {
+            _rows[(to * Order * Order) + i] = scale * _rows[(from * Order * Order) + i];
+        }
+    }
+
+    // A subband copied from another channel, scaled (joint intensity coding, C.3.4), takes its error.
     public void Copy(int channel, int source, int band, int subframe, double scale)
     {
         _totals[subframe] += Math.Abs(scale) * _bands[(source * MaxSubframes * Bands) + (subframe * Bands) + band];

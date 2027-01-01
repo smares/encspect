@@ -6,8 +6,8 @@ DTS and DTS-HD files.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_dts_fixtures.py`, `dts_lossless_fixtures.py`, `dts_xll_fixtures.py`, `dts_xll_encoder.py`, `make_external_dts_fixtures.py`.
 
-- Fixtures: 239.
-- With a manifest: 239, of which without a description: 0.
+- Fixtures: 244.
+- With a manifest: 244, of which without a description: 0.
 - Without a manifest: 0.
 
 Subfolders: [`xll-coded`](xll-coded/README.md).
@@ -38,7 +38,7 @@ Back to the [index of the folders](../README.md).
   - Encoded by ffmpeg's dca encoder from 2 channels at 44100 Hz and 256kbit/s.
   - Alongside: [manifest](external-ffmpeg-stereo-44k-256k.expected.json), [report](external-ffmpeg-stereo-44k-256k.report.json), [decode golden](external-ffmpeg-stereo-44k-256k.decode.json).
 
-## Origin not recorded (232)
+## Origin not recorded (237)
 
 - [`14be-extension-missing.dts`](14be-extension-missing.dts): DTS; origin not recorded.
   - Four stereo core frames whose header says an XCh extension follows, with no sync word where its size would put it, written in 14-bit words, big endian.
@@ -415,6 +415,9 @@ Back to the [index of the folders](../README.md).
 - [`subframe-invalid.dts`](subframe-invalid.dts): DTS; origin not recorded.
   - Three stereo core frames whose first subband of the first channel has ABITS 31, which Table 5-26 marks invalid.
   - Alongside: [manifest](subframe-invalid.expected.json), [report](subframe-invalid.report.json).
+- [`subframe-invalid-joint-scale.dts`](subframe-invalid-joint-scale.dts): DTS; origin not recorded.
+  - Four stereo core frames with joint intensity coding, the third with the 7-bit joint scale factor code 65 (JOIN_SHUFF 6), whose index 129 is beyond the table of D.3.
+  - Alongside: [manifest](subframe-invalid-joint-scale.expected.json), [report](subframe-invalid-joint-scale.report.json).
 - [`subframe-overrun.dts`](subframe-overrun.dts): DTS; origin not recorded.
   - Five stereo core frames, the third of 96 bytes (FSIZE 95): its subframes run past its end.
   - Alongside: [manifest](subframe-overrun.expected.json), [report](subframe-overrun.report.json).
@@ -430,6 +433,18 @@ Back to the [index of the folders](../README.md).
 - [`subframes-huffman.dts`](subframes-huffman.dts): DTS; origin not recorded.
   - Three stereo core frames with Huffman codes everywhere: bit allocation (BHUFF 0 and 3), transient modes, scale factors (SHUFF 1 and 4), quantization indexes (SEL 0 to 6, block codes and no further encoding), ADJ, subband prediction, vector quantization from subband 28 (prediction modes only below it), two subframes of different lengths.
   - Alongside: [manifest](subframes-huffman.expected.json), [report](subframes-huffman.report.json), [decode golden](subframes-huffman.decode.json).
+- [`subframes-joint-later-source.dts`](subframes-joint-later-source.dts): DTS; origin not recorded.
+  - Four stereo core frames in which channel 1 copies the subbands above 7 of channel 2, the channel after it: 5.4.3 assumes the source's index is smaller, which the analyzer reports, and C.3.4 copies from whichever channel JOINX names.
+  - Alongside: [manifest](subframes-joint-later-source.expected.json), [report](subframes-joint-later-source.report.json), [decode golden](subframes-joint-later-source.decode.json).
+- [`subframes-joint-linear.dts`](subframes-joint-linear.dts): DTS; origin not recorded.
+  - Six stereo core frames in which channel 2 copies the subbands above 7 of channel 1 with joint scale factors in the linear codes: JOIN_SHUFF 5 (6 bits, indexes 64, 96 and 127) and JOIN_SHUFF 6 (7 bits, indexes 64, 96 and 128). The codes are unsigned, as those of SCALES (5.5.1, Table 5-24), and the index is the value plus 64 (Table 5-28).
+  - Alongside: [manifest](subframes-joint-linear.expected.json), [report](subframes-joint-linear.report.json), [decode golden](subframes-joint-linear.decode.json).
+- [`subframes-joint-lost-prediction.dts`](subframes-joint-lost-prediction.dts): DTS; origin not recorded.
+  - Nine stereo core frames with HFLAG 1 and 512 zero bytes after the fourth: in the first frame after the gap channel 1 predicts subband 10 from a history the gap left unknown, and channel 2 copies it; in the four frames after, only channel 2 predicts it, from the copied history, which is as unknown as its source, so the measurements leave those samples out too.
+  - Alongside: [manifest](subframes-joint-lost-prediction.expected.json), [report](subframes-joint-lost-prediction.report.json).
+- [`subframes-joint-prediction.dts`](subframes-joint-prediction.dts): DTS; origin not recorded.
+  - Six stereo core frames with HFLAG 1, in turn: channel 2 copies the subbands above 7 of channel 1, then codes subband 10 itself with prediction, which predicts from the copied samples.
+  - Alongside: [manifest](subframes-joint-prediction.expected.json), [report](subframes-joint-prediction.report.json), [decode golden](subframes-joint-prediction.decode.json).
 - [`subframes-linear.dts`](subframes-linear.dts): DTS; origin not recorded.
   - Three stereo core frames with linear codes: 4-bit and 5-bit bit allocation, 6-bit and 7-bit scale factors, quantizers of up to 26 bits, a transient mode in one book.
   - Alongside: [manifest](subframes-linear.expected.json), [report](subframes-linear.report.json), [decode golden](subframes-linear.decode.json).

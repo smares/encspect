@@ -273,16 +273,17 @@ internal sealed class SubframeWalker
 
             for (int n = a.Subs[ch]; n < a.Subs[source]; n++)
             {
+                // 5.5.1: coded as SCALES are (Table 5-24), so a linear code is the value itself, not a signed one; Table 5-28 adds the bias of 64.
                 int index = select switch
                 {
-                    5 => SignExtend((int)Read(6), 6),
-                    6 => SignExtend((int)Read(7), 7),
+                    5 => (int)Read(6),
+                    6 => (int)Read(7),
                     _ => Symbol(ScaleBooks[select]),
                 };
                 index += 64;
                 if (index is < 0 or > 128)
                 {
-                    Fail(walk, WalkProblem.Invalid, $"the joint scale factor index {index - 64} is outside the table (D.3)", sf);
+                    Fail(walk, WalkProblem.Invalid, $"the joint scale factor index {index} is outside the table (D.3)", sf);
                     return false;
                 }
 

@@ -67,10 +67,10 @@ internal sealed partial class UnitSyntax
         PerChannel("High Frequency VQ Start Subband", 5, Explain.Vqsub, channels, _vqsub, v => NodeValue.Integer(v + 1, "subbands", "subband"), Topics.CoreCodingHeader);
         PerChannel("Joint Intensity Coding Index", 3, Explain.Joinx, channels, _joinx, v => v == 0 ? "0 (disabled)" : $"{v} (copies channel {v})", Topics.CoreCodingHeader,
             (ch, v) => v > ch ? $"channel {ch + 1} copies channel {v}, which does not come before it" : null, Issue.JointSource);
-        // Only a source before the channel is intensity stereo; a channel that copies itself or a later one is a finding (Issue.JointSource).
+        // A source is another channel of the frame, earlier or later (the decoder copies from whichever JOINX names); a later one and a channel that names itself are findings.
         if (isCore && !inSubstream)
         {
-            Facts.HasJointIntensity = _joinx.Take(channels).Select((v, ch) => v > 0 && v <= ch).Any(valid => valid);
+            Facts.HasJointIntensity = _joinx.Take(channels).Select((v, ch) => v > 0 && v <= channels && v - 1 != ch).Any(copies => copies);
         }
 
         PerChannel("Transient Mode Code Book", 2, Explain.Thuff, channels, _thuff, v => ((char)('A' + v)) + "4", Topics.CoreCodingHeader);
