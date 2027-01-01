@@ -85,6 +85,9 @@ internal static class BlockRecord
     // The unit's audio pre-roll element states a UsacConfig that was read: whether it differs from the one in force is UsacRebuilds.
     public const int UsacStatesConfig = 8;
 
+    // The rebuilt decoder's first output is faded in from the old one's (applyCrossfade, ISO/IEC 23003-3 7.18.3.3).
+    public const int UsacCrossfades = 16;
+
     // Slot 0 only: how many slots of MPEG Surround 2-1-2 frames (MpsRecord) follow the SBR payloads' slots.
     public const int MpsSlots = 30;
     public const int UsacFlagPredictionDirection = 1;

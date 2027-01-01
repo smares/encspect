@@ -62,6 +62,15 @@ CASES = {
 # configuration inside one stream. name -> (the options of both, the option of the first, the option of the second, the access unit, seconds).
 JOINED = {"xaac-fd-config-change": (["-usac:1", "-ccfl_idx:1", "-esbr:0", "-br:24000", "-rap:1000"], "-nf:1", "-nf:0", 14, 3)}
 
+# A change of configuration (noise filling) with applyCrossfade set, which libxaac's encoder does not set: as JOINED, with that bit of the audio pre-roll element at the change patched
+# to 1, ending six units after it. name -> (the options of both, the option of the first, of the second, the access unit, channels, sampling rate, frame length, seconds, whether the signal
+# is the voiced one, whether the pre-roll is rebuilt from the second encode's two units before, as preroll_picks does, because libxaac states too short a length for a unit of the
+# frequency domain core). The second encode is of the signal with its sign reversed, which puts the old and the new output far apart at the change. The first switches an eSBR stream of both cores, the second a stream of the linear prediction core without SBR, whose last frame before the change is of that core.
+CROSSFADE = {
+    "xaac-switched-crossfade": (["-usac:0", "-ccfl_idx:3", "-br:32000", "-rap:1000"], "-nf:1", "-nf:0", 45, 2, 48000, 2048, 3, False, True),
+    "xaac-lpd-crossfade-no-sbr": (["-usac:2", "-ccfl_idx:1", "-esbr:0", "-br:24000", "-rap:1000"], "-nf:1", "-nf:0", 28, 1, 16000, 1024, 3, True, False),
+}
+
 # The files that start at a random access point of one encode, whose pre-roll units state a length too short for their bytes: name -> (options, the unit they start at); the voiced signal at
 # 16 kHz, three seconds, mono, eight units. Which part of a unit the cut falls in differs from run to run: in the committed files, a fill element's and a channel element's.
 CUT = {"xaac-fd-preroll-cut-fill": (["-usac:1", "-ccfl_idx:1", "-esbr:0", "-br:64000", "-rap:1000"], 28),
@@ -247,6 +256,24 @@ def preroll_copies(units, at):
     return units
 
 
+def set_crossfade(unit):
+    """The access unit with applyCrossfade of its audio pre-roll element (Table 71, after the configuration) set to 1."""
+    bits = "".join(f"{byte:08b}" for byte in unit)
+    assert bits[:3] == "110"
+    at = 11 if int(bits[3:11], 2) < 255 else 27
+    length = int(bits[at:at + 4], 2)
+    at += 4
+    if length == 15:
+        length += int(bits[at:at + 4], 2)
+        at += 4
+        assert length < 30
+    assert length > 0
+    at += 8 * length
+    assert bits[at] == "0"
+    bits = bits[:at] + "1" + bits[at + 1:]
+    return bytes(int(bits[i:i + 8], 2) for i in range(0, len(bits), 8))
+
+
 def put_escaped(bits, value, first, second, third):
     """escapedValue (ISO/IEC 23003-3 5.2, Table 15) as a string of bits."""
     for width in (first, second, third):
@@ -398,6 +425,16 @@ def speech(path, seconds):
         file.writeframes(struct.pack(f"<{len(out) // 3}h", *(sum(out[i:i + 3]) // 3 for i in range(0, len(out), 3))))
 
 
+def reverse(wav, path):
+    """The signal of wav with its sign reversed."""
+    with wave.open(str(wav), "rb") as file:
+        parameters, frames = file.getparams(), file.readframes(file.getnframes())
+    samples = struct.unpack(f"<{len(frames) // 2}h", frames)
+    with wave.open(str(path), "wb") as file:
+        file.setparams(parameters)
+        file.writeframes(struct.pack(f"<{len(samples)}h", *(min(-sample, 32767) for sample in samples)))
+
+
 def encode(encoder, wav, options, directory, channels=2, cut=True):
     out = directory / "out.es"
     meta = directory / "out.txt"
@@ -495,6 +532,20 @@ def main():
             _, after = encode(encoder, wav, [*options, second], directory, 1)
             (out / f"{name}.m4a").write_bytes(mp4(config, units[:at] + after[at:], 16000, 1024, 1))
             print(f"{name}: {len(after)} access units")
+        for name, (options, first, second, at, channels, rate, frame, seconds, voiced, rebuilt) in CROSSFADE.items():
+            if args.only and name not in args.only:
+                continue
+            wav = directory / f"crossfade-{channels}.wav"
+            voice(wav, seconds) if voiced else signal(wav, channels, seconds)
+            encoder = pathlib.Path(args.encoder).resolve()
+            config, units = encode(encoder, wav, [*options, first], directory, channels)
+            reversed_wav = directory / f"crossfade-{channels}-reversed.wav"
+            reverse(wav, reversed_wav)
+            _, after = encode(encoder, reversed_wav, [*options, second], directory, channels)
+            change = preroll_picks(after, at, [at - 2, at - 1])[at] if rebuilt else after[at]
+            joined = units[:at] + [set_crossfade(change)] + after[at + 1:at + 7]
+            (out / f"{name}.m4a").write_bytes(mp4(config, joined, rate, frame, channels))
+            print(f"{name}: {len(joined)} access units")
         for name, (options, at) in CUT.items():
             if args.only and name not in args.only:
                 continue

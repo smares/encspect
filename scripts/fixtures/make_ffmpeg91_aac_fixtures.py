@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Writes the fixtures of FFmpeg 9.1's two AAC encoders into tests/fixtures/aac: its own encoder (AAC LC; the default coder, nmr, and the twoloop coder with mid/side forced for
 every band) and libfdk_xhe_aac (xHE-AAC, fdk-aac 3.0.0), each on a signal that brings a case no other committed fixture has (docs/formats/aac.md). FFmpeg 9.1 is built by
-ffmpeg91_tool.py; the signals are written by the system's ffmpeg 6.1.1. Each file has a manifest (<name>.expected.json, as make_external_aac_fixtures.py writes them, from
+ffmpeg91_tool.py; xhe-fdk-mono-switch is two of the encoder's streams joined at a random access point (SWITCHED); the signals are written by the system's ffmpeg 6.1.1. Each file has a manifest (<name>.expected.json, as make_external_aac_fixtures.py writes them, from
 ffprobe and MP4Box) and a provenance file (<name>.provenance.json). The same command gave the same bytes on two x86-64 machines; no other CPU was tried.
 
     python3 scripts/fixtures/make_ffmpeg91_aac_fixtures.py [--manifests-only] [name ...]
@@ -18,6 +18,7 @@ import tempfile
 
 import ffmpeg91_tool
 import make_external_aac_fixtures as external
+import make_usac_fixtures
 import joint_stereo
 
 OUT = external.OUT
@@ -85,6 +86,60 @@ FIXTURES = [
 ]
 
 
+# A change of configuration at the encoder's own random access points: the first SWITCH_UNIT access units of the file named, then six from the same command at another bitrate, whose
+# audio pre-roll element at SWITCH_UNIT states its configuration with applyCrossfade 1. name -> (the file, the other bitrate).
+SWITCHED = {"xhe-fdk-mono-switch": ("xhe-fdk-mono-rap1", "16k")}
+SWITCH_UNIT = 22
+
+
+def switch_command(name):
+    first, bitrate = SWITCHED[name]
+    command = next(command_line(entry) for entry in FIXTURES if entry[0] == first)
+    return " ".join(command), " ".join([*command[:-1], f"{name}.m4a"]).replace(command[command.index("-b:a") + 1], bitrate)
+
+
+def write_switched(name, ffmpeg, variables, signals):
+    """The file of SWITCHED: the two commands' access units, joined."""
+    source, bitrate = SWITCHED[name]
+    entry = next(entry for entry in FIXTURES if entry[0] == source)
+    _, _, signal, arguments = entry[:4]
+    if not (signals / signal).exists():
+        write_signal(signals / signal)
+    streams = []
+    for rate in (arguments[arguments.index("-b:a") + 1], bitrate):
+        path = signals / f"{name}-{rate}.m4a"
+        encode = [rate if i and arguments[i - 1] == "-b:a" else argument for i, argument in enumerate(arguments)]
+        subprocess.run([str(ffmpeg), "-hide_banner", "-nostdin", "-v", "error", "-y", "-i", str(signals / signal), *encode, str(path)], env=variables, check=True)
+        streams.append(make_usac_fixtures.read_units(path))
+    (config, units), (_, after) = streams
+    (OUT / f"{name}.m4a").write_bytes(make_usac_fixtures.mp4(config, units[:SWITCH_UNIT] + after[SWITCH_UNIT:SWITCH_UNIT + 6], 48000, 4096, 1))
+
+
+def switched_manifest(name):
+    path = OUT / f"{name}.m4a"
+    first, second = switch_command(name)
+    skip = {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
+            "faad": "faad2 2.11 does not read USAC configurations."}
+    manifest = external.manifest_for(name, path, ["make_ffmpeg91_aac_fixtures.py", name], [external.stream("xHE-AAC (USAC)", 48000, 1, "Mono", 4096, True, None)],
+                                     {ASC + "/Audio Object Type": "42 (USAC)"}, [["aac.usac-preroll-config-differs", "an audio pre-roll element whose UsacConfig differs from the one the stream is read with"]],
+                                     {"skip": skip}, None)
+    manifest["description"] = (f"FFmpeg 9.1: the first {SWITCH_UNIT} access units of {first}, then units {SWITCH_UNIT} to {SWITCH_UNIT + 5} (numbers count from 0) of {second}, both on {SIGNALS['mix1-48000-10.wav']}, "
+                               "in an MP4 of our own (make_ffmpeg91_aac_fixtures.py): a change of bitrate at a random access point, whose audio pre-roll element, as the encoder wrote it, states the new "
+                               "configuration with applyCrossfade 1.")
+    (OUT / f"{name}.expected.json").write_text(json.dumps(joint_stereo.apply(path, manifest), indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    pins = {pin[0]: pin[1] for pin in ffmpeg91_tool.sources()}
+    provenance = {
+        "description": manifest["description"],
+        "encoder": {"tool": "FFmpeg 9.1 with fdk-aac 3.0.0, built by ffmpeg91_tool.py", "sources_sha256": pins, "commands": [first, second]},
+        "input": {"name": "mix1-48000-10.wav", "from": "written by the system's ffmpeg 6.1.1 (make_ffmpeg91_aac_fixtures.py)"},
+        "bytes": path.stat().st_size,
+        "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+        "reproducible": True,
+        "reproducible_checked": "the same bytes twice on one x86-64 machine",
+    }
+    (OUT / f"{name}.provenance.json").write_text(json.dumps(provenance, indent=1) + "\n", encoding="utf-8")
+
+
 def command_line(entry):
     name, extension, signal, arguments = entry[:4]
     return ["ffmpeg", "-i", signal, *arguments, name + extension]
@@ -115,6 +170,7 @@ def main(arguments):
     manifests_only = arguments[:1] == ["--manifests-only"]
     names = arguments[1:] if manifests_only else arguments
     selected = [entry for entry in FIXTURES if not names or entry[0] in names]
+    switched = [name for name in SWITCHED if not names or name in names]
     if not manifests_only:
         ffmpeg, variables = ffmpeg91_tool.build()
         with tempfile.TemporaryDirectory() as directory:
@@ -125,9 +181,14 @@ def main(arguments):
                     write_signal(signals / signal)
                 subprocess.run([str(ffmpeg), "-hide_banner", "-nostdin", "-v", "error", "-y", "-i", str(signals / signal), *encode, str(OUT / (name + extension))],
                                env=variables, check=True)
+            for name in switched:
+                write_switched(name, ffmpeg, variables, signals)
     for entry in selected:
         write_manifest(entry)
         print(entry[0])
+    for name in switched:
+        switched_manifest(name)
+        print(name)
 
 
 if __name__ == "__main__":

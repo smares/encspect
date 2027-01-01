@@ -1,5 +1,5 @@
 {
- "description": "xaac-switched-random-access.m4a's access units from its unit 45 (linear prediction) on, five of them, with that unit's pre-roll rebuilt from its access units 43 (a linear prediction unit stating Previous Core 1) and 2 (a frequency domain unit; make_usac_fixtures.py --derive): the frequency domain frame ends what the first leaves unknown, so only what eSBR carries over is left out (start-up filter) and there is no finding (numbers count from 0).",
+ "description": "xaac-switched-random-access.m4a's access units from its unit 45 (linear prediction) on, five of them, with that unit's pre-roll rebuilt from its access units 43 (a linear prediction unit stating Previous Core 1) and 2 (a frequency domain unit; make_usac_fixtures.py --derive): the frequency domain frame ends what the first leaves unknown, so only what eSBR carries over is left out (start-up filter) and there is no finding (numbers count from 0). Unit 45 states Previous Core 1 (linear prediction) although its pre-roll now ends in the frequency domain core, which no clause of ISO/IEC 23003-3 defines a result for (8.3.5.2 asks for the core of the frame before).",
  "encoder": {
   "command": [
    "make_usac_fixtures.py",

@@ -1,0 +1,22 @@
+{
+ "description": "FFmpeg 9.1: the first 22 access units of ffmpeg -i mix1-48000-10.wav -c:a libfdk_xhe_aac -b:a 12k -rap_interval 1 xhe-fdk-mono-rap1.m4a, then units 22 to 27 (numbers count from 0) of ffmpeg -i mix1-48000-10.wav -c:a libfdk_xhe_aac -b:a 16k -rap_interval 1 xhe-fdk-mono-switch.m4a, both on pink noise (seed 7, amplitude 0.3) with a 440 Hz tone, mono, 10 s, in an MP4 of our own (make_ffmpeg91_aac_fixtures.py): a change of bitrate at a random access point, whose audio pre-roll element, as the encoder wrote it, states the new configuration with applyCrossfade 1.",
+ "encoder": {
+  "tool": "FFmpeg 9.1 with fdk-aac 3.0.0, built by ffmpeg91_tool.py",
+  "sources_sha256": {
+   "ffmpeg-9.1.tar.xz": "1a4d394ae63d190a526cd052eb4415c156b5c5e2df37efab41a7de0b8fde2433",
+   "fdk-aac-3.0.0.tar.gz": "70b95857b958fb8f794489307a87845dde4cc1fcea060f3f29f40e4b2fe16c82"
+  },
+  "commands": [
+   "ffmpeg -i mix1-48000-10.wav -c:a libfdk_xhe_aac -b:a 12k -rap_interval 1 xhe-fdk-mono-rap1.m4a",
+   "ffmpeg -i mix1-48000-10.wav -c:a libfdk_xhe_aac -b:a 16k -rap_interval 1 xhe-fdk-mono-switch.m4a"
+  ]
+ },
+ "input": {
+  "name": "mix1-48000-10.wav",
+  "from": "written by the system's ffmpeg 6.1.1 (make_ffmpeg91_aac_fixtures.py)"
+ },
+ "bytes": 5891,
+ "sha256": "95f16ce722d46320e0d254726a807e9f8a0229fdca6cab616cd82df7fbf00dcd",
+ "reproducible": true,
+ "reproducible_checked": "the same bytes twice on one x86-64 machine"
+}
