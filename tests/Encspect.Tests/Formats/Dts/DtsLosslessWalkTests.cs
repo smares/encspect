@@ -77,6 +77,17 @@ public class DtsLosslessWalkTests
         Assert.Null(Problem(data, Set(), samples: 16));
     }
 
+    // A first set at 32 kHz gives a second one at 48 kHz segments of 12 samples, in which the width of a hybrid code's positions is not known.
+    [Fact]
+    public void HybridCodesOfASegmentOfNoPowerOfTwoSamplesAreNotJudged()
+    {
+        byte[] hybrid = Bits((0, 1), (1, 1), (1, 1), (7, 5), (1, 5), (1, 5), (0, 8));
+        var walker = new XllWalker();
+        walker.Sizes.AddRange([Linear().Length, hybrid.Length]);
+        XllWalk walk = walker.Walk([.. Linear(), .. hybrid], [Set(rate: 32000), Set(rate: 48000)], 1, 8, 0, CancellationToken.None);
+        Assert.Null(walk.Invalid);
+    }
+
     [Fact]
     public void TheLeastSignificantPartFitsItsSize()
     {

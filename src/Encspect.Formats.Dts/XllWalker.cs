@@ -94,7 +94,7 @@ internal sealed class XllWalker
                     string? problem = samples <= 0
                         ? "its samples in a segment are no whole number of the first channel set's"
                         : ReadSegment(block[..msbLength], set, sets.Count, _sets[i], segment, samples, out used);
-                    if (problem is null && used != msbLength)
+                    if (problem is null && used >= 0 && used != msbLength)
                     {
                         if (mayHaveEmptyPartCrc && used == msbLength - 2)
                         {
@@ -106,8 +106,8 @@ internal sealed class XllWalker
                         }
                     }
 
-                    isEndKnown = problem is null;
-                    if (problem is null && ((long)samples * parameters.LsbWidths.Sum(w => w) + 7) / 8 > parameters.LsbSize)
+                    isEndKnown = problem is null && used >= 0;
+                    if (problem is null && ((long)samples * parameters.TotalLsbWidth + 7) / 8 > parameters.LsbSize)
                     {
                         problem = "the codes of the least significant part run past its size";
                     }
@@ -138,12 +138,13 @@ internal sealed class XllWalker
         return denominator > 0 && numerator % denominator == 0 && numerator / denominator <= MaxSegmentSamples ? (int)(numerator / denominator) : 0;
     }
 
-    // 8.5.2.2, 8.5.2.3: one set's codes of one segment; null where they fit the bytes, else what is wrong. Used is the bytes they take.
+    // 8.5.2.2, 8.5.2.3: one set's codes of one segment; null where they fit the bytes, else what is wrong. Used is the bytes they take, or
+    // -1 for hybrid Rice codes in a segment whose samples are no power of two: 8.5.2.3 gives no width for their positions there.
     private string? ReadSegment(ReadOnlySpan<byte> bytes, XllSetFacts set, int setCount, CodingParameters state, int segment, int samples, out int used)
     {
         used = 0;
         var bits = new BitCursor(bytes);
-        int channels = Math.Min(set.Channels, MaxSetChannels);
+        int channels = set.Channels;
         XllBandParameters parameters = set.Parameters!;
 
         // 8.3.2: the width of the coding parameters, from the storage width, one more where there are several sets.
@@ -211,6 +212,11 @@ internal sealed class XllWalker
                 {
                     return TooLarge;
                 }
+            }
+            else if (!BitOperations.IsPow2(samples))
+            {
+                used = -1;
+                return null;
             }
             else if (SkipHybrid(ref bits, state.Width2[p], state.Isolated[p], rest, BitOperations.Log2((uint)samples)) is { } problem)
             {
