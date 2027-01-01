@@ -1,6 +1,6 @@
 # The file list's columns and decoding the listed files
 
-Status: draft for the lead, 2027-01-01; the seven [decisions](#decisions-for-the-lead) are open. It designs three 0.7 items of [plan.md](../plan.md#07-gaps-in-the-formats-already-read): "The Columns window", "Columns the user chooses" and "Decoding the listed files after the analysis".
+Status: design of 2027-01-01, with the lead's seven [decisions](#decisions-of-the-lead) of that day. It designs three 0.7 items of [plan.md](../plan.md#07-gaps-in-the-formats-already-read): "The Columns window", "Columns the user chooses" and "Decoding the listed files after the analysis".
 
 ## In short
 
@@ -92,7 +92,7 @@ Read from the source of `TableView` in Avalonia 12.2.2 (MIT) and its package doc
 - Name takes the room left over, until you drag it. That stays.
 - A width you drag is saved, and comes back with the next start. Today it is lost when the window closes.
 - **Fit Columns to Window** (View menu and header menu) shrinks or widens the shown columns in proportion to fill the list's width, never below what a header needs. If that is not enough, the list still scrolls.
-- **The default set fits the default window.** Name, Format, Codec, Duration, Bitrate, Sample Rate, Channel Layout, Encoder and Findings take 1,128 px of 1,179, so Name gets the other 51 or what a scroll bar leaves of them. Channel Mode, Written by, Tags and Protection are left out (462 px). See [decision 1](#decisions-for-the-lead).
+- **The default set fits the default window.** Name, Format, Codec, Duration, Bitrate, Sample Rate, Channel Layout, Encoder and Findings take 1,128 px of 1,179, so Name gets the other 51 or what a scroll bar leaves of them. Channel Mode, Written by, Tags and Protection are left out (462 px). See [decision 1](#decisions-of-the-lead).
 - With a wider system font the headers' needs can be larger, and the list scrolls. That is the rule of today.
 
 ### Keyboard and screen readers
@@ -201,7 +201,7 @@ In `settings.json`, a new field:
 
 - The list mixes formats in one grid, and a grid has one set of columns. A set per format would have to choose by the folder's content, and would switch while rows arrive.
 - Most columns hold for every format. Those that do not are empty elsewhere.
-- So: one set, grouped in the Columns window. Named sets a user switches between could follow if someone asks ([decision 2](#decisions-for-the-lead)).
+- So: one set, grouped in the Columns window. Named sets a user switches between could follow if someone asks ([decision 2](#decisions-of-the-lead)).
 
 ### Merged tag columns
 
@@ -240,7 +240,7 @@ Players differ in what they read, so the order is a convention, and the tooltip 
 
 Genre is shown but not compared, since ID3v1 stores a number from a fixed list.
 
-**How it shows:** the winning value, followed by "≠". The tooltip lists each tag with its value, and so does the cell's automation name ("Artist: …; the tags disagree"). Tag Differences names the fields, such as "Title, Year", and sorting by it brings those files together ([decision 3](#decisions-for-the-lead)).
+**How it shows:** the winning value, followed by "≠". The tooltip lists each tag with its value, and so does the cell's automation name ("Artist: …; the tags disagree"). Tag Differences names the fields, such as "Title, Year", and sorting by it brings those files together ([decision 3](#decisions-of-the-lead)).
 
 **How common it is:** among 73 different MP3s of the sample folders at hand, 44 have both ID3v2 and ID3v1. In title, artist, album and year, one differs by the letter, only because ID3v1 cut it, and none differs by the rule above. These are sample files, not a music library.
 
@@ -276,8 +276,8 @@ Calculated from the store's layout with typical values (a path of 76 characters)
 - **Decode Listed Files** is a checkbox beside Include Subfolders, and a check item in the View menu. Off by default.
 - **Turning it on** starts with the files already listed. **Turning it off** stops the run and keeps what it found.
 - Figures from earlier runs show whether the switch is on or off: reading the cache costs nothing. The switch only says whether missing ones are made.
-- The first time it is turned on, the columns Verified, Spectral Cutoff, Integrated Loudness and Maximum True Peak Level are added after Findings, unless they are shown already. Removing them later is final ([decision 4](#decisions-for-the-lead)).
-- It is not remembered over a restart, like the two switches beside it ([decision 5](#decisions-for-the-lead)).
+- The first time it is turned on, the columns Verified, Spectral Cutoff, Integrated Loudness and Maximum True Peak Level are added after Findings, unless they are shown already. Removing them later is final ([decision 4](#decisions-of-the-lead)).
+- It is not remembered over a restart, like the two switches beside it ([decision 5](#decisions-of-the-lead)).
 
 ### The run
 
@@ -357,7 +357,7 @@ Measured with the Release build of 2027-01-01 (JIT) on one core of a shared four
 - **Why not in the summary's entry:** the summary goes with every update, since its fields and the code behind them change. Decoded figures took seconds a file to make.
 - **Key:** path, fingerprint and companion files, as for the summary, but not the build.
 - **Content:** the decoded figures as integers, the verdict and its sentence, the covered and missing samples, the findings decoding added, the time, and the version.
-- **After an update** the figures stay and say which version made them ([decision 6](#decisions-for-the-lead)).
+- **After an update** the figures stay and say which version made them ([decision 6](#decisions-of-the-lead)).
 - **Clear Summary Cache** empties both, and says so in its tooltip.
 - **A moved or renamed file** is decoded again. Finding it by its file ID is possible and left for later.
 
@@ -440,38 +440,17 @@ Each is a pull request that is useful by itself, with its docs in [gui.md](../gu
    - **Tests,** on the queue with a decoder that waits for the test: rows in view first, after scrolling and sorting too; never more than the limit at once; Stop, Continue and another folder; a folder that goes away; a file that changes once and twice; a run that ends with an unexpected exception.
    - **What could go wrong:** a list that jumps while it sorts; a slow interface (half the processors stay free, and results arrive in batches); a full disk of writes (the delay of step 1).
 
-## Decisions for the lead
+## Decisions of the lead
 
-1. **Which columns show at first?**
-   - (a) Nine that fit the default window: Name, Format, Codec, Duration, Bitrate, Sample Rate, Channel Layout, Encoder, Findings. Channel Mode, Written by, Tags and Protection move to the Columns window, also for people who have them now.
-   - (b) The 13 of today, and the list scrolls sideways.
-   - **Recommended: (a).** The plan asks for a default that fits, and everything is two clicks away.
-2. **One set of columns, or one per format?**
-   - (a) One set for every folder.
-   - (b) A set per format, as the plan says now. A folder with MP3 and FLAC then needs a rule for which set wins, and the columns change as files arrive.
-   - **Recommended: (a).**
-3. **When a file's tags disagree, what does the Artist cell show?**
-   - (a) The value of the preferred tag and "≠", with all values in the tooltip, plus a column that names the fields that differ.
-   - (b) All different values in the cell, one after the other.
-   - (c) Only the preferred value, without a mark.
-   - **Recommended: (a).** It stays readable and hides nothing.
-4. **Do the four decoded columns appear by themselves when Decode Listed Files is first turned on?**
-   - (a) Yes, once; whoever removes them keeps them removed.
-   - (b) No, they are added in the Columns window.
-   - **Recommended: (a).** Otherwise the switch seems to do nothing.
-5. **Is Decode Listed Files remembered when Encspect starts again?**
-   - (a) No, like Include Subfolders and Show Only Audio. Figures already made still show.
-   - (b) Yes. Opening a large folder then starts hours of work without a click.
-   - **Recommended: (a).**
-6. **After an update of Encspect, what happens to decoded figures?**
-   - (a) They stay, with the date and version that made them, until you choose Decode Again.
-   - (b) They are dropped and made again, which takes hours for a large library after each update.
-   - **Recommended: (a).** A release that corrects a figure says so in its notes.
-7. **What does the list's CSV export write?**
-   - (a) Your choice in the menu: the shown columns, or all.
-   - (b) Only the shown columns.
-   - (c) Always all.
-   - **Recommended: (a).** The command line's CSV stays as it is in each case.
+Decided on 2027-01-01, each as recommended:
+
+1. **Columns at first:** nine that fit the default window: Name, Format, Codec, Duration, Bitrate, Sample Rate, Channel Layout, Encoder and Findings. Channel Mode, Written by, Tags and Protection move to the Columns window, also for people who have them now.
+2. **One set of columns** for every folder, not one per format.
+3. **Tags that disagree:** the value of the preferred tag and "≠", with all values in the tooltip, plus a column that names the fields that differ.
+4. **The four decoded columns** appear by themselves, once, when Decode Listed Files is first turned on; whoever removes them keeps them removed.
+5. **Decode Listed Files is not remembered** when Encspect starts again, like Include Subfolders and Show Only Audio. Figures already made still show.
+6. **After an update of Encspect** decoded figures stay, with the date and version that made them, until Decode Again is chosen. A release that corrects a figure says so in its notes.
+7. **The list's CSV export** writes what the menu's choice says: the shown columns, or all. The command line's CSV stays as it is.
 
 ## What is not known
 
