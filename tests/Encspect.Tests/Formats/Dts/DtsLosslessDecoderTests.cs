@@ -366,6 +366,7 @@ public class DtsLosslessDecoderTests
         Assert.Equal((512L * lost, (512L * (20 - lost)) - (first == 0 ? 0 : 480)), (stream.Measurements!.LostSamples, stream.Verification.DecodedSamples));
         Finding finding = Assert.Single(report.Findings, f => f.Code == "dts.lossless-not-decoded");
         Assert.Contains("the core's XCh extension is missing or cannot be read", finding.Message, StringComparison.Ordinal);
+        Assert.DoesNotContain(report.Findings, f => f.Code == "decode.frame-invalid");
     }
 
     // With no XCh that can be read among the first five units, the core's decoder takes the stream and decodes all of it.
@@ -395,6 +396,27 @@ public class DtsLosslessDecoderTests
         Assert.Equal((20L * 512, 0L), (stream.Verification.DecodedSamples, stream.Measurements!.LostSamples));
         Assert.Equal(whole.Hash(), sink.Hash());
         Assert.DoesNotContain(report.Findings, f => f.Code is "decode.frame-invalid" or "dts.lossless-not-decoded");
+    }
+
+    // XCh's channel belongs to a surround pair (6.4.1): over another arrangement it is not taken in, and the core's extension keeps the stream from being decoded losslessly.
+    [Fact]
+    public void XchOverAnArrangementWithoutASurroundPairIsNotTakenIn()
+    {
+        const string name = "dts/xll-coded/core-residual-6-1.dts";
+        byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, name));
+        for (int unit = 0; unit < 6; unit++)
+        {
+            // AMODE, the 6 bits that follow the synchronization word's 32 and 28 more (5.3.1): 9 (3/2) becomes 7 (3/1).
+            int at = CoreStart(data, unit) + 7;
+            int bits = (data[at] << 8) | data[at + 1];
+            bits = (bits & ~(0x3F << 6)) | (7 << 6);
+            (data[at], data[at + 1]) = ((byte)(bits >> 8), (byte)bits);
+        }
+
+        (Report report, _) = Decode(name, data);
+
+        Finding finding = Assert.Single(report.Findings, f => f.Code == "dts.lossless-not-decoded");
+        Assert.Contains("the core has an extension (XCh)", finding.Message, StringComparison.Ordinal);
     }
 
     // A unit whose core cannot be read is not said to lack XCh.

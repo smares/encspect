@@ -117,5 +117,7 @@ public class DtsLosslessSupportTests
         Assert.True(XllSupport.UsesCenter(core, [six]));
         Assert.False(XllSupport.UsesCenter(core, [six with { Residual = 1u << 6 }]));
         Assert.Contains("decimated by 128", CoreRefusal(core with { Lff = 1 }, six), StringComparison.Ordinal);
+        // Only the channel coded against the LFE channel meets that, not the one coded against the center surround.
+        Assert.Null(CoreRefusal(core with { Lff = 1 }, six with { Residual = 1u << 5 }));
     }
 }
