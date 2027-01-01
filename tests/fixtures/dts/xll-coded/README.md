@@ -6,15 +6,15 @@ A topic folder of `dts`; its scripts are those of that format.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_dts_fixtures.py`, `dts_lossless_fixtures.py`, `make_external_dts_fixtures.py`.
 
-- Fixtures: 33.
-- With a manifest: 33, of which without a description: 0.
+- Fixtures: 34.
+- With a manifest: 34, of which without a description: 0.
 - Without a manifest: 0.
 
 Parent folder: [`dts`](../README.md).
 
 Back to the [index of the folders](../../README.md).
 
-## Origin not recorded (33)
+## Origin not recorded (34)
 
 - [`16-bit-in-16.dts`](16-bit-in-16.dts): DTS; origin not recorded.
   - Three units of a stereo set of 16 bits stored in 16, at 44100 Hz.
@@ -70,6 +70,9 @@ Back to the [index of the folders](../../README.md).
 - [`in-mp4.mp4`](in-mp4.mp4): MP4; origin not recorded.
   - Three units of a core frame and a lossless set in MP4 with a dtsh sample entry.
   - Alongside: [manifest](in-mp4.expected.json), [report](in-mp4.report.json).
+- [`joint-first-segment.dts`](joint-first-segment.dts): DTS; origin not recorded.
+  - Three units whose first segment has one linear parameter set for both channels, with adaptive orders 1 and 5, which two later segments reuse.
+  - Alongside: [manifest](joint-first-segment.expected.json), [report](joint-first-segment.report.json).
 - [`linear.dts`](linear.dts): DTS; origin not recorded.
   - Three units whose lossless set is coded with linear codes, the left channel silent (codes of 0 bits), in four segments.
   - Alongside: [manifest](linear.expected.json), [report](linear.report.json).

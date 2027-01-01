@@ -157,6 +157,10 @@ def build(api):
     coded("two-sets-16-bit", "Three units of two channel sets of 16 bits, 5.1 and the rear pair, with each code in one of four segments: the parameters are one bit wider than in a frame of one set.",
           two_sets_16, plan=lambda s, i: ["rice", "linear", "hybrid", "joint-rice"][s], segments=2, samples=7)
 
+    # Segment type 1 (one parameter set for all channels) in segment 0 codes part 1 with the parameter of the highest adaptive order.
+    coded("joint-first-segment", "Three units whose first segment has one linear parameter set for both channels, with adaptive orders 1 and 5, which two later segments reuse.",
+          lambda u: [stereo(u, adaptive=[[-127], [-127, 30, -12, 8, -4]], signal=dict(noise=4))], plan=lambda s, i: ["joint-linear", "reuse", "rice", "reuse"][s], segments=2, samples=7)
+
     # Band data CRC-16 words (Table 8-2), with least significant parts so that the modes differ.
     crc_sets = lambda u: [stereo(u, lsb=[2, 3])]
     for mode, where in ((1, "the most significant part"), (2, "the most and the least significant part"), (3, "the parts of band 0 and of the extension bands, of which there are none")):
