@@ -78,7 +78,7 @@ internal sealed class XllWalker
                 int msbLength = size - parameters.LsbSize - lsbCrc - crc;
                 if (msbLength < 0)
                 {
-                    invalid ??= new XllPlace(segment, i, $"its {Counts.Bytes(size)} do not hold the least significant part and the CRC-16 words");
+                    invalid ??= new XllPlace(segment, i, $"the segment's {Counts.Bytes(size)} do not hold the least significant part and the CRC-16 words");
                     continue;
                 }
 
