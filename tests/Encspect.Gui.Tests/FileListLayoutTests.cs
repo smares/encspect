@@ -61,7 +61,7 @@ public sealed class FileListLayoutTests : IDisposable
     {
         TableView grid = Open(font, 3000);
 
-        var cell = grid.GetVisualDescendants().OfType<StackPanel>().First(p => p.Spacing == 10 && p.Children.Count == 3);
+        var cell = grid.GetVisualDescendants().OfType<StackPanel>().First(p => p.Spacing == 8 && p.Children.Count == 3);
         foreach (StackPanel count in cell.Children.Cast<StackPanel>())
         {
             count.IsVisible = true;
@@ -114,6 +114,16 @@ public sealed class FileListLayoutTests : IDisposable
         {
             Assert.False(bar.IsVisible, $"A scrollbar shows for columns {sum} wide in a list {grid.Bounds.Width} wide.");
         }
+    }
+
+    // The default set fits the window as it opens, with the system's default font.
+    [AvaloniaFact]
+    public void The_default_columns_fit_the_default_window()
+    {
+        TableView grid = Open("default", 1400);
+
+        Assert.Equal(["Name", "Format", "Codec", "Duration", "Bitrate", "Sample Rate", "Channel Layout", "Encoder", "Findings"], Cols(grid).Select(c => (string)c.Header!));
+        Assert.False(HorizontalBar(grid).IsVisible, $"The default columns are {Cols(grid).Sum(c => c.ActualWidth)} wide in a list {RowsViewer(grid).Viewport.Width} wide.");
     }
 
     [AvaloniaTheory]
@@ -178,7 +188,7 @@ public sealed class FileListLayoutTests : IDisposable
         TableViewColumn name = Cols(grid)[0];
         Assert.False(HorizontalBar(grid).IsVisible);
 
-        _main!.Width = 1400;
+        _main!.Width = 1300;
         UiPump.Until(() => true);
         _main.UpdateLayout();
         Assert.Equal(180, name.ActualWidth, 1);

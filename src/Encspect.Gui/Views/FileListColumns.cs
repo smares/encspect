@@ -16,8 +16,8 @@ internal static class FileListColumns
     private const double NameWidth = 180;
     private const double SeverityDot = 8;
     private const double CountGap = 4;
-    private const double FindingsSpacing = 10;
-    private const double FindingsMargin = 10;
+    private const double FindingsSpacing = 8;
+    private const double FindingsMargin = 8;
 
     // The ID of a column in the host's catalog (SummaryColumns), which it also sorts by.
     public static readonly AttachedProperty<string?> IdProperty =
@@ -80,8 +80,8 @@ internal static class FileListColumns
         "folder" => 150,
         "size" => 82,
         "modified" => 130,
-        "format" => 116,
-        "codec" => 148,
+        "format" => 108,
+        "codec" => 138,
         "coding-class" => 100,
         "streams" => 72,
         "duration" => 82,
@@ -95,7 +95,8 @@ internal static class FileListColumns
         "object-audio" => 110,
         "protection" => 92,
         "correction-file" or "extension-bitstream" => 150,
-        "encoder" or "written-by" => 150,
+        "encoder" => 146,
+        "written-by" => 150,
         "processor" or "lossy-part" => 130,
         "findings" => 112,
         "stated-gain-reference" => 150,
