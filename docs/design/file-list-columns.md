@@ -483,4 +483,3 @@ Taken in the headless tests, with software drawing, on a busy 4-core Linux machi
   - read in 1.9 s against 1.3 s;
   - about 220 MB of memory against 170 MB, with equal fields of different files held once.
 - **Rules added while building,** beyond "Merged tag columns" above: genre numbers are shown as names; an artist list agrees with its first entry; tags of one kind count as one; a Matroska title at the album's level that repeats the segment's title is the track's.
-

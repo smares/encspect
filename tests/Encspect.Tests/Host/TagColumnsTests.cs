@@ -65,6 +65,10 @@ public class TagColumnsTests
     [InlineData(TagFieldKind.Year, "2004-05-17T08:00:00Z", "2004-05-17", false, false)]
     [InlineData(TagFieldKind.Year, "2004-05-17", "2004-06-01", false, true)]
     [InlineData(TagFieldKind.Year, "2004", "2005", false, true)]
+    // A year is four digits, no more.
+    [InlineData(TagFieldKind.Year, "20045", "2004", false, true)]
+    // A list is not the first entry of a longer one.
+    [InlineData(TagFieldKind.Artist, "Alpha; Beta; Gamma", "Alpha; Beta", false, true)]
     [InlineData(TagFieldKind.Year, "20040517", "2004", false, false)]
     [InlineData(TagFieldKind.Year, "20040517", "2004-05-17", false, false)]
     [InlineData(TagFieldKind.Year, "20040517", "2005", false, true)]
@@ -111,6 +115,98 @@ public class TagColumnsTests
         Assert.Equal(["ID3v2", "APEv2", "Lyrics3 v2", "ID3v1"], Assert.Single(TagMerge.Merge(fields, "MPEG Audio")).Values.Select(v => v.Carrier));
         Assert.Equal(["APEv2", "ID3v2", "Lyrics3 v2", "ID3v1"], Assert.Single(TagMerge.Merge(fields, "WavPack")).Values.Select(v => v.Carrier));
         Assert.Equal("four; five", Assert.Single(TagMerge.Merge(fields, "MPEG Audio")).Text);
+    }
+
+    [Theory]
+    // "?" and a byte of another code page are a difference between tags that can hold any character.
+    [InlineData("Vorbis comment", "ID3v2", "Caf?", true)]
+    [InlineData("RIFF INFO", "ID3v2", "Caf?", false)]
+    [InlineData("AIFF text", "ID3v2", "Caf?", false)]
+    [InlineData("Lyrics3 v2", "ID3v2", "Caf?", false)]
+    public void Only_tags_of_one_byte_a_character_stand_for_another(string carrier, string other, string text, bool differs)
+    {
+        TagField[] fields = [Field(TagFieldKind.Title, "Café", other), Field(TagFieldKind.Title, text, carrier)];
+
+        Assert.Equal(differs, Assert.Single(TagMerge.Merge(fields, "WAV")).Differs);
+    }
+
+    [Theory]
+    // RIFF INFO and AIFF's text rank after the APE tags and before Lyrics3 v2; APEv2 before APEv1; the format's own metadata first.
+    [InlineData("MPEG Audio", "ID3v2", "APEv2")]
+    [InlineData("MPEG Audio", "APEv2", "APEv1")]
+    [InlineData("MPEG Audio", "APEv1", "RIFF INFO")]
+    [InlineData("WAV", "RIFF INFO", "Lyrics3 v2")]
+    [InlineData("AIFF", "AIFF text", "Lyrics3 v2")]
+    [InlineData("FLAC", "Vorbis comment", "ID3v2")]
+    [InlineData("MP4", "MP4", "ID3v2")]
+    [InlineData("ASF", "ASF", "ID3v2")]
+    [InlineData("Matroska", "Matroska", "ID3v2")]
+    public void The_order_of_the_kinds_of_tags(string format, string first, string second)
+    {
+        TagField[] fields = [Field(TagFieldKind.Title, "b", second), Field(TagFieldKind.Title, "a", first)];
+
+        Assert.Equal([first, second], Assert.Single(TagMerge.Merge(fields, format)).Values.Select(v => v.Carrier));
+    }
+
+    [Fact]
+    public void Two_id3v1_values_are_cut_only_if_both_are_full()
+    {
+        TagField[] fields = [Field(TagFieldKind.Title, "one two three", "ID3v2"), Field(TagFieldKind.Title, "one", "ID3v1", isFull: true), Field(TagFieldKind.Title, "two", "ID3v1")];
+
+        Assert.True(Assert.Single(TagMerge.Merge(fields, "MPEG Audio")).Differs);
+    }
+
+    [Theory]
+    [InlineData(28, true)]
+    [InlineData(29, false)]
+    [InlineData(30, false)]
+    public void An_id3v1_field_is_full_from_its_last_byte_but_one(int length, bool differs)
+    {
+        string title = new('a', 40);
+        byte[] text = [0, .. Encoding.ASCII.GetBytes(title)];
+        byte[] id3v1 = new byte[128];
+        "TAG"u8.CopyTo(id3v1);
+        Encoding.ASCII.GetBytes(title[..length]).CopyTo(id3v1, 3);
+        id3v1[127] = 255;
+        byte[] file = [.. Id3v23([.. "TIT2"u8, .. BigEndian(text.Length), 0, 0, .. text]), 0xFF, 0xFB, .. new byte[100], .. id3v1];
+
+        Assert.Equal(differs, Of(file).MergedTags[0].Differs);
+    }
+
+    [Fact]
+    public void A_cut_id3v2_frame_and_a_cut_asf_attribute_give_nothing()
+    {
+        byte[] whole = [.. "TPE1"u8, 0, 0, 0, 2, 0, 0, 0, (byte)'A'];
+        byte[] cut = [.. "TIT2"u8, 0, 0, 0, 40, 0, 0, 0, (byte)'T'];
+        ReportSummary summary = Of(Id3v23([.. whole, .. cut]));
+
+        Assert.Equal("A", Value(summary, "artist"));
+        Assert.Null(Value(summary, "title"));
+
+        static byte[] Descriptor(string name, string value, int stated = -1)
+        {
+            byte[] n = Encoding.Unicode.GetBytes(name + "\0");
+            byte[] v = Encoding.Unicode.GetBytes(value + "\0");
+            return [.. BitConverter.GetBytes((ushort)n.Length), .. n, 0, 0, .. BitConverter.GetBytes((ushort)(stated < 0 ? v.Length : stated)), .. v];
+        }
+
+        byte[] body = [2, 0, .. Descriptor("WM/Composer", "C"), .. Descriptor("WM/AlbumTitle", "Cut", stated: 40)];
+        summary = Of(AsfBuilder.InHeader("derived-ffmpeg-wmav2-tool-name-lavc", AsfBuilder.Object("D2D0A440-E307-11D2-97F0-00A0C95EA850", body)));
+
+        Assert.Equal("C", Value(summary, "composer"));
+        Assert.Null(Value(summary, "album"));
+    }
+
+    // A writer that states no levels puts the track's title at the album's level, where it repeats the Segment's.
+    [Fact]
+    public void A_matroska_album_title_that_repeats_the_segments_is_the_tracks()
+    {
+        byte[] info = MatroskaBuilder.Element(0x1549A966, MatroskaBuilder.Unsigned(0x2AD7B1, 1_000_000), MatroskaBuilder.Text(0x7BA9, "Song"));
+        byte[] tag = MatroskaBuilder.Element(0x7373, MatroskaBuilder.Element(0x67C8, MatroskaBuilder.Text(0x45A3, "TITLE"), MatroskaBuilder.Text(0x4487, "Song")));
+        ReportSummary summary = Of(MatroskaBuilder.File(info, MatroskaBuilder.Element(0x1254C367, tag)));
+
+        Assert.Equal("Song", Value(summary, "title"));
+        Assert.Null(Value(summary, "album"));
     }
 
     [Fact]

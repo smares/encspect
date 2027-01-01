@@ -35,7 +35,6 @@ internal sealed partial class FileReader
         ["EBU_R128_MAX_SHORT_LOUDNESS"] = (StatedQuantity.MaximumShortTermLoudness, "LUFS", "The EBU R 128 maximum short-term loudness, a floating-point number in LUFS over a sliding window of 3 s (EBU Tech 3341)." + Claimed),
     };
 
-    // Opus's gain comments, which ffmpeg copies into SimpleTags when it remuxes Ogg Opus: defined for Opus only (RFC 7845), so listed for Opus tracks only.
     // The names of the SimpleTags a summary shows.
     private static readonly HashSet<string> TextNames = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -43,6 +42,7 @@ internal sealed partial class FileReader
         "DATE_RELEASED", "DATE_RECORDED", "DATE", "YEAR",
     };
 
+    // Opus's gain comments, which ffmpeg copies into SimpleTags when it remuxes Ogg Opus: defined for Opus only (RFC 7845), so listed for Opus tracks only.
     private static readonly Dictionary<string, (StatedScope Scope, string Description)> R128GainKeys = new(StringComparer.OrdinalIgnoreCase)
     {
         ["R128_TRACK_GAIN"] = (StatedScope.Track, "Opus's R128 track gain, a Q7.8 number in dB to add to the output gain for -23 LUFS (RFC 7845 section 5.2.1), copied into a tag." + " Written by whoever wrote the tag, not checked here."),
