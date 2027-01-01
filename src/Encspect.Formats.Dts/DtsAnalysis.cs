@@ -113,15 +113,11 @@ internal sealed partial class DtsAnalysis
     private void WalkSubframes(UnitFacts facts, byte[]? packed, UnitLayout layout, Region region)
     {
         DtsStream stream = _current!;
-        if (stream.Feed is null && stream.LosslessFeed is null && stream.Key.HasCore && facts.HasCore)
+        if (stream.Feed is null && stream.LosslessFeed is null && stream.Key.HasCore && facts.HasCore && !stream.IsAwaitingLossless)
         {
-            // The session starts with the stream's first core frame, whether or not its header can be read: the channels are those of the key.
-            int primary = Tables.CoreChannels(stream.Key.Amode) is > 0 and var channels ? channels : Math.Max(1, facts.PrimaryChannels);
-            stream.Feed = new DecodeFeed(_context, region.Node ?? _fallbackStream ?? new Node("DTS", layout.Offset, layout.Length) { Kind = NodeKind.Stream }, stream.Key.Amode, Math.Min(primary, 8), stream.Key.HasLfe, stream.Key.SampleRate);
-            if (_hasLoss || _streams.Count > 1)
-            {
-                stream.Feed.Gap();
-            }
+            // The session starts with the stream's first core frame (after those that waited for lossless headers, which it takes over), whether or not its header can be
+            // read: the channels are those of the key.
+            stream.Feed = CoreFeed(stream, StreamNode(region, layout), layout.Offset, facts.PrimaryChannels);
         }
 
         if (packed is null || facts.Audio is not { } audio || facts.CoreDataEnd <= facts.CoreDataStart)
@@ -154,6 +150,24 @@ internal sealed partial class DtsAnalysis
             _ => (Issue.SubframeInvalid, "a field cannot be used"),
         };
         OnIssue(issue, "Core Audio Data", facts.CoreDataStart, facts.CoreDataEnd, $"subframe {Counts.Number(walk.ProblemSubframe + 1)}: {walk.ProblemDetail}", false);
+    }
+
+    // The core's session, with the units that passed before it handed over as not read.
+    private DecodeFeed CoreFeed(DtsStream stream, Node streamNode, long offset, int primaryChannels = 0)
+    {
+        int primary = Tables.CoreChannels(stream.Key.Amode) is > 0 and var channels ? channels : Math.Max(1, primaryChannels > 0 ? primaryChannels : stream.UnreadCore.PrimaryChannels);
+        var feed = new DecodeFeed(_context, streamNode, stream.Key.Amode, Math.Min(primary, 8), stream.Key.HasLfe, stream.Key.SampleRate);
+        if (_hasLoss || _streams.Count > 1)
+        {
+            feed.Gap();
+        }
+
+        for (int unit = 0; unit < stream.UnreadUnits; unit++)
+        {
+            feed.Frame(offset, 0, stream.UnreadCore.Samples, false);
+        }
+
+        return feed;
     }
 
     // Zero bytes between two units of a chain are no loss of sync: the stream goes on, and a decoder gets no gap.

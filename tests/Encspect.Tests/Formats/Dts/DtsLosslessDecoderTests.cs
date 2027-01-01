@@ -120,6 +120,21 @@ public class DtsLosslessDecoderTests
         Assert.Contains(reason, Assert.Single(report.Findings, f => f.Code == "decode.not-possible").Message, StringComparison.Ordinal);
     }
 
+    // A first common header that fails its CRC-16 does not choose the decoder: the next frame does, and the first one's samples are lost.
+    [Theory]
+    [InlineData("dts/xll-coded/first-header-damaged.dts")]
+    [InlineData("dts/xll-coded/first-header-damaged-beside-core.dts")]
+    public void ADamagedFirstHeaderDoesNotChooseTheDecoder(string name)
+    {
+        (Report report, _) = Decode(name);
+
+        Assert.DoesNotContain(report.Findings, f => f.Code is "dts.lossless-not-decoded" or "decode.not-possible" or "decode.failed");
+        StreamInfo stream = Assert.Single(report.Streams);
+        Assert.False(stream.Verification!.IsLossy);
+        Assert.Equal(2560, stream.Verification.DecodedSamples);
+        Assert.Equal(512, stream.Measurements!.LostSamples);
+    }
+
     // A stream with a core whose sets are not decoded keeps the core's session and says that the audio is the core's.
     [Theory]
     [InlineData("dts/xll-coded/residual-coded-beside-core.dts", "coded against the lossy core")]

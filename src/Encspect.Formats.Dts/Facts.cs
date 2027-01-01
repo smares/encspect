@@ -251,6 +251,10 @@ internal sealed class AssetFacts
     // lossless layer.
     public bool IsXllComplete { get; set; }
 
+    // The CRC-16 words of the common header and of every channel set sub-header hold (of the common header alone for a version whose sets are not read), so what
+    // the headers say can be relied on to choose the stream's decoder.
+    public bool AreXllHeadersSound { get; set; }
+
     // The extension data after the band data of the lossless frame, the sync word of DTS:X or of DTS:X IMAX (the words are MediaInfo's, File_Dts.cpp Extensions2; the position, right at the
     // next 32-bit boundary, is what ffprobe's reading of the DTS:X fixtures shows), or None.
     public XllExtension XllExtension { get; set; }

@@ -104,6 +104,12 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
 
     public int UnreadSamples { get; set; }
 
+    // The core's samples and primary channels of one of those units, for a core session that takes them over.
+    public (int Samples, int PrimaryChannels) UnreadCore { get; set; }
+
+    // A stream with a core that has passed units by and has no session yet.
+    public bool IsAwaitingLossless => Key.HasCore && UnreadUnits > 0 && Feed is null && LosslessFeed is null && LosslessRefusal is null;
+
     public XllCrcCounts Crcs { get; } = new();
 
     public int FirstFrame => firstFrame;

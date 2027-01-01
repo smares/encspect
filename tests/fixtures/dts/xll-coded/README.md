@@ -6,15 +6,15 @@ A topic folder of `dts`; its scripts are those of that format.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_dts_fixtures.py`, `dts_lossless_fixtures.py`, `dts_xll_fixtures.py`, `dts_xll_encoder.py`, `make_external_dts_fixtures.py`.
 
-- Fixtures: 44.
-- With a manifest: 44, of which without a description: 0.
+- Fixtures: 46.
+- With a manifest: 46, of which without a description: 0.
 - Without a manifest: 0.
 
 Parent folder: [`dts`](../README.md).
 
 Back to the [index of the folders](../../README.md).
 
-## Origin not recorded (44)
+## Origin not recorded (46)
 
 - [`16-bit-in-16.dts`](16-bit-in-16.dts): DTS; origin not recorded.
   - Three units of a stereo set of 16 bits stored in 16, at 44100 Hz.
@@ -64,6 +64,12 @@ Back to the [index of the folders](../../README.md).
 - [`decoding-delay.dts`](decoding-delay.dts): DTS; origin not recorded.
   - Three units whose asset descriptor states a decoding delay of one frame for the lossless decoder.
   - Alongside: [manifest](decoding-delay.expected.json), [report](decoding-delay.report.json).
+- [`first-header-damaged.dts`](first-header-damaged.dts): DTS; origin not recorded.
+  - Six units whose first lossless common header fails its CRC-16 with a version bit flipped.
+  - Alongside: [manifest](first-header-damaged.expected.json), [report](first-header-damaged.report.json).
+- [`first-header-damaged-beside-core.dts`](first-header-damaged-beside-core.dts): DTS; origin not recorded.
+  - Six units beside a core whose first lossless common header fails its CRC-16 with a version bit flipped.
+  - Alongside: [manifest](first-header-damaged-beside-core.expected.json), [report](first-header-damaged-beside-core.report.json).
 - [`fixed-prediction.dts`](fixed-prediction.dts): DTS; origin not recorded.
   - Three units of three channels predicted with fixed predictors of the orders 1, 2 and 3.
   - Alongside: [manifest](fixed-prediction.expected.json), [report](fixed-prediction.report.json).

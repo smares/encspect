@@ -435,6 +435,7 @@ internal sealed partial class UnitSyntax
         asset.XllSamples = (1 << segmentsLog) * (1 << samplesLog) * bands;
         if (version > 1)
         {
+            asset.AreXllHeadersSound = isHeaderSound;
             Report(Issue.ReservedValue, "Version", at * 8 + 32, at * 8 + 36, $"XLL version {version} is newer than the version 1 that 8.3.1 describes, so a decoder of version 1 does not process the stream; its channel sets are not read");
             AddCoreData(Math.Max(_pos, (at + headerSize) * 8), endBit, "Lossless Data", Explain.XllData);
             return;

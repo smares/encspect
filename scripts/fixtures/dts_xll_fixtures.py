@@ -47,7 +47,7 @@ def build(api):
         return lossless.layout_of(sum(s.mask for s in sets))
 
     def coded(name, description, make, plan="rice", count=3, segments=1, samples=8, band_crc=0, fixed_width=0, core=False, findings=(), fields=None,
-              md5=True, check=None, damage=None, container=None, delay=0):
+              md5=True, check=None, damage=None, container=None, delay=0, patch=None):
         """make(unit) gives the channel sets of a unit; plan is a name or a function of (segment, set)."""
         units, sources = [], []
         choose = plan if callable(plan) else lambda segment, i: plan
@@ -56,6 +56,8 @@ def build(api):
             sources.append(sets)
             hooks = damage(unit) if damage else {}
             frame = xll.frame(sets, segments, samples, choose, band_crc=band_crc, fixed_width=fixed_width, **hooks)
+            if patch:
+                frame = patch(unit, frame)
             first = sets[0]
             per_frame = 1 << (segments + samples)
             units.append(xll.unit(frame, sum(s.channels for s in sets), m_speakers(sets), first.rate, first.resolution, per_frame,
@@ -170,6 +172,15 @@ def build(api):
 
     coded("long-band-crc", "Sixteen units of a stereo set with CRC-16 words after the most significant part, for the sweeps of the damage harness.", lambda u: [stereo(u)],
           count=16, band_crc=1)
+
+    # A bit of the first unit's common header is flipped (its version reads as another), so its CRC-16 fails: the stream's decoder is chosen at the second unit.
+    def flip_version(unit, frame):
+        return frame[:4] + bytes([frame[4] ^ 0x40]) + frame[5:] if unit == 0 else frame
+
+    for name, core, extra in (("first-header-damaged", False, ""), ("first-header-damaged-beside-core", True, " beside a core")):
+        starts = crosscheck(cc, core=core, decode=False, ffprobe=False, skip={"decode": "the first unit's header is damaged", "ffprobe": "the first unit's header is damaged"})
+        coded(name, f"Six units{extra} whose first lossless common header fails its CRC-16 with a version bit flipped.", lambda u: [stereo(u)], count=6, core=core, patch=flip_version,
+              md5=False, findings=[("dts.crc-mismatch", "header CRC-16 (8.3.1) fails"), ("dts.reserved-value", "XLL version")], check=lambda s, manifest=starts: manifest)
 
     # Several sets add a bit to the width of the coding parameters (8.3.2), which shows where the storage width is 16 bits or less.
     def two_sets_16(u):

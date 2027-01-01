@@ -100,6 +100,7 @@ internal sealed partial class UnitSyntax
 
         asset.XllSets.AddRange(sets);
         asset.IsXllComplete = allFacts;
+        asset.AreXllHeadersSound = common.IsHeaderSound && asset.XllCrcsFailed == 0;
         ReadXllNavigation(at, endBit, asset, setAt, common, bandsOf, allFacts && !_isXllRefused, allFacts ? sets : null);
     }
 
