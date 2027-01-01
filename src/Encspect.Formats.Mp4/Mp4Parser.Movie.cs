@@ -98,9 +98,15 @@ public sealed partial class Mp4Parser
 
                 return true;
             case "imda":
-                f.U32(node, "Identified Media Data ID", Explain.ImdaIdentifier);
+                uint identifier = f.U32(node, "Identified Media Data ID", Explain.ImdaIdentifier);
                 if (depth == 0)
                 {
+                    if (!state.ImdaIdentifiers.Add(identifier))
+                    {
+                        state.Findings.Add(Severity.Warning, "mp4.imda-identifier-repeated", node,
+                            boxes => $"The imda box at 0x{node.Offset:X} has the identifier {identifier} of one before it, where ISO/IEC 14496-12 8.1.4.3 asks for different ones{(boxes > 1 ? $"; {Counts.Number(boxes)} boxes do so" : "")}; the first is read.");
+                    }
+
                     // 8.1.4: an imda box holds media data as an mdat box does, so samples may lie in it.
                     state.Mdats.Add((f.Position, f.End, node));
                 }

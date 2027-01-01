@@ -114,7 +114,7 @@ The work and the memory the analysis takes are bounded by the file, not by what 
   - stts and stsz counting different samples, stsc's order and sample description indexes, and chunks that hold fewer or more samples than stsz sizes;
 - samples of a sample description that codes differently from the one the track is read by (`mp4.mixed-sample-descriptions`, [Sample descriptions that differ](#sample-descriptions-that-differ));
 - samples that are not in this file (`mp4.samples-elsewhere`, information), and two `imda` boxes of one identifier (`mp4.imda-identifier-repeated`);
-- a `csgp` box of another version than 0, or with a pattern of no indexes or of fewer samples than indexes (`mp4.csgp-invalid`);
+- a `csgp` box of another version than 0, or with a pattern of no indices or of fewer samples than indices, fragment-local indices in a sample table, or 4-bit pattern lengths beside wider sample counts (`mp4.csgp-invalid`);
 - a track reference to track ID 0 or twice to one track (`mp4.track-reference-invalid`);
 - restricted and incomplete sample entries (`mp4.restricted-entry`, `mp4.incomplete-entry`, information) and those without their `frma` box (`mp4.restricted-entry-no-frma`, `mp4.incomplete-entry-no-frma`);
 - a `chnl` box of a version above 1 (`mp4.chnl-version-not-read`), a `dmix` box of one above 1 (`mp4.dmix-version-not-read`) and a `dmix` value its tables reserve (`mp4.dmix-reserved-id`);

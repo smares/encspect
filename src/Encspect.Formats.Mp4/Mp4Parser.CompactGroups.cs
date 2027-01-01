@@ -40,6 +40,20 @@ public sealed partial class Mp4Parser
         node.Add(Node.FromBits("Sample Count Size", flagsAt, 20, 22, NodeValue.Integer(countBits, "bits"), description: Explain.SampleCountSize));
         node.Add(Node.FromBits("Index Size", flagsAt, 22, 24, NodeValue.Integer(indexBits, "bits"), description: Explain.IndexSize));
 
+        // In a track fragment the flag makes the most significant bit of an index name the description box; a sample table has only its own (8.9.5.3).
+        uint localBit = (flags & 0x80) != 0 && state.ParentType == "traf" ? 1u << (indexBits - 1) : 0;
+        if ((flags & 0x80) != 0 && state.ParentType == "stbl")
+        {
+            state.Findings.AddNow(Severity.Warning, "mp4.csgp-invalid",
+                $"The csgp box at 0x{node.Offset:X} sets the fragment-local flag in a sample table, where ISO/IEC 14496-12 8.9.5.3 asks for 0; its indices are shown as stored.", node);
+        }
+
+        if (patternBits == 4 && countBits != 4)
+        {
+            state.Findings.AddNow(Severity.Warning, "mp4.csgp-invalid",
+                $"The csgp box at 0x{node.Offset:X} has pattern lengths of 4 bits and sample counts of {countBits} bits; ISO/IEC 14496-12 8.9.5.3 asks for 4 bits for both.", node);
+        }
+
         string grouping = f.FourCc(node, "Grouping Type", Explain.GroupingType);
         node.Value = grouping;
         if ((flags & 0x40) != 0)
@@ -136,7 +150,7 @@ public sealed partial class Mp4Parser
             if (i < MaxListedEntries)
             {
                 long bits = length * (long)indexBits;
-                string text = string.Join(" ", shown.Select(v => v.ToString(CultureInfo.InvariantCulture))) + (length > shown.Count ? " ..." : "");
+                string text = string.Join(" ", shown.Select(v => (v & localBit) != 0 ? $"local {(v ^ localBit).ToString(CultureInfo.InvariantCulture)}" : v.ToString(CultureInfo.InvariantCulture))) + (length > shown.Count ? " ..." : "");
                 node.Add(Node.FromBits("Pattern Indices", indices.Start, listedIndexBit, listedIndexBit + bits, text, description: Explain.PatternIndices));
                 listedIndexBit += bits;
             }

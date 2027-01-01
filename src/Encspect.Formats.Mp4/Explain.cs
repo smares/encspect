@@ -208,7 +208,7 @@ internal static class Explain
     public const string ChanFlags = "mChannelFlags: whether the coordinates are rectangular (1) or spherical (2), and in meters (4) (CoreAudioBaseTypes.h, AudioChannelFlags).";
     public const string ChanCoordinates = "mCoordinates: a speaker position as three 32-bit floats, left/right, back/front and down/up, or azimuth, elevation and distance, as the flags say; unused where neither flag is set (CoreAudioBaseTypes.h).";
     public const string ChnlStreamStructure = "stream_structure: 1 where the track carries channels, 2 where it carries audio objects, 3 for both (ISO/IEC 14496-12 12.2.4).";
-    public const string ChnlDefinedLayout = "definedLayout: a ChannelConfiguration of ISO/IEC 23091-3, such as 6 for 5.1 with the center first, or 0 where a speaker position follows for each channel of the sample entry (ISO/IEC 14496-12 12.2.4).";
+    public const string ChnlDefinedLayout = "definedLayout: a ChannelConfiguration of ISO/IEC 23091-3, such as 6 for 5.1 with the center first, or 0 where a speaker position follows for each channel, as many as the sample entry or, in version 1, the box counts (ISO/IEC 14496-12 12.2.4).";
     public const string ChnlSpeakerPosition = "speaker_position: the speaker one channel feeds, an OutputChannelPosition of ISO/IEC 23091-3, in the stream's channel order; 126 means an explicit azimuth and elevation follow (ISO/IEC 14496-12 12.2.4).";
     public const string ChnlAzimuth = "azimuth: the explicit speaker's direction in degrees from the front (ISO/IEC 14496-12 12.2.4).";
     public const string ChnlElevation = "elevation: the explicit speaker's height in degrees above the listener's plane (ISO/IEC 14496-12 12.2.4).";

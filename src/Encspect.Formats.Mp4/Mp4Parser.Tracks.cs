@@ -114,7 +114,6 @@ public sealed partial class Mp4Parser
                 + "each for its own part, so the stream is not checked against them.", entry.Node);
         }
 
-
         // The parsers of these codings read no encrypted stream: such a track stays a track named by its sample entry.
         if (isEncrypted && codec is "flac" or "truehd" or PcmSamples)
         {
@@ -284,12 +283,7 @@ public sealed partial class Mp4Parser
             {
                 var fields = new BoxFields(state.Reader, header.PayloadStart, header.End);
                 uint identifier = (uint)fields.Take(4);
-                if (!boxes.TryAdd(identifier, header.PayloadStart))
-                {
-                    long at = position;
-                    state.Findings.AddNow(Severity.Warning, "mp4.imda-identifier-repeated",
-                        $"The imda box at 0x{at:X} has the identifier {identifier} of one before it, where ISO/IEC 14496-12 8.1.4.3 asks for different ones; the first is read.", state.File);
-                }
+                boxes.TryAdd(identifier, header.PayloadStart);
             }
 
             position = header.End;

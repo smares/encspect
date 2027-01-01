@@ -121,6 +121,19 @@ public class Mp4DamageTests
         Assert.Equal("2 2 2", box.Children.Last(n => n.Name == "Pattern Indices").Value?.ToString());
     }
 
+    // 8.9.5.3: fields the box may not combine, and a flag only a track fragment may set.
+    [Theory]
+    [InlineData(0x80, "fragment-local flag")]
+    [InlineData(0x04, "pattern lengths of 4 bits")]
+    public void ACompactGroupBoxWithFieldsTheStandardDoesNotAllowIsReported(byte flags, string text)
+    {
+        byte[] csgp = Box("csgp", [0, 0, 0, flags], "abcd"u8.ToArray(), U32(0));
+
+        Finding finding = Raised(File(stz2: Mp4Builder.Join(Mp4Builder.Sizes([Unit.Length]), csgp)), "mp4.csgp-invalid", "csgp");
+
+        Assert.Contains(text, finding.Message, StringComparison.Ordinal);
+    }
+
     // A row of downmix gains is long text, so the file's rows are limited however many boxes state them.
     [Fact]
     public void TheRowsOfDownmixGainsAreLimitedAcrossBoxes()

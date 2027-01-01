@@ -16,6 +16,9 @@ public sealed partial class Mp4Parser
         // The rows of downmix gains listed so far, of all dmix boxes.
         public int ListedDownmixRows { get; set; }
 
+        // The identifiers of the imda boxes read so far.
+        public HashSet<uint> ImdaIdentifiers { get; } = [];
+
         public Node File { get; set; } = null!;
 
         public string? MajorBrand { get; set; }
