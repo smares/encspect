@@ -235,24 +235,30 @@ def build(api):
     coded("first-set-header-damaged", "Six units whose first channel set sub-header fails its CRC-16 with a bit of the CRC-16 flipped.", lambda u: [stereo(u)], count=6,
           patch=flip_in(range(1), set_crc=True), md5=False, findings=[("dts.crc-mismatch", "sub-header CRC-16 (8.3.2) fails")], check=lambda s, manifest=manifest: manifest)
 
-    # Lossless sets of the 6.1 speakers beside a core with XCh: the core is decoded, as 6.1, and one wait at the start serves both the lossless headers and XCh.
-    def six_one(u):
-        return [xll.ChannelSet([xll.signal(1024, 24, u * 7 + c) for c in range(7)], 0x7F)]
+    # Lossless sets of the 6.1 speakers beside a core with XCh. Sets that need no core are decoded losslessly; sets coded against it leave the stream to the core's
+    # decoder, and one wait at the start serves both the lossless headers and XCh.
+    def six_one(u, residual=None):
+        return [xll.ChannelSet([xll.signal(1024, 24, u * 7 + c) for c in range(7)], 0x7F, residual=residual)]
 
     sync = ("dts.subframe-sync", "XCh subframe 1")
-    for name, description, count, headers, unreadable in (
-            ("beside-xch-core", "Six units of a lossless 6.1 set beside a 6.1 core with XCh, which the lossless decoder does not take yet.", 6, (), ()),
-            ("beside-xch-core-headers-late", "Six units beside a core with XCh whose first two lossless common headers fail their CRC-16.", 6, range(2), ()),
+    for name, description, count, headers, unreadable, residual in (
+            ("beside-xch-core", "Six units of a lossless 6.1 set beside a 6.1 core with XCh.", 6, (), (), None),
+            ("beside-xch-core-headers-late", "Six units beside a core with XCh whose first two lossless common headers fail their CRC-16.", 6, range(2), (), None),
             ("beside-xch-core-both-late", "Six units beside a core with XCh: the first four lossless common headers fail their CRC-16 and the first two XCh subframes a wrong synchronization word.",
-             6, range(4), (0, 1)),
-            ("beside-xch-core-unreadable", "Eight units beside a core with XCh whose first five XCh subframes end with a wrong synchronization word: the core alone is decoded, in one stream.",
-             8, (), range(5))):
+             6, range(4), (0, 1), None),
+            ("beside-xch-core-unreadable", "Eight units beside a core with XCh whose first five XCh subframes end with a wrong synchronization word.", 8, (), range(5), None),
+            ("beside-xch-core-residual-late", "Six units beside a core with XCh whose sets are coded against it and whose first two lossless common headers fail their CRC-16.",
+             6, range(2), (), 0),
+            ("beside-xch-core-residual-unreadable", "Eight units beside a core with XCh whose sets are coded against it, the first five XCh subframes ending with a wrong synchronization word: "
+             "the core alone is decoded, in one stream.", 8, (), range(5), 0)):
         tones = api["xch_tones"](count, unreadable=unreadable)
-        manifest = crosscheck(cc, core=True, decode=False, ffprobe=False, skip={"decode": "the lossless data is coreless beside an XCh core", "ffprobe": "the lossless data is coreless beside an XCh core"})
+        decoded = residual is None and not headers
+        reason = "the lossless data is coreless beside an XCh core" if residual is None else "the sets are coded against a core they were not made with"
+        manifest = crosscheck(cc, core=True, decode=decoded, ffprobe=False, skip={**({} if decoded else {"decode": reason}), "ffprobe": reason})
         # libdca reads the core without XCh: 5.1.
         manifest["libdca_channels"] = 6
         findings = [*(damaged_findings if headers else []), *([sync] if unreadable else [])]
-        coded(name, description, six_one, count=count, core=lambda u, tones=tones: tones[u], patch=flip_in(headers), md5=False, segments=2, samples=8,
+        coded(name, description, lambda u, residual=residual: six_one(u, residual), count=count, core=lambda u, tones=tones: tones[u], patch=flip_in(headers), md5=decoded, segments=2, samples=8,
               findings=findings, check=lambda s, manifest=manifest: manifest)
 
     # What the running lossless decoder cannot take from the fourth of six units on: those units are lost, and a finding says why.

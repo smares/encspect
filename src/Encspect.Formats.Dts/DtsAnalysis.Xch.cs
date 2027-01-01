@@ -20,7 +20,7 @@ internal sealed partial class DtsAnalysis
     private void WalkSubframes(UnitFacts facts, byte[]? packed, UnitLayout layout, Region region)
     {
         DtsStream stream = _current!;
-        if (facts.Extension == CoreExtension.Xch && !Tables.IsEs(facts.Pcmr) && Tables.SourceResolution(facts.Pcmr) > 0)
+        if (facts.Extension == CoreExtension.Xch && HasSurroundPair(stream.Key.Amode) && !Tables.IsEs(facts.Pcmr) && Tables.SourceResolution(facts.Pcmr) > 0)
         {
             OnIssue(Issue.XchWithoutEsFlag, "Source PCM Resolution", facts.PcmrStart, facts.PcmrStart + 3, string.Empty, false);
         }

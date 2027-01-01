@@ -26,11 +26,9 @@ internal sealed partial class DtsAnalysis
 
     private const string UnreadableHeaders = "the lossless headers cannot be read or state values that no frame can have";
 
-    private const string CoreHasXch = "its core has the XCh extension, which the lossless decoder does not take yet";
-
     // A stream has one session, chosen at the first unit whose lossless headers can be read (their CRC-16 words hold). A stream without a core takes the lossless
     // session then, which decodes or says why it cannot, and the units before count as not read. A stream with a core takes the lossless session where that frame
-    // can be decoded and the core has no XCh, and the core's otherwise, also where no headers can be read in its first MaxWaitingUnits units; the core's session takes the
+    // can be decoded, and the core's otherwise, also where no headers can be read in its first MaxWaitingUnits units; the core's session takes the
     // core frames of the units passed by (DtsAnalysis.Xch), the lossless session counts them lost.
     private void ChooseLosslessSession(UnitFacts facts, UnitLayout layout, Region region)
     {
@@ -56,7 +54,7 @@ internal sealed partial class DtsAnalysis
                 return;
             }
 
-            stream.LosslessRefusal = reason ?? (stream.Key.ClaimsXch ? CoreHasXch : null);
+            stream.LosslessRefusal = reason;
             if (stream.LosslessRefusal is null)
             {
                 Start(XllFeed.Decoding(_context, StreamNode(region, layout), asset!.XllSets, asset.SpeakerMask));

@@ -633,7 +633,7 @@ The first DTS extension decoder, a follow-up of the core's. From ETSI TS 102 114
 ### Lossless and high resolution streams with an XCh core
 
 - **Which streams change:** every stream whose core frames carry XCh decodes to 5.1 (or less) today and to 6.1 after: DTS-ES, DTS-HD High Resolution with XCh and XBR (XBR stays undecoded), and DTS-HD Master Audio over a 6.1 core.
-- **DTS-HD Master Audio:** lossless decoding over an XCh core is the next step: the integer core gains the channel. Until then such a stream is decoded as its 6.1 core, with `dts.lossless-not-decoded`, also where its lossless sets need no core.
+- **DTS-HD Master Audio:** lossless decoding over an XCh core is the next step: the integer core gains the channel. Until then a stream whose sets are coded against the core is decoded as its 6.1 core, with `dts.lossless-not-decoded`; sets that need no core are decoded losslessly.
 - **The integer core** keeps Cs in the surround pair, as the lossless extension was coded against it; only the float output takes it out.
 
 ### Checks

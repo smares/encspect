@@ -114,7 +114,7 @@ FLOAT_MAX = 2.0 ** -14
 # column where the table has integers over 2^22. With the nominal values built into the analyzer in a test build, libdca agreed with it in every channel of each of these files
 # (largest difference 5.4e-6, RMS at most 1.7e-7), and FFmpeg then differed by what libdca differs now. Measured as the tables stand (first 3 MB, libdca 0.0.7; bounds: RMS
 # 8.8e-6, largest 6.1e-5), largest difference and RMS where that is outside too: 5.1 24bit channel 0 7.9e-5; 96-24 channels 1 to 4 1.3e-4 to 6.7e-4, RMS 1.7e-5 to 4.2e-5;
-# ES 6.1 16bit channels 0 and 4 6.5e-5 and 6.2e-5; padded channels 0 to 2 1.0e-4 to 4.7e-4, RMS 1.0e-5 to 1.4e-5; scissorhands channels 0 to 2 9.4e-5 to 4.0e-4, RMS 1.3e-5 to
+# ES 6.1 16bit channels 0 and 4 6.5e-5 and 6.2e-5; ES 6.1 - 5.1 16bit channel 0 1.8e-4; padded channels 0 to 2 1.0e-4 to 4.7e-4, RMS 1.0e-5 to 1.4e-5; scissorhands channels 0 to 2 9.4e-5 to 4.0e-4, RMS 1.3e-5 to
 # 1.9e-5; 06_NEW_JAZZ channels 1 to 4 1.4e-4 to 9.0e-4, RMS 1.5e-5 in channel 3; dtswavsample14 channels 1 and 2 1.4e-4 and 1.5e-4, RMS 9.9e-6 and 1.2e-5. libdca's tool
 # also reads raw streams only, not a WAVE file.
 REAL_LIBDCA_SKIP = {name: "libdca's nominal quantizer step sizes (ABITS 11 to 26), which put it outside the bounds where FFmpeg agrees (see REAL_LIBDCA_SKIP)" for name in (

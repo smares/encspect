@@ -1,5 +1,5 @@
 {
- "description": "Eight units beside a core with XCh whose first five XCh subframes end with a wrong synchronization word: the core alone is decoded, in one stream.",
+ "description": "Eight units beside a core with XCh whose first five XCh subframes end with a wrong synchronization word.",
  "length": 164720,
  "format": "DTS",
  "frames": [
@@ -65,13 +65,12 @@
  ],
  "crosscheck": {
   "ffprobe": false,
-  "decode": false,
+  "decode": true,
   "libdca": true,
   "ffprobe_bitrate": false,
   "libdca_channels": 6,
   "skip": {
    "ffprobe_bitrate": "ffmpeg's lossless decoder sets the bit rate to 0 so ffprobe lists none",
-   "decode": "the lossless data is coreless beside an XCh core",
    "ffprobe": "the lossless data is coreless beside an XCh core"
   }
  }

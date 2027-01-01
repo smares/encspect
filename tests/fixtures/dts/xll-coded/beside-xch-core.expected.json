@@ -1,5 +1,5 @@
 {
- "description": "Six units of a lossless 6.1 set beside a 6.1 core with XCh, which the lossless decoder does not take yet.",
+ "description": "Six units of a lossless 6.1 set beside a 6.1 core with XCh.",
  "length": 123568,
  "format": "DTS",
  "frames": [
@@ -52,13 +52,12 @@
  "findings": [],
  "crosscheck": {
   "ffprobe": false,
-  "decode": false,
+  "decode": true,
   "libdca": true,
   "ffprobe_bitrate": false,
   "libdca_channels": 6,
   "skip": {
    "ffprobe_bitrate": "ffmpeg's lossless decoder sets the bit rate to 0 so ffprobe lists none",
-   "decode": "the lossless data is coreless beside an XCh core",
    "ffprobe": "the lossless data is coreless beside an XCh core"
   }
  }

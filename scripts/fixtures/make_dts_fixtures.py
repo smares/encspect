@@ -1290,7 +1290,7 @@ def build_gate2():
 
 # The fixtures whose frames hold XCh while their PCMR leaves the ES flag clear, which is a finding (the generator's default PCMR, 6, is 24 bits without it).
 XCH_WITHOUT_ES = ["core-joint-xch.dts", "core-xch-joint-self.dts", "core-xch-joint.dts", "xch.dts", "xch-legacy-size.dts", "14be-xch.dts", "14le-xch.dts", "16le-xch.dts",
-                  "mp4-dtsc-xch-chan.mp4", "xch-sync-word.dts", "xch-not-es.dts", "truncated-unit-plain.dts", "zero-bytes-before-extension-change.dts"]
+                  "mp4-dtsc-xch-chan.mp4", "xch-not-es.dts", "truncated-unit-plain.dts", "zero-bytes-before-extension-change.dts"]
 
 
 def main():
