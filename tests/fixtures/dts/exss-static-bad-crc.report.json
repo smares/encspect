@@ -2480,12 +2480,143 @@
                                 },
                                 {
                                   "name": "Band Parameters",
-                                  "value": 5,
-                                  "unit": "bytes",
                                   "offset": 660,
                                   "length": 5,
                                   "bitOffset": 2,
-                                  "bitLength": 38
+                                  "bitLength": 37,
+                                  "children": [
+                                    {
+                                      "name": "HasPairwiseDecorrelation",
+                                      "value": false,
+                                      "offset": 660,
+                                      "length": 1,
+                                      "bitOffset": 2,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Adaptive Predictor Order",
+                                      "offset": 660,
+                                      "length": 4,
+                                      "bitOffset": 3,
+                                      "bitLength": 24,
+                                      "children": [
+                                        {
+                                          "name": "Channel 1",
+                                          "value": 0,
+                                          "offset": 660,
+                                          "length": 1,
+                                          "bitOffset": 3,
+                                          "bitLength": 4
+                                        },
+                                        {
+                                          "name": "Channel 2",
+                                          "value": 0,
+                                          "offset": 660,
+                                          "length": 2,
+                                          "bitOffset": 7,
+                                          "bitLength": 4
+                                        },
+                                        {
+                                          "name": "Channel 3",
+                                          "value": 0,
+                                          "offset": 661,
+                                          "length": 1,
+                                          "bitOffset": 3,
+                                          "bitLength": 4
+                                        },
+                                        {
+                                          "name": "Channel 4",
+                                          "value": 0,
+                                          "offset": 661,
+                                          "length": 2,
+                                          "bitOffset": 7,
+                                          "bitLength": 4
+                                        },
+                                        {
+                                          "name": "Channel 5",
+                                          "value": 0,
+                                          "offset": 662,
+                                          "length": 1,
+                                          "bitOffset": 3,
+                                          "bitLength": 4
+                                        },
+                                        {
+                                          "name": "Channel 6",
+                                          "value": 0,
+                                          "offset": 662,
+                                          "length": 2,
+                                          "bitOffset": 7,
+                                          "bitLength": 4
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "name": "Fixed Predictor Order",
+                                      "offset": 663,
+                                      "length": 2,
+                                      "bitOffset": 3,
+                                      "bitLength": 12,
+                                      "children": [
+                                        {
+                                          "name": "Channel 1",
+                                          "value": 0,
+                                          "offset": 663,
+                                          "length": 1,
+                                          "bitOffset": 3,
+                                          "bitLength": 2
+                                        },
+                                        {
+                                          "name": "Channel 2",
+                                          "value": 0,
+                                          "offset": 663,
+                                          "length": 1,
+                                          "bitOffset": 5,
+                                          "bitLength": 2
+                                        },
+                                        {
+                                          "name": "Channel 3",
+                                          "value": 0,
+                                          "offset": 663,
+                                          "length": 2,
+                                          "bitOffset": 7,
+                                          "bitLength": 2
+                                        },
+                                        {
+                                          "name": "Channel 4",
+                                          "value": 0,
+                                          "offset": 664,
+                                          "length": 1,
+                                          "bitOffset": 1,
+                                          "bitLength": 2
+                                        },
+                                        {
+                                          "name": "Channel 5",
+                                          "value": 0,
+                                          "offset": 664,
+                                          "length": 1,
+                                          "bitOffset": 3,
+                                          "bitLength": 2
+                                        },
+                                        {
+                                          "name": "Channel 6",
+                                          "value": 0,
+                                          "offset": 664,
+                                          "length": 1,
+                                          "bitOffset": 5,
+                                          "bitLength": 2
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Reserved",
+                                  "value": 1,
+                                  "unit": "bits",
+                                  "offset": 664,
+                                  "length": 1,
+                                  "bitOffset": 7,
+                                  "bitLength": 1
                                 },
                                 {
                                   "name": "Header CRC",
@@ -4686,12 +4817,143 @@
                                 },
                                 {
                                   "name": "Band Parameters",
-                                  "value": 5,
-                                  "unit": "bytes",
                                   "offset": 1396,
                                   "length": 5,
                                   "bitOffset": 2,
-                                  "bitLength": 38
+                                  "bitLength": 37,
+                                  "children": [
+                                    {
+                                      "name": "HasPairwiseDecorrelation",
+                                      "value": false,
+                                      "offset": 1396,
+                                      "length": 1,
+                                      "bitOffset": 2,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Adaptive Predictor Order",
+                                      "offset": 1396,
+                                      "length": 4,
+                                      "bitOffset": 3,
+                                      "bitLength": 24,
+                                      "children": [
+                                        {
+                                          "name": "Channel 1",
+                                          "value": 0,
+                                          "offset": 1396,
+                                          "length": 1,
+                                          "bitOffset": 3,
+                                          "bitLength": 4
+                                        },
+                                        {
+                                          "name": "Channel 2",
+                                          "value": 0,
+                                          "offset": 1396,
+                                          "length": 2,
+                                          "bitOffset": 7,
+                                          "bitLength": 4
+                                        },
+                                        {
+                                          "name": "Channel 3",
+                                          "value": 0,
+                                          "offset": 1397,
+                                          "length": 1,
+                                          "bitOffset": 3,
+                                          "bitLength": 4
+                                        },
+                                        {
+                                          "name": "Channel 4",
+                                          "value": 0,
+                                          "offset": 1397,
+                                          "length": 2,
+                                          "bitOffset": 7,
+                                          "bitLength": 4
+                                        },
+                                        {
+                                          "name": "Channel 5",
+                                          "value": 0,
+                                          "offset": 1398,
+                                          "length": 1,
+                                          "bitOffset": 3,
+                                          "bitLength": 4
+                                        },
+                                        {
+                                          "name": "Channel 6",
+                                          "value": 0,
+                                          "offset": 1398,
+                                          "length": 2,
+                                          "bitOffset": 7,
+                                          "bitLength": 4
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "name": "Fixed Predictor Order",
+                                      "offset": 1399,
+                                      "length": 2,
+                                      "bitOffset": 3,
+                                      "bitLength": 12,
+                                      "children": [
+                                        {
+                                          "name": "Channel 1",
+                                          "value": 0,
+                                          "offset": 1399,
+                                          "length": 1,
+                                          "bitOffset": 3,
+                                          "bitLength": 2
+                                        },
+                                        {
+                                          "name": "Channel 2",
+                                          "value": 0,
+                                          "offset": 1399,
+                                          "length": 1,
+                                          "bitOffset": 5,
+                                          "bitLength": 2
+                                        },
+                                        {
+                                          "name": "Channel 3",
+                                          "value": 0,
+                                          "offset": 1399,
+                                          "length": 2,
+                                          "bitOffset": 7,
+                                          "bitLength": 2
+                                        },
+                                        {
+                                          "name": "Channel 4",
+                                          "value": 0,
+                                          "offset": 1400,
+                                          "length": 1,
+                                          "bitOffset": 1,
+                                          "bitLength": 2
+                                        },
+                                        {
+                                          "name": "Channel 5",
+                                          "value": 0,
+                                          "offset": 1400,
+                                          "length": 1,
+                                          "bitOffset": 3,
+                                          "bitLength": 2
+                                        },
+                                        {
+                                          "name": "Channel 6",
+                                          "value": 0,
+                                          "offset": 1400,
+                                          "length": 1,
+                                          "bitOffset": 5,
+                                          "bitLength": 2
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Reserved",
+                                  "value": 1,
+                                  "unit": "bits",
+                                  "offset": 1400,
+                                  "length": 1,
+                                  "bitOffset": 7,
+                                  "bitLength": 1
                                 },
                                 {
                                   "name": "Header CRC",
@@ -6724,12 +6986,143 @@
                                 },
                                 {
                                   "name": "Band Parameters",
-                                  "value": 5,
-                                  "unit": "bytes",
                                   "offset": 2124,
                                   "length": 5,
                                   "bitOffset": 2,
-                                  "bitLength": 38
+                                  "bitLength": 37,
+                                  "children": [
+                                    {
+                                      "name": "HasPairwiseDecorrelation",
+                                      "value": false,
+                                      "offset": 2124,
+                                      "length": 1,
+                                      "bitOffset": 2,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Adaptive Predictor Order",
+                                      "offset": 2124,
+                                      "length": 4,
+                                      "bitOffset": 3,
+                                      "bitLength": 24,
+                                      "children": [
+                                        {
+                                          "name": "Channel 1",
+                                          "value": 0,
+                                          "offset": 2124,
+                                          "length": 1,
+                                          "bitOffset": 3,
+                                          "bitLength": 4
+                                        },
+                                        {
+                                          "name": "Channel 2",
+                                          "value": 0,
+                                          "offset": 2124,
+                                          "length": 2,
+                                          "bitOffset": 7,
+                                          "bitLength": 4
+                                        },
+                                        {
+                                          "name": "Channel 3",
+                                          "value": 0,
+                                          "offset": 2125,
+                                          "length": 1,
+                                          "bitOffset": 3,
+                                          "bitLength": 4
+                                        },
+                                        {
+                                          "name": "Channel 4",
+                                          "value": 0,
+                                          "offset": 2125,
+                                          "length": 2,
+                                          "bitOffset": 7,
+                                          "bitLength": 4
+                                        },
+                                        {
+                                          "name": "Channel 5",
+                                          "value": 0,
+                                          "offset": 2126,
+                                          "length": 1,
+                                          "bitOffset": 3,
+                                          "bitLength": 4
+                                        },
+                                        {
+                                          "name": "Channel 6",
+                                          "value": 0,
+                                          "offset": 2126,
+                                          "length": 2,
+                                          "bitOffset": 7,
+                                          "bitLength": 4
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "name": "Fixed Predictor Order",
+                                      "offset": 2127,
+                                      "length": 2,
+                                      "bitOffset": 3,
+                                      "bitLength": 12,
+                                      "children": [
+                                        {
+                                          "name": "Channel 1",
+                                          "value": 0,
+                                          "offset": 2127,
+                                          "length": 1,
+                                          "bitOffset": 3,
+                                          "bitLength": 2
+                                        },
+                                        {
+                                          "name": "Channel 2",
+                                          "value": 0,
+                                          "offset": 2127,
+                                          "length": 1,
+                                          "bitOffset": 5,
+                                          "bitLength": 2
+                                        },
+                                        {
+                                          "name": "Channel 3",
+                                          "value": 0,
+                                          "offset": 2127,
+                                          "length": 2,
+                                          "bitOffset": 7,
+                                          "bitLength": 2
+                                        },
+                                        {
+                                          "name": "Channel 4",
+                                          "value": 0,
+                                          "offset": 2128,
+                                          "length": 1,
+                                          "bitOffset": 1,
+                                          "bitLength": 2
+                                        },
+                                        {
+                                          "name": "Channel 5",
+                                          "value": 0,
+                                          "offset": 2128,
+                                          "length": 1,
+                                          "bitOffset": 3,
+                                          "bitLength": 2
+                                        },
+                                        {
+                                          "name": "Channel 6",
+                                          "value": 0,
+                                          "offset": 2128,
+                                          "length": 1,
+                                          "bitOffset": 5,
+                                          "bitLength": 2
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Reserved",
+                                  "value": 1,
+                                  "unit": "bits",
+                                  "offset": 2128,
+                                  "length": 1,
+                                  "bitOffset": 7,
+                                  "bitLength": 1
                                 },
                                 {
                                   "name": "Header CRC",
@@ -8762,12 +9155,143 @@
                                 },
                                 {
                                   "name": "Band Parameters",
-                                  "value": 5,
-                                  "unit": "bytes",
                                   "offset": 2852,
                                   "length": 5,
                                   "bitOffset": 2,
-                                  "bitLength": 38
+                                  "bitLength": 37,
+                                  "children": [
+                                    {
+                                      "name": "HasPairwiseDecorrelation",
+                                      "value": false,
+                                      "offset": 2852,
+                                      "length": 1,
+                                      "bitOffset": 2,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Adaptive Predictor Order",
+                                      "offset": 2852,
+                                      "length": 4,
+                                      "bitOffset": 3,
+                                      "bitLength": 24,
+                                      "children": [
+                                        {
+                                          "name": "Channel 1",
+                                          "value": 0,
+                                          "offset": 2852,
+                                          "length": 1,
+                                          "bitOffset": 3,
+                                          "bitLength": 4
+                                        },
+                                        {
+                                          "name": "Channel 2",
+                                          "value": 0,
+                                          "offset": 2852,
+                                          "length": 2,
+                                          "bitOffset": 7,
+                                          "bitLength": 4
+                                        },
+                                        {
+                                          "name": "Channel 3",
+                                          "value": 0,
+                                          "offset": 2853,
+                                          "length": 1,
+                                          "bitOffset": 3,
+                                          "bitLength": 4
+                                        },
+                                        {
+                                          "name": "Channel 4",
+                                          "value": 0,
+                                          "offset": 2853,
+                                          "length": 2,
+                                          "bitOffset": 7,
+                                          "bitLength": 4
+                                        },
+                                        {
+                                          "name": "Channel 5",
+                                          "value": 0,
+                                          "offset": 2854,
+                                          "length": 1,
+                                          "bitOffset": 3,
+                                          "bitLength": 4
+                                        },
+                                        {
+                                          "name": "Channel 6",
+                                          "value": 0,
+                                          "offset": 2854,
+                                          "length": 2,
+                                          "bitOffset": 7,
+                                          "bitLength": 4
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "name": "Fixed Predictor Order",
+                                      "offset": 2855,
+                                      "length": 2,
+                                      "bitOffset": 3,
+                                      "bitLength": 12,
+                                      "children": [
+                                        {
+                                          "name": "Channel 1",
+                                          "value": 0,
+                                          "offset": 2855,
+                                          "length": 1,
+                                          "bitOffset": 3,
+                                          "bitLength": 2
+                                        },
+                                        {
+                                          "name": "Channel 2",
+                                          "value": 0,
+                                          "offset": 2855,
+                                          "length": 1,
+                                          "bitOffset": 5,
+                                          "bitLength": 2
+                                        },
+                                        {
+                                          "name": "Channel 3",
+                                          "value": 0,
+                                          "offset": 2855,
+                                          "length": 2,
+                                          "bitOffset": 7,
+                                          "bitLength": 2
+                                        },
+                                        {
+                                          "name": "Channel 4",
+                                          "value": 0,
+                                          "offset": 2856,
+                                          "length": 1,
+                                          "bitOffset": 1,
+                                          "bitLength": 2
+                                        },
+                                        {
+                                          "name": "Channel 5",
+                                          "value": 0,
+                                          "offset": 2856,
+                                          "length": 1,
+                                          "bitOffset": 3,
+                                          "bitLength": 2
+                                        },
+                                        {
+                                          "name": "Channel 6",
+                                          "value": 0,
+                                          "offset": 2856,
+                                          "length": 1,
+                                          "bitOffset": 5,
+                                          "bitLength": 2
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Reserved",
+                                  "value": 1,
+                                  "unit": "bits",
+                                  "offset": 2856,
+                                  "length": 1,
+                                  "bitOffset": 7,
+                                  "bitLength": 1
                                 },
                                 {
                                   "name": "Header CRC",

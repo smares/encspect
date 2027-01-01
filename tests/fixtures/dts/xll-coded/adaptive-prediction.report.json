@@ -1,0 +1,3260 @@
+[
+  {
+    "schemaVersion": 1,
+    "tool": {
+      "name": "encspect",
+      "version": "(build)"
+    },
+    "source": "adaptive-prediction.dts",
+    "root": {
+      "name": "File",
+      "value": "DTS",
+      "offset": 0,
+      "length": 12104,
+      "children": [
+        {
+          "name": "DTS",
+          "kind": "Stream",
+          "offset": 0,
+          "length": 12104,
+          "children": [
+            {
+              "name": "Statistics",
+              "kind": "Statistics",
+              "offset": 0,
+              "length": 12104,
+              "children": [
+                {
+                  "name": "Frames",
+                  "value": 3,
+                  "unit": "frames",
+                  "offset": 0,
+                  "length": 12104
+                },
+                {
+                  "name": "Samples",
+                  "value": 1536,
+                  "unit": "samples",
+                  "offset": 0,
+                  "length": 12104
+                },
+                {
+                  "name": "Duration",
+                  "value": 0.032,
+                  "unit": "s",
+                  "offset": 0,
+                  "length": 12104
+                },
+                {
+                  "name": "Average Bitrate",
+                  "value": 3026,
+                  "unit": "kbps",
+                  "offset": 0,
+                  "length": 12104
+                },
+                {
+                  "name": "Smallest Frame",
+                  "value": 4008,
+                  "unit": "bytes",
+                  "offset": 0,
+                  "length": 12104
+                },
+                {
+                  "name": "Largest Frame",
+                  "value": 4084,
+                  "unit": "bytes",
+                  "offset": 0,
+                  "length": 12104
+                },
+                {
+                  "name": "Minimum Bitrate",
+                  "value": 3006,
+                  "unit": "kbps",
+                  "offset": 0,
+                  "length": 12104
+                },
+                {
+                  "name": "Maximum Bitrate",
+                  "value": 3063,
+                  "unit": "kbps",
+                  "offset": 0,
+                  "length": 12104
+                },
+                {
+                  "name": "Bitrate Mode",
+                  "value": "variable",
+                  "offset": 0,
+                  "length": 12104
+                },
+                {
+                  "name": "Bitrate Distribution",
+                  "offset": 0,
+                  "length": 12104,
+                  "children": [
+                    {
+                      "name": "2,976 to 3,007 kbps",
+                      "value": "1 frame (33.3%)",
+                      "offset": 0,
+                      "length": 12104
+                    },
+                    {
+                      "name": "3,008 to 3,039 kbps",
+                      "value": "1 frame (33.3%)",
+                      "offset": 0,
+                      "length": 12104
+                    },
+                    {
+                      "name": "3,040 to 3,071 kbps",
+                      "value": "1 frame (33.3%)",
+                      "offset": 0,
+                      "length": 12104
+                    }
+                  ]
+                },
+                {
+                  "name": "Core Frames",
+                  "value": 0,
+                  "unit": "frames",
+                  "offset": 0,
+                  "length": 12104
+                },
+                {
+                  "name": "Extension Substream Frames",
+                  "value": 3,
+                  "unit": "frames",
+                  "offset": 0,
+                  "length": 12104
+                },
+                {
+                  "name": "Core Sample Rate",
+                  "value": 48000,
+                  "unit": "Hz",
+                  "offset": 0,
+                  "length": 12104
+                },
+                {
+                  "name": "Frames with Dynamic Range Coefficients",
+                  "value": 0,
+                  "unit": "frames",
+                  "offset": 0,
+                  "length": 12104
+                },
+                {
+                  "name": "Failed Frame Checksums",
+                  "value": 0,
+                  "unit": "frames",
+                  "offset": 0,
+                  "length": 12104
+                },
+                {
+                  "name": "Coding Components",
+                  "value": "XLL (StreamConstruction 17)",
+                  "offset": 0,
+                  "length": 12104
+                },
+                {
+                  "name": "Lossless Channel Sets",
+                  "value": 1,
+                  "unit": "channel sets",
+                  "offset": 0,
+                  "length": 12104
+                },
+                {
+                  "name": "Lossless Channels",
+                  "value": 3,
+                  "unit": "channels",
+                  "offset": 0,
+                  "length": 12104
+                },
+                {
+                  "name": "Lossless Sample Rate",
+                  "value": 48000,
+                  "unit": "Hz",
+                  "offset": 0,
+                  "length": 12104
+                },
+                {
+                  "name": "Lossless Source PCM Resolution",
+                  "value": 24,
+                  "unit": "bits",
+                  "offset": 0,
+                  "length": 12104
+                },
+                {
+                  "name": "Lossless Storage Bit Width",
+                  "value": 24,
+                  "unit": "bits",
+                  "offset": 0,
+                  "length": 12104
+                },
+                {
+                  "name": "Audio Assets",
+                  "value": 1,
+                  "unit": "assets",
+                  "offset": 0,
+                  "length": 12104
+                },
+                {
+                  "name": "HasExtensionSubstream",
+                  "value": true,
+                  "offset": 0,
+                  "length": 12104
+                },
+                {
+                  "name": "IsLossless",
+                  "value": true,
+                  "offset": 0,
+                  "length": 12104
+                },
+                {
+                  "name": "HasDtsX",
+                  "value": false,
+                  "offset": 0,
+                  "length": 12104
+                },
+                {
+                  "name": "HasDtsXImax",
+                  "value": false,
+                  "offset": 0,
+                  "length": 12104
+                },
+                {
+                  "name": "Profile",
+                  "value": "DTS-HD Master Audio",
+                  "offset": 0,
+                  "length": 12104,
+                  "children": [
+                    {
+                      "name": "Evidence",
+                      "value": "the first asset of the extension substream has the lossless component (XLL, mask 0x200)",
+                      "offset": 0,
+                      "length": 12104
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Frame",
+              "kind": "Frame",
+              "value": "4,084 bytes, 1 extension substream",
+              "offset": 0,
+              "length": 4084,
+              "children": [
+                {
+                  "name": "Extension Substream",
+                  "value": 4084,
+                  "unit": "bytes",
+                  "offset": 0,
+                  "length": 4084,
+                  "children": [
+                    {
+                      "name": "Sync Word",
+                      "value": 1683496997,
+                      "offset": 0,
+                      "length": 4
+                    },
+                    {
+                      "name": "User Defined Bits",
+                      "value": 0,
+                      "offset": 4,
+                      "length": 1
+                    },
+                    {
+                      "name": "Extension Substream Index",
+                      "value": 0,
+                      "offset": 5,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "HasLongHeader",
+                      "value": true,
+                      "offset": 5,
+                      "length": 1,
+                      "bitOffset": 2,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Header Size",
+                      "value": 28,
+                      "unit": "bytes",
+                      "offset": 5,
+                      "length": 2,
+                      "bitOffset": 3,
+                      "bitLength": 12
+                    },
+                    {
+                      "name": "Substream Size",
+                      "value": 4084,
+                      "unit": "bytes",
+                      "offset": 6,
+                      "length": 4,
+                      "bitOffset": 7,
+                      "bitLength": 20
+                    },
+                    {
+                      "name": "HasStaticFields",
+                      "value": true,
+                      "offset": 9,
+                      "length": 1,
+                      "bitOffset": 3,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Reference Clock Code",
+                      "value": 48000,
+                      "unit": "Hz",
+                      "offset": 9,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Frame Duration",
+                      "value": 512,
+                      "unit": "reference clock cycles",
+                      "offset": 9,
+                      "length": 2,
+                      "bitOffset": 6,
+                      "bitLength": 3
+                    },
+                    {
+                      "name": "HasTimeStamp",
+                      "value": false,
+                      "offset": 10,
+                      "length": 1,
+                      "bitOffset": 1,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Audio Presentations",
+                      "value": 1,
+                      "unit": "presentations",
+                      "offset": 10,
+                      "length": 1,
+                      "bitOffset": 2,
+                      "bitLength": 3
+                    },
+                    {
+                      "name": "Audio Assets",
+                      "value": 1,
+                      "unit": "assets",
+                      "offset": 10,
+                      "length": 1,
+                      "bitOffset": 5,
+                      "bitLength": 3
+                    },
+                    {
+                      "name": "Active Extension Substream Masks",
+                      "offset": 11,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 1,
+                      "children": [
+                        {
+                          "name": "Presentation 1",
+                          "value": 1,
+                          "offset": 11,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 1
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Active Asset Masks",
+                      "offset": 11,
+                      "length": 2,
+                      "bitOffset": 1,
+                      "bitLength": 8,
+                      "children": [
+                        {
+                          "name": "Presentation 1, Substream 0",
+                          "value": 1,
+                          "offset": 11,
+                          "length": 2,
+                          "bitOffset": 1,
+                          "bitLength": 8
+                        }
+                      ]
+                    },
+                    {
+                      "name": "HasMixMetadata",
+                      "value": false,
+                      "offset": 12,
+                      "length": 1,
+                      "bitOffset": 1,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Asset Sizes",
+                      "offset": 12,
+                      "length": 3,
+                      "bitOffset": 2,
+                      "bitLength": 20,
+                      "children": [
+                        {
+                          "name": "Asset 1",
+                          "value": 4056,
+                          "unit": "bytes",
+                          "offset": 12,
+                          "length": 3,
+                          "bitOffset": 2,
+                          "bitLength": 20
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Asset Descriptor 1",
+                      "value": 10,
+                      "unit": "bytes",
+                      "offset": 14,
+                      "length": 11,
+                      "bitOffset": 6,
+                      "bitLength": 80,
+                      "children": [
+                        {
+                          "name": "Descriptor Size",
+                          "value": 10,
+                          "unit": "bytes",
+                          "offset": 14,
+                          "length": 2,
+                          "bitOffset": 6,
+                          "bitLength": 9
+                        },
+                        {
+                          "name": "Asset Index",
+                          "value": 0,
+                          "offset": 15,
+                          "length": 2,
+                          "bitOffset": 7,
+                          "bitLength": 3
+                        },
+                        {
+                          "name": "HasAssetType",
+                          "value": false,
+                          "offset": 16,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "HasLanguage",
+                          "value": false,
+                          "offset": 16,
+                          "length": 1,
+                          "bitOffset": 3,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "HasInfoText",
+                          "value": false,
+                          "offset": 16,
+                          "length": 1,
+                          "bitOffset": 4,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "Bit Resolution",
+                          "value": 24,
+                          "unit": "bits",
+                          "offset": 16,
+                          "length": 2,
+                          "bitOffset": 5,
+                          "bitLength": 5
+                        },
+                        {
+                          "name": "Maximum Sample Rate",
+                          "value": 48000,
+                          "unit": "Hz",
+                          "offset": 17,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 4
+                        },
+                        {
+                          "name": "Total Channels",
+                          "value": 3,
+                          "unit": "channels",
+                          "offset": 17,
+                          "length": 2,
+                          "bitOffset": 6,
+                          "bitLength": 8
+                        },
+                        {
+                          "name": "IsOneToOneSpeakerMap",
+                          "value": true,
+                          "offset": 18,
+                          "length": 1,
+                          "bitOffset": 6,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "HasEmbeddedStereo",
+                          "value": false,
+                          "offset": 18,
+                          "length": 1,
+                          "bitOffset": 7,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "HasSpeakerMask",
+                          "value": true,
+                          "offset": 19,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "Speaker Mask Bits",
+                          "value": 4,
+                          "unit": "bits",
+                          "offset": 19,
+                          "length": 1,
+                          "bitOffset": 1,
+                          "bitLength": 2
+                        },
+                        {
+                          "name": "Speaker Activity Mask",
+                          "value": 3,
+                          "offset": 19,
+                          "length": 1,
+                          "bitOffset": 3,
+                          "bitLength": 4
+                        },
+                        {
+                          "name": "Speaker Remapping Sets",
+                          "value": 0,
+                          "offset": 19,
+                          "length": 2,
+                          "bitOffset": 7,
+                          "bitLength": 3
+                        },
+                        {
+                          "name": "HasDynamicRange",
+                          "value": false,
+                          "offset": 20,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "HasDialogueNormalization",
+                          "value": false,
+                          "offset": 20,
+                          "length": 1,
+                          "bitOffset": 3,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "Coding Mode",
+                          "value": "1 (lossless without a core)",
+                          "offset": 20,
+                          "length": 1,
+                          "bitOffset": 4,
+                          "bitLength": 2
+                        },
+                        {
+                          "name": "XLL Size",
+                          "value": 4056,
+                          "unit": "bytes",
+                          "offset": 20,
+                          "length": 4,
+                          "bitOffset": 6,
+                          "bitLength": 20
+                        },
+                        {
+                          "name": "HasXllSync",
+                          "value": false,
+                          "offset": 23,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "DTS-HD Stream ID",
+                          "value": 0,
+                          "offset": 23,
+                          "length": 1,
+                          "bitOffset": 3,
+                          "bitLength": 3
+                        },
+                        {
+                          "name": "IsDecodedInSecondaryDecoder",
+                          "value": false,
+                          "offset": 23,
+                          "length": 1,
+                          "bitOffset": 6,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "HasDynamicRangeRevision2",
+                          "value": false,
+                          "offset": 23,
+                          "length": 1,
+                          "bitOffset": 7,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "Reserved",
+                          "value": 6,
+                          "unit": "bits",
+                          "offset": 24,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 6
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Backward Compatible Cores",
+                      "offset": 24,
+                      "length": 1,
+                      "bitOffset": 6,
+                      "bitLength": 1,
+                      "children": [
+                        {
+                          "name": "HasBackwardCompatibleCore 1",
+                          "value": false,
+                          "offset": 24,
+                          "length": 1,
+                          "bitOffset": 6,
+                          "bitLength": 1
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Reserved",
+                      "value": 9,
+                      "unit": "bits",
+                      "offset": 24,
+                      "length": 2,
+                      "bitOffset": 7,
+                      "bitLength": 9
+                    },
+                    {
+                      "name": "Header CRC",
+                      "value": 33579,
+                      "offset": 26,
+                      "length": 2,
+                      "children": [
+                        {
+                          "name": "Check",
+                          "value": "verified",
+                          "offset": 26,
+                          "length": 2
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Asset 1 Data",
+                      "value": 4056,
+                      "unit": "bytes",
+                      "offset": 28,
+                      "length": 4056,
+                      "children": [
+                        {
+                          "name": "XLL",
+                          "value": 4056,
+                          "unit": "bytes",
+                          "offset": 28,
+                          "length": 4056,
+                          "children": [
+                            {
+                              "name": "Sync Word",
+                              "value": 1101174087,
+                              "offset": 28,
+                              "length": 4,
+                              "children": [
+                                {
+                                  "name": "Check",
+                                  "value": "present",
+                                  "offset": 28,
+                                  "length": 4
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Version",
+                              "value": 1,
+                              "offset": 32,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 4
+                            },
+                            {
+                              "name": "Header Size",
+                              "value": 15,
+                              "unit": "bytes",
+                              "offset": 32,
+                              "length": 2,
+                              "bitOffset": 4,
+                              "bitLength": 8
+                            },
+                            {
+                              "name": "Frame Size Bits",
+                              "value": 24,
+                              "unit": "bits",
+                              "offset": 33,
+                              "length": 2,
+                              "bitOffset": 4,
+                              "bitLength": 5
+                            },
+                            {
+                              "name": "Frame Size",
+                              "value": 4056,
+                              "unit": "bytes",
+                              "offset": 34,
+                              "length": 4,
+                              "bitOffset": 1,
+                              "bitLength": 24
+                            },
+                            {
+                              "name": "Channel Sets",
+                              "value": 1,
+                              "unit": "channel sets",
+                              "offset": 37,
+                              "length": 1,
+                              "bitOffset": 1,
+                              "bitLength": 4
+                            },
+                            {
+                              "name": "Segments",
+                              "value": 2,
+                              "unit": "segments",
+                              "offset": 37,
+                              "length": 2,
+                              "bitOffset": 5,
+                              "bitLength": 4
+                            },
+                            {
+                              "name": "Samples per Segment",
+                              "value": 256,
+                              "unit": "samples",
+                              "offset": 38,
+                              "length": 1,
+                              "bitOffset": 1,
+                              "bitLength": 4
+                            },
+                            {
+                              "name": "Segment Size Bits",
+                              "value": 12,
+                              "unit": "bits",
+                              "offset": 38,
+                              "length": 2,
+                              "bitOffset": 5,
+                              "bitLength": 5
+                            },
+                            {
+                              "name": "Band Data CRC",
+                              "value": "0 (none)",
+                              "offset": 39,
+                              "length": 1,
+                              "bitOffset": 2,
+                              "bitLength": 2
+                            },
+                            {
+                              "name": "HasScalableLsbs",
+                              "value": false,
+                              "offset": 39,
+                              "length": 1,
+                              "bitOffset": 4,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Channel Mask Bits",
+                              "value": 8,
+                              "unit": "bits",
+                              "offset": 39,
+                              "length": 2,
+                              "bitOffset": 5,
+                              "bitLength": 5
+                            },
+                            {
+                              "name": "Reserved",
+                              "value": 6,
+                              "unit": "bits",
+                              "offset": 40,
+                              "length": 1,
+                              "bitOffset": 2,
+                              "bitLength": 6
+                            },
+                            {
+                              "name": "Header CRC",
+                              "value": 25385,
+                              "offset": 41,
+                              "length": 2,
+                              "children": [
+                                {
+                                  "name": "Check",
+                                  "value": "verified",
+                                  "offset": 41,
+                                  "length": 2
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Channel Set 1",
+                              "value": 28,
+                              "unit": "bytes",
+                              "offset": 43,
+                              "length": 28,
+                              "children": [
+                                {
+                                  "name": "Header Size",
+                                  "value": 28,
+                                  "unit": "bytes",
+                                  "offset": 43,
+                                  "length": 2,
+                                  "bitOffset": 0,
+                                  "bitLength": 10
+                                },
+                                {
+                                  "name": "Channels",
+                                  "value": 3,
+                                  "unit": "channels",
+                                  "offset": 44,
+                                  "length": 1,
+                                  "bitOffset": 2,
+                                  "bitLength": 4
+                                },
+                                {
+                                  "name": "Residual Channel Encoding",
+                                  "value": 7,
+                                  "offset": 44,
+                                  "length": 2,
+                                  "bitOffset": 6,
+                                  "bitLength": 3
+                                },
+                                {
+                                  "name": "Source PCM Resolution",
+                                  "value": 24,
+                                  "unit": "bits",
+                                  "offset": 45,
+                                  "length": 1,
+                                  "bitOffset": 1,
+                                  "bitLength": 5
+                                },
+                                {
+                                  "name": "Storage Bit Width",
+                                  "value": 24,
+                                  "unit": "bits",
+                                  "offset": 45,
+                                  "length": 2,
+                                  "bitOffset": 6,
+                                  "bitLength": 5
+                                },
+                                {
+                                  "name": "Sampling Frequency",
+                                  "value": 48000,
+                                  "unit": "Hz",
+                                  "offset": 46,
+                                  "length": 1,
+                                  "bitOffset": 3,
+                                  "bitLength": 4
+                                },
+                                {
+                                  "name": "Sampling Frequency Interpolation",
+                                  "value": 1,
+                                  "offset": 46,
+                                  "length": 2,
+                                  "bitOffset": 7,
+                                  "bitLength": 2
+                                },
+                                {
+                                  "name": "Replacement Set",
+                                  "value": "0 (not a member of a replacement set)",
+                                  "offset": 47,
+                                  "length": 1,
+                                  "bitOffset": 1,
+                                  "bitLength": 2
+                                },
+                                {
+                                  "name": "IsPrimaryChannelSet",
+                                  "value": true,
+                                  "offset": 47,
+                                  "length": 1,
+                                  "bitOffset": 3,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "HasDownmixCoefficients",
+                                  "value": false,
+                                  "offset": 47,
+                                  "length": 1,
+                                  "bitOffset": 4,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "IsHierarchicalChannelSet",
+                                  "value": true,
+                                  "offset": 47,
+                                  "length": 1,
+                                  "bitOffset": 5,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "HasChannelMask",
+                                  "value": true,
+                                  "offset": 47,
+                                  "length": 1,
+                                  "bitOffset": 6,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Channel Mask",
+                                  "value": 7,
+                                  "offset": 47,
+                                  "length": 2,
+                                  "bitOffset": 7,
+                                  "bitLength": 8,
+                                  "children": [
+                                    {
+                                      "name": "Speakers",
+                                      "value": "front center, front left, front right",
+                                      "offset": 47,
+                                      "length": 2,
+                                      "bitOffset": 7,
+                                      "bitLength": 8
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Band Parameters",
+                                  "offset": 48,
+                                  "length": 21,
+                                  "bitOffset": 7,
+                                  "bitLength": 157,
+                                  "children": [
+                                    {
+                                      "name": "HasPairwiseDecorrelation",
+                                      "value": false,
+                                      "offset": 48,
+                                      "length": 1,
+                                      "bitOffset": 7,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Adaptive Predictor Order",
+                                      "offset": 49,
+                                      "length": 2,
+                                      "bitOffset": 0,
+                                      "bitLength": 12,
+                                      "children": [
+                                        {
+                                          "name": "Channel 1",
+                                          "value": 1,
+                                          "offset": 49,
+                                          "length": 1,
+                                          "bitOffset": 0,
+                                          "bitLength": 4
+                                        },
+                                        {
+                                          "name": "Channel 2",
+                                          "value": 2,
+                                          "offset": 49,
+                                          "length": 1,
+                                          "bitOffset": 4,
+                                          "bitLength": 4
+                                        },
+                                        {
+                                          "name": "Channel 3",
+                                          "value": 15,
+                                          "offset": 50,
+                                          "length": 1,
+                                          "bitOffset": 0,
+                                          "bitLength": 4
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "name": "Reflection Coefficient Indexes",
+                                      "offset": 50,
+                                      "length": 19,
+                                      "bitOffset": 4,
+                                      "bitLength": 144,
+                                      "children": [
+                                        {
+                                          "name": "Channel 1",
+                                          "offset": 50,
+                                          "length": 2,
+                                          "bitOffset": 4,
+                                          "bitLength": 8,
+                                          "children": [
+                                            {
+                                              "name": "Index 1",
+                                              "value": 100,
+                                              "offset": 50,
+                                              "length": 2,
+                                              "bitOffset": 4,
+                                              "bitLength": 8
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "name": "Channel 2",
+                                          "offset": 51,
+                                          "length": 3,
+                                          "bitOffset": 4,
+                                          "bitLength": 16,
+                                          "children": [
+                                            {
+                                              "name": "Index 1",
+                                              "value": 110,
+                                              "offset": 51,
+                                              "length": 2,
+                                              "bitOffset": 4,
+                                              "bitLength": 8
+                                            },
+                                            {
+                                              "name": "Index 2",
+                                              "value": -90,
+                                              "offset": 52,
+                                              "length": 2,
+                                              "bitOffset": 4,
+                                              "bitLength": 8
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "name": "Channel 3",
+                                          "offset": 53,
+                                          "length": 16,
+                                          "bitOffset": 4,
+                                          "bitLength": 120,
+                                          "children": [
+                                            {
+                                              "name": "Index 1",
+                                              "value": 100,
+                                              "offset": 53,
+                                              "length": 2,
+                                              "bitOffset": 4,
+                                              "bitLength": 8
+                                            },
+                                            {
+                                              "name": "Index 2",
+                                              "value": -60,
+                                              "offset": 54,
+                                              "length": 2,
+                                              "bitOffset": 4,
+                                              "bitLength": 8
+                                            },
+                                            {
+                                              "name": "Index 3",
+                                              "value": 40,
+                                              "offset": 55,
+                                              "length": 2,
+                                              "bitOffset": 4,
+                                              "bitLength": 8
+                                            },
+                                            {
+                                              "name": "Index 4",
+                                              "value": -25,
+                                              "offset": 56,
+                                              "length": 2,
+                                              "bitOffset": 4,
+                                              "bitLength": 8
+                                            },
+                                            {
+                                              "name": "Index 5",
+                                              "value": 18,
+                                              "offset": 57,
+                                              "length": 2,
+                                              "bitOffset": 4,
+                                              "bitLength": 8
+                                            },
+                                            {
+                                              "name": "Index 6",
+                                              "value": -12,
+                                              "offset": 58,
+                                              "length": 2,
+                                              "bitOffset": 4,
+                                              "bitLength": 8
+                                            },
+                                            {
+                                              "name": "Index 7",
+                                              "value": 9,
+                                              "offset": 59,
+                                              "length": 2,
+                                              "bitOffset": 4,
+                                              "bitLength": 8
+                                            },
+                                            {
+                                              "name": "Index 8",
+                                              "value": -7,
+                                              "offset": 60,
+                                              "length": 2,
+                                              "bitOffset": 4,
+                                              "bitLength": 8
+                                            },
+                                            {
+                                              "name": "Index 9",
+                                              "value": 5,
+                                              "offset": 61,
+                                              "length": 2,
+                                              "bitOffset": 4,
+                                              "bitLength": 8
+                                            },
+                                            {
+                                              "name": "Index 10",
+                                              "value": -4,
+                                              "offset": 62,
+                                              "length": 2,
+                                              "bitOffset": 4,
+                                              "bitLength": 8
+                                            },
+                                            {
+                                              "name": "Index 11",
+                                              "value": 3,
+                                              "offset": 63,
+                                              "length": 2,
+                                              "bitOffset": 4,
+                                              "bitLength": 8
+                                            },
+                                            {
+                                              "name": "Index 12",
+                                              "value": -2,
+                                              "offset": 64,
+                                              "length": 2,
+                                              "bitOffset": 4,
+                                              "bitLength": 8
+                                            },
+                                            {
+                                              "name": "Index 13",
+                                              "value": 2,
+                                              "offset": 65,
+                                              "length": 2,
+                                              "bitOffset": 4,
+                                              "bitLength": 8
+                                            },
+                                            {
+                                              "name": "Index 14",
+                                              "value": -1,
+                                              "offset": 66,
+                                              "length": 2,
+                                              "bitOffset": 4,
+                                              "bitLength": 8
+                                            },
+                                            {
+                                              "name": "Index 15",
+                                              "value": 1,
+                                              "offset": 67,
+                                              "length": 2,
+                                              "bitOffset": 4,
+                                              "bitLength": 8
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Reserved",
+                                  "value": 4,
+                                  "unit": "bits",
+                                  "offset": 68,
+                                  "length": 1,
+                                  "bitOffset": 4,
+                                  "bitLength": 4
+                                },
+                                {
+                                  "name": "Header CRC",
+                                  "value": 11188,
+                                  "offset": 69,
+                                  "length": 2,
+                                  "children": [
+                                    {
+                                      "name": "Check",
+                                      "value": "verified",
+                                      "offset": 69,
+                                      "length": 2
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Navigation Index",
+                              "value": 4005,
+                              "unit": "bytes",
+                              "offset": 71,
+                              "length": 5,
+                              "children": [
+                                {
+                                  "name": "Band Data Sizes",
+                                  "value": 2,
+                                  "unit": "sizes",
+                                  "offset": 71,
+                                  "length": 3
+                                },
+                                {
+                                  "name": "CRC",
+                                  "value": 52377,
+                                  "offset": 74,
+                                  "length": 2,
+                                  "children": [
+                                    {
+                                      "name": "Check",
+                                      "value": "verified",
+                                      "offset": 74,
+                                      "length": 2
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Band Data",
+                              "value": 4005,
+                              "unit": "bytes",
+                              "offset": 76,
+                              "length": 4005
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Frame",
+              "kind": "Frame",
+              "value": "4,012 bytes, 1 extension substream",
+              "offset": 4084,
+              "length": 4012,
+              "children": [
+                {
+                  "name": "Extension Substream",
+                  "value": 4012,
+                  "unit": "bytes",
+                  "offset": 4084,
+                  "length": 4012,
+                  "children": [
+                    {
+                      "name": "Sync Word",
+                      "value": 1683496997,
+                      "offset": 4084,
+                      "length": 4
+                    },
+                    {
+                      "name": "User Defined Bits",
+                      "value": 0,
+                      "offset": 4088,
+                      "length": 1
+                    },
+                    {
+                      "name": "Extension Substream Index",
+                      "value": 0,
+                      "offset": 4089,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "HasLongHeader",
+                      "value": true,
+                      "offset": 4089,
+                      "length": 1,
+                      "bitOffset": 2,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Header Size",
+                      "value": 28,
+                      "unit": "bytes",
+                      "offset": 4089,
+                      "length": 2,
+                      "bitOffset": 3,
+                      "bitLength": 12
+                    },
+                    {
+                      "name": "Substream Size",
+                      "value": 4012,
+                      "unit": "bytes",
+                      "offset": 4090,
+                      "length": 4,
+                      "bitOffset": 7,
+                      "bitLength": 20
+                    },
+                    {
+                      "name": "HasStaticFields",
+                      "value": true,
+                      "offset": 4093,
+                      "length": 1,
+                      "bitOffset": 3,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Reference Clock Code",
+                      "value": 48000,
+                      "unit": "Hz",
+                      "offset": 4093,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Frame Duration",
+                      "value": 512,
+                      "unit": "reference clock cycles",
+                      "offset": 4093,
+                      "length": 2,
+                      "bitOffset": 6,
+                      "bitLength": 3
+                    },
+                    {
+                      "name": "HasTimeStamp",
+                      "value": false,
+                      "offset": 4094,
+                      "length": 1,
+                      "bitOffset": 1,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Audio Presentations",
+                      "value": 1,
+                      "unit": "presentations",
+                      "offset": 4094,
+                      "length": 1,
+                      "bitOffset": 2,
+                      "bitLength": 3
+                    },
+                    {
+                      "name": "Audio Assets",
+                      "value": 1,
+                      "unit": "assets",
+                      "offset": 4094,
+                      "length": 1,
+                      "bitOffset": 5,
+                      "bitLength": 3
+                    },
+                    {
+                      "name": "Active Extension Substream Masks",
+                      "offset": 4095,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 1,
+                      "children": [
+                        {
+                          "name": "Presentation 1",
+                          "value": 1,
+                          "offset": 4095,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 1
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Active Asset Masks",
+                      "offset": 4095,
+                      "length": 2,
+                      "bitOffset": 1,
+                      "bitLength": 8,
+                      "children": [
+                        {
+                          "name": "Presentation 1, Substream 0",
+                          "value": 1,
+                          "offset": 4095,
+                          "length": 2,
+                          "bitOffset": 1,
+                          "bitLength": 8
+                        }
+                      ]
+                    },
+                    {
+                      "name": "HasMixMetadata",
+                      "value": false,
+                      "offset": 4096,
+                      "length": 1,
+                      "bitOffset": 1,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Asset Sizes",
+                      "offset": 4096,
+                      "length": 3,
+                      "bitOffset": 2,
+                      "bitLength": 20,
+                      "children": [
+                        {
+                          "name": "Asset 1",
+                          "value": 3984,
+                          "unit": "bytes",
+                          "offset": 4096,
+                          "length": 3,
+                          "bitOffset": 2,
+                          "bitLength": 20
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Asset Descriptor 1",
+                      "value": 10,
+                      "unit": "bytes",
+                      "offset": 4098,
+                      "length": 11,
+                      "bitOffset": 6,
+                      "bitLength": 80,
+                      "children": [
+                        {
+                          "name": "Descriptor Size",
+                          "value": 10,
+                          "unit": "bytes",
+                          "offset": 4098,
+                          "length": 2,
+                          "bitOffset": 6,
+                          "bitLength": 9
+                        },
+                        {
+                          "name": "Asset Index",
+                          "value": 0,
+                          "offset": 4099,
+                          "length": 2,
+                          "bitOffset": 7,
+                          "bitLength": 3
+                        },
+                        {
+                          "name": "HasAssetType",
+                          "value": false,
+                          "offset": 4100,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "HasLanguage",
+                          "value": false,
+                          "offset": 4100,
+                          "length": 1,
+                          "bitOffset": 3,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "HasInfoText",
+                          "value": false,
+                          "offset": 4100,
+                          "length": 1,
+                          "bitOffset": 4,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "Bit Resolution",
+                          "value": 24,
+                          "unit": "bits",
+                          "offset": 4100,
+                          "length": 2,
+                          "bitOffset": 5,
+                          "bitLength": 5
+                        },
+                        {
+                          "name": "Maximum Sample Rate",
+                          "value": 48000,
+                          "unit": "Hz",
+                          "offset": 4101,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 4
+                        },
+                        {
+                          "name": "Total Channels",
+                          "value": 3,
+                          "unit": "channels",
+                          "offset": 4101,
+                          "length": 2,
+                          "bitOffset": 6,
+                          "bitLength": 8
+                        },
+                        {
+                          "name": "IsOneToOneSpeakerMap",
+                          "value": true,
+                          "offset": 4102,
+                          "length": 1,
+                          "bitOffset": 6,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "HasEmbeddedStereo",
+                          "value": false,
+                          "offset": 4102,
+                          "length": 1,
+                          "bitOffset": 7,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "HasSpeakerMask",
+                          "value": true,
+                          "offset": 4103,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "Speaker Mask Bits",
+                          "value": 4,
+                          "unit": "bits",
+                          "offset": 4103,
+                          "length": 1,
+                          "bitOffset": 1,
+                          "bitLength": 2
+                        },
+                        {
+                          "name": "Speaker Activity Mask",
+                          "value": 3,
+                          "offset": 4103,
+                          "length": 1,
+                          "bitOffset": 3,
+                          "bitLength": 4
+                        },
+                        {
+                          "name": "Speaker Remapping Sets",
+                          "value": 0,
+                          "offset": 4103,
+                          "length": 2,
+                          "bitOffset": 7,
+                          "bitLength": 3
+                        },
+                        {
+                          "name": "HasDynamicRange",
+                          "value": false,
+                          "offset": 4104,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "HasDialogueNormalization",
+                          "value": false,
+                          "offset": 4104,
+                          "length": 1,
+                          "bitOffset": 3,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "Coding Mode",
+                          "value": "1 (lossless without a core)",
+                          "offset": 4104,
+                          "length": 1,
+                          "bitOffset": 4,
+                          "bitLength": 2
+                        },
+                        {
+                          "name": "XLL Size",
+                          "value": 3984,
+                          "unit": "bytes",
+                          "offset": 4104,
+                          "length": 4,
+                          "bitOffset": 6,
+                          "bitLength": 20
+                        },
+                        {
+                          "name": "HasXllSync",
+                          "value": false,
+                          "offset": 4107,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "DTS-HD Stream ID",
+                          "value": 0,
+                          "offset": 4107,
+                          "length": 1,
+                          "bitOffset": 3,
+                          "bitLength": 3
+                        },
+                        {
+                          "name": "IsDecodedInSecondaryDecoder",
+                          "value": false,
+                          "offset": 4107,
+                          "length": 1,
+                          "bitOffset": 6,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "HasDynamicRangeRevision2",
+                          "value": false,
+                          "offset": 4107,
+                          "length": 1,
+                          "bitOffset": 7,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "Reserved",
+                          "value": 6,
+                          "unit": "bits",
+                          "offset": 4108,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 6
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Backward Compatible Cores",
+                      "offset": 4108,
+                      "length": 1,
+                      "bitOffset": 6,
+                      "bitLength": 1,
+                      "children": [
+                        {
+                          "name": "HasBackwardCompatibleCore 1",
+                          "value": false,
+                          "offset": 4108,
+                          "length": 1,
+                          "bitOffset": 6,
+                          "bitLength": 1
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Reserved",
+                      "value": 9,
+                      "unit": "bits",
+                      "offset": 4108,
+                      "length": 2,
+                      "bitOffset": 7,
+                      "bitLength": 9
+                    },
+                    {
+                      "name": "Header CRC",
+                      "value": 47243,
+                      "offset": 4110,
+                      "length": 2,
+                      "children": [
+                        {
+                          "name": "Check",
+                          "value": "verified",
+                          "offset": 4110,
+                          "length": 2
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Asset 1 Data",
+                      "value": 3984,
+                      "unit": "bytes",
+                      "offset": 4112,
+                      "length": 3984,
+                      "children": [
+                        {
+                          "name": "XLL",
+                          "value": 3984,
+                          "unit": "bytes",
+                          "offset": 4112,
+                          "length": 3984,
+                          "children": [
+                            {
+                              "name": "Sync Word",
+                              "value": 1101174087,
+                              "offset": 4112,
+                              "length": 4,
+                              "children": [
+                                {
+                                  "name": "Check",
+                                  "value": "present",
+                                  "offset": 4112,
+                                  "length": 4
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Version",
+                              "value": 1,
+                              "offset": 4116,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 4
+                            },
+                            {
+                              "name": "Header Size",
+                              "value": 15,
+                              "unit": "bytes",
+                              "offset": 4116,
+                              "length": 2,
+                              "bitOffset": 4,
+                              "bitLength": 8
+                            },
+                            {
+                              "name": "Frame Size Bits",
+                              "value": 24,
+                              "unit": "bits",
+                              "offset": 4117,
+                              "length": 2,
+                              "bitOffset": 4,
+                              "bitLength": 5
+                            },
+                            {
+                              "name": "Frame Size",
+                              "value": 3984,
+                              "unit": "bytes",
+                              "offset": 4118,
+                              "length": 4,
+                              "bitOffset": 1,
+                              "bitLength": 24
+                            },
+                            {
+                              "name": "Channel Sets",
+                              "value": 1,
+                              "unit": "channel sets",
+                              "offset": 4121,
+                              "length": 1,
+                              "bitOffset": 1,
+                              "bitLength": 4
+                            },
+                            {
+                              "name": "Segments",
+                              "value": 2,
+                              "unit": "segments",
+                              "offset": 4121,
+                              "length": 2,
+                              "bitOffset": 5,
+                              "bitLength": 4
+                            },
+                            {
+                              "name": "Samples per Segment",
+                              "value": 256,
+                              "unit": "samples",
+                              "offset": 4122,
+                              "length": 1,
+                              "bitOffset": 1,
+                              "bitLength": 4
+                            },
+                            {
+                              "name": "Segment Size Bits",
+                              "value": 12,
+                              "unit": "bits",
+                              "offset": 4122,
+                              "length": 2,
+                              "bitOffset": 5,
+                              "bitLength": 5
+                            },
+                            {
+                              "name": "Band Data CRC",
+                              "value": "0 (none)",
+                              "offset": 4123,
+                              "length": 1,
+                              "bitOffset": 2,
+                              "bitLength": 2
+                            },
+                            {
+                              "name": "HasScalableLsbs",
+                              "value": false,
+                              "offset": 4123,
+                              "length": 1,
+                              "bitOffset": 4,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Channel Mask Bits",
+                              "value": 8,
+                              "unit": "bits",
+                              "offset": 4123,
+                              "length": 2,
+                              "bitOffset": 5,
+                              "bitLength": 5
+                            },
+                            {
+                              "name": "Reserved",
+                              "value": 6,
+                              "unit": "bits",
+                              "offset": 4124,
+                              "length": 1,
+                              "bitOffset": 2,
+                              "bitLength": 6
+                            },
+                            {
+                              "name": "Header CRC",
+                              "value": 57526,
+                              "offset": 4125,
+                              "length": 2,
+                              "children": [
+                                {
+                                  "name": "Check",
+                                  "value": "verified",
+                                  "offset": 4125,
+                                  "length": 2
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Channel Set 1",
+                              "value": 28,
+                              "unit": "bytes",
+                              "offset": 4127,
+                              "length": 28,
+                              "children": [
+                                {
+                                  "name": "Header Size",
+                                  "value": 28,
+                                  "unit": "bytes",
+                                  "offset": 4127,
+                                  "length": 2,
+                                  "bitOffset": 0,
+                                  "bitLength": 10
+                                },
+                                {
+                                  "name": "Channels",
+                                  "value": 3,
+                                  "unit": "channels",
+                                  "offset": 4128,
+                                  "length": 1,
+                                  "bitOffset": 2,
+                                  "bitLength": 4
+                                },
+                                {
+                                  "name": "Residual Channel Encoding",
+                                  "value": 7,
+                                  "offset": 4128,
+                                  "length": 2,
+                                  "bitOffset": 6,
+                                  "bitLength": 3
+                                },
+                                {
+                                  "name": "Source PCM Resolution",
+                                  "value": 24,
+                                  "unit": "bits",
+                                  "offset": 4129,
+                                  "length": 1,
+                                  "bitOffset": 1,
+                                  "bitLength": 5
+                                },
+                                {
+                                  "name": "Storage Bit Width",
+                                  "value": 24,
+                                  "unit": "bits",
+                                  "offset": 4129,
+                                  "length": 2,
+                                  "bitOffset": 6,
+                                  "bitLength": 5
+                                },
+                                {
+                                  "name": "Sampling Frequency",
+                                  "value": 48000,
+                                  "unit": "Hz",
+                                  "offset": 4130,
+                                  "length": 1,
+                                  "bitOffset": 3,
+                                  "bitLength": 4
+                                },
+                                {
+                                  "name": "Sampling Frequency Interpolation",
+                                  "value": 1,
+                                  "offset": 4130,
+                                  "length": 2,
+                                  "bitOffset": 7,
+                                  "bitLength": 2
+                                },
+                                {
+                                  "name": "Replacement Set",
+                                  "value": "0 (not a member of a replacement set)",
+                                  "offset": 4131,
+                                  "length": 1,
+                                  "bitOffset": 1,
+                                  "bitLength": 2
+                                },
+                                {
+                                  "name": "IsPrimaryChannelSet",
+                                  "value": true,
+                                  "offset": 4131,
+                                  "length": 1,
+                                  "bitOffset": 3,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "HasDownmixCoefficients",
+                                  "value": false,
+                                  "offset": 4131,
+                                  "length": 1,
+                                  "bitOffset": 4,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "IsHierarchicalChannelSet",
+                                  "value": true,
+                                  "offset": 4131,
+                                  "length": 1,
+                                  "bitOffset": 5,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "HasChannelMask",
+                                  "value": true,
+                                  "offset": 4131,
+                                  "length": 1,
+                                  "bitOffset": 6,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Channel Mask",
+                                  "value": 7,
+                                  "offset": 4131,
+                                  "length": 2,
+                                  "bitOffset": 7,
+                                  "bitLength": 8,
+                                  "children": [
+                                    {
+                                      "name": "Speakers",
+                                      "value": "front center, front left, front right",
+                                      "offset": 4131,
+                                      "length": 2,
+                                      "bitOffset": 7,
+                                      "bitLength": 8
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Band Parameters",
+                                  "offset": 4132,
+                                  "length": 21,
+                                  "bitOffset": 7,
+                                  "bitLength": 157,
+                                  "children": [
+                                    {
+                                      "name": "HasPairwiseDecorrelation",
+                                      "value": false,
+                                      "offset": 4132,
+                                      "length": 1,
+                                      "bitOffset": 7,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Adaptive Predictor Order",
+                                      "offset": 4133,
+                                      "length": 2,
+                                      "bitOffset": 0,
+                                      "bitLength": 12,
+                                      "children": [
+                                        {
+                                          "name": "Channel 1",
+                                          "value": 1,
+                                          "offset": 4133,
+                                          "length": 1,
+                                          "bitOffset": 0,
+                                          "bitLength": 4
+                                        },
+                                        {
+                                          "name": "Channel 2",
+                                          "value": 2,
+                                          "offset": 4133,
+                                          "length": 1,
+                                          "bitOffset": 4,
+                                          "bitLength": 4
+                                        },
+                                        {
+                                          "name": "Channel 3",
+                                          "value": 15,
+                                          "offset": 4134,
+                                          "length": 1,
+                                          "bitOffset": 0,
+                                          "bitLength": 4
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "name": "Reflection Coefficient Indexes",
+                                      "offset": 4134,
+                                      "length": 19,
+                                      "bitOffset": 4,
+                                      "bitLength": 144,
+                                      "children": [
+                                        {
+                                          "name": "Channel 1",
+                                          "offset": 4134,
+                                          "length": 2,
+                                          "bitOffset": 4,
+                                          "bitLength": 8,
+                                          "children": [
+                                            {
+                                              "name": "Index 1",
+                                              "value": 100,
+                                              "offset": 4134,
+                                              "length": 2,
+                                              "bitOffset": 4,
+                                              "bitLength": 8
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "name": "Channel 2",
+                                          "offset": 4135,
+                                          "length": 3,
+                                          "bitOffset": 4,
+                                          "bitLength": 16,
+                                          "children": [
+                                            {
+                                              "name": "Index 1",
+                                              "value": 110,
+                                              "offset": 4135,
+                                              "length": 2,
+                                              "bitOffset": 4,
+                                              "bitLength": 8
+                                            },
+                                            {
+                                              "name": "Index 2",
+                                              "value": -90,
+                                              "offset": 4136,
+                                              "length": 2,
+                                              "bitOffset": 4,
+                                              "bitLength": 8
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "name": "Channel 3",
+                                          "offset": 4137,
+                                          "length": 16,
+                                          "bitOffset": 4,
+                                          "bitLength": 120,
+                                          "children": [
+                                            {
+                                              "name": "Index 1",
+                                              "value": 100,
+                                              "offset": 4137,
+                                              "length": 2,
+                                              "bitOffset": 4,
+                                              "bitLength": 8
+                                            },
+                                            {
+                                              "name": "Index 2",
+                                              "value": -60,
+                                              "offset": 4138,
+                                              "length": 2,
+                                              "bitOffset": 4,
+                                              "bitLength": 8
+                                            },
+                                            {
+                                              "name": "Index 3",
+                                              "value": 40,
+                                              "offset": 4139,
+                                              "length": 2,
+                                              "bitOffset": 4,
+                                              "bitLength": 8
+                                            },
+                                            {
+                                              "name": "Index 4",
+                                              "value": -25,
+                                              "offset": 4140,
+                                              "length": 2,
+                                              "bitOffset": 4,
+                                              "bitLength": 8
+                                            },
+                                            {
+                                              "name": "Index 5",
+                                              "value": 18,
+                                              "offset": 4141,
+                                              "length": 2,
+                                              "bitOffset": 4,
+                                              "bitLength": 8
+                                            },
+                                            {
+                                              "name": "Index 6",
+                                              "value": -12,
+                                              "offset": 4142,
+                                              "length": 2,
+                                              "bitOffset": 4,
+                                              "bitLength": 8
+                                            },
+                                            {
+                                              "name": "Index 7",
+                                              "value": 9,
+                                              "offset": 4143,
+                                              "length": 2,
+                                              "bitOffset": 4,
+                                              "bitLength": 8
+                                            },
+                                            {
+                                              "name": "Index 8",
+                                              "value": -7,
+                                              "offset": 4144,
+                                              "length": 2,
+                                              "bitOffset": 4,
+                                              "bitLength": 8
+                                            },
+                                            {
+                                              "name": "Index 9",
+                                              "value": 5,
+                                              "offset": 4145,
+                                              "length": 2,
+                                              "bitOffset": 4,
+                                              "bitLength": 8
+                                            },
+                                            {
+                                              "name": "Index 10",
+                                              "value": -4,
+                                              "offset": 4146,
+                                              "length": 2,
+                                              "bitOffset": 4,
+                                              "bitLength": 8
+                                            },
+                                            {
+                                              "name": "Index 11",
+                                              "value": 3,
+                                              "offset": 4147,
+                                              "length": 2,
+                                              "bitOffset": 4,
+                                              "bitLength": 8
+                                            },
+                                            {
+                                              "name": "Index 12",
+                                              "value": -2,
+                                              "offset": 4148,
+                                              "length": 2,
+                                              "bitOffset": 4,
+                                              "bitLength": 8
+                                            },
+                                            {
+                                              "name": "Index 13",
+                                              "value": 2,
+                                              "offset": 4149,
+                                              "length": 2,
+                                              "bitOffset": 4,
+                                              "bitLength": 8
+                                            },
+                                            {
+                                              "name": "Index 14",
+                                              "value": -1,
+                                              "offset": 4150,
+                                              "length": 2,
+                                              "bitOffset": 4,
+                                              "bitLength": 8
+                                            },
+                                            {
+                                              "name": "Index 15",
+                                              "value": 1,
+                                              "offset": 4151,
+                                              "length": 2,
+                                              "bitOffset": 4,
+                                              "bitLength": 8
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Reserved",
+                                  "value": 4,
+                                  "unit": "bits",
+                                  "offset": 4152,
+                                  "length": 1,
+                                  "bitOffset": 4,
+                                  "bitLength": 4
+                                },
+                                {
+                                  "name": "Header CRC",
+                                  "value": 11188,
+                                  "offset": 4153,
+                                  "length": 2,
+                                  "children": [
+                                    {
+                                      "name": "Check",
+                                      "value": "verified",
+                                      "offset": 4153,
+                                      "length": 2
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Navigation Index",
+                              "value": 3935,
+                              "unit": "bytes",
+                              "offset": 4155,
+                              "length": 5,
+                              "children": [
+                                {
+                                  "name": "Band Data Sizes",
+                                  "value": 2,
+                                  "unit": "sizes",
+                                  "offset": 4155,
+                                  "length": 3
+                                },
+                                {
+                                  "name": "CRC",
+                                  "value": 21757,
+                                  "offset": 4158,
+                                  "length": 2,
+                                  "children": [
+                                    {
+                                      "name": "Check",
+                                      "value": "verified",
+                                      "offset": 4158,
+                                      "length": 2
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Band Data",
+                              "value": 3935,
+                              "unit": "bytes",
+                              "offset": 4160,
+                              "length": 3935
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Frame",
+              "kind": "Frame",
+              "value": "4,008 bytes, 1 extension substream",
+              "offset": 8096,
+              "length": 4008,
+              "children": [
+                {
+                  "name": "Extension Substream",
+                  "value": 4008,
+                  "unit": "bytes",
+                  "offset": 8096,
+                  "length": 4008,
+                  "children": [
+                    {
+                      "name": "Sync Word",
+                      "value": 1683496997,
+                      "offset": 8096,
+                      "length": 4
+                    },
+                    {
+                      "name": "User Defined Bits",
+                      "value": 0,
+                      "offset": 8100,
+                      "length": 1
+                    },
+                    {
+                      "name": "Extension Substream Index",
+                      "value": 0,
+                      "offset": 8101,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "HasLongHeader",
+                      "value": true,
+                      "offset": 8101,
+                      "length": 1,
+                      "bitOffset": 2,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Header Size",
+                      "value": 28,
+                      "unit": "bytes",
+                      "offset": 8101,
+                      "length": 2,
+                      "bitOffset": 3,
+                      "bitLength": 12
+                    },
+                    {
+                      "name": "Substream Size",
+                      "value": 4008,
+                      "unit": "bytes",
+                      "offset": 8102,
+                      "length": 4,
+                      "bitOffset": 7,
+                      "bitLength": 20
+                    },
+                    {
+                      "name": "HasStaticFields",
+                      "value": true,
+                      "offset": 8105,
+                      "length": 1,
+                      "bitOffset": 3,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Reference Clock Code",
+                      "value": 48000,
+                      "unit": "Hz",
+                      "offset": 8105,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 2
+                    },
+                    {
+                      "name": "Frame Duration",
+                      "value": 512,
+                      "unit": "reference clock cycles",
+                      "offset": 8105,
+                      "length": 2,
+                      "bitOffset": 6,
+                      "bitLength": 3
+                    },
+                    {
+                      "name": "HasTimeStamp",
+                      "value": false,
+                      "offset": 8106,
+                      "length": 1,
+                      "bitOffset": 1,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Audio Presentations",
+                      "value": 1,
+                      "unit": "presentations",
+                      "offset": 8106,
+                      "length": 1,
+                      "bitOffset": 2,
+                      "bitLength": 3
+                    },
+                    {
+                      "name": "Audio Assets",
+                      "value": 1,
+                      "unit": "assets",
+                      "offset": 8106,
+                      "length": 1,
+                      "bitOffset": 5,
+                      "bitLength": 3
+                    },
+                    {
+                      "name": "Active Extension Substream Masks",
+                      "offset": 8107,
+                      "length": 1,
+                      "bitOffset": 0,
+                      "bitLength": 1,
+                      "children": [
+                        {
+                          "name": "Presentation 1",
+                          "value": 1,
+                          "offset": 8107,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 1
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Active Asset Masks",
+                      "offset": 8107,
+                      "length": 2,
+                      "bitOffset": 1,
+                      "bitLength": 8,
+                      "children": [
+                        {
+                          "name": "Presentation 1, Substream 0",
+                          "value": 1,
+                          "offset": 8107,
+                          "length": 2,
+                          "bitOffset": 1,
+                          "bitLength": 8
+                        }
+                      ]
+                    },
+                    {
+                      "name": "HasMixMetadata",
+                      "value": false,
+                      "offset": 8108,
+                      "length": 1,
+                      "bitOffset": 1,
+                      "bitLength": 1
+                    },
+                    {
+                      "name": "Asset Sizes",
+                      "offset": 8108,
+                      "length": 3,
+                      "bitOffset": 2,
+                      "bitLength": 20,
+                      "children": [
+                        {
+                          "name": "Asset 1",
+                          "value": 3980,
+                          "unit": "bytes",
+                          "offset": 8108,
+                          "length": 3,
+                          "bitOffset": 2,
+                          "bitLength": 20
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Asset Descriptor 1",
+                      "value": 10,
+                      "unit": "bytes",
+                      "offset": 8110,
+                      "length": 11,
+                      "bitOffset": 6,
+                      "bitLength": 80,
+                      "children": [
+                        {
+                          "name": "Descriptor Size",
+                          "value": 10,
+                          "unit": "bytes",
+                          "offset": 8110,
+                          "length": 2,
+                          "bitOffset": 6,
+                          "bitLength": 9
+                        },
+                        {
+                          "name": "Asset Index",
+                          "value": 0,
+                          "offset": 8111,
+                          "length": 2,
+                          "bitOffset": 7,
+                          "bitLength": 3
+                        },
+                        {
+                          "name": "HasAssetType",
+                          "value": false,
+                          "offset": 8112,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "HasLanguage",
+                          "value": false,
+                          "offset": 8112,
+                          "length": 1,
+                          "bitOffset": 3,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "HasInfoText",
+                          "value": false,
+                          "offset": 8112,
+                          "length": 1,
+                          "bitOffset": 4,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "Bit Resolution",
+                          "value": 24,
+                          "unit": "bits",
+                          "offset": 8112,
+                          "length": 2,
+                          "bitOffset": 5,
+                          "bitLength": 5
+                        },
+                        {
+                          "name": "Maximum Sample Rate",
+                          "value": 48000,
+                          "unit": "Hz",
+                          "offset": 8113,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 4
+                        },
+                        {
+                          "name": "Total Channels",
+                          "value": 3,
+                          "unit": "channels",
+                          "offset": 8113,
+                          "length": 2,
+                          "bitOffset": 6,
+                          "bitLength": 8
+                        },
+                        {
+                          "name": "IsOneToOneSpeakerMap",
+                          "value": true,
+                          "offset": 8114,
+                          "length": 1,
+                          "bitOffset": 6,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "HasEmbeddedStereo",
+                          "value": false,
+                          "offset": 8114,
+                          "length": 1,
+                          "bitOffset": 7,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "HasSpeakerMask",
+                          "value": true,
+                          "offset": 8115,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "Speaker Mask Bits",
+                          "value": 4,
+                          "unit": "bits",
+                          "offset": 8115,
+                          "length": 1,
+                          "bitOffset": 1,
+                          "bitLength": 2
+                        },
+                        {
+                          "name": "Speaker Activity Mask",
+                          "value": 3,
+                          "offset": 8115,
+                          "length": 1,
+                          "bitOffset": 3,
+                          "bitLength": 4
+                        },
+                        {
+                          "name": "Speaker Remapping Sets",
+                          "value": 0,
+                          "offset": 8115,
+                          "length": 2,
+                          "bitOffset": 7,
+                          "bitLength": 3
+                        },
+                        {
+                          "name": "HasDynamicRange",
+                          "value": false,
+                          "offset": 8116,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "HasDialogueNormalization",
+                          "value": false,
+                          "offset": 8116,
+                          "length": 1,
+                          "bitOffset": 3,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "Coding Mode",
+                          "value": "1 (lossless without a core)",
+                          "offset": 8116,
+                          "length": 1,
+                          "bitOffset": 4,
+                          "bitLength": 2
+                        },
+                        {
+                          "name": "XLL Size",
+                          "value": 3980,
+                          "unit": "bytes",
+                          "offset": 8116,
+                          "length": 4,
+                          "bitOffset": 6,
+                          "bitLength": 20
+                        },
+                        {
+                          "name": "HasXllSync",
+                          "value": false,
+                          "offset": 8119,
+                          "length": 1,
+                          "bitOffset": 2,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "DTS-HD Stream ID",
+                          "value": 0,
+                          "offset": 8119,
+                          "length": 1,
+                          "bitOffset": 3,
+                          "bitLength": 3
+                        },
+                        {
+                          "name": "IsDecodedInSecondaryDecoder",
+                          "value": false,
+                          "offset": 8119,
+                          "length": 1,
+                          "bitOffset": 6,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "HasDynamicRangeRevision2",
+                          "value": false,
+                          "offset": 8119,
+                          "length": 1,
+                          "bitOffset": 7,
+                          "bitLength": 1
+                        },
+                        {
+                          "name": "Reserved",
+                          "value": 6,
+                          "unit": "bits",
+                          "offset": 8120,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 6
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Backward Compatible Cores",
+                      "offset": 8120,
+                      "length": 1,
+                      "bitOffset": 6,
+                      "bitLength": 1,
+                      "children": [
+                        {
+                          "name": "HasBackwardCompatibleCore 1",
+                          "value": false,
+                          "offset": 8120,
+                          "length": 1,
+                          "bitOffset": 6,
+                          "bitLength": 1
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Reserved",
+                      "value": 9,
+                      "unit": "bits",
+                      "offset": 8120,
+                      "length": 2,
+                      "bitOffset": 7,
+                      "bitLength": 9
+                    },
+                    {
+                      "name": "Header CRC",
+                      "value": 63830,
+                      "offset": 8122,
+                      "length": 2,
+                      "children": [
+                        {
+                          "name": "Check",
+                          "value": "verified",
+                          "offset": 8122,
+                          "length": 2
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Asset 1 Data",
+                      "value": 3980,
+                      "unit": "bytes",
+                      "offset": 8124,
+                      "length": 3980,
+                      "children": [
+                        {
+                          "name": "XLL",
+                          "value": 3980,
+                          "unit": "bytes",
+                          "offset": 8124,
+                          "length": 3980,
+                          "children": [
+                            {
+                              "name": "Sync Word",
+                              "value": 1101174087,
+                              "offset": 8124,
+                              "length": 4,
+                              "children": [
+                                {
+                                  "name": "Check",
+                                  "value": "present",
+                                  "offset": 8124,
+                                  "length": 4
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Version",
+                              "value": 1,
+                              "offset": 8128,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 4
+                            },
+                            {
+                              "name": "Header Size",
+                              "value": 15,
+                              "unit": "bytes",
+                              "offset": 8128,
+                              "length": 2,
+                              "bitOffset": 4,
+                              "bitLength": 8
+                            },
+                            {
+                              "name": "Frame Size Bits",
+                              "value": 24,
+                              "unit": "bits",
+                              "offset": 8129,
+                              "length": 2,
+                              "bitOffset": 4,
+                              "bitLength": 5
+                            },
+                            {
+                              "name": "Frame Size",
+                              "value": 3980,
+                              "unit": "bytes",
+                              "offset": 8130,
+                              "length": 4,
+                              "bitOffset": 1,
+                              "bitLength": 24
+                            },
+                            {
+                              "name": "Channel Sets",
+                              "value": 1,
+                              "unit": "channel sets",
+                              "offset": 8133,
+                              "length": 1,
+                              "bitOffset": 1,
+                              "bitLength": 4
+                            },
+                            {
+                              "name": "Segments",
+                              "value": 2,
+                              "unit": "segments",
+                              "offset": 8133,
+                              "length": 2,
+                              "bitOffset": 5,
+                              "bitLength": 4
+                            },
+                            {
+                              "name": "Samples per Segment",
+                              "value": 256,
+                              "unit": "samples",
+                              "offset": 8134,
+                              "length": 1,
+                              "bitOffset": 1,
+                              "bitLength": 4
+                            },
+                            {
+                              "name": "Segment Size Bits",
+                              "value": 12,
+                              "unit": "bits",
+                              "offset": 8134,
+                              "length": 2,
+                              "bitOffset": 5,
+                              "bitLength": 5
+                            },
+                            {
+                              "name": "Band Data CRC",
+                              "value": "0 (none)",
+                              "offset": 8135,
+                              "length": 1,
+                              "bitOffset": 2,
+                              "bitLength": 2
+                            },
+                            {
+                              "name": "HasScalableLsbs",
+                              "value": false,
+                              "offset": 8135,
+                              "length": 1,
+                              "bitOffset": 4,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Channel Mask Bits",
+                              "value": 8,
+                              "unit": "bits",
+                              "offset": 8135,
+                              "length": 2,
+                              "bitOffset": 5,
+                              "bitLength": 5
+                            },
+                            {
+                              "name": "Reserved",
+                              "value": 6,
+                              "unit": "bits",
+                              "offset": 8136,
+                              "length": 1,
+                              "bitOffset": 2,
+                              "bitLength": 6
+                            },
+                            {
+                              "name": "Header CRC",
+                              "value": 42037,
+                              "offset": 8137,
+                              "length": 2,
+                              "children": [
+                                {
+                                  "name": "Check",
+                                  "value": "verified",
+                                  "offset": 8137,
+                                  "length": 2
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Channel Set 1",
+                              "value": 28,
+                              "unit": "bytes",
+                              "offset": 8139,
+                              "length": 28,
+                              "children": [
+                                {
+                                  "name": "Header Size",
+                                  "value": 28,
+                                  "unit": "bytes",
+                                  "offset": 8139,
+                                  "length": 2,
+                                  "bitOffset": 0,
+                                  "bitLength": 10
+                                },
+                                {
+                                  "name": "Channels",
+                                  "value": 3,
+                                  "unit": "channels",
+                                  "offset": 8140,
+                                  "length": 1,
+                                  "bitOffset": 2,
+                                  "bitLength": 4
+                                },
+                                {
+                                  "name": "Residual Channel Encoding",
+                                  "value": 7,
+                                  "offset": 8140,
+                                  "length": 2,
+                                  "bitOffset": 6,
+                                  "bitLength": 3
+                                },
+                                {
+                                  "name": "Source PCM Resolution",
+                                  "value": 24,
+                                  "unit": "bits",
+                                  "offset": 8141,
+                                  "length": 1,
+                                  "bitOffset": 1,
+                                  "bitLength": 5
+                                },
+                                {
+                                  "name": "Storage Bit Width",
+                                  "value": 24,
+                                  "unit": "bits",
+                                  "offset": 8141,
+                                  "length": 2,
+                                  "bitOffset": 6,
+                                  "bitLength": 5
+                                },
+                                {
+                                  "name": "Sampling Frequency",
+                                  "value": 48000,
+                                  "unit": "Hz",
+                                  "offset": 8142,
+                                  "length": 1,
+                                  "bitOffset": 3,
+                                  "bitLength": 4
+                                },
+                                {
+                                  "name": "Sampling Frequency Interpolation",
+                                  "value": 1,
+                                  "offset": 8142,
+                                  "length": 2,
+                                  "bitOffset": 7,
+                                  "bitLength": 2
+                                },
+                                {
+                                  "name": "Replacement Set",
+                                  "value": "0 (not a member of a replacement set)",
+                                  "offset": 8143,
+                                  "length": 1,
+                                  "bitOffset": 1,
+                                  "bitLength": 2
+                                },
+                                {
+                                  "name": "IsPrimaryChannelSet",
+                                  "value": true,
+                                  "offset": 8143,
+                                  "length": 1,
+                                  "bitOffset": 3,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "HasDownmixCoefficients",
+                                  "value": false,
+                                  "offset": 8143,
+                                  "length": 1,
+                                  "bitOffset": 4,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "IsHierarchicalChannelSet",
+                                  "value": true,
+                                  "offset": 8143,
+                                  "length": 1,
+                                  "bitOffset": 5,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "HasChannelMask",
+                                  "value": true,
+                                  "offset": 8143,
+                                  "length": 1,
+                                  "bitOffset": 6,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Channel Mask",
+                                  "value": 7,
+                                  "offset": 8143,
+                                  "length": 2,
+                                  "bitOffset": 7,
+                                  "bitLength": 8,
+                                  "children": [
+                                    {
+                                      "name": "Speakers",
+                                      "value": "front center, front left, front right",
+                                      "offset": 8143,
+                                      "length": 2,
+                                      "bitOffset": 7,
+                                      "bitLength": 8
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Band Parameters",
+                                  "offset": 8144,
+                                  "length": 21,
+                                  "bitOffset": 7,
+                                  "bitLength": 157,
+                                  "children": [
+                                    {
+                                      "name": "HasPairwiseDecorrelation",
+                                      "value": false,
+                                      "offset": 8144,
+                                      "length": 1,
+                                      "bitOffset": 7,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Adaptive Predictor Order",
+                                      "offset": 8145,
+                                      "length": 2,
+                                      "bitOffset": 0,
+                                      "bitLength": 12,
+                                      "children": [
+                                        {
+                                          "name": "Channel 1",
+                                          "value": 1,
+                                          "offset": 8145,
+                                          "length": 1,
+                                          "bitOffset": 0,
+                                          "bitLength": 4
+                                        },
+                                        {
+                                          "name": "Channel 2",
+                                          "value": 2,
+                                          "offset": 8145,
+                                          "length": 1,
+                                          "bitOffset": 4,
+                                          "bitLength": 4
+                                        },
+                                        {
+                                          "name": "Channel 3",
+                                          "value": 15,
+                                          "offset": 8146,
+                                          "length": 1,
+                                          "bitOffset": 0,
+                                          "bitLength": 4
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "name": "Reflection Coefficient Indexes",
+                                      "offset": 8146,
+                                      "length": 19,
+                                      "bitOffset": 4,
+                                      "bitLength": 144,
+                                      "children": [
+                                        {
+                                          "name": "Channel 1",
+                                          "offset": 8146,
+                                          "length": 2,
+                                          "bitOffset": 4,
+                                          "bitLength": 8,
+                                          "children": [
+                                            {
+                                              "name": "Index 1",
+                                              "value": 100,
+                                              "offset": 8146,
+                                              "length": 2,
+                                              "bitOffset": 4,
+                                              "bitLength": 8
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "name": "Channel 2",
+                                          "offset": 8147,
+                                          "length": 3,
+                                          "bitOffset": 4,
+                                          "bitLength": 16,
+                                          "children": [
+                                            {
+                                              "name": "Index 1",
+                                              "value": 110,
+                                              "offset": 8147,
+                                              "length": 2,
+                                              "bitOffset": 4,
+                                              "bitLength": 8
+                                            },
+                                            {
+                                              "name": "Index 2",
+                                              "value": -90,
+                                              "offset": 8148,
+                                              "length": 2,
+                                              "bitOffset": 4,
+                                              "bitLength": 8
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "name": "Channel 3",
+                                          "offset": 8149,
+                                          "length": 16,
+                                          "bitOffset": 4,
+                                          "bitLength": 120,
+                                          "children": [
+                                            {
+                                              "name": "Index 1",
+                                              "value": 100,
+                                              "offset": 8149,
+                                              "length": 2,
+                                              "bitOffset": 4,
+                                              "bitLength": 8
+                                            },
+                                            {
+                                              "name": "Index 2",
+                                              "value": -60,
+                                              "offset": 8150,
+                                              "length": 2,
+                                              "bitOffset": 4,
+                                              "bitLength": 8
+                                            },
+                                            {
+                                              "name": "Index 3",
+                                              "value": 40,
+                                              "offset": 8151,
+                                              "length": 2,
+                                              "bitOffset": 4,
+                                              "bitLength": 8
+                                            },
+                                            {
+                                              "name": "Index 4",
+                                              "value": -25,
+                                              "offset": 8152,
+                                              "length": 2,
+                                              "bitOffset": 4,
+                                              "bitLength": 8
+                                            },
+                                            {
+                                              "name": "Index 5",
+                                              "value": 18,
+                                              "offset": 8153,
+                                              "length": 2,
+                                              "bitOffset": 4,
+                                              "bitLength": 8
+                                            },
+                                            {
+                                              "name": "Index 6",
+                                              "value": -12,
+                                              "offset": 8154,
+                                              "length": 2,
+                                              "bitOffset": 4,
+                                              "bitLength": 8
+                                            },
+                                            {
+                                              "name": "Index 7",
+                                              "value": 9,
+                                              "offset": 8155,
+                                              "length": 2,
+                                              "bitOffset": 4,
+                                              "bitLength": 8
+                                            },
+                                            {
+                                              "name": "Index 8",
+                                              "value": -7,
+                                              "offset": 8156,
+                                              "length": 2,
+                                              "bitOffset": 4,
+                                              "bitLength": 8
+                                            },
+                                            {
+                                              "name": "Index 9",
+                                              "value": 5,
+                                              "offset": 8157,
+                                              "length": 2,
+                                              "bitOffset": 4,
+                                              "bitLength": 8
+                                            },
+                                            {
+                                              "name": "Index 10",
+                                              "value": -4,
+                                              "offset": 8158,
+                                              "length": 2,
+                                              "bitOffset": 4,
+                                              "bitLength": 8
+                                            },
+                                            {
+                                              "name": "Index 11",
+                                              "value": 3,
+                                              "offset": 8159,
+                                              "length": 2,
+                                              "bitOffset": 4,
+                                              "bitLength": 8
+                                            },
+                                            {
+                                              "name": "Index 12",
+                                              "value": -2,
+                                              "offset": 8160,
+                                              "length": 2,
+                                              "bitOffset": 4,
+                                              "bitLength": 8
+                                            },
+                                            {
+                                              "name": "Index 13",
+                                              "value": 2,
+                                              "offset": 8161,
+                                              "length": 2,
+                                              "bitOffset": 4,
+                                              "bitLength": 8
+                                            },
+                                            {
+                                              "name": "Index 14",
+                                              "value": -1,
+                                              "offset": 8162,
+                                              "length": 2,
+                                              "bitOffset": 4,
+                                              "bitLength": 8
+                                            },
+                                            {
+                                              "name": "Index 15",
+                                              "value": 1,
+                                              "offset": 8163,
+                                              "length": 2,
+                                              "bitOffset": 4,
+                                              "bitLength": 8
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Reserved",
+                                  "value": 4,
+                                  "unit": "bits",
+                                  "offset": 8164,
+                                  "length": 1,
+                                  "bitOffset": 4,
+                                  "bitLength": 4
+                                },
+                                {
+                                  "name": "Header CRC",
+                                  "value": 11188,
+                                  "offset": 8165,
+                                  "length": 2,
+                                  "children": [
+                                    {
+                                      "name": "Check",
+                                      "value": "verified",
+                                      "offset": 8165,
+                                      "length": 2
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Navigation Index",
+                              "value": 3929,
+                              "unit": "bytes",
+                              "offset": 8167,
+                              "length": 5,
+                              "children": [
+                                {
+                                  "name": "Band Data Sizes",
+                                  "value": 2,
+                                  "unit": "sizes",
+                                  "offset": 8167,
+                                  "length": 3
+                                },
+                                {
+                                  "name": "CRC",
+                                  "value": 43949,
+                                  "offset": 8170,
+                                  "length": 2,
+                                  "children": [
+                                    {
+                                      "name": "Check",
+                                      "value": "verified",
+                                      "offset": 8170,
+                                      "length": 2
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Band Data",
+                              "value": 3929,
+                              "unit": "bytes",
+                              "offset": 8172,
+                              "length": 3929
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "streams": [
+      {
+        "nodes": [
+          [
+            0
+          ]
+        ],
+        "codec": "DTS-HD Master Audio",
+        "codingClass": "lossless",
+        "sampleRate": 48000,
+        "channels": 3,
+        "channelLayout": [
+          "front center",
+          "front left",
+          "front right"
+        ],
+        "channelLayoutName": "3.0",
+        "bitsPerSample": 24,
+        "samples": 1536,
+        "duration": 0.032,
+        "averageBitrate": 3026,
+        "isVbr": true,
+        "series": [
+          {
+            "name": "Bitrate",
+            "unit": "kbps",
+            "axis": "frameOffset",
+            "concept": "bitDistribution",
+            "quantity": "Bitrate",
+            "x": [
+              0,
+              4084,
+              8096
+            ],
+            "values": [
+              3063,
+              3009,
+              3006
+            ]
+          },
+          {
+            "name": "Bitrate Over Time",
+            "unit": "kbps",
+            "axis": "seconds",
+            "concept": "bitDistribution",
+            "quantity": "Bitrate",
+            "x": [
+              0
+            ],
+            "values": [
+              3026
+            ]
+          }
+        ]
+      }
+    ],
+    "findings": []
+  }
+]

@@ -1,0 +1,55 @@
+{
+ "description": "Three units; the second states a reflection coefficient index of -128, which the table of 8.5.4 does not hold.",
+ "length": 8780,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   2928
+  ],
+  [
+   2928,
+   2924
+  ],
+  [
+   5852,
+   2928
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS-HD Master Audio",
+   "sample_rate": 48000,
+   "channels": 2,
+   "channel_mode": null,
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 1536,
+   "is_vbr": true
+  }
+ ],
+ "fields": {},
+ "findings": [
+  [
+   "dts.lossless-inconsistent",
+   "reflection coefficient index of -128"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": false,
+  "libdca": false,
+  "ffprobe_bitrate": false,
+  "decode_errors": {
+   "2928": "Invalid XLL reflection coefficient index"
+  },
+  "skip": {
+   "libdca": "libdca reads raw DTS with a core only.",
+   "ffprobe_bitrate": "ffmpeg's lossless decoder sets the bit rate to 0 so ffprobe lists none",
+   "decode": "ffmpeg refuses the frame's index"
+  }
+ }
+}

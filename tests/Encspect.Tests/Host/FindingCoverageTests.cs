@@ -333,7 +333,7 @@ public partial class FindingCoverageTests
         Assert.True(emitted.Count > 30, $"Found only {emitted.Count} codes.");
 
         var asserted = new HashSet<string>();
-        foreach (string path in Directory.EnumerateFiles(Path.Combine(root, "tests", "fixtures", "dts"), "*.expected.json"))
+        foreach (string path in Directory.EnumerateFiles(Path.Combine(root, "tests", "fixtures", "dts"), "*.expected.json", SearchOption.AllDirectories))
         {
             foreach (Match m in DtsCode().Matches(File.ReadAllText(path)))
             {
@@ -360,7 +360,7 @@ public partial class FindingCoverageTests
         Assert.True(emitted.Count > 10, $"Found only {emitted.Count} codes.");
 
         var asserted = new HashSet<string>();
-        foreach (string path in Directory.EnumerateFiles(Path.Combine(root, "tests", "fixtures", "dts"), "*.expected.json"))
+        foreach (string path in Directory.EnumerateFiles(Path.Combine(root, "tests", "fixtures", "dts"), "*.expected.json", SearchOption.AllDirectories))
         {
             foreach (Match m in DtsHdCode().Matches(File.ReadAllText(path)))
             {
