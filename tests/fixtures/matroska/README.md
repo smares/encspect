@@ -6,8 +6,8 @@ Matroska and WebM.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_matroska_fixtures.py`, `make_external_matroska_fixtures.py`.
 
-- Fixtures: 274.
-- With a manifest: 274, of which without a description: 0.
+- Fixtures: 275.
+- With a manifest: 275, of which without a description: 0.
 - Without a manifest: 0.
 
 Subfolders: [`damaged-units`](damaged-units/README.md).
@@ -266,7 +266,7 @@ Back to the [index of the folders](../README.md).
   - mkvmerge v5.9.0 ('On The Loose') (Wine)
   - Alongside: [manifest](external-mkvmerge590-mp3-header-stripped.expected.json), [report](external-mkvmerge590-mp3-header-stripped.report.json).
 
-## Origin not recorded (191)
+## Origin not recorded (192)
 
 - [`aac-delay.mka`](aac-delay.mka): Matroska; origin not recorded.
   - A clear A_AAC track with a CodecDelay of 50 ms, which the AAC parser ignores: six frames.
@@ -442,6 +442,9 @@ Back to the [index of the folders](../README.md).
 - [`dts-header-stripped.mka`](dts-header-stripped.mka): Matroska; origin not recorded.
   - The frames of dts-frames with their first eight bytes (the sync word and the header fields all of them share) stripped by header stripping: put back in front of each frame, which the DTS parser reads as the unstripped one.
   - Alongside: [manifest](dts-header-stripped.expected.json), [report](dts-header-stripped.report.json).
+- [`dts-xll-frames.mka`](dts-xll-frames.mka): Matroska; origin not recorded.
+  - The three units of dts/xll-coded/beside-core.dts (a stereo core frame and a lossless set with real residuals each) in an A_DTS track.
+  - Alongside: [manifest](dts-xll-frames.expected.json), [report](dts-xll-frames.report.json).
 - [`eight-octet-id.mka`](eight-octet-id.mka): Matroska; origin not recorded.
   - An EBML Header that allows IDs of eight octets (EBMLMaxIDLength 8), and an element with such an ID (0x0123456789ABCDEF) in a BlockGroup and one directly in a Cluster: the tree shows the whole ID of each.
   - Alongside: [manifest](eight-octet-id.expected.json), [report](eight-octet-id.report.json), [decode golden](eight-octet-id.decode.json).

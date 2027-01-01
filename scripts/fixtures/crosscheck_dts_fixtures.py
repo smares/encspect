@@ -21,6 +21,7 @@ For every fixture, its manifest's "crosscheck" says what to confirm:
   nominal bitrate the manifest and the golden report give, and decode each without an error (dca_frame
   and dca_block), except the frames the manifest lists as damaged. libdca reads core frames only and
   skips extension substreams, junk and tags a byte at a time.
+- "pcm_md5": the MD5 of the fixture's source samples; FFmpeg's decoded samples, shifted to the storage width, must have it.
 - "decode_whole": decode the file as one instead of packet by packet (units that depend on the static fields of the one before).
 - "skip": the checks that are not run on the fixture, each with its reason; every one is printed.
 
@@ -38,6 +39,8 @@ non-zero when anything disagrees.
     python3 scripts/fixtures/crosscheck_dts_fixtures.py
 """
 
+import array
+import hashlib
 import json
 import os
 import pathlib
@@ -264,6 +267,19 @@ def build_libdca(work):
     command += ["-lm"]
     subprocess.run(command, check=True)
     return work / "dca_frames"
+
+
+def check_pcm(path, manifest, problems):
+    """"pcm_md5": the MD5 of the fixture's source samples; ffmpeg's decoded samples, shifted to the storage width, must have it."""
+    report = mi.golden(path)
+    width = mi.leading_number(statistic(report, "Lossless Storage Bit Width"))
+    source = ["-f", "dts"] if path.suffix == ".dts" else []
+    result = subprocess.run(["ffmpeg", "-v", "error", *source, "-i", str(path), "-f", "s32le", "-c:a", "pcm_s32le", "-"], capture_output=True, check=True)
+    samples = array.array("i", result.stdout)
+    shifted = array.array("i", (v >> (32 - width) for v in samples))
+    actual = hashlib.md5(shifted.tobytes()).hexdigest()
+    if actual != manifest["crosscheck"]["pcm_md5"]:
+        problems.append(f"ffmpeg's {len(samples)} samples have the MD5 {actual}, the source samples {manifest['crosscheck']['pcm_md5']}")
 
 
 def check_libdca(tool, path, manifest, report, problems):
@@ -553,10 +569,10 @@ def main():
     with tempfile.TemporaryDirectory() as directory:
         work = pathlib.Path(directory)
         tool = build_libdca(work)
-        for manifest_path in sorted(FIXTURES.glob("*.expected.json")):
+        for manifest_path in sorted(FIXTURES.rglob("*.expected.json")):
             manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
             stem = manifest_path.name[:-len(".expected.json")]
-            path = next(p for p in FIXTURES.iterdir() if p.name.startswith(stem + ".") and not p.name.endswith(".json"))
+            path = next(p for p in manifest_path.parent.iterdir() if p.name.startswith(stem + ".") and not p.name.endswith(".json"))
             report = mi.golden(path)
             check = manifest["crosscheck"]
             problems = []
@@ -569,6 +585,8 @@ def main():
                 check_ffprobe(path, manifest, report, problems)
             if check.get("decode"):
                 check_decode(path, manifest, problems, work)
+            if "pcm_md5" in check:
+                check_pcm(path, manifest, problems)
             if "decode_error" in check or "decode_errors" in check:
                 check_decode_errors(path, manifest, problems, work)
             if check.get("libdca"):

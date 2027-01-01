@@ -2456,12 +2456,79 @@
                                 },
                                 {
                                   "name": "Band Parameters",
-                                  "value": 3,
-                                  "unit": "bytes",
                                   "offset": 1151,
                                   "length": 3,
                                   "bitOffset": 6,
-                                  "bitLength": 18
+                                  "bitLength": 13,
+                                  "children": [
+                                    {
+                                      "name": "HasPairwiseDecorrelation",
+                                      "value": false,
+                                      "offset": 1151,
+                                      "length": 1,
+                                      "bitOffset": 6,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Adaptive Predictor Order",
+                                      "offset": 1151,
+                                      "length": 2,
+                                      "bitOffset": 7,
+                                      "bitLength": 8,
+                                      "children": [
+                                        {
+                                          "name": "Channel 1",
+                                          "value": 0,
+                                          "offset": 1151,
+                                          "length": 2,
+                                          "bitOffset": 7,
+                                          "bitLength": 4
+                                        },
+                                        {
+                                          "name": "Channel 2",
+                                          "value": 0,
+                                          "offset": 1152,
+                                          "length": 1,
+                                          "bitOffset": 3,
+                                          "bitLength": 4
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "name": "Fixed Predictor Order",
+                                      "offset": 1152,
+                                      "length": 2,
+                                      "bitOffset": 7,
+                                      "bitLength": 4,
+                                      "children": [
+                                        {
+                                          "name": "Channel 1",
+                                          "value": 0,
+                                          "offset": 1152,
+                                          "length": 2,
+                                          "bitOffset": 7,
+                                          "bitLength": 2
+                                        },
+                                        {
+                                          "name": "Channel 2",
+                                          "value": 0,
+                                          "offset": 1153,
+                                          "length": 1,
+                                          "bitOffset": 1,
+                                          "bitLength": 2
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Reserved",
+                                  "value": 5,
+                                  "unit": "bits",
+                                  "offset": 1153,
+                                  "length": 1,
+                                  "bitOffset": 3,
+                                  "bitLength": 5
                                 },
                                 {
                                   "name": "Header CRC",
@@ -4654,12 +4721,79 @@
                                 },
                                 {
                                   "name": "Band Parameters",
-                                  "value": 3,
-                                  "unit": "bytes",
                                   "offset": 2347,
                                   "length": 3,
                                   "bitOffset": 6,
-                                  "bitLength": 18
+                                  "bitLength": 13,
+                                  "children": [
+                                    {
+                                      "name": "HasPairwiseDecorrelation",
+                                      "value": false,
+                                      "offset": 2347,
+                                      "length": 1,
+                                      "bitOffset": 6,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Adaptive Predictor Order",
+                                      "offset": 2347,
+                                      "length": 2,
+                                      "bitOffset": 7,
+                                      "bitLength": 8,
+                                      "children": [
+                                        {
+                                          "name": "Channel 1",
+                                          "value": 0,
+                                          "offset": 2347,
+                                          "length": 2,
+                                          "bitOffset": 7,
+                                          "bitLength": 4
+                                        },
+                                        {
+                                          "name": "Channel 2",
+                                          "value": 0,
+                                          "offset": 2348,
+                                          "length": 1,
+                                          "bitOffset": 3,
+                                          "bitLength": 4
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "name": "Fixed Predictor Order",
+                                      "offset": 2348,
+                                      "length": 2,
+                                      "bitOffset": 7,
+                                      "bitLength": 4,
+                                      "children": [
+                                        {
+                                          "name": "Channel 1",
+                                          "value": 0,
+                                          "offset": 2348,
+                                          "length": 2,
+                                          "bitOffset": 7,
+                                          "bitLength": 2
+                                        },
+                                        {
+                                          "name": "Channel 2",
+                                          "value": 0,
+                                          "offset": 2349,
+                                          "length": 1,
+                                          "bitOffset": 1,
+                                          "bitLength": 2
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Reserved",
+                                  "value": 5,
+                                  "unit": "bits",
+                                  "offset": 2349,
+                                  "length": 1,
+                                  "bitOffset": 3,
+                                  "bitLength": 5
                                 },
                                 {
                                   "name": "Header CRC",
@@ -6852,12 +6986,79 @@
                                 },
                                 {
                                   "name": "Band Parameters",
-                                  "value": 3,
-                                  "unit": "bytes",
                                   "offset": 3543,
                                   "length": 3,
                                   "bitOffset": 6,
-                                  "bitLength": 18
+                                  "bitLength": 13,
+                                  "children": [
+                                    {
+                                      "name": "HasPairwiseDecorrelation",
+                                      "value": false,
+                                      "offset": 3543,
+                                      "length": 1,
+                                      "bitOffset": 6,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Adaptive Predictor Order",
+                                      "offset": 3543,
+                                      "length": 2,
+                                      "bitOffset": 7,
+                                      "bitLength": 8,
+                                      "children": [
+                                        {
+                                          "name": "Channel 1",
+                                          "value": 0,
+                                          "offset": 3543,
+                                          "length": 2,
+                                          "bitOffset": 7,
+                                          "bitLength": 4
+                                        },
+                                        {
+                                          "name": "Channel 2",
+                                          "value": 0,
+                                          "offset": 3544,
+                                          "length": 1,
+                                          "bitOffset": 3,
+                                          "bitLength": 4
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "name": "Fixed Predictor Order",
+                                      "offset": 3544,
+                                      "length": 2,
+                                      "bitOffset": 7,
+                                      "bitLength": 4,
+                                      "children": [
+                                        {
+                                          "name": "Channel 1",
+                                          "value": 0,
+                                          "offset": 3544,
+                                          "length": 2,
+                                          "bitOffset": 7,
+                                          "bitLength": 2
+                                        },
+                                        {
+                                          "name": "Channel 2",
+                                          "value": 0,
+                                          "offset": 3545,
+                                          "length": 1,
+                                          "bitOffset": 1,
+                                          "bitLength": 2
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Reserved",
+                                  "value": 5,
+                                  "unit": "bits",
+                                  "offset": 3545,
+                                  "length": 1,
+                                  "bitOffset": 3,
+                                  "bitLength": 5
                                 },
                                 {
                                   "name": "Header CRC",

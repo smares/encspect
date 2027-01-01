@@ -1,0 +1,160 @@
+{
+ "description": "Three units of a core frame and a lossless set in MP4 with a dtsh sample entry.",
+ "length": 11137,
+ "format": "MP4",
+ "frames": [
+  [
+   589,
+   3516
+  ],
+  [
+   4105,
+   3516
+  ],
+  [
+   7621,
+   3516
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS-HD Master Audio",
+   "sample_rate": 48000,
+   "channels": 2,
+   "channel_mode": "2/0",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 1536,
+   "is_vbr": true
+  }
+ ],
+ "fields": {},
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": true,
+  "libdca": false,
+  "ffprobe_bitrate": false,
+  "libdca_channels": 2,
+  "pcm_md5": "a1ec9562de10386b9b575b829a8bc98f",
+  "skip": {
+   "ffprobe_bitrate": "ffmpeg's lossless decoder sets the bit rate to 0 so ffprobe lists none",
+   "libdca": "libdca reads raw DTS only."
+  }
+ },
+ "boxes": [
+  [
+   "ftyp",
+   0,
+   28
+  ],
+  [
+   "moov",
+   28,
+   553
+  ],
+  [
+   "moov/mvhd",
+   36,
+   108
+  ],
+  [
+   "moov/trak",
+   144,
+   437
+  ],
+  [
+   "moov/trak/tkhd",
+   152,
+   92
+  ],
+  [
+   "moov/trak/mdia",
+   244,
+   337
+  ],
+  [
+   "moov/trak/mdia/mdhd",
+   252,
+   32
+  ],
+  [
+   "moov/trak/mdia/hdlr",
+   284,
+   45
+  ],
+  [
+   "moov/trak/mdia/minf",
+   329,
+   252
+  ],
+  [
+   "moov/trak/mdia/minf/smhd",
+   337,
+   16
+  ],
+  [
+   "moov/trak/mdia/minf/dinf",
+   353,
+   36
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref",
+   361,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref/url ",
+   377,
+   12
+  ],
+  [
+   "moov/trak/mdia/minf/stbl",
+   389,
+   192
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd",
+   397,
+   80
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/dtsh",
+   413,
+   64
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/dtsh/ddts",
+   449,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stts",
+   477,
+   24
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsc",
+   501,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsz",
+   529,
+   32
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stco",
+   561,
+   20
+  ],
+  [
+   "mdat",
+   581,
+   10556
+  ]
+ ]
+}

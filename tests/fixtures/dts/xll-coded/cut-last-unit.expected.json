@@ -1,0 +1,174 @@
+{
+ "description": "Thirty-three silent units of which the file ends inside the last one.",
+ "length": 2100,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   64
+  ],
+  [
+   64,
+   64
+  ],
+  [
+   128,
+   64
+  ],
+  [
+   192,
+   64
+  ],
+  [
+   256,
+   64
+  ],
+  [
+   320,
+   64
+  ],
+  [
+   384,
+   64
+  ],
+  [
+   448,
+   64
+  ],
+  [
+   512,
+   64
+  ],
+  [
+   576,
+   64
+  ],
+  [
+   640,
+   64
+  ],
+  [
+   704,
+   64
+  ],
+  [
+   768,
+   64
+  ],
+  [
+   832,
+   64
+  ],
+  [
+   896,
+   64
+  ],
+  [
+   960,
+   64
+  ],
+  [
+   1024,
+   64
+  ],
+  [
+   1088,
+   64
+  ],
+  [
+   1152,
+   64
+  ],
+  [
+   1216,
+   64
+  ],
+  [
+   1280,
+   64
+  ],
+  [
+   1344,
+   64
+  ],
+  [
+   1408,
+   64
+  ],
+  [
+   1472,
+   64
+  ],
+  [
+   1536,
+   64
+  ],
+  [
+   1600,
+   64
+  ],
+  [
+   1664,
+   64
+  ],
+  [
+   1728,
+   64
+  ],
+  [
+   1792,
+   64
+  ],
+  [
+   1856,
+   64
+  ],
+  [
+   1920,
+   64
+  ],
+  [
+   1984,
+   64
+  ],
+  [
+   2048,
+   52
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS-HD Master Audio",
+   "sample_rate": 48000,
+   "channels": 2,
+   "channel_mode": null,
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 16896,
+   "is_vbr": true,
+   "lost_samples": 512
+  }
+ ],
+ "fields": {},
+ "findings": [
+  [
+   "dts.frame-truncated",
+   "fewer than its header says"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": false,
+  "decode": false,
+  "libdca": false,
+  "ffprobe_bitrate": false,
+  "skip": {
+   "libdca": "libdca reads raw DTS with a core only.",
+   "ffprobe_bitrate": "ffmpeg's lossless decoder sets the bit rate to 0 so ffprobe lists none",
+   "decode": "ffmpeg rejects the cut frame",
+   "ffprobe": "ffprobe lists the cut frame as a packet"
+  }
+ }
+}

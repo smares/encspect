@@ -4,11 +4,13 @@ Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. A new fix
 
 DTS and DTS-HD files.
 
-Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_dts_fixtures.py`, `dts_lossless_fixtures.py`, `make_external_dts_fixtures.py`.
+Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_dts_fixtures.py`, `dts_lossless_fixtures.py`, `dts_xll_fixtures.py`, `dts_xll_encoder.py`, `make_external_dts_fixtures.py`.
 
 - Fixtures: 239.
 - With a manifest: 239, of which without a description: 0.
 - Without a manifest: 0.
+
+Subfolders: [`xll-coded`](xll-coded/README.md).
 
 Back to the [index of the folders](../README.md).
 
