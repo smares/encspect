@@ -1,35 +1,38 @@
 {
- "goldens": [
-  "tests/fixtures/aac/ezcd-fdk-xhe-m4a-cbr32-st44.decode.json",
-  "tests/fixtures/aac/ezcd-iis-xhe-m4a-cbr32-st44.decode.json",
-  "tests/fixtures/aac/xaac-lpd-768.decode.json",
-  "tests/fixtures/aac/xaac-lpd-cut-preroll.decode.json",
-  "tests/fixtures/aac/xaac-lpd-long.decode.json",
-  "tests/fixtures/aac/xaac-lpd-random-access.decode.json",
-  "tests/fixtures/aac/xaac-lpd.decode.json",
-  "tests/fixtures/aac/xaac-mps212-lpd.decode.json",
-  "tests/fixtures/aac/xaac-switched-cut-preroll-one.decode.json",
-  "tests/fixtures/aac/xaac-switched-cut-preroll.decode.json",
-  "tests/fixtures/aac/xaac-switched-preroll-ends-fd-fd.decode.json",
-  "tests/fixtures/aac/xaac-switched-preroll-ends-fd-lpd.decode.json",
-  "tests/fixtures/aac/xaac-switched-random-access-no-sbr.decode.json",
-  "tests/fixtures/aac/xaac-switched-random-access.decode.json",
-  "tests/fixtures/aac/xaac-switched.decode.json",
-  "tests/fixtures/aac/xhe-fdk-lead-24k.decode.json",
-  "tests/fixtures/aac/xhe-fdk-mono-rap1.decode.json",
-  "tests/fixtures/aac/xhe-fdk-stereo-16k.decode.json",
-  "tests/fixtures/aac/xhe-fdk-tones-24k.decode.json",
-  "tests/fixtures/mp4/usac-gain-span-harmonic-sbr.decode.json",
-  "tests/fixtures/mp4/usac-lpd-tcx.decode.json",
-  "tests/fixtures/mp4/usac-lpd-unit.decode.json"
- ],
- "reason": "The conversion from line spectral pairs to the LP filter of the linear prediction domain core runs in double precision (ISO/IEC 23003-3 7.13.11), so the decoded samples of these streams moved.",
- "changed": [
-  {
-   "scope": "decode",
-   "fields": [
-    "pcmSha256"
-   ]
-  }
+ "goldens": ["tests/fixtures/aac/"],
+ "added": [
+  {"scope": "stream", "array": "series", "name": "SBR Data Size"},
+  {"scope": "stream", "array": "series", "name": "SBR Data Size Over Time"},
+  {"scope": "stream", "array": "series", "name": "SBR Crossover"},
+  {"scope": "stream", "array": "series", "name": "SBR Upper Edge"},
+  {"scope": "stream", "array": "series", "name": "SBR Delta Coding"},
+  {"scope": "stream", "array": "categorySeries", "name": "SBR Coupling"},
+  {"scope": "stream", "array": "categorySeries", "name": "SBR Inverse Filtering"},
+  {"scope": "node", "parent": ["MP4", "mdat", "Track 1 Samples", "AAC", "Statistics", "SBR"], "name": "SBR Data Rate"},
+  {"scope": "node", "parent": ["MP4", "mdat", "Track 1 Samples", "AAC", "Statistics", "SBR"], "name": "SBR Data Size"},
+  {"scope": "node", "parent": ["MP4", "mdat", "Track 1 Samples", "AAC", "Statistics", "SBR", "SBR Data Size"], "name": "Smallest"},
+  {"scope": "node", "parent": ["MP4", "mdat", "Track 1 Samples", "AAC", "Statistics", "SBR", "SBR Data Size"], "name": "Most Common"},
+  {"scope": "node", "parent": ["MP4", "mdat", "Track 1 Samples", "AAC", "Statistics", "SBR", "SBR Data Size"], "name": "Largest"},
+  {"scope": "node", "parent": ["MP4", "mdat", "Track 1 Samples", "AAC", "Statistics", "SBR"], "name": "SBR Inverse Filtering"},
+  {"scope": "node", "parent": ["MP4", "mdat", "Track 1 Samples", "AAC", "Statistics", "SBR", "SBR Inverse Filtering"], "name": "Inverse filtering mode 0"},
+  {"scope": "node", "parent": ["MP4", "mdat", "Track 1 Samples", "AAC", "Statistics", "SBR", "SBR Inverse Filtering"], "name": "Inverse filtering mode 1"},
+  {"scope": "node", "parent": ["MP4", "mdat", "Track 1 Samples", "AAC", "Statistics", "SBR", "SBR Inverse Filtering"], "name": "Inverse filtering mode 2"},
+  {"scope": "node", "parent": ["MP4", "mdat", "Track 1 Samples", "AAC", "Statistics", "SBR", "SBR Inverse Filtering"], "name": "Inverse filtering mode 3"},
+  {"scope": "node", "parent": ["MP4", "mdat", "Track 1 Samples", "AAC", "Statistics", "SBR"], "name": "SBR Coupling"},
+  {"scope": "node", "parent": ["MP4", "mdat", "Track 1 Samples", "AAC", "Statistics", "SBR", "SBR Coupling"], "name": "Uncoupled"},
+  {"scope": "node", "parent": ["MP4", "mdat", "Track 1 Samples", "AAC", "Statistics", "SBR"], "name": "SBR Delta Coding"},
+  {"scope": "node", "parent": ["MP4", "mdat", "Track 1 Samples", "AAC", "Statistics", "SBR"], "name": "Replicated Range"},
+  {"scope": "node", "parent": ["MP4", "mdat", "Track 1 Samples", "AAC", "Statistics", "SBR", "Replicated Range"], "name": "Patches"},
+  {"scope": "node", "parent": ["MP4", "mdat", "Track 1 Samples", "AAC", "Statistics", "SBR", "Replicated Range", "Patches"], "name": "Patch 1"},
+  {"scope": "node", "parent": ["MP4", "mdat", "Track 1 Samples", "AAC", "Statistics", "SBR", "Replicated Range", "Patches", "Patch 1"], "name": "Source QMF Band"},
+  {"scope": "node", "parent": ["MP4", "mdat", "Track 1 Samples", "AAC", "Statistics", "SBR", "Replicated Range", "Patches"], "name": "Patch 2"},
+  {"scope": "node", "parent": ["MP4", "mdat", "Track 1 Samples", "AAC", "Statistics", "SBR", "Replicated Range", "Patches", "Patch 2"], "name": "Source QMF Band"},
+  {"scope": "node", "parent": ["MP4", "mdat", "Track 1 Samples", "AAC", "Statistics", "SBR", "Replicated Range", "Patches"], "name": "Patch 3"},
+  {"scope": "node", "parent": ["MP4", "mdat", "Track 1 Samples", "AAC", "Statistics", "SBR", "Replicated Range", "Patches", "Patch 3"], "name": "Source QMF Band"},
+  {"scope": "node", "parent": ["MP4", "mdat", "Track 1 Samples", "AAC", "Statistics", "SBR", "SBR Coupling"], "name": "Coupled"},
+  {"scope": "node", "parent": ["MP4", "mdat", "Track 1 Samples", "AAC", "Statistics", "SBR", "Replicated Range", "Patches"], "name": "Patch 4"},
+  {"scope": "node", "parent": ["MP4", "mdat", "Track 1 Samples", "AAC", "Statistics", "SBR", "Replicated Range", "Patches", "Patch 4"], "name": "Source QMF Band"},
+  {"scope": "node", "parent": ["MP4", "mdat", "Track 1 Samples", "AAC", "Statistics", "SBR", "Replicated Range", "Patches"], "name": "Patch 5"},
+  {"scope": "node", "parent": ["MP4", "mdat", "Track 1 Samples", "AAC", "Statistics", "SBR", "Replicated Range", "Patches", "Patch 5"], "name": "Source QMF Band"}
  ]
 }
