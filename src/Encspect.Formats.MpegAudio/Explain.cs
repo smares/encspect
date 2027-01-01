@@ -303,6 +303,11 @@ internal static class Explain
     public const string GaplessSamples = "Samples per channel left once the delay and padding are dropped, which a gapless player outputs.";
     public const string GaplessDuration = "The playing time of those samples.";
     public const string ChannelModes = "How many frames use each channel mode.";
+    public const string EmphasisTally = "How many frames name each value of the header's emphasis field (ISO/IEC 11172-3 2.4.2.3).";
+    public const string EmphasisCategoryNone = "Frames whose header names no emphasis.";
+    public const string EmphasisCategory5015 = "Frames whose header names the 50/15 µs curve.";
+    public const string EmphasisCategoryReserved = "Frames whose header holds the reserved value, which names no curve.";
+    public const string EmphasisCategoryJ17 = "Frames whose header names the CCITT J.17 curve.";
     public const string ChannelModeCount = "The frames in this channel mode, with their share.";
     public const string JointStereoModes = "Of the joint stereo frames, how many use each Layer III stereo coding.";
     public const string JointStereoMode = "The joint stereo frames coded this way, with their share.";
@@ -446,6 +451,7 @@ internal static class SeriesText
     public const string ChannelBitShareOverTime = "The first channel's share of the audio bits of the frames that start in each second of audio, bits over bits, in percent; seconds without a stereo frame have no point. A stream that switches between left/right and mid/side frames mixes the two in one share.";
 
     public const string ChannelModesSeries = "The channel mode of each complete audio frame (ISO/IEC 11172-3 2.4.2.3).";
+    public const string EmphasisSeries = "The emphasis field of each complete audio frame, the curve a decoder undoes (ISO/IEC 11172-3 2.4.2.3).";
     public const string StereoCodingSeries = "How each complete audio frame codes its channels, whatever its channel mode: left/right stereo, mid/side stereo, intensity stereo, both tools, dual channel or mono (ISO/IEC 11172-3 2.4.2.3). A joint stereo frame of Layer I or II counts as intensity stereo, which is all its mode_extension selects, even where a Layer II bound lies at or above the highest coded subband.";
     public const string JointStereoModesSeries = "The Layer III stereo coding of each joint stereo frame, which its mode_extension selects (ISO/IEC 11172-3 2.4.2.3); frames of the other channel modes have no value.";
     public const string IntensityStereoBoundsSeries = "The subband from which each joint stereo frame of Layer I or II codes intensity stereo, which its mode_extension selects (ISO/IEC 11172-3 2.4.2.3); frames of the other channel modes have no value.";
