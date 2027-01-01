@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Text;
 using System.Threading.Channels;
+using Encspect.Core;
 using Encspect.Gui.Cache;
 using Encspect.Host;
 
@@ -162,22 +163,30 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
     public bool HasExportNote => _exportNote is not null;
 
+    // An export that starts takes the last one's note and error away.
+    public void BeginExport()
+    {
+        ExportNote = null;
+        Error = null;
+    }
+
     // Writes the rows the list shows now, in its order, as CSV with the columns given; a row not analyzed yet has no figures, which the returned
     // count says. What is written is taken here, on the UI thread, so the write can run on another.
-    public (Action<Stream> Write, int WithoutFigures) ExportList(IReadOnlyList<SummaryColumn> columns)
+    public (Action<Stream> Write, int Files, int WithoutFigures) ExportList(IReadOnlyList<SummaryColumn> columns)
     {
         ArgumentNullException.ThrowIfNull(columns);
 
         (string Path, ReportSummary? Summary)[] files = [.. RowsView.Select(r => (r.Path, r.Summary?.Summary))];
         return (output =>
         {
-            using var writer = new StreamWriter(output, new UTF8Encoding(false), 1 << 16, leaveOpen: true);
+            // With the byte order mark, unlike the command line's CSV: without it Excel on Windows reads the file in the system's code page.
+            using var writer = new StreamWriter(output, new UTF8Encoding(true), 1 << 16, leaveOpen: true);
             ReportCsvWriter.Write(files, columns, writer);
-        }, files.Count(f => f.Summary is null));
+        }, files.Length, files.Count(f => f.Summary is null));
     }
 
-    public void NoteExport(int withoutFigures) =>
-        ExportNote = withoutFigures > 0 ? $"Exported {Format.Count(withoutFigures, "file", "files")} not analyzed yet without figures" : null;
+    public void NoteExport(int files, int withoutFigures) =>
+        ExportNote = $"Exported {Format.Count(files, "file", "files")}" + (withoutFigures > 0 ? $", {Counts.Number(withoutFigures)} of them not analyzed yet" : string.Empty);
 
     public bool IsRunning
     {

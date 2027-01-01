@@ -131,7 +131,8 @@ public partial class MainWindow : Window
             }
 
             IReadOnlyList<SummaryColumn> columns = isAllColumns ? SummaryColumns.All : [.. _columns.Select(c => SummaryColumns.Find(c.Id)!)];
-            (Action<Stream> write, int withoutFigures) = Model.ExportList(columns);
+            Model.BeginExport();
+            (Action<Stream> write, int files, int withoutFigures) = Model.ExportList(columns);
             if (target.Path is { } path)
             {
                 await Task.Run(() => ExportFile.Write(path, write));
@@ -142,7 +143,7 @@ public partial class MainWindow : Window
                 await Task.Run(() => write(stream));
             }
 
-            Model.NoteExport(withoutFigures);
+            Model.NoteExport(files, withoutFigures);
         }
         catch (Exception ex) when (UnhandledErrors.IsRecoverable(ex))
         {
