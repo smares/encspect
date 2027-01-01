@@ -195,6 +195,7 @@ jobs:
           python3 scripts/fixtures/windows/test_check_wma_std_variants.py
           python3 scripts/ci/test_sources_plan.py
           python3 scripts/ci/test_alac_model.py
+          python3 scripts/ci/test_dts_integer_core.py
           python3 scripts/ci/test_official_decoders.py
           python3 scripts/ci/test_compare_pcm.py
           python3 scripts/fixtures/test_crosscheck_ac3_coreaudio.py
@@ -2283,6 +2284,10 @@ jobs:
 
       - name: Compare the DTS core decoder's PCM with FFmpeg's
         run: python3 scripts/fixtures/crosscheck_dts_pcm.py
+
+      # The integer core under the lossless extension against FFmpeg's fixed-point output, on random frames from fixed seeds.
+      - name: Compare the integer DTS core with FFmpeg's fixed-point output
+        run: python3 scripts/fixtures/crosscheck_dts_core.py
 
       # Real DTS files (DTS-HD Master Audio, 6.1, 96/24 and plain cores, padded frames, DTS in a WAVE file) from the FFmpeg sample
       # archive, which allows downloading and states no license for redistribution, so they are fetched and checked against their SHA-256

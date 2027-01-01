@@ -23,7 +23,7 @@ internal static class Program
         bool isHelp = args.Length > 0 && args[0] is "-h" or "--help";
         if (args.Length < 2 || isHelp)
         {
-            Console.Error.WriteLine("usage: PcmDump [--core] [--plusv-noise <file>] [--surround-core-noise <seed>] [--measure] <output folder> <audio file>...");
+            Console.Error.WriteLine("usage: PcmDump [--core] [--plusv-noise <file>] [--surround-core-noise <seed>] [--measure] [--integer-core [--doubled]] <output folder> <audio file>...");
             return isHelp ? 0 : 2;
         }
 
@@ -56,6 +56,15 @@ internal static class Program
             args = args[1..];
         }
 
+        // --integer-core: the DTS core's samples in integers (<number>-<name>.core, 32-bit little endian, the channels of a sample together in the core's order), at twice
+        // the sampling frequency with --doubled (crosscheck_dts_core.py).
+        if (args[0] == "--integer-core")
+        {
+            bool isDoubled = args[1] == "--doubled";
+            args = args[(isDoubled ? 2 : 1)..];
+            return DumpIntegerCores(args, isDoubled);
+        }
+
         Directory.CreateDirectory(args[0]);
         int failures = 0;
         int input = 0;
@@ -70,6 +79,27 @@ internal static class Program
                 Console.Error.WriteLine($"{path}: {ex.Message}");
                 failures++;
             }
+        }
+
+        return failures == 0 ? 0 : 1;
+    }
+
+    private static int DumpIntegerCores(string[] args, bool isDoubled)
+    {
+        Directory.CreateDirectory(args[0]);
+        int failures = 0;
+        for (int i = 1; i < args.Length; i++)
+        {
+            using FileStream file = File.OpenRead(args[i]);
+            IntegerCoreProbe probe = IntegerCoreProbe.Run(file, isDoubled);
+            foreach (string problem in probe.Problems)
+            {
+                Console.Error.WriteLine($"{args[i]}: {problem}");
+                failures++;
+            }
+
+            using FileStream output = File.Create(Path.Combine(args[0], string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{i - 1:D4}-{Path.GetFileName(args[i])}.core")));
+            output.Write(System.Runtime.InteropServices.MemoryMarshal.AsBytes(probe.Samples));
         }
 
         return failures == 0 ? 0 : 1;
