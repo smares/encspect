@@ -2,10 +2,303 @@
  "goldens": [
   "tests/fixtures/"
  ],
- "reason": "\"xHE-AAC\" is a registered trademark of Fraunhofer: the codec and the texts that name the format say Extended HE-AAC.",
- "renamedTexts": {
-  "xHE-AAC (USAC)": "Extended HE-AAC (USAC)",
-  "xHE-AAC with": "Extended HE-AAC with",
-  "the xHE-AAC stream": "the Extended HE-AAC stream"
- }
+ "added": [
+  {
+   "parent": [
+    "File",
+    "MP4",
+    "moov",
+    "trak",
+    "mdia",
+    "minf",
+    "stbl",
+    "csgp"
+   ],
+   "name": "Flags",
+   "reason": "The compact sample to group box is read instead of shown by its size."
+  },
+  {
+   "parent": [
+    "File",
+    "MP4",
+    "moov",
+    "trak",
+    "mdia",
+    "minf",
+    "stbl",
+    "csgp"
+   ],
+   "name": "Fragment Local Indices",
+   "reason": "The compact sample to group box is read instead of shown by its size."
+  },
+  {
+   "parent": [
+    "File",
+    "MP4",
+    "moov",
+    "trak",
+    "mdia",
+    "minf",
+    "stbl",
+    "csgp"
+   ],
+   "name": "Grouping Type",
+   "reason": "The compact sample to group box is read instead of shown by its size."
+  },
+  {
+   "parent": [
+    "File",
+    "MP4",
+    "moov",
+    "trak",
+    "mdia",
+    "minf",
+    "stbl",
+    "csgp"
+   ],
+   "name": "Has Grouping Type Parameter",
+   "reason": "The compact sample to group box is read instead of shown by its size."
+  },
+  {
+   "parent": [
+    "File",
+    "MP4",
+    "moov",
+    "trak",
+    "mdia",
+    "minf",
+    "stbl",
+    "csgp"
+   ],
+   "name": "Index Size",
+   "reason": "The compact sample to group box is read instead of shown by its size."
+  },
+  {
+   "parent": [
+    "File",
+    "MP4",
+    "moov",
+    "trak",
+    "mdia",
+    "minf",
+    "stbl",
+    "csgp"
+   ],
+   "name": "Pattern Indices",
+   "reason": "The compact sample to group box is read instead of shown by its size."
+  },
+  {
+   "parent": [
+    "File",
+    "MP4",
+    "moov",
+    "trak",
+    "mdia",
+    "minf",
+    "stbl",
+    "csgp"
+   ],
+   "name": "Pattern Length Size",
+   "reason": "The compact sample to group box is read instead of shown by its size."
+  },
+  {
+   "parent": [
+    "File",
+    "MP4",
+    "moov",
+    "trak",
+    "mdia",
+    "minf",
+    "stbl",
+    "csgp"
+   ],
+   "name": "Pattern",
+   "reason": "The compact sample to group box is read instead of shown by its size."
+  },
+  {
+   "parent": [
+    "File",
+    "MP4",
+    "moov",
+    "trak",
+    "mdia",
+    "minf",
+    "stbl",
+    "csgp"
+   ],
+   "name": "Patterns",
+   "reason": "The compact sample to group box is read instead of shown by its size."
+  },
+  {
+   "parent": [
+    "File",
+    "MP4",
+    "moov",
+    "trak",
+    "mdia",
+    "minf",
+    "stbl",
+    "csgp"
+   ],
+   "name": "Sample Count Size",
+   "reason": "The compact sample to group box is read instead of shown by its size."
+  },
+  {
+   "parent": [
+    "File",
+    "MP4",
+    "moov",
+    "trak",
+    "mdia",
+    "minf",
+    "stbl",
+    "csgp"
+   ],
+   "name": "Version",
+   "reason": "The compact sample to group box is read instead of shown by its size."
+  },
+  {
+   "parent": [
+    "File",
+    "MP4",
+    "moov",
+    "trak",
+    "tref",
+    "chap"
+   ],
+   "name": "Track ID",
+   "reason": "Track references list their track IDs."
+  },
+  {
+   "parent": [
+    "File",
+    "MP4"
+   ],
+   "name": "Track 1 Samples",
+   "reason": "Samples in an imda box of this file are read."
+  },
+  {
+   "parent": [
+    "File",
+    "MP4",
+    "imda"
+   ],
+   "name": "Track 1 Samples",
+   "reason": "Samples in an imda box of this file are read."
+  },
+  {
+   "parent": [
+    "File",
+    "MP4",
+    "moov",
+    "trak",
+    "mdia",
+    "minf",
+    "stbl",
+    "stsd",
+    "mp4a",
+    "esds",
+    "ES_Descriptor",
+    "DecoderConfigDescriptor",
+    "DecoderSpecificInfo"
+   ],
+   "name": "AudioSpecificConfig",
+   "goldens": [
+    "tests/fixtures/mp4/data-reference-imda.report.json",
+    "tests/fixtures/mp4/data-reference-snim.report.json"
+   ],
+   "reason": "Samples in an imda box of this file are read."
+  },
+  {
+   "scope": "streams",
+   "codec": "AAC LC",
+   "goldens": [
+    "tests/fixtures/mp4/data-reference-imda.report.json",
+    "tests/fixtures/mp4/data-reference-snim.report.json"
+   ],
+   "reason": "Samples in an imda box of this file are read."
+  },
+  {
+   "scope": "finding",
+   "code": "aac.usac-sync-sample-dependent",
+   "reason": "A track without an stss box has every sample a sync sample (ISO/IEC 14496-12 8.6.2), so its dependent units are reported."
+  }
+ ],
+ "removed": [
+  {
+   "parent": [
+    "File",
+    "MP4",
+    "moov",
+    "trak",
+    "mdia",
+    "minf",
+    "stbl",
+    "csgp"
+   ],
+   "name": "Data",
+   "reason": "The compact sample to group box is read instead of shown by its size."
+  },
+  {
+   "parent": [
+    "File",
+    "MP4",
+    "moov",
+    "trak",
+    "tref",
+    "chap"
+   ],
+   "name": "Data",
+   "reason": "Track references list their track IDs."
+  },
+  {
+   "scope": "finding",
+   "code": "mp4.samples-elsewhere",
+   "goldens": [
+    "tests/fixtures/mp4/data-reference-imda.report.json",
+    "tests/fixtures/mp4/data-reference-snim.report.json"
+   ],
+   "reason": "Samples in an imda box of this file are read."
+  }
+ ],
+ "changed": [
+  {
+   "path": [
+    "File",
+    "MP4",
+    "moov",
+    "trak",
+    "mdia",
+    "minf",
+    "stbl",
+    "csgp"
+   ],
+   "fields": [
+    "value"
+   ],
+   "reason": "The compact sample to group box is read instead of shown by its size."
+  },
+  {
+   "path": [
+    "File",
+    "MP4",
+    "moov",
+    "trak",
+    "tref",
+    "chap"
+   ],
+   "fields": [
+    "value"
+   ],
+   "reason": "The value names the tracks."
+  },
+  {
+   "scope": "finding",
+   "code": "aac.usac-sync-sample-dependent",
+   "fields": [
+    "message"
+   ],
+   "reason": "The message says that a track without an stss box counts."
+  }
+ ]
 }
