@@ -109,11 +109,12 @@ public sealed class TagFieldList(int limit = TagFieldList.MaxPerTag)
     }
 
     // Windows writers put Windows-1252 where a format says ISO-8859-1: its bytes 0x80 to 0x9F are punctuation and letters there, and controls in
-    // ISO-8859-1 (the index of windows-1252 in the WHATWG Encoding Standard; the five bytes it leaves as controls stay).
+    // ISO-8859-1 (the index of windows-1252 in the WHATWG Encoding Standard). The five bytes the code page leaves undefined, which the index maps
+    // to controls, become U+FFFD here, so that a value shows that a character is there (Windows-1250 has letters at three of them).
     public static string Windows1252(string latin1)
     {
-        const string High = "\u20AC\u0081\u201A\u0192\u201E\u2026\u2020\u2021\u02C6\u2030\u0160\u2039\u0152\u008D\u017D\u008F" +
-            "\u0090\u2018\u2019\u201C\u201D\u2022\u2013\u2014\u02DC\u2122\u0161\u203A\u0153\u009D\u017E\u0178";
+        const string High = "\u20AC\uFFFD\u201A\u0192\u201E\u2026\u2020\u2021\u02C6\u2030\u0160\u2039\u0152\uFFFD\u017D\uFFFD" +
+            "\uFFFD\u2018\u2019\u201C\u201D\u2022\u2013\u2014\u02DC\u2122\u0161\u203A\u0153\uFFFD\u017E\u0178";
         ArgumentNullException.ThrowIfNull(latin1);
 
         return latin1.AsSpan().IndexOfAnyInRange('\u0080', '\u009F') < 0

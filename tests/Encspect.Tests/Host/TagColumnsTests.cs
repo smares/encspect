@@ -95,12 +95,38 @@ public class TagColumnsTests
     [InlineData(TagFieldKind.Artist, "Alpha; Beta", "Beta", false, true)]
     [InlineData(TagFieldKind.Title, "Intro; Outro", "Intro", false, true)]
     // Genre is not compared.
+    // A letter of Windows-1252 stands only for one it does not have; a Latin Extended-A letter without its accent is what LAME writes.
+    [InlineData(TagFieldKind.Title, "Папа", "Мама", false, true)]
+    [InlineData(TagFieldKind.Title, "夏の海", "春の歌", false, true)]
+    [InlineData(TagFieldKind.Title, "Mére", "Mère", false, true)]
+    [InlineData(TagFieldKind.Title, "Örger", "Ärger", false, true)]
+    [InlineData(TagFieldKind.Title, "Chuťléta", "Chu\uFFFDléta", false, false)]
+    [InlineData(TagFieldKind.Title, "Dvořák", "Dvorák", false, false)]
+    [InlineData(TagFieldKind.Title, "Łódź", "Lódz", false, false)]
+    [InlineData(TagFieldKind.Title, "Şarkı", "Sarki", false, false)]
+    [InlineData(TagFieldKind.Title, "Dvořák", "Dvoták", false, true)]
+    [InlineData(TagFieldKind.Title, "Cœur", "Coeur", false, true)]
+    [InlineData(TagFieldKind.Title, "€5", "EUR5", false, true)]
+    [InlineData(TagFieldKind.Artist, "Кино; Гость", "????", false, false)]
+    [InlineData(TagFieldKind.Artist, "Guns N’ Roses; X", "Guns N' Roses", false, false)]
     [InlineData(TagFieldKind.Genre, "Synthpop", "Pop", false, false)]
     public void Values_count_as_different_only_where_they_are(TagFieldKind kind, string id3v2, string id3v1, bool isFull, bool differs)
     {
         TagField[] fields = [Field(kind, id3v2, "ID3v2"), Field(kind, id3v1, "ID3v1", isFull)];
 
         Assert.Equal(differs, Assert.Single(TagMerge.Merge(fields, "MPEG Audio")).Differs);
+    }
+
+    // Latin Extended-A without accents is ID3v1's; AIFF's text chunks may hold MacRoman, whose letters read as other ones of Windows-1252.
+    [Theory]
+    [InlineData("RIFF INFO", "Dvořák", "Dvorák", true)]
+    [InlineData("AIFF text", "Café", "CafŽ", false)]
+    [InlineData("RIFF INFO", "Café", "CafŽ", true)]
+    public void A_letter_stands_for_another_by_the_tags_kind(string carrier, string value, string stored, bool differs)
+    {
+        MergedTag merged = Assert.Single(TagMerge.Merge([Field(TagFieldKind.Title, value, "ID3v2"), Field(TagFieldKind.Title, stored, carrier)], "WAV"));
+
+        Assert.Equal(differs, merged.Differs);
     }
 
     [Fact]
@@ -183,18 +209,27 @@ public class TagColumnsTests
         Assert.Equal("A", Value(summary, "artist"));
         Assert.Null(Value(summary, "title"));
 
-        static byte[] Descriptor(string name, string value, int stated = -1)
-        {
-            byte[] n = Encoding.Unicode.GetBytes(name + "\0");
-            byte[] v = Encoding.Unicode.GetBytes(value + "\0");
-            return [.. BitConverter.GetBytes((ushort)n.Length), .. n, 0, 0, .. BitConverter.GetBytes((ushort)(stated < 0 ? v.Length : stated)), .. v];
-        }
-
         byte[] body = [2, 0, .. Descriptor("WM/Composer", "C"), .. Descriptor("WM/AlbumTitle", "Cut", stated: 40)];
         summary = Of(AsfBuilder.InHeader("derived-ffmpeg-wmav2-tool-name-lavc", AsfBuilder.Object("D2D0A440-E307-11D2-97F0-00A0C95EA850", body)));
 
         Assert.Equal("C", Value(summary, "composer"));
         Assert.Null(Value(summary, "album"));
+    }
+
+    private static byte[] Descriptor(string name, string value, int stated = -1)
+    {
+        byte[] n = Encoding.Unicode.GetBytes(name + "\0");
+        byte[] v = Encoding.Unicode.GetBytes(value + "\0");
+        return [.. BitConverter.GetBytes((ushort)n.Length), .. n, 0, 0, .. BitConverter.GetBytes((ushort)(stated < 0 ? v.Length : stated)), .. v];
+    }
+
+    [Fact]
+    public void The_date_attribute_of_a_wma_file_gives_the_year()
+    {
+        byte[] body = [1, 0, .. Descriptor("date", "2004-05-17")];
+        ReportSummary summary = Of(AsfBuilder.InHeader("derived-ffmpeg-wmav2-tool-name-lavc", AsfBuilder.Object("D2D0A440-E307-11D2-97F0-00A0C95EA850", body)));
+
+        Assert.Equal("2004-05-17", summary.MergedTags.Single(t => t.Kind == TagFieldKind.Year).Text);
     }
 
     // A writer that states no levels puts the track's title at the album's level, where it repeats the Segment's.
@@ -431,4 +466,25 @@ public class TagColumnsTests
     private static ReportSummary Of(byte[] file) => ReportSummary.From(Analyzer.Analyze("test", new MemoryStream(file)));
 
     private static string? Value(ReportSummary summary, string column) => SummaryColumns.Find(column)!.ValueOf(summary).Text;
+    [Theory]
+    [InlineData(1, false, false, "Name of the Track")]
+    [InlineData(2, false, false, null)]
+    [InlineData(1, true, false, null)]
+    [InlineData(1, false, true, "Segment Title")]
+    public void A_matroska_tracks_name_is_the_title_where_nothing_else_is(int audioTracks, bool hasVideo, bool hasSegmentTitle, string? title)
+    {
+        List<byte[]> entries = [.. Enumerable.Range(1, audioTracks).Select(i => MatroskaBuilder.OpusTrack((uint)i, MatroskaBuilder.Text(0x536E, "Name of the Track")))];
+        if (hasVideo)
+        {
+            entries.Add(MatroskaBuilder.Element(0xAE, MatroskaBuilder.Unsigned(0xD7, 9), MatroskaBuilder.Unsigned(0x73C5, 9), MatroskaBuilder.Unsigned(0x83, 1), MatroskaBuilder.Text(0x86, "V_VP9"), MatroskaBuilder.Element(0xE0, MatroskaBuilder.Unsigned(0xB0, 2), MatroskaBuilder.Unsigned(0xBA, 2))));
+        }
+
+        byte[] info = hasSegmentTitle
+            ? MatroskaBuilder.Element(0x1549A966, MatroskaBuilder.Unsigned(0x2AD7B1, 1_000_000), MatroskaBuilder.Text(0x7BA9, "Segment Title"))
+            : MatroskaBuilder.Info();
+        ReportSummary summary = Of(MatroskaBuilder.File(info, MatroskaBuilder.Element(0x1654AE6B, [.. entries])));
+
+        Assert.Equal(title, summary.MergedTags.SingleOrDefault(t => t.Kind == TagFieldKind.Title)?.Text);
+    }
+
 }

@@ -166,6 +166,8 @@ internal sealed class TrackInfo
 
     public string? Name { get; set; }
 
+    public Node? NameNode { get; set; }
+
     public string? Language { get; set; }
 
     public bool HasAudio { get; set; }
