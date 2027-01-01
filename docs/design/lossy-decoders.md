@@ -601,17 +601,18 @@ The first DTS extension decoder, a follow-up of the core's. From ETSI TS 102 114
 
 ### Matrixed and discrete DTS-ES
 
-- **Discrete (XCh present):** the surround channels of the core hold the downmix above, and Cs is taken out of them. The specification makes the downmix a condition of a valid XCh stream, so this does not depend on the ES flag of PCMR (Table 5-17) or on the ES downmix metadata of the Rev2 auxiliary data (the Rev2 auxiliary data chunk), which serves mixing with secondary audio.
+- **Discrete (XCh present):** the surround channels of the core hold the downmix above, and Cs is taken out of them. The specification makes the downmix a condition of a valid XCh stream, so this does not depend on the ES flag of PCMR (Table 5-17) or on the ES downmix metadata of the Rev2 auxiliary data, which serves mixing with secondary audio. A frame with XCh and a clear ES flag has the info finding `dts.xch-without-es-flag`.
 - **XCh over an arrangement without a surround pair** (6.4.1 assumes 5.1): the core alone is decoded, since there is no pair to take Cs out of; the measurements say that the decoder outputs fewer channels than the stream has.
 - **Matrixed (the ES flag without XCh):** the stream stays 5.1. The specification gives no way to derive Cs, and deriving a channel is a player's upmix, not decoding.
 - **Black-box observation:** FFmpeg's 6.1 output on three real files is its core-only output with the extension channel taken out of the pair at 1/√2 (residual at most 5e-7 RMS).
 
 ### Streams, and where XCh begins or ends
 
-- **The header's statement** (EXT_AUDIO with EXT_AUDIO_ID 0) is what a stream is grouped by, beside the channel itself. A frame whose header says XCh and that holds none belongs to the stream around it (`dts.extension-missing` names it, and the decoder loses it); one damaged frame does not split the stream.
-- **A change of the statement** in mid-stream ends the stream and starts another, with `dts.stream-changed`, as any change of configuration does: XCh that begins or ends this way is a new stream and a new decode session.
+- **The header's statement** (EXT_AUDIO with EXT_AUDIO_ID 0) is what a stream is grouped by, beside the channel itself. A frame whose header says XCh and that holds none belongs to the stream with XCh around it (`dts.extension-missing` names it, and the decoder loses it); one damaged frame does not split the stream.
+- **A change of the statement** in mid-stream ends the stream and starts another, with `dts.stream-changed`, as any change of configuration does: XCh that begins or ends this way is a new stream and a new decode session, also where the first frame of the new one is damaged and holds no XCh.
 - **XCh that ends in mid-stream while the header still claims it** leaves the stream at seven channels: its later frames are lost, each named by the finding.
-- **A start that cannot be read:** where the first frames claim XCh and hold none that can be read, the choice of the session waits for up to four frames. The first XCh found gives a 6.1 session, and the frames before it are lost. Where none is found, the core's session takes those frames and decodes them; XCh found after that is a change. The same rule settles the stream's channels and speaker names, so they do not depend on one damaged frame.
+- **A start that cannot be read:** where the first frames claim XCh and hold none that can be **read** (not only found by its sync word), the choice of the session waits for up to four units. XCh read within them gives a 6.1 session, and the units before it are lost. Where none is read, the core's session takes those units and decodes them; XCh read after that is a change, except in a stream with a lossless extension, whose verdict and counts stay those of one stream. The same rule settles the stream's channels and speaker names, so they do not depend on one damaged frame.
+- **One wait:** the units that wait for lossless headers that can be read ([dts-xll-decoding.md](dts-xll-decoding.md)) are the same list, with one limit of four.
 
 ### Loudness
 
@@ -620,7 +621,7 @@ The first DTS extension decoder, a follow-up of the core's. From ETSI TS 102 114
 
 ### Damage and withheld samples
 
-- **XCh that cannot be read** in a frame of a 6.1 stream (no sync word where its size puts it, a header or subframe that overruns, a wrong end word): the whole frame is not decoded (`decode.frame-invalid`, a gap). The surround pair cannot be given without Cs, and a silent Cs would be concealment.
+- **XCh that cannot be read** in a frame of a 6.1 stream (no sync word where its size puts it, a header or subframe that overruns, a wrong end word): the whole frame is not decoded (a gap, with the parser's finding). The surround pair cannot be given without Cs, and a silent Cs would be concealment.
 - **A cut last frame** stays as it is today: a truncated unit gets no output.
 - **After a gap:** as for the core, 480 samples of synthesis history withheld on every channel; `PredictionBound` follows the extension channel's subbands too, and the bound of Ls and Rs adds that of Cs / √2.
 
@@ -632,8 +633,8 @@ The first DTS extension decoder, a follow-up of the core's. From ETSI TS 102 114
 ### Lossless and high resolution streams with an XCh core
 
 - **Which streams change:** every stream whose core frames carry XCh decodes to 5.1 (or less) today and to 6.1 after: DTS-ES, DTS-HD High Resolution with XCh and XBR (XBR stays undecoded), and DTS-HD Master Audio over a 6.1 core.
-- **DTS-HD Master Audio:** lossless decoding over an XCh core is the next step: the integer core gains the channel, and whether anything is subtracted there is settled with FFmpeg as a black box (decision 2 of [dts-xll-core.md](dts-xll-core.md#decisions-of-the-lead) says FFmpeg subtracts nothing there). Until then the decoded audio of such a stream is its lossy core, now 6.1.
-- **The integer core** is not used by this step.
+- **DTS-HD Master Audio:** lossless decoding over an XCh core is the next step: the integer core gains the channel. Until then such a stream is decoded as its 6.1 core, with `dts.lossless-not-decoded`, also where its lossless sets need no core.
+- **The integer core** keeps Cs in the surround pair, as the lossless extension was coded against it; only the float output takes it out.
 
 ### Checks
 
