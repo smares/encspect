@@ -1,0 +1,74 @@
+{
+ "description": "Six units beside a core with XCh whose sets are coded against it and whose first two lossless common headers fail their CRC-16.",
+ "length": 123568,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   20620
+  ],
+  [
+   20620,
+   20596
+  ],
+  [
+   41216,
+   20588
+  ],
+  [
+   61804,
+   20584
+  ],
+  [
+   82388,
+   20588
+  ],
+  [
+   102976,
+   20592
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS-HD Master Audio",
+   "sample_rate": 48000,
+   "channels": 7,
+   "channel_mode": "3/2",
+   "channel_layout": [
+    "front center",
+    "front left",
+    "front right",
+    "side left",
+    "side right",
+    "LFE",
+    "back center"
+   ],
+   "samples": 6144,
+   "is_vbr": true
+  }
+ ],
+ "fields": {},
+ "findings": [
+  [
+   "dts.crc-mismatch",
+   "header CRC-16 (8.3.1) fails"
+  ],
+  [
+   "dts.reserved-value",
+   "XLL version"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": false,
+  "decode": false,
+  "libdca": true,
+  "ffprobe_bitrate": false,
+  "libdca_channels": 6,
+  "skip": {
+   "ffprobe_bitrate": "ffmpeg's lossless decoder sets the bit rate to 0 so ffprobe lists none",
+   "decode": "the sets are coded against a core they were not made with",
+   "ffprobe": "the sets are coded against a core they were not made with"
+  }
+ }
+}

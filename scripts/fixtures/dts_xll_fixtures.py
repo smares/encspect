@@ -66,11 +66,11 @@ def build(api):
             samples_of_unit = declared(unit) if declared else per_frame
             total += samples_of_unit
             units.append(xll.unit(frame, sum(s.channels for s in sets), m_speakers(sets), first.rate, first.resolution, samples_of_unit,
-                                  core=m.core_frame(size=512) if core else None, delay=delay))
+                                  core=core(unit) if callable(core) else m.core_frame(size=512) if core else None, delay=delay))
         first = sources[0][0]
         per_frame = 1 << (segments + samples)
         names = layout(sources[0])
-        streams = [api["stream"](NAME, first.rate, names, "2/0" if core else None, total, vbr=True)]
+        streams = [api["stream"](NAME, first.rate, names, ("3/2" if callable(core) else "2/0") if core else None, total, vbr=True)]
         data = b"".join(units)
         if callable(check):
             check = check([start for start, _ in rows(units)])
@@ -234,6 +234,33 @@ def build(api):
     manifest = crosscheck(cc, core=False, decode=False, ffprobe=False, skip={"decode": "a header is damaged", "ffprobe": "a header is damaged"})
     coded("first-set-header-damaged", "Six units whose first channel set sub-header fails its CRC-16 with a bit of the CRC-16 flipped.", lambda u: [stereo(u)], count=6,
           patch=flip_in(range(1), set_crc=True), md5=False, findings=[("dts.crc-mismatch", "sub-header CRC-16 (8.3.2) fails")], check=lambda s, manifest=manifest: manifest)
+
+    # Lossless sets of the 6.1 speakers beside a core with XCh. Sets that need no core are decoded losslessly; sets coded against it leave the stream to the core's
+    # decoder, and one wait at the start serves both the lossless headers and XCh.
+    def six_one(u, residual=None):
+        return [xll.ChannelSet([xll.signal(1024, 24, u * 7 + c) for c in range(7)], 0x7F, residual=residual)]
+
+    sync = ("dts.subframe-sync", "XCh subframe 1")
+    for name, description, count, headers, unreadable, residual in (
+            ("beside-xch-core", "Six units of a lossless 6.1 set beside a 6.1 core with XCh.", 6, (), (), None),
+            ("beside-xch-core-headers-late", "Six units beside a core with XCh whose first two lossless common headers fail their CRC-16.", 6, range(2), (), None),
+            ("beside-xch-core-both-late", "Six units beside a core with XCh: the first four lossless common headers fail their CRC-16 and the first two XCh subframes a wrong synchronization word.",
+             6, range(4), (0, 1), None),
+            ("beside-xch-core-unreadable", "Eight units beside a core with XCh whose first five XCh subframes end with a wrong synchronization word.", 8, (), range(5), None),
+            ("beside-xch-core-residual-late", "Six units beside a core with XCh whose sets are coded against it and whose first two lossless common headers fail their CRC-16.",
+             6, range(2), (), 0),
+            ("beside-xch-core-residual-unreadable", "Eight units beside a core with XCh whose sets are coded against it, the first five XCh subframes ending with a wrong synchronization word: "
+             "the core alone is decoded, in one stream.", 8, (), range(5), 0)):
+        tones = api["xch_tones"](count, unreadable=unreadable)
+        decoded = residual is None and not headers and not unreadable
+        reason = ("the sets are coded against a core they were not made with" if residual is not None else "ffmpeg rejects the damaged XCh subframes of the core" if unreadable
+                  else "the lossless data is coreless beside an XCh core")
+        manifest = crosscheck(cc, core=True, decode=decoded, ffprobe=False, skip={**({} if decoded else {"decode": reason}), "ffprobe": reason})
+        # libdca reads the core without XCh: 5.1.
+        manifest["libdca_channels"] = 6
+        findings = [*(damaged_findings if headers else []), *([sync] if unreadable else [])]
+        coded(name, description, lambda u, residual=residual: six_one(u, residual), count=count, core=lambda u, tones=tones: tones[u], patch=flip_in(headers), md5=decoded, segments=2, samples=8,
+              findings=findings, check=lambda s, manifest=manifest: manifest)
 
     # What the running lossless decoder cannot take from the fourth of six units on: those units are lost, and a finding says why.
     changed = crosscheck(cc, decode=False, ffprobe=False, skip={"decode": "the units change in mid-stream", "ffprobe": "the units change in mid-stream"})

@@ -33,6 +33,12 @@ internal sealed class FrameDecoder : IFrameDecoder
 
     private static readonly float[] Adjustment = [1f, 1.125f, 1.25f, 1.4375f];
 
+    // 6.1 and 6.4.1: the core's surround pair holds XCh's center surround at -3 dB.
+    private const float CenterSurroundDownmix = 0.70710678f;
+
+    // Per sample of the center surround that is taken out of the pair.
+    internal const long DownmixUnits = 4;
+
     private readonly DecodeContext _context;
     private readonly DecodeShared _shared;
     private readonly int _channels;
@@ -42,6 +48,11 @@ internal sealed class FrameDecoder : IFrameDecoder
     private readonly float[] _lfeHistory = new float[8];
     private readonly float[] _planar;
     private readonly float[] _slot = new float[MaxBlocks * 32];
+
+    // The channels of the surround pair and of XCh's center surround; -1 without XCh.
+    private readonly int _leftSurround = -1;
+    private readonly int _rightSurround = -1;
+    private readonly int _centerSurround = -1;
     private bool _isFresh = true;
     private int _withheldLeft;
 
@@ -63,6 +74,21 @@ internal sealed class FrameDecoder : IFrameDecoder
         _history = [.. Enumerable.Range(0, primary).Select(_ => new float[32 * History])];
         _planar = new float[_channels * MaxBlocks * 32];
         _prediction = new PredictionBound(primary);
+        for (int i = 0; i < shared.Positions.Count; i++)
+        {
+            switch (shared.Positions[i])
+            {
+                case Position.LeftSurround:
+                    _leftSurround = i;
+                    break;
+                case Position.RightSurround:
+                    _rightSurround = i;
+                    break;
+                case Position.CenterSurround:
+                    _centerSurround = i;
+                    break;
+            }
+        }
     }
 
     public IReadOnlyList<ChecksumResult> Finish(DecodeEnd end) => [];
@@ -114,7 +140,7 @@ internal sealed class FrameDecoder : IFrameDecoder
         _isFresh = false;
         FlushHistory();
         int samples = blocks * 32;
-        _context.AddWork(checked(((DecodeWork.ForSample(4) + SynthesisUnits) * samples * primary) + (hasLfe ? (DecodeWork.ForSample(4) + LfeUnits) * samples : 0) + (SubbandSampleUnits * blocks * 32 * primary)));
+        _context.AddWork(checked(((DecodeWork.ForSample(4) + SynthesisUnits) * samples * primary) + (hasLfe ? (DecodeWork.ForSample(4) + LfeUnits) * samples : 0) + (SubbandSampleUnits * blocks * 32 * primary) + (_centerSurround >= 0 ? DownmixUnits * samples : 0)));
         _prediction.StartFrame();
         for (int channel = 0; channel < primary; channel++)
         {
@@ -132,6 +158,10 @@ internal sealed class FrameDecoder : IFrameDecoder
         }
 
         Scale(samples, primary);
+        if (_centerSurround >= 0 && _leftSurround >= 0 && _rightSurround >= 0)
+        {
+            TakeOutCenterSurround(samples);
+        }
 
         if (hasLfe)
         {
@@ -305,6 +335,21 @@ internal sealed class FrameDecoder : IFrameDecoder
             {
                 plane[i] *= OutputScale;
             }
+        }
+    }
+
+    // The discrete 6.1 channels from the downmix: Ls = Lsdm - 0.7071 Cs and Rs = Rsdm - 0.7071 Cs (6.4.1).
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+    private void TakeOutCenterSurround(int samples)
+    {
+        ReadOnlySpan<float> center = _planar.AsSpan(_centerSurround * MaxBlocks * 32, samples);
+        Span<float> left = _planar.AsSpan(_leftSurround * MaxBlocks * 32, samples);
+        Span<float> right = _planar.AsSpan(_rightSurround * MaxBlocks * 32, samples);
+        for (int i = 0; i < samples; i++)
+        {
+            float share = CenterSurroundDownmix * center[i];
+            left[i] -= share;
+            right[i] -= share;
         }
     }
 

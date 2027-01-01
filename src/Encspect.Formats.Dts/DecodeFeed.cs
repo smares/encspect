@@ -13,14 +13,21 @@ internal sealed class DecodeFeed
     private long _next;
     private bool _pendingGap;
 
-    // The stream's channels: the primary channels its arrangement has (or the unit's header counts, for a user defined arrangement) and the LFE channel where the key has one.
-    public DecodeFeed(AnalysisContext context, Node stream, int amode, int primary, bool hasLfe, int sampleRate)
+    // The stream's channels: the primary channels its arrangement has (or the unit's header counts, for a user defined arrangement), XCh's center surround where the session
+    // decodes it, and the LFE channel where the key has one.
+    public DecodeFeed(AnalysisContext context, Node stream, int amode, int primary, bool hasCenterSurround, bool hasLfe, int sampleRate)
     {
-        Channels = primary + (hasLfe ? 1 : 0);
+        HasCenterSurround = hasCenterSurround;
+        Channels = primary + (hasCenterSurround ? 1 : 0) + (hasLfe ? 1 : 0);
         Positions = [.. Layouts.Arrangement(amode)];
         if (Positions.Count != primary)
         {
             Positions = [.. Enumerable.Repeat(Position.None, primary)];
+        }
+
+        if (hasCenterSurround)
+        {
+            Positions.Add(Position.CenterSurround);
         }
 
         if (hasLfe)
@@ -40,6 +47,9 @@ internal sealed class DecodeFeed
     }
 
     public int Channels { get; }
+
+    // The session's channels include XCh's center surround.
+    public bool HasCenterSurround { get; }
 
     // Decoding was asked for and the session started: there is output.
     public bool WasDecoding { get; }

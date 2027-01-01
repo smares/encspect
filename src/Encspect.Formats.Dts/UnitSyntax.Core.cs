@@ -288,6 +288,7 @@ internal sealed partial class UnitSyntax
 
         Num("Copy History", 2, Explain.Chist, Topics.CoreFrames);
         start = _pos;
+        int pcmrStart = _pos;
         int pcmr = (int)Read(3);
         if (_tree is not null)
         {
@@ -320,6 +321,7 @@ internal sealed partial class UnitSyntax
             facts.IsPerfectReconstruction = filts;
             facts.EncoderRevision = vernum;
             facts.Pcmr = pcmr;
+            facts.PcmrStart = pcmrStart;
             facts.IsSumDifferenceFront = sumf;
             facts.IsSumDifferenceSurround = sums;
             facts.DialogNormalization = gain;
