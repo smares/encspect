@@ -1,0 +1,49 @@
+{
+ "description": "Three units whose channels had bits removed in authoring: 2 of a least significant part of 4 bits, and 3 of a channel without one.",
+ "length": 7952,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   2652
+  ],
+  [
+   2652,
+   2648
+  ],
+  [
+   5300,
+   2652
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS-HD Master Audio",
+   "sample_rate": 48000,
+   "channels": 2,
+   "channel_mode": null,
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 1536,
+   "is_vbr": true
+  }
+ ],
+ "fields": {
+  "DTS/Frame[0]/Extension Substream/Asset 1 Data/XLL/Channel Set 1/Band Parameters/Bit Width Adjustment/Channel 2": "3 bits"
+ },
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": true,
+  "libdca": false,
+  "ffprobe_bitrate": false,
+  "pcm_md5": "59c5d0a86daa5e1b9c805290b636eaf5",
+  "skip": {
+   "libdca": "libdca reads raw DTS with a core only.",
+   "ffprobe_bitrate": "ffmpeg's lossless decoder sets the bit rate to 0 so ffprobe lists none"
+  }
+ }
+}

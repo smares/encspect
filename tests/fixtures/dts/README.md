@@ -4,11 +4,13 @@ Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. A new fix
 
 DTS and DTS-HD files.
 
-Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_dts_fixtures.py`, `dts_lossless_fixtures.py`, `make_external_dts_fixtures.py`.
+Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_dts_fixtures.py`, `dts_lossless_fixtures.py`, `dts_xll_fixtures.py`, `dts_xll_encoder.py`, `make_external_dts_fixtures.py`.
 
 - Fixtures: 244.
 - With a manifest: 244, of which without a description: 0.
 - Without a manifest: 0.
+
+Subfolders: [`xll-coded`](xll-coded/README.md).
 
 Back to the [index of the folders](../README.md).
 
@@ -36,7 +38,7 @@ Back to the [index of the folders](../README.md).
   - Encoded by ffmpeg's dca encoder from 2 channels at 44100 Hz and 256kbit/s.
   - Alongside: [manifest](external-ffmpeg-stereo-44k-256k.expected.json), [report](external-ffmpeg-stereo-44k-256k.report.json), [decode golden](external-ffmpeg-stereo-44k-256k.decode.json).
 
-## Origin not recorded (236)
+## Origin not recorded (237)
 
 - [`14be-extension-missing.dts`](14be-extension-missing.dts): DTS; origin not recorded.
   - Four stereo core frames whose header says an XCh extension follows, with no sync word where its size would put it, written in 14-bit words, big endian.

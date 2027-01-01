@@ -1,0 +1,52 @@
+{
+ "description": "Three units with a CRC-16 after each most significant part, one bit flipped inside a sample of the second unit's second segment.",
+ "length": 8652,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   2884
+  ],
+  [
+   2884,
+   2884
+  ],
+  [
+   5768,
+   2884
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS-HD Master Audio",
+   "sample_rate": 48000,
+   "channels": 2,
+   "channel_mode": null,
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 1536,
+   "is_vbr": true
+  }
+ ],
+ "fields": {},
+ "findings": [
+  [
+   "dts.crc-mismatch",
+   "band data CRC-16 (8.4.4) fails in segment 2 of channel set 1"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": true,
+  "libdca": false,
+  "ffprobe_bitrate": false,
+  "decode_note": "ffmpeg does not compare the band data CRC-16 words, so it decodes the frames without an error",
+  "skip": {
+   "libdca": "libdca reads raw DTS with a core only.",
+   "ffprobe_bitrate": "ffmpeg's lossless decoder sets the bit rate to 0 so ffprobe lists none"
+  }
+ }
+}

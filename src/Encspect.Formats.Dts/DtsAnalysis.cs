@@ -81,7 +81,7 @@ internal sealed class DtsAnalysis
         _unitIndex = index;
         _unitOffset = layout.Offset;
         _locator = new Locator(layout.Form, layout.Offset, layout.Length);
-        var syntax = new UnitSyntax(view, layout, source, OnIssue, _staticStates);
+        var syntax = new UnitSyntax(view, layout, source, OnIssue, _staticStates, _xllWalker, Cancellation);
         syntax.Run();
         UnitFacts facts = syntax.Facts;
         LastFacts = facts;
@@ -103,6 +103,8 @@ internal sealed class DtsAnalysis
     }
 
     private readonly SubframeWalker _walker = new();
+
+    private readonly XllWalker _xllWalker = new();
 
     // The entropy pass over the subframes of the unit's core frame, in every analysis; what it finds wrong is a finding on the core's audio data.
     // The unit being added lies in a packet that fails the container's checksum (MappedBytes.FailsChecksum): the core frame is handed to the decoder as failing its check.
@@ -287,7 +289,7 @@ internal sealed class DtsAnalysis
                     $"The extension's size field gives the distance itself, not one less, which 6.4.2's note accepts for legacy streams: {detail}. First in {at} ({Times(count)}).");
                 break;
             case Issue.CrcMismatch:
-                string covered = field == "Chunk CRC" ? "chunk" : "header";
+                string covered = field switch { "Chunk CRC" => "chunk", "Band Data" => "data", _ => "header" };
                 Findings.AddInFile(Severity.Warning, "dts.crc-mismatch", Field, count =>
                     $"{detail}. A decoder that checks it does not trust the {covered}. First in {at} ({Times(count)}).");
                 break;
@@ -314,6 +316,10 @@ internal sealed class DtsAnalysis
             case Issue.LosslessInconsistent:
                 Findings.AddInFile(Severity.Warning, "dts.lossless-inconsistent", Field, count =>
                     $"The lossless extension contradicts itself: {detail}. First in {at} ({Times(count)}).");
+                break;
+            case Issue.LosslessDataInvalid:
+                Findings.AddInFile(Severity.Warning, "dts.lossless-data-invalid", Field, count =>
+                    $"The band data of the lossless extension does not fit the sizes of the navigation index (8.4.4): {detail}. First in {at} ({Times(count)}).");
                 break;
             case Issue.SubframeSync:
                 Findings.AddInFile(Severity.Warning, "dts.subframe-sync", Field, count =>

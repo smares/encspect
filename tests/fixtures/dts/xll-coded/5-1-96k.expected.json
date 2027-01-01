@@ -1,0 +1,51 @@
+{
+ "description": "Three units of a 5.1 set at 96 kHz, 1,024 samples in four segments, with pairs, predictors and least significant parts.",
+ "length": 48792,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   16516
+  ],
+  [
+   16516,
+   16224
+  ],
+  [
+   32740,
+   16052
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS-HD Master Audio",
+   "sample_rate": 96000,
+   "channels": 6,
+   "channel_mode": null,
+   "channel_layout": [
+    "front center",
+    "front left",
+    "front right",
+    "back left",
+    "back right",
+    "LFE"
+   ],
+   "samples": 3072,
+   "is_vbr": true
+  }
+ ],
+ "fields": {},
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": true,
+  "libdca": false,
+  "ffprobe_bitrate": false,
+  "pcm_md5": "3e9deec67fd7f06664d8cee9b7df2b7a",
+  "skip": {
+   "libdca": "libdca reads raw DTS with a core only.",
+   "ffprobe_bitrate": "ffmpeg's lossless decoder sets the bit rate to 0 so ffprobe lists none"
+  }
+ }
+}

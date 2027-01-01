@@ -1,0 +1,51 @@
+{
+ "description": "Three units of four channels in two pairs decorrelated with a positive coefficient (7 eighths) and a negative one (-4 eighths).",
+ "length": 10480,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   3496
+  ],
+  [
+   3496,
+   3492
+  ],
+  [
+   6988,
+   3492
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS-HD Master Audio",
+   "sample_rate": 48000,
+   "channels": 4,
+   "channel_mode": null,
+   "channel_layout": [
+    "front left",
+    "front right",
+    "back left",
+    "back right"
+   ],
+   "samples": 1536,
+   "is_vbr": true
+  }
+ ],
+ "fields": {
+  "DTS/Frame[0]/Extension Substream/Asset 1 Data/XLL/Channel Set 1/Band Parameters/Pairwise Coefficients/Pair 2": "-4"
+ },
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": true,
+  "libdca": false,
+  "ffprobe_bitrate": false,
+  "pcm_md5": "249e0cae1012d0f007f6f1eee87be2dd",
+  "skip": {
+   "libdca": "libdca reads raw DTS with a core only.",
+   "ffprobe_bitrate": "ffmpeg's lossless decoder sets the bit rate to 0 so ffprobe lists none"
+  }
+ }
+}

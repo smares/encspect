@@ -337,6 +337,7 @@ The lead followed the design's recommendation in all seven questions (2026-12-31
 ## Not verified
 
 - The byte range of the band CRC-16 (decision 5).
+- Whether a least significant part of no bytes has its own CRC-16 in CRC modes 2 and 3. The walk takes both layouts.
 - Reused parameters in a real encoder's stream: FFmpeg's reading is the only witness.
 - Storage of more than 24 bits, more than eight channels in a frame, segments of fewer than 64 samples, and frames of more than 4,096 samples.
 - FFmpeg's results on invalid values beyond the runs above.
