@@ -201,6 +201,11 @@ public sealed partial class Mp4Parser
             state.Context.AddEncoderClaim(new EncoderClaim(text, state.Findings.Resolve(item), "MP4 ©too atom", ClaimRoles.Of(ClaimRole.Writer, text)));
         }
 
+        if (!state.IsMovieIgnored)
+        {
+            TagField(state, itemType, type, bytes, text, shown);
+        }
+
         if (freeform == "iTunSMPB" && text is not null)
         {
             Smpb(state, shown, bytes, at);
@@ -215,6 +220,39 @@ public sealed partial class Mp4Parser
         }
 
         return value;
+    }
+
+    // The items of Apple's metadata list that a summary shows; trkn and disk hold a number and a total, gnre an ID3v1 genre number plus one.
+    private static void TagField(State state, string itemType, uint type, byte[] bytes, string? text, Node source)
+    {
+        TagFieldKind? kind = itemType switch
+        {
+            "©nam" => TagFieldKind.Title,
+            "©ART" => TagFieldKind.Artist,
+            "©alb" => TagFieldKind.Album,
+            "aART" => TagFieldKind.AlbumArtist,
+            "©wrt" => TagFieldKind.Composer,
+            "©gen" or "gnre" => TagFieldKind.Genre,
+            "trkn" => TagFieldKind.Track,
+            "disk" => TagFieldKind.Disc,
+            "©day" => TagFieldKind.Year,
+            _ => null,
+        };
+        if (kind is not { } field)
+        {
+            return;
+        }
+
+        string? value = (itemType, type) switch
+        {
+            ("trkn" or "disk", 0) when bytes.Length >= 6 => BinaryPrimitives.ReadUInt16BigEndian(bytes.AsSpan(2)) is var number and > 0
+                ? BinaryPrimitives.ReadUInt16BigEndian(bytes.AsSpan(4)) is var total and > 0 ? $"{number}/{total}" : Counts.Number(number)
+                : null,
+            ("gnre", 0) when bytes.Length == 2 => BinaryPrimitives.ReadUInt16BigEndian(bytes) is var genre and > 0 && genre <= Id3v1Genres.Names.Count ? Id3v1Genres.Names[genre - 1] : null,
+            (_, >= 1 and <= 5) => text,
+            _ => null,
+        };
+        state.Context.AddTagField(field, value, "MP4", source);
     }
 
     private static string DataTypeName(int type) => type switch

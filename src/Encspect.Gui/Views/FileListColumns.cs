@@ -1,4 +1,6 @@
 using Avalonia;
+using Avalonia.Automation;
+using Avalonia.Automation.Peers;
 using Avalonia.Collections;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
@@ -71,6 +73,8 @@ internal static class FileListColumns
         "channel-layout" => column.Description + " The cell's tooltip lists the speakers in the stream's channel order.",
         "protection" => column.Description + " The cell's tooltip names the scheme and the DRM systems.",
         "codec" => column.Description + " The cell's tooltip states how a file with a correction file stands with it.",
+        _ when column.TagField is { } kind && kind != TagFieldKind.Genre => column.Description + " \"≠\" marks a value on which the file's tags disagree; the cell's tooltip lists each tag's value.",
+        _ when column.TagField is not null => column.Description + " The cell's tooltip lists each tag's value.",
         _ => column.Description,
     };
 
@@ -100,6 +104,9 @@ internal static class FileListColumns
         "processor" or "lossy-part" => 130,
         "findings" => 100,
         "stated-gain-reference" => 150,
+        "title" or "artist" or "album" or "album-artist" or "composer" or "tag-differences" => 150,
+        "genre" => 100,
+        "track" or "disc" or "year" => 72,
         "tags" => 110,
         _ => 120,
     };
@@ -127,6 +134,11 @@ internal static class FileListColumns
             return FindingsCell();
         }
 
+        if (column.TagField is { } kind)
+        {
+            return TagCell(column, kind);
+        }
+
         // Figures are aligned right; a unit or a count of units makes a column a figure.
         bool isNumeric = column.Unit is not null || column.Id is "streams" or "samples" or "lost-samples";
         var cell = new TextBlock
@@ -151,6 +163,28 @@ internal static class FileListColumns
                 : Avalonia.Media.TextTrimming.LeadingCharacterEllipsis));
         }
 
+        return cell;
+    }
+
+    // The value of a field of the tags, then "≠" where they disagree, which stays when the value is cut to the column.
+    private static Control TagCell(SummaryColumn column, TagFieldKind kind)
+    {
+        MergedTag? Of(FileRow row) => row.Summary?.Summary.MergedTags.FirstOrDefault(t => t.Kind == kind);
+
+        var cell = new DockPanel { Margin = new Avalonia.Thickness(12, 0), VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center, Background = Avalonia.Media.Brushes.Transparent };
+        cell.Bind(ToolTip.TipProperty, Bound(row => Of(row) is { } tag ? string.Join('\n', tag.Values.Select(v => v.Carrier + ": " + v.Text)) : null));
+
+        var mark = new TextBlock { Text = "≠", Margin = new Avalonia.Thickness(4, 0, 0, 0) };
+        mark.Classes.Add("differs");
+        DockPanel.SetDock(mark, Dock.Right);
+        AutomationProperties.SetAccessibilityView(mark, AccessibilityView.Raw);
+        mark.Bind(Visual.IsVisibleProperty, Bound(row => Of(row) is { Differs: true }));
+        cell.Children.Add(mark);
+
+        var value = new TextBlock { TextTrimming = Avalonia.Media.TextTrimming.CharacterEllipsis };
+        value.Bind(TextBlock.TextProperty, Bound(row => ColumnText.Of(column, row)));
+        value.Bind(AutomationProperties.NameProperty, Bound(row => Of(row) is { } tag ? $"{column.Name}: {tag.Text}{(tag.Differs ? "; the tags disagree" : string.Empty)}" : null));
+        cell.Children.Add(value);
         return cell;
     }
 

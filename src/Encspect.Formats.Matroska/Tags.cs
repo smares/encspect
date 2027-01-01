@@ -11,6 +11,9 @@ namespace Encspect.Formats.Matroska;
 // The entries of one Tag element: the tracks it names, none for the whole Segment.
 internal sealed record TagLevels(ulong[] Tracks, IReadOnlyList<StatedLevel> Levels, int Omitted);
 
+// A SimpleTag of a Tag about the whole Segment: its TargetTypeValue (30 a track, 50 an album), its name in capitals, and its text.
+internal sealed record TagText(ulong Level, string Name, string Text, Node Node);
+
 internal sealed record StatedIndex(StatedLevelList File, Dictionary<ulong, StatedLevelList> Tracks);
 
 internal sealed partial class FileReader
@@ -32,6 +35,13 @@ internal sealed partial class FileReader
     };
 
     // Opus's gain comments, which ffmpeg copies into SimpleTags when it remuxes Ogg Opus: defined for Opus only (RFC 7845), so listed for Opus tracks only.
+    // The names of the SimpleTags a summary shows.
+    private static readonly HashSet<string> TextNames = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "TITLE", "ARTIST", "ALBUM", "ALBUM_ARTIST", "ALBUMARTIST", "COMPOSER", "GENRE", "PART_NUMBER", "TRACKNUMBER", "TRACK", "DISCNUMBER", "DISC",
+        "DATE_RELEASED", "DATE_RECORDED", "DATE", "YEAR",
+    };
+
     private static readonly Dictionary<string, (StatedScope Scope, string Description)> R128GainKeys = new(StringComparer.OrdinalIgnoreCase)
     {
         ["R128_TRACK_GAIN"] = (StatedScope.Track, "Opus's R128 track gain, a Q7.8 number in dB to add to the output gain for -23 LUFS (RFC 7845 section 5.2.1), copied into a tag." + " Written by whoever wrote the tag, not checked here."),
@@ -41,6 +51,46 @@ internal sealed partial class FileReader
     private StatedTag? _statedTag;
     private SimpleTagValues? _simpleTag;
     private int _simpleDepth;
+
+    // What a Tag about the whole Segment and the Info's Title give a summary (draft-ietf-cellar-tags): a Tag at the track's level (30) states
+    // the track's fields, and at the album's (50, which a Tag without a TargetTypeValue has) the album's, so a title there names the album. Writers
+    // that state no level, such as ffmpeg's, put the track's fields there too: with no Tag at the track's level, an artist and a part number at
+    // the album's level are the track's.
+    private void AddTagFields(SegmentState segment)
+    {
+        List<TagText> track = [.. segment.TagTexts.Where(t => t.Level <= 30)];
+        List<TagText> album = [.. segment.TagTexts.Where(t => t.Level is > 30 and <= 50)];
+        bool hasTrackArtist = track.Any(t => t.Name == "ARTIST");
+        if (!track.Any(t => t.Name == "TITLE") && segment is { Title: { } title, TitleNode: { } titleNode })
+        {
+            _context.AddTagField(TagFieldKind.Title, title, Carrier, titleNode);
+        }
+
+        Add(TagFieldKind.Title, track, "TITLE");
+        Add(TagFieldKind.Album, album, "TITLE", "ALBUM");
+        Add(TagFieldKind.Album, track, "ALBUM");
+        Add(TagFieldKind.Artist, hasTrackArtist ? track : album, "ARTIST");
+        Add(TagFieldKind.AlbumArtist, hasTrackArtist ? album : [], "ARTIST");
+        Add(TagFieldKind.AlbumArtist, segment.TagTexts, "ALBUM_ARTIST", "ALBUMARTIST");
+        Add(TagFieldKind.Composer, segment.TagTexts, "COMPOSER");
+        Add(TagFieldKind.Genre, segment.TagTexts, "GENRE");
+        Add(TagFieldKind.Track, track.Count > 0 ? track : album, "PART_NUMBER", "TRACKNUMBER", "TRACK");
+        Add(TagFieldKind.Disc, segment.TagTexts, "DISCNUMBER", "DISC");
+
+        // A date of release before one of recording.
+        if (new[] { "DATE_RELEASED", "DATE_RECORDED", "DATE", "YEAR" }.FirstOrDefault(name => segment.TagTexts.Any(t => t.Name == name)) is { } date)
+        {
+            Add(TagFieldKind.Year, segment.TagTexts, date);
+        }
+
+        void Add(TagFieldKind kind, List<TagText> tags, params string[] names)
+        {
+            foreach (TagText tag in tags.Where(t => names.Contains(t.Name)))
+            {
+                _context.AddTagField(kind, tag.Text, Carrier, tag.Node);
+            }
+        }
+    }
 
     private void BeginStated(ElementDefinition definition)
     {
@@ -71,7 +121,8 @@ internal sealed partial class FileReader
         else if (_simpleDepth-- == 1 && _simpleTag is { Name: { } name } simple)
         {
             // Only names that can give an entry are held, so a Tag of any size holds no others.
-            if (R128Names.ContainsKey(name) || R128GainKeys.ContainsKey(name) || name.StartsWith("REPLAYGAIN_", StringComparison.OrdinalIgnoreCase))
+            if (R128Names.ContainsKey(name) || R128GainKeys.ContainsKey(name) || name.StartsWith("REPLAYGAIN_", StringComparison.OrdinalIgnoreCase)
+                || TextNames.Contains(name) && tag.Simple.Count < TagFieldList.MaxPerContext)
             {
                 tag.Simple.Add(simple);
             }
@@ -147,6 +198,17 @@ internal sealed partial class FileReader
         if (tag.IsAboutPart)
         {
             return;
+        }
+
+        if (tag.Tracks.Count == 0 || tag.IsForAllTracks)
+        {
+            foreach (SimpleTagValues simple in tag.Simple)
+            {
+                if (TextNames.Contains(simple.Name!) && simple is { Text.Length: > 0, TextNode: { } node } && segment.TagTexts.Count < TagFieldList.MaxPerContext)
+                {
+                    segment.TagTexts.Add(new TagText(tag.TargetType, simple.Name!.ToUpperInvariant(), simple.Text, node));
+                }
+            }
         }
 
         StatedScope? scope = tag.TargetType switch

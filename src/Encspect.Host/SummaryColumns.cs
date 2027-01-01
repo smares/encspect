@@ -44,6 +44,9 @@ public sealed class SummaryColumn
 
     public string Description { get; }
 
+    // The field of the file's tags the column shows (ReportSummary.MergedTags), or null for a column of another kind.
+    public TagFieldKind? TagField { get; init; }
+
     public SummaryValue ValueOf(ReportSummary summary)
     {
         ArgumentNullException.ThrowIfNull(summary);
@@ -97,6 +100,16 @@ public static class SummaryColumns
         Stated("stated-loudness-range", "Stated Loudness Range", "LU", "The loudness range the first audio stream states.", l => l.LoudnessRange),
         Stated("stated-dialogue-level", "Stated Dialogue Level", "dBFS", "The dialogue level the first audio stream states.", l => l.DialogueLevel),
 
+        Tag("title", TagFieldKind.Title, "The title from the file's tags."),
+        Tag("artist", TagFieldKind.Artist, "The artist from the file's tags."),
+        Tag("album", TagFieldKind.Album, "The album from the file's tags."),
+        Tag("album-artist", TagFieldKind.AlbumArtist, "The album artist from the file's tags."),
+        Tag("composer", TagFieldKind.Composer, "The composer from the file's tags."),
+        Tag("genre", TagFieldKind.Genre, "The genre from the file's tags; not compared between tags."),
+        Tag("track", TagFieldKind.Track, "The track number from the file's tags, with the total where the tag states one."),
+        Tag("disc", TagFieldKind.Disc, "The disc number from the file's tags, with the total where the tag states one."),
+        Tag("year", TagFieldKind.Year, "The year or date from the file's tags."),
+        Column("tag-differences", "Tag Differences", null, SummaryGroup.TagContents, "The fields on which the file's tags disagree.", s => Text(string.Join(", ", s.MergedTags.Where(t => t.Differs).Select(t => TagMerge.Name(t.Kind))))),
         Column("tags", "Tags", null, SummaryGroup.TagContents, "The metadata tags the file holds, such as ID3v2 or APEv2.", s => Text(s.Tags.Count > 0 ? string.Join(", ", s.Tags) : null)),
     ];
 
@@ -117,6 +130,18 @@ public static class SummaryColumns
         Column(id, name, unit, SummaryGroup.Stated, description, s => s.Stated is { } stated && level(stated) is { } value
             ? new SummaryValue(StatedText.Number(value), value)
             : default);
+
+    // A column of one field of the tags; a track, disc or year sorts by the number it starts with.
+    private static SummaryColumn Tag(string id, TagFieldKind kind, string description) =>
+        new(id, TagMerge.Name(kind), null, SummaryGroup.TagContents, description, s =>
+        {
+            string? text = s.MergedTags.FirstOrDefault(t => t.Kind == kind)?.Text;
+            bool isNumbered = kind is TagFieldKind.Track or TagFieldKind.Disc or TagFieldKind.Year;
+            return text is not null && isNumbered && int.TryParse(text.AsSpan(0, text.Length - text.AsSpan().TrimStart("0123456789").Length), NumberStyles.None, CultureInfo.InvariantCulture, out int number)
+                ? new SummaryValue(text, number)
+                : Text(text);
+        })
+        { TagField = kind };
 
     private static SummaryValue Text(string? text) => new(string.IsNullOrEmpty(text) ? null : text, null);
 

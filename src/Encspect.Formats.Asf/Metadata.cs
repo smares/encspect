@@ -54,6 +54,10 @@ public sealed partial class AsfParser
 
                 string text = f.Unicode(names[i], lengths[i], descriptions[i]);
                 first ??= text;
+                if (i < 2)
+                {
+                    state.Context.AddTagField(i == 0 ? TagFieldKind.Title : TagFieldKind.Artist, text, "ASF", node.Children[^1]);
+                }
             }
 
             node.Value = first;
@@ -179,6 +183,10 @@ public sealed partial class AsfParser
         if (kind == DescriptorKind.Extended)
         {
             state.ExtendedContentNames.Add(name);
+            if (FieldOf(name) is { } field && !isCut)
+            {
+                state.Context.AddTagField(field, value.AsText() ?? value.AsInteger()?.ToString(System.Globalization.CultureInfo.InvariantCulture), "ASF", valueNode);
+            }
         }
 
         // The ReplayGain fields, which players and taggers write as attributes of these names (docs/design/stated-gain.md): no ASF document names them.
@@ -224,6 +232,21 @@ public sealed partial class AsfParser
             }
         }
     }
+
+    // The attributes of the Windows Media attribute list that a summary shows.
+    private static TagFieldKind? FieldOf(string name) => name switch
+    {
+        "Title" => TagFieldKind.Title,
+        "Author" => TagFieldKind.Artist,
+        "WM/AlbumTitle" => TagFieldKind.Album,
+        "WM/AlbumArtist" => TagFieldKind.AlbumArtist,
+        "WM/Composer" => TagFieldKind.Composer,
+        "WM/Genre" => TagFieldKind.Genre,
+        "WM/TrackNumber" => TagFieldKind.Track,
+        "WM/PartOfSet" => TagFieldKind.Disc,
+        "WM/Year" => TagFieldKind.Year,
+        _ => null,
+    };
 
     private static string ReadName(Fields d, ushort nameLength, List<(Severity Severity, string Code, string Message, Node? Node)> problems)
     {

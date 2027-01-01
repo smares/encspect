@@ -198,6 +198,7 @@ public sealed class ApeTagParser : ITagParser
         private uint _read;
         private int _encoderClaims;
         private readonly StatedLevelText.ReplayGain _replayGain = new(anchor.Version == 1000 ? "APEv1" : "APEv2");
+        private readonly TagFieldList _fields = new();
         private Node _itemsRef = null!;
         private Confidence _confidence = Confidence.High;
 
@@ -348,7 +349,7 @@ public sealed class ApeTagParser : ITagParser
                 _findings.Add(new Finding(Severity.Info, "ape.replaygain-invalid", _replayGain.InvalidMessage, _replayGain.InvalidNode!()) { Count = _replayGain.InvalidCount });
             }
 
-            return TagProbe.Accept(tag, anchorOffset, _confidence, Evidence, _findings, null, _claims, statedLevels: stated);
+            return TagProbe.Accept(tag, anchorOffset, _confidence, Evidence, _findings, null, _claims, statedLevels: stated, tagFields: _fields);
         }
 
         // The Items node: the nodes of the first items, then the kept ones, built in blocks when read.
@@ -462,6 +463,11 @@ public sealed class ApeTagParser : ITagParser
                 {
                     _encoderClaims++;
                     _claims.Add(new EncoderClaim(encoder, itemNode(), IsV1 ? "APEv1 Encoder item" : "APEv2 Encoder item", ClaimRoles.Of(ClaimRole.Writer, encoder)));
+                }
+
+                if (type == 0 && FieldOf(key) is { } field && _fields.Items.Count < TagFieldList.MaxPerTag)
+                {
+                    _fields.Add(field, string.Join("; ", TextValues(IsV1, value).Where(t => t.Length > 0)), IsV1 ? "APEv1" : "APEv2", itemNode());
                 }
 
                 if (type == 0 && StatedLevelText.IsReplayGainKey(key))
@@ -608,6 +614,21 @@ public sealed class ApeTagParser : ITagParser
 
             return item;
         }
+
+        // The item keys a summary shows, which the APEv2 tag's writers use and compare without regard to case.
+        private static TagFieldKind? FieldOf(string key) => key.ToUpperInvariant() switch
+        {
+            "TITLE" => TagFieldKind.Title,
+            "ARTIST" => TagFieldKind.Artist,
+            "ALBUM" => TagFieldKind.Album,
+            "ALBUM ARTIST" or "ALBUMARTIST" => TagFieldKind.AlbumArtist,
+            "COMPOSER" => TagFieldKind.Composer,
+            "GENRE" => TagFieldKind.Genre,
+            "TRACK" => TagFieldKind.Track,
+            "DISC" => TagFieldKind.Disc,
+            "YEAR" => TagFieldKind.Year,
+            _ => null,
+        };
 
         // The values of a text item: APEv2 text may hold several, separated by $00; an APEv1 value is one string.
         private static List<string> TextValues(bool isV1, byte[] text)

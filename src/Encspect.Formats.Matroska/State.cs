@@ -280,6 +280,11 @@ internal sealed class SegmentState
 
     public string? Title { get; set; }
 
+    public Node? TitleNode { get; set; }
+
+    // The SimpleTags a summary shows, of the Tags that are about the whole Segment.
+    public List<TagText> TagTexts { get; } = [];
+
     public string? MuxingApp { get; set; }
 
     public Node? MuxingAppNode { get; set; }

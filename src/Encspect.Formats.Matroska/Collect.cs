@@ -137,6 +137,7 @@ internal sealed partial class FileReader
                 break;
             case 0x7BA9 when firstInfo:
                 segment.Title = leaf.Text;
+                segment.TitleNode = node;
                 break;
             case 0x4D80 when firstInfo:
                 segment.MuxingApp = leaf.Text;

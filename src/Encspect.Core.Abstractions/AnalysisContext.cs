@@ -11,6 +11,7 @@ public abstract class AnalysisContext
     private readonly List<EncoderClaim> _encoderClaims;
     private readonly List<GaplessClaim> _gaplessClaims;
     private readonly StatedLevelList _statedLevels = new();
+    private readonly TagFieldList _tagFields = new(TagFieldList.MaxPerContext);
     private int _statedOmitted;
     private readonly IParserRouter? _router;
     private readonly AnalysisContext? _decodingOwner;
@@ -50,6 +51,13 @@ public abstract class AnalysisContext
 
     // Entries a tag's limit left out.
     public void OmitStatedLevels(int count) => _statedOmitted += count;
+
+    // The fields of the tags parsed through ParseTag and of a container's own metadata, in the order they were added.
+    public IReadOnlyList<TagField> TagFields => _tagFields.Items;
+
+    public void AddTagField(TagField field) => _tagFields.Add(field);
+
+    public void AddTagField(TagFieldKind kind, string? text, string carrier, Node source) => _tagFields.Add(kind, text, carrier, source);
 
     public IReadOnlyList<Finding> Findings => _findings;
 

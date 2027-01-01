@@ -73,6 +73,7 @@ public sealed class VorbisCommentTagParser : ITagParser
         private bool _inComments;
         private int _encoderFields;
         private readonly StatedLevelText.ReplayGain _replayGain = new("Vorbis comment");
+        private readonly TagFieldList _fields = new();
         private Confidence _confidence = Confidence.High;
 
         public TagProbe Build()
@@ -150,7 +151,7 @@ public sealed class VorbisCommentTagParser : ITagParser
                 findings.Add(new Finding(Severity.Info, "vorbis-comment.replaygain-invalid", _replayGain.InvalidMessage, _replayGain.InvalidNode!()) { Count = _replayGain.InvalidCount });
             }
 
-            return TagProbe.Accept(tag, data.FileStart, _confidence, _evidence, findings, encoderClaims: _claims, statedLevels: stated);
+            return TagProbe.Accept(tag, data.FileStart, _confidence, _evidence, findings, encoderClaims: _claims, statedLevels: stated, tagFields: _fields);
         }
 
         private Node RecordNode(CommentRecord record) => BuildRecordNode(data, record);
@@ -231,6 +232,12 @@ public sealed class VorbisCommentTagParser : ITagParser
                 _claims.Add(new EncoderClaim(value, RecordNode(record), "Vorbis comment ENCODER field", ClaimRoles.Of(ClaimRole.Writer, value)));
             }
 
+            if (isFieldName && separator <= 12 && FieldOf(text[..separator]) is { } kind && _fields.Items.Count < TagFieldList.MaxPerTag)
+            {
+                int cut = Math.Min(text.Length, separator + 1 + TagFieldList.MaxDecodedBytes);
+                _fields.Add(kind, Decode(text[(separator + 1)..cut], out _), "Vorbis comment", RecordNode(record));
+            }
+
             if (isFieldName && text.Length > separator && separator is >= 20 and <= 29 && Ascii.EqualsIgnoreCase(text[..11], "REPLAYGAIN_"u8))
             {
                 string field = Decode(text[..separator], out _);
@@ -245,6 +252,21 @@ public sealed class VorbisCommentTagParser : ITagParser
 
             ReadOnlySpan<byte> TextOf(CommentRecord r) => data.Span[r.TextStart..r.End];
         }
+
+        // The field names a summary shows (Vorbis I section 5.2.2, and those writers add for what it lacks).
+        private static TagFieldKind? FieldOf(ReadOnlySpan<byte> name) => Decode(name, out _).ToUpperInvariant() switch
+        {
+            "TITLE" => TagFieldKind.Title,
+            "ARTIST" => TagFieldKind.Artist,
+            "ALBUM" => TagFieldKind.Album,
+            "ALBUMARTIST" or "ALBUM ARTIST" or "ALBUM_ARTIST" => TagFieldKind.AlbumArtist,
+            "COMPOSER" => TagFieldKind.Composer,
+            "GENRE" => TagFieldKind.Genre,
+            "TRACKNUMBER" or "TRACK" => TagFieldKind.Track,
+            "DISCNUMBER" or "DISC" => TagFieldKind.Disc,
+            "DATE" or "YEAR" => TagFieldKind.Year,
+            _ => null,
+        };
 
         // The node of a comment: Length and then Text for a comment without '=', else Field Name and Value.
         private static Node BuildRecordNode(MappedBytes data, CommentRecord record)

@@ -28,7 +28,7 @@ namespace Encspect.Gui.Cache;
 // summary's correction line, its coding class and its companions), and a SHA-256 of all that.
 public sealed class SummaryCache : IDisposable
 {
-    public const int FormatVersion = 11;
+    public const int FormatVersion = 12;
 
     // Coarse file systems keep times to two seconds.
     private static readonly TimeSpan TimestampGranularity = TimeSpan.FromSeconds(2);
@@ -473,6 +473,7 @@ public sealed class SummaryCache : IDisposable
             Correction = reader.ReadBoolean() ? (CorrectionStatus)reader.ReadInt32() : null,
             Extension = reader.ReadBoolean() ? (ExtensionStatus)reader.ReadInt32() : null,
             Stated = reader.ReadBoolean() ? ReadStated(reader, shared) : null,
+            MergedTags = ReadMergedTags(reader, shared),
         };
         int companionCount = Bounded(reader.ReadInt32(), 1 << 10);
         CompanionKey[] companions = companionCount == 0 ? [] : new CompanionKey[companionCount];
@@ -509,6 +510,48 @@ public sealed class SummaryCache : IDisposable
         WriteOptional(writer, stated.IntegratedLoudness, writer.Write);
         WriteOptional(writer, stated.LoudnessRange, writer.Write);
         WriteOptional(writer, stated.DialogueLevel, writer.Write);
+    }
+
+    // Values repeat across the files of an album (artist, album, year), so they are shared.
+    private static IReadOnlyList<MergedTag> ReadMergedTags(BinaryReader reader, Dictionary<string, string> shared)
+    {
+        int count = Bounded(reader.ReadByte(), Enum.GetValues<TagFieldKind>().Length);
+        if (count == 0)
+        {
+            return [];
+        }
+
+        var tags = new MergedTag[count];
+        for (int i = 0; i < count; i++)
+        {
+            var kind = (TagFieldKind)reader.ReadByte();
+            bool differs = reader.ReadBoolean();
+            var values = new TagValue[Bounded(reader.ReadByte(), 16)];
+            for (int j = 0; j < values.Length; j++)
+            {
+                values[j] = new TagValue(Share(reader.ReadString(), shared), Share(reader.ReadString(), shared));
+            }
+
+            tags[i] = Enum.IsDefined(kind) && values.Length > 0 ? new MergedTag(kind, values, differs) : throw new InvalidDataException("Unknown tag field.");
+        }
+
+        return tags;
+    }
+
+    private static void WriteMergedTags(BinaryWriter writer, IReadOnlyList<MergedTag> tags)
+    {
+        writer.Write((byte)tags.Count);
+        foreach (MergedTag tag in tags)
+        {
+            writer.Write((byte)tag.Kind);
+            writer.Write(tag.Differs);
+            writer.Write((byte)tag.Values.Count);
+            foreach (TagValue value in tag.Values)
+            {
+                writer.Write(value.Carrier);
+                writer.Write(value.Text);
+            }
+        }
     }
 
     private static int? ReadNumber(BinaryReader reader) => reader.ReadBoolean() ? reader.ReadInt32() : null;
@@ -721,6 +764,8 @@ public sealed class SummaryCache : IDisposable
         {
             WriteStated(writer, stated);
         }
+
+        WriteMergedTags(writer, summary.MergedTags);
 
         writer.Write(entry.Companions.Count);
         foreach (CompanionKey companion in entry.Companions)

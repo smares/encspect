@@ -874,9 +874,33 @@ internal static class Chunks
             return;
         }
 
+        long at = f.Position;
+        TagFieldKind? kind = chunk.Name switch
+        {
+            "Name Chunk" => TagFieldKind.Title,
+            "Artist Chunk" => TagFieldKind.Artist,
+            "Product Chunk" => TagFieldKind.Album,
+            "Genre Chunk" => TagFieldKind.Genre,
+            "'ITRK' Chunk" => TagFieldKind.Track,
+            "Creation Date Chunk" => TagFieldKind.Year,
+            _ => null,
+        };
+        string? field = null;
+        if (kind is not null)
+        {
+            int size = (int)Math.Min(Math.Min(length, f.Remaining), TagFieldList.MaxDecodedBytes);
+            field = TagFieldList.Decode(f.Reader.ReadBytesAt(at, size), size < length);
+            f.Reader.Position = at;
+        }
+
         string value = f.ReadText(length);
         Node text = chunk.Add(new Node("Text", f.Reader.Start, length, value) { Description = Explain.InfoText, Topic = Topics.RiffInfo });
         chunk.Value = value;
+        if (kind is { } found)
+        {
+            s.Context.AddTagField(found, field, "RIFF INFO", text);
+        }
+
         if (chunk.Name == "Software Chunk" && value.Trim().Length > 0)
         {
             s.Context.AddEncoderClaim(new EncoderClaim(value, text, "LIST INFO chunk ISFT (Software)", ClaimRole.Writer));
