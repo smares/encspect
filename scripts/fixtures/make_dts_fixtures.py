@@ -826,10 +826,12 @@ def build_x96():
             b"".join(parts), rows(parts), [stream("DTS 96/24", 96000, SURROUND_5_1_LEFT_RIGHT, "3/2", 8 * 2048)], [("dts.extension-missing", "X96")], crosscheck=alone)
 
 
-def xbr_unit(core, sets, channels=6, mask=0x0F, tmode_used=1, **damage):
+def xbr_unit(core, sets, channels=6, mask=0x0F, tmode_used=1, duration_code=1, bits=24, **damage):
     """A core frame and the extension substream with XBR after it (dts_model.xbr_coded)."""
     component = m.xbr_coded(sets, tmode_used, **damage)
-    return core + m.exss([dict(components=["xbr"], channels=channels, mask=mask, sizes={"xbr": len(component)}, raw={"xbr": component})])
+    asset = dict(components=["xbr"], channels=channels, mask=mask, bit_resolution=bits, sizes={"xbr": len(component)}, raw={"xbr": component})
+    # The substream's frame lasts as long as the core's: 512 x (duration_code + 1) samples at 48 kHz.
+    return core + m.exss([asset], duration_code=duration_code)
 
 
 def xbr_set(bands, ssc, rows, aspf=0, dsync=0xFFFF):
@@ -889,17 +891,19 @@ def xbr_coded_frames(count, ssc, xch, aspf, used):
         sets = [xbr_set(bands, ssc, [dts_coded.xbr_rows(rng, bands, n, core_modes[sf], shuff, flag) for sf, n in enumerate(ssc)], aspf)]
         if xch:
             sets.append(xbr_set([24], ssc, [dts_coded.xbr_rows(rng, [24], n, extension_modes[sf], [6], flag) for sf, n in enumerate(ssc)], aspf))
-        parts.append(xbr_unit(frame, sets, channels=7 if xch else 6, mask=0x1F if xch else 0x0F, tmode_used=flag))
+        parts.append(xbr_unit(frame, sets, channels=7 if xch else 6, mask=0x1F if xch else 0x0F, tmode_used=flag, duration_code=sum(ssc) // 2 - 1, bits=24 if xch else 16))
     return parts
 
 
 def build_xbr():
     """Streams with XBR whose subbands carry audio, and streams in which it cannot be read or is not decoded (docs/design/dts-extension-decoders.md)."""
     ffmpeg_decodes = cc(libdca=False, skip={"libdca": "libdca 0.0.7 reads the core alone"})
+    # FFmpeg lists no bit rate for the constant rate streams of xbr-tones.
+    tones_decode = cc(libdca=False, ffprobe_bitrate=False, skip={"libdca": "libdca 0.0.7 reads the core alone", "ffprobe_bitrate": "ffprobe lists no bit rate"})
     hr = "DTS-HD High Resolution Audio"
     parts = xbr_tones(6)
     fixture("xbr-tones", ".dts", "Six units of a 3/2 core frame with an LFE channel and XBR in the extension substream: each primary channel has one tone of the core and one that only XBR's residual adds, in subbands 12, 14, 16, 18 and 20.",
-            b"".join(parts), rows(parts), [stream(hr, 48000, SURROUND_5_1, "3/2", 6 * 1024)], [], crosscheck=ffmpeg_decodes)
+            b"".join(parts), rows(parts), [stream(hr, 48000, SURROUND_5_1, "3/2", 6 * 1024)], [], crosscheck=tones_decode)
 
     # The transient flag is clear in every third frame.
     parts = xbr_coded_frames(12, [2, 1, 1], False, 0, lambda i: 0 if i % 3 == 2 else 1)

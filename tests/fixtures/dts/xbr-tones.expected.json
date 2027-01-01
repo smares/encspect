@@ -53,8 +53,10 @@
   "ffprobe": true,
   "decode": true,
   "libdca": false,
+  "ffprobe_bitrate": false,
   "skip": {
-   "libdca": "libdca 0.0.7 reads the core alone"
+   "libdca": "libdca 0.0.7 reads the core alone",
+   "ffprobe_bitrate": "ffprobe lists no bit rate"
   }
  }
 }
