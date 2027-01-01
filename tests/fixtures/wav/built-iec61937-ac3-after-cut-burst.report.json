@@ -120,6 +120,13 @@
                   "length": 4
                 },
                 {
+                  "name": "Leading Junk",
+                  "value": 6044,
+                  "unit": "bytes",
+                  "offset": 444,
+                  "length": 6044
+                },
+                {
                   "name": "IEC 61937 Bursts",
                   "value": 5,
                   "unit": "bursts",
@@ -9442,7 +9449,7 @@
           [
             0,
             4,
-            3
+            4
           ]
         ],
         "codec": "AC-3",
@@ -9497,7 +9504,7 @@
             "path": [
               0,
               4,
-              3,
+              4,
               0,
               11
             ]
@@ -9724,6 +9731,19 @@
     ],
     "findings": [
       {
+        "severity": "Warning",
+        "code": "wav.iec61937-leading-junk",
+        "message": "6,044 bytes before the first data-burst are neither a burst nor silence: the rest of a burst that the samples start inside, or other samples.",
+        "offset": 444,
+        "length": 6044,
+        "path": [
+          0,
+          4,
+          2
+        ],
+        "count": 1
+      },
+      {
         "severity": "Info",
         "code": "wav.iec61937-in-pcm",
         "message": "The data holds 5 data-bursts of IEC 61937 with AC-3 frames, as S/PDIF passthrough writes them, not samples; the fmt chunk describes the carrier (16 bits, 2 channels at 48,000 Hz), and the stream is read as AC-3.",
@@ -9732,7 +9752,7 @@
         "path": [
           0,
           4,
-          2
+          3
         ],
         "count": 1
       }

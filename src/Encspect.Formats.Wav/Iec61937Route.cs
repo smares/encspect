@@ -16,6 +16,14 @@ internal static class Iec61937Route
             Description = Explain.BurstsContainer,
             Topic = Topics.Iec61937,
         };
+        if (chain.JunkStart < chain.First)
+        {
+            long length = chain.First - chain.JunkStart;
+            Node junk = data.Node.Add(new Node("Leading Junk", chain.JunkStart, length, NodeValue.Integer(length, "bytes", "byte")) { Description = Explain.BurstsLeadingJunk, Topic = Topics.Iec61937 });
+            s.Findings.Add(Severity.Warning, "wav.iec61937-leading-junk", junk, _ =>
+                $"{Counts.Of(length, "byte", "bytes")} before the first data-burst {Counts.Agree(length, "is", "are")} neither a burst nor silence: the rest of a burst that the samples start inside, or other samples.");
+        }
+
         data.Node.Add(container);
         return (new BurstRun(s, s.Context.Reader.Slice(data.Start, data.Available), chain, container), container);
     }

@@ -46,6 +46,7 @@ internal static class Explain
     public const string BurstBitstream = "Bits 13 to 15 of Pc: the number of the bitstream, which tells apart the streams interleaved on one interface.";
     public const string BurstLength = "The length code Pd: the length of the payload, in bits, bytes or 8-byte units according to the data type (IEC 61937-2, Table 2).";
     public const string BurstPayload = "The payload: one encoded audio frame, as 16-bit words, so each pair of bytes is swapped from the coding's own order.";
+    public const string BurstsLeadingJunk = "Samples that are not zero before the first data-burst: they belong to no burst of the stream and are not read.";
     public const string StatBursts = "The number of data-bursts of the stream's data type.";
     public const string StatBurstCoding = "The coding the data-bursts carry, from the data type in their burst-info; the analyzer has no parser for it.";
     public const string StatLinkRate = "The rate of the IEC 60958 frames that carry the bursts, the sample rate of the fmt chunk; normally the sampling rate of the coding, E-AC-3 excepted.";

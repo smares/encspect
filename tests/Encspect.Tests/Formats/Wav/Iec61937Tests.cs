@@ -153,6 +153,11 @@ public class Iec61937Tests
         Assert.Equal("AC-3", Assert.Single(report.Streams).Codec);
         Node bursts = Fixtures.Resolve(report.Root, "RIFF/Data Chunk/IEC 61937 Bursts").Single();
         Assert.Equal(5, bursts.Value?.AsInteger());
+        // The 400 zero bytes are silence; the rest of the cut burst, up to the first whole one, is reported.
+        Node junk = Fixtures.Resolve(report.Root, "RIFF/Data Chunk/Leading Junk").Single();
+        Assert.Equal(bursts.Offset - junk.Offset, junk.Length);
+        Assert.Equal(6144 - 100, junk.Length);
+        Assert.Single(report.Findings, f => f.Code == "wav.iec61937-leading-junk" && f.Severity == Severity.Warning);
     }
 
     [Fact]

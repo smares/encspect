@@ -16,8 +16,9 @@ internal enum BurstUnit
 internal sealed record BurstType(string Name, int Repetition, BurstUnit Unit, string? Codec);
 
 // A chain found at the start of the data chunk: where its first burst of any kind starts (a pause or null burst may come before the audio), and the
-// data type (bits 0 to 6 of Pc) and bitstream number of the audio bursts.
-internal sealed record BurstChain(long First, int DataType, int Bitstream, BurstType Type);
+// data type (bits 0 to 6 of Pc) and bitstream number of the audio bursts. JunkStart is the first sample frame that is not zero: before First where the samples hold
+// something other than a burst or silence in front of it.
+internal sealed record BurstChain(long First, int DataType, int Bitstream, BurstType Type, long JunkStart);
 
 // A burst preamble as read: the words Pa to Pd, with Pc taken apart.
 internal readonly record struct BurstHeader(int Pc, int Pd)
@@ -143,6 +144,7 @@ internal static class Iec61937
         var window = new BurstWindow(data);
         long limit = Math.Min(data.End, data.Start + MaxSilence);
         long first = SkipZeroFrames(window, data.Start, limit);
+        long junkStart = first;
         if (HeaderAt(window, first) is null)
         {
             first = NextHeader(window, first, Math.Min(limit, first + MaxCutBurst));
@@ -187,7 +189,7 @@ internal static class Iec61937
             }
         }
 
-        return new BurstChain(first, audio.DataType, audio.Bitstream, type);
+        return new BurstChain(first, audio.DataType, audio.Bitstream, type, junkStart);
     }
 
     // The first frame from position on that is not zero, as a position, or limit when the frames up to it are all zero.

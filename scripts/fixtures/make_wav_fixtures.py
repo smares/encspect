@@ -545,7 +545,7 @@ IEC_CARRIED = ("ac-3", 48000, 2)
 fixture("built-iec61937-ac3", riff(basic_data(b"".join(ac3_bursts()), rate=48000)), ["wav.iec61937-in-pcm"], carried=IEC_CARRIED)
 fixture("built-iec61937-ac3-three-bursts", riff(basic_data(b"".join(ac3_bursts(3)), rate=48000)), ["wav.iec61937-in-pcm"], carried=IEC_CARRIED)
 fixture("built-iec61937-ac3-after-silence", riff(basic_data(b"\0" * 4000 + b"".join(ac3_bursts()), rate=48000)), ["wav.iec61937-in-pcm"], carried=IEC_CARRIED)
-fixture("built-iec61937-ac3-after-cut-burst", riff(basic_data(b"\0" * 400 + ac3_bursts()[-1][100:] + b"".join(ac3_bursts()), rate=48000)), ["wav.iec61937-in-pcm"], carried=IEC_CARRIED,
+fixture("built-iec61937-ac3-after-cut-burst", riff(basic_data(b"\0" * 400 + ac3_bursts()[-1][100:] + b"".join(ac3_bursts()), rate=48000)), ["wav.iec61937-in-pcm", "wav.iec61937-leading-junk"], carried=IEC_CARRIED,
         description="S/PDIF samples that start with 400 zero bytes and an AC-3 burst without its first 100 bytes (a capture that starts inside a burst), then five bursts: the chain starts at the first whole burst.")
 fixture("built-iec61937-ac3-pause-bursts", riff(basic_data(b"".join([*ac3_bursts(3), PAUSE, PAUSE, *ac3_bursts(2)]), rate=48000)), ["wav.iec61937-in-pcm", "wav.iec61937-pause-bursts"], carried=IEC_CARRIED)
 fixture("built-iec61937-ac3-leading-pause-bursts", riff(basic_data(b"".join([*[NULL_3] * 3, *[PAUSE_3] * 100, *ac3_bursts(5)]), rate=48000)), ["wav.iec61937-in-pcm", "wav.iec61937-pause-bursts"], carried=IEC_CARRIED)
