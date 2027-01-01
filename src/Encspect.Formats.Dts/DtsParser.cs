@@ -157,8 +157,8 @@ public sealed class DtsParser : IFormatParser
                 long afterUnit = unitEnd + zerosAfter;
 
                 // Zero padding up to the next frame: at the stream's distance, or at a distance that three frames keep.
-                long paddedNext = zerosAfter == 0 ? Framing.PaddedNext(cache, position, unit, end, budget) : -1;
-                if (paddedNext >= 0 && (spacing != 0 ? paddedNext - position != spacing : !Framing.Chains(cache, position, unit, end, budget)))
+                long paddedNext = zerosAfter == 0 ? Framing.PaddedNext(cache, position, unit, end) : -1;
+                if (paddedNext >= 0 && (spacing != 0 ? paddedNext - position != spacing : !Framing.Chains(cache, position, unit, end)))
                 {
                     paddedNext = -1;
                 }

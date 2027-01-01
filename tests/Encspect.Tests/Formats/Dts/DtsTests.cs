@@ -208,6 +208,17 @@ public class DtsTests
 
     // The change that would start stream 65 starts none: that unit and every unit after it, also of the last stream's configuration, are in no
     // stream, so the last stream's figures are those of its own units, and `dts.streams-limited` counts them. The changes are still counted.
+    // A long padded stream: the zero bytes between its frames are read as the walk goes, not out of an allowance that a few megabytes would use up.
+    [Fact]
+    public void ALongPaddedStreamKeepsSync()
+    {
+        byte[] unit = Fixture("frames-zero-padded.dts")[..1024];
+        byte[] data = [.. Enumerable.Range(0, 4096).SelectMany(_ => unit)];
+        Report report = Analyzer.CreateDefault().Analyze("padded.dts", new MemoryStream(data));
+        Assert.Equal(4096 * 512, Assert.Single(report.Streams).Samples);
+        Assert.Equal("dts.frame-padding", Assert.Single(report.Findings).Code);
+    }
+
     [Fact]
     public void PastTheStreamLimitNoUnitIsInAStream()
     {
