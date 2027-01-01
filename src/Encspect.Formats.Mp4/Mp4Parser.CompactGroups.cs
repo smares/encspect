@@ -30,7 +30,7 @@ public sealed partial class Mp4Parser
         int countBits = 4 << (int)((flags >> 2) & 3);
         int indexBits = 4 << (int)(flags & 3);
         node.Add(Node.FromBits("Fragment Local Indices", flagsAt, 16, 17, NodeValue.Boolean((flags & 0x80) != 0), description: Explain.FragmentLocalIndices));
-        node.Add(Node.FromBits("Has Grouping Type Parameter", flagsAt, 17, 18, NodeValue.Boolean((flags & 0x40) != 0), description: Explain.HasGroupingTypeParameter));
+        node.Add(Node.FromBits("HasGroupingTypeParameter", flagsAt, 17, 18, NodeValue.Boolean((flags & 0x40) != 0), description: Explain.HasGroupingTypeParameter));
         node.Add(Node.FromBits("Pattern Length Size", flagsAt, 18, 20, NodeValue.Integer(patternBits, "bits"), description: Explain.PatternLengthSize));
         node.Add(Node.FromBits("Sample Count Size", flagsAt, 20, 22, NodeValue.Integer(countBits, "bits"), description: Explain.SampleCountSize));
         node.Add(Node.FromBits("Index Size", flagsAt, 22, 24, NodeValue.Integer(indexBits, "bits"), description: Explain.IndexSize));

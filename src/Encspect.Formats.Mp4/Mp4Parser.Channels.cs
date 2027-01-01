@@ -172,7 +172,7 @@ public sealed partial class Mp4Parser
                         <= 4 => $"{order} (the codec's channel ordering {order})",
                         _ => $"{order} (reserved)",
                     }, description: Explain.ChnlChannelOrder));
-                    node.Add(Node.FromBits("Has Omitted Channels", at, 7, 8, NodeValue.Boolean((flags & 1) != 0), description: Explain.ChnlHasOmittedChannels));
+                    node.Add(Node.FromBits("HasOmittedChannels", at, 7, 8, NodeValue.Boolean((flags & 1) != 0), description: Explain.ChnlHasOmittedChannels));
                     if ((flags & 1) != 0)
                     {
                         omitted = f.Field(node, "Omitted Channels", 8, Explain.ChnlOmittedChannels, v => NodeValue.Hex(v, 16));

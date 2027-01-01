@@ -98,6 +98,7 @@ public partial class SeparatorRulesTests
         ["Right Slow Level"] = "a value of the decoder's state the block codes",
         ["Right Weight"] = "a decoding weight the block codes",
         ["Sample Description Index"] = "an index into a table",
+        ["Scheme URI"] = "a URI the file holds, which may name a year",
         ["Scheme Version"] = "a version number",
         ["SeekPosition"] = "a byte position",
         ["Sequence"] = "a sequence number",
