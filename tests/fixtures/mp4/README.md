@@ -6,8 +6,8 @@ MP4 and AAC.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_mp4_fixtures.py`, `aac_block_fixtures.py`, `make_protection_fixtures.py`, `make_external_aac_fixtures.py`, `make_external_protection_fixtures.py`, `make_external_mp4_fixtures.py`, `make_external_mpeg_in_mp4_fixtures.py`, `make_ffmpeg91_aac_fixtures.py`, `import_macos_aac_fixtures.py`, `import_windows_aac_fixtures.py`.
 
-- Fixtures: 430.
-- With a manifest: 430, of which without a description: 0.
+- Fixtures: 436.
+- With a manifest: 436, of which without a description: 0.
 - Without a manifest: 0.
 
 Subfolders: [`hydrogenaudio`](hydrogenaudio/README.md).
@@ -119,7 +119,7 @@ Back to the [index of the folders](../README.md).
   - MP4Box -quiet -crypt {crypt} {clear} -out {out} on 1.5 s of a 440/660 Hz tone, with the test key and key ID of this script.
   - Alongside: [manifest](mp4box-cens-aac.expected.json), [report](mp4box-cens-aac.report.json), [decode golden](mp4box-cens-aac.decode.json).
 
-## Origin not recorded (396)
+## Origin not recorded (402)
 
 - [`aac-too-lavc.m4a`](aac-too-lavc.m4a): MP4; origin not recorded.
   - AAC LC with ffmpeg's signature in a fill element of its first access unit, laid out as the first access unit of tests/fixtures/aac/ffmpeg-adts.aac shows it, and a tool atom set to a libavcodec encoder ID: the atom adds to the encoder's evidence and names no writer.
@@ -424,6 +424,9 @@ Back to the [index of the folders](../README.md).
 - [`chnl-v1-codec-order.m4a`](chnl-v1-codec-order.m4a): MP4; origin not recorded.
   - AAC LC 5.1 with a chnl box of version 1 that gives ChannelConfiguration 6 in the codec's default order and omits no channel.
   - Alongside: [manifest](chnl-v1-codec-order.expected.json), [report](chnl-v1-codec-order.report.json), [decode golden](chnl-v1-codec-order.decode.json).
+- [`chnl-v1-codec-order-pcm.m4a`](chnl-v1-codec-order-pcm.m4a): MP4; origin not recorded.
+  - 16-bit PCM of six channels with a chnl box of version 1 that gives ChannelConfiguration 6 in the codec's default order, so no channel layout is stated for the stream, and a dmix box of version 0, whose coefficients are shown as codes.
+  - Alongside: [manifest](chnl-v1-codec-order-pcm.expected.json), [report](chnl-v1-codec-order-pcm.report.json).
 - [`chnl-v1-defined.m4a`](chnl-v1-defined.m4a): MP4; origin not recorded.
   - AAC LC 5.1 with a chnl box of version 1 that gives ChannelConfiguration 6 in the order ISO/IEC 23091-3 lists it, and a base channel count of 6.
   - Alongside: [manifest](chnl-v1-defined.expected.json), [report](chnl-v1-defined.report.json), [decode golden](chnl-v1-defined.decode.json).
@@ -598,6 +601,9 @@ Back to the [index of the folders](../README.md).
 - [`enca-no-sinf.m4a`](enca-no-sinf.m4a): MP4; origin not recorded.
   - An enca sample entry without a sinf box: the scheme and the original format are not stated, so the track's coding is unknown; it is a stream of the sample entry's kind, and its samples are not analyzed.
   - Alongside: [manifest](enca-no-sinf.expected.json), [report](enca-no-sinf.report.json).
+- [`encrypted-audio-under-restriction.m4a`](encrypted-audio-under-restriction.m4a): MP4; origin not recorded.
+  - A restricted audio sample entry over an encrypted one over mp4a: the stream is MPEG-4 audio, and its encrypted samples are not read.
+  - Alongside: [manifest](encrypted-audio-under-restriction.expected.json), [report](encrypted-audio-under-restriction.report.json), [decode golden](encrypted-audio-under-restriction.decode.json).
 - [`er-hcr-length-mismatch.m4a`](er-hcr-length-mismatch.m4a): MP4; origin not recorded.
   - ER AAC LD with reordered spectral data whose third block states a length five bits longer than its codewords fill.
   - Alongside: [manifest](er-hcr-length-mismatch.expected.json), [report](er-hcr-length-mismatch.report.json), [decode golden](er-hcr-length-mismatch.decode.json).
@@ -1021,6 +1027,9 @@ Back to the [index of the folders](../README.md).
 - [`restricted-audio-no-frma.m4a`](restricted-audio-no-frma.m4a): MP4; origin not recorded.
   - A restricted audio sample entry whose rinf box names no original format.
   - Alongside: [manifest](restricted-audio-no-frma.expected.json), [report](restricted-audio-no-frma.report.json).
+- [`restricted-audio-under-encryption.m4a`](restricted-audio-under-encryption.m4a): MP4; origin not recorded.
+  - An encrypted audio sample entry over a restricted one over mp4a: the stream is MPEG-4 audio, and its encrypted samples are not read.
+  - Alongside: [manifest](restricted-audio-under-encryption.expected.json), [report](restricted-audio-under-encryption.report.json), [decode golden](restricted-audio-under-encryption.decode.json).
 - [`saio-count-exceeds.m4a`](saio-count-exceeds.m4a): MP4; origin not recorded.
   - A saio box that declares 5,000 offsets and holds two.
   - Alongside: [manifest](saio-count-exceeds.expected.json), [report](saio-count-exceeds.report.json), [decode golden](saio-count-exceeds.decode.json).
@@ -1132,6 +1141,9 @@ Back to the [index of the folders](../README.md).
 - [`track-meta-before-mdia.m4a`](track-meta-before-mdia.m4a): MP4; origin not recorded.
   - A trak box whose udta box holds a meta box with the metadata handler mdir before mdia: the track's handler is the one in mdia (8.4.3), so the track is read as sound.
   - Alongside: [manifest](track-meta-before-mdia.expected.json), [report](track-meta-before-mdia.report.json), [decode golden](track-meta-before-mdia.decode.json).
+- [`track-reference-empty-quicktime.m4a`](track-reference-empty-quicktime.m4a): MP4; origin not recorded.
+  - A QuickTime file with a track reference whose first entry is track ID 0, an empty reference (Apple's QuickTime File Format): no finding.
+  - Alongside: [manifest](track-reference-empty-quicktime.expected.json), [report](track-reference-empty-quicktime.report.json), [decode golden](track-reference-empty-quicktime.decode.json).
 - [`track-reference-invalid.m4a`](track-reference-invalid.m4a): MP4; origin not recorded.
   - A track reference that names track ID 0 and track 2 twice, where the file has no track 2.
   - Alongside: [manifest](track-reference-invalid.expected.json), [report](track-reference-invalid.report.json), [decode golden](track-reference-invalid.decode.json).
@@ -1225,12 +1237,18 @@ Back to the [index of the folders](../README.md).
 - [`usac-prol-csgp.m4a`](usac-prol-csgp.m4a): MP4; origin not recorded.
   - Extended HE-AAC whose csgp box (fields of 4 bits) repeats a pattern of two indices, so that the audio pre-roll group holds its first and third access units: no finding.
   - Alongside: [manifest](usac-prol-csgp.expected.json), [report](usac-prol-csgp.report.json), [decode golden](usac-prol-csgp.decode.json).
+- [`usac-prol-csgp-cut.m4a`](usac-prol-csgp-cut.m4a): MP4; origin not recorded.
+  - Extended HE-AAC whose audio pre-roll group is the default one of every sample, with a csgp box that declares four patterns and holds one: the samples' groups are unknown, so no access unit is compared with them.
+  - Alongside: [manifest](usac-prol-csgp-cut.expected.json), [report](usac-prol-csgp-cut.report.json), [decode golden](usac-prol-csgp-cut.decode.json).
 - [`usac-prol-csgp-differs.m4a`](usac-prol-csgp-differs.m4a): MP4; origin not recorded.
   - Extended HE-AAC whose csgp box (fields of 8 and 16 bits) has two patterns, which put the first three access units in the audio pre-roll group: the second is dependent.
   - Alongside: [manifest](usac-prol-csgp-differs.expected.json), [report](usac-prol-csgp-differs.report.json), [decode golden](usac-prol-csgp-differs.decode.json).
 - [`usac-prol-csgp-invalid.m4a`](usac-prol-csgp-invalid.m4a): MP4; origin not recorded.
   - Extended HE-AAC whose csgp box states a pattern of two indices for one sample.
   - Alongside: [manifest](usac-prol-csgp-invalid.expected.json), [report](usac-prol-csgp-invalid.report.json), [decode golden](usac-prol-csgp-invalid.decode.json).
+- [`usac-prol-csgp-unread.m4a`](usac-prol-csgp-unread.m4a): MP4; origin not recorded.
+  - Extended HE-AAC whose audio pre-roll group is the default one of every sample, with a csgp box of version 1, which is not read: the samples' groups are unknown, so no access unit is compared with them.
+  - Alongside: [manifest](usac-prol-csgp-unread.expected.json), [report](usac-prol-csgp-unread.report.json), [decode golden](usac-prol-csgp-unread.decode.json).
 - [`usac-prol-default-group.m4a`](usac-prol-default-group.m4a): MP4; origin not recorded.
   - Extended HE-AAC whose audio pre-roll group is the default one of every sample (sgpd version 2, no sample-to-group box): the two dependent access units are in it.
   - Alongside: [manifest](usac-prol-default-group.expected.json), [report](usac-prol-default-group.report.json), [decode golden](usac-prol-default-group.decode.json).
