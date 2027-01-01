@@ -33,6 +33,13 @@ internal sealed partial class BlockReader
     private readonly Dictionary<int, int[]> _psState = [];
     private readonly List<BlockCut> _cuts = [];
     private readonly List<ElementSpan> _elements = [];
+
+    // The kind and instance tag (as PceChannels.Elements holds them) of the block's channel elements, in the order of _elements. Of the program config elements: the stream's first, whose
+    // lists the channel names and the matching by tag follow, the one the blocks brought last and the block's own.
+    private readonly List<int> _elementKeys = [];
+    private PceChannels? _firstProgram;
+    private PceChannels? _program;
+    private PceChannels? _blockProgram;
     private readonly List<SoftFinding> _soft = [];
     private readonly Ics[] _ics = [new(), new()];
     private readonly bool[] _midSide = new bool[MaxGroups * MaxBands];
@@ -222,6 +229,8 @@ internal sealed partial class BlockReader
     {
         _cuts.Clear();
         _elements.Clear();
+        _elementKeys.Clear();
+        _blockProgram = null;
         _soft.Clear();
         _anchor = bits.Original;
         _channel = 0;
@@ -352,6 +361,11 @@ internal sealed partial class BlockReader
                     0, 0, null);
             }
 
+            if (_setup.ChannelConfiguration == 0)
+            {
+                CheckProgram();
+            }
+
             // The order of the channel elements (single channel, channel pair, LFE) against the block before's: the decoder keeps per-slot state (the core's overlap and window shape, SBR), which
             // no longer fits a block that changes it, so it starts that state again and withholds the block.
             bool differs = false;
@@ -451,6 +465,43 @@ internal sealed partial class BlockReader
 
     private int Packed() => Math.Min(_elementCount, 15) << 24 | (_elementIds & 0xFFFFFF);
 
+    // A program config element names every channel element of the blocks it governs by kind and instance tag, and may be replaced by a later one (ISO/IEC 13818-7:2006 8.5.3.2).
+    private void CheckProgram()
+    {
+        _firstProgram ??= _setup.Program ?? _blockProgram;
+        _program = _blockProgram ?? _program ?? _setup.Program;
+        if (_blockProgram is { } brought && !(brought.Elements.SequenceEqual(_firstProgram!.Elements) && brought.Speakers.SequenceEqual(_firstProgram.Speakers))
+            && _elements.Where(e => e.Id == 5).Cast<ElementSpan?>().LastOrDefault() is { } pce)
+        {
+            Soft("aac.layout-changed", "a program config element whose element lists differ from the first one's, which the channel names and the matching of elements by tag still follow (ISO/IEC 13818-7:2006 8.5.3.2)",
+                pce.Start, pce.End, AacTables.ElementName(5));
+        }
+
+        if (_program is not { Elements: var listed })
+        {
+            return;
+        }
+
+        int at = 0;
+        foreach (ElementSpan element in _elements)
+        {
+            if (element.Id is not (0 or 1 or 3) || at >= _elementKeys.Count)
+            {
+                continue;
+            }
+
+            int key = _elementKeys[at];
+            if (Array.IndexOf(listed, key) < 0 || _elementKeys.IndexOf(key) < at)
+            {
+                Soft("aac.element-not-listed", "a channel element that the program config element in force does not list by its kind and instance tag, or that stands in the block twice (ISO/IEC 13818-7:2006 8.5.3.2)",
+                    element.Start, element.End, AacTables.ElementName(element.Id));
+                return;
+            }
+
+            at++;
+        }
+    }
+
     private static string Count(int count, string what) => Counts.Of(count, what, what + "s");
 
     // single_channel_element and lfe_channel_element (ISO/IEC 14496-3 4.4.2): an instance tag
@@ -476,6 +527,7 @@ internal sealed partial class BlockReader
 
             _lastChannelElement = id;
             _lastChannelTag = tag;
+            _elementKeys.Add(((id == 0 ? BlockRecord.KindSingle : BlockRecord.KindLfe) << 8) | tag);
             NoteSbrElement();
             NoteAudioElement(tag);
             _ics[0].Slot = _store?.Begin(id == 0 ? BlockRecord.KindSingle : BlockRecord.KindLfe, tag) ?? -1;
@@ -522,6 +574,7 @@ internal sealed partial class BlockReader
 
             _lastChannelElement = 1;
             _lastChannelTag = tag;
+            _elementKeys.Add((BlockRecord.KindPairFirst << 8) | tag);
             NoteSbrElement();
             NoteAudioElement(tag);
             int mask = 0;

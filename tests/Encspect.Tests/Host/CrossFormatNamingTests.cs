@@ -16,7 +16,12 @@ public partial class CrossFormatNamingTests
     ];
 
     // Codec names that do not start with a capital letter or a digit in their own spelling.
-    private static readonly string[] LowercaseStarts = ["xHE-AAC (USAC)", "mp3HD"];
+    private static readonly string[] LowercaseStarts = ["mp3HD"];
+
+    // "xHE-AAC" is a registered trademark of Fraunhofer: the analyzer's strings, articles and comments call the format Extended HE-AAC, and write the mark only in Fraunhofer's
+    // product names and in the sentence that says it is the same format.
+    private static readonly string[] AllowedTrademarkUses =
+        ["Fraunhofer FDK xHE-AAC encoder", "fdk-aac 3.0.0's xHE-AAC encoder", "also known as xHE-AAC, a registered trademark of Fraunhofer"];
 
     [GeneratedRegex(@"[^a-z0-9]")]
     private static partial Regex NotAlphanumeric();
@@ -26,6 +31,27 @@ public partial class CrossFormatNamingTests
 
     [GeneratedRegex(@"^[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}$")]
     private static partial Regex Guid();
+
+    [GeneratedRegex(@"[xX]HE[-_ ]?AAC")]
+    private static partial Regex Trademark();
+
+    [Fact]
+    public void TheSourcesNameExtendedHeAacWithoutTheTrademark()
+    {
+        string sources = Path.GetFullPath(Path.Combine(Fixtures.FixtureDirectory, "..", "..", "src"));
+        var problems = new List<string>();
+        foreach (string path in Directory.EnumerateFiles(sources, "*", SearchOption.AllDirectories)
+            .Where(p => Path.GetExtension(p) is ".cs" or ".md" or ".axaml" && !p.Split(Path.DirectorySeparatorChar).Any(part => part is "obj" or "bin")))
+        {
+            string text = AllowedTrademarkUses.Aggregate(File.ReadAllText(path), (left, use) => left.Replace(use, "", StringComparison.Ordinal));
+            if (Trademark().IsMatch(text))
+            {
+                problems.Add(Path.GetRelativePath(sources, path));
+            }
+        }
+
+        Assert.Empty(problems);
+    }
 
     private static IEnumerable<(string Name, StreamInfo Stream)> AllStreams()
     {

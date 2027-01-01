@@ -23,7 +23,7 @@ namespace Encspect.Formats.Aac;
 // and bitrates (check_faac_sbr.py). It is held against other encoders' HE-AAC: fdkaac's fixtures and
 // sweeps never match it, and neither do the MPEG-4 audio SBR conformance streams and Coding Technologies'
 // aacPlus decoder check streams of FFmpeg's FATE suite (check_sbr_samples.py), a cross-encoder basis like the
-// one exhale's rule has in the xHE-AAC samples; Nero's, Apple's and Dolby's encoders were
+// one exhale's rule has in the Extended HE-AAC samples; Nero's, Apple's and Dolby's encoders were
 // not at hand (see the encoder detection article). Only the layout of a stream that holds SBR data and
 // no unread SBR data counts.
 internal static class FaacSbr

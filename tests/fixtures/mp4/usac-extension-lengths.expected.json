@@ -1,5 +1,5 @@
 {
- "description": "xHE-AAC with two fill extension elements: the first of a default length of 3 bytes with payload fragmentation (a whole payload), the second of an escaped length of 300 bytes, and in the last two units of 253 and 254 bytes, whose escape adds 0 and 1 to 255 and takes 2 off (ISO/IEC 23003-3 Table 31).",
+ "description": "Extended HE-AAC with two fill extension elements: the first of a default length of 3 bytes with payload fragmentation (a whole payload), the second of an escaped length of 300 bytes, and in the last two units of 253 and 254 bytes, whose escape adds 0 and 1 to 255 and takes 2 off (ISO/IEC 23003-3 Table 31).",
  "length": 2320,
  "format": "MP4",
  "boxes": [
@@ -116,7 +116,7 @@
  ],
  "streams": [
   {
-   "codec": "xHE-AAC (USAC)",
+   "codec": "Extended HE-AAC (USAC)",
    "sample_rate": 44100,
    "channels": 1,
    "channel_mode": "Mono",

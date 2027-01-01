@@ -1,5 +1,5 @@
 {
- "description": "xHE-AAC whose stss box lists a sample 5 as a sync sample, an access unit that starts with usacIndependencyFlag 0.",
+ "description": "Extended HE-AAC whose stss box lists a sample 5 as a sync sample, an access unit that starts with usacIndependencyFlag 0.",
  "length": 685,
  "format": "MP4",
  "boxes": [
@@ -121,7 +121,7 @@
  ],
  "streams": [
   {
-   "codec": "xHE-AAC (USAC)",
+   "codec": "Extended HE-AAC (USAC)",
    "sample_rate": 44100,
    "channels": 1,
    "channel_mode": "Mono",

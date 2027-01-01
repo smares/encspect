@@ -342,7 +342,8 @@ internal sealed partial class BlockReader
             }
 
             int channels = lfe;
-            foreach ((string position, int count) in new[] { ("Front", front), ("Side", side), ("Back", back) })
+            var lists = new List<(bool IsPair, int Tag)>[] { [], [], [] };
+            foreach ((string position, int count, int list) in new[] { ("Front", front, 0), ("Side", side, 1), ("Back", back, 2) })
             {
                 for (int i = 0; i < count; i++)
                 {
@@ -350,14 +351,26 @@ internal sealed partial class BlockReader
                     bool isPair = bits.ReadBit();
                     int tag = (int)bits.Read(4);
                     channels += isPair ? 2 : 1;
+                    lists[list].Add((isPair, tag));
                     Field(n, $"{position} Element", elementStart, elementStart + 5, n is null ? null : $"{(isPair ? "CPE" : "SCE")} {tag}", Explain.PceChannelElement);
                 }
             }
 
+            var lfeTags = new List<int>();
             for (int i = 0; i < lfe; i++)
             {
                 int tagStart = bits.Original;
-                Field(n, "LFE Element Tag", tagStart, tagStart + 4, NodeValue.Integer(bits.Read(4)), Explain.LfeTag);
+                lfeTags.Add((int)bits.Read(4));
+                Field(n, "LFE Element Tag", tagStart, tagStart + 4, NodeValue.Integer(lfeTags[^1]), Explain.LfeTag);
+            }
+
+            if (_tally is not null || _store is not null)
+            {
+                _blockProgram = ProgramConfigElement.Channels(lists[0], lists[1], lists[2], lfeTags);
+                if (_store is not null)
+                {
+                    _store.Program = _blockProgram;
+                }
             }
 
             for (int i = 0; i < data; i++)

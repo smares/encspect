@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Compares the PCM that Encspect's decoder of xHE-AAC (USAC) delivers with ISO's reference waveforms and with libxaac's test decoder
-(docs/design/usac.md, "Checks"; docs/design/lossy-decoders.md, "The PCM cross-checks"; docs/development.md, "xHE-AAC decoding").
+"""Compares the PCM that Encspect's decoder of Extended HE-AAC (USAC) delivers with ISO's reference waveforms and with libxaac's test decoder
+(docs/design/usac.md, "Checks"; docs/design/lossy-decoders.md, "The PCM cross-checks"; docs/development.md, "Extended HE-AAC decoding").
 
     crosscheck_usac_pcm.py [--pcmdump CMD] [--only PREFIX] [--every N] [--always PREFIX]... [--xaacdec PATH | --libxaac] [--no-conformance] [--no-fixtures] [--keep DIR]
 
@@ -12,7 +12,7 @@ CMD runs a built tests/Encspect.PcmDump (the default is its Release build in the
   the largest magnitude at most 2^-14). The reference starts at the media time of the stream's edit list, which is where the analyzer's untrimmed positions are matched. A stream the analyzer
   does not decode whole fails the run unless it is in NOT_DECODED_WHOLE (empty: it decodes all 265). --only takes a name prefix, --every N every Nth stream.
   For the `Lpd_*` and `Cct_*` streams the conformance criterion of ISO/IEC 23003-7:2022 is computed as well (4.4.3, 4.4.4: a segmental SNR of at least 50 dB over segments of 256 samples, 40 dB for the Lpc streams, and for the Cct streams an RMS/LSB of 7 bits); a stream that fails it fails the run, whatever its float-bound entry says.
-- **Fixtures** (the xHE-AAC files of tests/fixtures/aac and tests/fixtures/mp4; ANALYZER_NOTHING and LIBXAAC_NOTHING name those one side decodes nothing of): with libxaac's test decoder (`xaacdec`, built from the pinned commit by
+- **Fixtures** (the Extended HE-AAC files of tests/fixtures/aac and tests/fixtures/mp4; ANALYZER_NOTHING and LIBXAAC_NOTHING name those one side decodes nothing of): with libxaac's test decoder (`xaacdec`, built from the pinned commit by
   libxaac_tool.py, or --xaacdec), 16 bits, peak limiter off, compared from position 0 as crosscheck_aac_pcm.py compares AAC (the analyzer's floats rounded to nearest, an RMS of 1 LSB and 32 LSB at most).
 - DIFFERENCES (conformance streams) and FIXTURE_DIFFERENCES and FIXTURE_BOUNDED (fixtures, against libxaac) list the streams that miss a bound with the reason (the stale-entry rule of docs/development.md: an entry that meets its bound again fails the run).
 
@@ -331,7 +331,7 @@ def conformance_run(args, base, dump_command):
 
 
 def fixture_run(args, base, dump_command, xaacdec):
-    # The ELD v2 files of libxaac's encoder (xaac-eld-v2-*) are ER AAC ELD, not xHE-AAC.
+    # The ELD v2 files of libxaac's encoder (xaac-eld-v2-*) are ER AAC ELD, not Extended HE-AAC.
     files = sorted(p for folder in ("aac", "mp4") for p in (FIXTURES / folder).glob("*.m4a")
                    if p.name.startswith(("xaac-", "exhale", "usac-", "xhe-", "faac-3.2-xhe-")) and not p.name.startswith("xaac-eld-v2-"))
     dump = base / "dump"

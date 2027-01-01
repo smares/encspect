@@ -5,7 +5,7 @@ using Encspect.Tests.Decoding;
 
 namespace Encspect.Tests.Formats.Aac;
 
-// Decision 5 of docs/design/usac.md: the allowance covers the costliest committed encoder files at the lowest rates xHE-AAC is written at, with a factor of two.
+// Decision 5 of docs/design/usac.md: the allowance covers the costliest committed encoder files at the lowest rates Extended HE-AAC is written at, with a factor of two.
 public sealed class UsacAllowanceTests
 {
     // The lowest rates the allowance is held to: 12 kbit/s for a stereo stream and 8 kbit/s for a mono one.

@@ -31,12 +31,12 @@ internal static class Tables
 
     public static readonly float[][] ShortRise120 = [SineRise(120), KbdRise(120, 6)];
 
-    // The same for the core frame of 768 lines of xHE-AAC: windows of 1,536 and 192 samples.
+    // The same for the core frame of 768 lines of Extended HE-AAC: windows of 1,536 and 192 samples.
     public static readonly float[][] LongRise768 = [SineRise(768), KbdRise(768, 4)];
 
     public static readonly float[][] ShortRise96 = [SineRise(96), KbdRise(96, 6)];
 
-    // The largest scalefactor band count of a TNS filter's range in xHE-AAC, per sampling frequency index: long and short windows (libxaac's tns_max_bands_tbl_usac).
+    // The largest scalefactor band count of a TNS filter's range in Extended HE-AAC, per sampling frequency index: long and short windows (libxaac's tns_max_bands_tbl_usac).
     public static readonly int[][] TnsMaxBandsUsac =
     [
         [31, 9], [31, 9], [34, 10], [40, 14], [42, 14], [51, 14], [47, 15], [47, 15], [43, 15], [43, 15], [43, 15], [40, 15], [40, 15],

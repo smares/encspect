@@ -221,7 +221,7 @@ PVC_MODE_3 = {
 
 
 # The cut file: name -> (the committed file, its independent access unit that carries pre-roll units, the samples of its access units' timing frame, its channels). The pre-roll units of
-# that unit are replaced by copies of the two units before it (as the pre-roll of the pack's xHE-AAC files is: bit for bit the units before the point), and the file starts there. The
+# that unit are replaced by copies of the two units before it (as the pre-roll of the pack's Extended HE-AAC files is: bit for bit the units before the point), and the file starts there. The
 # decode of the whole stream with that pre-roll is the reference of what the cut decode gets from the state before the pre-roll (docs/design/usac.md, "Withheld after a gap, per tool"). The
 # units are 512 bytes in this file, as the two they replace, so their bits are written over the old ones at the offsets the analyzer's walk shows (the first unit's data at bit 215 of the
 # access unit, the second's at bit 4,327). Both are flagged independent, as the pack's are, and the first states Previous Core 1.

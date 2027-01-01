@@ -3,16 +3,16 @@
 own AAC encoder (M4A, ADTS with the fast coder, without its stereo, noise and TNS tools, AAC Main with
 prediction and AAC LTP, fragmented MP4, and MP3 in MP4 with libmp3lame), fdkaac 1.0.0 with libfdk-aac 4.0.1
 built from source (fdk_tool.py; LC, VBR, HE-AAC and HE-AAC v2 with both explicit signaling modes and implicit
-signaling, in MP4 and ADTS, and ADTS with CRCs), FAAC 1.30 to 2.2 (faac_tool.py), exhale 1.2.2 for xHE-AAC (exhale_tool.py) and GPAC's MP4Box 2.2 as a muxer. Each
+signaling, in MP4 and ADTS, and ADTS with CRCs), FAAC 1.30 to 2.2 (faac_tool.py), exhale 1.2.2 for Extended HE-AAC (exhale_tool.py) and GPAC's MP4Box 2.2 as a muxer. Each
 encodes 1.5 seconds of a 440/660 Hz tone, or for the ffmpeg encoder's tool settings ({mix}), of pink noise with a
-tone, on which the encoder uses its stereo and noise tools (the pink noise and WMA signals have their own descriptions; the xHE-AAC
+tone, on which the encoder uses its stereo and noise tools (the pink noise and WMA signals have their own descriptions; the Extended HE-AAC
 silent-lead files encode the 3 s signal of write_silent_lead).
 
 Each <name>.expected.json manifest records the command and the encoder's version, and what the analyzer
 must report, mostly from independent tools at the time of encoding:
 
 - "boxes": the boxes MP4Box -diso lists, as path and size (the offset is null: MP4Box gives none).
-- "units": the packets ffprobe lists with edit lists ignored (offset and size), or for xHE-AAC, which ffmpeg
+- "units": the packets ffprobe lists with edit lists ignored (offset and size), or for Extended HE-AAC, which ffmpeg
   6.1 cannot read, the sample sizes MP4Box -dtsx lists (offset null).
 - "streams": the codec, rate, channels, samples, encoder and writer (each with its confidence, where the analyzer names one) the settings give, with ffprobe's profile where
   ffmpeg names one, and "ffprobe_sample_rate" where ffmpeg finds SBR the configuration does not signal.
@@ -98,8 +98,8 @@ SPEAKERS = {1: ["front center"], 2: ["front left", "front right"], 6: ["front ce
 # frame header, after the decoder named the stream HE-AAC or HE-AACv2 from the SBR data it found (6.1's
 # parser left the profile alone). The ADTS rows below pin "LC" for the checking tool; the MP4 rows name the profile the decoder finds from the
 # configuration or the frames.
-def stream(codec, rate, channels, mode, frame, vbr, encoder, profile=None, writer=None, **extra):
-    entry = {"codec": codec, "sample_rate": rate, "channels": channels, "channel_mode": mode, "channel_layout": SPEAKERS[channels], "frame": frame,
+def stream(codec, rate, channels, mode, frame, vbr, encoder, profile=None, writer=None, layout=None, **extra):
+    entry = {"codec": codec, "sample_rate": rate, "channels": channels, "channel_mode": mode, "channel_layout": layout or SPEAKERS[channels], "frame": frame,
              "is_vbr": vbr}
     if encoder:
         entry["encoder"] = list(encoder)
@@ -299,16 +299,22 @@ FIXTURES = [
     ("faac-3.0-chapters", ".m4a", ["{faac 3.0}", "-o", "{out}", "{in}", "&&", "{faam 3.0}", "chapter", "import", "--chapters", "{chapters}", "{out}"],
      [stream("AAC LC", 44100, 2, "Stereo", 1024, True, None, "LC", writer=(FAAC_3_0 + ", ABR 128kbps, 44100Hz, cutoff 19293Hz, LC", "Low"))], {},
      [MOOV_AFTER, ["mp4.duration-mismatch", "tkhd box of track 1"]], {"faad": {"label": "LC AAC", "channels": 2, "rate": 44100}}),
-    # FAAC 3.2's xHE-AAC encoder (-Dencoder-usac=true). A core rate of 8 kHz takes the scale factor band offsets of the 8,000 Hz row (ISO/IEC 14496-3 Table 4.87);
+    # FAAC 3.2's Extended HE-AAC encoder (-Dencoder-usac=true). A core rate of 8 kHz takes the scale factor band offsets of the 8,000 Hz row (ISO/IEC 14496-3 Table 4.87);
     # mono at 16 kHz and 24 kbit/s is its speech mode (the linear prediction domain core); --drc adds MPEG-D DRC.
+    # FAAC 3.2's layouts that its program config element states: a side pair beside a back center (6.0) and two back pairs (7.1).
+    ("faac-3.2-6.0-adts", ".aac", ["{faac 3.2}", "--profile", "lc", "-b", "384", "--channels", "6.0", "-o", "{out}", "{six}"],
+     [stream("AAC LC", 44100, 6, "6.0", 1024, True, None, "LC", layout=["front center", "front left", "front right", "side left", "side right", "back center"],
+             ffprobe_channel_layout=None)], {}, [], {"faad": "adts"}),
+    ("faac-3.2-7.1-adts", ".aac", ["{faac 3.2}", "--profile", "lc", "-b", "384", "--channels", "7.1", "-o", "{out}", "{eight}"],
+     [stream("AAC LC", 44100, 8, "7.1", 1024, True, None, "LC", layout=["front center", "front left", "front right", "side left", "side right", "back left", "back right", "LFE"])], {}, [], {"faad": "adts"}),
     ("faac-3.2-xhe-8khz", ".m4a", ["{faac 3.2-usac}", "--profile", "xhe-aac", "-b", "32", "--rate", "8000", "-o", "{out}", "{mix}"],
-     [stream("xHE-AAC (USAC)", 8000, 2, "Joint stereo", 1024, True, None, writer=(FAAC_3_2 + ", ABR 32kbps, 44100Hz->8000Hz, cutoff 4000Hz, xHE", "Low"))], {ASC + "/Audio Object Type": "42 (USAC)"},
+     [stream("Extended HE-AAC (USAC)", 8000, 2, "Joint stereo", 1024, True, None, writer=(FAAC_3_2 + ", ABR 32kbps, 44100Hz->8000Hz, cutoff 4000Hz, xHE", "Low"))], {ASC + "/Audio Object Type": "42 (USAC)"},
      [MOOV_AFTER, ["mp4.duration-mismatch", "tkhd box of track 1"]], FAAC_XHE),
     ("faac-3.2-xhe-speech", ".m4a", ["{faac 3.2-usac}", "--profile", "xhe-aac", "-b", "24", "-o", "{out}", "{speech}"],
-     [stream("xHE-AAC (USAC)", 16000, 1, "Mono", 1024, True, None, writer=(FAAC_3_2 + ", ABR 24kbps, 16000Hz, cutoff 8000Hz, xHE", "Low"))], {ASC + "/Audio Object Type": "42 (USAC)"},
+     [stream("Extended HE-AAC (USAC)", 16000, 1, "Mono", 1024, True, None, writer=(FAAC_3_2 + ", ABR 24kbps, 16000Hz, cutoff 8000Hz, xHE", "Low"))], {ASC + "/Audio Object Type": "42 (USAC)"},
      [MOOV_AFTER, ["mp4.duration-mismatch", "tkhd box of track 1"]], FAAC_XHE),
     ("faac-3.2-xhe-drc", ".m4a", ["{faac 3.2-usac}", "--profile", "xhe-aac", "-b", "32", "--drc", "music", "-o", "{out}", "{mix}"],
-     [stream("xHE-AAC (USAC)", 44100, 2, "Joint stereo", 2048, True, None, writer=(FAAC_3_2 + ", ABR 32kbps, 44100Hz, cutoff 7019Hz, xHE, drc music (ref -17.98 LUFS)", "Low"))], {ASC + "/Audio Object Type": "42 (USAC)"},
+     [stream("Extended HE-AAC (USAC)", 44100, 2, "Joint stereo", 2048, True, None, writer=(FAAC_3_2 + ", ABR 32kbps, 44100Hz, cutoff 7019Hz, xHE, drc music (ref -17.98 LUFS)", "Low"))], {ASC + "/Audio Object Type": "42 (USAC)"},
      [MOOV_AFTER, ["mp4.duration-mismatch", "tkhd box of track 1"]], FAAC_XHE),
     ("ffmpeg-fast", ".aac", ["ffmpeg", "-v", "error", "-y", "-i", "{mix}", "-c:a", "aac", "-b:a", "64k", "-aac_coder", "fast", "{out}"],
      [stream("AAC LC", 44100, 2, "Stereo", 1024, True, (LAVC, "High"), "LC")], {}, [], {"faad": "adts"}),
@@ -328,164 +334,164 @@ FIXTURES = [
                             "{out}"],
      [stream("AAC LTP", 44100, 2, "Stereo", 1024, True, (LAVC, "High"), "LTP")], {}, [], {"faad": "adts"}),
     ("exhale", ".m4a", ["{exhale}", "3", "{in}", "{out}"],
-     [stream("xHE-AAC (USAC)", 44100, 2, "Stereo", 1024, True, ("exhale 1.2.2", "Medium"), writer=("exhale 1.2.2", "Low"))], {ASC + "/Audio Object Type": "42 (USAC)"},
+     [stream("Extended HE-AAC (USAC)", 44100, 2, "Stereo", 1024, True, ("exhale 1.2.2", "Medium"), writer=("exhale 1.2.2", "Low"))], {ASC + "/Audio Object Type": "42 (USAC)"},
      [],
      {"skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
                "faad": "faad2 2.11 does not read USAC configurations."}}),
     ("exhale-sbr", ".m4a", ["{exhale}", "b", "{in}", "{out}"],
-     [stream("xHE-AAC (USAC)", 44100, 2, "Stereo", 2048, True, ("exhale 1.2.2", "Medium"), writer=("exhale 1.2.2", "Low"))], {ASC + "/Audio Object Type": "42 (USAC)"},
+     [stream("Extended HE-AAC (USAC)", 44100, 2, "Stereo", 2048, True, ("exhale 1.2.2", "Medium"), writer=("exhale 1.2.2", "Low"))], {ASC + "/Audio Object Type": "42 (USAC)"},
      [],
      {"skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
                "faad": "faad2 2.11 does not read USAC configurations."}}),
     ("exhale-silent-lead", ".m4a", ["{exhale}", "2", "{silent_lead}", "{out}"],
-     [stream("xHE-AAC (USAC)", 44100, 2, "Stereo", 1024, True, ("exhale 1.2.2", "Medium"), writer=("exhale 1.2.2", "Low"))], {ASC + "/Audio Object Type": "42 (USAC)"},
+     [stream("Extended HE-AAC (USAC)", 44100, 2, "Stereo", 1024, True, ("exhale 1.2.2", "Medium"), writer=("exhale 1.2.2", "Low"))], {ASC + "/Audio Object Type": "42 (USAC)"},
      [],
      {"skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
                "faad": "faad2 2.11 does not read USAC configurations."}}),
     ("exhale-sbr-silent-lead", ".m4a", ["{exhale}", "a", "{silent_lead}", "{out}"],
-     [stream("xHE-AAC (USAC)", 44100, 2, "Stereo", 2048, True, ("exhale 1.2.2", "Medium"), writer=("exhale 1.2.2", "Low"))], {ASC + "/Audio Object Type": "42 (USAC)"},
+     [stream("Extended HE-AAC (USAC)", 44100, 2, "Stereo", 2048, True, ("exhale 1.2.2", "Medium"), writer=("exhale 1.2.2", "Low"))], {ASC + "/Audio Object Type": "42 (USAC)"},
      [],
      {"skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
                "faad": "faad2 2.11 does not read USAC configurations."}}),
     ("xaac-fd-1024", ".m4a", ["xaacenc", "-aot:42", "-usac:1", "-ccfl_idx:1", "-esbr:0", "-br:64000", "-nf:1", "-tns:1", "-cmpx_pred:1"],
-     [stream("xHE-AAC (USAC)", 48000, 2, "Stereo", 1024, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [],
+     [stream("Extended HE-AAC (USAC)", 48000, 2, "Stereo", 1024, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [],
      {"skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
                "faad": "faad2 2.11 does not read USAC configurations."}}),
     ("xaac-drc-stereo", ".m4a", ["xaacenc", "-aot:42", "-usac:1", "-ccfl_idx:1", "-esbr:0", "-br:64000", "-nf:1", "-tns:1", "-drc:1"],
-     [stream("xHE-AAC (USAC)", 48000, 2, "Stereo", 1024, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [],
+     [stream("Extended HE-AAC (USAC)", 48000, 2, "Stereo", 1024, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [],
      {"skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
                "faad": "faad2 2.11 does not read USAC configurations."}}),
     ("xaac-drc-mono", ".m4a", ["xaacenc", "-aot:42", "-usac:1", "-ccfl_idx:1", "-esbr:0", "-br:64000", "-nf:1", "-tns:1", "-drc:1"],
-     [stream("xHE-AAC (USAC)", 48000, 1, "Mono", 1024, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [],
+     [stream("Extended HE-AAC (USAC)", 48000, 1, "Mono", 1024, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [],
      {"skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
                "faad": "faad2 2.11 does not read USAC configurations."}}),
     ("xaac-drc-sets", ".m4a", ["xaacenc", "-aot:42", "-usac:1", "-ccfl_idx:1", "-esbr:0", "-br:64000", "-nf:1", "-tns:1", "-drc:1"],
-     [stream("xHE-AAC (USAC)", 48000, 2, "Stereo", 1024, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [],
+     [stream("Extended HE-AAC (USAC)", 48000, 2, "Stereo", 1024, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [],
      {"skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
                "faad": "faad2 2.11 does not read USAC configurations."}}),
     ("xaac-fd-768", ".m4a", ["xaacenc", "-aot:42", "-usac:1", "-ccfl_idx:0", "-esbr:0", "-br:64000", "-nf:1", "-tns:1"],
-     [stream("xHE-AAC (USAC)", 48000, 2, "Stereo", 768, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [],
+     [stream("Extended HE-AAC (USAC)", 48000, 2, "Stereo", 768, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [],
      {"skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
                "faad": "faad2 2.11 does not read USAC configurations."}}),
     ("xaac-fd-mono", ".m4a", ["xaacenc", "-aot:42", "-usac:1", "-ccfl_idx:1", "-esbr:0", "-br:32000", "-nf:1", "-tns:1"],
-     [stream("xHE-AAC (USAC)", 48000, 1, "Mono", 1024, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [],
+     [stream("Extended HE-AAC (USAC)", 48000, 1, "Mono", 1024, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [],
      {"skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
                "faad": "faad2 2.11 does not read USAC configurations."}}),
     ("xaac-esbr-2-1", ".m4a", ["xaacenc", "-aot:42", "-usac:1", "-ccfl_idx:3", "-br:48000", "-nf:1", "-pvc_enc:1", "-harmonic_sbr:1", "-inter_tes_enc:1"],
-     [stream("xHE-AAC (USAC)", 48000, 2, "Stereo", 2048, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [],
+     [stream("Extended HE-AAC (USAC)", 48000, 2, "Stereo", 2048, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [],
      {"skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
                "faad": "faad2 2.11 does not read USAC configurations."}}),
     ("xaac-esbr-copy-up", ".m4a", ["xaacenc", "-aot:42", "-usac:1", "-ccfl_idx:3", "-br:48000", "-nf:1", "-inter_tes_enc:1"],
-     [stream("xHE-AAC (USAC)", 48000, 2, "Stereo", 2048, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [],
+     [stream("Extended HE-AAC (USAC)", 48000, 2, "Stereo", 2048, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [],
      {"skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
                "faad": "faad2 2.11 does not read USAC configurations."}}),
     ("xaac-esbr-copy-up-mono", ".m4a", ["xaacenc", "-aot:42", "-usac:1", "-ccfl_idx:3", "-br:32000", "-nf:1", "-inter_tes_enc:1"],
-     [stream("xHE-AAC (USAC)", 48000, 1, "Mono", 2048, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [],
+     [stream("Extended HE-AAC (USAC)", 48000, 1, "Mono", 2048, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [],
      {"skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
                "faad": "faad2 2.11 does not read USAC configurations."}}),
     ("xaac-esbr-pvc-mono", ".m4a", ["xaacenc", "-aot:42", "-usac:1", "-ccfl_idx:3", "-br:32000", "-nf:1", "-pvc_enc:1", "-harmonic_sbr:1", "-inter_tes_enc:1"],
-     [stream("xHE-AAC (USAC)", 48000, 1, "Mono", 2048, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [],
+     [stream("Extended HE-AAC (USAC)", 48000, 1, "Mono", 2048, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [],
      {"skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
                "faad": "faad2 2.11 does not read USAC configurations."}}),
     ("xaac-esbr-pvc-mode3", ".m4a", ["make_usac_fixtures.py", "--derive", "xaac-esbr-pvc-mono"],
-     [stream("xHE-AAC (USAC)", 48000, 1, "Mono", 2048, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [["aac.unit-trailing-bytes", "access units hold bytes after the last element of their unit"]],
+     [stream("Extended HE-AAC (USAC)", 48000, 1, "Mono", 2048, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [["aac.unit-trailing-bytes", "access units hold bytes after the last element of their unit"]],
      {"skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
                "faad": "faad2 2.11 does not read USAC configurations."}}),
     ("xaac-lpd-cut-preroll", ".m4a", ["make_usac_fixtures.py", "--derive", "xaac-lpd-random-access"],
-     [stream("xHE-AAC (USAC)", 48000, 1, "Mono", 2048, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [],
+     [stream("Extended HE-AAC (USAC)", 48000, 1, "Mono", 2048, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [],
      {"skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
                "faad": "faad2 2.11 does not read USAC configurations."}}),
     ("xaac-esbr-tools", ".m4a", ["make_usac_fixtures.py", "--derive", "xaac-esbr-copy-up"],
-     [stream("xHE-AAC (USAC)", 48000, 2, "Stereo", 2048, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [["aac.unit-trailing-bytes", "access units hold bytes after the last element of their unit"]],
+     [stream("Extended HE-AAC (USAC)", 48000, 2, "Stereo", 2048, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [["aac.unit-trailing-bytes", "access units hold bytes after the last element of their unit"]],
      {"skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
                "faad": "faad2 2.11 does not read USAC configurations."}}),
     ("xaac-esbr-tools-mono", ".m4a", ["make_usac_fixtures.py", "--derive", "xaac-esbr-copy-up-mono"],
-     [stream("xHE-AAC (USAC)", 48000, 1, "Mono", 2048, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [["aac.unit-trailing-bytes", "access units hold bytes after the last element of their unit"]],
+     [stream("Extended HE-AAC (USAC)", 48000, 1, "Mono", 2048, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [["aac.unit-trailing-bytes", "access units hold bytes after the last element of their unit"]],
      {"skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
                "faad": "faad2 2.11 does not read USAC configurations."}}),
     ("xaac-esbr-8-3", ".m4a", ["xaacenc", "-aot:42", "-usac:1", "-ccfl_idx:2", "-br:48000", "-nf:1", "-harmonic_sbr:1"],
-     [stream("xHE-AAC (USAC)", 48000, 2, "Stereo", 2048, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [],
+     [stream("Extended HE-AAC (USAC)", 48000, 2, "Stereo", 2048, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [],
      {"skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
                "faad": "faad2 2.11 does not read USAC configurations."}}),
     ("xaac-esbr-4-1", ".m4a", ["xaacenc", "-aot:42", "-usac:1", "-ccfl_idx:4", "-br:32000", "-nf:1", "-harmonic_sbr:1"],
-     [stream("xHE-AAC (USAC)", 48000, 2, "Stereo", 4096, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [],
+     [stream("Extended HE-AAC (USAC)", 48000, 2, "Stereo", 4096, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [],
      {"skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
                "faad": "faad2 2.11 does not read USAC configurations."}}),
     ("xaac-lpd", ".m4a", ["xaacenc", "-aot:42", "-usac:2", "-ccfl_idx:1", "-br:24000"],
-     [stream("xHE-AAC (USAC)", 48000, 1, "Mono", 2048, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [],
+     [stream("Extended HE-AAC (USAC)", 48000, 1, "Mono", 2048, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [],
      {"skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
                "faad": "faad2 2.11 does not read USAC configurations."}}),
     ("xaac-lpd-random-access", ".m4a", ["xaacenc", "-aot:42", "-usac:2", "-ccfl_idx:1", "-br:24000", "-rap:1000"],
-     [stream("xHE-AAC (USAC)", 48000, 1, "Mono", 2048, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [],
+     [stream("Extended HE-AAC (USAC)", 48000, 1, "Mono", 2048, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [],
      {"skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
                "faad": "faad2 2.11 does not read USAC configurations."}}),
     ("xaac-lpd-768", ".m4a", ["xaacenc", "-aot:42", "-usac:2", "-ccfl_idx:0", "-br:24000"],
-     [stream("xHE-AAC (USAC)", 48000, 1, "Mono", 2048, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [],
+     [stream("Extended HE-AAC (USAC)", 48000, 1, "Mono", 2048, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [],
      {"skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
                "faad": "faad2 2.11 does not read USAC configurations."}}),
     ("xaac-lpd-long", ".m4a", ["xaacenc", "-aot:42", "-usac:2", "-ccfl_idx:1", "-esbr:0", "-br:24000"],
-     [stream("xHE-AAC (USAC)", 16000, 1, "Mono", 1024, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [],
+     [stream("Extended HE-AAC (USAC)", 16000, 1, "Mono", 1024, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [],
      {"skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
                "faad": "faad2 2.11 does not read USAC configurations."}}),
     ("xaac-switched-random-access", ".m4a", ["xaacenc", "-aot:42", "-usac:0", "-ccfl_idx:3", "-br:32000", "-rap:1000"],
-     [stream("xHE-AAC (USAC)", 48000, 2, "Stereo", 2048, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [["aac.usac-preroll-unit-invalid", "an audio pre-roll element whose access unit breaks the syntax"],
+     [stream("Extended HE-AAC (USAC)", 48000, 2, "Stereo", 2048, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [["aac.usac-preroll-unit-invalid", "an audio pre-roll element whose access unit breaks the syntax"],
       ["aac.usac-short-fac-differs", "a linear prediction frame whose short_fac_flag does not match the window of the frame before"]],
      {"skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
                "faad": "faad2 2.11 does not read USAC configurations."}}),
     ("xaac-switched-crossfade", ".m4a", ["xaacenc", "-aot:42", "-usac:0", "-ccfl_idx:3", "-br:32000", "-rap:1000", "-nf:1"],
-     [stream("xHE-AAC (USAC)", 48000, 2, "Stereo", 2048, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [["aac.usac-preroll-config-differs", "an audio pre-roll element whose UsacConfig differs from the one the stream is read with"]],
+     [stream("Extended HE-AAC (USAC)", 48000, 2, "Stereo", 2048, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [["aac.usac-preroll-config-differs", "an audio pre-roll element whose UsacConfig differs from the one the stream is read with"]],
      {"skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
                "faad": "faad2 2.11 does not read USAC configurations."}}),
     ("xaac-lpd-crossfade-no-sbr", ".m4a", ["xaacenc", "-aot:42", "-usac:2", "-ccfl_idx:1", "-esbr:0", "-br:24000", "-rap:1000", "-nf:1"],
-     [stream("xHE-AAC (USAC)", 16000, 1, "Mono", 1024, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [["aac.usac-preroll-config-differs", "an audio pre-roll element whose UsacConfig differs from the one the stream is read with"]],
+     [stream("Extended HE-AAC (USAC)", 16000, 1, "Mono", 1024, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [["aac.usac-preroll-config-differs", "an audio pre-roll element whose UsacConfig differs from the one the stream is read with"]],
      {"skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
                "faad": "faad2 2.11 does not read USAC configurations."}}),
     ("xaac-switched-random-access-no-sbr", ".m4a", ["xaacenc", "-aot:42", "-usac:0", "-ccfl_idx:1", "-esbr:0", "-br:24000", "-rap:1000"],
-     [stream("xHE-AAC (USAC)", 16000, 1, "Mono", 1024, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [],
+     [stream("Extended HE-AAC (USAC)", 16000, 1, "Mono", 1024, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [],
      {"skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
                "faad": "faad2 2.11 does not read USAC configurations."}}),
     ("xaac-fd-config-change", ".m4a", ["xaacenc", "-aot:42", "-usac:1", "-ccfl_idx:1", "-esbr:0", "-br:24000", "-rap:1000", "-nf:1"],
-     [stream("xHE-AAC (USAC)", 16000, 1, "Mono", 1024, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [["aac.usac-preroll-config-differs", "an audio pre-roll element whose UsacConfig differs from the one the stream is read with"]],
+     [stream("Extended HE-AAC (USAC)", 16000, 1, "Mono", 1024, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [["aac.usac-preroll-config-differs", "an audio pre-roll element whose UsacConfig differs from the one the stream is read with"]],
      {"skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
                "faad": "faad2 2.11 does not read USAC configurations."}}),
     ("xaac-fd-preroll-cut-fill", ".m4a", ["xaacenc", "-aot:42", "-usac:1", "-ccfl_idx:1", "-esbr:0", "-br:64000", "-rap:1000"],
-     [stream("xHE-AAC (USAC)", 16000, 1, "Mono", 1024, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [["aac.usac-preroll-unit-invalid", "an audio pre-roll element whose access unit breaks the syntax"]],
+     [stream("Extended HE-AAC (USAC)", 16000, 1, "Mono", 1024, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [["aac.usac-preroll-unit-invalid", "an audio pre-roll element whose access unit breaks the syntax"]],
      {"skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
                "faad": "faad2 2.11 does not read USAC configurations."}}),
     ("xaac-fd-preroll-cut-audio", ".m4a", ["xaacenc", "-aot:42", "-usac:1", "-ccfl_idx:1", "-esbr:0", "-br:64000", "-rap:1000"],
-     [stream("xHE-AAC (USAC)", 16000, 1, "Mono", 1024, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [["aac.usac-preroll-unit-invalid", "an audio pre-roll element whose access unit breaks the syntax"]],
+     [stream("Extended HE-AAC (USAC)", 16000, 1, "Mono", 1024, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [["aac.usac-preroll-unit-invalid", "an audio pre-roll element whose access unit breaks the syntax"]],
      {"skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
                "faad": "faad2 2.11 does not read USAC configurations."}}),
     ("xaac-switched-cut-preroll", ".m4a", ["make_usac_fixtures.py", "--derive", "xaac-switched-random-access"],
-     [stream("xHE-AAC (USAC)", 48000, 2, "Stereo", 2048, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [],
+     [stream("Extended HE-AAC (USAC)", 48000, 2, "Stereo", 2048, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [],
      {"skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
                "faad": "faad2 2.11 does not read USAC configurations."}}),
     ("xaac-switched-cut-preroll-one", ".m4a", ["make_usac_fixtures.py", "--derive", "xaac-switched-random-access"],
-     [stream("xHE-AAC (USAC)", 48000, 2, "Stereo", 2048, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [],
+     [stream("Extended HE-AAC (USAC)", 48000, 2, "Stereo", 2048, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [],
      {"skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
                "faad": "faad2 2.11 does not read USAC configurations."}}),
     ("xaac-switched-preroll-ends-fd-fd", ".m4a", ["make_usac_fixtures.py", "--derive", "xaac-switched-random-access"],
-     [stream("xHE-AAC (USAC)", 48000, 2, "Joint stereo", 2048, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [["aac.usac-short-fac-differs", "a linear prediction frame whose short_fac_flag does not match the window of the frame before"]],
+     [stream("Extended HE-AAC (USAC)", 48000, 2, "Joint stereo", 2048, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [["aac.usac-short-fac-differs", "a linear prediction frame whose short_fac_flag does not match the window of the frame before"]],
      {"skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
                "faad": "faad2 2.11 does not read USAC configurations."}}),
     ("xaac-switched-preroll-ends-fd-lpd", ".m4a", ["make_usac_fixtures.py", "--derive", "xaac-switched-random-access"],
-     [stream("xHE-AAC (USAC)", 48000, 2, "Stereo", 2048, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [],
+     [stream("Extended HE-AAC (USAC)", 48000, 2, "Stereo", 2048, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [],
      {"skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
                "faad": "faad2 2.11 does not read USAC configurations."}}),
     ("xaac-switched", ".m4a", ["xaacenc", "-aot:42", "-usac:0", "-ccfl_idx:3", "-br:32000"],
-     [stream("xHE-AAC (USAC)", 48000, 2, "Stereo", 2048, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [],
+     [stream("Extended HE-AAC (USAC)", 48000, 2, "Stereo", 2048, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [],
      {"skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
                "faad": "faad2 2.11 does not read USAC configurations."}}),
     ("xaac-mps212", ".m4a", ["xaacenc", "-aot:42", "-usac:1", "-mps:1", "-ccfl_idx:3", "-br:24000", "-harmonic_sbr:1"],
-     [stream("xHE-AAC (USAC)", 48000, 2, "Stereo", 2048, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [],
+     [stream("Extended HE-AAC (USAC)", 48000, 2, "Stereo", 2048, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [],
      {"skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
                "faad": "faad2 2.11 does not read USAC configurations."}}),
     ("xaac-mps212-lpd", ".m4a", ["xaacenc", "-aot:42", "-usac:2", "-mps:1", "-ccfl_idx:3", "-br:24000", "-rap:1000"],
-     [stream("xHE-AAC (USAC)", 48000, 2, "Stereo", 2048, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [],
+     [stream("Extended HE-AAC (USAC)", 48000, 2, "Stereo", 2048, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [],
      {"skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
                "faad": "faad2 2.11 does not read USAC configurations."}}),
     ("xaac-random-access", ".m4a", ["xaacenc", "-aot:42", "-usac:1", "-ccfl_idx:3", "-br:48000", "-rap:500"],
-     [stream("xHE-AAC (USAC)", 48000, 2, "Stereo", 2048, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [],
+     [stream("Extended HE-AAC (USAC)", 48000, 2, "Stereo", 2048, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [],
      {"skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
                "faad": "faad2 2.11 does not read USAC configurations."}}),
     ("mp4box-mux", ".m4a", ["MP4Box", "-quiet", "-add", "{fixture ffmpeg-adts.aac}", "-new", "{out}"],
@@ -622,11 +628,11 @@ FIXTURES = [
     ("ezcd-iis-hev2-m4a-cbr32-st44", ".m4a", ["ezcd", "Fraunhofer IIS 4.5.7", "HE-AAC v2, constant bitrate 32 kbit/s"],
      [stream("HE-AAC v2", 44100, 2, "Parametric stereo", 2048, False, None, "HE-AACv2")], {}, [], {**SMALL_GOLDEN, "faad": {"label": "LC AAC", "channels": 2, "rate": 44100}}),
     ("ezcd-fdk-xhe-m4a-cbr32-st44", ".m4a", ["ezcd", "xHE-AAC Fraunhofer FDK", "constant bitrate 32 kbit/s"],
-     [stream("xHE-AAC (USAC)", 44100, 2, "Stereo", 2048, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [],
+     [stream("Extended HE-AAC (USAC)", 44100, 2, "Stereo", 2048, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [],
      {**SMALL_GOLDEN, "skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
                "faad": "faad2 2.11 does not read USAC configurations."}}),
     ("ezcd-iis-xhe-m4a-cbr32-st44", ".m4a", ["ezcd", "xHE-AAC Fraunhofer IIS 4.5.7", "constant bitrate 32 kbit/s"],
-     [stream("xHE-AAC (USAC)", 44100, 2, "Stereo", 2048, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [],
+     [stream("Extended HE-AAC (USAC)", 44100, 2, "Stereo", 2048, True, None)], {ASC + "/Audio Object Type": "42 (USAC)"}, [],
      {**SMALL_GOLDEN, "skip": {"ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
                "faad": "faad2 2.11 does not read USAC configurations."}}),
 ]
@@ -702,10 +708,11 @@ def write_silent_lead(path):
         out.writeframes(b"".join(frames))
 
 
-def write_surround(path):
-    """Six tones, one per channel of a 5.1 layout, for 1.5 seconds."""
-    sources = [arg for frequency in (440, 660, 550, 330, 880, 110) for arg in ("-f", "lavfi", "-i", f"sine=f={frequency}:d=1.5:r=44100")]
-    subprocess.run(["ffmpeg", "-v", "error", "-y", *sources, "-filter_complex", "amerge=inputs=6", "-ac", "6", "-c:a", "pcm_s16le", str(path)], check=True)
+def write_surround(path, channels=6):
+    """One tone per channel (six: a 5.1 layout; eight: 7.1), for 1.5 seconds."""
+    tones = (440, 660, 550, 330, 880, 110, 770, 990)[:channels]
+    sources = [arg for frequency in tones for arg in ("-f", "lavfi", "-i", f"sine=f={frequency}:d=1.5:r=44100")]
+    subprocess.run(["ffmpeg", "-v", "error", "-y", *sources, "-filter_complex", f"amerge=inputs={channels}", "-ac", str(channels), "-c:a", "pcm_s16le", str(path)], check=True)
 
 
 def write_mix(path):
@@ -860,7 +867,7 @@ def description(command, name=None):
     if "{speech}" in command:
         return (f"{' '.join(command)} on 3 s of speech-like audio at 16 kHz (make_usac_fixtures.py, speech: pulses at a changing pitch and noise through a changing formant): FAAC's speech mode, "
                 "the linear prediction domain core.")
-    signal = ("pink noise with a 440 Hz tone" if "{mix}" in command else "six tones, one per channel of a 5.1 layout (write_surround)" if "{six}" in command
+    signal = ("one tone per input channel (write_surround)" if "--channels" in command else "pink noise with a 440 Hz tone" if "{mix}" in command else "six tones, one per channel of a 5.1 layout (write_surround)" if "{six}" in command
               else "a 440/660 Hz tone")
     chapters = (", then the three chapters of 'faam chapter import' (Intro at 0 s, Middle at 0.5 s, Outro at 1 s: a Nero chpl box and a QuickTime text track)"
                 if "{chapters}" in command else "")
@@ -871,7 +878,7 @@ def manifest_for(name, path, command, streams, fields, findings, check, values, 
     """The manifest of an entry and its file. With a committed manifest, its units, boxes and fields stand in for what ffprobe and MP4Box read."""
     data = path.read_bytes()
     is_mp4 = path.suffix != ".aac"
-    usac = streams[0]["codec"].startswith("xHE")
+    usac = streams[0]["codec"].startswith("Extended HE-AAC")
     no_ffprobe = usac or streams[0]["codec"].startswith("ER AAC ELD with SBR")
     if committed:
         units, boxes, read_fields = committed["units"], committed["boxes"], committed["fields"]
@@ -970,6 +977,8 @@ def main(names):
         write_mix(mix)
         six = temp / "six.wav"
         write_surround(six)
+        eight = temp / "eight.wav"
+        write_surround(eight, 8)
         pink_equal = temp / "pink-equal.wav"
         pink_side = temp / "pink-side-12-db.wav"
         write_pink(pink_equal, -20.0)
@@ -982,7 +991,7 @@ def main(names):
         speech(speech_signal, 3)
         for name, extension, command, streams, fields, findings, check in selected:
             path = OUT / (name + extension)
-            values = {"in": str(stereo), "mono": str(mono), "mono48": str(mono48), "six": str(six), "mix": str(mix), "silent_lead": str(silent_lead), "speech": str(speech_signal), "chapters": str(chapters), "pink_equal": str(pink_equal), "pink_side": str(pink_side), "out": str(path), "fdkaac": str(fdkaac),
+            values = {"in": str(stereo), "mono": str(mono), "mono48": str(mono48), "six": str(six), "eight": str(eight), "mix": str(mix), "silent_lead": str(silent_lead), "speech": str(speech_signal), "chapters": str(chapters), "pink_equal": str(pink_equal), "pink_side": str(pink_side), "out": str(path), "fdkaac": str(fdkaac),
                       "exhale": str(exhale), "faacs": faacs, "checker": checker, "library": library}
             # FAAC refuses to overwrite its output.
             path.unlink(missing_ok=True)

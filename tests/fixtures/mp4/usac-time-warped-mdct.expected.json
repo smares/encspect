@@ -1,5 +1,5 @@
 {
- "description": "xHE-AAC with time-warped MDCT: the time warping data of a channel stream is read, not applied.",
+ "description": "Extended HE-AAC with time-warped MDCT: the time warping data of a channel stream is read, not applied.",
  "length": 649,
  "format": "MP4",
  "boxes": [
@@ -116,7 +116,7 @@
  ],
  "streams": [
   {
-   "codec": "xHE-AAC (USAC)",
+   "codec": "Extended HE-AAC (USAC)",
    "sample_rate": 44100,
    "channels": 1,
    "channel_mode": "Mono",

@@ -643,7 +643,7 @@ def run_tta_comparison(args, records, environments, ffmpeg_version, warnings, tm
 
 # ---- the comparison of one AAC file -------------------------------------------------------------------------------------
 
-AAC_CODECS = ("AAC", "HE-AAC", "xHE-AAC", "ER AAC")
+AAC_CODECS = ("AAC", "HE-AAC", "Extended HE-AAC", "ER AAC")
 FDK_UNSUPPORTED_PROFILES = ("AAC Main", "AAC LTP", "AAC SSR")
 GAPLESS_FIGURES = (("Samples (iTunSMPB)", "samples.iTunSMPB"), ("Samples (Edit List)", "samples.editList"))
 MP4_EXTRA = ("mp4.samples-overlap", "mp4.sample-outside-file", "mp4.sample-outside-mdat")
@@ -963,8 +963,8 @@ MF_UNSUPPORTED_PROFILES = ("AAC Main", "AAC LTP", "AAC SSR")
 def mf_documented(analyzer, blocks=1):
     """The documented limits of the AAC decoder (Learn, "AAC Decoder") that the file shows, joined, or None: the profile, ER object types, the channel count and the sample rate of the
     analyzer's streams (approximations of Learn's lists: 7,350 Hz is outside its rates too, and the test is over all streams of the file), the raw data blocks per frame the file
-    declares and the analyzer's finding of a coupling channel element. Learn's page lists no xHE-AAC either; it predates the decoder's xHE-AAC support (the transform decodes
-    exhale.m4a), so xHE-AAC is not treated as a documented limit."""
+    declares and the analyzer's finding of a coupling channel element. Learn's page lists no Extended HE-AAC either; it predates the decoder's Extended HE-AAC support (the transform decodes
+    exhale.m4a), so Extended HE-AAC is not treated as a documented limit."""
     streams = analyzer["streams"] if analyzer else []
     codecs = sorted({s["codec"] for s in streams})
     limits = []

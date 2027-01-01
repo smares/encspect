@@ -4,7 +4,7 @@ using Encspect.Formats.Aac.Decoding;
 namespace Encspect.Tests.Formats.Aac;
 
 // SBR's delayed output of a left-out block is left out the same way (DelayedOutput, docs/design/damaged-units.md): the start of the next block, or of the next two where the reach is longer than a
-// block (xHE-AAC at the ratio 4:1 with harmonic SBR).
+// block (Extended HE-AAC at the ratio 4:1 with harmonic SBR).
 public class SbrDelayedOutputTests
 {
     private const int Block = 4096;

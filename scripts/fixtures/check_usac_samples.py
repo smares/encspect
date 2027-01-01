@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Checks tests/conformance/usac-samples.json against xHE-AAC (USAC) files that other encoders wrote.
+"""Checks tests/conformance/usac-samples.json against Extended HE-AAC (USAC) files that other encoders wrote.
 
 The analyzer names exhale from the layout of a UsacConfig (AacEncoder.cs): an audio pre-roll element
 first, then only channel elements with exhale's fixed settings and no fill element, and one loudness
