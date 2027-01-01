@@ -7,10 +7,18 @@ namespace Encspect.Formats.Dts;
 internal readonly record struct XllPlace(int Segment, int Set, string Detail);
 
 // What the walk over the band data of one lossless frame found: the first segment whose codes do not fit, and the first band data
-// CRC-16 that fails.
-internal readonly record struct XllWalk(XllPlace? Invalid, XllPlace? CrcFailure);
+// CRC-16 that fails; and of the CRC-16 words the frame stores, how many it compared and how many of those fail.
+internal readonly record struct XllWalk(XllPlace? Invalid, XllPlace? CrcFailure, int StoredCrcs = 0, int CheckedCrcs = 0, int FailedCrcs = 0);
 
-// Reads the codes of every segment of frequency band 0 of a lossless frame (8.5.2, C.8) without keeping a value: each segment of each
+// What the walk needs of a frame whose headers and navigation index are sound: the sets, the segments, the band data of band 0 in the unit's bytes (its Length, from
+// DataAt; the band data of all bands ends at DataLimit) and its sizes, segment by segment and set by set.
+internal sealed record XllWalkPlan(IReadOnlyList<XllSetFacts> Sets, XllCommon Common, int DataAt, int DataLimit, int Length, int[] Sizes)
+{
+    // The samples of each channel of the frame.
+    public int Samples => 1 << (Common.SegmentsLog + Common.SamplesLog);
+}
+
+// Reads the codes of every segment of frequency band 0 of a lossless frame (8.5.2, C.8), keeping a value only where a decode session lends planes (XllLentLayout): each segment of each
 // channel set must end where the navigation index says, after the least significant part and the CRC words (8.4.4; a least
 // significant part of no bytes may or may not have its own CRC-16), and where the
 // stream stores a CRC-16 at the end of the most significant part, it is compared (Table 8-2; the CRC over the least significant part
@@ -24,9 +32,6 @@ internal sealed class XllWalker
     private byte[] _data = [];
     private readonly bool[] _isIsolated = new bool[MaxSegmentSamples];
     private readonly List<CodingParameters> _sets = [];
-
-    // The sizes in bytes of the band data of band 0, segment by segment and set by set, as the navigation index gives them.
-    public List<int> Sizes { get; } = [];
 
     // The bytes [start, start + length) of a unit, unpacked from its form; the buffer is reused at the next call.
     public ReadOnlySpan<byte> Load(ISource source, long unitOffset, StreamForm form, int unitLength, int start, int length)
@@ -49,10 +54,18 @@ internal sealed class XllWalker
         return skip >= read ? [] : _data.AsSpan(skip, Math.Min(length, read - skip));
     }
 
-    // Data holds the band data of band 0, as long as Sizes adds up to. Segment length is the samples of a segment of the first set
-    // (8.3.1), and crcMode is nBandDataCRCEn.
-    public XllWalk Walk(ReadOnlySpan<byte> data, IReadOnlyList<XllSetFacts> sets, int segments, int segmentSamples, int crcMode, CancellationToken cancellation)
+    // Data holds the band data of band 0, as long as the plan's sizes add up to. Where lent is not empty its planes take the values (the headers are written
+    // here too), and every set then has the first set's sampling frequency.
+    public XllWalk Walk(ReadOnlySpan<byte> data, XllWalkPlan plan, in SampleBuffers lent, CancellationToken cancellation)
     {
+        IReadOnlyList<XllSetFacts> sets = plan.Sets;
+        int segments = 1 << plan.Common.SegmentsLog;
+        int segmentSamples = 1 << plan.Common.SamplesLog;
+        int crcMode = plan.Common.BandCrc;
+        if (!lent.IsEmpty)
+        {
+            XllLentLayout.WriteHeaders(sets, plan.Samples, plan.Common.FixedLsbWidth, lent);
+        }
         while (_sets.Count < sets.Count)
         {
             _sets.Add(new CodingParameters());
@@ -61,14 +74,20 @@ internal sealed class XllWalker
         XllPlace? invalid = null;
         XllPlace? crcFailure = null;
         int position = 0;
+        int stored = 0;
+        int compared = 0;
+        int failed = 0;
         for (int segment = 0; segment < segments; segment++)
         {
             cancellation.ThrowIfCancellationRequested();
+            int plane = 0;
             for (int i = 0; i < sets.Count; i++)
             {
                 XllSetFacts set = sets[i];
+                int firstPlane = plane;
+                plane += set.Channels;
                 XllBandParameters parameters = set.Parameters!;
-                int size = Sizes[(segment * sets.Count) + i];
+                int size = plan.Sizes[(segment * sets.Count) + i];
                 ReadOnlySpan<byte> block = data.Slice(position, size);
                 position += size;
                 int samples = SegmentSamplesOf(set, sets[0], segmentSamples);
@@ -76,6 +95,8 @@ internal sealed class XllWalker
                 // Modes 2 and 3 put a CRC-16 behind the least significant part (Table 8-2) where there is one.
                 int lsbCrc = crcMode >= 2 && parameters.LsbSize > 0 ? 2 : 0;
                 int msbLength = size - parameters.LsbSize - lsbCrc - crc;
+                // The CRC-16 over a least significant part is stored and not compared: its range is not confirmed (docs/design/dts-xll-decoding.md, decision 5).
+                stored += (crc > 0 ? 1 : 0) + (lsbCrc > 0 ? 1 : 0);
                 if (msbLength < 0)
                 {
                     invalid ??= new XllPlace(segment, i, $"the segment's {Counts.Bytes(size)} do not hold the least significant part and the CRC-16 words");
@@ -93,7 +114,7 @@ internal sealed class XllWalker
                     int used = 0;
                     string? problem = samples <= 0
                         ? "its samples in a segment are no whole number of the first channel set's"
-                        : ReadSegment(block[..msbLength], set, sets.Count, _sets[i], segment, samples, out used);
+                        : ReadSegment(block[..msbLength], set, sets.Count, _sets[i], segment, samples, lent, firstPlane, out used);
                     if (problem is null && used >= 0 && used != msbLength)
                     {
                         if (mayHaveEmptyPartCrc && used == msbLength - 2)
@@ -116,18 +137,42 @@ internal sealed class XllWalker
                     {
                         invalid = new XllPlace(segment, i, problem);
                     }
+                    else if (!lent.IsEmpty && parameters.LsbSize > 0)
+                    {
+                        ReadLeastSignificant(block.Slice(msbLength + crc, parameters.LsbSize), set, lent, firstPlane, plan.Samples, segment, samples);
+                    }
                 }
 
                 // Where the codes do not say which layout it is, either one may hold.
-                if (crc > 0 && crcFailure is null && Crc16.Compute(block[..(msbLength + crc)]) != 0 &&
-                    (isEndKnown || !mayHaveEmptyPartCrc || Crc16.Compute(block[..msbLength]) != 0))
+                if (crc > 0)
                 {
-                    crcFailure = new XllPlace(segment, i, string.Empty);
+                    compared++;
+                    if (Crc16.Compute(block[..(msbLength + crc)]) != 0 && (isEndKnown || !mayHaveEmptyPartCrc || Crc16.Compute(block[..msbLength]) != 0))
+                    {
+                        failed++;
+                        crcFailure ??= new XllPlace(segment, i, string.Empty);
+                    }
                 }
             }
         }
 
-        return new XllWalk(invalid, crcFailure);
+        return new XllWalk(invalid, crcFailure, stored, compared, failed);
+    }
+
+    // 8.5.2.5: the least significant values of a set's segment, channel after channel in original order, LsbWidths bits each, unsigned; checked by the caller to fit.
+    private static void ReadLeastSignificant(ReadOnlySpan<byte> bytes, XllSetFacts set, in SampleBuffers lent, int firstPlane, int frameSamples, int segment, int samples)
+    {
+        var bits = new BitCursor(bytes);
+        byte[] widths = set.Parameters!.LsbWidths;
+        for (int channel = 0; channel < set.Channels; channel++)
+        {
+            Span<int> values = lent.Channel(firstPlane + channel).Slice(XllLentLayout.HeaderInts + frameSamples + (segment * samples), samples);
+            int width = widths[channel];
+            for (int i = 0; i < values.Length; i++)
+            {
+                values[i] = (int)bits.Read(width);
+            }
+        }
     }
 
     // 8.3.1: nSmplInSeg of a later set is the first set's, scaled by the sampling frequencies per band; 0 where that is no whole number.
@@ -140,7 +185,7 @@ internal sealed class XllWalker
 
     // 8.5.2.2, 8.5.2.3: one set's codes of one segment; null where they fit the bytes, else what is wrong. Used is the bytes they take, or
     // -1 for hybrid Rice codes in a segment whose samples are no power of two: 8.5.2.3 gives no width for their positions there.
-    private string? ReadSegment(ReadOnlySpan<byte> bytes, XllSetFacts set, int setCount, CodingParameters state, int segment, int samples, out int used)
+    private string? ReadSegment(ReadOnlySpan<byte> bytes, XllSetFacts set, int setCount, CodingParameters state, int segment, int samples, in SampleBuffers lent, int firstPlane, out int used)
     {
         used = 0;
         var bits = new BitCursor(bytes);
@@ -197,18 +242,21 @@ internal sealed class XllWalker
             }
 
             int rest = samples - first;
+            Span<int> residuals = lent.IsEmpty ? default : lent.Channel(firstPlane + channel).Slice(XllLentLayout.HeaderInts + (segment * samples), samples);
+            Span<int> head = residuals.IsEmpty ? default : residuals[..first];
+            Span<int> tail = residuals.IsEmpty ? default : residuals[first..];
             if (!state.IsRice[p])
             {
-                bits.Skip(first * state.Width1[p]);
-                bits.Skip(rest * state.Width2[p]);
+                ReadLinear(ref bits, state.Width1[p], first, head);
+                ReadLinear(ref bits, state.Width2[p], rest, tail);
             }
-            else if (!SkipRice(ref bits, state.Width1[p], first))
+            else if (!ReadRice(ref bits, state.Width1[p], first, head))
             {
                 return TooLarge;
             }
             else if (state.Isolated[p] == 0)
             {
-                if (!SkipRice(ref bits, state.Width2[p], rest))
+                if (!ReadRice(ref bits, state.Width2[p], rest, tail))
                 {
                     return TooLarge;
                 }
@@ -218,7 +266,7 @@ internal sealed class XllWalker
                 used = -1;
                 return null;
             }
-            else if (SkipHybrid(ref bits, state.Width2[p], state.Isolated[p], rest, BitOperations.Log2((uint)samples)) is { } problem)
+            else if (ReadHybrid(ref bits, state.Width2[p], state.Isolated[p], rest, BitOperations.Log2((uint)samples), tail) is { } problem)
             {
                 return problem;
             }
@@ -247,7 +295,7 @@ internal sealed class XllWalker
 
     // 8.5.2.3: the isolated samples of a hybrid Rice channel are listed before the codes, each position in locationBits from the start
     // of part 2, and coded linearly in isolatedWidth bits.
-    private string? SkipHybrid(ref BitCursor bits, int parameter, int isolatedWidth, int length, int locationBits)
+    private string? ReadHybrid(ref BitCursor bits, int parameter, int isolatedWidth, int length, int locationBits, Span<int> values)
     {
         Array.Clear(_isIsolated, 0, length);
         int listed = (int)bits.Read(locationBits);
@@ -271,33 +319,55 @@ internal sealed class XllWalker
                 continue;
             }
 
-            if (!SkipRice(ref bits, parameter, run))
+            if (!ReadRice(ref bits, parameter, run, values.IsEmpty ? default : values.Slice(i - run, run)))
             {
                 return TooLarge;
             }
 
             run = 0;
-            bits.Skip(isolatedWidth);
+            ReadLinear(ref bits, isolatedWidth, 1, values.IsEmpty ? default : values.Slice(i, 1));
         }
 
-        return SkipRice(ref bits, parameter, run) ? null : TooLarge;
+        return ReadRice(ref bits, parameter, run, values.IsEmpty ? default : values.Slice(length - run, run)) ? null : TooLarge;
     }
 
-    // Passes over count Rice codes of parameter; false where a value needs more than 32 bits. Past the end the cursor is overrun.
-    private static bool SkipRice(ref BitCursor bits, int parameter, int count)
+    // C.8: a linear code is an unsigned value of width bits that stands for a signed one; without a destination the codes are passed over.
+    private static void ReadLinear(ref BitCursor bits, int width, int count, Span<int> destination)
+    {
+        if (destination.IsEmpty)
+        {
+            bits.Skip(count * width);
+            return;
+        }
+
+        for (int i = 0; i < count; i++)
+        {
+            uint code = bits.Read(width);
+            destination[i] = (int)(code >> 1) ^ -(int)(code & 1);
+        }
+    }
+
+    // Reads count Rice codes of parameter, into destination where it is not empty; false where a value needs more than 32 bits. Past the end the cursor is overrun.
+    private static bool ReadRice(ref BitCursor bits, int parameter, int count, Span<int> destination)
     {
         bool hasMinimum = false;
-        int done = bits.ReadRice(parameter, count, default, ref hasMinimum);
+        int done = bits.ReadRice(parameter, count, destination, ref hasMinimum);
         uint largest = uint.MaxValue >> parameter;
         int limit = (int)Math.Min(largest + 1L, int.MaxValue);
         for (; done < count && !bits.IsOverrun; done++)
         {
-            if (bits.CountZeros(limit) > largest)
+            int zeros = bits.CountZeros(limit);
+            if (zeros > largest)
             {
                 return false;
             }
 
-            bits.Skip(parameter);
+            uint low = bits.Read(parameter);
+            if (!destination.IsEmpty)
+            {
+                uint code = ((uint)zeros << parameter) | low;
+                destination[done] = (int)(code >> 1) ^ -(int)(code & 1);
+            }
         }
 
         return true;

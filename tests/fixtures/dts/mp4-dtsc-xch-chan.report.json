@@ -7444,6 +7444,25 @@
         ]
       }
     ],
-    "findings": []
+    "findings": [
+      {
+        "severity": "Info",
+        "code": "dts.xch-without-es-flag",
+        "message": "The frame holds XCh, and PCMR does not state that the surround channels are mastered in DTS ES format (Table 5-17); 6.4.1 has every XCh stream mix its center surround into the surround pair at -3 dB. First in the frame at 0x269 (4 times).",
+        "offset": 628,
+        "length": 2,
+        "path": [
+          0,
+          2,
+          3,
+          0,
+          1,
+          0,
+          1,
+          21
+        ],
+        "count": 4
+      }
+    ]
   }
 ]

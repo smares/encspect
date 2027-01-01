@@ -2296,7 +2296,7 @@ jobs:
         run: python3 scripts/fixtures/check_dts_hd_samples.py .cache/dts-hd
 
       - name: Check the analyzer against the real DTS samples
-        run: python3 scripts/fixtures/check_dts_hd_samples.py --analyzer src/Encspect.Cli/bin/Release/net11.0/encspect .cache/dts-hd
+        run: python3 scripts/fixtures/check_dts_hd_samples.py --analyzer src/Encspect.Cli/bin/Release/net11.0/encspect --pcmdump "dotnet tests/Encspect.PcmDump/bin/Release/net11.0/Encspect.PcmDump.dll" .cache/dts-hd
 
       # What a job downloaded is kept whether it passes or not. A passing job saves the week's key (unless that key was restored
       # exactly); a failing or canceled one, which would otherwise lose its downloads, saves under a key of its own with the run ID

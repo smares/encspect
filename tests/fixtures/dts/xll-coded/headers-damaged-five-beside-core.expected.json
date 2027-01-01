@@ -1,0 +1,77 @@
+{
+ "description": "Eight units beside a core whose first five lossless common headers fail their CRC-16.",
+ "length": 28108,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   3516
+  ],
+  [
+   3516,
+   3516
+  ],
+  [
+   7032,
+   3516
+  ],
+  [
+   10548,
+   3516
+  ],
+  [
+   14064,
+   3512
+  ],
+  [
+   17576,
+   3512
+  ],
+  [
+   21088,
+   3512
+  ],
+  [
+   24600,
+   3508
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS-HD Master Audio",
+   "sample_rate": 48000,
+   "channels": 2,
+   "channel_mode": "2/0",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 4096,
+   "is_vbr": true
+  }
+ ],
+ "fields": {},
+ "findings": [
+  [
+   "dts.crc-mismatch",
+   "header CRC-16 (8.3.1) fails"
+  ],
+  [
+   "dts.reserved-value",
+   "XLL version"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": false,
+  "decode": false,
+  "libdca": true,
+  "ffprobe_bitrate": false,
+  "libdca_channels": 2,
+  "skip": {
+   "ffprobe_bitrate": "ffmpeg's lossless decoder sets the bit rate to 0 so ffprobe lists none",
+   "decode": "headers are damaged",
+   "ffprobe": "headers are damaged"
+  }
+ }
+}

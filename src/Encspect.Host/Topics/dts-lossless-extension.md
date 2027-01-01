@@ -5,7 +5,7 @@ related: dts-extension-substream, dts-channel-arrangements, crc, bitrate-modes
 references: ETSI TS 102 114 V1.6.1 (2019-08), clause 8; MediaInfoLib v24.01 File_Dts.cpp; the real files of check_dts_hd_samples.py (FFmpeg sample archive, A-codecs/DTS/dts)
 ---
 
-**The problem.** A lossy core cannot give back the source exactly. DTS-HD Master Audio adds a lossless layer (XLL) that codes what the core gets wrong, or the whole signal where there is no core, so the decoded audio equals the input bit for bit.
+**The problem.** A lossy core cannot give back the source exactly. DTS-HD Master Audio adds a lossless layer (XLL): what the core gets wrong, or the whole signal.
 
 **How it works.** A frame starts with the sync word 0x41A29547 and a common header with a CRC-16, followed by:
 
@@ -13,10 +13,12 @@ references: ETSI TS 102 114 V1.6.1 (2019-08), clause 8; MediaInfoLib v24.01 File
 - the navigation index (NAVI, CRC-16): the size of each segment of the band data per frequency band and channel set;
 - the band data, with the extra bands of sampling frequencies above 96 kHz.
 
-A frame is cut into segments of equal length. A fixed or adaptive predictor estimates each sample, and the residual is coded per channel with Rice codes, hybrid Rice codes (a few large samples listed apart) or linear codes, with parameters a segment can take over from the one before. A set can also store the lowest bits of its samples as plain numbers.
+A frame is cut into segments of equal length. A fixed or adaptive predictor estimates each sample, and the residual is coded per channel with Rice codes, hybrid Rice codes (large samples listed apart) or linear codes,, with parameters a segment can reuse. A set can also store the lowest sample bits uncoded.
 
 Channel sets form a hierarchy. The 7.1 stream of the FFmpeg sample archive ("Master Audio 7.1.dts") is a primary 5.1 set plus a set of the two rear channels. A set's residual bits say whether it carries the original audio or its difference from the core.
 
-**What you see.** Each sub-header, the navigation index, every CRC-16 verdict, and the source resolution, sampling frequency and layout. The analyzer reads the band data's codes to check that each segment ends where the index says; it does not reconstruct the samples.
+**What you see.** Each sub-header, the navigation index, every CRC-16 verdict, and the source resolution, sampling frequency and layout.
 
-**DTS:X.** No specification describes DTS:X. MediaInfo reads 0x02000850 and 0xF14000D1 as DTS:X and 0xF14000D0 as IMAX; ffprobe 6.1.1 reads both 0xF14000D0 and 0xF14000D1 as IMAX. The analyzer reads the word at the next 32-bit boundary after the band data and reports nothing about what follows.
+**What the decoder does.** It undoes the prediction and pairwise decorrelation and adds the core, decoded in integers, where a channel is coded against it. The specification gives the core in floating point only; the integer form was found by comparison with FFmpeg. Where channels are coded against the core, a stream cut out of a longer one is not exact at its start: up to about a quarter of a second in the cuts checked.
+
+**DTS:X.** No specification describes DTS:X. MediaInfo reads 0x02000850 and 0xF14000D1 as DTS:X and 0xF14000D0 as IMAX; ffprobe 6.1.1 reads 0xF14000D0 and 0xF14000D1 as IMAX. The analyzer reads the word after the band data, at a 32-bit boundary.

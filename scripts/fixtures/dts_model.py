@@ -291,18 +291,30 @@ def rev2aux(drc=None, version=1, dialnorm=None, es=None, bad_crc=False, short=No
 
 # --- core extensions ---------------------------------------------------------------------------
 
-def xch(size=None, legacy=False, subs=30, vqsub=31, p=None, ssc=None, fsize_adjust=0, joinx=0):
+def xch(size=None, legacy=False, subs=30, vqsub=31, p=None, ssc=None, fsize_adjust=0, joinx=0, coded=None, values=None, core_subs=None, channel=None, dsync=None):
     """XCh (6.4): the frame header (Table 6-17) and the audio header and subframes of the one extension channel, silent. XChFSIZE is
-    the size less 1 (6.4.2); legacy writes the size itself, which the specification's note lets decoders accept."""
+    the size less 1 (6.4.2); legacy writes the size itself, which the specification's note lets decoders accept. With coded (a seed and options of dts_coded.write_subframes, and
+    the channel's bhuff, shuff, thuff and sel) or values (dts_coded.write_values), the subframes have content; core_subs are the core channels' active subbands."""
     p = p or defaults()
     ssc = ssc or p["ssc"]
-    ext = dict(p, subs=[subs], vqsub=[vqsub], joinx=[joinx], thuff=[0], shuff=[6], bhuff=[5], sel=[[1, 3, 3, 3, 3, 7, 7, 7, 7, 7]])
+    ext = dict(p, subs=[subs], vqsub=[vqsub], joinx=[joinx], thuff=[0], shuff=[6], bhuff=[5], sel=[[1, 3, 3, 3, 3, 7, 7, 7, 7, 7]], adj={})
+    ext.update(channel or {})
+    if dsync is not None:
+        ext["dsync"] = dsync
     bits = Bits()
     bits.put(SYNC_XCH, 32)
     bits.put(0, 10)
     bits.put(1, 4)
     audio_header(bits, ext, 1, header="xch")
-    silent_subframes(bits, ext, 1, [subs + 2], [vqsub + 1], [joinx], [5], [6], ssc, header="xch")
+    names = ("joinx", "bhuff", "shuff", "thuff", "sel")
+    arrays = [ext[k] for k in names]
+    joins, bits_books, scale_books, transient_books, selects = arrays
+    if values is not None:
+        dts_coded.write_values(bits, ext, 1, [subs + 2], [vqsub + 1], joins, bits_books, scale_books, transient_books, selects, values, core_subs)
+    elif coded is not None:
+        dts_coded.write_subframes(bits, dict(ext, **coded), 1, [subs + 2], [vqsub + 1], joins, bits_books, scale_books, transient_books, selects, ssc, coded.get("seed", 1), core_subs)
+    else:
+        silent_subframes(bits, ext, 1, [subs + 2], [vqsub + 1], [joinx], [5], [6], ssc, header="xch")
     body = bits.align().bytes()
     total = size or max(96, -(-len(body) // 4) * 4)
     assert total >= len(body) and total % 4 == 0 and 96 <= total <= 1024, (total, len(body))
@@ -524,7 +536,13 @@ def asset_descriptor(a, wide, static, mix_enabled=False):
             bits.put(0, 2)
         if mask & 0x200:
             bits.put(sizes.get("xll", 0) - 1, fsize_bits)
-            bits.put(0, 1)  # no XLL sync offset
+            delay = a.get("xll_delay", 0)
+            bits.put(1 if delay else 0, 1)  # no XLL sync offset without a decoding delay
+            if delay:
+                bits.put(0, 4)  # peak bit rate smoothing buffer of no kB
+                bits.put(delay.bit_length() - 1, 5)
+                bits.put(delay, delay.bit_length())
+                bits.put(0, fsize_bits)  # the frame starts the asset's data
         if mask & 0x400:
             bits.put(0, 16)
         if mask & 0x800:
@@ -533,6 +551,7 @@ def asset_descriptor(a, wide, static, mix_enabled=False):
             bits.put(a.get("hd_stream_id", 0), 3)
     elif mode == 1:
         bits.put(sizes.get("xll", 0) - 1, fsize_bits)
+        assert not a.get("xll_delay"), "a decoding delay is written for mode 0 only"
         bits.put(0, 1)
         bits.put(a.get("hd_stream_id", 0), 3)
     elif mode == 2:

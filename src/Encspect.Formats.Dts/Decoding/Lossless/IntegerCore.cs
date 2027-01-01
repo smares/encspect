@@ -72,7 +72,7 @@ internal sealed class IntegerCore
     public int Decode(SampleBuffers lent, Span<int> output, int stride)
     {
         int planes = _primary + (_hasLfe ? 1 : 0);
-        (int subframes, int blocks) = Check(lent, planes);
+        (int subframes, int blocks) = Check(lent);
         int samples = blocks * _size;
         if (stride < samples || output.Length < planes * stride)
         {
@@ -110,10 +110,14 @@ internal sealed class IntegerCore
         return samples;
     }
 
+    // The slots of the frame in lent, for Units.
+    public int Blocks(SampleBuffers lent) => Check(lent).Blocks;
+
     // The frame is the stream's: its channels, its planes' size and its subframe lengths, which the walker writes alike to every plane. The other values it stores are within
     // their tables, since it refuses a frame that has one outside (ABITS, the scale factor indexes), so nothing is checked again.
-    private (int Subframes, int Blocks) Check(SampleBuffers lent, int planes)
+    private (int Subframes, int Blocks) Check(SampleBuffers lent)
     {
+        int planes = _primary + (_hasLfe ? 1 : 0);
         if (lent.IsEmpty || lent.Channels < planes || lent.Stride < LentLayout.HeaderInts)
         {
             throw new InvalidDataException("The frame was not walked into the lent buffers");
@@ -122,7 +126,7 @@ internal sealed class IntegerCore
         ReadOnlySpan<int> header = lent.Channel(0)[..LentLayout.HeaderInts];
         int subframes = header[1];
         bool hasLfe = header[14] != 0;
-        if (header[0] != _primary || hasLfe != _hasLfe || subframes < 1 || lent.Stride < LentLayout.Stride(subframes))
+        if (header[0] != _primary || (_hasLfe && !hasLfe) || subframes < 1 || lent.Stride < LentLayout.Stride(subframes))
         {
             throw new InvalidDataException("The frame's channels are not the stream's");
         }

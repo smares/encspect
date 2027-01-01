@@ -584,7 +584,7 @@ internal sealed partial class UnitSyntax
 
                 if ((mask & Tables.ComponentXll) != 0)
                 {
-                    sizes[Tables.ComponentXll] = ReadXllSize(fsizeBits);
+                    sizes[Tables.ComponentXll] = ReadXllSize(fsizeBits, asset);
                 }
 
                 if ((mask & 0x400) != 0)
@@ -600,7 +600,7 @@ internal sealed partial class UnitSyntax
                 break;
             case 1:
                 mask = Tables.ComponentXll;
-                sizes[Tables.ComponentXll] = ReadXllSize(fsizeBits);
+                sizes[Tables.ComponentXll] = ReadXllSize(fsizeBits, asset);
                 break;
             case 2:
                 mask = Tables.ComponentLbr;
@@ -671,14 +671,14 @@ internal sealed partial class UnitSyntax
         return size;
     }
 
-    private int ReadXllSize(int fsizeBits)
+    private int ReadXllSize(int fsizeBits, AssetFacts asset)
     {
         int size = Num("XLL Size", fsizeBits, Explain.XllSize, Topics.ExtensionSubstream, "bytes", 1) + 1;
         if (Flag("HasXllSync", Explain.XllSyncPresent, Topics.ExtensionSubstream))
         {
             Num("Peak Bit Rate Smoothing Buffer Size", 4, Explain.XllBuffer, v => NodeValue.Integer(v << 4, "kB"), Topics.ExtensionSubstream);
             int delayBits = Num("Initial Decoding Delay Bits", 5, Explain.XllDelayBits, Topics.ExtensionSubstream, "bits", 1) + 1;
-            Num("Initial Decoding Delay", delayBits, Explain.XllDelay, Topics.ExtensionSubstream, "frames");
+            asset.XllDelay = Num("Initial Decoding Delay", delayBits, Explain.XllDelay, Topics.ExtensionSubstream, "frames");
             Num("Sync Offset", fsizeBits, Explain.XllSyncOffset, Topics.ExtensionSubstream, "bytes");
         }
 
