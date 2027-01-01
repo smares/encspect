@@ -322,7 +322,18 @@ def main():
                     status = 1
             if tool is not None:
                 if path.name in REAL_LIBDCA_SKIP:
-                    print(f"  libdca skipped: {REAL_LIBDCA_SKIP[path.name]}")
+                    # libdca's tool reads a raw stream: a WAVE file's is what follows its 44 bytes of headers.
+                    stream = path
+                    if path.suffix == ".wav":
+                        stream = work / f"{path.stem}-stream.dts"
+                        stream.write_bytes(path.read_bytes()[44:])
+                    with contextlib.redirect_stdout(io.StringIO()):
+                        differs = compare_libdca(stream, args.pcmdump, tool, work)
+                    if not differs:
+                        print(f"{path.name}: libdca now agrees, so its REAL_LIBDCA_SKIP entry is not needed: remove it")
+                        status = 1
+                    else:
+                        print(f"  libdca skipped: {REAL_LIBDCA_SKIP[path.name]} ({len(differs)} findings: {differs[0][:80]})")
                 elif path.name in HAND_BUILT_SKIP:
                     seen_skipped.add(path.name)
                     with contextlib.redirect_stdout(io.StringIO()):

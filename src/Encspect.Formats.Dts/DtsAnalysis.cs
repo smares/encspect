@@ -412,12 +412,15 @@ internal sealed class DtsAnalysis
     // the end of the data cuts lacks what comes after the cut, which is no change of the stream; one that holds anything else is a change as any other frame's is.
     private bool LacksOnly(UnitFacts facts, StreamKey key, StreamKey previous)
     {
-        if (!previous.HasSameCore(key) || (key.Extension != CoreExtension.None && key.Extension != previous.Extension))
+        // A cut cannot change what the core's header says about its extended audio, so a header that differs there is a change.
+        if (!previous.HasSameCore(key) || (key.Extension != CoreExtension.None && key.Extension != previous.Extension)
+            || facts.Core.HasExtendedAudio != _previousFacts!.Core.HasExtendedAudio
+            || (facts.Core.HasExtendedAudio && facts.Core.ExtensionAudioId != _previousFacts.Core.ExtensionAudioId))
         {
             return false;
         }
 
-        AssetFacts[] before = [.. _previousFacts!.Substreams.SelectMany(s => s.Assets)];
+        AssetFacts[] before = [.. _previousFacts.Substreams.SelectMany(s => s.Assets)];
         AssetFacts[] cut = [.. facts.Substreams.SelectMany(s => s.Assets)];
         return cut.Length <= before.Length && cut.Zip(before).All(pair => pair.First.Components == pair.Second.Components && pair.First.CodingMode == pair.Second.CodingMode
             && (!pair.First.AreFiguresKnown || !pair.Second.AreFiguresKnown

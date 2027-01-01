@@ -353,6 +353,17 @@ def build_component_cores():
 
 
     # XCh's JOINX counts the frame's channels, so the extension channel, the sixth, can name any of the five primary ones.
+    # A cut frame whose header, which is whole, says that no extension follows: a change from the frames with XCh, as any such frame is.
+    with_xch = m.core_frame(ext_id=0, ext=1, extensions=[m.xch(p=m.defaults())], **five)
+    plain = m.core_frame(**five)
+    fixture("truncated-unit-plain", ".dts", "Three 3/2 core frames with the XCh extension, then 700 bytes of a frame whose header says that no extension follows: it starts another stream.",
+            with_xch * 3 + plain[:700], rows([with_xch] * 3 + [plain[:700]]),
+            [stream("DTS-ES", 48000, ["front center", "front left", "front right", "side left", "side right", "back center"], "3/2", 3 * 512),
+             stream("DTS", 48000, ["front center", "front left", "front right", "back left", "back right"], "3/2", 512, lost=512)],
+            [("dts.frame-truncated", "has 700 bytes"), ("dts.stream-changed", "DTS")],
+            crosscheck={"ffprobe": False, "decode": False, "libdca": False,
+                        "skip": {"ffprobe": "ffmpeg drops the truncated frame.", "decode": "ffmpeg drops the truncated frame.", "libdca": "libdca's tool reads whole frames only."}})
+
     for name, source, description, findings in (
             ("core-xch-joint", 4, "Four 3/2 core frames with the XCh extension, whose channel copies channel 4, the left surround, by joint intensity coding, as a real 6.1 stream does: "
              "the source comes before the extension channel, which is the sixth.", []),

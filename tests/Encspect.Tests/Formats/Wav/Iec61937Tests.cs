@@ -155,8 +155,9 @@ public class Iec61937Tests
         Assert.Equal(5, bursts.Value?.AsInteger());
         // The 400 zero bytes are silence; the rest of the cut burst, up to the first whole one, is reported.
         Node junk = Fixtures.Resolve(report.Root, "RIFF/Data Chunk/Leading Junk").Single();
-        Assert.Equal(bursts.Offset - junk.Offset, junk.Length);
-        Assert.Equal(6144 - 100, junk.Length);
+        // The cut burst lacks its first 100 bytes; of the rest, the preamble and payload of 776 bytes, 676 are left, and the stuffing after them is silence.
+        Assert.Equal(676, junk.Length);
+        Assert.True(junk.Offset + junk.Length < bursts.Offset);
         Assert.Single(report.Findings, f => f.Code == "wav.iec61937-leading-junk" && f.Severity == Severity.Warning);
     }
 

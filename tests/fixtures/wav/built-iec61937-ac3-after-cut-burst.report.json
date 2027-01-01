@@ -121,10 +121,10 @@
                 },
                 {
                   "name": "Leading Junk",
-                  "value": 6044,
+                  "value": 676,
                   "unit": "bytes",
                   "offset": 444,
-                  "length": 6044
+                  "length": 676
                 },
                 {
                   "name": "IEC 61937 Bursts",
@@ -9733,9 +9733,9 @@
       {
         "severity": "Warning",
         "code": "wav.iec61937-leading-junk",
-        "message": "6,044 bytes before the first data-burst are neither a burst nor silence: the rest of a burst that the samples start inside, or other samples.",
+        "message": "676 bytes before the first data-burst are neither a burst nor silence: the rest of a burst that the samples start inside, or other samples.",
         "offset": 444,
-        "length": 6044,
+        "length": 676,
         "path": [
           0,
           4,

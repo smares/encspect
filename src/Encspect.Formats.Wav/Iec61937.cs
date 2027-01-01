@@ -16,9 +16,9 @@ internal enum BurstUnit
 internal sealed record BurstType(string Name, int Repetition, BurstUnit Unit, string? Codec);
 
 // A chain found at the start of the data chunk: where its first burst of any kind starts (a pause or null burst may come before the audio), and the
-// data type (bits 0 to 6 of Pc) and bitstream number of the audio bursts. JunkStart is the first sample frame that is not zero: before First where the samples hold
-// something other than a burst or silence in front of it.
-internal sealed record BurstChain(long First, int DataType, int Bitstream, BurstType Type, long JunkStart);
+// data type (bits 0 to 6 of Pc) and bitstream number of the audio bursts. JunkStart is the first sample frame that is not zero and JunkEnd the end of the last one
+// before First: equal where only silence and bursts are in front of it, and the zero stuffing of a cut burst is silence too.
+internal sealed record BurstChain(long First, int DataType, int Bitstream, BurstType Type, long JunkStart, long JunkEnd);
 
 // A burst preamble as read: the words Pa to Pd, with Pc taken apart.
 internal readonly record struct BurstHeader(int Pc, int Pd)
@@ -189,7 +189,7 @@ internal static class Iec61937
             }
         }
 
-        return new BurstChain(first, audio.DataType, audio.Bitstream, type, junkStart);
+        return new BurstChain(first, audio.DataType, audio.Bitstream, type, junkStart, EndOfData(window, junkStart, first));
     }
 
     // The first frame from position on that is not zero, as a position, or limit when the frames up to it are all zero.
@@ -214,6 +214,13 @@ internal static class Iec61937
         }
 
         return limit;
+    }
+
+    // The end of the last frame from start to end that is not zero, or start where all are; at most MaxCutBurst bytes lie between the two.
+    private static long EndOfData(BurstWindow data, long start, long end)
+    {
+        int last = data.At(start, (int)(end - start)).LastIndexOfAnyExcept((byte)0);
+        return last < 0 ? start : Math.Min(end, start + ((last / FrameLength + 1) * FrameLength));
     }
 
     // The first frame after position that holds a preamble, or limit.
