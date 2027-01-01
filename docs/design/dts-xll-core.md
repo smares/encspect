@@ -435,7 +435,7 @@ The lead followed the design's recommendation in all five questions (2026-12-31)
 1. **Sum/difference and AMODE 3 beside XLL.** FFmpeg takes the coded channels as they are, without undoing the sum and difference. That is its behavior in hand-built streams; no real file has it, and an encoder may well have meant the opposite.
    - (a) refuse; (b) follow FFmpeg.
    - **Decided: (a).** A wrong reading gives loud wrong audio under the word "lossless". A real file would settle it in minutes.
-2. **Cores with XCh (6.1).** FFmpeg decodes them beside XLL with the same arithmetic, the sixth channel included, exact in every sample. It does not undo the matrix of the center surround (PCMR's flag) there. The parser does not read XCh's subframes.
+2. **Cores with XCh (6.1).** FFmpeg decodes them beside XLL with the same arithmetic, the sixth channel included, exact in every sample. It does not undo the matrix of the center surround (PCMR's flag) there. The parser did not read XCh's subframes when this was decided.
    - (a) refuse now and add it with the XCh decoder; (b) read XCh in step 2.
    - **Decided: (a).** XCh is an item of the plan by itself, and its subframes are the core's. XXCH, XBR and X96 with data were not tried.
    - **Built after the XCh decoder:** the integer core decodes the center surround as one more primary channel, the matrix is not undone beside the lossless part, and the real 6.1 file ("Master Audio 6.1 24bit.dts", `dts-hd-samples.json`) matches FFmpeg in every sample of its seven channels but for the frame it is cut in.

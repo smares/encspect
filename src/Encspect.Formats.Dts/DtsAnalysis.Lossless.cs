@@ -52,9 +52,8 @@ internal sealed partial class DtsAnalysis
 
     // A stream has one session, chosen at the first unit whose lossless headers can be read (their CRC-16 words hold). A stream without a core takes the lossless
     // session then, which decodes or says why it cannot, and the units before count as not read. A stream with a core takes the lossless session where that frame
-    // can be decoded, and the core's otherwise, also where no headers can be read in its first MaxWaitingUnits units (or, where channels are coded against a core whose
-    // headers say XCh, no XCh); the core's session takes the
-    // core frames of the units passed by (DtsAnalysis.Xch), the lossless session counts them lost.
+    // can be decoded, and the core's otherwise, also where its first MaxWaitingUnits units give no headers that can be read or, where sets take the center surround, no
+    // XCh. The core's session takes the core frames of the units passed by (DtsAnalysis.Xch); the lossless session counts them lost.
     private void ChooseLosslessSession(UnitFacts facts, byte[]? packed, UnitLayout layout, Region region)
     {
         DtsStream stream = _current!;
