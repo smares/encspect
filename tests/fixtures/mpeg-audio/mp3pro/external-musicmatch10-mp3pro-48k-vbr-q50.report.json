@@ -39989,6 +39989,27 @@
                   ]
                 },
                 {
+                  "name": "Emphasis",
+                  "value": 2,
+                  "unit": "values",
+                  "offset": 480,
+                  "length": 25920,
+                  "children": [
+                    {
+                      "name": "None",
+                      "value": "211 frames (99.5%)",
+                      "offset": 480,
+                      "length": 25920
+                    },
+                    {
+                      "name": "CCITT J.17",
+                      "value": "1 frame (0.5%)",
+                      "offset": 480,
+                      "length": 25920
+                    }
+                  ]
+                },
+                {
                   "name": "Stereo Coding",
                   "value": 212,
                   "unit": "frames",
@@ -120921,6 +120942,52 @@
               ],
               [
                 1,
+                1
+              ]
+            ],
+            "seconds": [
+              0,
+              42,
+              84,
+              125,
+              167,
+              209
+            ]
+          },
+          {
+            "name": "Emphasis",
+            "valueLabel": "frame",
+            "categories": [
+              {
+                "name": "None",
+                "count": 211
+              },
+              {
+                "name": "50/15 µs",
+                "count": 0
+              },
+              {
+                "name": "Reserved",
+                "count": 0
+              },
+              {
+                "name": "CCITT J.17",
+                "count": 1
+              }
+            ],
+            "total": 212,
+            "xSeries": "Bitrate",
+            "runs": [
+              [
+                0,
+                210
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                0,
                 1
               ]
             ],
