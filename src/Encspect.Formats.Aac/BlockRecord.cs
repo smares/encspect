@@ -85,6 +85,9 @@ internal static class BlockRecord
     // The unit's audio pre-roll element states a UsacConfig that was read: whether it differs from the one in force is UsacRebuilds.
     public const int UsacStatesConfig = 8;
 
+    // The rebuilt decoder's first output is faded in from the old one's (applyCrossfade, ISO/IEC 23003-3 7.18.3.3).
+    public const int UsacCrossfades = 16;
+
     // Slot 0 only: how many slots of MPEG Surround 2-1-2 frames (MpsRecord) follow the SBR payloads' slots.
     public const int MpsSlots = 30;
     public const int UsacFlagPredictionDirection = 1;
@@ -182,7 +185,7 @@ internal static class BlockRecord
     // The same before the stream's first accepted SBR header: the decoder writes the core upsampled, as it does for a payload before the first header, and the measurements leave it out.
     public const int BlockNoSbrBeforeHeader = 32;
 
-    // A unit after a loss, before a statement of the settings (SBR's header, xHE-AAC's UsacConfig) that differs from the one it was read with (SettingsAhead).
+    // A unit after a loss, before a statement of the settings (SBR's header, Extended HE-AAC's UsacConfig) that differs from the one it was read with (SettingsAhead).
     public const int BlockSettingsDoubted = 64;
 
     // The same after a unit that failed its checksum, which may have held the change (SettingsAhead): the block is left out as the failed unit is.
@@ -215,6 +218,9 @@ internal sealed class RecordStore
     public bool IsOverflow { get; private set; }
 
     public int Flags { get; set; }
+
+    // The channels of the program config element the block holds; null where it holds none.
+    public PceChannels? Program { get; set; }
 
     // The block's slots, with the number of slots and the block's flags in the header of the first; a block without a channel stream is one empty slot.
     public ReadOnlySpan<int> Seal()
@@ -271,6 +277,7 @@ internal sealed class RecordStore
         CouplingCount = 0;
         IsOverflow = false;
         Flags = 0;
+        Program = null;
     }
 
     // The next slot, cleared where the walk does not write every int; -1 where the block holds too many.

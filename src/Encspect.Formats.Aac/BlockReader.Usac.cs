@@ -17,11 +17,15 @@ internal sealed partial class BlockReader
     private bool _usacIndependent;
     private bool _usacFirstUnit = true;
 
-    // The bytes of the last audio pre-roll element's UsacConfig, which is not looked at again, the bits of the active one (UsacLayout.ComparedBits; null while it is the stream's), and
+    // The bytes of the last audio pre-roll element's UsacConfig, which is not looked at again, the layout of the active one (null while it is the stream's), and
     // whether the unit read now rebuilds the decoder with a pre-roll's.
     private byte[]? _prerollConfig;
-    private byte[]? _activeUsacConfig;
+    private UsacLayout? _activeUsacLayout;
     private bool _prerollSwitch;
+
+    // applyCrossfade of the unit's audio pre-roll element, and whether the configuration it brings leaves the output's channels and sampling rate as they are.
+    private bool _hasCrossfade;
+    private bool _keepsOutput;
 
     // Whether the container's checksum over the unit read next fails.
     public bool IsFailedUnit { get; set; }
@@ -55,6 +59,8 @@ internal sealed partial class BlockReader
             Arith = new UsacArithmetic.State[setup.ChannelStreams];
             Stale = new bool[setup.ChannelStreams];
             AlphaPrevious = new int[2 * 64];
+            Windows = new int[setup.ChannelStreams];
+            Array.Fill(Windows, -1);
             for (int i = 0; i < Arith.Length; i++)
             {
                 Arith[i] = new UsacArithmetic.State();
@@ -62,6 +68,9 @@ internal sealed partial class BlockReader
         }
 
         public UsacArithmetic.State[] Arith { get; }
+
+        // The window_sequence of each channel stream in the unit before; -1 where that unit is not known or is of the linear prediction core.
+        public int[] Windows { get; }
 
         // The channel streams whose arithmetic coder's context a unit after a gap has not yet reset.
         public bool[] Stale { get; }
@@ -122,6 +131,8 @@ internal sealed partial class BlockReader
         _prerollSwitch = _isReplay && _replayRebuilt;
         _isPreRollLost = false;
         _statesConfig = false;
+        _hasCrossfade = false;
+        _keepsOutput = false;
         _usacUnreadable = _isReplay ? _replayUnreadable : _usacUnreadable;
         // A block read again has the setup the first reading ended with, which already holds what its scan found; a scan under that setup could take another configuration (the first one ran
         // under the setup before it), so the first reading's outcome is the one restored.
@@ -147,12 +158,14 @@ internal sealed partial class BlockReader
         {
 
             error.Node ??= root?.Children.Count > 0 ? root.Children[^1] : null;
+            Array.Fill(_usacState!.Windows, -1);
             CountDamaged();
             return new BlockResult(false, bits.Original, Packed(), _hasSbr, _hasPs, error);
         }
         catch (BlockOverrun)
         {
 
+            Array.Fill(_usacState!.Windows, -1);
             var error = new BlockError("aac.element-past-end", "ends before its last element", null, toEnd: true) { Element = "access unit" };
             CountDamaged();
             return new BlockResult(false, bits.Original, Packed(), _hasSbr, _hasPs, error);
@@ -297,7 +310,7 @@ internal sealed partial class BlockReader
         record[BlockRecord.LpdHeader..].Clear();
         record[BlockRecord.UsacCoreMode] = coreMode;
         record[BlockRecord.UsacUnit] = _usacUnit;
-        record[BlockRecord.UsacRebuild] = (_prerollSwitch ? BlockRecord.UsacRebuilds : 0) | (_isConfigUnknown ? BlockRecord.UsacConfigUnknown : 0) | (_isPreRollLost ? BlockRecord.UsacPreRollLost : 0) | (_statesConfig ? BlockRecord.UsacStatesConfig : 0);
+        record[BlockRecord.UsacRebuild] = (_prerollSwitch ? BlockRecord.UsacRebuilds : 0) | (_isConfigUnknown ? BlockRecord.UsacConfigUnknown : 0) | (_isPreRollLost ? BlockRecord.UsacPreRollLost : 0) | (_statesConfig ? BlockRecord.UsacStatesConfig : 0) | (_prerollSwitch && _keepsOutput && _hasCrossfade ? BlockRecord.UsacCrossfades : 0);
     }
 
     private Span<int> UsacSlot(UsacIcs ics, int at, int length) => _store is not null && ics.Slot >= 0 ? _store.At(ics.Slot).Slice(at, length) : default;
@@ -911,6 +924,7 @@ internal sealed partial class BlockReader
                 UsacFacData(ref bits, n, ics.IsShort ? usac.CoreFrameLength / 16 : usac.CoreFrameLength / 8, true, UsacSlot(ics, BlockRecord.FacGain, 129));
             }
 
+            _usacState!.Windows[channel] = ics.Sequence;
             UsacStoreIcs(ics, indexInElement);
             if (commonWindow && _store is not null && ics.Slot >= 0)
             {

@@ -150,6 +150,8 @@ public class AacBlockTests
         byte[] file = File.ReadAllBytes(path);
         Report report = Analyzer.CreateDefault().Analyze(path, new MemoryStream(file));
         int compared = 0;
+        // A block of channel configuration 0 takes its layout from a program config element, which a block read alone does not have.
+        bool hasProgramLayout = false;
         // A reader that keeps its uniDrcConfig() from block to block, as the report's rebuilt nodes get it from the store: the gains of a later payload need it.
         BlockReader? carrying = null;
         // The frames of streams past the limit are not read (see FramesPastTheStreamLimitAreNotRead): the finding names the first.
@@ -162,6 +164,7 @@ public class AacBlockTests
             }
 
             var header = AdtsHeader.Read(file.AsSpan((int)frame.Offset, 7));
+            hasProgramLayout |= header.ChannelConfiguration == 0;
             if (!StreamSetup.CanRead(header.Config) || header.ChannelConfiguration == 0)
             {
                 continue;
@@ -181,7 +184,7 @@ public class AacBlockTests
             }
         }
 
-        Assert.True(compared > 0 || name.Contains("pce", StringComparison.Ordinal) || name.Contains("adif", StringComparison.Ordinal), $"No block of {name} was compared.");
+        Assert.True(compared > 0 || hasProgramLayout || name.Contains("adif", StringComparison.Ordinal), $"No block of {name} was compared.");
     }
 
     // Frames of four raw data blocks each, from ffmpeg's frames repeated past what one chunk of the

@@ -19,7 +19,7 @@ For every fixture in tests/fixtures/mp4, tests/fixtures/aac/adts and tests/fixtu
   ffprobe's channel layout must feed the speakers of the stream's "channel_layout", in any order
   (channel_layouts.py), where ffprobe's channels are the manifest's: ffmpeg's decoder gives an AAC
   stream the layout its configuration states, whatever a chan or chnl box says. Where the manifest has "ffprobe_channel_layout" (channel configuration 11,
-  whose surround pair ffmpeg names back where the analyzer names it side), ffprobe's layout is compared with that instead.
+  whose surround pair ffmpeg names back where the analyzer names it side), ffprobe's layout is compared with that instead; null where ffprobe names no layout (a program config element's side pair beside a back center).
 - "ffprobe_packets": false where ffmpeg's parser does not list the samples as packets (ciphertext that an AC-3, DTS or MPEG audio parser merges until it finds
   a sync word); then only the streams are compared. Where a manifest has "samples" (the protected track's samples, as offset and size, since the analyzer
   reads no frames of them), those are the packets ffprobe must list.
@@ -615,7 +615,7 @@ def check_trace(path, report, problems, skipped=()):
 LAYERS = {"I": "1", "II": "2", "III": "3"}
 # MediaInfo's format and its AAC profile (Format_AdditionalFeatures) for each of the analyzer's codecs.
 MEDIAINFO_FORMATS = {"Dolby TrueHD": ("MLP FBA", None), "AAC LC": ("AAC", "LC"), "HE-AAC": ("AAC", "LC SBR"), "HE-AAC v2": ("AAC", "LC SBR PS"), "AAC Main": ("AAC", "Main"),
-                     "AAC LTP": ("AAC", "LTP"), "AAC SSR": ("AAC", "SSR"), "xHE-AAC (USAC)": ("USAC", None), "ER AAC LC": ("ER AAC", "LC"),
+                     "AAC LTP": ("AAC", "LTP"), "AAC SSR": ("AAC", "SSR"), "Extended HE-AAC (USAC)": ("USAC", None), "ER AAC LC": ("ER AAC", "LC"),
                      "ER AAC LTP": ("ER AAC", "LTP"), "ER AAC ELD": ("ER AAC ELD", None),
                      "ER AAC ELD with SBR": ("ER AAC ELD", None), "ER AAC ELD with MPEG Surround": ("ER AAC ELD", None), "ER AAC ELD with SBR and MPEG Surround": ("ER AAC ELD", None)}
 # MediaInfo's format of the streams whose frames the analyzer does not read; the analyzer's name for the others is MediaInfo's.
@@ -1006,8 +1006,11 @@ def main():
                     rate = expected.get("ffprobe_sample_rate", expected["sample_rate"])
                     if int(actual.get("sample_rate", 0)) != rate or int(actual.get("channels", 0)) != channels:
                         problems.append(f"ffprobe: {actual.get('sample_rate')} Hz, {actual.get('channels')} channels; expected {rate} Hz, {channels}")
-                    if "ffprobe_channels" not in expected and channel_layouts.same_speakers(actual.get("channel_layout"), expected.get("ffprobe_channel_layout", expected["channel_layout"])) is not True:
-                        problems.append(f"ffprobe's channel layout {actual.get('channel_layout')}, expected {expected.get('ffprobe_channel_layout', expected['channel_layout'])}")
+                    layout = expected.get("ffprobe_channel_layout", expected["channel_layout"])
+                    found = actual.get("channel_layout")
+                    agrees = found in (None, "unknown") if layout is None else channel_layouts.same_speakers(found, layout) is True
+                    if "ffprobe_channels" not in expected and not agrees:
+                        problems.append(f"ffprobe's channel layout {found}, expected {layout}")
                     if "ffprobe_profile" in expected and actual.get("profile") != expected["ffprobe_profile"]:
                         problems.append(f"ffprobe's profile {actual.get('profile')}, expected {expected['ffprobe_profile']}")
             if (encryption := check.get("encryption", {})).get("ffprobe") is not None:

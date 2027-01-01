@@ -149,7 +149,7 @@ internal static partial class Explain
     public const string StatSbrDelta = "The share of envelopes coded as differences over time rather than across frequency (bs_df_env, ISO/IEC 14496-3, 4.5.2.8).";
     public const string StatSbrInverseFiltering = "How often each inverse filtering mode occurs (bs_invf_mode, ISO/IEC 14496-3, 4.4.2.8), over the noise floor bands of every SBR channel; a coupled pair sends its modes once.";
     public const string StatSbrRange = "The frequencies of the replicated range of the first header: from the crossover to the upper edge, at the rate of SBR's output.";
-    public const string StatSbrPatches = "How the replicated range is filled from the bands below the crossover, as ISO/IEC 14496-3 Figure 4.48 lays out the patches: how many there are and, for each, the QMF band it copies from and how many bands it covers. In xHE-AAC they are those of the transposer that copies, not of the harmonic one.";
+    public const string StatSbrPatches = "How the replicated range is filled from the bands below the crossover, as ISO/IEC 14496-3 Figure 4.48 lays out the patches: how many there are and, for each, the QMF band it copies from and how many bands it covers. In Extended HE-AAC they are those of the transposer that copies, not of the harmonic one.";
     public const string StatSbrPatch = "One patch of the replicated range: the number of bands it fills, and below it the QMF band it starts copying from.";
     public const string StatSbrPatchSource = "The QMF band at which this patch starts copying (ISO/IEC 14496-3 Figure 4.48).";
     public const string StatSbrEnvelopes = "The number of envelopes in the SBR data of each channel.";

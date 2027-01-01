@@ -1,5 +1,5 @@
 {
- "description": "xHE-AAC whose audio pre-roll element states a pre-roll access unit of 100 bytes in a payload of a few.",
+ "description": "Extended HE-AAC whose audio pre-roll element states a pre-roll access unit of 100 bytes in a payload of a few.",
  "length": 680,
  "format": "MP4",
  "boxes": [
@@ -116,7 +116,7 @@
  ],
  "streams": [
   {
-   "codec": "xHE-AAC (USAC)",
+   "codec": "Extended HE-AAC (USAC)",
    "sample_rate": 44100,
    "channels": 1,
    "channel_mode": "Mono",

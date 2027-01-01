@@ -105,12 +105,24 @@ public class ChannelLayoutTests
     // The program config element's lists: front from the center outward, side from front to back,
     // back from the sides to the center, then the LFE elements.
     [Theory]
-    [InlineData(new[] { false, true }, new bool[0], new[] { true, false }, 1, new[] { C, L, R, Sl, Sr, Bc, Lfe })]
+    [InlineData(new[] { false, true }, new bool[0], new[] { true, false }, 1, new[] { C, L, R, Bl, Br, Bc, Lfe })]
+    [InlineData(new[] { false, true }, new bool[0], new[] { true, false }, 0, new[] { C, L, R, Bl, Br, Bc })]
+    [InlineData(new[] { false, true }, new[] { true }, new[] { false }, 0, new[] { C, L, R, Sl, Sr, Bc })]
+    [InlineData(new[] { false, true }, new bool[0], new[] { true, true, false }, 0, new[] { C, L, R, Sl, Sr, Bl, Br, Bc })]
+    [InlineData(new[] { false, true }, new[] { true }, new bool[0], 1, new[] { C, L, R, Sl, Sr, Lfe })]
     [InlineData(new[] { false, true }, new[] { true }, new[] { true, false }, 1, new[] { C, L, R, Sl, Sr, Bl, Br, Bc, Lfe })]
     [InlineData(new[] { true, true }, new bool[0], new bool[0], 0, new[] { Speaker.FrontLeftOfCenter, Speaker.FrontRightOfCenter, L, R })]
     [InlineData(new[] { false, true }, new bool[0], new[] { true, true }, 1, new[] { C, L, R, Sl, Sr, Bl, Br, Lfe })]
     [InlineData(new[] { false, true }, new[] { true }, new[] { true }, 2, new[] { C, L, R, Sl, Sr, Bl, Br, Lfe, Speaker.LowFrequency2 })]
     [InlineData(new[] { true, false }, new[] { false }, new bool[0], 0, new[] { L, R, X, X })]
+    // Single channel elements pair up (13818-7 8.5.3.2); true is a channel pair element.
+    [InlineData(new[] { false, false }, new bool[0], new bool[0], 0, new[] { L, R })]
+    [InlineData(new[] { false, false, false }, new bool[0], new bool[0], 0, new[] { C, L, R })]
+    [InlineData(new[] { false, true }, new bool[0], new[] { false, false }, 0, new[] { C, L, R, Bl, Br })]
+    [InlineData(new[] { false, true }, new[] { false, false }, new bool[0], 0, new[] { C, L, R, Sl, Sr })]
+    [InlineData(new[] { false, true }, new bool[0], new[] { true, false, false }, 0, new[] { C, L, R, Sl, Sr, Bl, Br })]
+    [InlineData(new[] { false, true }, new bool[0], new[] { false, false, false }, 0, new[] { C, L, R, Bl, Br, Bc })]
+    [InlineData(new[] { false, true }, new[] { false }, new[] { false, true }, 0, new[] { C, L, R, X, X, Bl, Br })]
     public void ProgramConfigElements(bool[] front, bool[] side, bool[] back, int lfe, Speaker[] expected)
     {
         var bits = new List<int>();
@@ -147,9 +159,9 @@ public class ChannelLayoutTests
         Put(0, 8);
         byte[] bytes = [.. bits.Chunk(8).Select(b => (byte)b.Aggregate(0, (v, bit) => (v << 1) | bit))];
         int channels = ProgramConfigElement.Read(new BitFields(new MappedBytes(bytes, 0)), new Node("PCE", 0, bytes.Length), 0, (_, _, _, _) => { },
-            out IReadOnlyList<Speaker> layout);
+            out PceChannels channelMap);
 
-        Assert.Equal(expected, layout);
+        Assert.Equal(expected, channelMap.Speakers);
         Assert.Equal(expected.Length, channels);
     }
 

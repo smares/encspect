@@ -1,0 +1,239 @@
+{
+ "description": "AAC LC 6.1 whose program config element holds the surround pair in the back list, so that the pair is back left and back right, with a chnl box of ISO/IEC 23091-3's ChannelConfiguration 11, which names the pair beside the back center side left and side right: with a back center and one pair, both are the same pair, and no finding follows.",
+ "length": 1618,
+ "format": "MP4",
+ "boxes": [
+  [
+   "ftyp",
+   0,
+   28
+  ],
+  [
+   "moov",
+   28,
+   679
+  ],
+  [
+   "moov/mvhd",
+   36,
+   108
+  ],
+  [
+   "moov/trak",
+   144,
+   563
+  ],
+  [
+   "moov/trak/tkhd",
+   152,
+   92
+  ],
+  [
+   "moov/trak/mdia",
+   244,
+   463
+  ],
+  [
+   "moov/trak/mdia/mdhd",
+   252,
+   32
+  ],
+  [
+   "moov/trak/mdia/hdlr",
+   284,
+   45
+  ],
+  [
+   "moov/trak/mdia/minf",
+   329,
+   378
+  ],
+  [
+   "moov/trak/mdia/minf/smhd",
+   337,
+   16
+  ],
+  [
+   "moov/trak/mdia/minf/dinf",
+   353,
+   36
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref",
+   361,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref/url ",
+   377,
+   12
+  ],
+  [
+   "moov/trak/mdia/minf/stbl",
+   389,
+   318
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd",
+   397,
+   134
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a",
+   413,
+   118
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a/esds",
+   449,
+   60
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a/chnl",
+   509,
+   22
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stts",
+   531,
+   24
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsc",
+   555,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsz",
+   583,
+   100
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stco",
+   683,
+   24
+  ],
+  [
+   "mdat",
+   707,
+   911
+  ]
+ ],
+ "streams": [
+  {
+   "codec": "AAC LC",
+   "sample_rate": 44100,
+   "channels": 7,
+   "channel_mode": "6.1",
+   "channel_layout": [
+    "front center",
+    "front left",
+    "front right",
+    "back left",
+    "back right",
+    "back center",
+    "LFE"
+   ],
+   "samples": 20480,
+   "is_vbr": true
+  }
+ ],
+ "units": [
+  [
+   715,
+   22
+  ],
+  [
+   737,
+   61
+  ],
+  [
+   798,
+   58
+  ],
+  [
+   856,
+   55
+  ],
+  [
+   911,
+   52
+  ],
+  [
+   963,
+   49
+  ],
+  [
+   1012,
+   46
+  ],
+  [
+   1058,
+   43
+  ],
+  [
+   1101,
+   40
+  ],
+  [
+   1141,
+   36
+  ],
+  [
+   1177,
+   33
+  ],
+  [
+   1210,
+   30
+  ],
+  [
+   1240,
+   27
+  ],
+  [
+   1267,
+   24
+  ],
+  [
+   1291,
+   62
+  ],
+  [
+   1353,
+   59
+  ],
+  [
+   1412,
+   56
+  ],
+  [
+   1468,
+   53
+  ],
+  [
+   1521,
+   50
+  ],
+  [
+   1571,
+   47
+  ]
+ ],
+ "fields": {
+  "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/chnl": "6.1 (front center, front left, front right, side left, side right, back center, LFE)",
+  "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/DecoderSpecificInfo/AudioSpecificConfig/Program Config Element": "7 channels"
+ },
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": false,
+  "mp4box": false,
+  "faad": null,
+  "skip": {
+   "faad": "faad 2.11.2 prints nothing for this 6.1 program config element (observed as a black box).",
+   "faad_trace": "faad 2.11.2 prints nothing for this 6.1 program config element (observed as a black box).",
+   "mp4box": "MP4Box 2.2 reports \"not enough bytes in box chnl\" and skips the box (observed), so its box list lacks it.",
+   "ffprobe": "FFmpeg 8.0.1 does not open the file (\"error reading header\"); 6.1.1 does."
+  }
+ }
+}

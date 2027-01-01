@@ -1,5 +1,5 @@
 {
- "description": "xHE-AAC whose third access unit carries an audio pre-roll element with a UsacConfig of other settings (noise filling) than the first's: the decoder is rebuilt with it there, and the unit and those after it are read with noise filling.",
+ "description": "Extended HE-AAC whose third access unit carries an audio pre-roll element with a UsacConfig of other settings (noise filling) than the first's: the decoder is rebuilt with it there, and the unit and those after it are read with noise filling.",
  "length": 649,
  "format": "MP4",
  "boxes": [
@@ -116,7 +116,7 @@
  ],
  "streams": [
   {
-   "codec": "xHE-AAC (USAC)",
+   "codec": "Extended HE-AAC (USAC)",
    "sample_rate": 44100,
    "channels": 1,
    "channel_mode": "Mono",

@@ -1,5 +1,5 @@
 {
- "description": "xHE-AAC whose first access unit is dependent, as in a file cut from a longer stream: the arithmetic coder's context is missing.",
+ "description": "Extended HE-AAC whose first access unit is dependent, as in a file cut from a longer stream: the arithmetic coder's context is missing.",
  "length": 625,
  "format": "MP4",
  "boxes": [
@@ -116,7 +116,7 @@
  ],
  "streams": [
   {
-   "codec": "xHE-AAC (USAC)",
+   "codec": "Extended HE-AAC (USAC)",
    "sample_rate": 44100,
    "channels": 1,
    "channel_mode": "Mono",

@@ -1,5 +1,5 @@
 {
- "description": "xHE-AAC whose audio pre-roll extension element comes after the channel element, where libxaac reads one only as the first element of the unit.",
+ "description": "Extended HE-AAC whose audio pre-roll extension element comes after the channel element, where libxaac reads one only as the first element of the unit.",
  "length": 629,
  "format": "MP4",
  "boxes": [
@@ -116,7 +116,7 @@
  ],
  "streams": [
   {
-   "codec": "xHE-AAC (USAC)",
+   "codec": "Extended HE-AAC (USAC)",
    "sample_rate": 44100,
    "channels": 1,
    "channel_mode": "Mono",

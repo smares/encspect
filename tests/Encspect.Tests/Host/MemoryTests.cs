@@ -2225,7 +2225,7 @@ public sealed class MemoryTests(ITestOutputHelper output) : MemoryTestBase(outpu
         Assert.True(heldPerPacket < DecodingFrameBound, $"Decoding held {heldPerPacket:F2} more bytes per further packet at the last packet than the analysis ends with. {RuntimeSettings()}");
     }
 
-    // The decoding of an xHE-AAC file's frequency domain core holds one unit's record, the spectra, the overlaps and the output of its channels, so what it holds does not grow with the units.
+    // The decoding of an Extended HE-AAC file's frequency domain core holds one unit's record, the spectra, the overlaps and the output of its channels, so what it holds does not grow with the units.
     // Measured as the AAC test below does, on the access units of xaac-fd-1024.m4a (stereo, complex prediction, noise filling and TNS) repeated.
     [Fact]
     public void DecodingManyXheAacUnitsHoldsNothingPerUnit()

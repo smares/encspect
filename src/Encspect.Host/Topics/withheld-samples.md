@@ -11,7 +11,7 @@ references: Encspect's designs for lossy decoders (docs/design/lossy-decoders.md
 
 **Not lost samples.** [Lost samples](samples-and-lost-samples) belong to units that could not be read or decoded, withheld ones to units that were. The measurements cover neither.
 
-**Written all the same.** Some reasons only leave audio unmeasured, such as "start-up filter": samples that may depend on a stand-in filter or missing data at a start (xHE-AAC, ISO/IEC 23003-3, 7.13.12; a cut ELD v2 stream; WMA Professional at 32 kbit/s). Others are mp3PRO's pseudo-stereo after damage, xHE-AAC's ACELP gain threshold after a gap, "no fat block" (MP3+V), "no Surround element" and "another extension's data" (MP3+V beside mp3PRO). After damage, MP3 Surround waits until its levels are certain.
+**Written all the same.** Some reasons only leave audio unmeasured, such as "start-up filter": samples that may depend on a stand-in filter or missing data at a start (Extended HE-AAC, ISO/IEC 23003-3, 7.13.12; a cut ELD v2 stream; WMA Professional at 32 kbit/s). Others are mp3PRO's pseudo-stereo after damage, Extended HE-AAC's ACELP gain threshold after a gap, "no fat block" (MP3+V), "no Surround element" and "another extension's data" (MP3+V beside mp3PRO). After damage, MP3 Surround waits until its levels are certain.
 
 **A failed checksum.** A unit whose checksum fails ([CRC](crc)) is decoded, but the measurements leave it out and resume after it as after a gap. Dependent units go with it: the rest of its WavPack set, TrueHD units up to the next full restart, and after lossy audio the span a gap would withhold. An Ogg page or Matroska Cluster whose CRC fails counts for its packets.
 

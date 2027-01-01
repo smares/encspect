@@ -321,7 +321,7 @@ public partial class WriterRoleTests
     [InlineData("lame 3.99", KnownWriters.Aac, "MPEG audio")]
     [InlineData("FAAC 1.30", KnownWriters.Usac, "AAC")]
     [InlineData("fdkaac 1.0.0 (libfdk-aac 4.0.1)", KnownWriters.Opus, "AAC")]
-    [InlineData("exhale 1.2.2", KnownWriters.Aac, "xHE-AAC (USAC)")]
+    [InlineData("exhale 1.2.2", KnownWriters.Aac, "Extended HE-AAC (USAC)")]
     [InlineData("opusenc 0.2", KnownWriters.Vorbis, "Opus")]
     [InlineData("oggenc 1.4.2", KnownWriters.Speex, "Vorbis")]
     [InlineData("speexenc 1.2.1", KnownWriters.Musepack, "Speex")]

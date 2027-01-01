@@ -11,18 +11,18 @@ internal enum UnitReading
     WithoutContext,
 }
 
-// The look-ahead of DecodeFeed after a loss or a unit that failed its checksum, to the next statement of the settings that only some units state: SBR's header (ISO/IEC 14496-3 4.4.2.8) and, in xHE-AAC, the
+// The look-ahead of DecodeFeed after a loss or a unit that failed its checksum, to the next statement of the settings that only some units state: SBR's header (ISO/IEC 14496-3 4.4.2.8) and, in Extended HE-AAC, the
 // UsacConfig of an audio pre-roll element (ISO/IEC 23003-3). The units wait here until a statement says whether the settings are still those in force before the damage. A unit that failed
 // starts a wait in HE-AAC only, for the headers of SBR and of parametric stereo. Where such a header has recurred, the units of that wait are in doubt whatever the next one states,
 // for an equal one does not show that nothing changed in between; one stated once before is compared, and puts the units before it in doubt only where it differs.
 internal sealed class SettingsAhead
 {
-    // The most units that wait: files state an xHE-AAC UsacConfig every 10 s (the ezcd-fdk and ezcd-iis test files every 214 units), which is 469 units at 48 kHz and 1,024 samples
+    // The most units that wait: files state an Extended HE-AAC UsacConfig every 10 s (the ezcd-fdk and ezcd-iis test files every 214 units), which is 469 units at 48 kHz and 1,024 samples
     // a unit. And the most bytes their values hold, packed (RecordPacking): a unit of stereo takes some KB and one of 7.1 some more, so the units reach their number first.
     internal const int MaxUnits = 512;
     internal const int MaxBytes = 16 << 20;
 
-    // In xHE-AAC, what the units show while a statement is waited for (docs/design/measured-bound.md): two that do not read, within this many units of each other, raise the doubt
+    // In Extended HE-AAC, what the units show while a statement is waited for (docs/design/measured-bound.md): two that do not read, within this many units of each other, raise the doubt
     // that the configuration in force is not the stream's, and this many in a row that read to their end take it back. Under a wrong configuration a unit that reads leaves bytes
     // behind it nearly always; damaged units under the right one are followed by units that read to their end.
     private const int BrokenUnitDistance = 24;

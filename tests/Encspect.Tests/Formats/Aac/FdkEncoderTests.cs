@@ -5,7 +5,7 @@ using Encspect.Host;
 namespace Encspect.Tests.Formats.Aac;
 
 // The two FDK encoder rules of FdkEncoder: ADTS streams built here for the AAC rule (each condition broken alone, and damaged frames), and hand-made UsacConfig layouts
-// for the xHE-AAC rule. The encoder-written files are in the fixtures (fdkaac-*, ezcd-*, xhe-fdk-*).
+// for the Extended HE-AAC rule. The encoder-written files are in the fixtures (fdkaac-*, ezcd-*, xhe-fdk-*).
 public class FdkEncoderTests
 {
     private const string Aac = "Fraunhofer FDK AAC encoder (fdk-aac)";

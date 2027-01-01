@@ -1,5 +1,5 @@
 {
- "description": "xHE-AAC whose UsacConfig has the layout exhale writes: an audio pre-roll element first, then a channel pair element, no fill element, and loudness info as its only configuration extension. It names exhale as the encoder with medium confidence.",
+ "description": "Extended HE-AAC whose UsacConfig has the layout exhale writes: an audio pre-roll element first, then a channel pair element, no fill element, and loudness info as its only configuration extension. It names exhale as the encoder with medium confidence.",
  "length": 979,
  "format": "MP4",
  "boxes": [
@@ -116,7 +116,7 @@
  ],
  "streams": [
   {
-   "codec": "xHE-AAC (USAC)",
+   "codec": "Extended HE-AAC (USAC)",
    "sample_rate": 44100,
    "channels": 2,
    "channel_mode": "Stereo",
