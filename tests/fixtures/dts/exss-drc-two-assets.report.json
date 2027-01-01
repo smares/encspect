@@ -13247,6 +13247,20 @@
         "duration": 0.05333333333333334,
         "averageBitrate": 560.4,
         "isVbr": true,
+        "verification": {
+          "decoding": "notRequested",
+          "decodedSamples": 0,
+          "checksums": [
+            {
+              "name": "Lossless Header CRC-16",
+              "covers": "header",
+              "coversAllAudio": false,
+              "stored": 15,
+              "checked": 15,
+              "failed": 0
+            }
+          ]
+        },
         "statedLevels": [
           {
             "quantity": "gain",

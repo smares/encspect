@@ -1,0 +1,53 @@
+{
+ "description": "Three units without a core whose lossless set states that its channels are coded against a core.",
+ "length": 8712,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   2904
+  ],
+  [
+   2904,
+   2904
+  ],
+  [
+   5808,
+   2904
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS-HD Master Audio",
+   "sample_rate": 48000,
+   "channels": 2,
+   "channel_mode": null,
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 1536,
+   "is_vbr": true
+  }
+ ],
+ "fields": {},
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": false,
+  "decode": false,
+  "libdca": false,
+  "ffprobe_bitrate": false,
+  "decode_errors": {
+   "0": "Residual encoded channels are present without core",
+   "2904": "Residual encoded channels are present without core",
+   "5808": "Residual encoded channels are present without core"
+  },
+  "skip": {
+   "libdca": "libdca reads raw DTS with a core only.",
+   "ffprobe_bitrate": "ffmpeg's lossless decoder sets the bit rate to 0 so ffprobe lists none",
+   "decode": "ffmpeg refuses the frames",
+   "ffprobe": "ffprobe gives no channels for a stream ffmpeg's decoder refuses"
+  }
+ }
+}

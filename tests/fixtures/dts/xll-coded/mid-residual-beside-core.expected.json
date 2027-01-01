@@ -1,0 +1,59 @@
+{
+ "description": "Six units beside a core whose sets are coded as the original and, from the fourth on, against the core.",
+ "length": 21088,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   3516
+  ],
+  [
+   3516,
+   3516
+  ],
+  [
+   7032,
+   3516
+  ],
+  [
+   10548,
+   3516
+  ],
+  [
+   14064,
+   3512
+  ],
+  [
+   17576,
+   3512
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS-HD Master Audio",
+   "sample_rate": 48000,
+   "channels": 2,
+   "channel_mode": "2/0",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 3072,
+   "is_vbr": true
+  }
+ ],
+ "fields": {},
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": true,
+  "libdca": true,
+  "ffprobe_bitrate": false,
+  "libdca_channels": 2,
+  "pcm_md5": "08d65e89f73de2942a21ba8ccb0c90e6",
+  "skip": {
+   "ffprobe_bitrate": "ffmpeg's lossless decoder sets the bit rate to 0 so ffprobe lists none"
+  }
+ }
+}

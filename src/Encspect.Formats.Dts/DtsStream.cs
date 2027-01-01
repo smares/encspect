@@ -11,6 +11,9 @@ namespace Encspect.Formats.Dts;
 // configuration of the same core and structure whatever the figures, which the stream then takes.
 internal readonly record struct StreamKey(bool HasCore, int SampleRate, int Amode, bool HasLfe, CoreExtension Extension, StreamForm Form, int Substreams, int Figures = 0, bool IsPartial = false)
 {
+    // The frame header says that XCh follows, whether or not it is found.
+    public bool ClaimsXch { get; init; }
+
     public bool Matches(StreamKey other)
     {
         if (this == other)
@@ -19,9 +22,15 @@ internal readonly record struct StreamKey(bool HasCore, int SampleRate, int Amod
         }
 
         bool sameCore = HasCore == other.HasCore
-            && (!HasCore || (SampleRate == other.SampleRate && Amode == other.Amode && HasLfe == other.HasLfe && Extension == other.Extension && Form == other.Form));
+            && (!HasCore || (SampleRate == other.SampleRate && Amode == other.Amode && HasLfe == other.HasLfe && IsSameExtension(other) && Form == other.Form));
         return sameCore && Substreams == other.Substreams && (IsPartial || other.IsPartial || (SampleRate == other.SampleRate && Figures == other.Figures));
     }
+
+    // A frame whose header says XCh and that holds none is a damaged frame of the stream with XCh, not another stream. Of two frames that hold no extension, one
+    // whose header says XCh and one whose header does not are of different streams.
+    private bool IsSameExtension(StreamKey other) => Extension == other.Extension
+        ? Extension != CoreExtension.None || ClaimsXch == other.ClaimsXch
+        : ClaimsXch && other.ClaimsXch && (Extension == CoreExtension.None || other.Extension == CoreExtension.None);
 
     // Whether both are core frames of one sampling frequency, arrangement and form, whatever their extensions and substreams are.
     public bool HasSameCore(StreamKey other) =>
@@ -55,7 +64,7 @@ internal readonly record struct StreamKey(bool HasCore, int SampleRate, int Amod
 
         if (facts.HasCore)
         {
-            return new StreamKey(true, facts.Core.SampleRate, facts.Core.Amode, facts.Core.Lff is 1 or 2, facts.Extension, facts.Form, structure, figures, isPartial);
+            return new StreamKey(true, facts.Core.SampleRate, facts.Core.Amode, facts.Core.Lff is 1 or 2, facts.Extension, facts.Form, structure, figures, isPartial) { ClaimsXch = facts.ClaimsXch };
         }
 
         AssetFacts? first = facts.Substreams.SelectMany(s => s.Assets).FirstOrDefault();
@@ -78,6 +87,7 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
     private Node? _dialnormNode;
     private readonly List<((int Substream, int Asset) Key, Node Node)> _assetDialnormNodes = [];
     private readonly HashSet<int> _resolutions = [];
+    private readonly HashSet<int> _losslessResolutions = [];
     private readonly HashSet<int> _sizes = [];
     private readonly HashSet<int> _constructions = [];
     private int _componentUnion;
@@ -89,13 +99,66 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
     private int _firstAssetUnits;
     private IReadOnlyList<Speaker>? _layout;
     private IReadOnlyList<Speaker>? _coreLayout;
+    private bool _hasXch;
 
     public StreamKey Key => key;
 
     // The decoder's feed, once the stream's first core frame has an audio header.
     public DecodeFeed? Feed { get; set; }
 
+    // The session of a stream whose lossless extension is decoded, or that says why it is not.
+    public XllFeed? LosslessFeed { get; set; }
+
+    // Why a stream with a core decodes the core only.
+    public string? LosslessRefusal { get; set; }
+
+    // The units with a lossless component in the first asset.
+    public long LosslessUnits { get; set; }
+
+    // The units passed by before a session could start, waiting for lossless headers that can be read: their number, the facts of the last, and of the whole ones among
+    // them the number and where the first lies.
+    public int UnreadUnits { get; set; }
+
+    public UnitFacts? UnreadFacts { get; set; }
+
+    public long UnreadWhole { get; set; }
+
+    public long UnreadOffset { get; set; }
+
+    // Those of a stream with a core, at most the units it waits, for a core session that takes them over.
+    public List<PassedUnit> Passed { get; } = [];
+
+    // Data was lost since the last passed unit: the next unit handed to a session that takes them over follows a gap.
+    public bool IsLossPending { get; set; }
+
+    // A stream with a core that has passed units by and has no session yet.
+    public bool IsAwaitingLossless => Key.HasCore && UnreadUnits > 0 && Feed is null && LosslessFeed is null && LosslessRefusal is null;
+
+    // The units the lossless session was handed as not read for a reason no finding about their band data gives: per reason, how many and where the first lies.
+    public List<(string Reason, long Count, long Offset)> LosslessLost { get; } = [];
+
+    public XllCrcCounts Crcs { get; } = new();
+
+    public void CountLosslessLost(string reason, long offset, long count = 1)
+    {
+        int at = LosslessLost.FindIndex(l => l.Reason == reason);
+        if (at < 0)
+        {
+            LosslessLost.Add((reason, count, offset));
+        }
+        else
+        {
+            LosslessLost[at] = (reason, LosslessLost[at].Count + count, LosslessLost[at].Offset);
+        }
+    }
+
     public int FirstFrame => firstFrame;
+
+    // The session took the core alone although the headers say XCh, none having been read in the first units: XCh read later starts another stream.
+    public bool IsCoreOnly { get; set; }
+
+    // The first XCh found in a stream whose earlier frames held none: the stream's channels include the center surround.
+    public void Found(CoreExtension extension) => key = key with { Extension = extension };
 
     public HashSet<DtsAnalysis.Region> Regions { get; } = [];
 
@@ -149,8 +212,8 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
 
     public string Codec => Profile.Name(_profileUnion);
 
-    // The bits per sample the stream states: the source PCM resolution of the core, else the asset's.
-    public int? BitsPerSample => Lossless is { } lossless ? lossless.Max(s => s.Resolution) : _resolutions.Count == 1 && _resolutions.First() > 0 ? _resolutions.First() : _firstAsset?.BitResolution is > 0 and var bits ? bits : null;
+    // The bits per sample the stream states: the highest source PCM resolution of the lossless extension's frames, else the core's, else the asset's.
+    public int? BitsPerSample => Lossless is not null ? _losslessResolutions.Max() : _resolutions.Count == 1 && _resolutions.First() > 0 ? _resolutions.First() : _firstAsset?.BitResolution is > 0 and var bits ? bits : null;
 
     // The channel sets of the first asset's lossless extension, when every sub-header was read and its CRC-16 holds: the figures of the
     // lossless layer, which is what a decoder delivers.
@@ -256,7 +319,8 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
                 }
             }
 
-            foreach (AssetFacts asset in facts.Substreams.SelectMany(s => s.Assets))
+            // As above: a header that fails its CRC-16 states no sampling frequency either.
+            foreach (AssetFacts asset in facts.Substreams.Where(s => s.IsCrcValid).SelectMany(s => s.Assets))
             {
                 _extensionRate = Math.Max(_extensionRate, StreamKey.RateOf(asset));
             }
@@ -264,6 +328,7 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
             if (facts.Substreams[0].Assets.FirstOrDefault() is { IsXllComplete: true } lossless)
             {
                 _extensionRate = Math.Max(_extensionRate, lossless.XllSets.Max(s => s.SampleRate));
+                _losslessResolutions.Add(lossless.XllSets.Max(s => s.Resolution));
             }
 
             AssetFacts? asset0 = facts.Substreams[0].Assets.FirstOrDefault();
@@ -284,6 +349,14 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
         }
 
         CrcErrors += facts.HasCrcMismatch ? 1 : 0;
+        // The speakers are those of the first unit, or of the first that holds XCh: a damaged frame does not set them.
+        if (facts.Extension == CoreExtension.Xch && !_hasXch)
+        {
+            _hasXch = true;
+            _layout = null;
+            _coreLayout = null;
+        }
+
         if (facts.Substreams.All(s => s.Assets.All(a => a.AreFiguresKnown)))
         {
             _layout ??= LayoutOf(facts);
@@ -489,7 +562,8 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
             Add("Lossless Channel Sets", NodeValue.Integer(sets.Count, "channel sets", "channel set"), Explain.StatLosslessSets, Topics.Lossless);
             Add("Lossless Channels", NodeValue.Integer(sets.Sum(s => s.Channels), "channels", "channel"), Explain.StatLosslessChannels, Topics.Lossless);
             Add("Lossless Sample Rate", NodeValue.Integer(sets.Max(s => s.SampleRate), "Hz"), Explain.StatLosslessRate, Topics.Lossless);
-            Add("Lossless Source PCM Resolution", NodeValue.Integer(sets.Max(s => s.Resolution), "bits", "bit"), Explain.StatLosslessResolution, Topics.Lossless);
+            Add("Lossless Source PCM Resolution", _losslessResolutions.Count == 1 ? NodeValue.Integer(_losslessResolutions.First(), "bits", "bit")
+                : string.Join(", ", _losslessResolutions.Order().Select(r => Counts.Of(r, "bit", "bits"))), Explain.StatLosslessResolution, Topics.Lossless);
             Add("Lossless Storage Bit Width", NodeValue.Integer(sets.Max(s => s.StorageWidth), "bits", "bit"), Explain.StatLosslessWidth, Topics.Lossless);
         }
 
@@ -602,3 +676,6 @@ internal static class Profile
         return "DTS";
     }
 }
+
+// A unit a stream with a core passed by while it waited for lossless headers it could read, with what a core session needs to take it over.
+internal sealed record PassedUnit(UnitFacts Facts, byte[]? Packed, UnitLayout Layout, DtsAnalysis.Region Region, bool FailsContainerCheck, bool FollowsGap, bool ReadsXch);

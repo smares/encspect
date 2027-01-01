@@ -6,7 +6,10 @@ reports of their failures rest on the encoder and the text alone.
 
 import array
 import hashlib
+import random
 
+import crosscheck_dts_core as core_streams
+import dts_integer_core
 import dts_lossless_fixtures as lossless
 import dts_model as m
 import dts_xll_encoder as xll
@@ -21,9 +24,9 @@ SKIP_LIBDCA = {"libdca": "libdca reads raw DTS with a core only."}
 CRC_NOTE = "ffmpeg does not compare the band data CRC-16 words, so it decodes the frames without an error"
 
 
-def crosscheck(cc, core=False, **extra):
+def crosscheck(cc, core=False, core_channels=2, **extra):
     skip = {**({} if core else SKIP_LIBDCA), "ffprobe_bitrate": "ffmpeg's lossless decoder sets the bit rate to 0 so ffprobe lists none", **extra.pop("skip", {})}
-    options = {"libdca_channels": 2} if core else {"libdca": False}
+    options = {"libdca_channels": core_channels} if core else {"libdca": False}
     return cc(ffprobe_bitrate=False, skip=skip, **options, **extra)
 
 
@@ -40,41 +43,123 @@ def pcm_md5(units_sets):
     return hashlib.md5(out.tobytes()).hexdigest()
 
 
+class CoredSets:
+    """Lossless channel sets coded against a core with content: the core frames, and for each unit the sets that code the sources' difference from the core.
+
+    The first set's channels are coded against the core; a second set is coded as the original and, with downmix codes, is mixed into the first set's channels
+    (docs/design/dts-xll-core.md, "Where the core enters")."""
+
+    def __init__(self, source, amode, lff, core_map, codes=None, seed=11, is_first_silent=False, scale=(20, 60), pattern=None, doubled=False):
+        """source(unit) gives the sets of the decoded samples; core_map[i] is the core channel of the first set's channel i; is_first_silent leaves the first core frame
+        without content. pattern(unit) gives, per core channel, the share of subbands predicted from their history (ADPCM), and whether the second channel takes its
+        upper subbands from the first by joint intensity coding and the frame starts without predictor history (HFLAG 0); doubled sets run at twice the core's
+        sampling frequency."""
+        self.source, self.amode, self.lff, self.core_map, self.codes, self.is_first_silent = source, amode, lff, core_map, codes, is_first_silent
+        channels = m.primary_channels(amode)
+        self.pattern = pattern
+        self.rng = random.Random(seed)
+        self.core = dts_integer_core.Core(channels, lff > 0, doubled)
+        self.options = dict(abits=[0, 1, 2, 3, 5, 8], adpcm=True, transient=False, scale=scale, spread=6, sel=[[1] * 10 for _ in range(channels)], shuff=[5] * channels)
+        self.units = {}
+
+    def _unit(self, unit):
+        if unit in self.units:
+            return self.units[unit]
+        assert unit == len(self.units), "units are made in order, since the core's state crosses them"
+        channels = m.primary_channels(self.amode)
+        subs, vqsub, joinx = [20] * channels, [18] * channels, [0] * channels
+        shares, is_joint, is_reset = self.pattern(unit) if self.pattern else ([0.5] * channels, False, False)
+        if is_joint:
+            subs[1], vqsub[1], joinx[1] = 12, 10, 1
+        silent = unit == 0 and self.is_first_silent
+        options = dict(self.options, abits=[0], adpcm=False) if silent else self.options
+        vq = subs if silent else vqsub
+        subframe = dict(ssc=2, channels=[core_streams.channel_values(self.rng, dict(options, share=shares[c]), c, subs, vq, joinx, 2) for c in range(channels)])
+        if self.lff:
+            subframe["lfe"] = [0 if silent else self.rng.randrange(-128, 128) for _ in range(8)]
+            subframe["lfe_index"] = self.rng.randrange(124)
+        description = dict(amode=self.amode, lff=self.lff, filts=1, hflag=0 if is_reset else 1, rate=15, subs=subs, vqsub=vq, joinx=joinx, adj={}, subframes=[subframe])
+        frame = m.values_frame(description, sel=self.options["sel"], thuff=[0] * channels)
+        self.units[unit] = (frame, self._coded(self.source(unit), self.core.decode(description)))
+        return self.units[unit]
+
+    def _coded(self, sources, planes):
+        tables = dts_integer_core.tables()
+        first = sources[0]
+        pcm = []
+        for i, samples in enumerate(first.pcm):
+            core = planes[self.core_map[i]]
+            mixed = []
+            if self.codes:
+                row = self.codes[i * (len(sources[1].pcm) + 1):][:len(sources[1].pcm) + 1]
+                inverse = tables["InverseDownmix"][(row[0] & 0xFF) - 1 - 40]
+                core = [dts_integer_core.round_shift(v * inverse, 16) for v in core]
+                for j, code in enumerate(row[1:]):
+                    if code & 0xFF:
+                        factor = dts_integer_core.round_shift(inverse * tables["Downmix"][(code & 0xFF) - 1], 16)
+                        mixed.append((factor if code & 0x100 else -factor, sources[1].pcm[j]))
+            shift = 24 - first.resolution
+            pcm.append([v + sum(dts_integer_core.round_shift(f * other[n], 15) for f, other in mixed) - dts_integer_core.round_shift(core[n], shift)
+                        for n, v in enumerate(samples)])
+        coded = [xll.ChannelSet(pcm, first.mask, resolution=first.resolution, storage=first.storage, rate=first.rate, residual=0)]
+        if len(sources) > 1:
+            second = sources[1]
+            coded.append(xll.ChannelSet(second.pcm, second.mask, resolution=second.resolution, storage=second.storage, rate=second.rate, primary=False,
+                                        dmix=dict(embedded=True, codes=self.codes) if self.codes else None))
+        return coded
+
+    def sets(self, unit):
+        return self._unit(unit)[1]
+
+    def frame(self, unit):
+        return self._unit(unit)[0]
+
+
 def build(api):
     fixture, rows, cc = api["fixture"], api["rows"], api["cc"]
 
     def layout(sets):
-        return lossless.layout_of(sum(s.mask for s in sets))
+        mask = 0
+        for s in sets:
+            mask |= s.mask
+        return lossless.layout_of(mask)
 
     def coded(name, description, make, plan="rice", count=3, segments=1, samples=8, band_crc=0, fixed_width=0, core=False, findings=(), fields=None,
-              md5=True, check=None, damage=None, container=None):
-        """make(unit) gives the channel sets of a unit; plan is a name or a function of (segment, set)."""
-        units, sources = [], []
+              md5=True, check=None, damage=None, container=None, delay=0, patch=None, declared=None, expected=None, mode="2/0", core_channels=2):
+        """make(unit) gives the channel sets of a unit; plan is a name or a function of (segment, set). core is True for a silent stereo core frame beside each unit, or a
+        function of the unit that gives its frame; mode is the core's channel mode. expected(unit) gives the sets a decoder's samples are, where they differ from make's."""
+        units, sources, total = [], [], 0
         choose = plan if callable(plan) else lambda segment, i: plan
         for unit in range(count):
             sets = make(unit)
             sources.append(sets)
             hooks = damage(unit) if damage else {}
-            frame = xll.frame(sets, segments, samples, choose, band_crc=band_crc, fixed_width=fixed_width, **hooks)
+            frame = xll.frame(sets, segments, samples, choose, band_crc=band_crc(unit) if callable(band_crc) else band_crc, fixed_width=fixed_width, **hooks)
+            if patch:
+                frame = patch(unit, frame)
             first = sets[0]
             per_frame = 1 << (segments + samples)
-            units.append(xll.unit(frame, sum(s.channels for s in sets), m_speakers(sets), first.rate, first.resolution, per_frame,
-                                  core=m.core_frame(size=512) if core else None))
+            samples_of_unit = declared(unit) if declared else per_frame
+            total += samples_of_unit
+            units.append(xll.unit(frame, sum(s.channels for s in sets), m_speakers(sets), first.rate, first.resolution, samples_of_unit,
+                                  core=core(unit) if callable(core) else m.core_frame(size=512) if core else None, delay=delay))
         first = sources[0][0]
         per_frame = 1 << (segments + samples)
         names = layout(sources[0])
-        streams = [api["stream"](NAME, first.rate, names, "2/0" if core else None, count * per_frame, vbr=True)]
+        streams = [api["stream"](NAME, first.rate, names, mode if core else None, total, vbr=True)]
         data = b"".join(units)
         if callable(check):
             check = check([start for start, _ in rows(units)])
-        manifest = check or crosscheck(cc, core=core, **({"pcm_md5": pcm_md5(sources)} if md5 else {}))
+        manifest = check or crosscheck(cc, core=core, core_channels=core_channels, **({"pcm_md5": pcm_md5([expected(u) for u in range(count)] if expected else sources)} if md5 else {}))
         fixture(f"{FOLDER}/{name}", ".dts", description, data, rows(units), streams, list(findings), fields=fields, crosscheck=manifest)
         return units
 
     def stereo(unit, **options):
         resolution = options.get("resolution", 24)
         count = options.pop("samples", 512)
-        pcm = [xll.signal(count, resolution, unit * 2 + c, **options.pop("signal", {})) for c in range(2)]
+        # left_signal shapes the left channel alone; the right one stays as signal() makes it.
+        shape, left = options.pop("signal", {}), options.pop("left_signal", {})
+        pcm = [xll.signal(count, resolution, unit * 2 + c, **(left if c == 0 and left else shape)) for c in range(2)]
         return xll.ChannelSet(pcm, STEREO_MASK, **options)
 
     set_path = "DTS/Frame[0]/Extension Substream/Asset 1 Data/XLL/Channel Set 1"
@@ -82,16 +167,26 @@ def build(api):
     # The codes of 8.5.2 and C.8.
     coded("rice", "Three units without a core, each a lossless frame of a stereo 24-bit set coded with Rice codes in two segments of 256 samples.",
           lambda u: [stereo(u)], segments=1, samples=8)
+    def loud(u):
+        # signal() keeps to the width, so the values are scaled beyond it.
+        return [xll.ChannelSet([[6 * v for v in xll.signal(512, 16, u * 2 + c)] for c in range(2)], STEREO_MASK, resolution=16, storage=16)]
+
+    def clipped(sets):
+        return [xll.ChannelSet([[min(max(v, -32768), 32767) for v in channel] for channel in sets[0].pcm], STEREO_MASK, resolution=16, storage=16)]
+
+    # A sample outside the storage width is confined to it, which FFmpeg's decoder does too (the MD5 is of the confined samples).
+    coded("out-of-range", "Three units whose 16-bit set states samples beyond 16 bits, which a decoder confines to the storage width.", loud, md5=False,
+          check=crosscheck(cc, pcm_md5=pcm_md5([clipped(loud(u)) for u in range(3)])))
     coded("linear", "Three units whose lossless set is coded with linear codes, the left channel silent (codes of 0 bits), in four segments.",
           lambda u: [xll.ChannelSet([[0] * 512, xll.signal(512, 24, u)], STEREO_MASK)], plan="linear", segments=2, samples=7)
     coded("hybrid", "Three units whose lossless set is coded with hybrid Rice codes: large samples every 50 are listed and coded linearly.",
-          lambda u: [stereo(u, signal=dict(spikes=50, amplitude=1000, noise=16))], plan="hybrid", segments=1, samples=8)
+          lambda u: [stereo(u, left_signal=dict(spikes=50, amplitude=1000, noise=16))], plan="hybrid", segments=1, samples=8)
     plans = ["linear", "rice", "hybrid", "joint-rice", "joint-linear", "linear", "joint-rice", "rice"]
     coded("segment-types", "Three units of eight segments of 64 samples, each segment with another code: linear, Rice, hybrid Rice, and both with one parameter set for all channels.",
-          lambda u: [stereo(u, signal=dict(spikes=90))], plan=lambda s, i: plans[s], segments=3, samples=6)
+          lambda u: [stereo(u, left_signal=dict(spikes=90))], plan=lambda s, i: plans[s], segments=3, samples=6)
     reuse = ["rice", "reuse", "reuse", "linear", "reuse", "hybrid", "reuse", "reuse"]
     coded("parameter-reuse", "Three units of eight segments in which most reuse the parameters of the one before, those of segment 0 with the first samples coded with the parameter of part 1 (adaptive orders 3 and 5).",
-          lambda u: [stereo(u, adaptive=[[40, -20, 10], [30, -12, 8, -4, 2]], signal=dict(spikes=100))], plan=lambda s, i: reuse[s], segments=3, samples=6)
+          lambda u: [stereo(u, adaptive=[[40, -20, 10], [30, -12, 8, -4, 2]], left_signal=dict(spikes=100))], plan=lambda s, i: reuse[s], segments=3, samples=6)
 
     # Prediction (8.5.3, 8.5.4).
     def three(u, seed=0, **options):
@@ -102,8 +197,26 @@ def build(api):
     fifteen = [100, -60, 40, -25, 18, -12, 9, -7, 5, -4, 3, -2, 2, -1, 1]
     coded("adaptive-prediction", "Three units of three channels with adaptive predictors of the orders 1, 2 and 15.", lambda u: three(u, adaptive=[[100], [110, -90], fifteen]),
           fields={f"{set_path}/Band Parameters/Adaptive Predictor Order/Channel 3": "15", f"{set_path}/Band Parameters/Reflection Coefficient Indexes/Channel 2/Index 2": "-90"})
-    loud = lambda u: [stereo(u, adaptive=[[127, -127], [-127, 127]], signal=dict(amplitude=(1 << 23) - 200, noise=100))]
-    coded("prediction-clip", "Three units of a full-scale signal whose predictions leave the 24-bit range and are clipped to it (8.5.4).", loud, plan="rice")
+    full = dict(amplitude=(1 << 23) - 200, noise=100)
+    coded("prediction-clip", "Three units with a full-scale left channel and adaptive predictors of order 2, whose predictions come close to the 24-bit range and stay inside it.",
+          lambda u: [stereo(u, adaptive=[[127, -127], [-127, 127]], left_signal=full)], plan="rice")
+    coded("clipped-prediction", "Three units of a full-scale signal in both channels whose predictions leave the 24-bit range and are clipped to it (8.5.4).",
+          lambda u: [stereo(u, adaptive=[[127, -127], [-127, 127]], signal=full)], plan="rice")
+
+    # Order 15 with the largest reflection coefficients and full-scale samples: the shifted sum passes 32 bits, which 8.5.4 cuts off before it limits the prediction.
+    coded("prediction-wrap", "Three units of a full-scale signal predicted with order 15 and the largest reflection coefficients, so that predictions pass 32 bits (8.5.4).",
+          lambda u: [stereo(u, adaptive=[[127] * 15, [-127] * 15], signal=dict(amplitude=(1 << 23) - 200, noise=100))], plan="linear")
+
+    coded("lsb-some-units", "Three units of which the second has no least significant parts and the others have them in both channels.",
+          lambda u: [stereo(u, lsb=[0, 0] if u == 1 else [3, 1])])
+
+    def fixed_adjusted(u):
+        return [xll.ChannelSet([[v & ~3 for v in xll.signal(512, 24, u * 2)], [v & ~1 for v in xll.signal(512, 24, u * 2 + 1)]], STEREO_MASK, lsb=[4, 4], adjust=[2, 1])]
+
+    coded("lsb-fixed-width-adjusted", "Three units with the fixed width of 4 bits of the common header and an adjustment of 2 and 1 bits, which the fixed width does not count.",
+          fixed_adjusted, fixed_width=4)
+    coded("band-crc-not-in-all", "Three units whose band data CRC-16 words end every segment, but for the second unit, which has none.",
+          lambda u: [stereo(u)], band_crc=lambda u: 0 if u == 1 else 1)
 
     # Pairwise decorrelation and channel order (8.5.5).
     def four(u, **options):
@@ -147,6 +260,116 @@ def build(api):
           plan=lambda s, i: "rice" if i == 0 else "linear", segments=2, samples=7,
           fields={f"{set_path}/Band Parameters/Adaptive Predictor Order/Channel 1": "1"})
 
+    # The loads DecoderWorkTests measures (docs/design/dts-xll-decoding.md, "Work units and bounds"): silence in eight channels, which takes the fewest bytes a sample, predictors
+    # of the order 15 in eight channels, and pairs with least significant parts.
+    def eight(u, sample, **options):
+        return [xll.ChannelSet([sample(c) for c in range(8)], 0x7A7, **options)]
+
+    coded("silence-7-1", "Three units of eight silent channels coded with linear codes of 0 bits.", lambda u: eight(u, lambda c: [0] * 512), plan="linear")
+    coded("order-15-7-1", "Three units of eight channels, each with an adaptive predictor of the order 15.",
+          lambda u: eight(u, lambda c: xll.signal(512, 24, u * 8 + c), adaptive=[fifteen] * 8))
+    coded("pairs-lsb-7-1", "Three units of eight channels in four decorrelated pairs with least significant parts of 4 bits.",
+          lambda u: eight(u, lambda c: xll.signal(512, 24, u * 8 + c), pairs=[7, -4, 3, 5], lsb=[4] * 8))
+
+    coded("long-band-crc", "Sixteen units of a stereo set with CRC-16 words after the most significant part, for the sweeps of the damage harness.", lambda u: [stereo(u)],
+          count=16, band_crc=1)
+
+    # A bit of the first unit's common header is flipped (its version reads as another), so its CRC-16 fails: the stream's decoder is chosen at the second unit.
+    def flip_version(unit, frame):
+        return frame[:4] + bytes([frame[4] ^ 0x40]) + frame[5:] if unit == 0 else frame
+
+    for name, core, extra in (("first-header-damaged", False, ""), ("first-header-damaged-beside-core", True, " beside a core")):
+        starts = crosscheck(cc, core=core, decode=False, ffprobe=False, skip={"decode": "the first unit's header is damaged", "ffprobe": "the first unit's header is damaged"})
+        coded(name, f"Six units{extra} whose first lossless common header fails its CRC-16 with a version bit flipped.", lambda u: [stereo(u)], count=6, core=core, patch=flip_version,
+              md5=False, findings=[("dts.crc-mismatch", "header CRC-16 (8.3.1) fails"), ("dts.reserved-value", "XLL version")], check=lambda s, manifest=starts: manifest)
+
+    # Lossless headers that fail their CRC-16 in the first units of a stream with a core: the stream waits at most four units for headers it can read, and what
+    # it passes by goes to the decoder it then takes (the core's session gets the core frames, the lossless session counts them lost).
+    def flip_in(units, set_crc=False):
+        def patch(unit, frame):
+            if unit not in units:
+                return frame
+            # The common header's version bit, or the last byte of the CRC-16 of the first channel set sub-header, which follows it.
+            start = (((frame[4] & 0x0F) << 4) | (frame[5] >> 4)) + 1
+            at = start + ((frame[start] << 2) | (frame[start + 1] >> 6)) if set_crc else 4
+            return frame[:at] + bytes([frame[at] ^ 0x40]) + frame[at + 1:]
+        return patch
+
+    damaged_findings = [("dts.crc-mismatch", "header CRC-16 (8.3.1) fails"), ("dts.reserved-value", "XLL version")]
+    for name, description, count, units, options, more in (
+            ("headers-damaged-all-beside-core", "Three units beside a core whose lossless common headers all fail their CRC-16.", 3, range(3), {}, {}),
+            ("headers-damaged-two-beside-core", "Six units beside a core whose first two lossless common headers fail their CRC-16.", 6, range(2), {}, {}),
+            ("headers-damaged-five-beside-core", "Eight units beside a core whose first five lossless common headers fail their CRC-16.", 8, range(5), {}, {}),
+            ("first-header-damaged-96k-beside-core", "Six units of 96 kHz lossless sets beside a 48 kHz core whose first lossless common header fails its CRC-16.", 6, range(1),
+             dict(rate=96000, samples=1024), dict(samples=9)),
+            ("first-header-damaged-residual-beside-core", "Six units beside a core whose sets are coded against it and whose first lossless common header fails its CRC-16.",
+             6, range(1), dict(residual=0), {})):
+        manifest = crosscheck(cc, core=True, decode=False, ffprobe=False, skip={"decode": "headers are damaged", "ffprobe": "headers are damaged"})
+        coded(name, description, lambda u, options=options: [stereo(u, **options)], count=count, core=True, patch=flip_in(units), md5=False,
+              findings=damaged_findings, check=lambda s, manifest=manifest: manifest, **more)
+    manifest = crosscheck(cc, core=False, decode=False, ffprobe=False, skip={"decode": "a header is damaged", "ffprobe": "a header is damaged"})
+    coded("first-set-header-damaged", "Six units whose first channel set sub-header fails its CRC-16 with a bit of the CRC-16 flipped.", lambda u: [stereo(u)], count=6,
+          patch=flip_in(range(1), set_crc=True), md5=False, findings=[("dts.crc-mismatch", "sub-header CRC-16 (8.3.2) fails")], check=lambda s, manifest=manifest: manifest)
+
+    # A stream's source resolution may change from frame to frame while its storage width stays: real encoders write such streams, and the decoder follows.
+    coded("mid-resolution", "Six units whose lossless set states a source resolution of 24 bits and, from the fourth on, of 16, in a storage width of 24.",
+          lambda u: [stereo(u, resolution=16 if u >= 3 else 24)], count=6)
+
+    # Lossless sets of the 6.1 speakers beside a core with XCh. Sets that need no core are decoded losslessly; sets coded against it leave the stream to the core's
+    # decoder, and one wait at the start serves both the lossless headers and XCh.
+    def six_one(u, residual=None):
+        return [xll.ChannelSet([xll.signal(1024, 24, u * 7 + c) for c in range(7)], 0x7F, residual=residual)]
+
+    sync = ("dts.subframe-sync", "XCh subframe 1")
+    for name, description, count, headers, unreadable, residual in (
+            ("beside-xch-core", "Six units of a lossless 6.1 set beside a 6.1 core with XCh.", 6, (), (), None),
+            ("beside-xch-core-headers-late", "Six units beside a core with XCh whose first two lossless common headers fail their CRC-16.", 6, range(2), (), None),
+            ("beside-xch-core-both-late", "Six units beside a core with XCh: the first four lossless common headers fail their CRC-16 and the first two XCh subframes a wrong synchronization word.",
+             6, range(4), (0, 1), None),
+            ("beside-xch-core-unreadable", "Eight units beside a core with XCh whose first five XCh subframes end with a wrong synchronization word.", 8, (), range(5), None),
+            ("beside-xch-core-residual-late", "Six units beside a core with XCh whose sets are coded against it and whose first two lossless common headers fail their CRC-16.",
+             6, range(2), (), 0),
+            ("beside-xch-core-residual-unreadable", "Eight units beside a core with XCh whose sets are coded against it, the first five XCh subframes ending with a wrong synchronization word: "
+             "the core alone is decoded, in one stream.", 8, (), range(5), 0)):
+        tones = api["xch_tones"](count, unreadable=unreadable)
+        decoded = residual is None and not headers and not unreadable
+        reason = ("the sets are coded against a core they were not made with" if residual is not None else "ffmpeg rejects the damaged XCh subframes of the core" if unreadable
+                  else "the lossless data is coreless beside an XCh core")
+        manifest = crosscheck(cc, core=True, decode=decoded, ffprobe=False, skip={**({} if decoded else {"decode": reason}), "ffprobe": reason})
+        # libdca reads the core without XCh: 5.1.
+        manifest["libdca_channels"] = 6
+        findings = [*(damaged_findings if headers else []), *([sync] if unreadable else [])]
+        coded(name, description, lambda u, residual=residual: six_one(u, residual), count=count, core=lambda u, tones=tones: tones[u], patch=flip_in(headers), md5=decoded, segments=2, samples=8,
+              mode="3/2", findings=findings, check=lambda s, manifest=manifest: manifest)
+
+    # What the running lossless decoder cannot take from the fourth of six units on: those units are lost, and a finding says why.
+    changed = crosscheck(cc, decode=False, ffprobe=False, skip={"decode": "the units change in mid-stream", "ffprobe": "the units change in mid-stream"})
+    for name, description, options, later, more in (
+            ("mid-residual", "whose channels are coded against a core", {}, dict(residual=0), {}),
+            ("mid-storage", "with a storage width of 16 bits in place of 24", dict(resolution=16), dict(resolution=16, storage=16), {}),
+            ("mid-sample-count", "whose units state 1024 samples and hold 512", {}, {}, dict(declared=lambda u: 1024 if u >= 3 else 512))):
+        core = more.get("core", False)
+        start = crosscheck(cc, core=core, decode=False, ffprobe=False, skip={"decode": "the units change in mid-stream", "ffprobe": "the units change in mid-stream"}) if core else changed
+        coded(name, f"Six units with a change from the fourth on: lossless frames {description}.", lambda u, options=options, later=later: [stereo(u, **(later if u >= 3 else options))],
+              count=6, md5=False, check=lambda s, manifest=start: manifest, **more)
+
+    # Beside a core the same change is followed: the decoder has the core from the first unit on and adds it from the fourth.
+    coded("mid-residual-beside-core", "Six units beside a core whose sets are coded as the original and, from the fourth on, against the core.",
+          lambda u: [stereo(u, residual=0 if u >= 3 else None)], count=6, core=True)
+
+    # Sets that the text alone would let a decoder read and FFmpeg gives no sample of.
+    for name, description, options in (("two-primary-sets", "both of whose channel sets are primary sets", dict(mask=0x180)),
+                                       ("first-set-not-primary", "whose first channel set is not a primary set", dict(mask=0x180, primary=False)),
+                                       ("set-not-hierarchical", "whose second channel set is not hierarchical", dict(mask=0x180, primary=False, hier=False)),
+                                       ("overlapping-masks", "whose two channel sets name the same loudspeakers", dict(mask=STEREO_MASK, primary=False))):
+        def refused_sets(u, name=name, options=options):
+            later = dict(options)
+            second = xll.ChannelSet([xll.signal(512, 24, u * 2 + c + 4) for c in range(2)], later.pop("mask"), **later)
+            return [stereo(u, primary=name != "first-set-not-primary"), second]
+
+        skip = crosscheck(cc, decode=False, ffprobe=False, skip={"decode": "the channel sets are refused", "ffprobe": "the channel sets are refused"})
+        coded(name, f"Three units without a core {description}.", refused_sets, md5=False, check=lambda s, manifest=skip: manifest)
+
     # Several sets add a bit to the width of the coding parameters (8.3.2), which shows where the storage width is 16 bits or less.
     def two_sets_16(u):
         options = dict(resolution=16, storage=16)
@@ -159,7 +382,7 @@ def build(api):
 
     # Segment type 1 (one parameter set for all channels) in segment 0 codes part 1 with the parameter of the highest adaptive order.
     coded("joint-first-segment", "Three units whose first segment has one linear parameter set for both channels, with adaptive orders 1 and 5, which two later segments reuse.",
-          lambda u: [stereo(u, adaptive=[[-127], [-127, 30, -12, 8, -4]], signal=dict(noise=4))], plan=lambda s, i: ["joint-linear", "reuse", "rice", "reuse"][s], segments=2, samples=7)
+          lambda u: [stereo(u, adaptive=[[-127], [-127, 30, -12, 8, -4]], left_signal=dict(noise=4))], plan=lambda s, i: ["joint-linear", "reuse", "rice", "reuse"][s], segments=2, samples=7)
 
     # Band data CRC-16 words (Table 8-2), with least significant parts so that the modes differ.
     crc_sets = lambda u: [stereo(u, lsb=[2, 3])]
@@ -169,6 +392,106 @@ def build(api):
 
     # A core beside sets whose residual flags are 1: the core is not needed.
     coded("beside-core", "Three units of a stereo core frame and a lossless set whose channels are all coded without the core.", lambda u: [stereo(u)], core=True)
+
+    # What the analyzer's decoder does not decode (docs/design/dts-xll-decoding.md, "What step 1 refuses"), of the reasons no other fixture gives.
+    refused = "ffmpeg refuses the frames"
+    coded("residual-coded", "Three units without a core whose lossless set states that its channels are coded against a core.", lambda u: [stereo(u, residual=0)], md5=False,
+          check=lambda starts: crosscheck(cc, decode=False, ffprobe=False, decode_errors={str(s): "Residual encoded channels are present without core" for s in starts},
+                                          skip={"decode": refused, "ffprobe": "ffprobe gives no channels for a stream ffmpeg's decoder refuses"}))
+    coded("residual-coded-beside-core", "Three units of a stereo core frame and a lossless set whose channels are coded against the core.", lambda u: [stereo(u, residual=0)],
+          core=True)
+    # The core with content beside the residual: what the sets code is the source less the core's 24 bits rounded to the resolution, so a decoder that adds its own core
+    # back gives the source, which FFmpeg does too.
+    def cored(name, description, source, amode, lff, core_map, mode, codes=None, count=6, core_channels=2, segments=1, samples=8, band_crc=0, **options):
+        made = CoredSets(source, amode, lff, core_map, codes, **options)
+        return coded(name, description, made.sets, core=made.frame, mode=mode, count=count, expected=source, core_channels=core_channels, segments=segments, samples=samples,
+                     band_crc=band_crc)
+
+    cored("core-residual", "Six units of a stereo core frame with content and a lossless set of 24 bits coded against it.", lambda u: [stereo(u)], 2, 0, [0, 1], "2/0")
+    cored("core-residual-16-bit", "Six units of a stereo core frame with content and a lossless set of 16 bits coded against it.",
+          lambda u: [stereo(u, resolution=16, storage=16)], 2, 0, [0, 1], "2/0")
+
+    cored("core-residual-band-crc", "Six units like core-residual whose band data holds a CRC-16: it holds, and covers only the coded residual.", lambda u: [stereo(u)],
+          2, 0, [0, 1], "2/0", band_crc=1)
+
+    def five_one(unit, mask=0x3F):
+        return xll.ChannelSet([xll.signal(512, 24, unit * 6 + c) for c in range(6)], mask)
+
+    def prediction(unit):
+        """Every subband predicted, but for: unit 6 with joint intensity coding and the second channel otherwise unpredicted, unit 7 without prediction in the first channel, unit 8 without any, units 12 and
+        13 likewise (a loss before them leaves only the filters to settle), and unit 16 without predictor history."""
+        shares = [1.0, 1.0]
+        if unit == 6:
+            shares = [1.0, 0.0]
+        elif unit == 7:
+            shares = [0.0, 1.0]
+        elif unit in (8, 12, 13):
+            shares = [0.0, 0.0]
+        return shares, unit == 6, unit == 16
+
+    long_units = cored("core-residual-long", "Twenty-four units of a stereo core frame with subband prediction, joint intensity coding in one and frames without predictor history "
+                       "or prediction among them, and a lossless set of 24 bits coded against it.", lambda u: [stereo(u)], 2, 0, [0, 1], "2/0", count=24, pattern=prediction)
+    cored("core-residual-long-96k", "Twenty-four units of a stereo core frame with subband prediction at 48 kHz and a lossless set at 96 kHz coded against it.",
+          lambda u: [stereo(u, rate=96000, samples=1024)], 2, 0, [0, 1], "2/0", count=24, doubled=True, segments=2, samples=8, pattern=prediction)
+
+    cored("core-residual-5-1", "Six units of a 5.1 core frame with content and a lossless 5.1 set coded against it.", lambda u: [five_one(u)], 9, 2, list(range(6)),
+          "3/2", core_channels=6)
+
+    # The first unit is digital silence, as in real files: FFmpeg gives the core alone for the first frame of such a stream ("Forcing XLL recovery mode").
+    def seven_one(unit):
+        sets = [five_one(unit, 0x627), xll.ChannelSet([xll.signal(512, 24, unit * 2 + c + 40) for c in range(2)], 0x180, primary=False)]
+        if unit == 0:
+            for s in sets:
+                s.pcm = [[0] * 512 for _ in s.pcm]
+        return sets
+
+    # Rows of a scale and one code per channel of the second set, for each channel of the first: C, L, R, LFE, Lss, Rss. The rear pair is mixed into the side pair.
+    def code(index):
+        return 0x100 | (index + 1)
+
+    one, mix = code(240), code(200)
+    downmix = [one, 0, 0, code(220), 0, 0, code(220), 0, 0, one, 0, 0, one, mix, 0, one, 0, mix]
+    cored("core-residual-downmix", "Six units of a 5.1 core frame and two lossless sets for 7.1, the first coded against the core and holding the second's rear pair mixed "
+          "into its side pair, which the downmix codes of the second undo; the first unit is silent.", seven_one, 9, 2, [0, 1, 2, 5, 3, 4], "3/2", codes=downmix, is_first_silent=True, core_channels=6)
+    # The same with one coefficient negative: a code without its sign bit (C.9).
+    signs = [*downmix[:13], mix & 0xFF, *downmix[14:]]
+    cored("core-residual-downmix-signs", "Six units like core-residual-downmix with one downmix coefficient negative.", seven_one, 9, 2, [0, 1, 2, 5, 3, 4], "3/2",
+          codes=signs, is_first_silent=True, core_channels=6)
+    # A downmix scale of a hundredth (D.11 index 40) on a loud core: the scaled core passes 24 bits, where the integer core's arithmetic is no longer known.
+    def loud_pair(unit):
+        options = dict(resolution=16, storage=16)
+        sets = [xll.ChannelSet([xll.signal(512, 16, unit * 4 + c) for c in range(2)], STEREO_MASK, **options),
+                xll.ChannelSet([xll.signal(512, 16, unit * 4 + c + 2) for c in range(2)], 0x180, primary=False, **options)]
+        if unit == 0:
+            for part in sets:
+                part.pcm = [[0] * 512 for _ in part.pcm]
+        return sets
+
+    cored("core-overflow", "Six units of a loud stereo core frame and two sets of 16 bits, whose downmix codes scale the core of the first set by 100.", loud_pair, 2, 0, [0, 1],
+          "2/0", codes=[code(40), 0, 0, code(40), 0, 0], scale=(80, 120), is_first_silent=True)
+    coded("sets-differ", "Three units of two lossless sets without a core, the first of 24 bits and the second of 20.",
+          lambda u: [stereo(u), xll.ChannelSet([xll.signal(512, 20, u * 2 + c + 4) for c in range(2)], 0x180, resolution=20, primary=False)], md5=False,
+          check=lambda starts: crosscheck(cc, decode=False, ffprobe=False, decode_errors={str(s): "No valid DCA sub-stream found" for s in starts},
+                                          skip={"decode": refused, "ffprobe": "ffprobe gives no channels for a stream ffmpeg's decoder refuses"}))
+    def nine_channels_check():
+        manifest = crosscheck(cc)
+        manifest["ffprobe_layout"] = "9 channels (FL+FR+FC+LFE+BL+BR+BC+SL+SR)"
+        manifest["skip"] = {**manifest["skip"], "ffprobe_layout": "channel_layouts.py has no name for ffmpeg's nine speakers of this set"}
+        return manifest
+
+    coded("nine-channels", "Three units of two lossless sets without a core, of eight channels and of one: more channels than the analyzer decodes.",
+          lambda u: [xll.ChannelSet([xll.signal(512, 24, u * 9 + c) for c in range(8)], 0x627 | 0x180),
+                     xll.ChannelSet([xll.signal(512, 24, u * 9 + 8)], 1 << 6, primary=False)], md5=False, check=nine_channels_check())
+    def unmasked(u):
+        sets = [stereo(u)]
+        sets[0].states_mask = False
+        return sets
+
+    coded("no-channel-mask", "Three units without a core whose channel set states no channel mask.", unmasked, md5=False,
+          check=crosscheck(cc, decode=False, ffprobe=False, skip={"decode": "ffmpeg decodes no sample of a set without a channel mask",
+                                                                  "ffprobe": "ffmpeg decodes no sample of a set without a channel mask"}),
+          findings=[])
+    coded("decoding-delay", "Three units whose asset descriptor states a decoding delay of one frame for the lossless decoder.", lambda u: [stereo(u)], core=True, md5=False, delay=1)
 
     # Damage.
     def flip_bit(segment_number, offset):
@@ -229,6 +552,17 @@ def build(api):
             [api["stream"](NAME, 48000, lossless.STEREO, None, 33 * 512, vbr=True, lost=512)], [("dts.frame-truncated", "fewer than its header says")],
             crosscheck=crosscheck(cc, decode=False, skip={"decode": "ffmpeg rejects the cut frame", "ffprobe": "ffprobe lists the cut frame as a packet"}, ffprobe=False))
 
+    # The long stream with a core in MP4, whose packets a container's checksum can fail.
+    entry = mp4.mp4a(2, 48000, mp4.box("ddts", m.ddts(48000, 2637000, 2478625, construction=17, core_layout=2, core_size=328, layout=0x0002)), format=b"dtsh")
+    data, boxes, chunks = mp4.movie([mp4.Track(1, long_units, 48000, 2, entry, durations=[512] * len(long_units))])
+    at, sample_rows = chunks[0][0], []
+    for sample in long_units:
+        sample_rows.append([at, len(sample)])
+        at += len(sample)
+    fixture(f"{FOLDER}/core-residual-long-in-mp4", ".mp4", "The units of core-residual-long in MP4 with a dtsh sample entry.", data, sample_rows,
+            [api["stream"](NAME, 48000, lossless.STEREO, "2/0", 24 * 512, vbr=True)], [], fmt="MP4", boxes=[[p, o, s] for p, o, s in boxes],
+            crosscheck=crosscheck(cc, core=True, skip={"libdca": "libdca reads raw DTS only."}, pcm_md5=pcm_md5([[stereo(u)] for u in range(24)])) | {"libdca": False})
+
     # The same stream in MP4 (dtsh, a core beside the lossless set).
     samples = [xll.unit(xll.frame([stereo(u)], 1, 8, lambda s, i: "rice"), 2, STEREO_ASSET, 48000, 24, 512, core=m.core_frame(size=512)) for u in range(3)]
     entry = mp4.mp4a(2, 48000, mp4.box("ddts", m.ddts(48000, 2637000, 2637000, construction=17, core_layout=2, core_size=512, layout=0x0002)), format=b"dtsh")
@@ -246,7 +580,9 @@ def build(api):
 
 def m_speakers(sets):
     """The activity mask of Table 7-10 whose speakers the sets' masks of Table 6-22 name."""
-    wanted = sum(s.mask for s in sets)
+    wanted = 0
+    for s in sets:
+        wanted |= s.mask
     mask = 0
     for bit, targets in enumerate(m.MASK_7_10_TO_6_22):
         speakers = sum(1 << t for t in targets)
