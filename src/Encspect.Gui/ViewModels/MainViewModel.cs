@@ -271,7 +271,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     public void SortAgain()
     {
         // Files whose analysis found no audio leave the view as the filter looks at them again, which takes the same refresh.
-        if (!_showOnlyAudio && RowsView.SortKey is null or "name" or "folder")
+        if (!_showOnlyAudio && RowsView.Sort?.Key is null or "name" or "folder" && RowsView.SecondSort?.Key is null or "name" or "folder")
         {
             return;
         }
