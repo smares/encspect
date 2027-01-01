@@ -125,6 +125,9 @@ public sealed class DtsParser : IFormatParser
 
         // Whether the entry before position is a whole unit, which zero bytes may follow without breaking the chain.
         bool followsUnit = false;
+
+        // The distance from one unit to the next at which the stream pads its frames with zero bytes, or 0 while none holds.
+        long spacing = 0;
         // One allowance of CRC work for the whole segment, not one per search, so that chains broken by extension substream headers that
         // fail their CRC-16 cost a fixed amount of work per byte of the file.
         var budget = new CrcBudget();
@@ -151,8 +154,18 @@ public sealed class DtsParser : IFormatParser
                 long cutAt = unitEnd;
                 int zerosAfter = unitEnd < end ? Framing.ZeroBytesBefore(cache, unitEnd, end) : 0;
                 long afterUnit = unitEnd + zerosAfter;
+
+                // Zero padding up to the next frame: at the stream's distance, or at a distance that three frames keep.
+                long paddedNext = zerosAfter == 0 ? Framing.PaddedNext(cache, position, unit, end) : -1;
+                if (paddedNext >= 0 && (spacing != 0 ? paddedNext - position != spacing : !Framing.Chains(cache, position, unit, end)))
+                {
+                    paddedNext = -1;
+                }
+
+                // The padding after the last frame of the data.
+                bool isPaddedToEnd = paddedNext < 0 && spacing != 0 && unitEnd < end && position + spacing >= end && cache.ZeroRunEnd(unitEnd, end) == end;
                 bool swallows = Swallows(cache, position, unit, current, end);
-                if (swallows || (unitEnd < end && (Framing.UnitAt(cache, afterUnit, end, true) is not { } next
+                if (swallows || (unitEnd < end && paddedNext < 0 && !isPaddedToEnd && (Framing.UnitAt(cache, afterUnit, end, true) is not { } next
                     || !(zerosAfter == 0 ? next.First.Continues(unit.First) : Framing.ContinuesAfterZeros(next, unit)))))
                 {
                     long restart = FindChain(cache, position + 1, Math.Min(unitEnd, end), end, budget);
@@ -168,6 +181,15 @@ public sealed class DtsParser : IFormatParser
                 stream = swallows ? current : unit;
                 frames++;
                 followsUnit = cutAt == unitEnd && stop == unitEnd;
+                long paddingEnd = paddedNext >= 0 ? paddedNext : isPaddedToEnd ? end : -1;
+                if (followsUnit && paddingEnd >= 0)
+                {
+                    spacing = paddedNext >= 0 ? paddedNext - (stop - unit.Length) : spacing;
+                    analysis.AddPadding(unitEnd, paddingEnd, spacing);
+                    position = paddingEnd;
+                    followsUnit = false;
+                }
+
                 continue;
             }
 
@@ -185,6 +207,7 @@ public sealed class DtsParser : IFormatParser
             }
 
             stream = Framing.UnitAt(cache, found, end, true);
+            spacing = 0;
             position = found;
         }
 

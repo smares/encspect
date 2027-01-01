@@ -162,6 +162,14 @@ internal sealed class DtsAnalysis
             $"Zero bytes lie between frames in {Counts.Of(count, "place", "places")}, the first at {At(start)}; they are not audio, and the frames on both sides read as one stream.");
     }
 
+    // Zero bytes that fill each frame up to the next one's place, at a constant distance: padding of the stream, not a loss.
+    public void AddPadding(long start, long end, long spacing)
+    {
+        Frames.Add(Frame.ZeroBytes(start, end - start));
+        Findings.Add(Severity.Info, "dts.frame-padding", () => Pieces.Place(new Node("Zero Bytes", start, end - start, NodeValue.Integer(end - start, "bytes")) { Description = Explain.ZeroBytes }), count =>
+            $"Zero bytes pad the frames to {Counts.Bytes((int)spacing)} from one frame to the next, in {Counts.Of(count, "place", "places")}, the first at {At(start)}; they are not audio, and the frames read as one stream.");
+    }
+
     // A unit is missing before the next one, which follows a gap.
     public void NoteLoss()
     {
@@ -346,7 +354,8 @@ internal sealed class DtsAnalysis
     private void Assign(Region region, int index, UnitFacts facts, UnitLayout layout, byte[]? packed)
     {
         StreamKey key = StreamKey.Of(facts);
-        bool changed = _previousKey is { } previous && !previous.Matches(key);
+        // A last frame that the end of the data cuts lacks what comes after the cut (an extension, a substream), which is no change of the stream.
+        bool changed = _previousKey is { } previous && !previous.Matches(key) && !(layout.IsTruncated && previous.HasSameCore(key));
         if (changed)
         {
             RecordChange(_previousKey!.Value, key, layout);

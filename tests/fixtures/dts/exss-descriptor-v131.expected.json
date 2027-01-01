@@ -1,0 +1,56 @@
+{
+ "description": "Four units of a stereo core frame and an extension substream with an XBR asset whose descriptor, as V1.3.1 of the specification lays it out, is 10 bytes that end after the secondary decoder flag: the revision 2 flag of V1.4.1 has no bit there, and the set bit that follows the descriptor is the header's bBcCorePresent.",
+ "length": 2288,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   572
+  ],
+  [
+   572,
+   572
+  ],
+  [
+   1144,
+   572
+  ],
+  [
+   1716,
+   572
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS-HD High Resolution Audio",
+   "sample_rate": 48000,
+   "channels": 7,
+   "channel_mode": "2/0",
+   "channel_layout": [
+    "front center",
+    "front left",
+    "front right",
+    "side left",
+    "side right",
+    "LFE",
+    "back center"
+   ],
+   "samples": 2048,
+   "is_vbr": false
+  }
+ ],
+ "fields": {},
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": false,
+  "libdca": true,
+  "ffprobe_profile": false,
+  "decode_error": "Invalid number of bits for XBR scale factor index",
+  "skip": {
+   "ffprobe_profile": "ffmpeg's decoder sets the profile itself when it has decoded a frame (as ffprobe shows), and DTS-HD Master Audio or DTS-HD High Resolution Audio only after it has decoded the extension, which the stub components do not allow",
+   "decode": "ffmpeg reads the XBR frame header and its CRC, then rejects the channel set data, which is filler"
+  }
+ }
+}

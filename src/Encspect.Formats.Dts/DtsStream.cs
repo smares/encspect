@@ -23,6 +23,10 @@ internal readonly record struct StreamKey(bool HasCore, int SampleRate, int Amod
         return sameCore && Substreams == other.Substreams && (IsPartial || other.IsPartial || (SampleRate == other.SampleRate && Figures == other.Figures));
     }
 
+    // Whether both are core frames of one sampling frequency, arrangement and form, whatever their extensions and substreams are.
+    public bool HasSameCore(StreamKey other) =>
+        HasCore && other.HasCore && SampleRate == other.SampleRate && Amode == other.Amode && HasLfe == other.HasLfe && Form == other.Form;
+
     public string Describe()
     {
         string channels = HasCore ? $"{Tables.ArrangementShort(Amode)}{(HasLfe ? " + LFE" : string.Empty)}" : "extension substream only";

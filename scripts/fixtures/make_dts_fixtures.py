@@ -227,6 +227,15 @@ def build_substreams():
     fixture("exss-high-resolution", ".dts", "Four units of a core frame and an extension substream with XBR, X96 and XXCH components.", data, rows(parts),
             [stream("DTS-HD High Resolution Audio", 48000, STEREO, "2/0", 4 * 512)], [],
             crosscheck=cc(ffprobe_profile=False, decode=False, decode_error="Invalid number of bits for XBR scale factor index", skip={"ffprobe_profile": PROFILE_STUB, "decode": "ffmpeg reads the XBR frame header and its CRC, then rejects the channel set data, which is filler ('Invalid number of bits for XBR scale factor index')"}))
+    # ETSI TS 102 114 V1.3.1 (2011-08) has no revision 2 flag after the secondary decoder flag (V1.4.1 adds it), and encoders of that time filled the descriptor exactly:
+    # the next bit is the header's bBcCorePresent, set here, which is not the flag.
+    parts = [unit([dict(components=["xbr"], channels=7, mask=0x1F, v131=True)], bc_core=True) for _ in range(4)]
+    data = b"".join(parts)
+    fixture("exss-descriptor-v131", ".dts", "Four units of a stereo core frame and an extension substream with an XBR asset whose descriptor, as V1.3.1 of the specification lays it out, is 10 bytes "
+            "that end after the secondary decoder flag: the revision 2 flag of V1.4.1 has no bit there, and the set bit that follows the descriptor is the header's bBcCorePresent.",
+            data, rows(parts), [stream("DTS-HD High Resolution Audio", 48000, ["front center", "front left", "front right", "side left", "side right", "LFE", "back center"], "2/0", 4 * 512)], [],
+            crosscheck=cc(ffprobe_profile=False, decode=False, decode_error="Invalid number of bits for XBR scale factor index", skip={"ffprobe_profile": PROFILE_STUB,
+                          "decode": "ffmpeg reads the XBR frame header and its CRC, then rejects the channel set data, which is filler"}))
     parts = [unit([dict(mode=2, channels=2, mask=0x02)]) for _ in range(4)]
     data = b"".join(parts)
     fixture("exss-lbr", ".dts", "Four units of a core frame and an extension substream with a low bit rate (LBR) asset.", data, rows(parts),
@@ -342,6 +351,19 @@ def build_component_cores():
             [stream("DTS-ES", 48000, ["front center", "front left", "front right", "side left", "side right", "back center"], "3/2", 4 * 512)], [], fields={}, crosscheck=cc(libdca=False, skip={"libdca": "libdca 0.0.7 reads the core's 5 channels without the XCh channel"}))
 
 
+    # XCh's JOINX counts the frame's channels, so the extension channel, the sixth, can name any of the five primary ones.
+    for name, source, description, findings in (
+            ("core-xch-joint", 4, "Four 3/2 core frames with the XCh extension, whose channel copies channel 4, the left surround, by joint intensity coding, as a real 6.1 stream does: "
+             "the source comes before the extension channel, which is the sixth.", []),
+            ("core-xch-joint-self", 6, "Four 3/2 core frames with the XCh extension, whose channel names itself, the sixth, as its joint intensity source.",
+             [("dts.joint-source", "channel 6 copies channel 6")])):
+        parts = [m.core_frame(ext_id=0, ext=1, extensions=[m.xch(p=m.defaults(), joinx=source)], **five) for _ in range(4)]
+        category = "Intensity stereo" if source == 4 else "Left/right stereo"
+        fixture(name, ".dts", description, b"".join(parts), rows(parts),
+                [stream("DTS-ES", 48000, ["front center", "front left", "front right", "side left", "side right", "back center"], "3/2", 4 * 512)], findings,
+                fields={"DTS/Statistics/Stereo Coding/" + category: "4 frames (100.0%)"}, crosscheck=cc(libdca=False, skip={"libdca": "libdca 0.0.7 reads the core's 5 channels without the XCh channel"}))
+
+
 def build_damage():
     frame = core()
     cut_note = "ffmpeg's parser keeps the damaged bytes in the packets around them."
@@ -351,6 +373,15 @@ def build_damage():
     data = frame * 5 + frame[:300]
     fixture("truncated", ".dts", "Six stereo core frames, the last cut after 300 bytes.", data, same[:5] + [[2560, 300]],
             [stream("DTS", 48000, STEREO, "2/0", 6 * 512, lost=512)], [("dts.frame-truncated", "has 300 bytes")],
+            crosscheck={"ffprobe": False, "decode": False, "libdca": False,
+                        "skip": {"ffprobe": "ffmpeg drops the truncated frame.", "decode": "ffmpeg drops the truncated frame.", "libdca": "libdca's tool reads whole frames only."}})
+
+    # A last unit cut inside its core frame: its extension substream is lost with the rest, which is no change of stream.
+    with_substream = frame + m.exss([dict(components=["xbr"], channels=2, mask=0x02)])
+    data = with_substream * 3 + frame[:300]
+    fixture("truncated-unit", ".dts", "Three stereo core frames, each with an extension substream (an XBR asset), then a fourth cut after 300 bytes of its core frame: "
+            "the cut frame belongs to the stream, although its substream is lost with the cut.", data, rows([with_substream] * 3 + [frame[:300]]),
+            [stream("DTS-HD High Resolution Audio", 48000, STEREO, "2/0", 4 * 512, lost=512)], [("dts.frame-truncated", "has 300 bytes")],
             crosscheck={"ffprobe": False, "decode": False, "libdca": False,
                         "skip": {"ffprobe": "ffmpeg drops the truncated frame.", "decode": "ffmpeg drops the truncated frame.", "libdca": "libdca's tool reads whole frames only."}})
 
@@ -431,6 +462,15 @@ def build_damage():
     fixture("zero-bytes-after-padding", ".dts", "Four stereo core frames of 1,001 bytes, each followed by the three null bytes that align the next sync word to 32 bits (7.5.1), and "
             "between them one, two and one zero bytes more: the null bytes belong to the frames, the zero bytes are reported as between them.", data, parts,
             [stream("DTS", 48000, STEREO, "2/0", 4 * 512)], [("dts.zero-bytes-between-frames", "3 places")], zero_bytes=zeros, crosscheck=zero_cross)
+
+    # Frames of 1,000 bytes kept 1,024 bytes apart by zero bytes, as files with frames at a constant distance are.
+    short = core(size=1000)
+    data = (short + bytes(24)) * 6
+    parts = [[i * 1024, 1000] for i in range(6)]
+    zeros = [[i * 1024 + 1000, 24] for i in range(6)]
+    fixture("frames-zero-padded", ".dts", "Six stereo core frames of 1,000 bytes, each followed by 24 zero bytes up to the next frame's place, 1,024 bytes after its own, the last one too: "
+            "the zero bytes pad the frames and the frames are one stream.", data, parts, [stream("DTS", 48000, STEREO, "2/0", 6 * 512)], [("dts.frame-padding", "to 1,024 bytes")],
+            zero_bytes=zeros, crosscheck=zero_cross)
 
     # A frame whose second half is missing: the next frame's sync word starts inside it.
     data = frame * 2 + frame[:300] + frame * 3

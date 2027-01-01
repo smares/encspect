@@ -203,14 +203,43 @@ internal static class Framing
             && (!a.HasExtendedAudio || a.ExtensionAudioId == b.ExtensionAudioId);
     }
 
-    // A chain of units from position: each one at the end of the one before, in the same stream.
-    public static bool Chains(ISource source, long position, UnitInfo first, long end, CrcBudget? budget = null)
+    // The largest distance from one core frame's start to the next that zero padding can fill: the largest frame (FSIZE + 1, 5.4.2) in the 16-bit forms.
+    public const int MaxPaddedSpacing = 16384;
+
+    // Where the unit after unit starts when only zero bytes, more than a chain takes between frames (MaxZeroBytesBetweenFrames), lie between them: the next core frame of
+    // the stream, at most MaxPaddedSpacing after unit starts, or -1. Streams that keep their frames at a constant distance pad them with zeros, which a chain and
+    // the stream accept only where that distance holds; a unit with extension substreams has its own sizes and is not padded. The zeros read count against budget.
+    public static long PaddedNext(BlockCache cache, long position, UnitInfo unit, long end, CrcBudget? budget = null)
+    {
+        long after = position + unit.Length;
+        if (!unit.First.IsCore || unit.Count != 0 || after >= end)
+        {
+            return -1;
+        }
+
+        long next = cache.ZeroRunEnd(after, Math.Min(end, position + MaxPaddedSpacing + 1));
+        if (next - after <= MaxZeroBytesBetweenFrames || next - position > MaxPaddedSpacing || next >= end || (budget is not null && !budget.TryCharge((int)(next - after)))
+            || UnitAt(cache, next, end, true, budget) is not { } following || following.Count != 0 || !following.First.Continues(unit.First))
+        {
+            return -1;
+        }
+
+        return next;
+    }
+
+    // A chain of units from position: each one at the end of the one before, in the same stream; or each at the same distance from the one before, with zero bytes
+    // between them.
+    public static bool Chains(BlockCache cache, long position, UnitInfo first, long end, CrcBudget? budget = null)
     {
         long next = position + first.Length;
         UnitInfo previous = first;
+        long previousStart = position;
+        long spacing = 0;
+        bool isPadded = false;
         for (int count = 1; count < ChainLength; count++)
         {
-            if (next == end)
+            // Padding needs the distance twice before it counts, so a padded chain takes all three units.
+            if (next == end && !isPadded)
             {
                 return true;
             }
@@ -220,13 +249,27 @@ internal static class Framing
                 return false;
             }
 
-            int zeros = ZeroBytesBefore(source, next, end);
+            int zeros = ZeroBytesBefore(cache, next, end);
             next += zeros;
-            if (UnitAt(source, next, end, true, budget) is not { } following || !(zeros == 0 ? following.First.Continues(previous.First) : ContinuesAfterZeros(following, previous)))
+            if (UnitAt(cache, next, end, true, budget) is not { } following || !(zeros == 0 ? following.First.Continues(previous.First) : ContinuesAfterZeros(following, previous)))
+            {
+                next = PaddedNext(cache, previousStart, previous, end, budget);
+                if (next < 0 || UnitAt(cache, next, end, true, budget) is not { } padded)
+                {
+                    return false;
+                }
+
+                following = padded;
+                isPadded = true;
+            }
+
+            if (isPadded && spacing != 0 && next - previousStart != spacing)
             {
                 return false;
             }
 
+            spacing = next - previousStart;
+            previousStart = next;
             next += following.Length;
             previous = following;
             if (next > end)
