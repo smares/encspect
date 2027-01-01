@@ -37,6 +37,12 @@ public class DtsDecoderFixtureTests
         "dts/xch-tones.dts",
         "dts/xch-coded.dts",
         "dts/xch-not-es.dts",
+        "dts/x96.dts",
+        "dts/x96-tones.dts",
+        "dts/x96-coded.dts",
+        "dts/x96-coded-highres.dts",
+        "dts/x96-unreadable.dts",
+        "dts/x96-lost-frame.dts",
     };
 
     private static (Report Report, List<PcmHashSink> Sinks) Decode(string name)
@@ -190,14 +196,77 @@ public class DtsDecoderFixtureTests
         }
     }
 
-    private static double Level(float[] samples, double frequency)
+    // X96: each primary channel has one tone below 24 kHz from the core's subbands and one above it from X96's subbands, at 96 kHz (docs/design/dts-extension-decoders.md).
+    [Fact]
+    public void EachChannelOfAn9624StreamCarriesItsOwnTonesUpToTheUpperSubbands()
+    {
+        var sink = new VorbisStreams.RecordingSink();
+        using FileStream stream = File.OpenRead(Path.Combine(Fixtures.FixtureDirectory, "dts/x96-tones.dts"));
+        Report report = Analyzer.CreateDefault().Analyze("tones.dts", stream, new AnalysisOptions { Decoding = new DecodeOptions { Output = _ => sink } });
+
+        StreamInfo info = Assert.Single(report.Streams);
+        Assert.Equal((96000, 6), (info.SampleRate, info.Channels));
+        // The core's subbands 1, 3, 5, 7 and 9 and X96's 34, 36, 38, 40 and 42, each 750 Hz wide.
+        double[] low = [1125, 2625, 4125, 5625, 7125];
+        double[] high = [25875, 27375, 28875, 30375, 31875];
+        for (int channel = 0; channel < 5; channel++)
+        {
+            float[] samples = [.. sink.Blocks.SelectMany(b => b.Channels[channel]).Skip(2048)];
+            foreach (double[] frequencies in new[] { low, high })
+            {
+                double[] levels = [.. frequencies.Select(f => Level(samples, f, 96000))];
+                Assert.True(levels[channel] > 5e-3, $"channel {channel} has no tone of its own at {frequencies[channel]} Hz");
+                Assert.All(levels.Where((_, i) => i != channel), level => Assert.True(level < levels[channel] / 1000, $"channel {channel} holds another channel's tone"));
+            }
+        }
+    }
+
+    // The same frame gives the same noise, whatever was decoded before it (docs/design/dts-extension-decoders.md, decision 2): the file from its fifth frame on, which is
+    // decoded from the same frames, has the same samples once the filter bank's and the LFE channel's histories are run in.
+    [Fact]
+    public void X96NoiseDoesNotDependOnWhatWasDecodedBefore()
+    {
+        byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "dts/x96-tones.dts"));
+        float[][] Samples(byte[] file)
+        {
+            var sink = new VorbisStreams.RecordingSink();
+            Analyzer.CreateDefault().Analyze("noise.dts", new MemoryStream(file), new AnalysisOptions { Decoding = new DecodeOptions { Output = _ => sink } });
+            return [.. Enumerable.Range(0, 5).Select(channel => sink.Blocks.SelectMany(b => b.Channels[channel]).ToArray())];
+        }
+
+        int frame = data.Length / 6;
+        float[][] whole = Samples(data);
+        float[][] later = Samples(data[(2 * frame)..]);
+        for (int channel = 0; channel < 5; channel++)
+        {
+            Assert.Equal(whole[channel].Skip((2 * 2048) + 960), later[channel].Skip(960));
+        }
+    }
+
+    // A frame whose X96 cannot be read is decoded from its core at the doubled rate, and left out of the measurements with the filter bank's history after it.
+    [Theory]
+    [InlineData("dts/x96-unreadable.dts", 1)]
+    [InlineData("dts/x96-lost-frame.dts", 2)]
+    public void AFrameWhoseX96CannotBeReadIsNotMeasured(string name, int frames)
+    {
+        using FileStream stream = File.OpenRead(Path.Combine(Fixtures.FixtureDirectory, name));
+        var options = new AnalysisOptions { Decoding = new DecodeOptions { Measure = new MeasureOptions() } };
+        StreamInfo info = Assert.Single(Analyzer.CreateDefault().Analyze(Path.GetFileName(name), stream, options).Streams);
+        Assert.Equal(96000, info.SampleRate);
+        StreamMeasurements m = Assert.IsType<StreamMeasurements>(info.Measurements);
+        // Each frame is 2,048 samples at 96 kHz; the measurements count each span left out as a gap.
+        Assert.Equal((0, frames, frames * (2048 + 960)), ((int)m.LostSamples, (int)m.Gaps, (int)m.WithheldSamples));
+        Assert.Equal(info.Samples, m.Samples + m.WithheldSamples);
+    }
+
+    private static double Level(float[] samples, double frequency, int rate = 48000)
     {
         double cosine = 0;
         double sine = 0;
         for (int i = 0; i < samples.Length; i++)
         {
-            cosine += samples[i] * Math.Cos(2 * Math.PI * frequency * i / 48000);
-            sine += samples[i] * Math.Sin(2 * Math.PI * frequency * i / 48000);
+            cosine += samples[i] * Math.Cos(2 * Math.PI * frequency * i / rate);
+            sine += samples[i] * Math.Sin(2 * Math.PI * frequency * i / rate);
         }
 
         return 2 * Math.Sqrt((cosine * cosine) + (sine * sine)) / samples.Length;

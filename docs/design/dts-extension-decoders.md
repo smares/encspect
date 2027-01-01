@@ -1,6 +1,6 @@
 # DTS extension decoders: X96, XBR and XXCH
 
-Status: proposed. It waits for the lead's answers to [the decisions](#decisions-for-the-lead).
+Status: [decided](#decisions-of-the-lead) by the lead, 2027-01-01. Step 1, X96 in the core frame, is built.
 
 - **Scope:** decoding of the three remaining extensions of a DTS core: X96 (DTS 96/24), XBR (DTS-HD High Resolution) and XXCH (more than 6.1 channels).
 - **Not in scope:** LBR (a codec of its own, a later design) and DTS:X (no specification).
@@ -242,15 +242,16 @@ Each is one pull request with its fixtures, goldens, figures, graphs, descriptio
 
 Steps 2 and 3 do not depend on step 1 and may run beside it. Step 4 needs steps 1 to 3.
 
-## Decisions for the lead
+## Decisions of the lead
 
-1. **A frame whose X96 or XBR cannot be read:** (a) decode the core, keep the rate, and leave the samples out of the measurements; (b) a gap, as for XCh. *Recommended: (a)*, because the channels are the right ones and 6.2.3 describes that output.
-2. **X96's noise:** (a) generate it with a fixed generator; (b) leave those subbands at zero. *Recommended: (a)*. The text requires it, and without it the measured bandwidth and levels above 20 kHz would be too low.
-3. **Sum/difference coding beside XCh or XXCH:** (a) follow the text and undo it; (b) follow FFmpeg and skip it. *Recommended: (a)*, and keep a hand-made stream as a known difference.
-4. **LFE at 96 kHz:** (a) the filter of Table 6-11; (b) FFmpeg's interpolation. *Recommended: (a)*.
-5. **Combinations no second decoder covers** (XBR above subband 32, and XBR or XXCH in the substream beside X96 in the core frame): (a) leave the added extension out, with a statement in the report; (b) decode them from the text alone. *Recommended: (a)* until a real file appears.
-6. **Lossless over one of the three:** (a) decode the lossy stream with its extensions, as `dts.lossless-not-decoded` says; (b) design the integer core for them now. *Recommended: (a)* until a real file appears.
-7. **Order of the steps:** as above, or XBR and XXCH before X96. *Recommended: as above.*
+Decided on 2027-01-01.
+
+1. **A frame whose X96 or XBR cannot be read** decodes its core, keeps the rate and is left out of the measurements. An unreadable XXCH frame is a gap.
+2. **X96's noise** is generated with a fixed generator whose seed is set anew for each unit, so that a loss does not shift it, as the other formats' generated noise. Where that cannot be done, it counts as generated noise outside the [4 LSB rule](damaged-units.md).
+   - Built: the seed is a hash (FNV-1a) of the unit's own X96 bytes. A seed that is the same number in every unit would repeat the noise frame after frame, which puts lines into its spectrum.
+3. **Where FFmpeg departs from the text** (sum/difference coding beside XCh or XXCH, the LFE channel at 96 kHz), the analyzer follows the text, and the difference is documented.
+4. **Combinations with no second decoder or real file** (XBR above subband 32, XBR or XXCH in the substream beside X96 in the core frame), and **lossless over one of the three**, wait for a real file ([the plan](../plan.md)).
+5. **Order:** X96, XBR, XXCH, then the substream forms.
 
 ## How it was measured
 

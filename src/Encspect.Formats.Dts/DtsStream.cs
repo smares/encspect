@@ -472,6 +472,13 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
 
         Add("Core Frames", Counted(CoreFrames), Explain.StatCoreFrames, Topics.CoreFrames);
         Figures.AddBandwidthTo(statistics, cover);
+        if (Figures.ActiveSubbands > 0)
+        {
+            double percent = DecimalRounding.Round(Figures.NoiseSubbands * 100.0 / Figures.ActiveSubbands, 1);
+            string share = $"{Counts.Number(Figures.NoiseSubbands)} of {Counts.Number(Figures.ActiveSubbands)} subbands ({percent.ToString("F1", System.Globalization.CultureInfo.InvariantCulture)}%)";
+            Figures.NoiseNode = Add("Noise-Substituted Subbands", share, Explain.StatNoiseSubbands, Topics.NoiseSubstitution);
+        }
+
         if (Figures.SubframesRead > 0)
         {
             Add("Subframes Read", NodeValue.Integer(Figures.SubframesRead, "subframes", "subframe"), Explain.StatSubframesRead, Topics.Subframes);

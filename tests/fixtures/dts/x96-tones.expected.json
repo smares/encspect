@@ -1,0 +1,60 @@
+{
+ "description": "Six 3/2 core frames with an LFE channel and X96: each primary channel has one tone below 24 kHz in the core's subbands and one above it in X96's subbands 34, 36, 38, 40 and 42.",
+ "length": 4392,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   732
+  ],
+  [
+   732,
+   732
+  ],
+  [
+   1464,
+   732
+  ],
+  [
+   2196,
+   732
+  ],
+  [
+   2928,
+   732
+  ],
+  [
+   3660,
+   732
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS 96/24",
+   "sample_rate": 96000,
+   "channels": 6,
+   "channel_mode": "3/2",
+   "channel_layout": [
+    "front center",
+    "front left",
+    "front right",
+    "back left",
+    "back right",
+    "LFE"
+   ],
+   "samples": 12288,
+   "is_vbr": false
+  }
+ ],
+ "fields": {},
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": true,
+  "libdca": false,
+  "skip": {
+   "libdca": "libdca 0.0.7 reads the core alone, at 48 kHz"
+  }
+ }
+}
