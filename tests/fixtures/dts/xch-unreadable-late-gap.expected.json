@@ -1,0 +1,85 @@
+{
+ "description": "Eight 6.1 frames, none of whose XCh can be read, with 100 bytes that are no audio between the last frame it waits on and the one that makes it: the choice of the session waits for four frames.",
+ "length": 4548,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   556
+  ],
+  [
+   556,
+   556
+  ],
+  [
+   1112,
+   556
+  ],
+  [
+   1668,
+   556
+  ],
+  [
+   2324,
+   556
+  ],
+  [
+   2880,
+   556
+  ],
+  [
+   3436,
+   556
+  ],
+  [
+   3992,
+   556
+  ]
+ ],
+ "gaps": [
+  [
+   2224,
+   100
+  ]
+ ],
+ "streams": [
+  {
+   "codec": "DTS-ES",
+   "sample_rate": 48000,
+   "channels": 7,
+   "channel_mode": "3/2",
+   "channel_layout": [
+    "front center",
+    "front left",
+    "front right",
+    "side left",
+    "side right",
+    "back center",
+    "LFE"
+   ],
+   "samples": 8192,
+   "is_vbr": false
+  }
+ ],
+ "fields": {},
+ "findings": [
+  [
+   "dts.subframe-sync",
+   "XCh subframe 1"
+  ],
+  [
+   "dts.sync-lost",
+   "100"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": false,
+  "decode": false,
+  "libdca": false,
+  "skip": {
+   "ffprobe": "ffmpeg and libdca treat a damaged XCh channel differently.",
+   "decode": "ffmpeg and libdca treat a damaged XCh channel differently.",
+   "libdca": "ffmpeg and libdca treat a damaged XCh channel differently."
+  }
+ }
+}

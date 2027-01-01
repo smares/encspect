@@ -1,30 +1,30 @@
 {
  "description": "Three 3/2 frames, then three 6.1 frames: two streams.",
- "length": 3204,
+ "length": 3048,
  "format": "DTS",
  "frames": [
   [
    0,
-   512
+   460
   ],
   [
-   512,
-   512
+   460,
+   460
   ],
   [
-   1024,
-   512
+   920,
+   460
   ],
   [
-   1536,
+   1380,
    556
   ],
   [
-   2092,
+   1936,
    556
   ],
   [
-   2648,
+   2492,
    556
   ]
  ],
@@ -33,14 +33,15 @@
   {
    "codec": "DTS",
    "sample_rate": 48000,
-   "channels": 5,
+   "channels": 6,
    "channel_mode": "3/2",
    "channel_layout": [
     "front center",
     "front left",
     "front right",
     "back left",
-    "back right"
+    "back right",
+    "LFE"
    ],
    "samples": 3072,
    "is_vbr": false

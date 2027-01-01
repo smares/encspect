@@ -228,6 +228,39 @@ public class DtsDecoderFixtureTests
         Assert.Equal(5 * 1024, streams[0].Measurements!.Samples);
     }
 
+    // The start waits for XCh that can be read, not for its sync word: where none can, the core is decoded, and of a stream's channels one fewer is measured. The wait is
+    // four frames long, ends with the stream, and keeps the gaps among and after the frames it holds (DtsAnalysis.Xch).
+    [Theory]
+    [InlineData("xch-unreadable", 6, 6 * 1024, 0, 0)]
+    [InlineData("xch-unreadable-scales", 6, 6 * 1024, 0, 0)]
+    [InlineData("xch-unreadable-bits", 6, 6 * 1024, 0, 0)]
+    [InlineData("xch-unreadable-channels", 6, 6 * 1024, 0, 0)]
+    [InlineData("xch-unreadable-short", 6, 3 * 1024, 0, 0)]
+    [InlineData("xch-unreadable-gaps", 6, (8 * 1024) - 480, 0, 1)]
+    [InlineData("xch-unreadable-late-gap", 6, (8 * 1024) - 480, 0, 1)]
+    [InlineData("xch-unreadable-start", 7, (6 * 1024) - 480, 2048, 1)]
+    [InlineData("xch-unreadable-four", 7, (4 * 1024) - 480, 4096, 1)]
+    [InlineData("xch-unreadable-middle", 7, (7 * 1024) - 480, 1024, 1)]
+    public void XchThatCannotBeReadIsNotMeasured(string name, int measuredChannels, int measured, int lost, int gaps)
+    {
+        using FileStream stream = File.OpenRead(Path.Combine(Fixtures.FixtureDirectory, "dts", name + ".dts"));
+        var options = new AnalysisOptions { Decoding = new DecodeOptions { Measure = new MeasureOptions() } };
+        StreamInfo info = Assert.Single(Analyzer.CreateDefault().Analyze(name + ".dts", stream, options).Streams);
+        Assert.Equal(7, info.Channels);
+        StreamMeasurements m = Assert.IsType<StreamMeasurements>(info.Measurements);
+        Assert.Equal((measuredChannels, measured, lost, gaps), (m.Channels, (int)m.Samples, (int)m.LostSamples, (int)m.Gaps));
+    }
+
+    // A first frame with XCh that is damaged still says that XCh follows: the stream changes there, and the center surround of the frames after it is taken out of the pair.
+    [Fact]
+    public void ADamagedFirstXchFrameStartsTheStreamWithXch()
+    {
+        using FileStream stream = File.OpenRead(Path.Combine(Fixtures.FixtureDirectory, "dts/xch-begins-damaged.dts"));
+        var options = new AnalysisOptions { Decoding = new DecodeOptions { Measure = new MeasureOptions() } };
+        IReadOnlyList<StreamInfo> streams = Analyzer.CreateDefault().Analyze("begins.dts", stream, options).Streams;
+        Assert.Equal([(6, 6, 3 * 1024), (7, 7, 5 * 1024)], streams.Select(s => (s.Channels, s.Measurements!.Channels, (int)s.Samples)));
+    }
+
     [Theory]
     [MemberData(nameof(Names))]
     public void DecodingAddsWhatTheDecodeGoldenHolds(string name)

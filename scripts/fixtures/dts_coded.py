@@ -156,7 +156,7 @@ def write_values(bits, p, nch, subs, vqsub, joinx, bhuff, shuff, thuff, sel, des
                         fixed = list(channels[ch]["samples"][n][8 * ssf:8 * ssf + 8])
                         put_samples(bits, None, abits, sel[ch][abits - 1] if abits <= 10 else 0, None, fixed)
             if ssf == count - 1 or p.get("aspf"):
-                bits.put(0xFFFF, 16)
+                bits.put(p.get("dsync", 0xFFFF), 16)
 
 
 def write_subframes(bits, p, nch, subs, vqsub, joinx, bhuff, shuff, thuff, sel, ssc_list, seed=1, core_subs=None):
@@ -249,7 +249,7 @@ def write_subframes(bits, p, nch, subs, vqsub, joinx, bhuff, shuff, thuff, sel, 
                         a = abits[ch][n]
                         put_samples(bits, rng, a, sel[ch][a - 1] if a <= 10 else 0, None, probe_values if p.get("probe") else None)
             if ssf == count - 1 or p.get("aspf"):
-                bits.put(0xFFFF, 16)
+                bits.put(p.get("dsync", 0xFFFF), 16)
         highest = 0
         for ch in range(nch):
             for n in range(vqsub[ch]):
