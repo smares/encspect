@@ -91,7 +91,7 @@ Read from the source of `TableView` in Avalonia 12.2.2 (MIT) and its package doc
 - A column starts at its set width or its header's need, whichever is more, as today (`ColumnSizer`).
 - Name takes the room left over, until you drag it. That stays.
 - A width you drag is saved, and comes back with the next start. Today it is lost when the window closes.
-- **Fit Columns to Window** (View menu and header menu) shrinks or widens the shown columns in proportion to fill the list's width, never below what a header needs. If that is not enough, the list still scrolls. It saves every width but Name's, and clears a saved width of Name, which goes on taking the room left.
+- **Fit Columns to Window** (View menu and header menu) shrinks or widens the shown columns in proportion to fill the list's width, never below what a header needs. If that is not enough, the list still scrolls. It saves every width but Name's, and clears a saved width of Name, which goes on taking the room left and is never made narrower than 180 px.
 - **The default set fits the default window.** Name, Format, Codec, Duration, Bitrate, Sample Rate, Channel Layout, Encoder and Findings take 1,126 px of 1,179 with the default font, so Name is 233 px. Step 1 narrowed Format, Codec, Encoder and Findings (100 px, with its counts in a tooltip) for it, since several headers need more than their set widths. Channel Mode, Written by, Tags and Protection are left out. See [decision 1](#decisions-of-the-lead).
 - With a wider system font the headers' needs can be larger, and the list scrolls. That is the rule of today.
 

@@ -44,7 +44,7 @@ What the columns show:
   - Columns can be dragged wider, or narrower down to the width their header needs, not further.
   - Where the columns together are wider than the window, the list scrolls horizontally.
   - Name takes the width left over when the window is resized, never less than its set width, until you drag it; after that it keeps your width.
-  - A width you drag is saved. Fit Columns to Window shrinks or widens the shown columns in proportion to fill the list, never below what a header needs, and saves the widths, but not Name's, which goes on taking the room left (a width you had dragged it to is forgotten).
+  - A width you drag is saved. Fit Columns to Window shrinks or widens the shown columns in proportion to fill the list, never below what a header needs, and saves the widths, but not Name's, which goes on taking the room left (a width you had dragged it to is forgotten) and is never made narrower than its set width.
   - The settings file keeps the columns, their order and the saved widths; while you have changed nothing, it keeps none, so a later version's default set reaches you. A column this version does not know stays in the file.
 
 - **Sorting and selection:**
