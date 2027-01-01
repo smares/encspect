@@ -58,7 +58,7 @@ def build(api):
             sets = make(unit)
             sources.append(sets)
             hooks = damage(unit) if damage else {}
-            frame = xll.frame(sets, segments, samples, choose, band_crc=band_crc, fixed_width=fixed_width, **hooks)
+            frame = xll.frame(sets, segments, samples, choose, band_crc=band_crc(unit) if callable(band_crc) else band_crc, fixed_width=fixed_width, **hooks)
             if patch:
                 frame = patch(unit, frame)
             first = sets[0]
@@ -126,6 +126,17 @@ def build(api):
     # Order 15 with the largest reflection coefficients and full-scale samples: the shifted sum passes 32 bits, which 8.5.4 cuts off before it limits the prediction.
     coded("prediction-wrap", "Three units of a full-scale signal predicted with order 15 and the largest reflection coefficients, so that predictions pass 32 bits (8.5.4).",
           lambda u: [stereo(u, adaptive=[[127] * 15, [-127] * 15], signal=dict(amplitude=(1 << 23) - 200, noise=100))], plan="linear")
+
+    coded("lsb-some-units", "Three units of which the second has no least significant parts and the others have them in both channels.",
+          lambda u: [stereo(u, lsb=[0, 0] if u == 1 else [3, 1])])
+
+    def fixed_adjusted(u):
+        return [xll.ChannelSet([[v & ~3 for v in xll.signal(512, 24, u * 2)], [v & ~1 for v in xll.signal(512, 24, u * 2 + 1)]], STEREO_MASK, lsb=[4, 4], adjust=[2, 1])]
+
+    coded("lsb-fixed-width-adjusted", "Three units with the fixed width of 4 bits of the common header and an adjustment of 2 and 1 bits, which the fixed width does not count.",
+          fixed_adjusted, fixed_width=4)
+    coded("band-crc-not-in-all", "Three units whose band data CRC-16 words end every segment, but for the second unit, which has none.",
+          lambda u: [stereo(u)], band_crc=lambda u: 0 if u == 1 else 1)
 
     # Pairwise decorrelation and channel order (8.5.5).
     def four(u, **options):

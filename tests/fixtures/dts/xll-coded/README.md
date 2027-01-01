@@ -6,15 +6,15 @@ A topic folder of `dts`; its scripts are those of that format.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_dts_fixtures.py`, `dts_lossless_fixtures.py`, `dts_xll_fixtures.py`, `dts_xll_encoder.py`, `make_external_dts_fixtures.py`.
 
-- Fixtures: 56.
-- With a manifest: 56, of which without a description: 0.
+- Fixtures: 59.
+- With a manifest: 59, of which without a description: 0.
 - Without a manifest: 0.
 
 Parent folder: [`dts`](../README.md).
 
 Back to the [index of the folders](../../README.md).
 
-## Origin not recorded (56)
+## Origin not recorded (59)
 
 - [`16-bit-in-16.dts`](16-bit-in-16.dts): DTS; origin not recorded.
   - Three units of a stereo set of 16 bits stored in 16, at 44100 Hz.
@@ -49,6 +49,9 @@ Back to the [index of the folders](../../README.md).
 - [`band-crc-mismatch.dts`](band-crc-mismatch.dts): DTS; origin not recorded.
   - Three units with a CRC-16 after each most significant part, one bit flipped inside a sample of the second unit's second segment.
   - Alongside: [manifest](band-crc-mismatch.expected.json), [report](band-crc-mismatch.report.json).
+- [`band-crc-not-in-all.dts`](band-crc-not-in-all.dts): DTS; origin not recorded.
+  - Three units whose band data CRC-16 words end every segment, but for the second unit, which has none.
+  - Alongside: [manifest](band-crc-not-in-all.expected.json), [report](band-crc-not-in-all.report.json).
 - [`beside-core.dts`](beside-core.dts): DTS; origin not recorded.
   - Three units of a stereo core frame and a lossless set whose channels are all coded without the core.
   - Alongside: [manifest](beside-core.expected.json), [report](beside-core.report.json).
@@ -100,6 +103,12 @@ Back to the [index of the folders](../../README.md).
 - [`lsb-fixed-width.dts`](lsb-fixed-width.dts): DTS; origin not recorded.
   - Three units with least significant parts of the fixed width of 4 bits the common header gives.
   - Alongside: [manifest](lsb-fixed-width.expected.json), [report](lsb-fixed-width.report.json).
+- [`lsb-fixed-width-adjusted.dts`](lsb-fixed-width-adjusted.dts): DTS; origin not recorded.
+  - Three units with the fixed width of 4 bits of the common header and an adjustment of 2 and 1 bits, which the fixed width does not count.
+  - Alongside: [manifest](lsb-fixed-width-adjusted.expected.json), [report](lsb-fixed-width-adjusted.report.json).
+- [`lsb-some-units.dts`](lsb-some-units.dts): DTS; origin not recorded.
+  - Three units of which the second has no least significant parts and the others have them in both channels.
+  - Alongside: [manifest](lsb-some-units.expected.json), [report](lsb-some-units.report.json).
 - [`lsb-widths.dts`](lsb-widths.dts): DTS; origin not recorded.
   - Three units with least significant parts of 3 bits in one channel and 1 bit in the other.
   - Alongside: [manifest](lsb-widths.expected.json), [report](lsb-widths.report.json).

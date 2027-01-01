@@ -155,6 +155,48 @@ public class DtsLosslessDecoderTests
         Assert.NotEqual(true, verification.IsVerified);
     }
 
+    // "Matches" only where compared checksums cover every unit and nothing was lost.
+    [Fact]
+    public void TheVerdictNeedsEveryUnitCoveredAndNothingLost()
+    {
+        byte[] covered = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "dts/xll-coded/long-band-crc.dts"));
+        (Report whole, _) = Decode("whole.dts", covered);
+        Assert.True(Assert.Single(whole.Streams).Verification!.IsVerified);
+
+        (Report without, _) = Decode("dts/xll-coded/band-crc-not-in-all.dts");
+        Assert.Null(Assert.Single(without.Streams).Verification!.IsVerified);
+
+        // Bytes that are no audio between the eighth and the ninth unit: a loss, after which the measurements have a gap though no position is missing.
+        int middle = Units(covered)[8];
+        byte[] junk = [.. covered[..middle], .. Enumerable.Repeat((byte)0xAA, 100), .. covered[middle..]];
+        (Report lossy, _) = Decode("junk.dts", junk);
+        StreamInfo stream = Assert.Single(lossy.Streams);
+        Assert.Null(stream.Verification!.IsVerified);
+        Assert.Equal(1, stream.Measurements!.Gaps);
+    }
+
+    // A Matroska block whose cluster fails its CRC-32 is decoded, and the measurements leave its samples out.
+    [Fact]
+    public void AContainersFailingCheckReachesTheDecoder()
+    {
+        byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "dts/xll-coded/rice.dts"));
+        int[] units = [.. Units(data), data.Length];
+        byte[] tracks = MatroskaBuilder.Element(0x1654AE6B, MatroskaBuilder.Element(0xAE, MatroskaBuilder.Unsigned(0xD7, 1), MatroskaBuilder.Unsigned(0x73C5, 1),
+            MatroskaBuilder.Unsigned(0x83, 2), MatroskaBuilder.Text(0x86, "A_DTS")));
+        byte[][] blocks = [.. Enumerable.Range(0, units.Length - 1).Select(i => MatroskaBuilder.SimpleBlock(1, i * 11, data[units[i]..units[i + 1]]))];
+        byte[] damaged = MatroskaBuilder.Element(0x1F43B675, MatroskaBuilder.Element(0xBF, [1, 2, 3, 4]), MatroskaBuilder.Unsigned(0xE7, 0), blocks[0]);
+        byte[] file = MatroskaBuilder.File(tracks, damaged, MatroskaBuilder.Cluster(0, blocks[1..]));
+
+        (Report report, _) = Decode("failing.mka", file);
+
+        StreamInfo stream = Assert.Single(report.Streams);
+        Assert.Equal(1536, stream.Verification!.DecodedSamples);
+        Assert.Equal(512, stream.Measurements!.WithheldSamples);
+    }
+
+    // Where the extension substreams of a stream of these start.
+    private static int[] Units(byte[] data) => [.. Enumerable.Range(0, data.Length - 3).Where(i => data.AsSpan(i, 4).SequenceEqual(new byte[] { 0x64, 0x58, 0x20, 0x25 }))];
+
     // A stream with a core whose sets are not decoded keeps the core's session and says that the audio is the core's.
     [Theory]
     [InlineData("dts/xll-coded/residual-coded-beside-core.dts", "coded against the lossy core")]
