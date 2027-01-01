@@ -1,0 +1,39 @@
+{
+ "description": "S/PDIF samples that start with 400 zero bytes and an AC-3 burst without its first 100 bytes (a capture that starts inside a burst), then five bursts: the chain starts at the first whole burst.",
+ "length": 37208,
+ "container": {
+  "id": "RIFF",
+  "size": 37200,
+  "end": 37208
+ },
+ "chunks": [
+  {
+   "id": "fmt ",
+   "offset": 12,
+   "end": 36,
+   "size": 16,
+   "length": 16
+  },
+  {
+   "id": "data",
+   "offset": 36,
+   "end": 37208,
+   "size": 37164,
+   "length": 37164
+  }
+ ],
+ "stream": {
+  "routed": "ac-3",
+  "carried": true,
+  "sample_rate": 48000,
+  "channels": 2
+ },
+ "findings": [
+  {
+   "code": "wav.iec61937-in-pcm"
+  },
+  {
+   "code": "wav.iec61937-leading-junk"
+  }
+ ]
+}

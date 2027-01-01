@@ -1,0 +1,56 @@
+{
+ "description": "Three stereo core frames, each with an extension substream (an XBR asset), then a fourth cut after 300 bytes of its core frame: the cut frame belongs to the stream, although its substream is lost with the cut.",
+ "length": 2016,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   572
+  ],
+  [
+   572,
+   572
+  ],
+  [
+   1144,
+   572
+  ],
+  [
+   1716,
+   300
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS-HD High Resolution Audio",
+   "sample_rate": 48000,
+   "channels": 2,
+   "channel_mode": "2/0",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 2048,
+   "is_vbr": false,
+   "lost_samples": 512
+  }
+ ],
+ "fields": {},
+ "findings": [
+  [
+   "dts.frame-truncated",
+   "has 300 bytes"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": false,
+  "decode": false,
+  "libdca": false,
+  "skip": {
+   "ffprobe": "ffmpeg drops the truncated frame.",
+   "decode": "ffmpeg drops the truncated frame.",
+   "libdca": "libdca's tool reads whole frames only."
+  }
+ }
+}

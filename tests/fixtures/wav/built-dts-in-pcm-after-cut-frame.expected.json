@@ -1,0 +1,39 @@
+{
+ "description": "16-bit stereo PCM samples that hold 104 zero bytes, the last 400 bytes of a coded DTS frame and six frames: the stream is found, although it starts inside a frame.",
+ "length": 4004,
+ "container": {
+  "id": "RIFF",
+  "size": 3996,
+  "end": 4004
+ },
+ "chunks": [
+  {
+   "id": "fmt ",
+   "offset": 12,
+   "end": 36,
+   "size": 16,
+   "length": 16
+  },
+  {
+   "id": "data",
+   "offset": 36,
+   "end": 4004,
+   "size": 3960,
+   "length": 3960
+  }
+ ],
+ "stream": {
+  "routed": "dts",
+  "carried": true,
+  "sample_rate": 48000,
+  "channels": 2
+ },
+ "findings": [
+  {
+   "code": "wav.dts-in-pcm"
+  },
+  {
+   "code": "dts.leading-junk"
+  }
+ ]
+}

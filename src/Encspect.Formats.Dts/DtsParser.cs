@@ -54,13 +54,14 @@ public sealed class DtsParser : IFormatParser
         return new SniffResult(found == start ? 93 : 50, found, units, verified, End: chainEnd);
     }
 
-    // Whether a chain of frames starts at the start of the data, after any zero bytes (a stream in the samples of a PCM file, perhaps after silence):
-    // the evidence of class 93, looked for at that one place and nowhere further in.
+    // Whether a chain of frames starts at the start of the data (a stream in the samples of a PCM file): after any zero bytes, up to SniffLimit of them (silence before the
+    // stream), and at most the largest core frame after those (the rest of a frame that a capture or a cut starts inside). Nowhere further in, so that samples that
+    // hold a stream later on stay samples.
     internal static bool StartsWithChain(ByteReader reader)
     {
         var cache = new BlockCache(reader);
         long start = cache.ZeroRunEnd(reader.Start, Math.Min(reader.End, reader.Start + SniffLimit));
-        return start < reader.End && FindChain(cache, start, start + 1, reader.End, new CrcBudget()) == start;
+        return start < reader.End && FindChain(cache, start, Math.Min(reader.End, start + Framing.MaxFrameSpacing), reader.End, new CrcBudget()) >= 0;
     }
 
     private static (int Units, int Verified, long End) CountChain(BlockCache cache, long position, long end)
@@ -125,6 +126,9 @@ public sealed class DtsParser : IFormatParser
 
         // Whether the entry before position is a whole unit, which zero bytes may follow without breaking the chain.
         bool followsUnit = false;
+
+        // The distance from one unit to the next at which the stream pads its frames with zero bytes, or 0 while none holds.
+        long spacing = 0;
         // One allowance of CRC work for the whole segment, not one per search, so that chains broken by extension substream headers that
         // fail their CRC-16 cost a fixed amount of work per byte of the file.
         var budget = new CrcBudget();
@@ -151,8 +155,21 @@ public sealed class DtsParser : IFormatParser
                 long cutAt = unitEnd;
                 int zerosAfter = unitEnd < end ? Framing.ZeroBytesBefore(cache, unitEnd, end) : 0;
                 long afterUnit = unitEnd + zerosAfter;
+
+                // Zero padding up to the next frame: at the stream's distance, or at a distance that three frames keep.
+                long paddedNext = zerosAfter == 0 ? Framing.PaddedNext(cache, position, unit, end) : -1;
+                if (paddedNext >= 0 && (spacing != 0 ? paddedNext - position != spacing : !Framing.Chains(cache, position, unit, end)))
+                {
+                    paddedNext = -1;
+                }
+
+                // The padding after the last frame of the data.
+                bool isPaddedToEnd = paddedNext < 0 && spacing != 0 && unitEnd < end && position + spacing >= end && cache.ZeroRunEnd(unitEnd, end) == end;
+                // A last frame that the data ends inside the header of one of its extension substreams: the unit is cut there.
+                bool isCutInSubstream = unit.First.IsCore && unit.Count < current.Count && StartsCutSubstream(cache, position, unit, end);
+                cutAt = isCutInSubstream ? end : cutAt;
                 bool swallows = Swallows(cache, position, unit, current, end);
-                if (swallows || (unitEnd < end && (Framing.UnitAt(cache, afterUnit, end, true) is not { } next
+                if (swallows || (!isCutInSubstream && unitEnd < end && paddedNext < 0 && !isPaddedToEnd && (Framing.UnitAt(cache, afterUnit, end, true) is not { } next
                     || !(zerosAfter == 0 ? next.First.Continues(unit.First) : Framing.ContinuesAfterZeros(next, unit)))))
                 {
                     long restart = FindChain(cache, position + 1, Math.Min(unitEnd, end), end, budget);
@@ -163,11 +180,20 @@ public sealed class DtsParser : IFormatParser
                 }
 
                 long stop = Math.Min(cutAt, end);
-                analysis.AddUnit(region, LayoutOf(position, stop, unit, cutAt < unitEnd, cutAt == unitEnd && unitEnd > end), cache);
+                analysis.AddUnit(region, LayoutOf(position, stop, unit, cutAt < unitEnd, isCutInSubstream || (cutAt == unitEnd && unitEnd > end)), cache);
                 position = stop;
                 stream = swallows ? current : unit;
                 frames++;
                 followsUnit = cutAt == unitEnd && stop == unitEnd;
+                long paddingEnd = paddedNext >= 0 ? paddedNext : isPaddedToEnd ? end : -1;
+                if (followsUnit && paddingEnd >= 0)
+                {
+                    spacing = paddedNext >= 0 ? paddedNext - (stop - unit.Length) : spacing;
+                    analysis.AddPadding(unitEnd, paddingEnd, spacing);
+                    position = paddingEnd;
+                    followsUnit = false;
+                }
+
                 continue;
             }
 
@@ -185,10 +211,45 @@ public sealed class DtsParser : IFormatParser
             }
 
             stream = Framing.UnitAt(cache, found, end, true);
+            spacing = 0;
             position = found;
         }
 
         region.End = analysis.Frames.Count;
+    }
+
+    // Whether what is left after the unit is an extension substream that the end of the data cuts inside its header, which no CRC-16 can then vouch for: its
+    // synchronization word, or as much of it as is there, at the unit's end or the next 32-bit boundary (7.5.1), and a header that does not fit in what is left.
+    private static bool StartsCutSubstream(BlockCache cache, long position, UnitInfo unit, long end)
+    {
+        ReadOnlySpan<byte> sync = unit.First.Form == StreamForm.LittleEndian16 ? [0x58, 0x64, 0x25, 0x20] : [0x64, 0x58, 0x20, 0x25];
+        Span<byte> file = stackalloc byte[ExssHeader.Bytes];
+        Span<byte> packed = stackalloc byte[ExssHeader.Bytes];
+        long aligned = position + ((unit.Length + 3L) & ~3L);
+        foreach (long at in (ReadOnlySpan<long>)[position + unit.Length, aligned])
+        {
+            if (at >= end)
+            {
+                continue;
+            }
+
+            int read = cache.Read(at, file[..(int)Math.Min(file.Length, end - at)]);
+            int common = Math.Min(read, sync.Length);
+            if (!file[..common].SequenceEqual(sync[..common]))
+            {
+                continue;
+            }
+
+            if (read < ExssHeader.Bytes)
+            {
+                return true;
+            }
+
+            Forms.Unpack(file, unit.First.Form, packed);
+            return ExssHeader.Read(packed) is { } header && header.HeaderSize > end - at;
+        }
+
+        return false;
     }
 
     // Whether a frame's size is damaged so that it holds the frames after it: it is a multiple longer than the frame before it, and the stream's headers follow inside it at

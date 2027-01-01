@@ -19,6 +19,9 @@ internal sealed class DtsAnalysis
     private readonly List<DtsStream> _streams = [];
     private DtsStream? _current;
     private StreamKey? _previousKey;
+
+    // The unit whose key _previousKey is.
+    private UnitFacts? _previousFacts;
     private Findings.Counted? _changes;
     private bool _isLimited;
     private long _unitOffset;
@@ -90,7 +93,11 @@ internal sealed class DtsAnalysis
         Node UnitAt() => new("Frame", layout.Offset, layout.Length) { Kind = NodeKind.Frame };
         if (layout.IsTruncated)
         {
-            Findings.AddNow(Severity.Warning, "dts.frame-truncated", $"The last frame at {At(layout.Offset)} has {Counts.Of(layout.Length, "byte", "bytes")}, fewer than its header says.", UnitAt());
+            // A whole core frame with bytes after it that no substream accounts for is cut in the substream's header.
+            string what = layout.CoreLength > 0 && layout.Length > layout.CoreLength && layout.Substreams.Count == 0
+                ? $"The data ends inside the extension substream that follows the last core frame, at {At(layout.Offset)}."
+                : $"The last frame at {At(layout.Offset)} has {Counts.Of(layout.Length, "byte", "bytes")}, fewer than its header says.";
+            Findings.AddNow(Severity.Warning, "dts.frame-truncated", what, UnitAt());
         }
 
         if (layout.IsCut)
@@ -162,6 +169,14 @@ internal sealed class DtsAnalysis
         Frames.Add(Frame.ZeroBytes(start, end - start));
         Findings.Add(Severity.Warning, "dts.zero-bytes-between-frames", () => Pieces.Place(new Node("Zero Bytes", start, end - start, NodeValue.Integer(end - start, "bytes")) { Description = Explain.ZeroBytes }), count =>
             $"Zero bytes lie between frames in {Counts.Of(count, "place", "places")}, the first at {At(start)}; they are not audio, and the frames on both sides read as one stream.");
+    }
+
+    // Zero bytes that fill each frame up to the next one's place, at a constant distance: padding of the stream, not a loss.
+    public void AddPadding(long start, long end, long spacing)
+    {
+        Frames.Add(Frame.ZeroBytes(start, end - start));
+        Findings.Add(Severity.Info, "dts.frame-padding", () => Pieces.Place(new Node("Zero Bytes", start, end - start, NodeValue.Integer(end - start, "bytes")) { Description = Explain.ZeroBytes }), count =>
+            $"Zero bytes pad the frames to {Counts.Bytes((int)spacing)} from one frame to the next, in {Counts.Of(count, "place", "places")}, the first at {At(start)}; they are not audio, and the frames read as one stream.");
     }
 
     // A unit is missing before the next one, which follows a gap.
@@ -352,7 +367,7 @@ internal sealed class DtsAnalysis
     private void Assign(Region region, int index, UnitFacts facts, UnitLayout layout, byte[]? packed)
     {
         StreamKey key = StreamKey.Of(facts);
-        bool changed = _previousKey is { } previous && !previous.Matches(key);
+        bool changed = _previousKey is { } previous && !previous.Matches(key) && !(layout.IsTruncated && LacksOnly(facts, key, previous));
         if (changed)
         {
             RecordChange(_previousKey!.Value, key, layout);
@@ -366,6 +381,7 @@ internal sealed class DtsAnalysis
         if (changed || !key.IsPartial || _previousKey is not { IsPartial: false })
         {
             _previousKey = key;
+            _previousFacts = facts;
         }
 
         if (_isLimited)
@@ -390,6 +406,25 @@ internal sealed class DtsAnalysis
         _current.Regions.Add(region);
         WalkSubframes(facts, packed, layout, region);
         _current.Add(layout.Offset, layout.Length, Samples(facts), facts, layout);
+    }
+
+    // Whether a cut unit has only less than the stream's units before it: their core, no extension or theirs, and their first assets or none. A last frame that
+    // the end of the data cuts lacks what comes after the cut, which is no change of the stream; one that holds anything else is a change as any other frame's is.
+    private bool LacksOnly(UnitFacts facts, StreamKey key, StreamKey previous)
+    {
+        // A cut cannot change what the core's header says about its extended audio, so a header that differs there is a change.
+        if (!previous.HasSameCore(key) || (key.Extension != CoreExtension.None && key.Extension != previous.Extension)
+            || facts.Core.HasExtendedAudio != _previousFacts!.Core.HasExtendedAudio
+            || (facts.Core.HasExtendedAudio && facts.Core.ExtensionAudioId != _previousFacts.Core.ExtensionAudioId))
+        {
+            return false;
+        }
+
+        AssetFacts[] before = [.. _previousFacts.Substreams.SelectMany(s => s.Assets)];
+        AssetFacts[] cut = [.. facts.Substreams.SelectMany(s => s.Assets)];
+        return cut.Length <= before.Length && cut.Zip(before).All(pair => pair.First.Components == pair.Second.Components && pair.First.CodingMode == pair.Second.CodingMode
+            && (!pair.First.AreFiguresKnown || !pair.Second.AreFiguresKnown
+                || (pair.First.Channels == pair.Second.Channels && pair.First.MaxSampleRate == pair.Second.MaxSampleRate && pair.First.SpeakerMask == pair.Second.SpeakerMask)));
     }
 
     // The stream-changed finding, counted once: the first change gives its place and wording, a count follows.

@@ -1,0 +1,87 @@
+{
+ "description": "Six stereo core frames of 1,000 bytes, each followed by 24 zero bytes up to the next frame's place, 1,024 bytes after its own, the last one too: the zero bytes pad the frames and the frames are one stream.",
+ "length": 6144,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   1000
+  ],
+  [
+   1024,
+   1000
+  ],
+  [
+   2048,
+   1000
+  ],
+  [
+   3072,
+   1000
+  ],
+  [
+   4096,
+   1000
+  ],
+  [
+   5120,
+   1000
+  ]
+ ],
+ "gaps": [],
+ "zero_bytes": [
+  [
+   1000,
+   24
+  ],
+  [
+   2024,
+   24
+  ],
+  [
+   3048,
+   24
+  ],
+  [
+   4072,
+   24
+  ],
+  [
+   5096,
+   24
+  ],
+  [
+   6120,
+   24
+  ]
+ ],
+ "streams": [
+  {
+   "codec": "DTS",
+   "sample_rate": 48000,
+   "channels": 2,
+   "channel_mode": "2/0",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 3072,
+   "is_vbr": false
+  }
+ ],
+ "fields": {},
+ "findings": [
+  [
+   "dts.frame-padding",
+   "to 1,024 bytes"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": false,
+  "decode": true,
+  "libdca": true,
+  "skip": {
+   "ffprobe": "ffmpeg's parser counts the zero bytes into the packets around them."
+  }
+ }
+}
