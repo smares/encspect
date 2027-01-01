@@ -303,7 +303,7 @@ internal static class Explain
     public const string XllExtraBands = "bXtraFreqBands: present when the sampling frequency is above 96 kHz. The syntax of Table 8-4 gives 4 frequency bands when it is set and 2 when it is clear; FFmpeg reads 2 and does not decode a set with the flag (8.3.2).";
     public const string XllBands = "m_nNumFreqBands: how many frequency bands the set is coded in. A set of 96 kHz or less is coded in the base band alone (8.2.5, 8.3.2).";
     public const string XllMappingParameters = "The channel-to-speaker mapping coefficients and the frequency band parameters of the sub-header. Not read (8.3.2).";
-    public const string XllBandParameters = "The parameters of one frequency band of the set: pairwise channel decorrelation, the predictors and, in the base band, the least significant part of the samples (8.3.2).";
+    public const string XllBandParameters = "The parameters of one frequency band of the set: pairwise channel decorrelation, the predictors and, where stored, the least significant part of the samples (8.3.2).";
     public const string XllPairwise = "bPWChDecorEnabled: whether the channels were put in pairs for pairwise channel decorrelation, so that their original order and a coefficient for each pair follow (8.3.2).";
     public const string XllOriginalOrder = "nOrigChanOrder: the position that each coded channel had before the channels were put in pairs, counted from 1 here; the decoder puts them back (8.3.2, 8.5.5).";
     public const string XllPairs = "nPWChPairsCoeffs: the coefficient of one pair of coded channels, or 0 where its flag is clear. The second channel of a pair is coded less the first, scaled by the coefficient in eighths (8.3.2, 8.5.5).";
