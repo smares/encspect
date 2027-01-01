@@ -165,6 +165,8 @@ def defaults(**o):
 def write_subframes(bits, p, nch):
     """The core's subframes: silent ones, or with content where the frame asks for it (coded=True; seed, adpcm, rich and transients shape it, dts_coded.py)."""
     subs, vqsub = [s + 2 for s in p["subs"]], [v + 1 for v in p["vqsub"]]
+    if p.get("values") is not None:
+        return dts_coded.write_values(bits, p, nch, subs, vqsub, p["joinx"], p["bhuff"], p["shuff"], p["thuff"], p["sel"], p["values"])
     if p.get("coded"):
         return dts_coded.write_subframes(bits, p, nch, subs, vqsub, p["joinx"], p["bhuff"], p["shuff"], p["thuff"], p["sel"], p["ssc"], seed=p.get("seed", 1))
     silent_subframes(bits, p, nch, subs, vqsub, p["joinx"], p["bhuff"], p["shuff"], p["ssc"])
@@ -219,6 +221,17 @@ def core_frame(size=None, rate=None, extensions=(), fsize=None, **o):
     value = (value & ~(0x3FFF << fsize_shift) & ~(0x1F << rate_shift)) | (((length - 1) if fsize is None else fsize) << fsize_shift) | (code << rate_shift)
     frame[:12] = value.to_bytes(12, "big")
     return bytes(frame)
+
+
+def values_frame(description, **o):
+    """The core frame of a description of values (dts_coded.write_values): the header fields it names and the subframes it lists."""
+    channels = primary_channels(description["amode"])
+    adj = {(ch, abits - 1): index for (ch, abits), index in description.get("adj", {}).items()}
+    fields = dict(amode=description["amode"], lff=description["lff"], filts=description["filts"], hflag=description["hflag"], joinx=description["joinx"],
+                  subs=[s - 2 for s in description["subs"]], vqsub=[v - 1 for v in description["vqsub"]], adj=adj, ssc=[sf["ssc"] for sf in description["subframes"]],
+                  nblks=8 * sum(sf["ssc"] for sf in description["subframes"]) - 1, bhuff=[6] * channels, shuff=[6] * channels, values=description["subframes"])
+    fields.update(o)
+    return core_frame(rate=description["rate"], **fields)
 
 
 def to_form(frame, form):

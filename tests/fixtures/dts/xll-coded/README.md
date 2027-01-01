@@ -81,7 +81,7 @@ Back to the [index of the folders](../../README.md).
   - Alongside: [manifest](linear.expected.json), [report](linear.report.json).
 - [`long-band-crc.dts`](long-band-crc.dts): DTS; origin not recorded.
   - Sixteen units of a stereo set with CRC-16 words after the most significant part, for the sweeps of the damage harness.
-  - Alongside: [manifest](long-band-crc.expected.json).
+  - Alongside: [manifest](long-band-crc.expected.json), [report](long-band-crc.report.json).
 - [`lsb-adjustment.dts`](lsb-adjustment.dts): DTS; origin not recorded.
   - Three units whose channels had bits removed in authoring: 2 of a least significant part of 4 bits, and 3 of a channel without one.
   - Alongside: [manifest](lsb-adjustment.expected.json), [report](lsb-adjustment.report.json).

@@ -22,6 +22,7 @@ check it skips.
 import copy
 import json
 import pathlib
+import random
 import struct
 import sys
 
@@ -553,6 +554,56 @@ def build_stereo_coding():
     coded("stereo-coding-single-surround", "Two 2/1 core frames, one with SUMS set, which counts for nothing without a surround pair, and one with SUMF.", 6, [{"sums": 1}, {"sumf": 1}], {"Left/right stereo": 1, "Mid/side stereo": 1}, SURROUND_2_1, "2/1")
 
 
+def joint_frame(joinx, subs, join=(), shuff=4, predicted=(), seed=0, hflag=1):
+    """A 2/0 core frame of one subframe of two subsubframes with values: subbands 2, 10 and 20 of both channels carry samples (16-level quantizer of ABITS 13), below a channel's
+    SUBS, and a channel that JOINX names a source for copies the subbands above with the joint scale factor indexes join. predicted lists (channel, subband) with PMODE set."""
+    rng = random.Random(seed)
+    channels = []
+    for ch in range(2):
+        row = {name: [0] * 32 for name in ("abits", "tmode", "scale0", "scale1", "pmode", "pvq", "join", "vq")}
+        row["samples"] = [[0] * 16 for _ in range(32)]
+        row["join_shuff"] = shuff
+        for n in (2, 10, 20):
+            if n < subs[ch]:
+                row["abits"][n], row["scale0"][n] = 13, 65
+                row["samples"][n] = [rng.randrange(-40, 41) for _ in range(16)]
+        if joinx[ch]:
+            for n in range(subs[ch], subs[joinx[ch] - 1]):
+                row["join"][n] = join[n % len(join)]
+        channels.append(row)
+    for ch, n in predicted:
+        channels[ch]["pmode"][n], channels[ch]["pvq"][n] = 1, 100
+    return m.values_frame(dict(amode=2, lff=0, filts=0, hflag=hflag, rate=None, subs=subs, vqsub=subs, joinx=joinx, subframes=[dict(ssc=2, channels=channels)]), size=512)
+
+
+def build_joint(probe_cc):
+    """Joint intensity coding where the reading of it decides the samples (5.5.1, C.3.4): the linear codes, a source after the channel and the history of a copied subband."""
+    def add(name, description, parts, findings, crosscheck):
+        fixture(name, ".dts", description, b"".join(parts), rows(parts), [stream("DTS", 48000, STEREO, "2/0", len(parts) * 512)], findings, crosscheck=crosscheck)
+
+    add("subframes-joint-linear", "Six stereo core frames in which channel 2 copies the subbands above 7 of channel 1 with joint scale factors in the linear codes: JOIN_SHUFF 5 (6 bits, indexes 64, 96 and 127) "
+        "and JOIN_SHUFF 6 (7 bits, indexes 64, 96 and 128). The codes are unsigned, as those of SCALES (5.5.1, Table 5-24), and the index is the value plus 64 (Table 5-28).",
+        [joint_frame([0, 1], [32, 8], join=(64, 96, 127) if k % 2 == 0 else (64, 96, 128), shuff=5 if k % 2 == 0 else 6, seed=k) for k in range(6)], [], probe_cc)
+    add("subframes-joint-later-source", "Four stereo core frames in which channel 1 copies the subbands above 7 of channel 2, the channel after it: 5.4.3 assumes the source's index is smaller, which the analyzer reports, "
+        "and C.3.4 copies from whichever channel JOINX names.", [joint_frame([2, 0], [8, 32], join=(64,), seed=k) for k in range(4)], [("dts.joint-source", "copies a later channel")], probe_cc)
+    add("subframes-joint-prediction", "Six stereo core frames with HFLAG 1, in turn: channel 2 copies the subbands above 7 of channel 1, then codes subband 10 itself with prediction, which predicts from the copied samples.",
+        [joint_frame([0, 1], [32, 8], join=(64,), seed=k) if k % 2 == 0 else joint_frame([0, 0], [32, 32], predicted=[(1, 10)], seed=k) for k in range(6)], [], probe_cc)
+    # The third frame is zeros, so the prediction history is unknown after it. Only channel 1 predicts in the next frame, which channel 2 copies from; later only channel 2 does.
+    before = [joint_frame([0, 0], [32, 32], seed=k) for k in range(4)]
+    after = [joint_frame([0, 1], [32, 8], join=(64,), predicted=[(0, 10)], seed=4)] + [joint_frame([0, 0], [32, 32], predicted=[(1, 10)], seed=k) for k in range(5, 9)]
+    data = b"".join(before) + bytes(512) + b"".join(after)
+    fixture("subframes-joint-lost-prediction", ".dts", "Nine stereo core frames with HFLAG 1 and 512 zero bytes after the fourth: in the first frame after the gap channel 1 predicts subband 10 from a history "
+            "the gap left unknown, and channel 2 copies it; in the four frames after, only channel 2 predicts it, from the copied history, which is as unknown as its source, so the measurements leave those samples out too.",
+            data, rows(before) + rows(after, 2560), [stream("DTS", 48000, STEREO, "2/0", 9 * 512)], [("dts.sync-lost", "Sync is lost for 512 bytes")], gaps=[(2048, 512)],
+            crosscheck={**probe_cc, "ffprobe_packets": [[0, 512], [512, 512], [1024, 512], [1536, 1024]] + [[2560 + 512 * k, 512] for k in range(5)],
+                        "ffprobe_packets_reason": "ffmpeg's parser ends a packet at the next sync word, so the zero bytes belong to the fourth packet"})
+    plain = [joint_frame([0, 1], [32, 8], join=(64,), seed=k) for k in range(3)]
+    plain.insert(2, joint_frame([0, 1], [32, 8], join=(129,), shuff=6, seed=3))
+    add("subframe-invalid-joint-scale", "Four stereo core frames with joint intensity coding, the third with the 7-bit joint scale factor code 65 (JOIN_SHUFF 6), whose index 129 is beyond the table of D.3.", plain,
+        [("dts.subframe-invalid", "joint scale factor")],
+        cc(decode=False, libdca=False, skip={"decode": "ffmpeg rejects the frame ('Invalid joint scale factor index')", "libdca": JOINT_INTENSITY_LIBDCA}))
+
+
 def build_coded():
     """Core frames whose subframes have content (dts_coded.py): every coding of the samples, the scale factors and the bit allocation, with the figures the analyzer reports from them."""
     sel_a = [[0, 1, 0, 2, 1, 0, 3, 5, 7, 1], [1, 3, 2, 0, 3, 7, 7, 6, 2, 7]]
@@ -616,6 +667,7 @@ def build_coded():
           sel=[[0, 0, 0, 0, 0, 0, 0, 0, 3, 0]], probe=(9, [31, -31, 32, -32]), **probe)
     coded("subframes-quantizer-d129", "Three mono core frames whose first subband codes quantization indexes 37, -37, 36 and -36 with the book D129 (ABITS 10, SEL 3), where the PDF lists 37 twice.", 3,
           sel=[[0, 0, 0, 0, 0, 0, 0, 0, 0, 3]], probe=(10, [37, -37, 36, -36]), **probe)
+    build_joint(probe_cc=cc(libdca=False, skip={"libdca": JOINT_INTENSITY_LIBDCA}))
     # The damage the walk finds in subframes (5.5, 5.6).
     parts = run(3, "16be", 512) + [core("16be", 512, dsync=0xFFFE)] + run(2, "16be", 512)
     fixture("subframe-sync", ".dts", "Six stereo core frames, the fourth with 0xFFFE at the end of its subframe where 5.6 puts 0xFFFF.", b"".join(parts), rows(parts),
