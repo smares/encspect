@@ -1,0 +1,46 @@
+{
+ "description": "Two stereo core frames whose XCh subframes do not end with the word 0xFFFF.",
+ "length": 2048,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   1024
+  ],
+  [
+   1024,
+   1024
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS-ES",
+   "sample_rate": 48000,
+   "channels": 3,
+   "channel_mode": "2/0",
+   "channel_layout": [
+    "front left",
+    "front right",
+    "back center"
+   ],
+   "samples": 1024,
+   "is_vbr": false
+  }
+ ],
+ "fields": {},
+ "findings": [
+  [
+   "dts.subframe-sync",
+   "XCh subframe 1"
+  ]
+ ],
+ "crosscheck": {
+  "libdca": false,
+  "decode": false,
+  "skip": {
+   "libdca": "libdca reads no XCh.",
+   "decode": "ffmpeg takes the damaged extension differently."
+  }
+ }
+}

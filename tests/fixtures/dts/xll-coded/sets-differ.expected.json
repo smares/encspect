@@ -1,0 +1,55 @@
+{
+ "description": "Three units of two lossless sets without a core, the first of 24 bits and the second of 20.",
+ "length": 15744,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   5248
+  ],
+  [
+   5248,
+   5248
+  ],
+  [
+   10496,
+   5248
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS-HD Master Audio",
+   "sample_rate": 48000,
+   "channels": 4,
+   "channel_mode": null,
+   "channel_layout": [
+    "front left",
+    "front right",
+    "back left",
+    "back right"
+   ],
+   "samples": 1536,
+   "is_vbr": true
+  }
+ ],
+ "fields": {},
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": false,
+  "decode": false,
+  "libdca": false,
+  "ffprobe_bitrate": false,
+  "decode_errors": {
+   "0": "No valid DCA sub-stream found",
+   "5248": "No valid DCA sub-stream found",
+   "10496": "No valid DCA sub-stream found"
+  },
+  "skip": {
+   "libdca": "libdca reads raw DTS with a core only.",
+   "ffprobe_bitrate": "ffmpeg's lossless decoder sets the bit rate to 0 so ffprobe lists none",
+   "decode": "ffmpeg refuses the frames",
+   "ffprobe": "ffprobe gives no channels for a stream ffmpeg's decoder refuses"
+  }
+ }
+}

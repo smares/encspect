@@ -5,6 +5,7 @@ namespace Encspect.Formats.Dts;
 internal enum Issue
 {
     ReservedValue,
+    XchWithoutEsFlag,
     UserDefinedArrangement,
     RateCode,
     RateLossless,

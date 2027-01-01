@@ -17,6 +17,6 @@ A frame is cut into segments of equal length. A fixed or adaptive predictor esti
 
 Channel sets form a hierarchy. The 7.1 stream of the FFmpeg sample archive ("Master Audio 7.1.dts") is a primary 5.1 set plus a set of the two rear channels. A set's residual bits say whether it carries the original audio or its difference from the core.
 
-**What you see.** Each sub-header, the navigation index, every CRC-16 verdict, and the source resolution, sampling frequency and layout. The analyzer reads the band data's codes to check that each segment ends where the index says; it does not reconstruct the samples.
+**What you see.** Each sub-header, the navigation index, every CRC-16 verdict, and the source resolution, sampling frequency and layout. The analyzer reads the band data's codes to check that each segment ends where the index says, and it reconstructs the samples of streams whose channel sets need no core.
 
 **DTS:X.** No specification describes DTS:X. MediaInfo reads 0x02000850 and 0xF14000D1 as DTS:X and 0xF14000D0 as IMAX; ffprobe 6.1.1 reads both 0xF14000D0 and 0xF14000D1 as IMAX. The analyzer reads the word at the next 32-bit boundary after the band data and reports nothing about what follows.

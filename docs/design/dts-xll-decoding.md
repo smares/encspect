@@ -135,7 +135,7 @@ Per frame. "Folded" means the mapping of C.8: an unsigned u is u >> 1 where even
   - The reflection coefficients come from the 128-entry table, with the sign of the index, and are converted by the recursion of 8.5.4 with half-up rounding at 16 bits.
   - The first p samples stay as they are.
   - From then on: sample = residual - clip24((sum of coefficient times earlier sample + 2^15) >> 16). The sum has 64 bits.
-- Additions wrap at 32 bits. A valid stream never reaches that; what FFmpeg does there is **open** and does not matter for valid files.
+- Additions wrap at 32 bits, which no valid stream reaches. As built, FFmpeg run as a program agrees where the fixed predictor's sums, the two shifts, the least significant part and the adaptive prediction's clamp pass 32 bits; its pairwise step differs once |coefficient x sample| passes 2^31, where 8.5.5 has 64 bits, as the analyzer does.
 
 ### 4. Pairwise decorrelation and order (8.5.5)
 
@@ -191,7 +191,11 @@ The result is the plane of the set: integers at the source resolution. [The seam
 7. mapping coefficients, or a set that is no loudspeaker feed, except a single set of two channels without coefficients;
 8. more than three sets or more than eight channels in a set, which FFmpeg refuses, or more than eight channels in the frame, which no run has checked;
 9. a decoding delay above 0, or a frame that does not start in its unit;
-10. storage above 24 bits: no run has checked it.
+10. storage other than 16, 20 or 24 bits: no run has checked it (as built; the design said above 24).
+
+Added in the review of the built decoder, checked after line 3: more than one primary set; a first set that is not primary; several sets of which one is not hierarchical (FFmpeg's decoder, run as a program, gives no samples of such streams); two sets whose channel masks name the same loudspeaker; a loudspeaker feed set without a channel mask (FFmpeg gives no samples of it either).
+
+As built, the reason for line 9 is the delay alone: a frame that does not start in its unit has no sync word there, and the parser reports that.
 
 These are not the conditions of the DTS:X gate ([dts-extension-checks.md](dts-extension-checks.md)), which stay as they are.
 
@@ -204,7 +208,7 @@ These are not the conditions of the DTS:X gate ([dts-extension-checks.md](dts-ex
 | "Lossless Header CRC-16": common header, set sub-headers, navigation index (Annex B) | `Header` | the parser, already |
 | "Lossless Band Data CRC-16" (`nBandDataCRCEn`, Table 8-2, 8.4.4) | `CodedData` | the parser, in the walk |
 
-- **`CoversAllAudio`** of the second holds where every frame of the stream is walked and each has a CRC over all its band data: mode 1 where no set has a least significant part, modes 2 and 3 always (one band). With mode 1 and least significant parts, `PartialReason` says that they are not covered.
+- **`CoversAllAudio`** of the second holds where every frame of the stream is walked, each has a CRC over all its band data and no set has a least significant part, whose CRC-16 is not compared ([decision 5](#decisions-of-the-lead)); otherwise the verdict is "unknown". `PartialReason` names the cause where the stream's form is one (least significant parts, an extension not decoded); with a lost unit or a frame without CRC words it is empty.
 - **The byte range is open.** FFmpeg does not compare the band CRC, even with `-err_detect crccheck+explode`, and in all three real files the mode is 0. The reading: each part from its first byte through its CRC gives 0, start value 0xFFFF ([decision 5](#decisions-of-the-lead)).
 - **The byte count** (8.4.4) is a check of the syntax, not a stored checksum: it is a finding, not a tally.
 - **No checksum of decoded audio** exists in the format.
@@ -268,7 +272,7 @@ They go into the DTS table of [coding-graphs.md](coding-graphs.md#the-survey) as
 | `dts.lossless-data-invalid` (new) | warning | a segment's codes run past its end, do not fill it, or hold an impossible value; names set and segment |
 | `dts.lossless-inconsistent` (exists) | as now | also an original order that is no permutation, a reflection index without an entry |
 | `dts.crc-mismatch` (exists) | as now | also a band CRC |
-| `dts.lossless-not-decoded` (new) | info | a stream with a core whose extension step 1 refuses |
+| `dts.lossless-not-decoded` (new) | info; warning | info: a stream with a core whose extension step 1 refuses. Warning: lossless frames the running lossless decoder does not take, those passed by before it was chosen included, counted per reason |
 | `decode.not-possible` (host) | info | the same without a core |
 
 - One finding per kind and frame, folded by the parser's existing counting for repeated issues.
