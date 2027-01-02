@@ -128,7 +128,11 @@ What the file states is listed in the stream's Stated block ([cli.md](../cli.md#
 - The statistic "Dialogue Normalization 2" lists the second program's values.
 - A frame whose crc1 or crc2 fails is left out of the entry; the statistics still list its value.
 - **EMDF payload 1** (ETSI TS 102 366 H.3.1, version 1): Integrated Loudness (relative gated), Speech-Gated Loudness, Maximum Short-Term and Maximum Momentary Loudness, Maximum True Peak Level and Loudness Range, one entry each with the ends where the frames differ. The extended field is used where there is no coarse one, else the coarse value with its high resolution part. A statistic per quantity lists the values (up to eight by name, then the count and the ends), of every payload 1: a second one in a frame adds its values as a later frame does. A payload in a dependent substream counts for its program too, and is compared with the dialnorm of its own frame, which the "Dialogue Normalization" statistic does not list.
-- **Nodes only:** the short-term and momentary loudness and the true peak of the moment, and payload 4's portable device gain and profile (H.3.4, version 0).
+- **Series of the moment** (one point for each program frame that states a value, at the frame's offset; never applied or compared with what is measured):
+  - "Stated Short-Term Loudness" (loudstrm3s with its high resolution part, or extloudstrm3s) and "Stated Momentary Loudness" (loudmntry), in LUFS, and "Stated True Peak" (truepk with its high resolution part, or exttruepk), in dBTP. A frame whose CRC fails has no point.
+  - "Portable DRC Gain" in dB: portdrc of payload 4 (H.3.4, version 0), read as compr is, beside "Compression Gain".
+  - A program frame with several frames or payloads takes the last value stated.
+- **Nodes only:** payload 4's compression profile.
 
 ## Channel layout
 

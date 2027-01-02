@@ -44,6 +44,12 @@ internal sealed class Program(Ac3Analysis.ProgramKey key, int firstFrame)
     private int _pendingLastCompr = FrameResult.None;
     private readonly List<DependentGainFlags> _pendingGainFlags = [];
 
+    // What the program frames state of the moment: the loudness and true peak of EMDF payload 1 in tenths and the portable device gain of payload 4 in hundredths of a dB.
+    private readonly FrameValues _shortTerm = new(10);
+    private readonly FrameValues _momentary = new(10);
+    private readonly FrameValues _truePeak = new(10);
+    private readonly FrameValues _portableDrc = new(100);
+
     // What a dependent frame says about its gain words, for the check of Annex E 3.8.5.
     internal readonly record struct DependentGainFlags(long Offset, bool HasCompre, int CompreStart, int CompreEnd, string? FlagName, int FlagStart, int FlagEnd);
 
@@ -190,6 +196,10 @@ internal sealed class Program(Ac3Analysis.ProgramKey key, int firstFrame)
             _pendingLastDrc = FrameResult.None;
             _pendingLastCompr = FrameResult.None;
             _pendingGainFlags.Clear();
+            _shortTerm.Pending = null;
+            _momentary.Pending = null;
+            _truePeak.Pending = null;
+            _portableDrc.Pending = null;
             _nominal.Add(header.NominalBitrate);
             if (result.Dialnorm >= 0 && !_dialnorms.Contains(result.Dialnorm))
             {
@@ -250,7 +260,15 @@ internal sealed class Program(Ac3Analysis.ProgramKey key, int firstFrame)
             foreach (EmdfLoudness loudness in result.Loudness)
             {
                 _loudness.Add(loudness);
+                _shortTerm.Pending = loudness.ShortTerm ?? _shortTerm.Pending;
+                _momentary.Pending = loudness.Momentary ?? _momentary.Pending;
+                _truePeak.Pending = loudness.TruePeak ?? _truePeak.Pending;
             }
+        }
+
+        if (result.PortableDrc != FrameResult.None)
+        {
+            _portableDrc.Pending = result.PortableDrc;
         }
 
         Recorder.Frame(result);
@@ -288,6 +306,10 @@ internal sealed class Program(Ac3Analysis.ProgramKey key, int firstFrame)
         var series = new List<Series>();
         AddGain(series, "DRC Gain", _drcOffsets, _drcGains, DrcAnchor, Explain.DrcGainSeries, Tables.DynamicRangeMinimum, Tables.DynamicRangeMaximum);
         AddGain(series, "Compression Gain", _comprOffsets, _comprGains, CompressionAnchor, Explain.CompressionGainSeries, Tables.CompressionMinimum, Tables.CompressionMaximum);
+        _shortTerm.AddTo(series, "Stated Short-Term Loudness", "LUFS", Explain.ShortTermSeries);
+        _momentary.AddTo(series, "Stated Momentary Loudness", "LUFS", Explain.MomentarySeries);
+        _truePeak.AddTo(series, "Stated True Peak", "dBTP", Explain.TruePeakSeries);
+        _portableDrc.AddTo(series, "Portable DRC Gain", "dB", Explain.PortableDrcSeries);
         return series;
     }
 
@@ -307,6 +329,42 @@ internal sealed class Program(Ac3Analysis.ProgramKey key, int firstFrame)
         }
 
         series.Add(new Series(name, "dB", SeriesAxis.FrameOffset, x, y, anchor) { Description = description, Quantity = name, DeclaredRange = ValueRange.Between(minimum / 100.0, maximum / 100.0) });
+    }
+
+    // One value for each program frame that states it, in units of 1/scale, with the frame's offset.
+    private sealed class FrameValues(int scale)
+    {
+        private readonly ChunkedList<long> _offsets = new();
+        private readonly ChunkedList<short> _values = new();
+
+        public int? Pending { get; set; }
+
+        public void Complete(long offset)
+        {
+            if (Pending is { } value)
+            {
+                _offsets.Add(offset);
+                _values.Add((short)value);
+            }
+        }
+
+        public void AddTo(List<Series> series, string name, string unit, string description)
+        {
+            if (_values.Count == 0)
+            {
+                return;
+            }
+
+            var x = new double[_values.Count];
+            var y = new double[_values.Count];
+            for (int i = 0; i < x.Length; i++)
+            {
+                x[i] = _offsets[i];
+                y[i] = _values[i] / (double)scale;
+            }
+
+            series.Add(new Series(name, unit, SeriesAxis.FrameOffset, x, y) { Description = description, Quantity = name });
+        }
     }
 
     public void Close()
@@ -337,6 +395,11 @@ internal sealed class Program(Ac3Analysis.ProgramKey key, int firstFrame)
 
         if (!_pendingCut)
         {
+            _shortTerm.Complete(_pendingOffset);
+            _momentary.Complete(_pendingOffset);
+            _truePeak.Complete(_pendingOffset);
+            _portableDrc.Complete(_pendingOffset);
+
             // A program with dependent substreams takes its words from the last one only (Annex E 3.8.5): the independent substream's are ignored.
             bool hasDependents = _pendingGainFlags.Count > 0;
             int drc = hasDependents ? _pendingLastDrc : _pendingDrc;
