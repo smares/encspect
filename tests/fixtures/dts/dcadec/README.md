@@ -20,7 +20,7 @@ Back to the [index of the folders](../../README.md).
   - 5.1 at 192 kHz and 16 bits, two frequency bands, beside a 768 kbps core: xll_51_16_192_768_0.dtshd of the dcadec project's test samples, released in public domain (github.com/foo86/dcadec-samples, commit 8665d5718888f2b9192516f86014cc3642ed653a).
   - Alongside: [manifest](external-dcadec-xll-51-16-192-768-0.expected.json), [report](external-dcadec-xll-51-16-192-768-0.report.json).
 - [`external-dcadec-xll-51-16-192-768-1.dtshd`](external-dcadec-xll-51-16-192-768-1.dtshd): DTS-HD; encoder-written (name prefix), tool not recorded in the manifest.
-  - 5.1 at 192 kHz and 16 bits, two frequency bands and several channel sets, beside a 768 kbps core: xll_51_16_192_768_1.dtshd of the dcadec project's test samples, released in public domain (github.com/foo86/dcadec-samples, commit 8665d5718888f2b9192516f86014cc3642ed653a).
+  - 5.1 at 192 kHz and 16 bits, two frequency bands and two channel sets with an embedded downmix, beside a 768 kbps core: xll_51_16_192_768_1.dtshd of the dcadec project's test samples, released in public domain (github.com/foo86/dcadec-samples, commit 8665d5718888f2b9192516f86014cc3642ed653a).
   - Alongside: [manifest](external-dcadec-xll-51-16-192-768-1.expected.json), [report](external-dcadec-xll-51-16-192-768-1.report.json).
 - [`external-dcadec-xll-51-24-48-768.dtshd`](external-dcadec-xll-51-24-48-768.dtshd): DTS-HD; encoder-written (name prefix), tool not recorded in the manifest.
   - 5.1 at 48 kHz and 24 bits beside a 768 kbps core: xll_51_24_48_768.dtshd of the dcadec project's test samples, released in public domain (github.com/foo86/dcadec-samples, commit 8665d5718888f2b9192516f86014cc3642ed653a).
