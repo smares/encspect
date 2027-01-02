@@ -18,16 +18,20 @@ internal sealed partial class DtsAnalysis
             return null;
         }
 
+        // XCh is decoded where the core has the surround pair its channel belongs to (6.4.1). A frame whose header states it has the channel whether or not its XCh can be
+        // read: the session and its units keep their channels, and what is lost is told apart (isExtensionLost).
+        bool hasCenterSurround = HasSurroundPair(facts.Core.Amode)
+            && ((facts.Extension == CoreExtension.Xch && facts.XchAudio is { Channels: 1 }) || (facts.ClaimsXch && facts.Extension is CoreExtension.None or CoreExtension.Xch));
         string? extension = facts.Extension switch
         {
-            CoreExtension.Xch => "XCh",
+            CoreExtension.Xch when !hasCenterSurround => "XCh",
             CoreExtension.X96 => "X96",
             // A frame that says X96 and whose X96 cannot be read is not the whole core either.
             CoreExtension.None when facts.ClaimsX96 => "X96",
             CoreExtension.Xxch => "XXCH",
             _ => (asset.Components & Tables.ExtensionXbr) != 0 ? "XBR" : (asset.Components & Tables.ExtensionXxch) != 0 ? "XXCH" : (asset.Components & Tables.ExtensionX96) != 0 ? "X96" : null,
         };
-        return new XllCoreFacts(facts.Core.Amode, facts.IsSumDifferenceFront || facts.IsSumDifferenceSurround, facts.Core.Lff, extension, facts.Core.SampleRate);
+        return new XllCoreFacts(facts.Core.Amode, facts.IsSumDifferenceFront || facts.IsSumDifferenceSurround, facts.Core.Lff, extension, facts.Core.SampleRate, hasCenterSurround);
     }
 
     // Why the unit's lossless frame cannot be decoded, null where it can. isReadable is false where its headers say neither.
@@ -46,11 +50,13 @@ internal sealed partial class DtsAnalysis
 
     private const string UnreadableHeaders = "the lossless headers cannot be read or state values that no frame can have";
 
+    private const string UnreadableXch = "the core's XCh extension is missing or cannot be read";
+
     // A stream has one session, chosen at the first unit whose lossless headers can be read (their CRC-16 words hold). A stream without a core takes the lossless
     // session then, which decodes or says why it cannot, and the units before count as not read. A stream with a core takes the lossless session where that frame
-    // can be decoded, and the core's otherwise, also where no headers can be read in its first MaxWaitingUnits units; the core's session takes the
-    // core frames of the units passed by (DtsAnalysis.Xch), the lossless session counts them lost.
-    private void ChooseLosslessSession(UnitFacts facts, UnitLayout layout, Region region)
+    // can be decoded, and the core's otherwise, also where its first MaxWaitingUnits units give no headers that can be read or, where sets take the center surround, no
+    // XCh. The core's session takes the core frames of the units passed by (DtsAnalysis.Xch); the lossless session counts them lost.
+    private void ChooseLosslessSession(UnitFacts facts, byte[]? packed, UnitLayout layout, Region region)
     {
         DtsStream stream = _current!;
         AssetFacts? asset = LosslessAsset(facts);
@@ -70,13 +76,17 @@ internal sealed partial class DtsAnalysis
                 return;
             }
 
-            if (!isReadable && stream.Passed.Count < MaxWaitingUnits)
+            // Only sets that take the center surround need XCh's frames.
+            bool isCoreRead = true;
+            bool lacksXch = asset is not null && XllSupport.UsesCenter(core, asset.XllSets) && !CanReadXch(facts, packed, out isCoreRead);
+            if ((!isReadable || lacksXch) && stream.Passed.Count < MaxWaitingUnits)
             {
-                Pass();
+                Pass(isReadable, !isCoreRead);
                 return;
             }
 
-            stream.LosslessRefusal = reason;
+            // Where XCh is still not there after the wait, the core's decoder takes the stream.
+            stream.LosslessRefusal = reason ?? (lacksXch ? UnreadableXch : null);
             if (stream.LosslessRefusal is null)
             {
                 Start(XllFeed.Decoding(_context, StreamNode(region, layout), asset!.XllSets, asset.SpeakerMask, XllSupport.CoreShape(core, asset.XllSets)));
@@ -87,7 +97,7 @@ internal sealed partial class DtsAnalysis
 
         if (!isReadable)
         {
-            Pass();
+            Pass(false, false);
             return;
         }
 
@@ -95,11 +105,22 @@ internal sealed partial class DtsAnalysis
             ? XllFeed.Decoding(_context, StreamNode(region, layout), asset!.XllSets, asset.SpeakerMask, null)
             : XllFeed.Refused(_context, StreamNode(region, layout), asset!.XllSets.Sum(s => s.Channels), reason));
 
-        void Pass()
+        // A unit whose core frame cannot be read is lost for that, as in a running session, which its subframes' finding says, and is counted under no reason here.
+        void Pass(bool lacksXchAlone, bool isCoreLost)
         {
             stream.UnreadUnits++;
             stream.UnreadFacts = facts;
-            if (!layout.IsCut && !layout.IsTruncated)
+            if (layout.IsCut || layout.IsTruncated || (lacksXchAlone && isCoreLost))
+            {
+                return;
+            }
+
+            if (lacksXchAlone)
+            {
+                stream.LackingXchOffset = stream.LackingXchWhole == 0 ? layout.Offset : stream.LackingXchOffset;
+                stream.LackingXchWhole++;
+            }
+            else
             {
                 stream.UnreadOffset = stream.UnreadWhole == 0 ? layout.Offset : stream.UnreadOffset;
                 stream.UnreadWhole++;
@@ -131,6 +152,11 @@ internal sealed partial class DtsAnalysis
                 stream.CountLosslessLost(UnreadableHeaders, stream.UnreadOffset, stream.UnreadWhole);
             }
 
+            if (feed.IsDecoding && stream.LackingXchWhole > 0)
+            {
+                stream.CountLosslessLost(UnreadableXch, stream.LackingXchOffset, stream.LackingXchWhole);
+            }
+
             stream.Passed.Clear();
         }
     }
@@ -143,13 +169,13 @@ internal sealed partial class DtsAnalysis
             feed.Gap();
         }
 
-        WalkSessionCore(feed, unit.Facts, unit.Packed, unit.Layout, unit.FailsContainerCheck, samples, out SampleBuffers lossless, out bool isRead);
+        WalkSessionCore(feed, unit.Facts, unit.Packed, unit.Layout, unit.FailsContainerCheck, samples, out SampleBuffers lossless, out bool isRead, out bool isExtensionLost);
         if (!isRead)
         {
             return false;
         }
 
-        feed.SetCore(lossless, null, true, unit.FailsContainerCheck);
+        feed.SetCore(lossless, null, true, unit.FailsContainerCheck, isExtensionLost);
         feed.Frame(unit.Layout.Offset, 0, samples, false, isStateOnly: true);
         return true;
     }
@@ -158,7 +184,7 @@ internal sealed partial class DtsAnalysis
         region.Node ?? _fallbackStream ?? new Node("DTS", layout.Offset, layout.Length) { Kind = NodeKind.Stream };
 
     // Walks the band data of every lossless component of the unit, into the session's planes for the one that is decoded, and hands the unit to the lossless session.
-    private void WalkLossless(UnitFacts facts, UnitLayout layout, ISource source, SampleBuffers coreLent, bool isCoreRead)
+    private void WalkLossless(UnitFacts facts, UnitLayout layout, ISource source, SampleBuffers coreLent, bool isCoreRead, bool isExtensionLost)
     {
         DtsStream? stream = _isLimited ? null : _current;
         XllFeed? feed = stream?.LosslessFeed;
@@ -168,7 +194,7 @@ internal sealed partial class DtsAnalysis
         bool failsChecksum = false;
         SampleBuffers walked = default;
         XllCoreFacts? core = played is null ? null : CoreFactsOf(facts, played);
-        string? refused = feed is { IsDecoding: true } ? NotDecodedReason(feed, played, core, samples) : null;
+        string? refused = feed is { IsDecoding: true } ? NotDecodedReason(feed, played, core, samples, isExtensionLost) : null;
         if (refused is not null && !layout.IsCut && !layout.IsTruncated)
         {
             stream!.CountLosslessLost(refused, layout.Offset);
@@ -213,25 +239,25 @@ internal sealed partial class DtsAnalysis
 
         if (feed is not null)
         {
-            Hand(feed, stream!, layout, samples, played, core, walked, coreLent, isWalked, isCoreRead, failsChecksum);
+            Hand(feed, stream!, layout, samples, played, core, walked, coreLent, isWalked, isCoreRead, isExtensionLost, failsChecksum);
         }
     }
 
     // Hands the unit to the lossless session: walked, with the core channels its lossless channels take; where only the core can be read, for the decoder's state;
     // otherwise unreadable.
-    private void Hand(XllFeed feed, DtsStream stream, UnitLayout layout, int samples, AssetFacts? played, XllCoreFacts? core, in SampleBuffers walked, in SampleBuffers coreLent, bool isWalked, bool isCoreRead, bool failsChecksum)
+    private void Hand(XllFeed feed, DtsStream stream, UnitLayout layout, int samples, AssetFacts? played, XllCoreFacts? core, in SampleBuffers walked, in SampleBuffers coreLent, bool isWalked, bool isCoreRead, bool isExtensionLost, bool failsChecksum)
     {
         bool usesCore = played is not null && XllSupport.UsesCore(played.XllSets);
         stream.Crcs.UsesCore |= usesCore;
         if (isWalked && (!usesCore || isCoreRead))
         {
             IReadOnlyList<int>? map = usesCore ? XllSupport.CoreChannels(core!.Value, played!.XllSets) : null;
-            feed.SetCore(walked, map, isCoreRead, FailsContainerCheck);
+            feed.SetCore(walked, map, isCoreRead, FailsContainerCheck, isExtensionLost);
             feed.Frame(layout.Offset, layout.Length, samples, true, failsChecksum || FailsContainerCheck);
         }
         else if (isCoreRead && !isWalked)
         {
-            feed.SetCore(coreLent, null, true, FailsContainerCheck);
+            feed.SetCore(coreLent, null, true, FailsContainerCheck, isExtensionLost);
             feed.Frame(layout.Offset, layout.Length, samples, false, isStateOnly: true);
         }
         else
@@ -241,11 +267,16 @@ internal sealed partial class DtsAnalysis
     }
 
     // Why a session that decodes cannot take this unit's lossless frame, or null. A failed band data check or invalid codes have their own findings and are not among them.
-    private static string? NotDecodedReason(XllFeed feed, AssetFacts? asset, XllCoreFacts? core, int samples)
+    private static string? NotDecodedReason(XllFeed feed, AssetFacts? asset, XllCoreFacts? core, int samples, bool isExtensionLost)
     {
         if (asset is null)
         {
             return "the unit has no lossless component in its first asset";
+        }
+
+        if (isExtensionLost && XllSupport.UsesCenter(core, asset.XllSets))
+        {
+            return UnreadableXch;
         }
 
         if (LosslessRefusal(asset, core, out _) is { } refusal)

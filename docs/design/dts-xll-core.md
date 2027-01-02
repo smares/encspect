@@ -39,7 +39,7 @@
 | AMODE 10 to 15 or user defined | "the core's channel arrangement is not decoded" | the core decoder refuses them too |
 | AMODE 3, SUMF or SUMS | "the core's channels are coded as sum and difference" | [decision 1](#decisions-of-the-lead) |
 | LFF 1 beside an LFE channel with residual flag 0 | "the core's LFE channel is decimated by 128" | FFmpeg refuses LFF 1 in its fixed-point output |
-| XCh, XXCH or X96 in the core frame, or XBR, XXCH or X96 in the substream | "the core has an extension (XCh)", with the extension's name | the parser does not read their subframes; [decision 2](#decisions-of-the-lead) |
+| XXCH or X96 in the core frame, or XBR, XXCH or X96 in the substream | "the core has an extension (XXCH)", with the extension's name | the parser does not read their subframes; XCh is decoded since its own decoder was built, [decision 2](#decisions-of-the-lead) |
 | a lossless sampling frequency other than the core's or twice it | "the lossless extension's sampling frequency is not the core's or twice it" | no filter is known |
 | a flagged channel whose speaker the core does not have | "a channel is coded against a core channel that does not exist" | FFmpeg falls back to the core |
 | an embedded downmix in a set outside the hierarchy | "a channel set outside the hierarchy carries an embedded downmix" | FFmpeg falls back to the core |
@@ -435,9 +435,10 @@ The lead followed the design's recommendation in all five questions (2026-12-31)
 1. **Sum/difference and AMODE 3 beside XLL.** FFmpeg takes the coded channels as they are, without undoing the sum and difference. That is its behavior in hand-built streams; no real file has it, and an encoder may well have meant the opposite.
    - (a) refuse; (b) follow FFmpeg.
    - **Decided: (a).** A wrong reading gives loud wrong audio under the word "lossless". A real file would settle it in minutes.
-2. **Cores with XCh (6.1).** FFmpeg decodes them beside XLL with the same arithmetic, the sixth channel included, exact in every sample. It does not undo the matrix of the center surround (PCMR's flag) there. The parser does not read XCh's subframes.
+2. **Cores with XCh (6.1).** FFmpeg decodes them beside XLL with the same arithmetic, the sixth channel included, exact in every sample. It does not undo the matrix of the center surround (PCMR's flag) there. The parser did not read XCh's subframes when this was decided.
    - (a) refuse now and add it with the XCh decoder; (b) read XCh in step 2.
    - **Decided: (a).** XCh is an item of the plan by itself, and its subframes are the core's. XXCH, XBR and X96 with data were not tried.
+   - **Built after the XCh decoder:** the integer core decodes the center surround as one more primary channel, the matrix is not undone beside the lossless part, and the real 6.1 file ("Master Audio 6.1 24bit.dts", `dts-hd-samples.json`) matches FFmpeg in every sample of its seven channels but for the frame it is cut in.
 3. **Three sets with embedded downmixes.** Most of the arithmetic is [known](#three-sets-measured-in-part-refused).
    - (a) refuse; (b) build it once the script encoder shows FFmpeg to be exact with residuals other than 0.
    - **Decided: (a)** for the first version, with (b) as a follow-up where pull request 3 finds it cheap. No real file is known.
