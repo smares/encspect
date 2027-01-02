@@ -6,8 +6,8 @@ MP4 and AAC.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_mp4_fixtures.py`.
 
-- Fixtures: 134.
-- With a manifest: 134, of which without a description: 0.
+- Fixtures: 136.
+- With a manifest: 136, of which without a description: 0.
 - Without a manifest: 0.
 
 Parent folder: [`aac`](../README.md).
@@ -20,7 +20,7 @@ Back to the [index of the folders](../../README.md).
   - Protected frames of four raw data blocks each, every block and header CRC correct: the blocks are the access units 4 to 19 of ffmpeg-mono-faststart.m4a, a tone, so each block differs from the others.
   - Alongside: [manifest](crc-blocks-audible.expected.json), [report](crc-blocks-audible.report.json), [decode golden](crc-blocks-audible.decode.json), [provenance](crc-blocks-audible.provenance.json).
 
-## Origin not recorded (133)
+## Origin not recorded (135)
 
 - [`adif.aac`](adif.aac): AAC; origin not recorded.
   - ADIF: a constant bitrate of 128000 bit/s and one program config element with a channel pair, then 20 raw data blocks.
@@ -253,6 +253,12 @@ Back to the [index of the folders](../../README.md).
 - [`main-tns-order-20.aac`](main-tns-order-20.aac): AAC; origin not recorded.
   - AAC Main (ADTS profile 0), mono: long windows with prediction and a TNS filter of order 12, 13, 20 and 31 over 30 bands: Main allows an order of 20, so the filters of 13 and 20 decode as coded and the one of 31 takes its first 20 coefficients.
   - Alongside: [manifest](main-tns-order-20.expected.json), [report](main-tns-order-20.report.json), [decode golden](main-tns-order-20.decode.json).
+- [`media-authenticity.aac`](media-authenticity.aac): AAC; origin not recorded.
+  - Four mono blocks whose fill elements carry EXT_AUTH_DATA: the start of an authentication sequence with a source URI and a list of extension types, a UUID, timestamps of the three kinds, the access unit counter, resilience tags and signatures, whole and in segments; one also an EXT_ADD_TYPES payload.
+  - Alongside: [manifest](media-authenticity.expected.json), [report](media-authenticity.report.json), [decode golden](media-authenticity.decode.json).
+- [`media-authenticity-invalid.aac`](media-authenticity-invalid.aac): AAC; origin not recorded.
+  - Four mono blocks whose EXT_AUTH_DATA breaks the syntax: a fill nibble of 1, a reserved hash and entry type, a signature for a sequence with no configuration before it, and an entry count larger than the payload holds.
+  - Alongside: [manifest](media-authenticity-invalid.expected.json), [report](media-authenticity-invalid.report.json), [decode golden](media-authenticity-invalid.decode.json).
 - [`mpeg2.aac`](mpeg2.aac): AAC; origin not recorded.
   - MPEG-2 ADTS (ID 1), whose profile 1 is LC as in MPEG-4.
   - Alongside: [manifest](mpeg2.expected.json), [report](mpeg2.report.json), [decode golden](mpeg2.decode.json).

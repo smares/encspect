@@ -152,7 +152,7 @@ public class AacBlockTests
         int compared = 0;
         // A block of channel configuration 0 takes its layout from a program config element, which a block read alone does not have.
         bool hasProgramLayout = false;
-        // A reader that keeps its uniDrcConfig() from block to block, as the report's rebuilt nodes get it from the store: the gains of a later payload need it.
+        // A reader that keeps its uniDrcConfig() or authentication configuration from block to block, as the report's rebuilt nodes get it from the store: the gains and signatures of a later payload need it.
         BlockReader? carrying = null;
         // The frames of streams past the limit are not read (see FramesPastTheStreamLimitAreNotRead): the finding names the first.
         long limit = report.Findings.FirstOrDefault(f => f.Code == "aac.streams-limited")?.Node?.Offset ?? long.MaxValue;
@@ -173,7 +173,7 @@ public class AacBlockTests
             foreach (Node block in frame.Children.Where(c => c.Name == "Raw Data Block"))
             {
                 byte[] bytes = file[(int)block.Offset..(int)block.End];
-                BlockReader reader = name.Contains("uni-drc", StringComparison.Ordinal) ? carrying ??= new BlockReader(new StreamSetup(header.Config), null) : new BlockReader(new StreamSetup(header.Config), null);
+                BlockReader reader = name.Contains("uni-drc", StringComparison.Ordinal) || name.Contains("authenticity", StringComparison.Ordinal) ? carrying ??= new BlockReader(new StreamSetup(header.Config), null) : new BlockReader(new StreamSetup(header.Config), null);
                 List<Node> read = reader
                     .Nodes(bytes, 0, bytes.Length * 8, new UnitBytes(block.Offset, bytes.Length, null), out BlockError? error);
                 if (error is null)
