@@ -93,8 +93,9 @@ public sealed class DecodeAgainTests : IDisposable
     {
         string file = _folder.Copy(Path.Combine(Fixtures.Directory, "wavpack", "external-hybrid-24-b8-correction.wv"), "pair.wv");
         string correction = _folder.Copy(Path.Combine(Fixtures.Directory, "wavpack", "external-hybrid-24-b8-correction-wvc.wvc"), "pair.wvc");
+        // The correction file has just been written, which keeps no figures out of the cache.
         File.SetLastWriteTimeUtc(file, DateTime.UtcNow.AddMinutes(-1));
-        File.SetLastWriteTimeUtc(correction, DateTime.UtcNow.AddMinutes(-1));
+        DateTime written = File.GetLastWriteTimeUtc(correction);
         using (MainViewModel model = Open(Decoded()))
         {
             await model.DecodeAgainAsync(Row(model, "pair.wv"));
@@ -109,13 +110,13 @@ public sealed class DecodeAgainTests : IDisposable
             Assert.Equal("Yes", Cell(row, "verified"));
         }
 
-        File.SetLastWriteTimeUtc(correction, DateTime.UtcNow);
+        File.SetLastWriteTimeUtc(correction, DateTime.UtcNow.AddMinutes(-2));
         using (MainViewModel changed = Open(Decoded()))
         {
             Assert.Null(Cell(Row(changed, "pair.wv"), "verified"));
         }
 
-        File.SetLastWriteTimeUtc(correction, DateTime.UtcNow.AddMinutes(-1));
+        File.SetLastWriteTimeUtc(correction, written);
         File.SetLastWriteTimeUtc(file, DateTime.UtcNow);
         using MainViewModel touched = Open(Decoded());
         Assert.Null(Cell(Row(touched, "pair.wv"), "verified"));
