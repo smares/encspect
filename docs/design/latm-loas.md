@@ -100,10 +100,11 @@ An AudioMuxElement starts with one bit, so payloads start anywhere in a byte. In
 | `aac-dec` of fdk-aac v3.0.0 | decodes LC, HE-AAC, HE-AAC v2, LD, ELD, Extended HE-AAC and both captures |
 | `xaacdec` of libxaac | decodes LC, HE-AAC v2, Extended HE-AAC and the HE-AAC capture; stops early on ELD and at the 5.1 change |
 | FFmpeg 8.0.1 | decodes LC, HE-AAC, HE-AAC v2 and both captures; not LD, ELD or Extended HE-AAC |
+| Microsoft's Media Foundation AAC decoder | not run yet. Its page documents payload type 3 from Windows 8 on: AudioSyncStream only, one program, one layer, LC, HE-AAC and HE-AAC v2, at most 6 channels and 48 kHz |
 | MediaInfo 26.01 | names object type, rate, channels and, for SBR, the frame count |
 | faad2 | reads none |
 
-- **Recommendation:** `aac-dec` as the second decoder, FFmpeg in the routine cross-check. The captures are a local check through FFmpeg's stream copy, never a fixture.
+- **Recommendation:** `aac-dec` as the second decoder, FFmpeg in the routine cross-check. Microsoft's decoder joins as the third, in the Windows job of `official-decode.yml`, which feeds the same decoder from MP4 and ADTS today. The [page](https://learn.microsoft.com/en-us/windows/win32/medfound/aac-decoder) also lists LATM transport streams as not supported, so the first run settles it. The captures are a local check through FFmpeg's stream copy, never a fixture.
 
 ## Steps
 
@@ -118,6 +119,7 @@ Each is one pull request with its fixtures, goldens, descriptions, article and d
 
 Steps 1 to 3 run in order. An article on LATM and LOAS comes with step 2.
 
-## Question for the user
+## Recordings
 
-- **Recordings:** is there a DVB recording of your own with AAC in LATM, for the private repository? The two captures at hand are short (222 and 289 frames) and neither starts mid-frame. The work doesn't wait for it.
+- **No broadcast recording is at hand** beyond the two captures (the user, 2027-01-02). They are short (222 and 289 frames), and neither starts mid-frame, so the hand-built files cover that case.
+- **A LOAS file of AAC ELD with 5.1 channels** (7,477 frames, 48 kHz, 64 kbit/s) is in the private repository. It states no license, so it is a local check only: `aac-dec` decodes it to its end.
