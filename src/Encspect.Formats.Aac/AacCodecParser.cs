@@ -519,6 +519,12 @@ public sealed class AacCodecParser : ICodecParser
             int index = Units.Count;
             IReadOnlyList<ByteRange> ranges = packet.FileRanges();
             byte flags = 0;
+            int sourceLength = (int)ranges.Sum(r => r.Length);
+            if (packet.BitShift != 0 && sourceLength == packet.Length)
+            {
+                flags |= EndsEarly;
+            }
+
             if (ranges.Count > 1)
             {
                 Splits[index] = ranges;
@@ -580,12 +586,6 @@ public sealed class AacCodecParser : ICodecParser
                         CheckSyncSample(packet, ranges, tag);
                         CheckPreRollGroup(packet, ranges, tag);
                     }
-                }
-
-                int sourceLength = (int)ranges.Sum(r => r.Length);
-                if (packet.BitShift != 0 && sourceLength == packet.Length)
-                {
-                    flags |= EndsEarly;
                 }
 
                 var where = new UnitBytes(packet.FileStart, packet.Length, ranges.Count > 1 ? ranges : null, packet.BitShift, sourceLength);
