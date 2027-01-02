@@ -272,14 +272,32 @@ public sealed class DecodeListedTests : IDisposable
     [AvaloniaFact]
     public void Analyses_and_decodings_together_are_never_more_than_four()
     {
-        foreach (string folder in (string[])["x", "y"])
+        string[] folders = ["x", "y"];
+        foreach (string folder in folders)
         {
             for (int i = 0; i < 4; i++)
             {
                 _folder.Copy(Flac, Path.Combine(folder, $"a{i}.flac"));
             }
+        }
 
-            // Many more than are let through before the audio files have had their turn.
+        // Which listed file is analyzed first is open. The audio files are therefore analyzed and cached before the held files are there: in the run
+        // below their rows come from the cache and wait for no slot.
+        var gate = new Gate();
+        var analyzer = new GateParser(gate).Analyzer();
+        using var cache = new SummaryCache(_folder["cache.bin"], "test");
+        using (var earlier = new MainViewModel(analyzer, _ui.Post, parallelism: 4, roots: [], cache: cache))
+        {
+            foreach (string folder in folders)
+            {
+                earlier.Open(FileSource.ForFolder(_folder[folder]));
+                _ui.Until(() => !earlier.IsRunning);
+            }
+        }
+
+        foreach (string folder in folders)
+        {
+            // More than are let through before a decoding has had its turn.
             for (int i = 0; i < 60; i++)
             {
                 _folder.Write(Path.Combine(folder, $"w{i:00}.bin"), GateParser.File);
@@ -289,33 +307,18 @@ public sealed class DecodeListedTests : IDisposable
         // A held file holds its thread: with enough of them, whatever may run does, so a fifth would show.
         ThreadPool.GetMinThreads(out int workers, out int ports);
         ThreadPool.SetMinThreads(32, ports);
-        var gate = new Gate();
-        var model = new MainViewModel(new GateParser(gate).Analyzer(), _ui.Post, parallelism: 4, roots: []);
+        var model = new MainViewModel(analyzer, _ui.Post, parallelism: 4, roots: [], cache: cache);
         model.DecodeFile = (_, token) =>
         {
             gate.Pass(isDecoding: true, token);
             return new MainViewModel.DecodeResult(null, "Changed while it was read");
         };
 
-        foreach (string folder in (string[])["x", "y"])
+        foreach (string folder in folders)
         {
             model.Open(FileSource.ForFolder(_folder[folder]));
             FileRow[] Audio() => [.. model.Rows.Where(r => r.Name.EndsWith(".flac", StringComparison.Ordinal))];
-            _ui.Until(() =>
-            {
-                if (Audio() is { Length: 4 } rows && rows.All(r => r.State == FileState.Analyzed) && gate.Running(isDecoding: false) == 4)
-                {
-                    return true;
-                }
-
-                // Once four are held, lets one through, until the audio files have had their turn.
-                if (gate.Running(isDecoding: true) + gate.Running(isDecoding: false) == 4)
-                {
-                    gate.ReleaseOne(analysisFirst: false);
-                }
-
-                return false;
-            });
+            _ui.Until(() => Audio() is { Length: 4 } rows && rows.All(r => r.State == FileState.Analyzed) && gate.Running(isDecoding: false) == 4);
 
             foreach (FileRow row in Audio())
             {
