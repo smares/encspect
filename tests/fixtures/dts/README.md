@@ -573,7 +573,7 @@ Back to the [index of the folders](../README.md).
   - Alongside: [manifest](xbr-x96-above-32.expected.json), [report](xbr-x96-above-32.report.json), [decode golden](xbr-x96-above-32.decode.json).
 - [`xbr-x96-substream-above-32.dts`](xbr-x96-substream-above-32.dts): DTS; origin not recorded.
   - Four units of xbr-tones' cores with X96 in the substream and XBR whose channels state 40 active subbands: XBR is not read, and the report says why.
-  - Alongside: [manifest](xbr-x96-substream-above-32.expected.json).
+  - Alongside: [manifest](xbr-x96-substream-above-32.expected.json), [report](xbr-x96-substream-above-32.report.json), [decode golden](xbr-x96-substream-above-32.decode.json).
 - [`xbr-xch-stereo.dts`](xbr-xch-stereo.dts): DTS; origin not recorded.
   - Four units of a 2/0 core frame with XCh and XBR whose second channel set is for XCh's channel: XCh is not decoded without a surround pair, and that set is read and not added.
   - Alongside: [manifest](xbr-xch-stereo.expected.json), [report](xbr-xch-stereo.report.json), [decode golden](xbr-xch-stereo.decode.json).
