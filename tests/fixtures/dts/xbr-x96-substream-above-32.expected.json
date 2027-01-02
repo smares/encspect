@@ -1,0 +1,54 @@
+{
+ "description": "Four units of xbr-tones' cores with X96 in the substream and XBR whose channels state 40 active subbands: XBR is not read, and the report says why.",
+ "length": 1960,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   490
+  ],
+  [
+   490,
+   490
+  ],
+  [
+   980,
+   490
+  ],
+  [
+   1470,
+   490
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS-HD High Resolution Audio",
+   "sample_rate": 48000,
+   "channels": 6,
+   "channel_mode": "3/2",
+   "channel_layout": [
+    "front center",
+    "front left",
+    "front right",
+    "back left",
+    "back right",
+    "LFE"
+   ],
+   "samples": 4096,
+   "is_vbr": false
+  }
+ ],
+ "fields": {},
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": false,
+  "decode": false,
+  "libdca": false,
+  "skip": {
+   "ffprobe": "XBR above subband 32 has no other decoder, and its X96 is a stub.",
+   "decode": "XBR above subband 32 has no other decoder, and its X96 is a stub.",
+   "libdca": "XBR above subband 32 has no other decoder, and its X96 is a stub."
+  }
+ }
+}

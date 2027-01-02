@@ -128,6 +128,9 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
 
     public long UnreadOffset { get; set; }
 
+    // Where the stream's first unit lies.
+    public long FirstOffset { get; private set; } = -1;
+
     // Those of a stream with a core, at most the units it waits, for a core session that takes them over.
     public List<PassedUnit> Passed { get; } = [];
 
@@ -241,6 +244,11 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
     {
         // A unit the data or the container cuts counts in the samples and the lost samples only, not in the unit count, the sizes or the bitrates.
         bool isCut = layout.IsCut || layout.IsTruncated;
+        if (FirstOffset < 0)
+        {
+            FirstOffset = offset;
+        }
+
         (bool hasAssetDrc, bool hasAssetRevision2, int assetRange) = facts.AssetDrc();
         if (isCut)
         {

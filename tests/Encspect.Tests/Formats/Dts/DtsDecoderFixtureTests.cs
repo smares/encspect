@@ -51,6 +51,7 @@ public class DtsDecoderFixtureTests
         "dts/xbr-lost-frame.dts",
         "dts/xbr-x96.dts",
         "dts/xbr-x96-above-32.dts",
+        "dts/xbr-x96-substream-above-32.dts",
         "dts/xbr-joint-sum-difference.dts",
         "dts/xbr-xch-stereo.dts",
         "dts/xbr-ends.dts",
@@ -334,6 +335,28 @@ public class DtsDecoderFixtureTests
         StreamMeasurements m = Assert.IsType<StreamMeasurements>(info.Measurements);
         Assert.Equal((1024, 1), ((int)m.LostSamples, (int)m.Gaps));
         Assert.Equal(info.Samples, m.Samples + m.WithheldSamples + m.LostSamples);
+    }
+
+    // XBR of more than 32 active subbands beside X96 in the substream is not read, which is no fault of the data: the core is decoded and measured, and the report says why.
+    [Fact]
+    public void XbrAboveSubband32BesideX96InTheSubstreamIsSaidSoAndTheCoreMeasured()
+    {
+        using FileStream stream = File.OpenRead(Path.Combine(Fixtures.FixtureDirectory, "dts/xbr-x96-substream-above-32.dts"));
+        var options = new AnalysisOptions { Decoding = new DecodeOptions { Measure = new MeasureOptions() } };
+        Report report = Analyzer.CreateDefault().Analyze("above.dts", stream, options);
+
+        Assert.Contains("more than 32 active subbands", Assert.Single(report.Findings, f => f.Code == "dts.xbr-not-decoded").Message, StringComparison.Ordinal);
+        StreamInfo info = Assert.Single(report.Streams);
+        StreamMeasurements m = Assert.IsType<StreamMeasurements>(info.Measurements);
+        Assert.Equal((0L, 0L), ((long)m.WithheldSamples, (long)m.LostSamples));
+    }
+
+    // The session may start after the stream's first frame: a broken XCh there still says that the frame's samples are not read, since the session takes XCh out of the pair.
+    [Fact]
+    public void ABrokenXchInTheFirstFrameSaysThatItsSamplesAreNotRead()
+    {
+        (Report report, _) = Decode("dts/xch-unreadable-start.dts");
+        Assert.EndsWith("The frame's samples are not read. First in the frame at 0x0 (2 times).", Assert.Single(report.Findings, f => f.Message.StartsWith("A subframe", StringComparison.Ordinal)).Message, StringComparison.Ordinal);
     }
 
     // Beside X96 in the core frame XBR is not added: the samples are those of the core and X96, and the report says so.
