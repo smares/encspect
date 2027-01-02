@@ -1,0 +1,82 @@
+{
+ "description": "Eight core frames with XXCH, of which the second to sixth cannot be used: a scale code of 10 and one of 62, a coefficient code of 62, a downmix into a position nothing feeds and a channel set header that fails its CRC-16.",
+ "length": 30796,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   3860
+  ],
+  [
+   3860,
+   3580
+  ],
+  [
+   7440,
+   3828
+  ],
+  [
+   11268,
+   3952
+  ],
+  [
+   15220,
+   3656
+  ],
+  [
+   18876,
+   3992
+  ],
+  [
+   22868,
+   3992
+  ],
+  [
+   26860,
+   3936
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS-ES",
+   "sample_rate": 48000,
+   "channels": 8,
+   "channel_mode": "3/2",
+   "channel_layout": [
+    "front center",
+    "front left",
+    "front right",
+    "side left",
+    "side right",
+    "back left",
+    "back right",
+    "LFE"
+   ],
+   "samples": 8192,
+   "is_vbr": true,
+   "lost_samples": 5120
+  }
+ ],
+ "fields": {},
+ "findings": [
+  [
+   "dts.reserved-value",
+   "D.11"
+  ],
+  [
+   "dts.crc-mismatch",
+   "channel set 1"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": false,
+  "decode": false,
+  "libdca": false,
+  "skip": {
+   "ffprobe": "ffmpeg and libdca treat a damaged XXCH extension differently.",
+   "decode": "ffmpeg and libdca treat a damaged XXCH extension differently.",
+   "libdca": "ffmpeg and libdca treat a damaged XXCH extension differently."
+  }
+ }
+}

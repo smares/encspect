@@ -4143,6 +4143,40 @@
             "values": [
               429
             ]
+          },
+          {
+            "name": "Core Data Size",
+            "unit": "bytes",
+            "axis": "frameOffset",
+            "concept": "bitDistribution",
+            "quantity": "Core Data Size",
+            "x": [
+              0,
+              572,
+              1144
+            ],
+            "values": [
+              512,
+              512,
+              512
+            ]
+          },
+          {
+            "name": "XBR Data Size",
+            "unit": "bytes",
+            "axis": "frameOffset",
+            "concept": "bitDistribution",
+            "quantity": "XBR Data Size",
+            "x": [
+              0,
+              572,
+              1144
+            ],
+            "values": [
+              32,
+              32,
+              32
+            ]
           }
         ],
         "categorySeries": [

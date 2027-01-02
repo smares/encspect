@@ -41,7 +41,12 @@
   }
  ],
  "fields": {},
- "findings": [],
+ "findings": [
+  [
+   "dts.subframe-sync",
+   "XXCH subframe 1"
+  ]
+ ],
  "crosscheck": {
   "ffprobe": false,
   "decode": false,

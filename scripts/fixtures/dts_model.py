@@ -438,6 +438,79 @@ def xxch(chsets=((1, 0x40),), core_mask=0x3F, mask_bits=16, crc_chset=False, bad
     return out + bytes(-len(out) % 4)
 
 
+def xxch_coded(sets, core_mask=0x3F, mask_bits=16, core_subs=(), ssc=None, p=None, crc_chset=True, pad=0):
+    """XXCH (6.5) whose channel sets have content. Each set is a dict of the speaker mask, the channels' subbands, vqsub and joinx (a source counts from 1 over the core's channels
+    and the sets before), the downmix (None, or a dict of embedded, the scale code and, for each channel, a dict of the speaker bit to the 7-bit coefficient) and either "values"
+    (dts_coded.write_values) or "coded" (dts_coded.write_subframes, with "channel" overriding the audio header's per channel fields). core_subs are the core channels' active subbands."""
+    p = p or defaults()
+    ssc = ssc or p["ssc"]
+    below = list(core_subs)
+    bodies = []
+    for spec in sets:
+        count = len(spec["subs"])
+        h = dict(p, subs=spec["subs"], vqsub=spec["vqsub"], joinx=spec.get("joinx", [0] * count), thuff=[0] * count, shuff=[6] * count, bhuff=[5] * count,
+                 sel=[[1, 3, 3, 3, 3, 7, 7, 7, 7, 7] for _ in range(count)], adj={}, cpf=0)
+        h.update(spec.get("channel", {}))
+        head = Bits()
+        head.put(0, 7)  # header size, filled in below
+        head.put(count - 1, 3)
+        head.put(spec["mask"] >> 6, mask_bits - 6)
+        downmix = spec.get("downmix")
+        head.put(0 if downmix is None else 1, 1)
+        if downmix is not None:
+            head.put(downmix.get("embedded", 1), 1)
+            head.put(downmix["scale"], 6)
+            maps = [sum(1 << bit for bit in row) for row in downmix["coefficients"]]
+            for value in maps:
+                head.put(value, mask_bits)
+            for row in downmix["coefficients"]:
+                for bit in sorted(row):
+                    head.put(row[bit], 7)
+        for name, width in (("subs", 5), ("vqsub", 5), ("joinx", 3), ("thuff", 2), ("shuff", 3), ("bhuff", 3)):
+            for value in h[name]:
+                head.put(value, width)
+        for n in range(10):
+            for ch in range(count):
+                head.put(h["sel"][ch][n], SEL_BITS[n])
+        for n in range(10):
+            for ch in range(count):
+                if h["sel"][ch][n] < ADJ_GROUP[n]:
+                    head.put(h["adj"].get((ch, n), 0), 2)
+        head.align()
+        raw = bytearray(head.bytes() + (b"\0\0" if crc_chset else b""))
+        raw[0] = (raw[0] & 0x01) | ((len(raw) - 1) << 1)
+        if crc_chset:
+            raw[-2:] = crc16(bytes(raw[:-2])).to_bytes(2, "big")
+            if spec.get("bad_crc"):
+                raw[-1] ^= 0xFF
+        subs, vqsub = [s + 2 for s in h["subs"]], [v + 1 for v in h["vqsub"]]
+        data = Bits()
+        flags = dict(p, dynf=0, lff=0)
+        if "values" in spec:
+            dts_coded.write_values(data, flags, count, subs, vqsub, h["joinx"], h["bhuff"], h["shuff"], h["thuff"], h["sel"], spec["values"], below + subs)
+        else:
+            coded = spec["coded"]
+            dts_coded.write_subframes(data, dict(flags, **coded), count, subs, vqsub, h["joinx"], h["bhuff"], h["shuff"], h["thuff"], h["sel"], ssc, coded.get("seed", 1), below + subs)
+        bodies.append(bytes(raw) + data.align().bytes() + bytes(pad))
+        below += subs
+    head = Bits()
+    head.put(SYNC_XXCH, 32)
+    head.put(0, 6)  # header size, filled in below
+    head.put(1 if crc_chset else 0, 1)
+    head.put(mask_bits - 1, 5)
+    head.put(len(sets) - 1, 2)
+    for body in bodies:
+        head.put(len(body) - 1, 14)
+    head.put(core_mask, mask_bits)
+    head.align()
+    raw = bytearray(head.bytes() + b"\0\0")
+    size = len(raw)
+    raw[4] = (raw[4] & 0x03) | ((size - 1) << 2)
+    raw[-2:] = crc16(bytes(raw[4:-2])).to_bytes(2, "big")
+    out = bytes(raw) + b"".join(bodies)
+    return out + bytes(-len(out) % 4)
+
+
 def xxch_overrun(size=12, sets=4, mask_bits=32):
     """An XXCH extension (6.5.2) of size bytes whose header CRC-16 holds but whose fields (the number of channel sets and the speaker
     mask) need more bits than the extension has, so the frame ends inside its header."""
@@ -829,6 +902,31 @@ def xbr_component(size, sets=1, channels=(2,), bad_crc=False, bad_sync=False):
         raw[-1] ^= 0xFF
     assert len(raw) <= size
     return bytes(raw) + bytes(size - len(raw))
+
+
+def xbr_coded(sets, tmode_used=1, bad_crc=False, bad_sync=False):
+    """XBR (6.3) with content: the frame header with the sub-headers of the channel sets, then each set's data padded to 4 bytes. A set is (active subbands per channel, the
+    data bytes dts_coded.write_xbr_set wrote)."""
+    padded = [data + bytes(-len(data) % 4) for _, data in sets]
+    bits = Bits()
+    bits.put(0 if bad_sync else SYNC_XBR, 32)
+    bits.put(0, 6)  # nHeaderSizeXBR - 1
+    bits.put(len(sets) - 1, 2)
+    for data in padded:
+        bits.put(len(data) - 1, 14)
+    bits.put(tmode_used, 1)
+    for bands, _ in sets:
+        width = max(5, max(b - 1 for b in bands).bit_length())
+        bits.put(len(bands) - 1, 3)
+        bits.put(width - 5, 2)
+        for count in bands:
+            bits.put(count - 1, width)
+    raw = finish_header(bits, 4)
+    raw[4] = (raw[4] & 0x03) | ((len(raw) - 1) << 2)
+    raw[-2:] = crc16(bytes(raw[4:-2])).to_bytes(2, "big")
+    if bad_crc:
+        raw[-1] ^= 0xFF
+    return bytes(raw) + b"".join(padded)
 
 
 def x96_component(size, sets=1, channels=(6,), bad_sync=False):

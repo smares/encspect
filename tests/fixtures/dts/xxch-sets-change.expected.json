@@ -1,0 +1,73 @@
+{
+ "description": "Core frames with XXCH that has two channel sets in the third and sixth frames, which are gaps.",
+ "length": 30880,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   3860
+  ],
+  [
+   3860,
+   3580
+  ],
+  [
+   7440,
+   3932
+  ],
+  [
+   11372,
+   3952
+  ],
+  [
+   15324,
+   3656
+  ],
+  [
+   18980,
+   3972
+  ],
+  [
+   22952,
+   3992
+  ],
+  [
+   26944,
+   3936
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS-ES",
+   "sample_rate": 48000,
+   "channels": 8,
+   "channel_mode": "3/2",
+   "channel_layout": [
+    "front center",
+    "front left",
+    "front right",
+    "side left",
+    "side right",
+    "back left",
+    "back right",
+    "LFE"
+   ],
+   "samples": 8192,
+   "is_vbr": true,
+   "lost_samples": 2048
+  }
+ ],
+ "fields": {},
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": false,
+  "decode": false,
+  "libdca": false,
+  "skip": {
+   "ffprobe": "ffmpeg and libdca treat a damaged XXCH extension differently.",
+   "decode": "ffmpeg and libdca treat a damaged XXCH extension differently.",
+   "libdca": "ffmpeg and libdca treat a damaged XXCH extension differently."
+  }
+ }
+}

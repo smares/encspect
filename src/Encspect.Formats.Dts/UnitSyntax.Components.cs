@@ -126,6 +126,19 @@ internal sealed partial class UnitSyntax
         _pos = startBit;
         int depth = _tree?.Depth ?? 0;
         bool isCore = bit == Tables.ComponentCore;
+        switch (bit)
+        {
+            case Tables.ComponentXbr:
+                asset.XbrSize = end - at;
+                break;
+            case Tables.ComponentX96:
+                asset.X96Size = end - at;
+                break;
+            case Tables.ComponentXxch:
+                asset.XxchSize = end - at;
+                break;
+        }
+
         EnsureBytes(at, Math.Min(end - at, 512));
         if (!isCore)
         {
@@ -149,7 +162,7 @@ internal sealed partial class UnitSyntax
                     switch (bit)
                     {
                         case Tables.ComponentXbr:
-                            ReadXbr(at, endBit);
+                            ReadXbr(at, endBit, asset);
                             break;
                         case Tables.ComponentXxch:
                             ReadXxch(new FoundExtension(CoreExtension.Xxch, at, false), endBit, false);
@@ -267,34 +280,41 @@ internal sealed partial class UnitSyntax
     }
 
     // 6.3.5 Table 6-12 and 6.3.6 Table 6-13: the XBR frame header with its CRC and its channel sets' sub-headers.
-    private void ReadXbr(int at, int endBit)
+    private void ReadXbr(int at, int endBit, AssetFacts asset)
     {
         int headerSize = HeaderSize(6, Explain.XbrHeaderSize, Topics.ExtensionSubstream);
         int sets = Num("Channel Sets", 2, Explain.XbrSets, Topics.ExtensionSubstream, "channel sets", 1) + 1;
         _tree?.Open("Channel Set Sizes", _pos, Explain.XbrSetSizes, Topics.ExtensionSubstream);
+        var sizes = new int[sets];
         for (int i = 0; i < sets; i++)
         {
-            Num($"Channel Set {i + 1}", 14, Explain.XbrSetSizes, Topics.ExtensionSubstream, "bytes", 1);
+            sizes[i] = Num($"Channel Set {i + 1}", 14, Explain.XbrSetSizes, Topics.ExtensionSubstream, "bytes", 1) + 1;
         }
 
         _tree?.Close(Here);
-        Flag("UsesTransientModes", Explain.XbrTmode, Topics.ExtensionSubstream);
+        bool usesTransientModes = Flag("UsesTransientModes", Explain.XbrTmode, Topics.ExtensionSubstream);
+        var activeSubbands = new int[sets][];
         for (int i = 0; i < sets; i++)
         {
             _tree?.Open($"Channel Set {i + 1} Sub-Header", _pos, Explain.XbrSubHeader, Topics.ExtensionSubstream);
             int channels = Num("Channels", 3, Explain.XbrChannels, Topics.ExtensionSubstream, "channels", 1) + 1;
             int bits = Num("Active Subband Bits", 2, Explain.XbrBits, v => NodeValue.Integer(v + 5, "bits"), Topics.ExtensionSubstream) + 5;
             _tree?.Open("Active Subbands", _pos, Explain.XbrBands, Topics.ExtensionSubstream);
+            activeSubbands[i] = new int[channels];
             for (int channel = 0; channel < channels; channel++)
             {
-                Num($"Channel {channel + 1}", bits, Explain.XbrBands, Topics.ExtensionSubstream, "subbands", 1);
+                activeSubbands[i][channel] = Num($"Channel {channel + 1}", bits, Explain.XbrBands, Topics.ExtensionSubstream, "subbands", 1) + 1;
             }
 
             _tree?.Close(Here);
             _tree?.Close(Here);
         }
 
-        ReadHeaderCrc(at, headerSize, "XBR", Explain.XbrCrc, "The XBR frame header's CRC-16 (6.3.5) fails");
+        // A header that fails its CRC-16 says nothing about where the data is.
+        if (ReadHeaderCrc(at, headerSize, "XBR", Explain.XbrCrc, "The XBR frame header's CRC-16 (6.3.5) fails"))
+        {
+            asset.Xbr = new XbrPlan(at + headerSize, endBit / 8, usesTransientModes, sizes, activeSubbands);
+        }
 
         AddCoreData(_pos, endBit, "Channel Set Data", Explain.XbrData);
     }

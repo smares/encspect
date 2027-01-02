@@ -1,6 +1,6 @@
 # DTS extension decoders: X96, XBR and XXCH
 
-Status: [decided](#decisions-of-the-lead) by the lead, 2027-01-01. Step 1, X96 in the core frame, is built.
+Status: [decided](#decisions-of-the-lead) by the lead, 2027-01-01. Steps 1 (X96 in the core frame), 2 (XBR) and 3 (XXCH in the core frame, one channel set) are built.
 
 - **Scope:** decoding of the three remaining extensions of a DTS core: X96 (DTS 96/24), XBR (DTS-HD High Resolution) and XXCH (more than 6.1 channels).
 - **Not in scope:** LBR (a codec of its own, a later design) and DTS:X (no specification).
@@ -100,10 +100,10 @@ In the two real files, of the samples in the upper 32 subbands:
 | Which channels the sets belong to | in order: the core's channels, then XCh's or XXCH's | both real files (sets of 5 and 1 channels) |
 | Against prediction | added after it, never part of its history | real files that use prediction |
 | Against joint intensity and sum/difference | after the copy, before sum/difference | hand-made streams |
-| The rounding with the undefined SUBBSAMPLS_QRES | not applied | FFmpeg rounds the residual to whole subband units: 1.5e-7 RMS, far below the bound of 4 LSB |
+| The rounding with the undefined SUBBSAMPLS_QRES | not applied | FFmpeg rounds the residual to whole subband units: 1.5e-7 RMS, far below the bound of 4 LSB. A trial for core and XBR together is [planned](../plan.md): the dcadec-samples references are a little closer with whole units |
 | Transient modes | as in the text | hand-made streams over a real core with 353 transients |
 
-- **Agreement:** 1e-7 to 4e-7 RMS on the real files. `Hi-Res_6.1_24bit.dts` is nearly silent and its residual stays far below one LSB; `Hi-Res_5.1_24bit.dts` carries the weight of the check.
+- **Agreement:** 1e-7 to 4e-7 RMS on the real files. In `Hi-Res_6.1_24bit.dts` the residual is small (the core alone differs from FFmpeg by a few LSB of 16 bits at most in the first 3 MB), in `Hi-Res_5.1_24bit.dts` it is larger. The reference files of the public-domain dcadec-samples set with XBR, whose maker is not stated, are within 4.4 LSB of 24 bits RMS.
 - **More than 32 subbands:** the text allows XBR above subband 32 with X96. FFmpeg refuses it, so that case has no second decoder.
 
 ### What is added
@@ -132,7 +132,8 @@ In the two real files, of the samples in the upper 32 subbands:
 | Coefficients that are present and not embedded | nothing is undone | hand-made stream |
 
 - **The real file:** scale and coefficient are both code 55 (-3 dB), and the sixth channel is mixed into the left surround channel alone. This is the file's own statement, and FFmpeg follows it.
-- **Still open**, with no real file: several sets (the text implies undoing them from the last to the first), joint intensity across sets, LFE2, and core masks that replace the surround pair with side channels. Hand-made streams against FFmpeg settle them in the pull request. What FFmpeg refuses there stays undecoded, with a finding.
+- **As built:** one channel set is decoded. Several sets and joint intensity coding within XXCH are not: FFmpeg refuses the first and reads the second otherwise than the text, so neither has a second decoder (`dts.xxch-not-decoded`). The dcadec-samples set has XXCH in the substream only, which is step 4; one of its files with the component moved into the core frame agrees with its references, which is the step's check against files not made here. A set mask with a reserved bit, a core mask that contradicts the core and a set that names a core position refuse the stream's XXCH; a frame that the stream's session cannot add is a gap.
+- **Still open**, with no real file: several sets (the text implies undoing them from the last to the first) and joint intensity across sets, which stay undecoded. A core mask with side channels in place of the surround pair agrees with FFmpeg. LFE2, and side channels added to a core that has the surround pair: FFmpeg undoes the downmix and outputs only the core's channels, and the analyzer outputs the added ones too.
 
 ### What is added
 
@@ -150,7 +151,8 @@ In the two real files, of the samples in the upper 32 subbands:
 | X96 or XXCH in the substream | none; real streams moved there decode to the same PCM in FFmpeg, bit for bit | step 4 |
 | X96 with XBR, both in the substream | none; hand-made stream agrees with FFmpeg | step 4 |
 | X96 and XXCH or XCh in one stream | none; FFmpeg decodes it with both in the substream | step 4 |
-| X96 in the core frame, XBR or XXCH in the substream | none; FFmpeg leaves the substream's extension out | not decoded beyond X96 |
+| X96 in the core frame, XBR in the substream | none; FFmpeg 8.0.1 adds it (a hand-made stream) | not decoded beyond X96 yet; after step 3 |
+| X96 in the core frame, XXCH in the substream | none; FFmpeg leaves the substream's extension out | not decoded beyond X96 |
 
 - **Sum/difference coding beside XCh or XXCH:** FFmpeg does not undo it there, and does in the same core without the extension. The text makes no such exception, so Encspect undoes it. No real file at hand sets SUMF or SUMS.
 
@@ -200,7 +202,7 @@ Each row joins the survey of [coding-graphs.md](coding-graphs.md#dts-and-dts-hd)
 | "Noise-Substituted Subbands" | X96 subbands with bit allocation 0 and a scale factor above 0, the share per frame | 1 |
 | "Stereo Coding" of the extension | JOINX96, and JOINX of XXCH's sets | 1, 3 |
 | "Subframes with Block Switching" | transient modes of XXCH's channels (X96 has none, XBR uses the core's) | 3 |
-| Bytes by component | core, X96, XBR and XXCH bytes per frame | 2 |
+| Bytes by component | core, XCh, X96, XBR and XXCH bytes per frame, one series each ("Core Data Size", ...) | 3, built |
 
 ## Work and memory
 
@@ -222,7 +224,7 @@ Each row joins the survey of [coding-graphs.md](coding-graphs.md#dts-and-dts-hd)
 - **FFmpeg as a program** covers all three. On the real files, which are downloaded and never committed, the bounds are the core's (RMS 2^-15/√12, largest 2^-14), except where noise is generated.
 - **X96's noise** has no equal in FFmpeg, whose generator is not specified anywhere. Two checks replace the comparison: fixtures without noise subbands, held to the core's bounds; and on the real files the subbands without noise after a projection on the 64-band bank, with the noise's level compared as a level.
 - **libdca** reads none of the three. **oxideav-dts** is used for the core and XCh only. So FFmpeg is the only second decoder.
-- **No second decoder at all:** XBR above subband 32, XBR or XXCH of the substream beside X96 in the core frame, the LFE filter of Table 6-11, and sum/difference coding beside XCh or XXCH. They are held by the Python model, which computes independently from the text, and the docs say so.
+- **No second decoder at all:** XBR above subband 32, XBR or XXCH of the substream beside X96 in the core frame, the LFE filter of Table 6-11, sum/difference coding beside XCh or XXCH, and the output of LFE2 and of side channels that XXCH adds beside the surround pair. All but the last two are held by the Python model, which computes independently from the text; the docs say so.
 - **Fixtures**, generated by `scripts/fixtures` with content instead of today's silence:
   - X96: every code book, both resolutions, REVNO 1 and 8, 1 to 4 subsubframes, prediction on quantized and vector subbands, joint intensity, noise, and a tone at 30 kHz.
   - XBR: every bit allocation, both scale tables, transient modes, over the core, XCh and XXCH.
@@ -250,7 +252,8 @@ Decided on 2027-01-01.
 2. **X96's noise** is generated with a fixed generator whose seed is set anew for each unit, so that a loss does not shift it, as the other formats' generated noise. Where that cannot be done, it counts as generated noise outside the [4 LSB rule](damaged-units.md).
    - Decided: the seed is a hash (FNV-1a) of the unit's own X96 bytes. It depends on nothing before the unit, so a loss does not shift it. A seed that is the same number in every unit would repeat the noise frame after frame, which puts lines into its spectrum.
 3. **Where FFmpeg departs from the text** (sum/difference coding beside XCh or XXCH, the LFE channel at 96 kHz), the analyzer follows the text, and the difference is documented.
-4. **Combinations with no second decoder or real file** (XBR above subband 32, XBR or XXCH in the substream beside X96 in the core frame), and **lossless over one of the three**, wait for a real file ([the plan](../plan.md)).
+4. **Combinations with no second decoder or real file** (XBR above subband 32, XXCH in the substream beside X96 in the core frame), and **lossless over one of the three**, wait for a real file ([the plan](../plan.md)).
+   - XBR beside X96 in the core frame has a second decoder: FFmpeg 8.0.1 adds it. It is built after step 3, if it is small and follows the text.
 5. **Order:** X96, XBR, XXCH, then the substream forms.
 
 ## How it was measured

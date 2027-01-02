@@ -5,7 +5,7 @@ namespace Encspect.Formats.Dts.Decoding;
 // The decoder of the DTS core (ETSI TS 102 114 V1.6.1, docs/design/lossy-decoders.md; the high-frequency vectors' table D.10 is format data, docs/development.md): the entropy pass of the parser (SubframeWalker) reads every
 // subframe's side information and quantization indexes into the buffers the session lends, and this decoder adds the reconstruction: inverse quantization, subband prediction, joint
 // intensity coding, sum/difference decoding of the front and surround pairs, the 32-band synthesis filter bank the header selects (64 bands for a stream with X96 in the core frame) and the interpolation of the LFE channel. It outputs
-// the core's channels at the core's sampling frequency (twice that with X96) in single precision floats, full scale 1.0, and of the extensions XCh's center surround, taken out of the surround pair, and X96's upper subbands. The stream stores no checksum over its audio, so it runs only where a
+// the core's channels at the core's sampling frequency (twice that with X96) in single precision floats, full scale 1.0, and of the extensions XCh's center surround, taken out of the surround pair, XXCH's channels, their downmix taken out of the core's, XBR's residuals and X96's upper subbands. The stream stores no checksum over its audio, so it runs only where a
 // front end asks for the samples.
 public sealed class DtsDecoder : IDecoder
 {
@@ -24,7 +24,7 @@ public sealed class DtsDecoder : IDecoder
     {
         ArgumentNullException.ThrowIfNull(context);
 
-        if (context.Setup.Shared is not DecodeShared shared || shared.Positions.Count != context.Setup.Channels || context.Setup.Channels is < 1 or > 7)
+        if (context.Setup.Shared is not DecodeShared shared || shared.Positions.Count != context.Setup.Channels || context.Setup.Channels is < 1 or > 8)
         {
             throw new InvalidDataException("The stream gives no configuration to start the decoder with");
         }

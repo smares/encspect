@@ -1,0 +1,77 @@
+{
+ "description": "Core frames with XXCH whose subframes cannot be read in any frame: the core is decoded, its channels still holding the downmix.",
+ "length": 30800,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   3860
+  ],
+  [
+   3860,
+   3580
+  ],
+  [
+   7440,
+   3828
+  ],
+  [
+   11268,
+   3952
+  ],
+  [
+   15220,
+   3660
+  ],
+  [
+   18880,
+   3992
+  ],
+  [
+   22872,
+   3992
+  ],
+  [
+   26864,
+   3936
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS-ES",
+   "sample_rate": 48000,
+   "channels": 8,
+   "channel_mode": "3/2",
+   "channel_layout": [
+    "front center",
+    "front left",
+    "front right",
+    "side left",
+    "side right",
+    "back left",
+    "back right",
+    "LFE"
+   ],
+   "samples": 8192,
+   "is_vbr": true
+  }
+ ],
+ "fields": {},
+ "findings": [
+  [
+   "dts.subframe-sync",
+   "XXCH subframe 1"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": false,
+  "decode": false,
+  "libdca": false,
+  "skip": {
+   "ffprobe": "ffmpeg and libdca treat a damaged XXCH extension differently.",
+   "decode": "ffmpeg and libdca treat a damaged XXCH extension differently.",
+   "libdca": "ffmpeg and libdca treat a damaged XXCH extension differently."
+  }
+ }
+}

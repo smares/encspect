@@ -56,6 +56,15 @@ internal sealed class UnitFacts
 
     public int XchDataEnd { get; set; }
 
+    // XXCH in a core frame (the analysis only); null where the frame has none that is decoded.
+    public XxchPlan? XxchPlan { get; set; }
+
+    // Why a frame's XXCH, whose headers can be read, is not decoded; null otherwise.
+    public string? XxchUnsupported { get; set; }
+
+    // The frame header says that the XXCH extension follows (EXT_AUDIO and EXT_AUDIO_ID 6), whether or not it is there.
+    public bool ClaimsXxch => HasCore && Core.HasExtendedAudio && Core.ExtensionAudioId == 6;
+
     // X96's channel set header in a core frame whose REVNO a decoder reads, and the bit range of its subframes (the analysis only); null where the frame has none.
     public X96Header? X96 { get; set; }
 
@@ -67,7 +76,7 @@ internal sealed class UnitFacts
     public bool ClaimsX96 => HasCore && Core.HasExtendedAudio && Core.ExtensionAudioId == 2;
 
     // The extension the frame header says follows, of those the decoder adds to the core.
-    public CoreExtension Claim => ClaimsXch ? CoreExtension.Xch : ClaimsX96 ? CoreExtension.X96 : CoreExtension.None;
+    public CoreExtension Claim => ClaimsXch ? CoreExtension.Xch : ClaimsX96 ? CoreExtension.X96 : ClaimsXxch ? CoreExtension.Xxch : CoreExtension.None;
 
     // The frame header says that the XCh extension follows (EXT_AUDIO and EXT_AUDIO_ID 0), whether or not it is there.
     public bool ClaimsXch => HasCore && Core.HasExtendedAudio && Core.ExtensionAudioId == 0;
@@ -94,7 +103,43 @@ internal sealed class UnitFacts
 
     public int XxchCoreMask { get; set; }
 
+    // The bytes of the core frame's extension, from its sync word to the end of the frame.
+    public int CoreExtensionSize { get; set; }
+
+    // The bytes of each component of the unit, in the bit-packed stream: the core without its extension, XCh, X96, XBR and XXCH (those of the first asset of the extension substream where they lie there).
+    public ComponentSizes Sizes
+    {
+        get
+        {
+            if (!HasCore)
+            {
+                return default;
+            }
+
+            int Extended(CoreExtension kind) => Extension == kind ? CoreExtensionSize : 0;
+            AssetFacts? first = FirstAsset;
+            return new ComponentSizes(CorePackedLength - (Extension == CoreExtension.None ? 0 : CoreExtensionSize), Extended(CoreExtension.Xch),
+                Extended(CoreExtension.X96) + (first?.X96Size ?? 0), first?.XbrSize ?? 0, Extended(CoreExtension.Xxch) + (first?.XxchSize ?? 0));
+        }
+    }
+
     public List<SubstreamFacts> Substreams { get; } = [];
+
+    // The first asset of the first extension substream, which names the stream and whose XBR extends the core.
+    private AssetFacts? FirstAsset => Substreams.FirstOrDefault()?.Assets.FirstOrDefault();
+
+    public XbrPlan? Xbr => FirstAsset?.Xbr;
+
+    public bool HasX96Component => ClaimsX96 || (FirstAsset?.Components & Tables.ExtensionX96) is > 0;
+
+    // XBR states more than 32 active subbands, as only a stream with X96 may (6.3.6). It is not read.
+    public bool IsXbrAboveCoreBands => HasX96Component && Xbr is { } plan && plan.ActiveSubbands.Any(set => set.Any(bands => bands > 32));
+
+    // The asset's descriptor says that the core's residual in XBR is there, whether or not it can be read.
+    public bool ClaimsXbr => HasCore && (FirstAsset?.Components & Tables.ExtensionXbr) is > 0;
+
+    // The channel sets' data of XBR (the analysis only), in the bit-packed stream, with spare bytes after it; null where it was not read.
+    public byte[]? XbrData { get; set; }
 
     // What the active assets of the unit's extension substreams state: whether any carries dynamic range coefficients, and the lowest gain of those in quarter dB
     // (SubframeWalk.NoRange where none is readable). An asset is active where some audio presentation of the unit's substream headers activates it (7.5.2,
@@ -166,6 +211,8 @@ internal sealed class UnitFacts
     }
 }
 
+internal readonly record struct ComponentSizes(int Core, int Xch, int X96, int Xbr, int Xxch);
+
 internal enum CoreExtension : byte
 {
     None,
@@ -194,6 +241,13 @@ internal sealed class SubstreamFacts
 
 internal sealed class AssetFacts
 {
+    // The bytes the descriptor gives the asset's XBR, X96 and XXCH components.
+    public int XbrSize { get; set; }
+
+    public int X96Size { get; set; }
+
+    public int XxchSize { get; set; }
+
     public int Index { get; set; }
 
     // The asset's dialog normalization gain in dB (nuDialNormCode, 7.5.3.3), or null where its descriptor states none.
@@ -257,6 +311,9 @@ internal sealed class AssetFacts
 
     // What the walk over the band data needs, where the headers and the navigation index are sound.
     public XllWalkPlan? XllPlan { get; set; }
+
+    // What the walk over XBR needs, where its frame header is sound.
+    public XbrPlan? Xbr { get; set; }
 
     public void CountXllCrc(int verdict)
     {

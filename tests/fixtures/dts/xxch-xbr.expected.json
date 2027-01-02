@@ -1,0 +1,62 @@
+{
+ "description": "Six core frames with XXCH, each followed by an extension substream with XBR that adds tones to the core's channels and to XXCH's pair.",
+ "length": 26690,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   4497
+  ],
+  [
+   4497,
+   4217
+  ],
+  [
+   8714,
+   4465
+  ],
+  [
+   13179,
+   4589
+  ],
+  [
+   17768,
+   4293
+  ],
+  [
+   22061,
+   4629
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS-HD High Resolution Audio",
+   "sample_rate": 48000,
+   "channels": 8,
+   "channel_mode": "3/2",
+   "channel_layout": [
+    "front center",
+    "front left",
+    "front right",
+    "side left",
+    "side right",
+    "LFE",
+    "back left",
+    "back right"
+   ],
+   "samples": 6144,
+   "is_vbr": true
+  }
+ ],
+ "fields": {},
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": true,
+  "libdca": false,
+  "skip": {
+   "libdca": "libdca 0.0.7 reads the core alone"
+  }
+ }
+}
