@@ -4,10 +4,10 @@ Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. A new fix
 
 DTS and DTS-HD files.
 
-Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_dts_fixtures.py`, `dts_lossless_fixtures.py`, `dts_xll_fixtures.py`, `dts_xll_encoder.py`, `make_external_dts_fixtures.py`, `import_dcadec_dts_fixtures.py`, `make_dcadec_dts_fixtures.py`.
+Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_dts_fixtures.py`, `dts_lossless_fixtures.py`, `dts_xll_fixtures.py`, `dts_xll_encoder.py`, `make_external_dts_fixtures.py`, `import_dcadec_dts_fixtures.py`.
 
-- Fixtures: 306.
-- With a manifest: 306, of which without a description: 0.
+- Fixtures: 296.
+- With a manifest: 296, of which without a description: 0.
 - Without a manifest: 0.
 
 Subfolders: [`dcadec`](dcadec/README.md), [`xll-coded`](xll-coded/README.md).
@@ -38,7 +38,7 @@ Back to the [index of the folders](../README.md).
   - Encoded by ffmpeg's dca encoder from 2 channels at 44100 Hz and 256kbit/s.
   - Alongside: [manifest](external-ffmpeg-stereo-44k-256k.expected.json), [report](external-ffmpeg-stereo-44k-256k.report.json), [decode golden](external-ffmpeg-stereo-44k-256k.decode.json).
 
-## Origin not recorded (299)
+## Origin not recorded (289)
 
 - [`14be-extension-missing.dts`](14be-extension-missing.dts): DTS; origin not recorded.
   - Four stereo core frames whose header says an XCh extension follows, with no sync word where its size would put it, written in 14-bit words, big endian.
@@ -169,36 +169,6 @@ Back to the [index of the folders](../README.md).
 - [`cut-frame.dts`](cut-frame.dts): DTS; origin not recorded.
   - Six stereo core frames, the third cut to its first 300 bytes.
   - Alongside: [manifest](cut-frame.expected.json), [report](cut-frame.report.json).
-- [`dcadec-core_51_24_48_768_0.dtshd`](dcadec-core_51_24_48_768_0.dtshd): DTS-HD; origin not recorded.
-  - From the public-domain dcadec-samples set: a 5.1 core at 768 kbit/s.
-  - Alongside: [manifest](dcadec-core_51_24_48_768_0.expected.json), [report](dcadec-core_51_24_48_768_0.report.json).
-- [`dcadec-core_51_24_48_768_1.dtshd`](dcadec-core_51_24_48_768_1.dtshd): DTS-HD; origin not recorded.
-  - From the public-domain dcadec-samples set: a second 5.1 core at 768 kbit/s.
-  - Alongside: [manifest](dcadec-core_51_24_48_768_1.expected.json), [report](dcadec-core_51_24_48_768_1.report.json).
-- [`dcadec-x96_51_24_96_1509.dtshd`](dcadec-x96_51_24_96_1509.dtshd): DTS-HD; origin not recorded.
-  - From the public-domain dcadec-samples set: a 5.1 core with X96.
-  - Alongside: [manifest](dcadec-x96_51_24_96_1509.expected.json), [report](dcadec-x96_51_24_96_1509.report.json).
-- [`dcadec-x96_xch_61_24_96_3840.dtshd`](dcadec-x96_xch_61_24_96_3840.dtshd): DTS-HD; origin not recorded.
-  - From the public-domain dcadec-samples set: XCh in the core and X96 in the extension substream.
-  - Alongside: [manifest](dcadec-x96_xch_61_24_96_3840.expected.json), [report](dcadec-x96_xch_61_24_96_3840.report.json).
-- [`dcadec-x96_xxch_71_24_96_3840.dtshd`](dcadec-x96_xxch_71_24_96_3840.dtshd): DTS-HD; origin not recorded.
-  - From the public-domain dcadec-samples set: XXCH and X96 in the extension substream.
-  - Alongside: [manifest](dcadec-x96_xxch_71_24_96_3840.expected.json), [report](dcadec-x96_xxch_71_24_96_3840.report.json).
-- [`dcadec-xbr_51_24_48_3840.dtshd`](dcadec-xbr_51_24_48_3840.dtshd): DTS-HD; origin not recorded.
-  - From the public-domain dcadec-samples set: XBR in the extension substream beside a 5.1 core.
-  - Alongside: [manifest](dcadec-xbr_51_24_48_3840.expected.json), [report](dcadec-xbr_51_24_48_3840.report.json).
-- [`dcadec-xbr_xch_61_24_48_3840.dtshd`](dcadec-xbr_xch_61_24_48_3840.dtshd): DTS-HD; origin not recorded.
-  - From the public-domain dcadec-samples set: XCh in the core and XBR in the extension substream.
-  - Alongside: [manifest](dcadec-xbr_xch_61_24_48_3840.expected.json), [report](dcadec-xbr_xch_61_24_48_3840.report.json).
-- [`dcadec-xbr_xxch_71_24_48_3840.dtshd`](dcadec-xbr_xxch_71_24_48_3840.dtshd): DTS-HD; origin not recorded.
-  - From the public-domain dcadec-samples set: XXCH and XBR in the extension substream.
-  - Alongside: [manifest](dcadec-xbr_xxch_71_24_48_3840.expected.json), [report](dcadec-xbr_xxch_71_24_48_3840.report.json).
-- [`dcadec-xch_61_24_48_768.dtshd`](dcadec-xch_61_24_48_768.dtshd): DTS-HD; origin not recorded.
-  - From the public-domain dcadec-samples set: a 6.1 core with XCh at 768 kbit/s.
-  - Alongside: [manifest](dcadec-xch_61_24_48_768.expected.json), [report](dcadec-xch_61_24_48_768.report.json).
-- [`dcadec-xxch_71_24_48_2046.dtshd`](dcadec-xxch_71_24_48_2046.dtshd): DTS-HD; origin not recorded.
-  - From the public-domain dcadec-samples set: XXCH in the extension substream.
-  - Alongside: [manifest](dcadec-xxch_71_24_48_2046.expected.json), [report](dcadec-xxch_71_24_48_2046.report.json).
 - [`dtshd-all-chunks.dtshd`](dtshd-all-chunks.dtshd): DTS-HD; origin not recorded.
   - A .dtshd file with every chunk Annex E defines, four units of a core frame and a lossless extension substream in STRMDATA, and BUILDVER and TIMECODE after it.
   - Alongside: [manifest](dtshd-all-chunks.expected.json), [report](dtshd-all-chunks.report.json).

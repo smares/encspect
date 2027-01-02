@@ -55,7 +55,7 @@ import sys
 import tempfile
 
 import downloads
-from make_dcadec_dts_fixtures import MIRROR as DCADEC_MIRROR, URL as DCADEC_URL
+from import_dcadec_dts_fixtures import MIRROR as DCADEC_MIRROR, URL as DCADEC_URL
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -370,7 +370,7 @@ def compare_lossless(path, args, work):
     return None
 
 
-# The dcadec-samples set's reference WAVs (make_dcadec_dts_fixtures.py), per file and channel, by SHA-256. Only the files whose channels are all
+# The dcadec-samples set's reference WAVs (import_dcadec_dts_fixtures.py), per file and channel, by SHA-256. Only the files whose channels are all
 # decoded are compared, and no LFE channel: the references' LFE differs from the analyzer's and FFmpeg's by about 13 % (it has a kink every 64
 # samples, which the interpolation of clause C.3.7 does not give).
 DCADEC_REFERENCES = {
@@ -398,7 +398,7 @@ def compare_dcadec(args, work):
     limit = lambda value: max(-(1 << 23), min((1 << 23) - 1, value))
     failed = 0
     for name, channels in DCADEC_REFERENCES.items():
-        path = FIXTURES / f"dcadec-{name}.dtshd"
+        path = FIXTURES / "dcadec" / f"dcadec-{name}.dtshd"
         dump = work / path.stem
         result = subprocess.run(shlex.split(args.pcmdump) + [str(dump), str(path)], capture_output=True)
         if result.returncode != 0:
