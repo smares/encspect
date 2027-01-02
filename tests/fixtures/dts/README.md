@@ -885,7 +885,7 @@ Back to the [index of the folders](../README.md).
   - Alongside: [manifest](xxch-mask-bits-5.expected.json), [report](xxch-mask-bits-5.report.json).
 - [`xxch-mask-change.dts`](xxch-mask-change.dts): DTS; origin not recorded.
   - Core frames with XXCH whose last two frames add other speakers than the first, which are gaps.
-  - Alongside: [manifest](xxch-mask-change.expected.json), [report](xxch-mask-change.report.json).
+  - Alongside: [manifest](xxch-mask-change.expected.json), [report](xxch-mask-change.report.json), [decode golden](xxch-mask-change.decode.json).
 - [`xxch-nine-channels.dts`](xxch-nine-channels.dts): DTS; origin not recorded.
   - Core frames with three channels to a 5.1 core, nine in all, which is more than is decoded.
   - Alongside: [manifest](xxch-nine-channels.expected.json), [report](xxch-nine-channels.report.json), [decode golden](xxch-nine-channels.decode.json).

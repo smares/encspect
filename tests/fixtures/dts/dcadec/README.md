@@ -78,4 +78,4 @@ Back to the [index of the folders](../../README.md).
 
 - [`derived-dcadec-xxch-71-24-48-2046-core.dts`](derived-dcadec-xxch-71-24-48-2046-core.dts): DTS; derived from `external-dcadec-xxch-71-24-48-2046.dtshd` by `import_dcadec_dts_fixtures.py`.
   - xxch_71_24_48_2046.dtshd of the dcadec project's test samples, released in public domain (github.com/foo86/dcadec-samples, commit 8665d5718888f2b9192516f86014cc3642ed653a), with the XXCH of its extension substream moved into the core frame, and the substream and the file's chunks left out.
-  - Alongside: [manifest](derived-dcadec-xxch-71-24-48-2046-core.expected.json), [report](derived-dcadec-xxch-71-24-48-2046-core.report.json).
+  - Alongside: [manifest](derived-dcadec-xxch-71-24-48-2046-core.expected.json), [report](derived-dcadec-xxch-71-24-48-2046-core.report.json), [decode golden](derived-dcadec-xxch-71-24-48-2046-core.decode.json).

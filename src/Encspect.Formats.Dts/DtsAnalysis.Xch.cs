@@ -56,7 +56,7 @@ internal sealed partial class DtsAnalysis
 
         (SubframeWalk? walk, SubframeWalk? extension, SubframeWalk? x96, SubframeWalk? xbr, SubframeWalk? channelSet) = stream.LosslessFeed is { IsDecoding: true, Core: not null } session
             ? WalkSessionCore(session, facts, packed, layout, FailsContainerCheck, LosslessSamples(facts, session.SampleRate), out lossless, out isCoreRead, out isExtensionLost)
-            : WalkCore(stream.Feed, facts, packed, layout, FailsContainerCheck);
+            : WalkCore(stream.Feed, facts, packed, layout, FailsContainerCheck, stream: stream);
         if (walk is null)
         {
             return;
@@ -116,7 +116,7 @@ internal sealed partial class DtsAnalysis
     // start (the header runs past the data), which is lost to the decoder; a unit without a core has no audio to decode. Without a session of the core's, planes are those
     // the core channels are walked into, empty where nothing takes them.
     private (SubframeWalk? Core, SubframeWalk? Xch, SubframeWalk? X96, SubframeWalk? Xbr, SubframeWalk? Xxch) WalkCore(DecodeFeed? feed, UnitFacts facts, byte[]? packed, UnitLayout layout, bool failsContainerCheck,
-        SampleBuffers planes = default, bool hasCenterSurroundPlane = false)
+        SampleBuffers planes = default, bool hasCenterSurroundPlane = false, DtsStream? stream = null)
     {
         if (packed is null || facts.Audio is not { } audio || facts.CoreDataEnd <= facts.CoreDataStart)
         {
@@ -206,6 +206,14 @@ internal sealed partial class DtsAnalysis
         {
             feed.StoreDownmix(lent, xxch!, audio.Channels);
         }
+        // A frame whose XXCH the session cannot add is a unit that is not read: its samples are lost (docs/design/samples-definition.md). A cut unit and one with a header
+        // that runs past its data are counted already.
+        if (feed is { HasCenterSurround: false, Extension.Count: > 0 } && isWhole && !facts.HasHeaderOverrun && walk.IsComplete && walk.Samples == audio.Blocks
+            && !(channelSet is { IsComplete: true } && header != audio))
+        {
+            stream?.Figures.AddLost(facts.Core.Samples);
+        }
+
         feed?.Frame(layout.Offset, layout.Length, facts.Core.Samples, isWalked, failsContainerCheck);
         return (walk, extension, x96, xbr, channelSet);
     }
@@ -336,7 +344,7 @@ internal sealed partial class DtsAnalysis
                 feed.Gap();
             }
 
-            WalkCore(feed, unit.Facts, unit.Packed, unit.Layout, unit.FailsContainerCheck);
+            WalkCore(feed, unit.Facts, unit.Packed, unit.Layout, unit.FailsContainerCheck, stream: stream);
         }
 
         if (stream.IsLossPending)

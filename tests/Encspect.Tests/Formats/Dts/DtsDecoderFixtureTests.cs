@@ -63,6 +63,8 @@ public class DtsDecoderFixtureTests
         "dts/xxch-joint.dts",
         "dts/xxch-not-embedded.dts",
         "dts/xxch-side-core.dts",
+        "dts/xxch-mask-change.dts",
+        "dts/dcadec/derived-dcadec-xxch-71-24-48-2046-core.dts",
         "dts/xxch-nine-channels.dts",
         "dts/xxch-reserved-mask.dts",
         "dts/xxch-core-mask.dts",
@@ -132,7 +134,7 @@ public class DtsDecoderFixtureTests
         StreamVerification verification = stream.Verification!;
         Assert.Equal(DecodeStatus.Decoded, verification.Decoding);
         Assert.True(verification.IsLossy);
-        Assert.Equal(stream.Samples, verification.DecodedSamples);
+        Assert.Equal(stream.Samples - stream.LostSamples, verification.DecodedSamples);
         Assert.Equal(verification.DecodedSamples, sinks.Sum(s => s.Samples));
     }
 
@@ -366,6 +368,7 @@ public class DtsDecoderFixtureTests
         StreamInfo info = Assert.Single(Analyzer.CreateDefault().Analyze(Path.GetFileName(name), stream, options).Streams);
         StreamMeasurements m = Assert.IsType<StreamMeasurements>(info.Measurements);
         Assert.Equal((frames * 1024, gaps, info.Samples), ((int)m.LostSamples, (int)m.Gaps, m.Samples + m.WithheldSamples + m.LostSamples));
+        Assert.Equal(m.LostSamples, info.LostSamples);
     }
 
     // The core of a unit with XXCH holds the downmix of the added channels, so where XXCH cannot be read the unit is a gap.
@@ -377,6 +380,7 @@ public class DtsDecoderFixtureTests
         StreamInfo info = Assert.Single(Analyzer.CreateDefault().Analyze("unreadable.dts", stream, options).Streams);
         StreamMeasurements m = Assert.IsType<StreamMeasurements>(info.Measurements);
         Assert.Equal((1024, 1), ((int)m.LostSamples, (int)m.Gaps));
+        Assert.Equal(m.LostSamples, info.LostSamples);
         Assert.Equal(info.Samples, m.Samples + m.WithheldSamples + m.LostSamples);
     }
 

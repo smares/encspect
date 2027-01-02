@@ -186,7 +186,7 @@ internal sealed partial class DtsAnalysis
         "XCh" => "The frame's XCh channel is not read; its core is.",
         "X96" => "The frame's X96 subbands are not read; its core is.",
         "XBR" => "The frame's XBR residuals are not read; its core is.",
-        "XXCH" => "The frame's XXCH channels are not read, and what the core holds is their downmix: it is not decoded.",
+        "XXCH" => "The frame's XXCH channels are not read; what the core holds is their downmix.",
         _ => "The frame's samples are not read.",
     };
 

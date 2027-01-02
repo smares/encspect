@@ -6486,7 +6486,7 @@
       {
         "severity": "Warning",
         "code": "dts.subframe-sync",
-        "message": "A subframe does not end with the synchronization word 0xFFFF that 5.6 puts at the end of every subframe (and of every subsubframe when ASPF is set): XXCH subframe 1: the subframe does not end with the word 0xFFFF. The frame's XXCH channels are not read, and what the core holds is their downmix: it is not decoded. First in the frame at 0x0 (4 times).",
+        "message": "A subframe does not end with the synchronization word 0xFFFF that 5.6 puts at the end of every subframe (and of every subsubframe when ASPF is set): XXCH subframe 1: the subframe does not end with the word 0xFFFF. The frame's XXCH channels are not read; what the core holds is their downmix. First in the frame at 0x0 (4 times).",
         "offset": 1094,
         "length": 74,
         "path": [

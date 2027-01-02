@@ -483,7 +483,7 @@ def build_damage():
     fixture("zero-bytes-before-extension-change", ".dts", "Four 3/2 core frames with an XCh extension, one zero byte, then four 3/2 core frames without it. The frames on both sides are not one stream, so "
             "the zero byte is a gap, not a place inside a stream: the report splits streams on the extension too.", data, parts,
             [stream("DTS-ES", 48000, SURROUND_6_0, "3/2", 4 * 512), stream("DTS", 48000, SURROUND_5_1[:5], "3/2", 4 * 512)],
-            [("dts.sync-lost", "Sync is lost for 1 byte"), ("dts.stream-changed", "XCH")], gaps=[tuple(z) for z in zeros],
+            [("dts.sync-lost", "Sync is lost for 1 byte"), ("dts.stream-changed", "XCh")], gaps=[tuple(z) for z in zeros],
             crosscheck=cc(ffprobe=False, decode=False, libdca=False, skip={"ffprobe": "ffprobe reports the first stream's parameters only.",
                                                                           "decode": "ffmpeg decodes the XCh stub's frames, where the analyzer has two streams.", "libdca": "the file has two streams."}))
     # The null bytes of 7.5.1 belong to the unit, whatever follows them: one or two zero bytes after them are the run between two frames.
@@ -748,7 +748,7 @@ def build_xch():
     core_layout = ["front center", "front left", "front right", "back left", "back right", "LFE"]
     damaged("xch-lost-long-start", "Eight frames whose headers say XCh, the first five with a damaged XCh sync word: the choice of the session waits for four frames, then takes the core, "
             "and the XCh found after that starts a stream of its own.", {0, 1, 2, 3, 4},
-            [stream("DTS", 48000, core_layout, "3/2", 5 * 1024), stream("DTS-ES", 48000, SURROUND_6_1, "3/2", 3 * 1024)], [missing, ("dts.stream-changed", "XCH")])
+            [stream("DTS", 48000, core_layout, "3/2", 5 * 1024), stream("DTS-ES", 48000, SURROUND_6_1, "3/2", 3 * 1024)], [missing, ("dts.stream-changed", "XCh")])
 
     with_xch = xch_tones(3)
     plain = xch_tones(3, plain=range(3))
@@ -1028,7 +1028,7 @@ def build_xxch():
 
     parts = xxch_coded_frames(surrounds, count=8, damaged={3})
     fixture("xxch-unreadable", ".dts", "Eight core frames with XXCH, the fourth with a subframe of XXCH that does not end with the word 0xFFFF: its audio is a gap, since its core holds the downmix of the added channels.",
-            b"".join(parts), rows(parts), [stream("DTS-ES", 48000, layout, "3/2", 8 * 1024, vbr=True)], [("dts.subframe-sync", "XXCH subframe 1")], crosscheck=alone)
+            b"".join(parts), rows(parts), [stream("DTS-ES", 48000, layout, "3/2", 8 * 1024, vbr=True, lost=1024)], [("dts.subframe-sync", "XXCH subframe 1")], crosscheck=alone)
 
     kept = lambda i: [dict(xxch_set(i, 0x180, 2), downmix=dict(embedded=0, scale=55, coefficients=[{3: PLUS_55}, {4: PLUS_55}]))]
     parts = xxch_coded_frames(kept)
@@ -1046,7 +1046,7 @@ def build_xxch():
 
     parts = xxch_coded_frames(bad, count=8)
     fixture("xxch-bad-fields", ".dts", "Eight core frames with XXCH, of which the second to sixth cannot be used: a scale code of 10 and one of 62, a coefficient code of 62, a downmix into a position nothing feeds and a channel set header that fails its CRC-16.",
-            b"".join(parts), rows(parts), [stream("DTS-ES", 48000, layout, "3/2", 8 * 1024, vbr=True)], [("dts.reserved-value", "D.11"), ("dts.crc-mismatch", "channel set 1")], crosscheck=alone)
+            b"".join(parts), rows(parts), [stream("DTS-ES", 48000, layout, "3/2", 8 * 1024, vbr=True, lost=5120)], [("dts.reserved-value", "D.11"), ("dts.crc-mismatch", "channel set 1")], crosscheck=alone)
 
     refused = [
         ("xxch-nine-channels", "three channels to a 5.1 core, nine in all, which is more than is decoded", dict(sets_of=lambda i: [xxch_set(i, 0x1C0, 3)]), []),
@@ -1068,12 +1068,14 @@ def build_xxch():
         "xxch-reserved-mask": ["front center", "front left", "front right", "side left", "side right", "back left", "LFE"],
         "xxch-repeated-position": ["front center", "front left", "front right", "back left", "back right", "side left", "side right", "LFE"],
     }
+    # The frames of these two that cannot be added to the stream's channels are lost.
+    lost = {"xxch-sets-change": 2048, "xxch-mask-change": 2048}
     for name, holds, made, findings in refused:
         parts = xxch_coded_frames(**made)
         count = len(parts)
         # The stream states the speakers its XXCH names, whether or not they are decoded; a reserved position is none.
         speakers = stated.get(name, layout)
-        fixture(name, ".dts", f"Core frames with {holds}.", b"".join(parts), rows(parts), [stream("DTS-ES", 48000, speakers, "3/2", count * 1024, vbr=True)], findings, crosscheck=alone)
+        fixture(name, ".dts", f"Core frames with {holds}.", b"".join(parts), rows(parts), [stream("DTS-ES", 48000, speakers, "3/2", count * 1024, vbr=True, lost=lost.get(name, 0))], findings, crosscheck=alone)
 
     core = xxch_coded_frames(surrounds)
     parts = []
