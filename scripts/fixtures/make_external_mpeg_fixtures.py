@@ -210,7 +210,8 @@ UZURA_PROGRAM = "Uzura3 0.4b under Wine: uzura3.exe (SHA-256 e8a58ea11df48f81478
 UZURA1_PROGRAM = "Uzura1 under Wine: uzura1.exe (SHA-256 b70d8b71389c0c4032fccb5e321a36f48dfb904d13544c4fa644702eddb8325f) from uzura1.zip of rarewares.org (SHA-256 fca04fe2043b51febecba2c625bc42e89454029f31f1e48c6f9f2c74a0c8dfcf)"
 MP2ENC_PROGRAM = "CDex mp2enc 0.10 under Wine: mp2enc.exe (SHA-256 fb7a52d35344a9d9f8b3a5c973f16fd4f85569222338b03048ab8093d0580783) from mp2enc.zip of rarewares.org (SHA-256 b2314df0527dd722ee17cf71ba8c3ea49a0e320cca296632df9aa8ead343f6bf)"
 FLAME_PROGRAM = f"FLAME, commit {flame_tool.COMMIT} of github.com/marcoarment/flame, built with its configure script"
-VELVET_PROGRAM = f"Velvet MP3 {velvet_tool.VERSION}, commit {velvet_tool.COMMIT} of github.com/marcoarment/velvet-mp3, built with cargo build --release --locked"
+VELVET_PROGRAM = (f"Velvet MP3 at commit {velvet_tool.COMMIT} of github.com/marcoarment/velvet-mp3, one after release {velvet_tool.VERSION}, "
+                  "built with cargo build --release --locked")
 LAME41_PROGRAM = f"LAME 4.1 from lame-4.1.tar.gz (SHA-256 {old_lame_tool.RELEASES['4.1']})"
 
 FIXTURES = [

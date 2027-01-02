@@ -1,5 +1,5 @@
 {
- "description": "velvetmp3 -q -b 128 {in} - on 1 s of tones and noise with clicks, 44100 Hz, 2 channels. Encoded by Velvet MP3 0.1.2, commit 3bcbb94808cf4d878a1f6e43792e5a28ec8b0daa of github.com/marcoarment/velvet-mp3, built with cargo build --release --locked.",
+ "description": "velvetmp3 -q -b 128 {in} - on 1 s of tones and noise with clicks, 44100 Hz, 2 channels. Encoded by Velvet MP3 at commit 3bcbb94808cf4d878a1f6e43792e5a28ec8b0daa of github.com/marcoarment/velvet-mp3, one after release 0.1.2, built with cargo build --release --locked.",
  "crosscheck": true,
  "encoder": {
   "command": [
@@ -16,7 +16,7 @@
   "channel_mode": "Joint stereo",
   "bitrate": 128,
   "info_frame": true,
-  "program": "Velvet MP3 0.1.2, commit 3bcbb94808cf4d878a1f6e43792e5a28ec8b0daa of github.com/marcoarment/velvet-mp3, built with cargo build --release --locked",
+  "program": "Velvet MP3 at commit 3bcbb94808cf4d878a1f6e43792e5a28ec8b0daa of github.com/marcoarment/velvet-mp3, one after release 0.1.2, built with cargo build --release --locked",
   "signal": "short-music"
  },
  "ffprobe_packets": [

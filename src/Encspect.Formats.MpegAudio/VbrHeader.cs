@@ -26,6 +26,11 @@ namespace Encspect.Formats.MpegAudio;
 internal sealed class VbrHeader
 {
     public const int LameTagSize = 36;
+
+    // The nine bytes Velvet MP3 writes as its encoder string, and the 20 of the note behind its tag (NAME and NOTE in src/info.rs of
+    // github.com/marcoarment/velvet-mp3); neither holds a version.
+    public const string VelvetTag = "LAME/VMP3";
+    private const int VelvetNoteSize = 20;
     public const int VbrxSize = 56;
     private const int VbrxLameOffset = 20;
     private const int VbriOffset = 36;
@@ -576,6 +581,12 @@ internal sealed class VbrHeader
         }
 
         int unused = End;
+        if (HasLameTag && !HasVbrx && LameEncoder == VelvetTag && _frame.AsSpan(unused).StartsWith("Velvet MP3: LAME tag"u8))
+        {
+            nodes.Add(new Node("Encoder Note", frameOffset + unused, VelvetNoteSize, "Velvet MP3: LAME tag") { Description = Explain.EncoderNote, Topic = Topics.EncoderDetection });
+            unused += VelvetNoteSize;
+        }
+
         if (Mp3HdBlock() is { } block)
         {
             // The quality field's four bytes, which mp3HD's encoder leaves even where the flags give no quality.

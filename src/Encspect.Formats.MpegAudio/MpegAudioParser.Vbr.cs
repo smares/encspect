@@ -8,8 +8,6 @@ public sealed partial class MpegAudioParser
 {
     private const int MusicCrcChunk = 1 << 16;
 
-    // The nine bytes Velvet MP3 writes as its encoder string (NAME in src/info.rs of github.com/marcoarment/velvet-mp3); the file holds no version.
-    private const string VelvetTag = "LAME/VMP3";
 
     private static readonly byte[] LameSignature = "LAME"u8.ToArray();
 
@@ -247,9 +245,14 @@ public sealed partial class MpegAudioParser
             if (CrcOfVelvetAudio(state, index, vbr, crc) is { } whole)
             {
                 state.Build.MusicCrcs[position] = whole;
-                state.ShortByteCounts.Add(index);
-                state.Findings.Add(Severity.Info, "mpeg-audio.velvet-byte-count", node, count =>
-                    $"The Info header of {Frames(count)} and the music length of its LAME tag state one byte less than the audio holds, as Velvet MP3 writes a constant bitrate file on purpose (so that CoreAudio does not play part of the padding); the music CRC holds over every byte. The first at {state.Findings.At(position)}.");
+                // The byte counts only where the stream holds exactly the byte the tag leaves out; with more behind it, their warnings stay.
+                if (frame.Length + Covered(state, index).Bytes == vbr.MusicLength + 1L)
+                {
+                    state.ShortByteCounts.Add(index);
+                    state.Findings.Add(Severity.Info, "mpeg-audio.velvet-byte-count", node, count =>
+                        $"In the Info header of {Frames(count)}, the byte count and the LAME tag's music length are one byte less than the audio holds, as Velvet MP3 writes a constant bitrate file on purpose: by its source, CoreAudio would otherwise, for some lengths (18 % of them at 32 kHz, a few at 44.1 kHz, none at 48 kHz), play 1,152 samples of the padding. The music CRC holds over every byte. The first at {state.Findings.At(position)}.");
+                }
+
                 continue;
             }
 
@@ -277,25 +280,36 @@ public sealed partial class MpegAudioParser
     }
 
     // Velvet MP3 states one byte less than a CBR file holds, in the Info byte count and the music length, while its music CRC covers every byte (src/info.rs).
-    // Where all of that holds, the CRC over the whole audio; crc is the one up to the music length. Anything else is reported as for any other file.
+    // The CRC over one byte more than the music length, where that is what the tag stores and the byte ends a frame; crc is the one up to the music length.
     private static int? CrcOfVelvetAudio(StreamState state, int index, VbrHeader vbr, int crc)
     {
-        if (vbr is not { Type: "Info", LameEncoder: VelvetTag, IsTagCrcValid: true, HasVbrx: false } || vbr.ByteCount != vbr.MusicLength)
+        if (vbr is not { Type: "Info", LameEncoder: VbrHeader.VelvetTag, IsTagCrcValid: true, HasVbrx: false } || vbr.ByteCount != vbr.MusicLength)
         {
             return null;
         }
 
-        Entry frame = state.Build.Frames[index];
-        Coverage covered = Covered(state, index);
-        long whole = vbr.MusicLength + 1L;
-        long end = state.Blocks.Advance(frame.Offset, whole);
-        if (covered.HasTruncated || frame.Length + covered.Bytes != whole || end > state.Blocks.End)
+        long end = state.Blocks.Advance(state.Build.Frames[index].Offset, vbr.MusicLength + 1L);
+        if (end > state.Blocks.End || !EndsAFrame(state.Build.Frames, end))
         {
             return null;
         }
 
         int all = VbrHeader.LameCrc(state.Blocks.Read(end - 1, 1), crc);
         return all == vbr.StoredMusicCrc ? all : null;
+    }
+
+    // Whether the last entry that starts before end is a frame that ends there.
+    private static bool EndsAFrame(ChunkedList<Entry> frames, long end)
+    {
+        int low = 0;
+        int high = frames.Count - 1;
+        while (low <= high)
+        {
+            int middle = (low + high) >>> 1;
+            (low, high) = frames[middle].Offset < end ? (middle + 1, high) : (low, middle - 1);
+        }
+
+        return high >= 0 && !frames[high].IsGap && frames[high].End == end;
     }
 
     // The running CRC from the first range's start at every start and end of a music CRC range,
@@ -794,7 +808,7 @@ public sealed partial class MpegAudioParser
     private static string? LameName(string text)
     {
         text = text.TrimEnd(' ', '\0');
-        if (text == VelvetTag)
+        if (text == VbrHeader.VelvetTag)
         {
             return "Velvet MP3";
         }

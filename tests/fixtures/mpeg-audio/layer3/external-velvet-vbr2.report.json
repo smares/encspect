@@ -1545,11 +1545,17 @@
                   ]
                 },
                 {
-                  "name": "Unused",
-                  "value": 69,
-                  "unit": "bytes",
+                  "name": "Encoder Note",
+                  "value": "Velvet MP3: LAME tag",
                   "offset": 192,
-                  "length": 69
+                  "length": 20
+                },
+                {
+                  "name": "Unused",
+                  "value": 49,
+                  "unit": "bytes",
+                  "offset": 212,
+                  "length": 49
                 }
               ]
             },

@@ -12434,7 +12434,7 @@
       {
         "severity": "Info",
         "code": "mpeg-audio.velvet-byte-count",
-        "message": "The Info header of 1 frame and the music length of its LAME tag state one byte less than the audio holds, as Velvet MP3 writes a constant bitrate file on purpose (so that CoreAudio does not play part of the padding); the music CRC holds over every byte. The first at 0x0.",
+        "message": "In the Info header of 1 frame, the byte count and the LAME tag's music length are one byte less than the audio holds, as Velvet MP3 writes a constant bitrate file on purpose: by its source, CoreAudio would otherwise, for some lengths (18 % of them at 32 kHz, a few at 44.1 kHz, none at 48 kHz), play 1,152 samples of the padding. The music CRC holds over every byte. The first at 0x0.",
         "offset": 0,
         "length": 78,
         "path": [
