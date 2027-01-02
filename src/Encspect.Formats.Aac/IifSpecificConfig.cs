@@ -82,7 +82,7 @@ internal sealed class IifSpecificConfig
         {
             isStopped = true;
             report(Severity.Warning, "aac.iif-too-many-block-streams",
-                $"The iif_specific_config has more than {MaxBlocks} block streams, more than any level allows (ISO/IEC 14496-3:2019/Amd 1:2026 Table 1.17), so it is not read further.", node);
+                $"The iif_specific_config has more than {MaxBlocks} block streams, more than any level allows (ISO/IEC 14496-3, Table 1.17 as amended by Amd 1), so it is not read further.", node);
         }
 
         if (config._reserved.Count > 0)
