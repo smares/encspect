@@ -249,7 +249,7 @@ internal static class Explain
     public const string XbrBits = "nBits4MaxSubbands: 5 plus this is the number of bits of each channel's subband count (6.3.6).";
     public const string XbrBands = "naXBRActiveBands + 1: the number of subbands coded in the channel, from subband 0 (6.3.6).";
     public const string XbrCrc = "nCRC16HeaderXBR: the CRC-16 of the frame header from the size field to the byte alignment (6.3.5, Annex B).";
-    public const string XbrData = "The channel sets' data. Not read (6.3.7).";
+    public const string XbrData = "The channel sets' data: the residuals of each subframe (6.3.7).";
     public const string XxchComponent = "The XXCH extension inside the extension substream: channels beyond 5.1, coded like the core's (6.5).";
     public const string X96Component = "The X96 extension inside the extension substream: the high-frequency components of a 96 kHz stream (6.2.4.3).";
     public const string X96HeaderSize = "nHeaderSizeX96: the size of the frame header in bytes, from the sync word to its CRC (6.2.4.3, Table 6-3).";

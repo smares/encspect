@@ -1,0 +1,79 @@
+{
+ "description": "Eight units of xbr-tones, the first and the fifth with a damaged XBR sync word and the third with a header CRC-16 that fails: one stream, whose three units are decoded from their core.",
+ "length": 5672,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   709
+  ],
+  [
+   709,
+   709
+  ],
+  [
+   1418,
+   709
+  ],
+  [
+   2127,
+   709
+  ],
+  [
+   2836,
+   709
+  ],
+  [
+   3545,
+   709
+  ],
+  [
+   4254,
+   709
+  ],
+  [
+   4963,
+   709
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS-HD High Resolution Audio",
+   "sample_rate": 48000,
+   "channels": 6,
+   "channel_mode": "3/2",
+   "channel_layout": [
+    "front center",
+    "front left",
+    "front right",
+    "back left",
+    "back right",
+    "LFE"
+   ],
+   "samples": 8192,
+   "is_vbr": false
+  }
+ ],
+ "fields": {},
+ "findings": [
+  [
+   "dts.component-sync",
+   "XBR"
+  ],
+  [
+   "dts.crc-mismatch",
+   "XBR frame header's CRC-16"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": false,
+  "decode": false,
+  "libdca": false,
+  "skip": {
+   "ffprobe": "ffmpeg and libdca treat a damaged XBR extension differently.",
+   "decode": "ffmpeg and libdca treat a damaged XBR extension differently.",
+   "libdca": "ffmpeg and libdca treat a damaged XBR extension differently."
+  }
+ }
+}

@@ -1,0 +1,55 @@
+{
+ "description": "Four units of a 2/0 core frame and two XBR channel sets, the first of which states a size that ends inside its last subframe.",
+ "length": 6876,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   1718
+  ],
+  [
+   1718,
+   1782
+  ],
+  [
+   3500,
+   1726
+  ],
+  [
+   5226,
+   1650
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS-HD High Resolution Audio",
+   "sample_rate": 48000,
+   "channels": 2,
+   "channel_mode": "2/0",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 2048,
+   "is_vbr": true
+  }
+ ],
+ "fields": {},
+ "findings": [
+  [
+   "dts.subframe-overrun",
+   "XBR subframe 1"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": false,
+  "decode": false,
+  "libdca": false,
+  "skip": {
+   "ffprobe": "ffmpeg and libdca treat a damaged XBR extension differently.",
+   "decode": "ffmpeg and libdca treat a damaged XBR extension differently.",
+   "libdca": "ffmpeg and libdca treat a damaged XBR extension differently."
+  }
+ }
+}

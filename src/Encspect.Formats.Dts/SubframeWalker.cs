@@ -53,6 +53,9 @@ internal sealed partial class SubframeWalker
     // SSC of each subframe of the last core frame walked, which XCh's subframes take (6.4.4 codes none of their own).
     private readonly int[] _ssc = new int[16];
 
+    // The transient modes of each subframe, channel and subband of the last core frame walked, XCh's behind the core's: XBR's scale factors follow them (6.3.7).
+    private readonly int[][][] _tmodeHistory = [.. Enumerable.Range(0, 16).Select(_ => NewRows(CoreAudioHeader.MaxChannels, 32))];
+
     // The channels the walk in hand reads: the core's, or XCh's behind them.
     private int _first;
     private int _end;
@@ -224,6 +227,11 @@ internal sealed partial class SubframeWalker
                     }
                 }
             }
+        }
+
+        for (int ch = first; ch < channels; ch++)
+        {
+            _tmode[ch].CopyTo(_tmodeHistory[sf][ch], 0);
         }
 
         // Scale factors.

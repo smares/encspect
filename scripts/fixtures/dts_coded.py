@@ -202,6 +202,8 @@ def write_subframes(bits, p, nch, subs, vqsub, joinx, bhuff, shuff, thuff, sel, 
                     if abits[ch][n] > 0:
                         tmode[ch][n] = rng.choice([0, 0, 0, 0, 1, 2, 3]) % count if p.get("transients", True) else 0
                         put_huffman(bits, TRANSIENT_BOOKS[thuff[ch]], tmode[ch][n])
+        if "tmode_out" in p:
+            p["tmode_out"].append([row[:] for row in tmode])
         for ch in range(nch):
             total = 0
 
@@ -366,3 +368,51 @@ def write_x96_subframes(bits, p, h, ssc_list, subframes, rng=None):
                     active += 1
                     noise += 1 if value == 0 else 0
     return highest, active, noise
+
+
+def xbr_rows(rng, bands, ssc, tmodes, shuff, used):
+    """One subframe of an XBR channel set with content of every coding: for each channel its allocation, scale factor indexes (before and after a transient) and samples of each
+    subband. tmodes are the core's transient modes of the set's channels; used is XBRTMODEFlag."""
+    rows = []
+    for ch, count in enumerate(bands):
+        row = dict(abits=[0] * count, scale0=[0] * count, scale1=[0] * count, samples=[[] for _ in range(count)], transient=[0] * count)
+        low, high = (20, 60) if shuff[ch] == 6 else (10, 30)
+        for n in range(count):
+            abits = rng.randrange(27)
+            row["abits"][n] = abits
+            if not abits:
+                continue
+            row["transient"][n] = tmodes[ch][n] if used and n < 32 else 0
+            row["scale0"][n] = rng.randrange(low, high)
+            row["scale1"][n] = rng.randrange(low, high)
+            limit = (LEVELS[abits - 1] - 1) // 2 if abits <= 7 else min(40, (1 << (abits - 4)) - 1)
+            row["samples"][n] = [rng.randrange(-limit, limit + 1) for _ in range(8 * ssc)]
+        rows.append(row)
+    return rows
+
+
+def write_xbr_set(bits, bands, ssc_list, subframes, aspf=0, dsync=0xFFFF):
+    """The data of an XBR channel set (6.3.7, Tables 6-14 and 6-15), from the rows of each subframe (xbr_rows)."""
+    for ssc, rows in zip(ssc_list, subframes):
+        widths = [max(2, max((a.bit_length() for a in row["abits"]), default=2)) for row in rows]
+        for width in widths:
+            bits.put(width - 2, 2)
+        for row, width in zip(rows, widths):
+            for abits in row["abits"]:
+                bits.put(abits, width)
+        index_widths = [max(1, max(row["scale0"] + row["scale1"]).bit_length()) for row in rows]
+        for width in index_widths:
+            bits.put(width, 3)
+        for row, width in zip(rows, index_widths):
+            for n, abits in enumerate(row["abits"]):
+                if abits:
+                    bits.put(row["scale0"][n], width)
+                    if row["transient"][n] > 0:
+                        bits.put(row["scale1"][n], width)
+        for ssf in range(ssc):
+            for row in rows:
+                for n, abits in enumerate(row["abits"]):
+                    if abits:
+                        put_samples(bits, None, abits, 99, None, list(row["samples"][n][8 * ssf:8 * ssf + 8]))
+            if ssf == ssc - 1 or aspf:
+                bits.put(dsync, 16)
