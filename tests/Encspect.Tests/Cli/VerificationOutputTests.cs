@@ -287,7 +287,7 @@ public class VerificationOutputTests
         string[] lines = writer.ToString().Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
         string[] header = lines[0].Split(',');
         Assert.Equal("IsVerified", header[Array.IndexOf(header, "DRM Systems") + 1]);
-        return [header[Array.IndexOf(header, "IsVerified")], lines[1].Split(',')[Array.IndexOf(header, "IsVerified")]];
+        return [header[Array.IndexOf(header, "IsVerified")], Encspect.Tests.Host.ListCsvTests.Split(lines[1])[Array.IndexOf(header, "IsVerified")]];
     }
 
     [Fact]
@@ -316,6 +316,20 @@ public class VerificationOutputTests
     {
         Assert.True(ReportSummary.From(ReportWith(Holds)).IsVerified);
         Assert.Null(ReportSummary.From(ReportWith((StreamVerification?)null)).IsVerified);
+    }
+
+    // With --verify alone a decoder without a checksum of its own is not started, and the verdict rests on the coded data's checksums.
+    [Theory]
+    [InlineData("ac3/aht.eac3", "true")]
+    [InlineData("ac3/crc-damaged.ac3", "false")]
+    [InlineData("tta/built-audio-format-0.tta", "true")]
+    [InlineData("tta/built-frame-crc-changed-every-frame.tta", "false")]
+    [InlineData("mpeg-audio/damaged-units/external-lame-crc-crc-changed.mp3", "false")]
+    public void CsvHasTheVerdictFromTheCodedDataAloneWithVerify(string fixture, string expected)
+    {
+        Report report = Analyzer.CreateDefault().AnalyzeFile(Path.Combine(Fixtures.FixtureDirectory, fixture), new AnalysisOptions { Decoding = new DecodeOptions() });
+
+        Assert.Equal(expected, CsvRow(report, isVerifying: true)[1]);
     }
 
     // The command line.

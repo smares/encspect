@@ -176,7 +176,7 @@ public class FileListGridTests
 
         Assert.True(main.Files.ContextMenu!.IsOpen);
         Assert.Same(rows[2], main.Model.SelectedRow);
-        Assert.Equal(["Open", "Open in New Window", "Copy Path"], main.Files.ContextMenu.Items.OfType<MenuItem>().Select(i => (string)i.Header!));
+        Assert.Equal(["Open", "Open in New Window", "Decode Again", "Copy Path"], main.Files.ContextMenu.Items.OfType<MenuItem>().Select(i => (string)i.Header!));
         main.Close();
     }
 
