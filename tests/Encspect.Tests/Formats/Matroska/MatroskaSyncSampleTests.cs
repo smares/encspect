@@ -40,4 +40,15 @@ public class MatroskaSyncSampleTests
     // A Block of a BlockGroup is a keyframe when the group has no ReferenceBlock (RFC 9559, section 5.1.3.5.5); its flags byte has no keyframe bit.
     [Fact]
     public void AReferenceBlockMarksTheBlockOfItsGroupAsNoKeyframe() => Assert.Equal<bool?>([true, false], Flags(Group(0, null), Group(20, -20)));
+
+    // Fixed-size lacing (RFC 9559, section 10.3.4): two frames in one block.
+    private static byte[] Laced(int timestamp) => [0x81, (byte)(timestamp >> 8), (byte)timestamp, 0x04, 1, .. Frame, .. Frame];
+
+    [Fact]
+    public void OfALacedBlockGroupOnlyTheFirstFrameIsMarked() =>
+        Assert.Equal<bool?>([true, null, false, null], Flags(Element(0xA0, Element(0xA1, Laced(0))), Element(0xA0, Concat(Element(0xA1, Laced(40)), Element(0xFB, [216])))));
+
+    // A SimpleBlock cut before its flags byte states nothing, and does not make the other blocks' marks count.
+    [Fact]
+    public void ABlockTooShortForItsFlagsSaysNothing() => Assert.Equal<bool?>([null, null], Flags(Block(0, true), Block(20, true), Element(0xA3, [0x81, 0, 40])));
 }

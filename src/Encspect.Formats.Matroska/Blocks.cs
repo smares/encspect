@@ -187,7 +187,9 @@ internal sealed partial class FileReader
             statistics.Keyframes++;
         }
 
-        statistics.HasNonKeyframes |= !block.IsInGroup && !block.IsKeyframe;
+        // A block that ends before its flags byte (Short without a lacing, which stands in that byte) states nothing about keyframes.
+        bool hasFlags = block.Status != BlockStatus.Short || block.Lacing != Lacing.None;
+        statistics.HasNonKeyframes |= hasFlags && !block.IsInGroup && !block.IsKeyframe;
 
         if (block.Status is not (BlockStatus.None or BlockStatus.LaceSingle))
         {

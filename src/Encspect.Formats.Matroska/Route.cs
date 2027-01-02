@@ -758,7 +758,8 @@ internal sealed partial class FileReader
                         packet = packet.AsChecksumFailed();
                     }
 
-                    if (marksKeyframes)
+                    // A BlockGroup without ReferenceBlock says that its Block needs no other one, which of a lace holds for the first frame only: a later one may need an earlier one.
+                    if (marksKeyframes && (f == 0 || !block.IsInGroup))
                     {
                         packet = packet.AsSyncSample(block.IsRandomAccessPoint);
                     }
