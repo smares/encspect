@@ -41,8 +41,6 @@ internal sealed class XllFrameDecoder(DecodeContext context, XllShape shape) : I
     private int _withheldLeft;
     private int _dependentLeft;
     private WithholdReason _dependentReason;
-    private long _overflowFrames;
-    private Node? _overflowNode;
 
     public int Decode(in CodedFrame frame)
     {
@@ -102,7 +100,7 @@ internal sealed class XllFrameDecoder(DecodeContext context, XllShape shape) : I
         Reconstruct(lent, n);
         if (usesCore)
         {
-            AddCore(lent, frame, n);
+            AddCore(lent, n);
         }
 
         Assemble(lent, n);
@@ -132,13 +130,6 @@ internal sealed class XllFrameDecoder(DecodeContext context, XllShape shape) : I
     public IReadOnlyList<ChecksumResult> Finish(DecodeEnd end)
     {
         _outOfRange.Report(context, "dts.sample-out-of-range", shape.StorageWidth, "the channel sets store", "frame");
-        if (_overflowFrames > 0)
-        {
-            context.AddFinding(Severity.Info, "dts.lossless-core-overflow",
-                $"In {Counts.Of(_overflowFrames, "frame", "frames")} the core passes the range in which its integer arithmetic is known: samples there may differ from the original.",
-                _overflowNode, (int)Math.Min(_overflowFrames, int.MaxValue));
-        }
-
         return [];
     }
 
@@ -221,10 +212,9 @@ internal sealed class XllFrameDecoder(DecodeContext context, XllShape shape) : I
     }
 
     // The core's 24 bits, rounded to the unit of the most significant part, are added to the residual of each channel coded against it; in a channel that a later set's
-    // downmix changes, the core is scaled first (docs/design/dts-xll-core.md, "Where the core enters").
-    private void AddCore(in SampleBuffers lent, in CodedFrame frame, int n)
+    // downmix changes, the core is scaled first (docs/design/dts-xll-core.md, "Where the core enters"). What enters is limited to 24 bits ("Overflow").
+    private void AddCore(in SampleBuffers lent, int n)
     {
-        bool overflows = false;
         for (int plane = 0; plane < shape.Channels; plane++)
         {
             ReadOnlySpan<int> header = lent.Channel(plane)[..Layout.HeaderInts];
@@ -244,17 +234,10 @@ internal sealed class XllFrameDecoder(DecodeContext context, XllShape shape) : I
                 if (inverse != 0)
                 {
                     c = IntegerSynthesis.R(c * inverse, 16);
-                    overflows |= c != IntegerSynthesis.Clip24(c);
                 }
 
-                samples[i] += (int)IntegerSynthesis.R(c, unit);
+                samples[i] += IntegerSynthesis.Clip24(IntegerSynthesis.R(c, unit));
             }
-        }
-
-        if (overflows)
-        {
-            _overflowFrames++;
-            _overflowNode ??= new Node(frame.NodeName, frame.Bytes.FileStart, frame.Bytes.FileEnd - frame.Bytes.FileStart);
         }
     }
 

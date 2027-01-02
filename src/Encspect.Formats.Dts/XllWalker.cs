@@ -201,9 +201,10 @@ internal sealed class XllWalker
         int channels = set.Channels;
         XllBandParameters parameters = set.Parameters!;
 
-        // 8.3.2: the width of the coding parameters, from the storage width, one more where there are several sets.
+        // 8.3.2: the width of the coding parameters, from the storage width, one more where there are several sets; one more too in a set of two or more frequency bands,
+        // which the specification does not say (docs/design/dts-xll-decoding.md).
         int width = set.StorageWidth > 16 ? 5 : set.StorageWidth > 8 ? 4 : 3;
-        if (setCount > 1 && width < 5)
+        if ((setCount > 1 || set.FrequencyBands > 1) && width < 5)
         {
             width++;
         }

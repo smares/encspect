@@ -10,7 +10,7 @@ namespace Encspect.Gui.Cache;
 // which is the path, then the summary's correction line and its coding class; what only a decoding gives is DecodedCache's.
 public sealed class SummaryCache : CacheStore<FileSummary>
 {
-    public const int FormatVersion = 13;
+    public const int FormatVersion = 14;
 
     private static readonly byte[] Magic = "Encspect summary cache\n"u8.ToArray();
 
@@ -104,7 +104,7 @@ public sealed class SummaryCache : CacheStore<FileSummary>
             Stated = reader.ReadBoolean() ? ReadStated(reader, shared) : null,
             MergedTags = ReadMergedTags(reader, shared, sharedTags),
         };
-        return new FileSummary(summary, isVbr, problem) { Correction = correction };
+        return new FileSummary(summary, isVbr, problem) { Correction = correction, CanDecodeAudio = reader.ReadBoolean() };
     }
 
     private protected override void WriteValue(BinaryWriter writer, FileSummary value)
@@ -165,6 +165,7 @@ public sealed class SummaryCache : CacheStore<FileSummary>
         }
 
         WriteMergedTags(writer, summary.MergedTags);
+        writer.Write(value.CanDecodeAudio);
     }
 
     private static StatedSummary ReadStated(BinaryReader reader, Dictionary<string, string> shared) => new()
