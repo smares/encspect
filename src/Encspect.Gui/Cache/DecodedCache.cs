@@ -20,11 +20,17 @@ public sealed class DecodedCache : CacheStore<DecodedSummary>
 
     public DecodedSummary? TryGet(string path, FileFingerprint fingerprint) => Find(path, fingerprint);
 
+    private protected override bool KeepsLaterStore => true;
+
     // companionPaths and companionLengths: those of the analysis that decoded (FileSummary); started: when it began.
-    public void Put(string path, FileFingerprint fingerprint, DecodedSummary decoded, IReadOnlyList<string> companionPaths, IReadOnlyList<long?> companionLengths, DateTime? started = null)
+    public void Put(string path, FileFingerprint fingerprint, DecodedSummary decoded, IReadOnlyList<string> companionPaths, IReadOnlyList<long?> companionLengths, DateTime? started = null) =>
+        Prepare(path, fingerprint, decoded, companionPaths, companionLengths, started)?.Invoke();
+
+    // Put in two steps (CacheStore.Prepare), for a caller that keeps file access off its thread.
+    public Action? Prepare(string path, FileFingerprint fingerprint, DecodedSummary decoded, IReadOnlyList<string> companionPaths, IReadOnlyList<long?> companionLengths, DateTime? started = null)
     {
         ArgumentNullException.ThrowIfNull(decoded);
-        Add(path, fingerprint, decoded, decoded.DecodedBy ?? string.Empty, companionPaths, companionLengths, started);
+        return Prepare(path, fingerprint, decoded, decoded.DecodedBy ?? string.Empty, companionPaths, companionLengths, started);
     }
 
     private protected override long? MadeAt(DecodedSummary value) => value.DecodedAt?.Ticks;
