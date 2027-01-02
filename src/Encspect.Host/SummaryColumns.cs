@@ -12,11 +12,19 @@ public enum SummaryGroup
     Findings,
     Stated,
     TagContents,
+
+    // Columns that need the audio decoded (SummaryColumn.NeedsDecoding).
+    DecodedAudio,
 }
 
 // A column's value for one file: the text as the CSV writes it (an enum's word, a number with a point and without separators, the unit in the column), and
-// the number to sort by. Both are null where the summary has no value; a column of text has no number, so it sorts by its text.
-public readonly record struct SummaryValue(string? Text, double? Number);
+// the number to sort by. Both are null where the summary has no value; a column of text has no number, so it sorts by its text. Note says more than
+// the text, such as why a figure does not exist or what part of the audio it covers.
+public readonly record struct SummaryValue(string? Text, double? Number, string? Note = null)
+{
+    // A text that says there is no value ("none", "Not decoded"), which sorts after the values in both directions.
+    public bool SortsLast { get; init; }
+}
 
 // One column of a file list or an export over ReportSummary: a fixed ID, the name and unit it is shown under, its group and what it says. A front end
 // adds widths, cells and its own default set.
@@ -41,6 +49,9 @@ public sealed class SummaryColumn
     public string? Unit { get; }
 
     public SummaryGroup Group { get; }
+
+    // Whether the column's value comes from ReportSummary.Decoded.
+    public bool NeedsDecoding => Group == SummaryGroup.DecodedAudio;
 
     public string Description { get; }
 
@@ -111,6 +122,27 @@ public static class SummaryColumns
         Tag("year", TagFieldKind.Year, "The year or date from the file's tags."),
         Column("tag-differences", "Tag Differences", null, SummaryGroup.TagContents, "The fields on which the file's tags disagree.", s => Text(string.Join(", ", s.MergedTags.Where(t => t.Differs).Select(t => TagMerge.Name(t.Kind))))),
         Column("tags", "Tags", null, SummaryGroup.TagContents, "The metadata tags the file holds, such as ID3v2 or APEv2.", s => Text(s.Tags.Count > 0 ? string.Join(", ", s.Tags) : null)),
+
+        Column("verified", "Verified", null, SummaryGroup.DecodedAudio, "Whether the stored checksums match, never a verdict about the audio's quality or origin: No, Unknown, No checksum, Yes or Not decoded.", Verified),
+        Measured("integrated-loudness", "Integrated Loudness", "LUFS", "The loudness of the whole first audio stream, measured from the decoded audio (ITU-R BS.1770-5).", d => d.IntegratedLoudnessTenths, Tenths),
+        Measured("loudness-range", "Loudness Range", "LU", "The spread of the short-term loudness of the first audio stream (EBU Tech 3342).", d => d.LoudnessRangeTenths, Tenths),
+        Measured("maximum-true-peak-level", "Maximum True Peak Level", "dBTP", "The highest value of the waveform between the samples of the first audio stream (ITU-R BS.1770-5 Annex 2).", d => d.TruePeakTenths, Tenths),
+        Measured("sample-peak", "Sample Peak", "dBFS", "The highest sample of the first audio stream.", d => d.SamplePeakTenths, Tenths),
+        Measured("spectral-cutoff", "Spectral Cutoff", "Hz", "The frequency where the frames' own steps end in the first audio stream's spectrum: a measured edge, not an encoder's stated lowpass.", d => d.SpectralCutoff, Whole),
+        Measured("spectral-bandwidth", "Spectral Bandwidth", "Hz", "The highest frequency of the first audio stream's spectrum 20 dB or more above the floor over it.", d => d.SpectralBandwidth, Whole),
+        Measured("partial-cutoff", "Partial Cutoff", "Hz", "A ceiling that only a part of the frames of the first audio stream shows.", d => d.PartialCutoff, Whole),
+        Measured("side-cutoff", "Side Cutoff", "Hz", "The spectral cutoff of the side signal of the first audio stream.", d => d.SideCutoff, Whole),
+        Measured("nyquist-edge-rate", "Nyquist Edge Rate", "Hz", "The lower rate whose Nyquist frequency the first audio stream's spectrum steps down at.", d => d.NyquistEdgeRate, Whole),
+        Measured("coherence-from", "Inter-Channel Coherence from", "Hz", "The frequency from which the two channels of the first audio stream stay 85 % or more coherent.", d => d.CoherenceFrom, Whole),
+        Measured("replicated-bands-from", "Replicated Bands from", "Hz", "The frequency from which the spectrum's fine structure repeats that of a lower band.", d => d.ReplicatedBandsFrom, Whole),
+        Measured("spectral-slope", "Spectral Slope", "dB/kHz", "How steeply the average spectrum of the first audio stream falls at the top of the search.", d => d.SpectralSlopeTenths, Tenths),
+        Measured("spectral-holes", "Spectral Holes", "%", "The share of the spectrum's cells with signal that are holes.", d => d.SpectralHolesTenths, Tenths),
+        Measured("clipping-runs", "Clipping Runs", null, "The runs of samples at full scale in the first audio stream.", d => d.ClippingRuns, Whole),
+        Measured("silence-stretches", "Digital Silence Stretches", null, "The stretches of 10 ms or more of digital silence in the first audio stream.", d => d.SilentStretches, Whole),
+        Measured("low-bits-changes", "Changes of Low Bits Unused", null, "How often the number of unused low bits changes between spans of the first audio stream.", d => d.LowBitsChanges, Whole),
+        Column("decoded-on", "Decoded on", null, SummaryGroup.DecodedAudio, "When the audio was decoded for the figures, and by which version of Encspect.", s => s.Decoded is { DecodedAt: { } time } decoded
+            ? new SummaryValue($"{time.ToUniversalTime().ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture)} {decoded.DecodedBy}".TrimEnd(), time.ToUniversalTime().Ticks)
+            : default),
     ];
 
     private static readonly Dictionary<string, SummaryColumn> ById = All.ToDictionary(c => c.Id, StringComparer.Ordinal);
@@ -130,6 +162,46 @@ public static class SummaryColumns
         Column(id, name, unit, SummaryGroup.Stated, description, s => s.Stated is { } stated && level(stated) is { } value
             ? new SummaryValue(StatedText.Number(value), value)
             : default);
+
+    // A figure of the decoded audio. One that does not exist reads "none" with the reason, and has no number, so it sorts after the figures.
+    private static SummaryColumn Measured(string id, string name, string? unit, string description, Func<DecodedSummary, long?> figure, Func<long, string> text) =>
+        Column(id, name, unit, SummaryGroup.DecodedAudio, description, s =>
+        {
+            if (s.Decoded is not { } decoded)
+            {
+                return default;
+            }
+
+            return figure(decoded) is { } value ? new SummaryValue(text(value), value, decoded.Coverage)
+                : decoded.Absent.TryGetValue(id, out string? why)
+                    // That a figure does not exist may only hold for the part of the audio that was measured.
+                    ? new SummaryValue("none", null, decoded.Coverage is { } coverage ? $"{why}; {coverage}" : why) { SortsLast = true }
+                : default;
+        });
+
+    private static string Tenths(long value) => MeasurementText.Tenths((int)value);
+
+    private static string Whole(long value) => value.ToString(CultureInfo.InvariantCulture);
+
+    private static SummaryValue Verified(ReportSummary summary)
+    {
+        if (summary.Decoded is not { } decoded)
+        {
+            return default;
+        }
+
+        string word = decoded.State switch
+        {
+            VerificationState.Differs => "No",
+            VerificationState.Unknown => "Unknown",
+            VerificationState.NoChecksum => "No checksum",
+            VerificationState.Verified => "Yes",
+            _ => "Not decoded",
+        };
+        return decoded.State == VerificationState.NotDecoded
+            ? new SummaryValue(word, null, decoded.Verification) { SortsLast = true }
+            : new SummaryValue(word, (int)decoded.State, decoded.Verification);
+    }
 
     // A column of one field of the tags; a track, disc or year sorts by the number it starts with.
     private static SummaryColumn Tag(string id, TagFieldKind kind, string description) =>
@@ -168,11 +240,11 @@ public static class SummaryColumns
         const long cap = (1 << 20) - 1;
         string?[] counts =
         [
-            summary.Errors > 0 ? Counts.Of(summary.Errors, "error", "errors") : null,
-            summary.Warnings > 0 ? Counts.Of(summary.Warnings, "warning", "warnings") : null,
-            summary.Infos > 0 ? Counts.Of(summary.Infos, "info", "infos") : null,
+            summary.TotalErrors > 0 ? Counts.Of(summary.TotalErrors, "error", "errors") : null,
+            summary.TotalWarnings > 0 ? Counts.Of(summary.TotalWarnings, "warning", "warnings") : null,
+            summary.TotalInfos > 0 ? Counts.Of(summary.TotalInfos, "info", "infos") : null,
         ];
         string text = string.Join(", ", counts.OfType<string>());
-        return new SummaryValue(text.Length > 0 ? text : null, (Math.Min(summary.Errors, cap) << 40) | (Math.Min(summary.Warnings, cap) << 20) | Math.Min(summary.Infos, cap));
+        return new SummaryValue(text.Length > 0 ? text : null, (Math.Min(summary.TotalErrors, cap) << 40) | (Math.Min(summary.TotalWarnings, cap) << 20) | Math.Min(summary.TotalInfos, cap));
     }
 }

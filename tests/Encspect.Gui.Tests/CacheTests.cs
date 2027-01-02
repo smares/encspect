@@ -52,11 +52,11 @@ public sealed class CacheTests : IDisposable
         Assert.Equal(Encspect.Core.Confidence.Low, read.Summary.WriterConfidence);
     }
 
-    // The writer (version 4) and the protection (version 5) changed what a summary holds and so the store's layout, and version 7 dropped the verification verdict, which nothing read, and version 8 added the correction line and the companion files' fingerprints, and version 10 the tag names with their versions ("APEv2", "Lyrics3 v2"), and version 11 the file's length, bit depth and compression ratio, and version 12 the tag fields: an older store reads as empty, and the folder is analyzed again.
+    // The writer (version 4) and the protection (version 5) changed what a summary holds and so the store's layout, and version 7 dropped the verification verdict, which nothing read, and version 8 added the correction line and the companion files' fingerprints, and version 10 the tag names with their versions ("APEv2", "Lyrics3 v2"), and version 11 the file's length, bit depth and compression ratio, and version 12 the tag fields, and version 13 moved to the layout DecodedCache shares: an older store reads as empty, and the folder is analyzed again.
     [Fact]
-    public void The_store_format_was_bumped_for_the_writer_the_protection_the_dropped_verdict_the_companions_the_versioned_tag_names_and_the_list_s_and_tag_columns()
+    public void The_store_format_was_bumped_for_the_writer_the_protection_the_dropped_verdict_the_companions_the_versioned_tag_names_the_list_s_and_tag_columns_and_the_shared_layout()
     {
-        Assert.Equal(12, SummaryCache.FormatVersion);
+        Assert.Equal(13, SummaryCache.FormatVersion);
     }
 
     [Fact]
@@ -78,22 +78,20 @@ public sealed class CacheTests : IDisposable
         Assert.Equal(15, read.Summary.JocObjectCount);
     }
 
-    [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public void No_verification_verdict_is_cached(bool verdict)
+    // What only a decoding gives is DecodedCache's.
+    [Fact]
+    public void No_decoded_figures_are_cached_with_the_summary()
     {
         string file = _folder.Copy(Path.Combine(Fixtures.Directory, "mpeg-audio/layer3", "external-lame-tagged.mp3"), "verified.mp3");
         FileSummary summary = Summarize(file);
-        summary = summary with { Summary = summary.Summary with { IsVerified = verdict } };
+        summary = summary with { Summary = summary.Summary with { Decoded = new DecodedSummary { IsVerified = true } } };
         using (SummaryCache cache = Cache())
         {
             cache.Put(file, FileFingerprint.Read(file)!, summary);
         }
 
         using SummaryCache later = Cache();
-        FileSummary? read = later.TryGet(file, FileFingerprint.Read(file)!);
-        Assert.Null(read!.Summary.IsVerified);
+        Assert.Null(later.TryGet(file, FileFingerprint.Read(file)!)!.Summary.Decoded);
     }
 
     [Fact]
@@ -526,10 +524,9 @@ public sealed class CacheTests : IDisposable
         Assert.Equal(expected.Summary.DrmSystems, actual.Summary.DrmSystems);
         Assert.Equal(expected.Summary.MergedTags.Select(t => (t.Kind, t.Differs)), actual.Summary.MergedTags.Select(t => (t.Kind, t.Differs)));
         Assert.Equal(expected.Summary.MergedTags.SelectMany(t => t.Values), actual.Summary.MergedTags.SelectMany(t => t.Values));
-        // The store keeps no verification verdict (version 7 dropped it), so an AC-3 or E-AC-3 stream, which is verified from its frames' CRCs in every analysis, reads back without one.
         // The stated values are for the CSV and are not stored.
-        Assert.Equal(expected.Summary with { Tags = [], ChannelLayout = null, ProtectionSchemes = [], DrmSystems = [], MergedTags = [], IsVerified = null, Stated = null },
-            actual.Summary with { Tags = [], ChannelLayout = null, ProtectionSchemes = [], DrmSystems = [], MergedTags = [], IsVerified = null, Stated = null });
+        Assert.Equal(expected.Summary with { Tags = [], ChannelLayout = null, ProtectionSchemes = [], DrmSystems = [], MergedTags = [], Stated = null },
+            actual.Summary with { Tags = [], ChannelLayout = null, ProtectionSchemes = [], DrmSystems = [], MergedTags = [], Stated = null });
     }
 
     private static FileId? IdOf(string path)
