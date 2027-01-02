@@ -503,15 +503,13 @@ public sealed class DecodeListedTests : IDisposable
         Assert.Equal("Decoding 1 of 5 files…", model.Status);
     }
 
-    // The analysis is stopped with two files analyzed and the rest held by it.
+    // The analysis is stopped with one file analyzed and the other held by it. Fewer files are held than there are slots: which file gets a
+    // slot first is open, and two held ones could take both before the audio file has one.
     [AvaloniaFact]
     public void Continue_after_a_stopped_analysis_decodes_the_files_analyzed_by_then()
     {
         _folder.Copy(Flac, "00.flac");
-        for (int i = 0; i < 4; i++)
-        {
-            _folder.Write($"w{i}.bin", GateParser.File);
-        }
+        _folder.Write("w.bin", GateParser.File);
 
         var gate = new Gate();
         var model = new MainViewModel(new GateParser(gate).Analyzer(), _ui.Post, parallelism: 2, roots: []);
@@ -519,7 +517,7 @@ public sealed class DecodeListedTests : IDisposable
         model.DecodeFile = decoder.Decode;
         model.DecodeListedFiles = true;
         model.Open(FileSource.ForFolder(_folder.Path));
-        _ui.Until(() => model.Rows.Count == 5 && model.Rows.Single(r => r.Name == "00.flac").State == FileState.Analyzed && gate.Running(isDecoding: false) == 2);
+        _ui.Until(() => model.Rows.Count == 2 && model.Rows.Single(r => r.Name == "00.flac").State == FileState.Analyzed && gate.Running(isDecoding: false) == 1);
 
         model.Cancel();
         _ui.Until(() =>
@@ -529,7 +527,7 @@ public sealed class DecodeListedTests : IDisposable
         });
 
         Assert.StartsWith("Stopped after ", model.Status, StringComparison.Ordinal);
-        Assert.EndsWith(" of 5 files", model.Status, StringComparison.Ordinal);
+        Assert.EndsWith(" of 2 files", model.Status, StringComparison.Ordinal);
         Assert.Equal("Continue", model.StopText);
         model.ContinueDecoding();
         decoder.Wait(1);
