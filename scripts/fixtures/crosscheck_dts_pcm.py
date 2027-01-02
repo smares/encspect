@@ -172,7 +172,6 @@ FFMPEG_DIFFERENCES = {
     "x96-coded-highres.dts": ("as x96-coded.dts: each decoder's own noise", 2e-4, 1e-3),
     "xbr-unreadable.dts": ("FFmpeg adds the XBR of a subframe that does not end with 0xFFFF; the analyzer decodes that unit from its core", 1e-4, 5e-4),
     "xbr-lost-frame.dts": ("FFmpeg adds the XBR of a frame whose header CRC-16 fails; the analyzer decodes that unit from its core", 1e-4, 5e-4),
-    "xbr-x96.dts": ("FFmpeg 8.0.1 adds XBR beside X96 in the core frame; the analyzer does not yet (the lead's decision 4: no real file)", 3e-4, 1e-3),
     "xbr-set-short.dts": ("FFmpeg adds residuals of the first channel from a set that states a size ending inside its last subframe; the analyzer decodes that unit from its core", 3e-4, 1e-3),
     "real-96-24.dts": (
         "X96's noise is each decoder's own, and FFmpeg interpolates the LFE channel to 96 kHz linearly where the analyzer uses the filter of Table 6-11. With the noise subbands taken out of the difference the primary channels "

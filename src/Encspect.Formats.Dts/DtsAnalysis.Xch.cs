@@ -63,7 +63,7 @@ internal sealed partial class DtsAnalysis
         }
 
         facts.Walk = walk;
-        if (facts.ClaimsXbr && (stream.Feed is { HasX96: true } || facts.IsXbrAboveCoreBands))
+        if (facts.ClaimsXbr && facts.IsXbrAboveCoreBands)
         {
             stream.XbrNotAdded++;
         }
@@ -136,9 +136,7 @@ internal sealed partial class DtsAnalysis
         CoreAudioHeader header = (hasCenterSurroundPlane || feed is { HasCenterSurround: true }) && withXch is not null ? withXch
             : feed is { HasCenterSurround: false, Extension.Count: > 0 } && xxch is not null && xxch.Positions.SequenceEqual(feed.Extension) ? audio.With(xxch.Audio)
             : audio;
-        // XBR is not added in a stream with X96 (docs/design/dts-extension-decoders.md, "Combinations").
-        bool isXbrStream = facts.ClaimsXbr && feed is not { HasX96: true };
-        SampleBuffers lent = feed is { IsDecoding: true } && isWhole ? feed.Lend(header, isXbrStream && facts.Xbr is not null) : planes;
+        SampleBuffers lent = feed is { IsDecoding: true } && isWhole ? feed.Lend(header, facts.Xbr is not null) : planes;
         SubframeWalk walk = _walker.Walk(packed, facts.CoreDataStart, facts.CoreDataEnd, header, lent, audio.Channels, Cancellation);
         SubframeWalk? extension = null;
         SubframeWalk? x96 = null;
@@ -181,20 +179,21 @@ internal sealed partial class DtsAnalysis
 
         // XBR's channel sets follow the core's subframes, in the order of the core's channels and XCh's (6.3.7). A unit that claims XBR and holds none to read is decoded from its core.
         SubframeWalk? xbr = null;
-        // Beside X96 a set may hold up to 64 subbands (6.3.6), which the walk does not read; XBR is not decoded there (dts.xbr-not-decoded says so).
+        // Beside X96 a set may hold up to 64 subbands (6.3.6), which the walk does not read: XBR that states more than 32 is not decoded (dts.xbr-not-decoded says so).
         if (walk.IsComplete && walk.Samples == audio.Blocks && facts.Xbr is { } plan && facts.XbrData is { } data
             && !facts.IsXbrAboveCoreBands)
         {
             CoreAudioHeader walked = extension is { IsComplete: true } ? withXch! : channelSet is { IsComplete: true } ? withXxch! : audio;
-            bool isLent = isXbrStream && feed is { IsDecoding: true } && !lent.IsEmpty && lent.Stride >= LentLayout.Stride(audio.Subframes, hasXbr: true);
-            xbr = _walker.WalkXbr(data, plan, walked, isLent ? lent : default, header.Channels, Cancellation);
-            if (xbr.IsComplete && isXbrStream)
+            bool hasX96 = feed is { HasX96: true };
+            bool isLent = facts.ClaimsXbr && feed is { IsDecoding: true } && !lent.IsEmpty && lent.Stride >= LentLayout.Stride(audio.Subframes, hasX96, true);
+            xbr = _walker.WalkXbr(data, plan, walked, isLent ? lent : default, header.Channels, hasX96, Cancellation);
+            if (xbr.IsComplete && facts.ClaimsXbr)
             {
                 walk.Subbands = Math.Max(walk.Subbands, xbr.Subbands);
             }
         }
 
-        if (feed is { IsDecoding: true } && !lent.IsEmpty && isXbrStream && !facts.IsXbrAboveCoreBands)
+        if (feed is { IsDecoding: true } && !lent.IsEmpty && facts.ClaimsXbr && !facts.IsXbrAboveCoreBands)
         {
             lent.Channel(0)[15] = xbr is { IsComplete: true } ? LentLayout.XbrRead : LentLayout.XbrUnread;
         }

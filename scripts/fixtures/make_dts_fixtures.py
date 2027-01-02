@@ -969,7 +969,7 @@ def build_xbr():
             [stream(hr, 48000, SURROUND_5_1, "3/2", 8 * 1024, vbr=True)], [], crosscheck=alone)
 
     parts = [xbr_unit(frame, [xbr_tone_set()]) for frame in x96_tones(4)]
-    fixture("xbr-x96", ".dts", "Four units of x96-tones with XBR in the extension substream: XBR is not decoded beside X96 in the core frame, and the report says so.",
+    fixture("xbr-x96", ".dts", "Four units of x96-tones with XBR in the extension substream: XBR is added to the core's subbands beside X96 in the core frame.",
             b"".join(parts), rows(parts), [stream(hr, 96000, SURROUND_5_1_LEFT_RIGHT, "3/2", 4 * 2048)], [], crosscheck=alone)
 
 

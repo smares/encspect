@@ -16,7 +16,7 @@ internal sealed partial class SubframeWalker
 
     // The sets' data (the bytes from the plan's DataStart on), for the channels of a: the core's, and XCh's where its walk was made. lent holds the planes of a session that
     // decodes XBR, or is empty, and planes is the count of channels they have, which XCh's is not among where the session does not decode it. Sets for channels that a does not have are skipped.
-    public SubframeWalk WalkXbr(byte[] data, XbrPlan plan, CoreAudioHeader a, SampleBuffers lent, int planes, CancellationToken cancellation)
+    public SubframeWalk WalkXbr(byte[] data, XbrPlan plan, CoreAudioHeader a, SampleBuffers lent, int planes, bool hasX96, CancellationToken cancellation)
     {
         var walk = new SubframeWalk();
         _data = data;
@@ -39,7 +39,7 @@ internal sealed partial class SubframeWalker
             {
                 cancellation.ThrowIfCancellationRequested();
                 int start = _pos;
-                if (!XbrSubframe(walk, a, plan, bands, first, sf, lent, planes) || walk.Problem != WalkProblem.None)
+                if (!XbrSubframe(walk, a, plan, bands, first, sf, lent, planes, hasX96) || walk.Problem != WalkProblem.None)
                 {
                     if (walk.Problem == WalkProblem.None)
                     {
@@ -62,7 +62,7 @@ internal sealed partial class SubframeWalker
     }
 
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
-    private bool XbrSubframe(SubframeWalk walk, CoreAudioHeader a, XbrPlan plan, int[] bands, int first, int sf, SampleBuffers lent, int planes)
+    private bool XbrSubframe(SubframeWalk walk, CoreAudioHeader a, XbrPlan plan, int[] bands, int first, int sf, SampleBuffers lent, int planes, bool hasX96)
     {
         int channels = bands.Length;
         int ssc = _ssc[sf];
@@ -124,7 +124,7 @@ internal sealed partial class SubframeWalker
 
                 if (!lent.IsEmpty && channel < planes)
                 {
-                    Span<int> meta = lent.Channel(channel)[LentLayout.XbrMetaAt(a.Subframes, sf, n)..];
+                    Span<int> meta = lent.Channel(channel)[LentLayout.XbrMetaAt(a.Subframes, hasX96, sf, n)..];
                     meta[0] = abits;
                     meta[1] = before;
                     meta[2] = after;
@@ -134,7 +134,7 @@ internal sealed partial class SubframeWalker
 
             for (int n = bands[i]; n < 32 && !lent.IsEmpty && channel < planes; n++)
             {
-                lent.Channel(channel)[LentLayout.XbrMetaAt(a.Subframes, sf, n)] = 0;
+                lent.Channel(channel)[LentLayout.XbrMetaAt(a.Subframes, hasX96, sf, n)] = 0;
             }
         }
 
@@ -162,7 +162,7 @@ internal sealed partial class SubframeWalker
 
                     if (!lent.IsEmpty && first + i < planes)
                     {
-                        _samples.CopyTo(lent.Channel(first + i)[(LentLayout.XbrSamplesAt(a.Subframes, sf, n) + (sub * 8))..]);
+                        _samples.CopyTo(lent.Channel(first + i)[(LentLayout.XbrSamplesAt(a.Subframes, hasX96, sf, n) + (sub * 8))..]);
                     }
                 }
             }

@@ -39,7 +39,7 @@ internal static class LentLayout
     public const int X96Meta = 5;
     public const int X96SubframeInts = X96Subbands * (X96Meta + Samples);
 
-    // XBR's values follow the core's in the planes, in a frame whose XBR was read (the frame's header integer [15] says so) in a session without X96: for each subframe XbrMeta
+    // XBR's values follow the core's in the planes, and X96's where the session has them, in a frame whose XBR was read (the frame's header integer [15] says so): for each subframe XbrMeta
     // integers for each of the 32 subbands and Samples integers for each. A subband's meta: [0] ABITS of the residual (0 for none), [1] and [2] the scale factors before
     // and after a transient, [3] the transient mode XBR's scale factors follow.
     public const int XbrMeta = 4;
@@ -53,9 +53,9 @@ internal static class LentLayout
     public static int Stride(int subframes, bool hasX96 = false, bool hasXbr = false) =>
         HeaderInts + (subframes * SubframeInts) + (hasX96 ? X96HeaderInts + (subframes * X96SubframeInts) : 0) + (hasXbr ? subframes * XbrSubframeInts : 0);
 
-    public static int XbrMetaAt(int subframes, int subframe, int subband) => Stride(subframes) + (subframe * XbrSubframeInts) + (subband * XbrMeta);
+    public static int XbrMetaAt(int subframes, bool hasX96, int subframe, int subband) => Stride(subframes, hasX96) + (subframe * XbrSubframeInts) + (subband * XbrMeta);
 
-    public static int XbrSamplesAt(int subframes, int subframe, int subband) => Stride(subframes) + (subframe * XbrSubframeInts) + (Subbands * XbrMeta) + (subband * Samples);
+    public static int XbrSamplesAt(int subframes, bool hasX96, int subframe, int subband) => Stride(subframes, hasX96) + (subframe * XbrSubframeInts) + (Subbands * XbrMeta) + (subband * Samples);
 
     public static int X96Start(int subframes) => Stride(subframes);
 

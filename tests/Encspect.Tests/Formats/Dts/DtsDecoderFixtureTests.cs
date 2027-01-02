@@ -402,9 +402,9 @@ public class DtsDecoderFixtureTests
         Assert.EndsWith("The frame's samples are not read. First in the frame at 0x0 (2 times).", Assert.Single(report.Findings, f => f.Message.StartsWith("A subframe", StringComparison.Ordinal)).Message, StringComparison.Ordinal);
     }
 
-    // Beside X96 in the core frame XBR is not added: the samples are those of the core and X96, and the report says so.
+    // Beside X96 in the core frame XBR is added to the core's subbands as elsewhere (FFmpeg agrees, crosscheck_dts_pcm.py).
     [Fact]
-    public void XbrBesideX96InTheCoreFrameIsNotDecodedAndSaidSo()
+    public void XbrBesideX96InTheCoreFrameIsAdded()
     {
         static float[][] Samples(string name, out Report report)
         {
@@ -416,10 +416,11 @@ public class DtsDecoderFixtureTests
 
         float[][] with = Samples("dts/xbr-x96.dts", out Report report);
         float[][] without = Samples("dts/x96-tones.dts", out _);
-        Assert.Single(report.Findings, f => f.Code == "dts.xbr-not-decoded");
-        for (int channel = 0; channel < 6; channel++)
+        Assert.DoesNotContain(report.Findings, f => f.Code == "dts.xbr-not-decoded");
+        for (int channel = 0; channel < 5; channel++)
         {
-            Assert.Equal(without[channel].Take(4 * 2048), with[channel]);
+            Assert.Equal(4 * 2048, with[channel].Length);
+            Assert.NotEqual(without[channel].Take(4 * 2048), with[channel]);
         }
     }
 

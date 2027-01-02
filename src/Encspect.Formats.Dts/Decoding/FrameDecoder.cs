@@ -277,7 +277,7 @@ internal sealed partial class FrameDecoder : IFrameDecoder
                 int count = plane[LentLayout.Subframe(sf)] * 8;
                 for (int n = 0; n < 32; n++)
                 {
-                    int meta = LentLayout.XbrMetaAt(subframes, sf, n);
+                    int meta = LentLayout.XbrMetaAt(subframes, _highBand is not null, sf, n);
                     int abits = plane[meta];
                     if (abits <= 0)
                     {
@@ -289,7 +289,7 @@ internal sealed partial class FrameDecoder : IFrameDecoder
                     int transient = plane[meta + 3] == 0 ? count / 8 : plane[meta + 3];
                     float first = step * plane[meta + 1];
                     float second = step * plane[meta + 2];
-                    ReadOnlySpan<int> values = plane.Slice(LentLayout.XbrSamplesAt(subframes, sf, n), count);
+                    ReadOnlySpan<int> values = plane.Slice(LentLayout.XbrSamplesAt(subframes, _highBand is not null, sf, n), count);
                     Span<float> samples = _subbands[channel].AsSpan((n * MaxBlocks) + start, count);
                     for (int m = 0; m < count; m++)
                     {

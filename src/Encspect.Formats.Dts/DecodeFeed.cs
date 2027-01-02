@@ -75,7 +75,7 @@ internal sealed class DecodeFeed
             return default;
         }
 
-        SampleBuffers lent = _session.Lend(LentLayout.Stride(a.Subframes, HasX96, hasXbr && !HasX96), channels);
+        SampleBuffers lent = _session.Lend(LentLayout.Stride(a.Subframes, HasX96, hasXbr), channels);
         // Nothing of X96 is there until its walk reaches the end.
         for (int channel = 0; HasX96 && channel < a.Channels; channel++)
         {
