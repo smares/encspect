@@ -5,6 +5,9 @@ internal static class Topics
 {
     public const string IsoBaseMediaFormat = "iso-base-media-format";
     public const string SampleTables = "mp4-sample-tables";
+    public const string SampleGroups = "mp4-sample-groups";
+    public const string TrackLabels = "mp4-track-labels";
+    public const string Downmix = "downmix-instructions";
     public const string EditListsAndPriming = "edit-lists-and-priming";
     public const string ItunesMetadata = "itunes-metadata";
     public const string NeroTags = "nero-tags";
@@ -205,12 +208,39 @@ internal static class Explain
     public const string ChanFlags = "mChannelFlags: whether the coordinates are rectangular (1) or spherical (2), and in meters (4) (CoreAudioBaseTypes.h, AudioChannelFlags).";
     public const string ChanCoordinates = "mCoordinates: a speaker position as three 32-bit floats, left/right, back/front and down/up, or azimuth, elevation and distance, as the flags say; unused where neither flag is set (CoreAudioBaseTypes.h).";
     public const string ChnlStreamStructure = "stream_structure: 1 where the track carries channels, 2 where it carries audio objects, 3 for both (ISO/IEC 14496-12 12.2.4).";
-    public const string ChnlDefinedLayout = "definedLayout: a ChannelConfiguration of ISO/IEC 23091-3, such as 6 for 5.1 with the center first, or 0 where a speaker position follows for each channel of the sample entry (ISO/IEC 14496-12 12.2.4).";
+    public const string ChnlDefinedLayout = "definedLayout: a ChannelConfiguration of ISO/IEC 23091-3, such as 6 for 5.1 with the center first, or 0 where a speaker position follows for each channel, as many as the sample entry or, in version 1, the box counts (ISO/IEC 14496-12 12.2.4).";
     public const string ChnlSpeakerPosition = "speaker_position: the speaker one channel feeds, an OutputChannelPosition of ISO/IEC 23091-3, in the stream's channel order; 126 means an explicit azimuth and elevation follow (ISO/IEC 14496-12 12.2.4).";
     public const string ChnlAzimuth = "azimuth: the explicit speaker's direction in degrees from the front (ISO/IEC 14496-12 12.2.4).";
     public const string ChnlElevation = "elevation: the explicit speaker's height in degrees above the listener's plane (ISO/IEC 14496-12 12.2.4).";
     public const string ChnlOmittedChannels = "omittedChannelsMap: the defined layout's channels the track leaves out, one bit each, the lowest bit for its first channel (ISO/IEC 14496-12 12.2.4).";
     public const string ChnlObjectCount = "object_count: how many audio objects the track carries (ISO/IEC 14496-12 12.2.4).";
+    public const string ChnlFormatOrdering = "Whether the channels or the objects come first in the stream (ISO/IEC 14496-12 12.2.4.3).";
+    public const string ChnlBaseChannelCount = "The channels of the layout and the objects together: the channel count that downmix instructions and DRC start from (ISO/IEC 14496-12 12.2.4.3).";
+    public const string ChnlLayoutChannelCount = "The number of speaker positions that follow (ISO/IEC 14496-12 12.2.4).";
+    public const string ChnlChannelOrder = "Where the order of the layout's channels in the stream is defined: 0 for the order ISO/IEC 23091-3 lists the configuration in, 1 to 4 for an order of the codec's specification (ISO/IEC 14496-12 12.2.4.3).";
+    public const string ChnlHasOmittedChannels = "Whether a map of the configuration's channels that the track leaves out follows (ISO/IEC 14496-12 12.2.4.3).";
+    public const string DownmixCount = "The number of downmix instructions that follow (ISO/IEC 14496-12 12.2.5).";
+    public const string DownmixEntry = "One downmix: the layout it makes and, where the stream does not carry them, its coefficients (ISO/IEC 14496-12 12.2.5).";
+    public const string DownmixTargetLayout = "The layout the downmix makes, as a channel configuration of ISO/IEC 23091-3 (ISO/IEC 14496-12 12.2.5.3).";
+    public const string DownmixTargetChannels = "The number of channels the downmix makes (ISO/IEC 14496-12 12.2.5.3).";
+    public const string DownmixInStream = "Whether the coefficients are in the coded stream; otherwise they follow here (ISO/IEC 14496-12 12.2.5.3).";
+    public const string DownmixId = "The number other structures name this downmix by; 0 and 127 are reserved (ISO/IEC 14496-12 12.2.5.3).";
+    public const string DownmixOffset = "The code of an offset in dB for all of this downmix's coefficients (ISO/IEC 14496-12 12.2.5.3, Table 8); it is shown as stored, not applied to the values below.";
+    public const string DownmixRow = "The gain of each base channel, in order, in one channel of the downmix (ISO/IEC 14496-12 12.2.5, Tables 9 to 11).";
+    public const string ExtendedLanguage = "The language as an IETF BCP 47 tag, such as en-US or zh-Hant (ISO/IEC 14496-12 8.4.6.3).";
+    public const string KindScheme = "The URI that names the kind, or the naming scheme of the value that follows (ISO/IEC 14496-12 8.10.4.3).";
+    public const string KindValue = "The kind's name within the scheme (ISO/IEC 14496-12 8.10.4.3).";
+    public const string IsGroupLabel = "Whether the text names a whole group of labels, as a menu's title does (ISO/IEC 14496-12 8.10.5.3).";
+    public const string LabelId = "Labels of the same ID belong to one group; 0 for none (ISO/IEC 14496-12 8.10.5.3).";
+    public const string LabelLanguage = "The language of the label's text, as a BCP 47 tag (ISO/IEC 14496-12 8.10.5).";
+    public const string LabelText = "The label (ISO/IEC 14496-12 8.10.5).";
+    public const string ReferencedTrack = "The ID of a track, or of a track group, that this track refers to (ISO/IEC 14496-12 8.3.3.3).";
+    public const string EntityGroupId = "The group's own ID (ISO/IEC 14496-12 8.15.3.3).";
+    public const string EntityCount = "The number of tracks or items in the group (ISO/IEC 14496-12 8.15.3).";
+    public const string EntityId = "The ID of a track, an item or another group that belongs to this group (ISO/IEC 14496-12 8.15.3.3).";
+    public const string PreselectionTag = "A tag that names the preselection to the application that chooses it (ISO/IEC 14496-12 8.15.4.1).";
+    public const string SelectionPriority = "The preselection's priority for automatic choice, lower values first (ISO/IEC 14496-12 8.15.4.1).";
+    public const string InterleavingTag = "How the tracks of the preselection are put together into one for decoding (ISO/IEC 14496-12 8.15.4.1).";
     public const string BtrtBufferSize = "The size of the decoder's buffer the stream needs, in bytes (ISO/IEC 14496-12 8.5.2.3).";
     public const string BtrtMaxBitrate = "The highest bitrate over any one-second window, in bits per second (ISO/IEC 14496-12 8.5.2.3).";
     public const string BtrtAverageBitrate = "The average bitrate over the whole stream, in bits per second (ISO/IEC 14496-12 8.5.2.3).";
@@ -242,7 +272,7 @@ internal static class Explain
     public const string GroupingType = "The kind of sample group, such as roll for AAC's dependency on the access unit before (ISO/IEC 14496-12 8.9.2, 8.9.3).";
     public const string GroupingTypeParameter = "A further subdivision of the grouping type (ISO/IEC 14496-12 8.9.2).";
     public const string DefaultLength = "The length of every group description in bytes, 0 where each states its own (ISO/IEC 14496-12 8.9.3).";
-    public const string DefaultGroupDescriptionIndex = "The group description that samples outside every listed group belong to (ISO/IEC 14496-12 8.9.3).";
+    public const string DefaultGroupDescriptionIndex = "The group description of the samples that no sample-to-group box maps, counted from 1; 0 means none (ISO/IEC 14496-12 8.9.3.3).";
     public const string GroupDescriptionEntries = "The number of group descriptions that follow (ISO/IEC 14496-12 8.9.3).";
     public const string DescriptionLength = "The length of the group description that follows, in bytes (ISO/IEC 14496-12 8.9.3).";
     public const string GroupDescription = "One group description, whose contents depend on the grouping type (ISO/IEC 14496-12 8.9.3).";
@@ -251,7 +281,17 @@ internal static class Explain
     public const string SampleToGroupEntries = "The number of runs of samples in the table (ISO/IEC 14496-12 8.9.2).";
     public const string SampleToGroupEntry = "A run of consecutive samples that belong to the same group description (ISO/IEC 14496-12 8.9.2).";
     public const string GroupSampleCount = "The number of consecutive samples in this run (ISO/IEC 14496-12 8.9.2).";
-    public const string GroupDescriptionIndex = "Which group description these samples belong to, counted from 1; 0 means none (ISO/IEC 14496-12 8.9.2).";
+    public const string GroupDescriptionIndex = "Which group description these samples belong to, counted from 1; 0 means none. In a track fragment, 0x10001 on names the fragment's own descriptions (ISO/IEC 14496-12 8.9.2, 8.9.4).";
+    public const string FragmentLocalIndices = "Whether the most significant bit of each index says which box holds the description, 1 for one in the same track fragment; it is 0 in a sample table (ISO/IEC 14496-12 8.9.5.3).";
+    public const string HasGroupingTypeParameter = "Whether a grouping type parameter follows the grouping type (ISO/IEC 14496-12 8.9.5.1).";
+    public const string PatternLengthSize = "The size of each pattern length field (ISO/IEC 14496-12 8.9.5.3).";
+    public const string SampleCountSize = "The size of each sample count field (ISO/IEC 14496-12 8.9.5.3).";
+    public const string IndexSize = "The size of each group description index (ISO/IEC 14496-12 8.9.5.3).";
+    public const string PatternCount = "The number of patterns (ISO/IEC 14496-12 8.9.5).";
+    public const string CompactPattern = "A run of samples that cycle through one pattern of group description indices; the indices of all patterns follow the last run (ISO/IEC 14496-12 8.9.5).";
+    public const string PatternLength = "The number of indices in this pattern (ISO/IEC 14496-12 8.9.5.3).";
+    public const string PatternSampleCount = "The number of consecutive samples that use this pattern, repeating it as often as needed (ISO/IEC 14496-12 8.9.5.3).";
+    public const string PatternIndices = "The group description each sample of the pattern belongs to, counted from 1; 0 means none (ISO/IEC 14496-12 8.9.5.3).";
 
     public const string KeyEntries = "The number of keys, which the item list's items refer to by index from 1 (QuickTime File Format, Metadata item keys atom).";
     public const string Key = "A metadata key, the name of an item in reverse-DNS form such as com.apple.quicktime.title (QuickTime File Format, Metadata item keys atom).";
@@ -431,6 +471,10 @@ internal static class Explain
         "mdat" => "Media data box: the coded samples of the tracks, which the sample tables locate (ISO/IEC 14496-12 8.1.1).",
         "free" or "skip" => "Free space box: bytes a reader ignores, often room left for moov to grow (ISO/IEC 14496-12 8.1.2).",
         "wide" => "QuickTime placeholder: eight bytes that the next box's header can take over when it needs a 64-bit size (QuickTime File Format, wide atom).",
+        "dmix" => "Downmix instructions box: the downmixes the producer defines for this audio, with their coefficients unless the coded stream carries them (ISO/IEC 14496-12 12.2.5).",
+        "udc1" or "udc2" => "DRC coefficients box: how the dynamic range control gains of this audio are made and coded (ISO/IEC 14496-12 12.2.6; ISO/IEC 23003-4); its contents are not read.",
+        "udi1" or "udi2" => "DRC instructions box: one set of dynamic range control gains a decoder can apply (ISO/IEC 14496-12 12.2.6; ISO/IEC 23003-4); its contents are not read.",
+        "udex" => "DRC configuration extension box: further dynamic range control settings (ISO/IEC 14496-12 12.2.6; ISO/IEC 23003-4); its contents are not read.",
         "ludt" => "Loudness box: the loudness and peak levels in its tlou and alou boxes, in the user data of a track (ISO/IEC 14496-12 12.2.7; ISO/IEC 23003-4 Table I.3).",
         "tlou" => "Track loudness box: the loudness and peak levels stated for the track, per DRC set and downmix (ISO/IEC 23003-4 Table I.3).",
         "alou" => "Album loudness box: the loudness and peak levels stated for the album (ISO/IEC 23003-4 Table I.3).",
@@ -462,6 +506,26 @@ internal static class Explain
         "saio" => "Sample auxiliary information offsets: where the auxiliary information of the samples lies (ISO/IEC 14496-12 8.7.9; ISO/IEC 23001-7).",
         "adrm" => "Audible's DRM box in an aavd sample entry: a blob that FFmpeg decrypts with the account's activation bytes, and a checksum (FFmpeg's libavformat/mov.c, mov_read_adrm).",
         "user" or "key " or "iviv" or "priv" => "A box of iTunes protection in the scheme information of a drms entry; VLC's libmp4.c lists it as one of the DRM atoms and skips it, and its content is not described by any source the analyzer follows.",
+        "resa" => "Restricted audio sample entry: audio that a player is to play only if it does what the restriction asks; its rinf box names the original format and the scheme (ISO/IEC 14496-12 13.5).",
+        "icpa" => "Incomplete audio sample entry: a track of which some samples may be empty or not received; its cinf box names the original format (ISO/IEC 14496-12 13.6).",
+        "rinf" => "Restricted scheme information box: the original format and the scheme of a restricted sample entry (ISO/IEC 14496-12 13.5.3).",
+        "cinf" => "Complete track information box: the original format of an incomplete sample entry (ISO/IEC 14496-12 13.6.3).",
+        "elng" => "Extended language box: the track's language as a BCP 47 tag, which counts over the code of the mdhd box (ISO/IEC 14496-12 8.4.6).",
+        "kind" => "Track kind box: the role of the track or preselection, such as commentary, as a scheme's URI and a value (ISO/IEC 14496-12 8.10.4).",
+        "labl" => "Label box: a description of the track or preselection, for a person choosing what to play (ISO/IEC 14496-12 8.10.5).",
+        "grpl" => "Groups list box: groups of tracks and items, such as alternatives and preselections (ISO/IEC 14496-12 8.15.2).",
+        "altr" => "Alternatives group: tracks or items of which only one is to be played, the first a player can decode being preferred (ISO/IEC 14496-12 8.15.3).",
+        "prsl" => "Preselection group box: one selectable experience made of one or more tracks, with its language, kind and labels (ISO/IEC 14496-12 8.15.4.1).",
+        "hint" => "Hint track reference: the tracks whose media this hint track sends (ISO/IEC 14496-12 8.3.3).",
+        "cdsc" => "Content description reference: the tracks that this metadata track describes (ISO/IEC 14496-12 8.3.3).",
+        "font" => "Font reference: the tracks that hold fonts this track uses (ISO/IEC 14496-12 8.3.3).",
+        "hind" => "Hint dependency reference: hint tracks whose data this one's may depend on (ISO/IEC 14496-12 8.3.3).",
+        "vdep" or "vplx" => "Depth or parallax reference: the video track that this auxiliary track belongs to (ISO/IEC 14496-12 8.3.3).",
+        "subt" => "Subtitle reference: the tracks that this subtitle or text track belongs to (ISO/IEC 14496-12 8.3.3).",
+        "thmb" => "Thumbnail reference: the tracks that this track holds thumbnails for (ISO/IEC 14496-12 8.3.3).",
+        "auxl" => "Auxiliary media reference: the tracks that this track holds auxiliary media for (ISO/IEC 14496-12 8.3.3).",
+        "adda" => "Additional audio reference: further tracks of audio that this track's DRC information covers too (ISO/IEC 14496-12 12.2.6).",
+        "chap" => "Chapter reference: the text track that holds this track's chapter names (QuickTime File Format, \"Track references\").",
         "enca" => "Encrypted audio sample entry: audio whose samples are protected; its sinf box names the original format and the scheme (ISO/IEC 14496-12 13.4).",
         "encv" => "Encrypted video sample entry: video whose samples are protected; its sinf box names the original format and the scheme (ISO/IEC 14496-12 13.4).",
         "drms" => "The iTunes protected audio sample entry, laid out like the original entry, with the original format in its sinf box; MediaInfo reports its encryption as iTunes and VLC does not play it.",
@@ -555,7 +619,7 @@ internal static class Explain
     // A sample entry of an stsd box, by its coding.
     public static string SampleEntry(string type) => type switch
     {
-        "Opus" or "fLaC" or "mlpa" or "ipcm" or "fpcm" or "sowt" or "twos" or "in24" or "in32" or "fl32" or "fl64" or "raw " or "lpcm" or "alaw" or "ulaw" or "mp4a" or ".mp3" or "ac-3" or "ec-3" or "dtsc" or "dtsh" or "dtsl" or "dtse" or "enca" or "encv" or "drms" or "drmi" or "aavd" => Box(type),
+        "Opus" or "fLaC" or "mlpa" or "ipcm" or "fpcm" or "sowt" or "twos" or "in24" or "in32" or "fl32" or "fl64" or "raw " or "lpcm" or "alaw" or "ulaw" or "mp4a" or ".mp3" or "ac-3" or "ec-3" or "dtsc" or "dtsh" or "dtsl" or "dtse" or "enca" or "encv" or "drms" or "drmi" or "aavd" or "resa" or "icpa" => Box(type),
         _ => "A sample entry: how the track's samples are coded, named by the four-character code of the coding, such as alac or Opus (ISO/IEC 14496-12 8.5.2.2).",
     };
 
@@ -566,7 +630,11 @@ internal static class Explain
         "pcmC" or "enda" => Topics.PcmInMp4,
         "ftyp" or "styp" or "moov" or "mvhd" or "trak" or "tkhd" or "mdia" or "mdhd" or "hdlr" or "minf" or "mdat" or "free" or "skip" or "wide" or "udta" or "iods" or "uuid" => Topics.IsoBaseMediaFormat,
         "stbl" or "stsd" or "stts" or "ctts" or "stsc" or "stsz" or "stz2" or "stco" or "co64" or "stss" or "sdtp" or "dinf" or "dref" or "url " or "urn " or "imda" or "imdt" or "snim" or "smhd" => Topics.SampleTables,
-        "edts" or "elst" or "sgpd" or "sbgp" or "csgp" => Topics.EditListsAndPriming,
+        "edts" or "elst" => Topics.EditListsAndPriming,
+        "sgpd" or "sbgp" or "csgp" => Topics.SampleGroups,
+        "dmix" => Topics.Downmix,
+        "elng" or "kind" or "labl" or "grpl" or "altr" or "prsl" or "tref" => Topics.TrackLabels,
+        "resa" or "icpa" or "rinf" or "cinf" => Topics.TrackLabels,
         "mvex" or "mehd" or "trex" or "moof" or "mfhd" or "traf" or "tfhd" or "tfdt" or "trun" or "sidx" or "mfra" or "tfra" or "mfro" => Topics.FragmentedMp4,
         "ludt" or "tlou" or "alou" => Topics.SoundCheck,
         "meta" or "keys" or "ilst" or "data" or "mean" or "name" or "chpl" => Topics.ItunesMetadata,

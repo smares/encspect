@@ -124,6 +124,39 @@ public sealed partial class Mp4Parser
         ReadChildren(state, node, f.Position, header.End, depth + 1);
         state.CurrentEntry = outer;
         CheckProtectedEntry(state, entry);
+        CheckWrappedEntry(state, entry);
+    }
+
+    // A restricted entry (13.5) and an incomplete one (13.6) stand in place of the format that their rinf or cinf box names, which is then read. Either can stand behind encryption as well.
+    private static void CheckWrappedEntry(State state, SampleEntry entry)
+    {
+        string? wrapper = SampleEntry.IsWrapper(entry.Format) ? entry.Format : entry.Protection?.OriginalFormat;
+        if (!SampleEntry.IsWrapper(wrapper))
+        {
+            return;
+        }
+
+        bool isRestricted = wrapper == "resa";
+        if (entry.WrappedFormats.Count == 0)
+        {
+            state.Findings.AddNow(Severity.Warning, isRestricted ? "mp4.restricted-entry-no-frma" : "mp4.incomplete-entry-no-frma",
+                $"The {wrapper} sample entry at 0x{entry.Node.Offset:X} has no frma box in a {(isRestricted ? "rinf" : "cinf")} box, so the original format is not stated (ISO/IEC 14496-12 {(isRestricted ? "13.5" : "13.6")}).",
+                entry.Node);
+            return;
+        }
+
+        // Whether the samples are encrypted, and whether a parser reads the format, is each said by a finding of its own.
+        string original = $"Its original format is {entry.EffectiveFormat}.";
+        if (isRestricted)
+        {
+            state.Findings.AddNow(Severity.Info, "mp4.restricted-entry",
+                $"The sample entry at 0x{entry.Node.Offset:X} is restricted (resa, ISO/IEC 14496-12 13.5): a player is to do what its scheme asks or not play the track. {original}", entry.Node);
+        }
+        else
+        {
+            state.Findings.AddNow(Severity.Info, "mp4.incomplete-entry",
+                $"The sample entry at 0x{entry.Node.Offset:X} is of an incomplete track (icpa, ISO/IEC 14496-12 13.6), some of whose samples may be empty or not received. {original}", entry.Node);
+        }
     }
 
     private static string FormatName(string format) => format switch
@@ -148,6 +181,8 @@ public sealed partial class Mp4Parser
         "samr" => "AMR",
         "sawb" => "AMR-WB",
         "enca" => "encrypted audio",
+        "resa" => "restricted audio",
+        "icpa" => "incomplete audio track",
         "encv" => "encrypted video",
         "drms" => "iTunes protected audio",
         "drmi" => "iTunes protected video",
@@ -553,6 +588,12 @@ public sealed partial class Mp4Parser
     // 8.6.2: the samples a decoder can start at; without this box every sample is one.
     private static void SyncSamples(State state, Node node, BoxFields f)
     {
+        // A box that cannot be read still says that not every sample is a sync sample.
+        if (state.Track is { } owner)
+        {
+            owner.HasSyncSampleBox = true;
+        }
+
         FullBox(node, f);
         uint count = f.Count32(node, "Entries", Explain.SyncSampleEntries);
         node.Value = NodeValue.Integer(count, "sync samples", "sync sample");
@@ -618,7 +659,11 @@ public sealed partial class Mp4Parser
         uint defaultLength = version >= 1 ? f.U32(node, "Default Length", Explain.DefaultLength, unit: "bytes") : 0;
         if (version >= 2)
         {
-            f.U32(node, "Default Group Description Index", Explain.DefaultGroupDescriptionIndex);
+            uint fallback = f.U32(node, "Default Group Description Index", Explain.DefaultGroupDescriptionIndex);
+            if (grouping == "prol" && state.ParentType == "stbl" && state.Track is { } owner)
+            {
+                owner.PreRollDefault = fallback;
+            }
         }
 
         uint count = f.Count32(node, "Entries", Explain.GroupDescriptionEntries);
@@ -776,17 +821,18 @@ public sealed partial class Mp4Parser
             f.U32(node, "Grouping Type Parameter", Explain.GroupingTypeParameter);
         }
 
+        // The runs of the audio pre-roll group are kept whole, for the codec parser's comparison with the units' own pre-roll; claimed before the entries are read, since runs that are
+        // not read whole leave every sample's group unknown.
+        GroupRuns? runs = KeptRuns(state, grouping);
         uint count = f.Count32(node, "Entries", Explain.SampleToGroupEntries);
         long start = f.Position;
 
-        // The runs of the audio pre-roll group are kept whole, for the codec parser's comparison with the units' own pre-roll (as many as the box holds room for).
-        List<(uint Samples, uint Index)>? runs = grouping == "prol" && state.ParentType == "stbl" && state.Track is { PreRollRuns: null } ? [] : null;
         for (uint i = 0; i < count && (i < MaxListedEntries || runs is not null) && f.Remaining >= 8; i++)
         {
             long at = f.Position;
             uint samples = (uint)f.Take(4);
             uint index = (uint)f.Take(4);
-            runs?.Add((samples, index));
+            runs?.Add(samples, index);
             if (i >= MaxListedEntries)
             {
                 continue;
@@ -798,9 +844,9 @@ public sealed partial class Mp4Parser
             node.Add(entry);
         }
 
-        if (runs is not null)
+        if (runs?.Count == count)
         {
-            state.Track!.PreRollRuns = runs;
+            runs.Complete();
         }
 
         MoreEntries(node, count, start + (MaxListedEntries * 8L), Math.Min(f.End, start + (count * 8L)));

@@ -366,11 +366,15 @@ def mp4(config, units, rate, frame, channels):
     stsc = full(b"stsc", 0, 0, struct.pack(">IIII", 1, 1, len(units), 1))
     stsz = full(b"stsz", 0, 0, struct.pack(">II", 0, len(units)) + b"".join(struct.pack(">I", len(u)) for u in units))
     ftyp = box(b"ftyp", b"mp42" + struct.pack(">I", 0) + b"mp42isom")
+    # Extended HE-AAC (audio object type 42, escaped as 31 and 10): the sync samples are the access units that start with usacIndependencyFlag 1, their first bit; no box where all
+    # do (ISO/IEC 14496-12 8.6.2). Every access unit of the other object types is one.
+    sync = [number for number, unit in enumerate(units, 1) if config[0] != 0xF9 or config[1] >> 5 != 2 or unit[:1] >= b"\x80"]
+    stss = b"" if len(sync) == len(units) else full(b"stss", 0, 0, struct.pack(f">{len(sync) + 1}I", len(sync), *sync))
     mdat_size = 8 + sum(len(u) for u in units)
 
     def moov(offset):
         stco = full(b"stco", 0, 0, struct.pack(">II", 1, offset))
-        stbl = box(b"stbl", stsd + stts + stsc + stsz + stco)
+        stbl = box(b"stbl", stsd + stts + stss + stsc + stsz + stco)
         minf = box(b"minf", full(b"smhd", 0, 0, bytes(4)) + box(b"dinf", full(b"dref", 0, 0, struct.pack(">I", 1) + full(b"url ", 0, 1, b""))) + stbl)
         duration = len(units) * frame
         mdhd = full(b"mdhd", 0, 0, struct.pack(">IIII", 0, 0, rate, duration) + struct.pack(">HH", 0x55C4, 0))
