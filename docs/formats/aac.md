@@ -61,6 +61,7 @@ AAC in [MP4](mp4.md), and raw AAC files as ADTS or ADIF. A container that hands 
   - after 4,096 changes of resilience levels in a stream, a later signature is shown without its values, and no finding says so;
   - Table 4.59 returns the bytes of `auth_extension()` for EXT_AUTH_DATA; the analyzer counts the byte of the extension type and fill nibble too, as for the other payloads, so that the fill element's count adds up;
   - findings: `aac.auth-fill-nibble` (warning), `aac.auth-reserved-value` (Info), and in USAC `aac.auth-unreadable` (warning: the element ends inside an entry) and `aac.auth-trailing` (Info: 8 bits or more after the last entry);
+  - a USAC stream from before the amendment may hold anything in an extension element of type 15, which was reserved then: two conformance streams of 2019 (`Fd_1_c0_Ex_0x03` and `Fd_1_c1_Ex_0x03`) fill it with arbitrary bytes and get these findings;
   - not covered: the branch of `authExtConfigAAC()` for AAC IIF, whose access units are not read.
 - **AAC IIF (audio object type 47, ISO/IEC 14496-3:2019/Amd 1:2026):** `iif_specific_config` (4.6.21.10, Tables 4.260 to 4.276, and the config updates of Table 4.96) is read into nodes: frame properties, the audio bus and its block streams with their metadata configurations, the predefined audio presentations, target devices and default routing, configuration updates, block tags and zones.
   - The access units (`iif_access_unit`) are named and not read (`aac.object-type-not-analyzed`, Info): the stream has no blocks, no figures of coding tools and no decoding.

@@ -1103,7 +1103,25 @@
     "member": "referencesWav/Fd_1_c0_Ex_0x03.wav",
     "size": 2160164,
     "crc32": "fa39ae93"
-   }
+   },
+   "findings": [
+    [
+     "aac.auth-reserved-value",
+     "a value the specification reserves"
+    ],
+    [
+     "aac.auth-signature-without-config",
+     "whose configuration was not read before it"
+    ],
+    [
+     "aac.auth-trailing",
+     "after its last entry"
+    ],
+    [
+     "aac.auth-unreadable",
+     "ends inside an entry"
+    ]
+   ]
   },
   {
    "file": "Fd_1_c0_Nf_0x01.mp4",
@@ -1275,7 +1293,25 @@
     "member": "referencesWav/Fd_1_c1_Ex_0x03.wav",
     "size": 2160164,
     "crc32": "14a7f97d"
-   }
+   },
+   "findings": [
+    [
+     "aac.auth-reserved-value",
+     "a value the specification reserves"
+    ],
+    [
+     "aac.auth-signature-without-config",
+     "whose configuration was not read before it"
+    ],
+    [
+     "aac.auth-trailing",
+     "after its last entry"
+    ],
+    [
+     "aac.auth-unreadable",
+     "ends inside an entry"
+    ]
+   ]
   },
   {
    "file": "Fd_1_c1_Nf_0x01.mp4",
