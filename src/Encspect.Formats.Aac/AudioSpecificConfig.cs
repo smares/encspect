@@ -13,10 +13,18 @@ internal static class AudioSpecificConfig
 
     // The configuration, or null where it is too damaged to say what the stream is; findings say
     // what is wrong either way.
-    public static AacConfig? Parse(MappedBytes data, Node node, Action<Severity, string, string, Node> report)
+    public static AacConfig? Parse(MappedBytes data, Node node, Action<Severity, string, string, Node> report) => Parse(data, node, report, hasStatedLength: true, out _);
+
+    // A configuration whose length nothing states, as StreamMuxConfig of version 0 carries it: data begins with it and goes on with other things. bits_to_decode() is
+    // then 0 (ISO/IEC 14496-3 1.6.3.10), so no backward compatible signal is looked for. bitLength is how many bits the configuration took, or null where its end
+    // is unknown, as it was cut or holds a structure that is not analyzed.
+    public static AacConfig? ParseUnsized(MappedBytes data, Node node, Action<Severity, string, string, Node> report, out int? bitLength) =>
+        Parse(data, node, report, hasStatedLength: false, out bitLength);
+
+    private static AacConfig? Parse(MappedBytes data, Node node, Action<Severity, string, string, Node> report, bool hasStatedLength, out int? bitLength)
     {
         var fields = new BitFields(data);
-        var state = new State();
+        var state = new State { HasStatedLength = hasStatedLength };
         try
         {
             Read(fields, node, state, report);
@@ -27,13 +35,15 @@ internal static class AudioSpecificConfig
             state.IsCut = true;
         }
 
+        // UsacConfig is read to its end, though nothing after it is looked for.
+        bitLength = state.IsCut || (state.StoppedEarly && !state.IsUsacRead) ? null : fields.Position;
         if (state.ObjectType is not { } type || state.SampleRate is not { } rate || state.ChannelConfiguration is not { } configuration)
         {
             return null;
         }
 
         int remaining = fields.Length - fields.Position;
-        if (!state.IsCut && !state.StoppedEarly && remaining >= 8)
+        if (hasStatedLength && !state.IsCut && !state.StoppedEarly && remaining >= 8)
         {
             node.Add(Node.FromBits("Unread Bits", data, fields.Position, fields.Length, NodeValue.Integer(remaining, "bits"), description: Explain.UnreadBits));
             report(Severity.Info, "aac.config-trailing-bits", $"The AudioSpecificConfig holds {Counts.Of(remaining, "bit", "bits")} after its last field.", node);
@@ -113,6 +123,7 @@ internal static class AudioSpecificConfig
             case 42:
                 UsacConfig(f, node, state, report);
                 state.StoppedEarly = true;
+                state.IsUsacRead = true;
                 return;
             default:
                 report(Severity.Info, "aac.object-type-not-analyzed",
@@ -135,7 +146,7 @@ internal static class AudioSpecificConfig
 
         // 1.6.2.1: backward-compatible explicit signaling, after the core's configuration, where at
         // least 16 bits remain.
-        if (state.Signaling is null && f.Remaining >= 16)
+        if (state.HasStatedLength && state.Signaling is null && f.Remaining >= 16)
         {
             BackwardCompatibleSignaling(f, node, state, report);
         }
@@ -964,5 +975,9 @@ internal static class AudioSpecificConfig
         // Whether reading stopped at a structure that is not analyzed, so the bits after it are not
         // reported as unread.
         public bool StoppedEarly { get; set; }
+
+        public bool IsUsacRead { get; set; }
+
+        public bool HasStatedLength { get; init; }
     }
 }

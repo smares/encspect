@@ -5,11 +5,17 @@ namespace Encspect.Core;
 // unsynchronization undone. Nodes built from them (Node.FromMapped, Node.FromBits) still point at
 // the file. The map is a list of segments, each a run of bytes that lie next to each other in the
 // file, in file order.
+//
+// Bytes that a coding placed off the file's byte grid, such as a LATM payload, are a copy made by
+// SliceBits: bit n of the copy is bit n + BitShift of the source bytes it keeps the map of. Byte i
+// of the copy then lies in source bytes i and i + 1, so a range of the copy maps to the source bytes
+// its bits touch, one more than its length, and two copies that follow one another share a byte.
 public sealed class MappedBytes
 {
-    // Segment i maps bytes [_starts[i], _starts[i + 1]) to the file from _offsets[i] on.
+    // Segment i maps source bytes [_starts[i], _starts[i + 1]) to the file from _offsets[i] on. The source bytes are the data's own where BitShift is 0.
     private readonly int[] _starts;
     private readonly long[] _offsets;
+    private readonly int _sourceLength;
 
     // Bytes [0, Length) that come from [fileOffset, fileOffset + Length).
     public MappedBytes(ReadOnlyMemory<byte> data, long fileOffset)
@@ -21,8 +27,16 @@ public sealed class MappedBytes
     // fileEnd is where index Length maps to, the end of the last range by default; it may lie
     // further on when the decoding dropped bytes after the last one (ID3v2 unsynchronization).
     public MappedBytes(ReadOnlyMemory<byte> data, IReadOnlyList<ByteRange> ranges, long? fileEnd = null)
+        : this(data, ranges, fileEnd, 0)
+    {
+    }
+
+    private MappedBytes(ReadOnlyMemory<byte> data, IReadOnlyList<ByteRange> ranges, long? fileEnd, int bitShift)
     {
         ArgumentNullException.ThrowIfNull(ranges);
+
+        // Shifted data reaches into one source byte more than its own length, or, where its last byte is filled up with zero bits, as many.
+        int most = bitShift == 0 || data.Length == 0 ? data.Length : data.Length + 1;
 
         // Checked and counted first, then filled, so a packet handed over by the million allocates
         // only its two arrays.
@@ -30,7 +44,7 @@ public sealed class MappedBytes
         int used = 0;
         long total = 0;
         long previousEnd = -1;
-        for (; used < ranges.Count && total <= data.Length; used++)
+        for (; used < ranges.Count && total <= most; used++)
         {
             ByteRange range = ranges[used];
             if (range.Offset < 0 || range.Length < 0)
@@ -58,7 +72,7 @@ public sealed class MappedBytes
             previousEnd = range.End;
         }
 
-        if (total != data.Length)
+        if (total < data.Length || total > most)
         {
             throw new ArgumentException($"The ranges hold {Counts.Of(total, "byte", "bytes")}, the data {data.Length}.", nameof(ranges));
         }
@@ -94,6 +108,8 @@ public sealed class MappedBytes
         }
 
         Data = data;
+        _sourceLength = (int)total;
+        BitShift = bitShift;
         FileEnd = fileEnd ?? end;
         FileStart = segments > 0 ? _offsets[0] : FileEnd;
     }
@@ -103,6 +119,8 @@ public sealed class MappedBytes
         Data = other.Data;
         _starts = other._starts;
         _offsets = other._offsets;
+        _sourceLength = other._sourceLength;
+        BitShift = other.BitShift;
         FileStart = other.FileStart;
         FileEnd = other.FileEnd;
         IsOpaque = other.IsOpaque;
@@ -122,12 +140,19 @@ public sealed class MappedBytes
         Data = data;
         _starts = [];
         _offsets = [];
+        _sourceLength = data.Length;
         FileStart = fileStart;
         FileEnd = fileEnd;
         IsOpaque = true;
     }
 
     public ReadOnlyMemory<byte> Data { get; }
+
+    // How many bits into its first source byte the data begins, 0 to 7.
+    public int BitShift { get; }
+
+    // How many source bytes the map holds: the data's length, or one more for shifted data.
+    internal int SourceLength => _sourceLength;
 
     // For a packet a container hands to a codec parser (AnalysisContext.ParsePackets): the
     // container's position at the end of the packet in the codec's own units, where the container
@@ -200,6 +225,53 @@ public sealed class MappedBytes
     // The same bytes and packet members, flagged as failing the container's checksum: for a packet a content decoder returns, whose encoded frame lay in a failing element.
     public MappedBytes AsChecksumFailed() => FailsChecksum ? this : new MappedBytes(this, IsCut, true);
 
+    // Data that begins bitShift bits into the first of the ranges' bytes: the ranges hold the bytes its bits touch.
+    public static MappedBytes Shifted(ReadOnlyMemory<byte> data, IReadOnlyList<ByteRange> ranges, int bitShift)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(bitShift);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(bitShift, 7);
+        return new MappedBytes(data, ranges, null, bitShift);
+    }
+
+    // The bits [startBit, startBit + bitLength), most significant first, copied into aligned bytes, the last filled up with zero bits. Each bit keeps its place in
+    // the file; a node made from the copy carries that bit position.
+    public MappedBytes SliceBits(long startBit, long bitLength)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(startBit);
+        ArgumentOutOfRangeException.ThrowIfNegative(bitLength);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(bitLength, (Length * 8L) - startBit);
+
+        var copy = new byte[(bitLength + 7) / 8];
+        ReadOnlySpan<byte> data = Span;
+        int from = (int)(startBit / 8);
+        int skip = (int)(startBit % 8);
+        for (int i = 0; i < copy.Length; i++)
+        {
+            int next = from + i + 1 < data.Length ? data[from + i + 1] : 0;
+            copy[i] = (byte)(((data[from + i] << 8) | next) >> (8 - skip));
+        }
+
+        if (bitLength % 8 != 0)
+        {
+            copy[^1] &= (byte)(0xFF00 >> (int)(bitLength % 8));
+        }
+
+        if (IsOpaque)
+        {
+            return new MappedBytes(copy, FileStart, FileEnd);
+        }
+
+        if (copy.Length == 0)
+        {
+            return new MappedBytes(copy, [], OffsetOf(from));
+        }
+
+        long sourceBit = BitShift + startBit;
+        int first = (int)(sourceBit / 8);
+        int end = (int)((sourceBit + bitLength + 7) / 8);
+        return new MappedBytes(copy, SourceRanges(first, end), null, (int)(sourceBit % 8));
+    }
+
     // Reads the ranges, in file order, into one buffer: a packet put together from its pages.
     public static MappedBytes Read(ByteReader reader, IReadOnlyList<ByteRange> ranges, bool isCut = false, bool? isSyncSample = null, bool followsGap = false, int? rollDistance = null,
         bool isSyncSampleByDefault = false)
@@ -240,7 +312,7 @@ public sealed class MappedBytes
         return new MappedBytes(data, ranges, ranges.Count > 0 ? ranges[^1].End : reader.Start) { IsCut = isCut, IsSyncSample = isSyncSample, IsSyncSampleByDefault = isSyncSampleByDefault, FollowsGap = followsGap, RollDistance = rollDistance };
     }
 
-    // The file offset of the byte at index; Length maps to FileEnd.
+    // The file offset of the byte at index, for shifted data of the byte its first bit lies in; Length maps to FileEnd.
     public long OffsetOf(int index)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(index);
@@ -256,6 +328,12 @@ public sealed class MappedBytes
             return FileEnd;
         }
 
+        return SourceOffsetOf(index);
+    }
+
+    // The file offset of the source byte at index.
+    internal long SourceOffsetOf(int index)
+    {
         int segment = SegmentOf(index);
         return _offsets[segment] + index - _starts[segment];
     }
@@ -265,6 +343,12 @@ public sealed class MappedBytes
     public long FileLength(int start, int end)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(end, start);
+        if (BitShift != 0)
+        {
+            IReadOnlyList<ByteRange> ranges = FileRanges(start, end);
+            return ranges.Count > 0 ? ranges[^1].End - ranges[0].Offset : 0;
+        }
+
         return IsOpaque ? FileEnd - FileStart : OffsetOf(end) - OffsetOf(start);
     }
 
@@ -281,6 +365,12 @@ public sealed class MappedBytes
             return [new ByteRange(FileStart, FileEnd - FileStart)];
         }
 
+        return SourceRanges(start, BitShift == 0 || start == end ? end : Math.Min(_sourceLength, end + 1));
+    }
+
+    // The file ranges that hold source bytes [start, end), in file order.
+    internal IReadOnlyList<ByteRange> SourceRanges(int start, int end)
+    {
         var ranges = new List<ByteRange>();
         if (start == end)
         {
@@ -289,7 +379,7 @@ public sealed class MappedBytes
 
         for (int segment = SegmentOf(start); segment < _starts.Length && _starts[segment] < end; segment++)
         {
-            int segmentEnd = segment + 1 < _starts.Length ? _starts[segment + 1] : Length;
+            int segmentEnd = segment + 1 < _starts.Length ? _starts[segment + 1] : _sourceLength;
             int from = Math.Max(start, _starts[segment]);
             int to = Math.Min(end, segmentEnd);
             ranges.Add(new ByteRange(_offsets[segment] + from - _starts[segment], to - from));
@@ -313,6 +403,11 @@ public sealed class MappedBytes
         if (IsOpaque)
         {
             return new MappedBytes(data, FileStart, FileEnd);
+        }
+
+        if (BitShift != 0 && length > 0)
+        {
+            return new MappedBytes(data, FileRanges(start, start + length), null, BitShift);
         }
 
         return new MappedBytes(data, FileRanges(start, start + length), OffsetOf(start + length));

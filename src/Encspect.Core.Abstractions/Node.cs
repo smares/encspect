@@ -170,6 +170,12 @@ public sealed class Node
     {
         ArgumentNullException.ThrowIfNull(bytes);
 
+        // Bytes of shifted data are not bytes of the file, so the node states which bits they are.
+        if (bytes.BitShift != 0)
+        {
+            return FromBits(name, bytes, start * 8L, end * 8L, value, kind, description, topic);
+        }
+
         IReadOnlyList<ByteRange> ranges = bytes.FileRanges(start, end);
         if (bytes.IsOpaque || ranges.Count == 0)
         {
@@ -203,16 +209,41 @@ public sealed class Node
             return new Node(name, bytes.FileStart, bytes.FileEnd - bytes.FileStart, value) { Kind = kind, Description = description, Topic = topic };
         }
 
+        // From the data's bits to the source's. The zero bits that fill up the last byte of shifted data have no source, so they are left out.
+        if (bytes.BitShift != 0)
+        {
+            ArgumentOutOfRangeException.ThrowIfNotEqual((int)order, (int)BitOrder.MostSignificantFirst, nameof(order));
+            endBit = Math.Min(endBit + bytes.BitShift, bytes.SourceLength * 8L);
+            startBit = Math.Min(startBit + bytes.BitShift, endBit);
+        }
+
         int first = (int)(startBit / 8);
         int end = endBit == startBit ? (startBit % 8 == 0 ? first : first + 1) : (int)((endBit + 7) / 8);
-        IReadOnlyList<ByteRange> ranges = bytes.FileRanges(first, end);
+        IReadOnlyList<ByteRange> ranges = bytes.SourceRanges(first, Math.Min(end, bytes.SourceLength));
         if (ranges.Count <= 1)
         {
-            return FromBits(name, bytes.OffsetOf(first), startBit % 8, (startBit % 8) + endBit - startBit, value, kind, description, topic, order);
+            long offset = first == bytes.SourceLength ? bytes.FileEnd : bytes.SourceOffsetOf(first);
+            return FromBits(name, offset, startBit % 8, (startBit % 8) + endBit - startBit, value, kind, description, topic, order);
         }
 
         var node = new Node(name, ranges[0].Offset, ranges[^1].End - ranges[0].Offset, value) { Kind = kind, Ranges = ranges, Description = description, Topic = topic };
         node.SetBits(startBit, endBit, order);
+        return node;
+    }
+
+    // A node over the file bytes [offset, offset + length) for a field of bitLength bits that starts bitShift bits into the first of them, such as an access unit off
+    // the file's byte grid. Its children are built on demand where build is given and added otherwise.
+    public static Node FromShifted(string name, long offset, long length, int bitShift, long bitLength, NodeValue? value = null, Func<IReadOnlyList<Node>>? build = null,
+        NodeKind kind = NodeKind.Detail, string? description = null, string? topic = null)
+    {
+        Node node = build is null
+            ? new Node(name, offset, length, value) { Kind = kind, Description = description, Topic = topic }
+            : new Node(name, offset, length, value, build) { Kind = kind, Description = description, Topic = topic };
+        if (bitShift != 0)
+        {
+            node.SetBits(bitShift, bitShift + bitLength, BitOrder.MostSignificantFirst);
+        }
+
         return node;
     }
 
