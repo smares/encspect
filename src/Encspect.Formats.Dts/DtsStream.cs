@@ -98,6 +98,7 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
     private int _assetChannels;
     private int _assets;
     private AssetFacts? _firstAsset;
+    private IReadOnlyList<XllSetFacts>? _losslessSets;
     private int _firstAssetUnits;
     private IReadOnlyList<Speaker>? _layout;
     private IReadOnlyList<Speaker>? _coreLayout;
@@ -117,8 +118,8 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
     // The units with a lossless component in the first asset.
     public long LosslessUnits { get; set; }
 
-    // The units passed by before a session could start, waiting for lossless headers that can be read: their number, the facts of the last, and of the whole ones among
-    // them the number and where the first lies.
+    // The units passed by before a session could start, waiting for lossless headers or an XCh extension that can be read: their number, the facts of the last, and of the
+    // whole ones among them the number and where the first lies, apart for those whose headers could be read.
     public int UnreadUnits { get; set; }
 
     public UnitFacts? UnreadFacts { get; set; }
@@ -126,6 +127,10 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
     public long UnreadWhole { get; set; }
 
     public long UnreadOffset { get; set; }
+
+    public long LackingXchWhole { get; set; }
+
+    public long LackingXchOffset { get; set; }
 
     // Those of a stream with a core, at most the units it waits, for a core session that takes them over.
     public List<PassedUnit> Passed { get; } = [];
@@ -222,9 +227,12 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
     // The bits per sample the stream states: the highest source PCM resolution of the lossless extension's frames, else the core's, else the asset's.
     public int? BitsPerSample => Lossless is not null ? _losslessResolutions.Max() : _resolutions.Count == 1 && _resolutions.First() > 0 ? _resolutions.First() : _firstAsset?.BitResolution is > 0 and var bits ? bits : null;
 
-    // The channel sets of the first asset's lossless extension, when every sub-header was read and its CRC-16 holds: the figures of the
-    // lossless layer, which is what a decoder delivers.
-    private IReadOnlyList<XllSetFacts>? Lossless => _firstAsset is { IsXllComplete: true, XllSets.Count: > 0 } asset ? asset.XllSets : null;
+    // The channel sets of the first frame's lossless extension (in its first asset) whose sub-headers were all read and hold their CRC-16: the figures of the lossless
+    // layer, which is what a decoder delivers.
+    private IReadOnlyList<XllSetFacts>? Lossless => _losslessSets;
+
+    // The PCM the lossless layer holds, which the compression ratio is against: the coded size is the whole unit's, as the layer is the core and the extension.
+    public long LosslessPcmBitsPerSecond => Lossless is null ? 0 : CompressionRatio.PcmBitsPerSecond(DeliveredRate, Channels, BitsPerSample);
 
     public string? ChannelMode => key.HasCore ? Tables.ArrangementShort(key.Amode) : null;
 
@@ -255,7 +263,12 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
                     : null);
             }
 
-            Figures.Add(offset, length, samples);
+            Figures.Add(offset, length, samples, layout.CoreLength);
+            if (samples != 0)
+            {
+                XllFigures.Add(WalkedFrame, Figures.Points);
+            }
+
             if (facts.HasHeaderOverrun)
             {
                 Figures.AddLost(samples);
@@ -338,6 +351,7 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
             {
                 _extensionRate = Math.Max(_extensionRate, lossless.XllSets.Max(s => s.SampleRate));
                 _losslessResolutions.Add(lossless.XllSets.Max(s => s.Resolution));
+                _losslessSets ??= lossless.XllSets;
             }
 
             AssetFacts? asset0 = facts.Substreams[0].Assets.FirstOrDefault();
@@ -434,6 +448,17 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
 
         return Layouts.Speakers(positions);
     }
+
+    // The coding figures of the lossless frames, the plan of the walked frame the unit being added holds, and the nodes their series hang under.
+    public XllFigures XllFigures { get; } = new();
+
+    public XllWalkPlan? WalkedFrame { get; set; }
+
+    public XllFigures.Anchors? XllAnchors { get; private set; }
+
+    public Node? RatioNode { get; private set; }
+
+    public Node? CoreNode { get; private set; }
 
     public Node? StereoCodingNode { get; private set; }
 
@@ -583,6 +608,18 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
                 : string.Join(", ", _losslessResolutions.Order().Select(r => Counts.Of(r, "bit", "bits"))), Explain.StatLosslessResolution, Topics.Lossless);
             Add("Lossless Storage Bit Width", NodeValue.Integer(sets.Max(s => s.StorageWidth), "bits", "bit"), Explain.StatLosslessWidth, Topics.Lossless);
         }
+
+        CoreNode = null;
+        if (Lossless is not null && key.HasCore && Figures.AverageBitrate is { } average && Figures.Bytes > 0)
+        {
+            double core = average * Figures.CoreBytes / Figures.Bytes;
+            CoreNode = Add("Core Bitrate", NodeValue.Decimal(DecimalRounding.Round(core, 1), 1, "kbps"), Explain.StatCoreBitrate, Topics.Lossless);
+            Add("Lossless Bitrate", NodeValue.Decimal(DecimalRounding.Round(average - core, 1), 1, "kbps"), Explain.StatLosslessBitrate, Topics.Lossless);
+        }
+
+        XllAnchors = XllFigures.AddTo(statistics, cover);
+        RatioNode = Lossless is null ? null : CompressionRatio.AddTo(statistics, (name, value, description) => cover(name, value, NodeKind.Detail, description, null),
+            LosslessPcmBitsPerSecond, Figures.AverageBitrate, Figures.MinimumBitrate, Figures.MaximumBitrate);
 
         if (_firstAsset is not null)
         {

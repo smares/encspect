@@ -200,6 +200,39 @@
                   "length": 216089
                 },
                 {
+                  "name": "Channel Table Entries",
+                  "value": 96,
+                  "unit": "entries",
+                  "offset": 0,
+                  "length": 216089,
+                  "children": [
+                    {
+                      "name": "Unpaired",
+                      "value": "61 entries (63.5%)",
+                      "offset": 0,
+                      "length": 216089
+                    },
+                    {
+                      "name": "Difference",
+                      "value": "3 entries (3.1%)",
+                      "offset": 0,
+                      "length": 216089
+                    },
+                    {
+                      "name": "Scaled prediction",
+                      "value": "22 entries (22.9%)",
+                      "offset": 0,
+                      "length": 216089
+                    },
+                    {
+                      "name": "Filter prediction",
+                      "value": "10 entries (10.4%)",
+                      "offset": 0,
+                      "length": 216089
+                    }
+                  ]
+                },
+                {
                   "name": "Subframe Types",
                   "value": 204,
                   "unit": "subframes",
@@ -3322,6 +3355,315 @@
           }
         ],
         "categorySeries": [
+          {
+            "name": "Channel Table Entries",
+            "concept": "stereoCoding",
+            "valueLabel": "entry",
+            "categories": [
+              {
+                "name": "Unpaired",
+                "count": 61
+              },
+              {
+                "name": "Difference",
+                "count": 3
+              },
+              {
+                "name": "Mid/side stereo",
+                "count": 0
+              },
+              {
+                "name": "Scaled prediction",
+                "count": 22
+              },
+              {
+                "name": "Filter prediction",
+                "count": 10
+              }
+            ],
+            "total": 96,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                6,
+                16
+              ]
+            ],
+            "runs": [
+              [
+                0,
+                1
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                4,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                4,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                4,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                4,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                4,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                4,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                4,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                4,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                4,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                4,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                0,
+                2
+              ]
+            ]
+          },
           {
             "name": "Subframe Types",
             "concept": "prediction",

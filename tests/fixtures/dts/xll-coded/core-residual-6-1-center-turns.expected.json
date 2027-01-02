@@ -1,0 +1,120 @@
+{
+ "description": "Twenty units like core-residual-6-1-long of which the ninth and the tenth code the center surround as it is, without the core, and the eleventh codes it against a core that does not predict it.",
+ "length": 220836,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   11084
+  ],
+  [
+   11084,
+   11064
+  ],
+  [
+   22148,
+   11012
+  ],
+  [
+   33160,
+   11012
+  ],
+  [
+   44172,
+   10972
+  ],
+  [
+   55144,
+   11036
+  ],
+  [
+   66180,
+   11064
+  ],
+  [
+   77244,
+   11020
+  ],
+  [
+   88264,
+   11024
+  ],
+  [
+   99288,
+   11032
+  ],
+  [
+   110320,
+   11020
+  ],
+  [
+   121340,
+   11004
+  ],
+  [
+   132344,
+   11004
+  ],
+  [
+   143348,
+   11008
+  ],
+  [
+   154356,
+   10960
+  ],
+  [
+   165316,
+   11172
+  ],
+  [
+   176488,
+   11164
+  ],
+  [
+   187652,
+   11040
+  ],
+  [
+   198692,
+   11060
+  ],
+  [
+   209752,
+   11084
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS-HD Master Audio",
+   "sample_rate": 48000,
+   "channels": 7,
+   "channel_mode": "3/2",
+   "channel_layout": [
+    "front center",
+    "front left",
+    "front right",
+    "side left",
+    "side right",
+    "LFE",
+    "back center"
+   ],
+   "samples": 10240,
+   "is_vbr": true
+  }
+ ],
+ "fields": {},
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": true,
+  "libdca": true,
+  "ffprobe_bitrate": false,
+  "libdca_channels": 6,
+  "pcm_md5": "683dfa9cefb452f0cf4d96437d36be78",
+  "skip": {
+   "ffprobe_bitrate": "ffmpeg's lossless decoder sets the bit rate to 0 so ffprobe lists none"
+  }
+ }
+}

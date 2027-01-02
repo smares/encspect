@@ -57,6 +57,7 @@ public class MpegGraphsTests
                 ("Bit Distribution", "Reservoir Fill"),
                 ("Bit Distribution", "Channel Bit Share"),
                 ("Other", "Channel Modes"),
+                ("Other", "Emphasis"),
                 ("Other", "Scalefactor Scaling"),
                 ("Other", "Global Gain"),
                 ("Audio", "Figures"),

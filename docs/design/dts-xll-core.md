@@ -39,7 +39,7 @@
 | AMODE 10 to 15 or user defined | "the core's channel arrangement is not decoded" | the core decoder refuses them too |
 | AMODE 3, SUMF or SUMS | "the core's channels are coded as sum and difference" | [decision 1](#decisions-of-the-lead) |
 | LFF 1 beside an LFE channel with residual flag 0 | "the core's LFE channel is decimated by 128" | FFmpeg refuses LFF 1 in its fixed-point output |
-| XCh, XXCH or X96 in the core frame, or XBR, XXCH or X96 in the substream | "the core has an extension (XCh)", with the extension's name | the parser does not read their subframes; [decision 2](#decisions-of-the-lead) |
+| XXCH or X96 in the core frame, or XBR, XXCH or X96 in the substream | "the core has an extension (XXCH)", with the extension's name | the parser does not read their subframes; XCh is decoded since its own decoder was built, [decision 2](#decisions-of-the-lead) |
 | a lossless sampling frequency other than the core's or twice it | "the lossless extension's sampling frequency is not the core's or twice it" | no filter is known |
 | a flagged channel whose speaker the core does not have | "a channel is coded against a core channel that does not exist" | FFmpeg falls back to the core |
 | an embedded downmix in a set outside the hierarchy | "a channel set outside the hierarchy carries an embedded downmix" | FFmpeg falls back to the core |
@@ -178,9 +178,10 @@ Only for the record, since [refused](#refused). In its core-only output FFmpeg a
 ### Overflow
 
 - The arithmetic was compared up to the largest slot there is, 64 times 2^22, for both filter banks, and beyond full scale with clipping.
-- **Downmix scales below -7.5 dB** at full level: 99.85 % of the samples equal, where the scaled core passes 24 bits.
-- No real signal comes near that.
-- **Handling:** the samples are written. A frame with a scaled core value beyond 24 bits counts in the finding `dts.lossless-core-overflow` ([Findings](#findings)). Its samples are left out of nothing.
+- **The core enters limited to 24 bits.** A downmix scale can take a loud core beyond them ([the downmix reversal](#the-downmix-reversal)). What is added to the residual is clip24(R(c, k)), c being the scaled core: limited after the rounding to the residual's unit, not before it, and not in one rounding with the scale. The downmix is reversed afterwards, also in a channel whose core was limited. **[measured]**
+  - Known input: the 7.1 files `xll_71_24_48_768_0` and `xll_71_24_96_768` of the dcadec project's public domain samples (commit 8665d5718888f2b9192516f86014cc3642ed653a), whose decoded channels are the source signals bit for bit.
+  - Crafted streams of 24 and 20 bits with scales up to 100, against FFmpeg 8.0.1 in every sample (fixtures `core-limited` and `core-limited-20-bit`).
+  - At 16 bits the limit never takes effect, also at a scale of 100, since the core rounded to the residual's unit stays far inside 24 bits: fixture `core-overflow` tells the limit after the rounding from one before it.
 
 ## Combining core and residual
 
@@ -198,7 +199,7 @@ It enters before stage 5 of step 1, not after it. For a channel with residual fl
 
 1. c = the core's sample, 24 bits; in a set that a later set's downmix changes, scaled first ([below](#the-downmix-reversal)).
 2. k = 24 - source resolution + shift, where shift is stage 5's: `nuFixedLSBWidth`, w - 1 + a or w + a.
-3. v = residual + R(c, k). **[measured]**
+3. v = residual + clip24(R(c, k)) ([Overflow](#overflow)). **[measured]**
 4. sample = (v << shift) + (least significant value << a). **[spec]** 8.6.1
 
 So the core is rounded to the unit of the most significant part, and the least significant bits come from the stream alone. Checked with 16 and 24 bits, with 14 bits stored in 16, and with least significant parts.
@@ -357,7 +358,6 @@ First figures, to be set from `DecoderWorkTests`:
 | Finding | Severity | When |
 | --- | --- | --- |
 | `dts.lossless-not-decoded` (step 1) | info | the conditions of [Refused](#refused) |
-| `dts.lossless-core-overflow` (new) | info | "In 3 frames the core passes the range in which its integer arithmetic is known: samples there may differ from the original" |
 | `dts.lossless-inconsistent` (exists) | as now | also a scale code whose index is below 40, which has no entry in InvDmixTable |
 
 ## Check values
@@ -435,9 +435,10 @@ The lead followed the design's recommendation in all five questions (2026-12-31)
 1. **Sum/difference and AMODE 3 beside XLL.** FFmpeg takes the coded channels as they are, without undoing the sum and difference. That is its behavior in hand-built streams; no real file has it, and an encoder may well have meant the opposite.
    - (a) refuse; (b) follow FFmpeg.
    - **Decided: (a).** A wrong reading gives loud wrong audio under the word "lossless". A real file would settle it in minutes.
-2. **Cores with XCh (6.1).** FFmpeg decodes them beside XLL with the same arithmetic, the sixth channel included, exact in every sample. It does not undo the matrix of the center surround (PCMR's flag) there. The parser does not read XCh's subframes.
+2. **Cores with XCh (6.1).** FFmpeg decodes them beside XLL with the same arithmetic, the sixth channel included, exact in every sample. It does not undo the matrix of the center surround (PCMR's flag) there. The parser did not read XCh's subframes when this was decided.
    - (a) refuse now and add it with the XCh decoder; (b) read XCh in step 2.
    - **Decided: (a).** XCh is an item of the plan by itself, and its subframes are the core's. XXCH, XBR and X96 with data were not tried.
+   - **Built after the XCh decoder:** the integer core decodes the center surround as one more primary channel, the matrix is not undone beside the lossless part, and the real 6.1 file ("Master Audio 6.1 24bit.dts", `dts-hd-samples.json`) matches FFmpeg in every sample of its seven channels but for the frame it is cut in.
 3. **Three sets with embedded downmixes.** Most of the arithmetic is [known](#three-sets-measured-in-part-refused).
    - (a) refuse; (b) build it once the script encoder shows FFmpeg to be exact with residuals other than 0.
    - **Decided: (a)** for the first version, with (b) as a follow-up where pull request 3 finds it cheap. No real file is known.

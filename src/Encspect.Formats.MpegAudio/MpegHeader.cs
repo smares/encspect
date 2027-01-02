@@ -38,7 +38,7 @@ internal readonly record struct MpegHeader(uint Raw)
     private static readonly ValueRange[] Mpeg2Ranges = CreateMpeg2Ranges();
 
     public static readonly string[] ChannelModes = ["Stereo", "Joint stereo", "Dual channel", "Mono"];
-    private static readonly string[] Emphases = ["None", "50/15 µs", "Reserved", "CCITT J.17"];
+    public static readonly string[] Emphases = ["None", "50/15 µs", "Reserved", "CCITT J.17"];
 
     // The bitrate in kbps of a Layer II free-format frame, from the length of the frame (WithFrameLength), where it is known; 0 otherwise. Layer II
     // takes its allocation table from the bitrate per channel (ISO/IEC 11172-3 2.4.3.3.1), which the header's own bitrate index does not give.

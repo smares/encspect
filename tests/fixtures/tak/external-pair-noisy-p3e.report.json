@@ -218,6 +218,27 @@
                   "length": 241145
                 },
                 {
+                  "name": "Channel Table Entries",
+                  "value": 72,
+                  "unit": "entries",
+                  "offset": 0,
+                  "length": 241145,
+                  "children": [
+                    {
+                      "name": "Unpaired",
+                      "value": "48 entries (66.7%)",
+                      "offset": 0,
+                      "length": 241145
+                    },
+                    {
+                      "name": "Difference",
+                      "value": "24 entries (33.3%)",
+                      "offset": 0,
+                      "length": 241145
+                    }
+                  ]
+                },
+                {
                   "name": "Subframe Types",
                   "value": 201,
                   "unit": "subframes",
@@ -2878,6 +2899,239 @@
           }
         ],
         "categorySeries": [
+          {
+            "name": "Channel Table Entries",
+            "concept": "stereoCoding",
+            "valueLabel": "entry",
+            "categories": [
+              {
+                "name": "Unpaired",
+                "count": 48
+              },
+              {
+                "name": "Difference",
+                "count": 24
+              },
+              {
+                "name": "Mid/side stereo",
+                "count": 0
+              },
+              {
+                "name": "Scaled prediction",
+                "count": 0
+              },
+              {
+                "name": "Filter prediction",
+                "count": 0
+              }
+            ],
+            "total": 72,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                6,
+                12
+              ]
+            ],
+            "runs": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                2
+              ]
+            ]
+          },
           {
             "name": "Subframe Types",
             "concept": "prediction",
