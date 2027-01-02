@@ -62,8 +62,8 @@ public class AacGraphsTests
                 ("Other", "TNS"),
                 ("Other", "Pulse Data"),
                 ("Other", "Noise Substitution"),
-                ("Other", "Escape-Coded Coefficients"),
                 ("Other", "Noise Level"),
+                ("Other", "Escape-Coded Coefficients"),
             ],
             window.Model.Graphs.Choices.Select(c => (c.Heading, c.Title)));
         Assert.Equal(["Over Time", "Frames", "Summary", "Frame Map"], window.Model.Graphs.Choices.Single(c => c.Title == "Block Usage").Forms.Select(f => f.Title));
