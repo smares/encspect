@@ -67,6 +67,7 @@ internal static class AacTables
         44 => "LD MPEG Surround",
         45 => "SAOC-DE",
         46 => "Audio Sync",
+        47 => "AAC IIF",
         _ => "reserved",
     };
 
@@ -235,6 +236,8 @@ internal static class AacTables
         2 => "EXT_DATA_ELEMENT",
         3 => "EXT_DATA_LENGTH",
         4 => "EXT_UNI_DRC",
+        5 => "EXT_AUTH_DATA",
+        8 => "EXT_ADD_TYPES",
         9 => "EXT_LDSAC_DATA",
         10 => "EXT_SAOC_DATA",
         11 => "EXT_DYNAMIC_RANGE",
