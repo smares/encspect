@@ -13,6 +13,16 @@ public static class VerificationText
     {
         ArgumentNullException.ThrowIfNull(verification);
 
+        string verdict = verification.IsVerified switch { true => "yes", false => "no", null => "unknown" };
+        string details = Details(verification);
+        return details.Length == 0 ? verdict : $"{verdict} ({details})";
+    }
+
+    // What the verdict rests on, without the verdict: the checksums compared, or why they were not.
+    public static string Details(StreamVerification verification)
+    {
+        ArgumentNullException.ThrowIfNull(verification);
+
         var parts = new List<string>();
         string? lead = verification.IsVerified == true && verification.IsLossy ? "lossy stream" : verification.IsCorrected ? "with correction file" : null;
 
@@ -47,10 +57,7 @@ public static class VerificationText
             : verification.Checksums.Any(t => t.CoversAllAudio && t.Checked > 0 && t.Covers == ChecksumCoverage.DecodedAudio) ? "the decoded audio matches the stored checksums"
             : "the coded data matches the stored checksums";
         string[] leading = [.. new[] { basis, lead }.OfType<string>()];
-        string details = leading.Length == 0 ? string.Join(", ", parts) : parts.Count == 0 ? string.Join("; ", leading) : $"{string.Join("; ", leading)}; {string.Join(", ", parts)}";
-
-        string verdict = verification.IsVerified switch { true => "yes", false => "no", null => "unknown" };
-        return details.Length == 0 ? verdict : $"{verdict} ({details})";
+        return leading.Length == 0 ? string.Join(", ", parts) : parts.Count == 0 ? string.Join("; ", leading) : $"{string.Join("; ", leading)}; {string.Join(", ", parts)}";
     }
 
     private static string Reason(StreamVerification verification, ChecksumTally tally) =>

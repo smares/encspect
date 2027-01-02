@@ -294,6 +294,115 @@
                   "length": 3328
                 },
                 {
+                  "name": "Core Bitrate",
+                  "value": 384,
+                  "unit": "kbps",
+                  "offset": 0,
+                  "length": 3328
+                },
+                {
+                  "name": "Lossless Bitrate",
+                  "value": 240,
+                  "unit": "kbps",
+                  "offset": 0,
+                  "length": 3328
+                },
+                {
+                  "name": "Predictor Types",
+                  "value": 32,
+                  "unit": "channels",
+                  "offset": 0,
+                  "length": 3328,
+                  "children": [
+                    {
+                      "name": "None",
+                      "value": "32 channels (100.0%)",
+                      "offset": 0,
+                      "length": 3328
+                    },
+                    {
+                      "name": "Fixed Predictor",
+                      "value": "0 channels (0.0%)",
+                      "offset": 0,
+                      "length": 3328
+                    },
+                    {
+                      "name": "Adaptive Predictor",
+                      "value": "0 channels (0.0%)",
+                      "offset": 0,
+                      "length": 3328
+                    }
+                  ]
+                },
+                {
+                  "name": "Residual Coding",
+                  "value": 64,
+                  "unit": "channel segments",
+                  "offset": 0,
+                  "length": 3328,
+                  "children": [
+                    {
+                      "name": "Rice",
+                      "value": "0 channel segments (0.0%)",
+                      "offset": 0,
+                      "length": 3328
+                    },
+                    {
+                      "name": "Hybrid Rice",
+                      "value": "0 channel segments (0.0%)",
+                      "offset": 0,
+                      "length": 3328
+                    },
+                    {
+                      "name": "Linear",
+                      "value": "64 channel segments (100.0%)",
+                      "offset": 0,
+                      "length": 3328
+                    }
+                  ]
+                },
+                {
+                  "name": "Pairwise Decorrelation",
+                  "value": "0 of 16 pairs (0.0%)",
+                  "offset": 0,
+                  "length": 3328
+                },
+                {
+                  "name": "Segments per Frame",
+                  "value": 2,
+                  "unit": "segments",
+                  "offset": 0,
+                  "length": 3328
+                },
+                {
+                  "name": "Compression Ratio",
+                  "offset": 0,
+                  "length": 3328,
+                  "children": [
+                    {
+                      "name": "Lowest",
+                      "value": 3.4,
+                      "unit": "%",
+                      "offset": 0,
+                      "length": 3328
+                    },
+                    {
+                      "name": "Overall",
+                      "value": 3.4,
+                      "unit": "%",
+                      "offset": 0,
+                      "length": 3328
+                    },
+                    {
+                      "name": "Highest",
+                      "value": 3.4,
+                      "unit": "%",
+                      "offset": 0,
+                      "length": 3328
+                    }
+                  ]
+                },
+                {
                   "name": "Audio Assets",
                   "value": 1,
                   "unit": "assets",
@@ -10849,6 +10958,88 @@
             "values": [
               624
             ]
+          },
+          {
+            "name": "Core Bitrate",
+            "unit": "kbps",
+            "axis": "frameOffset",
+            "concept": "bitDistribution",
+            "quantity": "Core Bitrate",
+            "x": [
+              0,
+              832,
+              1664,
+              2496
+            ],
+            "values": [
+              384,
+              384,
+              384,
+              384
+            ]
+          },
+          {
+            "name": "Core Bitrate Over Time",
+            "unit": "kbps",
+            "axis": "seconds",
+            "concept": "bitDistribution",
+            "quantity": "Core Bitrate",
+            "x": [
+              0
+            ],
+            "values": [
+              384
+            ]
+          },
+          {
+            "name": "Pairwise Decorrelation",
+            "unit": "%",
+            "axis": "frameOffset",
+            "quantity": "Pairwise Decorrelation",
+            "x": [
+              0,
+              832,
+              1664,
+              2496
+            ],
+            "values": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "name": "Compression Ratio",
+            "unit": "%",
+            "axis": "frameOffset",
+            "concept": "bitDistribution",
+            "quantity": "Compression Ratio",
+            "x": [
+              0,
+              832,
+              1664,
+              2496
+            ],
+            "values": [
+              3.4,
+              3.4,
+              3.4,
+              3.4
+            ]
+          },
+          {
+            "name": "Compression Ratio Over Time",
+            "unit": "%",
+            "axis": "seconds",
+            "concept": "bitDistribution",
+            "quantity": "Compression Ratio",
+            "x": [
+              0
+            ],
+            "values": [
+              3.4
+            ]
           }
         ],
         "categorySeries": [
@@ -10911,6 +11102,83 @@
             "runs": [
               [
                 1,
+                4
+              ]
+            ],
+            "seconds": [
+              0
+            ]
+          },
+          {
+            "name": "Predictor Types",
+            "concept": "prediction",
+            "valueLabel": "channel",
+            "categories": [
+              {
+                "name": "None",
+                "count": 32
+              },
+              {
+                "name": "Fixed Predictor",
+                "count": 0
+              },
+              {
+                "name": "Adaptive Predictor",
+                "count": 0
+              }
+            ],
+            "total": 32,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                8,
+                4
+              ]
+            ],
+            "runs": [
+              [
+                0,
+                32
+              ]
+            ],
+            "seconds": [
+              0
+            ]
+          },
+          {
+            "name": "Residual Coding",
+            "valueLabel": "channel segment",
+            "categories": [
+              {
+                "name": "Rice",
+                "count": 0
+              },
+              {
+                "name": "Hybrid Rice",
+                "count": 0
+              },
+              {
+                "name": "Linear",
+                "count": 64
+              }
+            ],
+            "total": 64,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                1,
+                4
+              ]
+            ],
+            "runs": [
+              [
+                2,
+                4
+              ]
+            ],
+            "weights": [
+              [
+                16,
                 4
               ]
             ],

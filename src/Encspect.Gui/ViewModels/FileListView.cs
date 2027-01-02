@@ -251,20 +251,23 @@ public sealed class FileListView : IList, IEnumerable<FileRow>, INotifyCollectio
         return result != 0 ? result : string.CompareOrdinal(a.Row.Path, b.Row.Path);
     }
 
-    // A row without a value comes after every row with one, whatever the direction.
+    // A row without a value comes after every row with one, whatever the direction, and one that says there is none (SummaryValue.SortsLast) just
+    // before those.
     private static int Compare(SummaryValue x, SummaryValue y, ListSortDirection direction)
     {
-        bool hasX = x.Number is not null || x.Text is not null;
-        bool hasY = y.Number is not null || y.Text is not null;
-        if (hasX != hasY)
+        int placeX = Place(x);
+        int placeY = Place(y);
+        if (placeX != placeY)
         {
-            return hasX ? -1 : 1;
+            return placeX.CompareTo(placeY);
         }
 
-        if (!hasX)
+        if (placeX != 0)
         {
             return 0;
         }
+
+        static int Place(SummaryValue value) => value.Number is null && value.Text is null ? 2 : value.SortsLast ? 1 : 0;
 
         int result = x.Number is { } first && y.Number is { } second ? first.CompareTo(second) : CompareText(x.Text, y.Text);
         return direction == ListSortDirection.Descending ? -result : result;

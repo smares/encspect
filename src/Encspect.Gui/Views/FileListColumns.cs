@@ -38,9 +38,11 @@ internal static class FileListColumns
             columns.Add(new TableViewColumn
             {
                 Header = column.Name,
+                // The grid sets this on each cell and header, over any style; its default, left, would leave the cells as wide as their text.
+                HorizontalContentAlignment = Avalonia.Layout.HorizontalAlignment.Stretch,
                 [IdProperty] = column.Id,
                 Width = new GridLength(setting.Width ?? DefaultWidth(column.Id)),
-                HeaderTemplate = new FuncDataTemplate<object>((header, _) => HeaderCell(header)),
+                HeaderTemplate = new FuncDataTemplate<object>((header, _) => HeaderCell(header, IsFigure(column))),
                 CellTemplate = new FuncDataTemplate<FileRow>((_, _) => Cell(column)),
             });
         }
@@ -103,6 +105,7 @@ internal static class FileListColumns
         "written-by" => 150,
         "processor" or "lossy-part" => 130,
         "findings" => 100,
+        "decoded-on" => 190,
         "stated-gain-reference" => 150,
         "title" or "artist" or "album" or "album-artist" or "composer" or "tag-differences" => 150,
         "genre" => 100,
@@ -111,12 +114,16 @@ internal static class FileListColumns
         _ => 120,
     };
 
-    // The header's text and, after it, the sort indicator, an arrow that points up for ascending and down for descending and shows on the sorted
+    // Figures are aligned right, with their headers; a unit or a count of units makes a column a figure.
+    public static bool IsFigure(SummaryColumn column) =>
+        column.Unit is not null || column.Id is "streams" or "samples" or "lost-samples" or "clipping-runs" or "silence-stretches" or "low-bits-changes";
+
+    // The header's text and, after it (before it over figures, so the text ends where they do), the sort indicator, an arrow that points up for ascending and down for descending and shows on the sorted
     // columns. The second column's has a "2" under it, within the arrow's width, so that no header needs more room for it.
-    private static Control HeaderCell(object? header)
+    private static Control HeaderCell(object? header, bool isFigure)
     {
-        var cell = new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, Spacing = 6 };
-        cell.Children.Add(new TextBlock { Text = header as string, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center });
+        // The text is the first child either way: ColumnSizer measures the header by it.
+        var text = new TextBlock { Text = header as string, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center };
         var arrow = new Avalonia.Controls.Shapes.Path
         {
             Data = Avalonia.Media.Geometry.Parse("M0,6 L4,0 L8,6 Z"),
@@ -129,8 +136,16 @@ internal static class FileListColumns
         var mark = new StackPanel { VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center };
         mark.Children.Add(arrow);
         mark.Children.Add(rank);
-        cell.Children.Add(mark);
-        return cell;
+        if (!isFigure)
+        {
+            mark.Margin = new Avalonia.Thickness(6, 0, 0, 0);
+            return new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, Children = { text, mark } };
+        }
+
+        mark.Margin = new Avalonia.Thickness(0, 0, 6, 0);
+        DockPanel.SetDock(text, Dock.Right);
+        DockPanel.SetDock(mark, Dock.Right);
+        return new DockPanel { LastChildFill = false, Children = { text, mark } };
     }
 
     private static Control Cell(SummaryColumn column)
@@ -145,20 +160,28 @@ internal static class FileListColumns
             return TagCell(column, kind);
         }
 
-        // Figures are aligned right; a unit or a count of units makes a column a figure.
-        bool isNumeric = column.Unit is not null || column.Id is "streams" or "samples" or "lost-samples";
         var cell = new TextBlock
         {
             Margin = new Avalonia.Thickness(12, 0),
             HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch,
             VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
             TextTrimming = Avalonia.Media.TextTrimming.CharacterEllipsis,
-            TextAlignment = isNumeric ? Avalonia.Media.TextAlignment.Right : Avalonia.Media.TextAlignment.Left,
+            TextAlignment = IsFigure(column) ? Avalonia.Media.TextAlignment.Right : Avalonia.Media.TextAlignment.Left,
         };
         cell.Bind(TextBlock.TextProperty, Bound(row => ColumnText.Of(column, row)));
         if (Tip(column.Id) is { } tip)
         {
             cell.Bind(ToolTip.TipProperty, Bound(tip));
+        }
+
+        if (column.NeedsDecoding)
+        {
+            cell.Bind(ToolTip.TipProperty, Bound(row => ColumnText.DecodedTip(column, row)));
+
+            // The tooltip belongs to what the cell says, which a screen reader reads too: the "*" alone means nothing there.
+            cell.Bind(AutomationProperties.NameProperty, Bound(row => ColumnText.Of(column, row) is { } text
+                ? ColumnText.DecodedTip(column, row) is { } more ? $"{column.Name}: {text.TrimEnd('*', ' ')}. {more}" : $"{column.Name}: {text}"
+                : null));
         }
 
         // Below the opened folder a name starts with its folders, which are what a narrow column leaves out.

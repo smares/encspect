@@ -104,4 +104,20 @@ public class DtsLosslessSupportTests
         Assert.True(mine.HasLfe);
         Assert.False(XllSupport.CoreShape(Core(lff: 1), [Residual()])!.HasLfe);
     }
+
+    // The center surround is XCh's channel behind the core's primary ones: the LFE channel moves behind it, and a set that codes it as it is does not use it.
+    [Fact]
+    public void TheCenterSurroundIsACoreChannelOfItsOwn()
+    {
+        XllCoreFacts core = Core() with { HasCenterSurround = true };
+        XllSetFacts six = Set(7, primary: true) with { Residual = 0, ChannelMask = 0x7F };
+
+        Assert.Null(CoreRefusal(core, six));
+        Assert.Equal([0, 1, 2, 3, 4, 6, 5], XllSupport.CoreChannels(core, [six])!);
+        Assert.True(XllSupport.UsesCenter(core, [six]));
+        Assert.False(XllSupport.UsesCenter(core, [six with { Residual = 1u << 6 }]));
+        Assert.Contains("decimated by 128", CoreRefusal(core with { Lff = 1 }, six), StringComparison.Ordinal);
+        // Only the channel coded against the LFE channel meets that, not the one coded against the center surround.
+        Assert.Null(CoreRefusal(core with { Lff = 1 }, six with { Residual = 1u << 5 }));
+    }
 }

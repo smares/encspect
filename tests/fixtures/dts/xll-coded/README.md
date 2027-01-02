@@ -6,15 +6,15 @@ A topic folder of `dts`; its scripts are those of that format.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_dts_fixtures.py`, `dts_lossless_fixtures.py`, `dts_xll_fixtures.py`, `dts_xll_encoder.py`, `make_external_dts_fixtures.py`.
 
-- Fixtures: 87.
-- With a manifest: 87, of which without a description: 0.
+- Fixtures: 94.
+- With a manifest: 94, of which without a description: 0.
 - Without a manifest: 0.
 
 Parent folder: [`dts`](../README.md).
 
 Back to the [index of the folders](../../README.md).
 
-## Origin not recorded (87)
+## Origin not recorded (94)
 
 - [`16-bit-in-16.dts`](16-bit-in-16.dts): DTS; origin not recorded.
   - Three units of a stereo set of 16 bits stored in 16, at 44100 Hz.
@@ -100,6 +100,24 @@ Back to the [index of the folders](../../README.md).
 - [`core-residual-5-1.dts`](core-residual-5-1.dts): DTS; origin not recorded.
   - Six units of a 5.1 core frame with content and a lossless 5.1 set coded against it.
   - Alongside: [manifest](core-residual-5-1.expected.json), [report](core-residual-5-1.report.json).
+- [`core-residual-6-1.dts`](core-residual-6-1.dts): DTS; origin not recorded.
+  - Six units of a 6.1 core frame with XCh and a lossless 6.1 set of 24 bits coded against it; in every third unit the center surround takes its upper subbands from the left surround by joint intensity coding.
+  - Alongside: [manifest](core-residual-6-1.expected.json), [report](core-residual-6-1.report.json).
+- [`core-residual-6-1-16-bit.dts`](core-residual-6-1-16-bit.dts): DTS; origin not recorded.
+  - Six units of a 6.1 core frame with XCh and a lossless 6.1 set of 16 bits coded against it; in every third unit the center surround takes its upper subbands from the left surround by joint intensity coding.
+  - Alongside: [manifest](core-residual-6-1-16-bit.expected.json), [report](core-residual-6-1-16-bit.report.json).
+- [`core-residual-6-1-center-alone.dts`](core-residual-6-1-center-alone.dts): DTS; origin not recorded.
+  - Twenty units like core-residual-6-1-long whose center surround is coded as it is, without the core.
+  - Alongside: [manifest](core-residual-6-1-center-alone.expected.json), [report](core-residual-6-1-center-alone.report.json).
+- [`core-residual-6-1-center-turns.dts`](core-residual-6-1-center-turns.dts): DTS; origin not recorded.
+  - Twenty units like core-residual-6-1-long of which the ninth and the tenth code the center surround as it is, without the core, and the eleventh codes it against a core that does not predict it.
+  - Alongside: [manifest](core-residual-6-1-center-turns.expected.json), [report](core-residual-6-1-center-turns.report.json).
+- [`core-residual-6-1-long.dts`](core-residual-6-1-long.dts): DTS; origin not recorded.
+  - Twenty units of a 6.1 core frame with XCh, subband prediction in every subband of most of them, and a lossless 6.1 set coded against it.
+  - Alongside: [manifest](core-residual-6-1-long.expected.json), [report](core-residual-6-1-long.report.json).
+- [`core-residual-6-1-mixed.dts`](core-residual-6-1-mixed.dts): DTS; origin not recorded.
+  - Twenty units like core-residual-6-1-long, of which the first, the seventh and the thirteenth code every channel as it is, without the core, as real streams change from unit to unit.
+  - Alongside: [manifest](core-residual-6-1-mixed.expected.json), [report](core-residual-6-1-mixed.report.json).
 - [`core-residual-band-crc.dts`](core-residual-band-crc.dts): DTS; origin not recorded.
   - Six units like core-residual whose band data holds a CRC-16: it holds, and covers only the coded residual.
   - Alongside: [manifest](core-residual-band-crc.expected.json), [report](core-residual-band-crc.report.json).
@@ -253,6 +271,9 @@ Back to the [index of the folders](../../README.md).
 - [`rice.dts`](rice.dts): DTS; origin not recorded.
   - Three units without a core, each a lossless frame of a stereo 24-bit set coded with Rice codes in two segments of 256 samples.
   - Alongside: [manifest](rice.expected.json), [report](rice.report.json).
+- [`segment-counts.dts`](segment-counts.dts): DTS; origin not recorded.
+  - Six units whose lossless frames have two, four and eight segments in turn.
+  - Alongside: [manifest](segment-counts.expected.json), [report](segment-counts.report.json).
 - [`segment-overrun.dts`](segment-overrun.dts): DTS; origin not recorded.
   - Three units; in the second, the navigation index gives the second segment one byte too few, so its codes run past its end.
   - Alongside: [manifest](segment-overrun.expected.json), [report](segment-overrun.report.json).
