@@ -60,7 +60,7 @@ internal sealed class XllFeed
         }
 
         XllCoreShape? core = coreSubframes > 0 ? _shape.Core : null;
-        int stride = Math.Max(XllLentLayout.Stride(samples), core is null ? 0 : LentLayout.Stride(coreSubframes));
+        int stride = Math.Max(XllLentLayout.Stride(samples), core is null ? 0 : LentLayout.Stride(coreSubframes, hasX96: true));
         return _session.Lend(stride, _shape.Planes + (core?.Planes ?? 0));
     }
 

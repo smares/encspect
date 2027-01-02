@@ -133,7 +133,7 @@ internal sealed partial class DtsAnalysis
         // X96's subframes follow the core's (6.2.4), which set their lengths.
         if (walk.IsComplete && walk.Samples == audio.Blocks && facts.X96 is { } highBand)
         {
-            x96 = _walker.WalkX96(packed, facts.X96DataStart, facts.X96DataEnd, audio, highBand, feed is { HasX96: true } ? lent : default, Cancellation);
+            x96 = _walker.WalkX96(packed, facts.X96DataStart, facts.X96DataEnd, audio, highBand, feed is { HasX96: false } ? default : lent, Cancellation);
             if (x96.IsComplete)
             {
                 walk.Subbands = Math.Max(walk.Subbands, x96.Subbands);

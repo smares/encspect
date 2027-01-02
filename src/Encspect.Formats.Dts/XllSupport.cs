@@ -206,7 +206,7 @@ internal static class XllSupport
             return "the core's channels are coded as sum and difference";
         }
 
-        if (core.Extension is { } extension)
+        if (core.Extension is { } extension && extension != "X96")
         {
             return $"the core has an extension ({extension})";
         }

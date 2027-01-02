@@ -34,10 +34,10 @@ internal static class IntegerSynthesis
     {
         int n = output.Length;
         bool isWide = n == 64;
-        bool isLoud = Sum(subbands[..32]) > LoudSum;
+        bool isLoud = Sum(subbands) > LoudSum;
         Span<int> x = stackalloc int[64];
         x.Clear();
-        for (int i = 0; i < 32; i++)
+        for (int i = 0; i < subbands.Length; i++)
         {
             x[i] = isLoud ? (int)R(subbands[i], 2) : subbands[i];
         }

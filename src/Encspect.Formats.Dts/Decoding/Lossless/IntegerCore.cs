@@ -95,17 +95,24 @@ internal sealed class IntegerCore
         }
 
         JointIntensity(lent, held, subframes);
+        bool isX96 = _isDoubled && lent.Stride >= LentLayout.Stride(subframes, hasX96: true) && lent.Channel(0)[LentLayout.X96Start(subframes)] != 0;
+        if (isX96)
+        {
+            X96(lent, held, subframes);
+        }
+
         ReadOnlySpan<int> header = lent.Channel(0)[..LentLayout.HeaderInts];
         ReadOnlySpan<int> taps = _isDoubled ? CoreTableData.Wide : header[5] != 0 ? CoreTableData.Perfect : CoreTableData.NonPerfect;
-        Span<int> slot = stackalloc int[Bands];
+        Span<int> slot = stackalloc int[2 * Bands];
+        slot = isX96 ? slot : slot[..Bands];
         for (int t = 0; t < blocks; t++)
         {
             _slot = (_slot + Slots - 1) % Slots;
             for (int channel = 0; channel < held; channel++)
             {
-                for (int n = 0; n < Bands; n++)
+                for (int n = 0; n < slot.Length; n++)
                 {
-                    slot[n] = _subbands[(((channel * Bands) + n) * MaxBlocks) + t];
+                    slot[n] = isX96 ? _high[(((channel * 2 * Bands) + n) * MaxBlocks) + t] : _subbands[(((channel * Bands) + n) * MaxBlocks) + t];
                 }
 
                 Run(slot, _synthesisHistory.AsSpan(channel * Slots * 2 * _size, Slots * 2 * _size), _carried.AsSpan(channel * _size, _size), _slot, taps, output.Slice((channel * stride) + (t * _size), _size));
@@ -212,6 +219,123 @@ internal sealed class IntegerCore
             }
 
             start += count;
+        }
+    }
+
+    private int[] _high = [];
+    private int[] _highHistory = [];
+
+    // X96's values (6.2.4), 64 subbands a channel, into _high with the core's added below subband 32.
+    private void X96(SampleBuffers lent, int held, int subframes)
+    {
+        if (_high.Length == 0)
+        {
+            _high = new int[_primary * 2 * Bands * MaxBlocks];
+            _highHistory = new int[_primary * 2 * Bands * Order];
+        }
+
+        if (lent.Channel(0)[10] == 0)
+        {
+            Array.Clear(_highHistory);
+        }
+
+        ReadOnlySpan<int> steps = lent.Channel(0)[12] == 31 ? SubframeTables.StepSizeLossless : SubframeTables.StepSizeLossy;
+        int start = 0;
+        for (int sf = 0; sf < subframes; sf++)
+        {
+            int count = lent.Channel(0)[LentLayout.Subframe(sf)] * 8;
+            for (int channel = 0; channel < held; channel++)
+            {
+                ReadOnlySpan<int> plane = lent.Channel(channel);
+                for (int n = 0; n < 2 * Bands; n++)
+                {
+                    int meta = LentLayout.X96MetaAt(subframes, sf, n);
+                    int at = LentLayout.X96SamplesAt(subframes, sf, n);
+                    int abits = plane[meta];
+                    int scale = plane[meta + 3];
+                    Span<int> samples = _high.AsSpan((((channel * 2 * Bands) + n) * MaxBlocks) + start, count);
+                    samples.Clear();
+                    if (abits == 1)
+                    {
+                        for (int m = 0; m < count; m += 16)
+                        {
+                            ReadOnlySpan<sbyte> vector = VectorData.HighFrequency.Slice((plane[at + (m / 16)] & 0x3FF) * 32, 32);
+                            for (int k = 0; k < Math.Min(16, count - m); k++)
+                            {
+                                samples[m + k] = Clip24(R((long)scale * vector[k], 4));
+                            }
+                        }
+                    }
+                    else if (abits > 1)
+                    {
+                        long p = (long)steps[abits - 1] * scale;
+                        int excess = Math.Max(0, (64 - BitOperations.LeadingZeroCount((ulong)p)) - 23);
+                        p >>= excess;
+                        int shift = Math.Max(0, 22 - excess);
+                        for (int m = 0; m < count; m++)
+                        {
+                            samples[m] = Clip24(R(plane[at + m] * p, shift));
+                        }
+                    }
+
+                    Span<int> past = _highHistory.AsSpan(((channel * 2 * Bands) + n) * Order, Order);
+                    if (abits >= 0 && plane[meta + 1] != 0)
+                    {
+                        Predict(plane[meta + 2], past, samples);
+                    }
+
+                    for (int k = 0; k < Order; k++)
+                    {
+                        past[k] = samples[count - 1 - k];
+                    }
+                }
+            }
+
+            for (int channel = 0; channel < held; channel++)
+            {
+                ReadOnlySpan<int> plane = lent.Channel(channel);
+                int source = plane[LentLayout.X96Start(subframes) + 1] - 1;
+                if (source < 0 || source >= held || source == channel)
+                {
+                    continue;
+                }
+
+                for (int n = 0; n < 2 * Bands; n++)
+                {
+                    int joint = plane[LentLayout.X96MetaAt(subframes, sf, n) + 4];
+                    if (joint == 0)
+                    {
+                        continue;
+                    }
+
+                    long factor = CoreTableData.JointFactor[joint - 1];
+                    int from = (((source * 2 * Bands) + n) * MaxBlocks) + start;
+                    int to = (((channel * 2 * Bands) + n) * MaxBlocks) + start;
+                    for (int m = 0; m < count; m++)
+                    {
+                        _high[to + m] = Clip24(R(_high[from + m] * factor, 17));
+                    }
+
+                    for (int k = 0; k < Order; k++)
+                    {
+                        _highHistory[(((channel * 2 * Bands) + n) * Order) + k] = _high[to + count - 1 - k];
+                    }
+                }
+            }
+
+            start += count;
+        }
+
+        for (int channel = 0; channel < held; channel++)
+        {
+            for (int n = 0; n < Bands; n++)
+            {
+                for (int m = 0; m < start; m++)
+                {
+                    int at = (((channel * 2 * Bands) + n) * MaxBlocks) + m;
+                    _high[at] = Clip24((long)_high[at] + _subbands[(((channel * Bands) + n) * MaxBlocks) + m]);
+                }
+            }
         }
     }
 
