@@ -826,10 +826,10 @@ def build_x96():
             b"".join(parts), rows(parts), [stream("DTS 96/24", 96000, SURROUND_5_1_LEFT_RIGHT, "3/2", 8 * 2048)], [("dts.extension-missing", "X96")], crosscheck=alone)
 
 
-def xbr_unit(core, sets, channels=6, mask=0x0F, tmode_used=1, duration_code=1, bits=24, **damage):
+def xbr_unit(core, sets, channels=6, mask=0x0F, tmode_used=1, duration_code=1, bits=24, beside=(), **damage):
     """A core frame and the extension substream with XBR after it (dts_model.xbr_coded)."""
     component = m.xbr_coded(sets, tmode_used, **damage)
-    asset = dict(components=["xbr"], channels=channels, mask=mask, bit_resolution=bits, sizes={"xbr": len(component)}, raw={"xbr": component})
+    asset = dict(components=["xbr", *beside], channels=channels, mask=mask, bit_resolution=bits, sizes={"xbr": len(component)}, raw={"xbr": component})
     # The substream's frame lasts as long as the core's: 512 x (duration_code + 1) samples at 48 kHz.
     return core + m.exss([asset], duration_code=duration_code)
 
@@ -853,7 +853,7 @@ def xbr_tone_set(dsync=0xFFFF):
     return xbr_set([22] * 5, [4], [rows], dsync=dsync)
 
 
-def xbr_tones(frames, unreadable=(), damage=None):
+def xbr_tones(frames, unreadable=(), damage=None, sets=None, **unit):
     """Frames of a 3/2 + LFE stream: a core whose primary channels each carry one tone and XBR that adds another one to each."""
     def channel(subband):
         row = {name: [0] * 32 for name in ("abits", "tmode", "scale0", "scale1", "pmode", "pvq", "join", "vq")}
@@ -867,7 +867,7 @@ def xbr_tones(frames, unreadable=(), damage=None):
     for i in range(frames):
         lfe = [40, 40, 40, 40, -40, -40, -40, -40] * 2
         description = dict(amode=9, lff=2, filts=0, hflag=1, rate=None, subs=[14] * 5, vqsub=[14] * 5, joinx=[0] * 5, subframes=[dict(ssc=4, channels=core, lfe=lfe, lfe_index=72)])
-        parts.append(xbr_unit(m.values_frame(description, ext=0), [xbr_tone_set(0x1234 if i in unreadable else 0xFFFF)], **((damage or {}).get(i, {}))))
+        parts.append(xbr_unit(m.values_frame(description, ext=0), sets or [xbr_tone_set(0x1234 if i in unreadable else 0xFFFF)], **unit, **((damage or {}).get(i, {}))))
     return parts
 
 
@@ -956,6 +956,11 @@ def build_xbr():
     parts = [xbr_unit(frame, [xbr_set([40] * 5, [4], [[empty] * 5])]) for frame in x96_tones(4)]
     fixture("xbr-x96-above-32", ".dts", "Four units of x96-tones with XBR whose channels state 40 active subbands, which only a stream with X96 may: nothing is reported as invalid.",
             b"".join(parts), rows(parts), [stream(hr, 96000, SURROUND_5_1_LEFT_RIGHT, "3/2", 4 * 2048)], [], crosscheck=alone)
+
+    parts = xbr_tones(4, sets=[xbr_set([40] * 5, [4], [[empty] * 5])], beside=("x96",))
+    fixture("xbr-x96-substream-above-32", ".dts", "Four units of xbr-tones' cores with X96 in the substream and XBR whose channels state 40 active subbands: XBR is not read, and the report says why.",
+            b"".join(parts), rows(parts), [stream(hr, 48000, SURROUND_5_1, "3/2", 4 * 1024)], [],
+            crosscheck={"ffprobe": False, "decode": False, "libdca": False, "skip": {key: "XBR above subband 32 has no other decoder, and its X96 is a stub." for key in ("ffprobe", "decode", "libdca")}})
 
     parts = xbr_tones(4)
     bare = dict(components=[], channels=6, mask=0x0F, bit_resolution=24, sizes={}, raw={}, data_pad=4)

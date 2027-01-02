@@ -6,8 +6,8 @@ DTS and DTS-HD files.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_dts_fixtures.py`, `dts_lossless_fixtures.py`, `dts_xll_fixtures.py`, `dts_xll_encoder.py`, `make_external_dts_fixtures.py`.
 
-- Fixtures: 290.
-- With a manifest: 290, of which without a description: 0.
+- Fixtures: 291.
+- With a manifest: 291, of which without a description: 0.
 - Without a manifest: 0.
 
 Subfolders: [`xll-coded`](xll-coded/README.md).
@@ -38,7 +38,7 @@ Back to the [index of the folders](../README.md).
   - Encoded by ffmpeg's dca encoder from 2 channels at 44100 Hz and 256kbit/s.
   - Alongside: [manifest](external-ffmpeg-stereo-44k-256k.expected.json), [report](external-ffmpeg-stereo-44k-256k.report.json), [decode golden](external-ffmpeg-stereo-44k-256k.decode.json).
 
-## Origin not recorded (283)
+## Origin not recorded (284)
 
 - [`14be-extension-missing.dts`](14be-extension-missing.dts): DTS; origin not recorded.
   - Four stereo core frames whose header says an XCh extension follows, with no sync word where its size would put it, written in 14-bit words, big endian.
@@ -571,6 +571,9 @@ Back to the [index of the folders](../README.md).
 - [`xbr-x96-above-32.dts`](xbr-x96-above-32.dts): DTS; origin not recorded.
   - Four units of x96-tones with XBR whose channels state 40 active subbands, which only a stream with X96 may: nothing is reported as invalid.
   - Alongside: [manifest](xbr-x96-above-32.expected.json), [report](xbr-x96-above-32.report.json), [decode golden](xbr-x96-above-32.decode.json).
+- [`xbr-x96-substream-above-32.dts`](xbr-x96-substream-above-32.dts): DTS; origin not recorded.
+  - Four units of xbr-tones' cores with X96 in the substream and XBR whose channels state 40 active subbands: XBR is not read, and the report says why.
+  - Alongside: [manifest](xbr-x96-substream-above-32.expected.json).
 - [`xbr-xch-stereo.dts`](xbr-xch-stereo.dts): DTS; origin not recorded.
   - Four units of a 2/0 core frame with XCh and XBR whose second channel set is for XCh's channel: XCh is not decoded without a surround pair, and that set is read and not added.
   - Alongside: [manifest](xbr-xch-stereo.expected.json), [report](xbr-xch-stereo.report.json), [decode golden](xbr-xch-stereo.decode.json).

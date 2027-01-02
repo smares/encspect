@@ -100,10 +100,10 @@ In the two real files, of the samples in the upper 32 subbands:
 | Which channels the sets belong to | in order: the core's channels, then XCh's or XXCH's | both real files (sets of 5 and 1 channels) |
 | Against prediction | added after it, never part of its history | real files that use prediction |
 | Against joint intensity and sum/difference | after the copy, before sum/difference | hand-made streams |
-| The rounding with the undefined SUBBSAMPLS_QRES | not applied | FFmpeg rounds the residual to whole subband units: 1.5e-7 RMS, far below the bound of 4 LSB |
+| The rounding with the undefined SUBBSAMPLS_QRES | not applied | FFmpeg rounds the residual to whole subband units: 1.5e-7 RMS, far below the bound of 4 LSB. A trial for core and XBR together is [planned](../plan.md): the dcadec-samples references are a little closer with whole units |
 | Transient modes | as in the text | hand-made streams over a real core with 353 transients |
 
-- **Agreement:** 1e-7 to 4e-7 RMS on the real files. in `Hi-Res_6.1_24bit.dts` the residual is small (the core alone differs from FFmpeg by a few LSB of 16 bits at most in the first 3 MB), in `Hi-Res_5.1_24bit.dts` it is larger.
+- **Agreement:** 1e-7 to 4e-7 RMS on the real files. In `Hi-Res_6.1_24bit.dts` the residual is small (the core alone differs from FFmpeg by a few LSB of 16 bits at most in the first 3 MB), in `Hi-Res_5.1_24bit.dts` it is larger. The reference files of the public-domain dcadec-samples set with XBR, whose maker is not stated, are within 4.4 LSB of 24 bits RMS.
 - **More than 32 subbands:** the text allows XBR above subband 32 with X96. FFmpeg refuses it, so that case has no second decoder.
 
 ### What is added

@@ -101,8 +101,12 @@ internal sealed class UnitFacts
 
     public XbrPlan? Xbr => FirstAsset?.Xbr;
 
-    // The asset's descriptor says that the core's residual in XBR is there, whether or not it can be read.
     public bool HasX96Component => ClaimsX96 || (FirstAsset?.Components & Tables.ExtensionX96) is > 0;
+
+    // XBR states more than 32 active subbands, as only a stream with X96 may (6.3.6). It is not read.
+    public bool IsXbrAboveCoreBands => HasX96Component && Xbr is { } plan && plan.ActiveSubbands.Any(set => set.Any(bands => bands > 32));
+
+    // The asset's descriptor says that the core's residual in XBR is there, whether or not it can be read.
 
     public bool ClaimsXbr => HasCore && (FirstAsset?.Components & Tables.ExtensionXbr) is > 0;
 

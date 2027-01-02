@@ -328,8 +328,10 @@ internal sealed partial class DtsAnalysis
 
         if (core.WasDecoding && stream.XbrNotAdded > 0)
         {
-            Findings.AddNow(Severity.Info, "dts.xbr-not-decoded",
-                $"The XBR extension of {Counts.Of(stream.XbrNotAdded, "frame", "frames")} is not decoded beside X96 in the core frame: the decoded audio and the measurements are of the core and X96.", streamNode);
+            string why = core.HasX96
+                ? "beside X96 in the core frame: the decoded audio and the measurements are of the core and X96"
+                : "where it states more than 32 active subbands beside X96 (6.3.6): the decoded audio and the measurements are of the core";
+            Findings.AddNow(Severity.Info, "dts.xbr-not-decoded", $"The XBR extension of {Counts.Of(stream.XbrNotAdded, "frame", "frames")} is not decoded {why}.", streamNode);
         }
 
         return core.Finish(tallies);
