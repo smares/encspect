@@ -88,6 +88,10 @@ internal sealed class TrackStatistics
 
     public long Keyframes { get; set; }
 
+    // Whether some block is no keyframe. Muxers mark every audio block as one, which says nothing about where a decoder can start (docs/design/usac.md), so the
+    // packets carry the marks only for a track that tells its blocks apart.
+    public bool HasNonKeyframes { get; set; }
+
     // The blocks' timestamps in Segment Ticks: the Cluster's Timestamp plus the block's, which is in Track Ticks, times the TrackTimestampScale
     // (RFC 9559, section 11.2); Scale is the track's. The first and the last in file
     // order and the extremes.

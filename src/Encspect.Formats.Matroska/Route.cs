@@ -714,6 +714,7 @@ internal sealed partial class FileReader
 
         Records records = segment.Records;
         ulong number = track.Number ?? 0;
+        bool marksKeyframes = segment.Statistics.TryGetValue(number, out TrackStatistics? statistics) && statistics.HasNonKeyframes;
         if (indexes is null)
         {
             yield break;
@@ -755,6 +756,11 @@ internal sealed partial class FileReader
                     if (block.FailsChecksum || failsSetup)
                     {
                         packet = packet.AsChecksumFailed();
+                    }
+
+                    if (marksKeyframes)
+                    {
+                        packet = packet.AsSyncSample(block.IsRandomAccessPoint);
                     }
                 }
                 catch (InvalidDataException ex)

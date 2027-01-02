@@ -187,6 +187,8 @@ internal sealed partial class FileReader
             statistics.Keyframes++;
         }
 
+        statistics.HasNonKeyframes |= !block.IsInGroup && !block.IsKeyframe;
+
         if (block.Status is not (BlockStatus.None or BlockStatus.LaceSingle))
         {
             return;
@@ -435,7 +437,24 @@ internal sealed partial class FileReader
     {
         Records records = segment.Records;
         var item = new Item { Kind = ItemKind.BlockGroup, Id = Schema.BlockGroup, Offset = group.Offset, HeaderLength = (byte)group.Length, DataLength = end - group.DataOffset, Index = records.Children.Count };
-        int found = ReadGroupChildren(segment, cluster, group.DataOffset, end, 0, "BlockGroup", item.Offset);
+        bool hasReference = false;
+        int firstBlock = records.Blocks.Count;
+        int found = ReadGroupChildren(segment, cluster, group.DataOffset, end, 0, "BlockGroup", item.Offset, ref hasReference);
+        if (hasReference)
+        {
+            // The ReferenceBlock may come before or after its Block.
+            for (int i = firstBlock; i < records.Blocks.Count; i++)
+            {
+                BlockRecord block = records.Blocks[i];
+                block.HasReference = true;
+                records.Blocks.Set(i, block);
+                if (segment.Statistics.TryGetValue(block.Track, out TrackStatistics? statistics))
+                {
+                    statistics.HasNonKeyframes = true;
+                }
+            }
+        }
+
         item.Value = records.Children.Count - item.Index;
         blocks = found;
         if (found == 0)
@@ -463,7 +482,7 @@ internal sealed partial class FileReader
     }
 
     // Returns how many Blocks the range holds.
-    private int ReadGroupChildren(SegmentState segment, ClusterRecord cluster, long start, long end, int depth, string parentName, long groupOffset)
+    private int ReadGroupChildren(SegmentState segment, ClusterRecord cluster, long start, long end, int depth, string parentName, long groupOffset, ref bool hasReference)
     {
         Records records = segment.Records;
         int blocks = 0;
@@ -507,6 +526,7 @@ internal sealed partial class FileReader
             else if (definition is { Type: ElementType.Unsigned or ElementType.Signed or ElementType.Float })
             {
                 record.Value = ReadNumberBits(child, childEnd, definition.Type);
+                hasReference |= child.Id == 0xFB && depth == 0;
                 if (child.Id == 0x75A2 && depth == 0)
                 {
                     if (lastBlock >= 0)
@@ -523,7 +543,7 @@ internal sealed partial class FileReader
             records.Children.Add(record);
             if (definition is not null && ((child.Id == 0x75A1 && depth == 0) || (child.Id == 0xA6 && depth == 1)))
             {
-                blocks += ReadGroupChildren(segment, cluster, child.DataOffset, childEnd, depth + 1, definition.Name, child.Offset);
+                blocks += ReadGroupChildren(segment, cluster, child.DataOffset, childEnd, depth + 1, definition.Name, child.Offset, ref hasReference);
             }
 
             position = childEnd;

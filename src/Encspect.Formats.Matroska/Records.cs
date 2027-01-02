@@ -101,6 +101,9 @@ internal struct BlockRecord
     public BlockStatus Status;
     public bool IsInGroup;
 
+    // A Block whose BlockGroup holds a ReferenceBlock, so it needs other blocks (RFC 9559, section 5.1.3.5.5).
+    public bool HasReference;
+
     // The block states more bytes than the file or its parent element holds (matroska.element-truncated, matroska.element-overruns-parent),
     // so its last frame, or every frame of one with fixed-size lacing, is cut.
     public bool IsCut;
@@ -113,6 +116,9 @@ internal struct BlockRecord
     public uint Missing;
 
     public readonly Lacing Lacing => (Lacing)((Flags >> 1) & 3);
+
+    // The flag of a SimpleBlock (RFC 9559, section 10.2), or a Block without a ReferenceBlock (section 5.1.3.5.5).
+    public readonly bool IsRandomAccessPoint => IsInGroup ? !HasReference : IsKeyframe;
 
     // SimpleBlock only (RFC 9559 section 10.2).
     public readonly bool IsKeyframe => (Flags & 0x80) != 0;

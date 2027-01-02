@@ -154,7 +154,8 @@ public sealed class MappedBytes
 
     // For a packet a container hands to a codec parser: whether the container marks it as a sync sample, a point a decoder can start at without the packets before it
     // (an MP4 sample listed in the stss box or without the non-sync flag in a track fragment, or any sample of a track without an stss box, where every sample is one:
-    // ISO/IEC 14496-12 8.6.2; no other container sets it yet). Null where the container says nothing, as for a track whose stss box cannot be read. A codec whose units say
+    // ISO/IEC 14496-12 8.6.2), or a Matroska keyframe of a track that also has blocks that are none (every block marked, as muxers do
+    // for audio, says nothing; RFC 9559). Null where the container says nothing, as for a track whose stss box cannot be read. A codec whose units say
     // themselves whether they stand alone (USAC's usacIndependencyFlag) compares the two and reports a sync sample that does not. Like IsCut it describes a packet and is
     // not carried by Slice.
     public bool? IsSyncSample { get; init; }
@@ -196,6 +197,9 @@ public sealed class MappedBytes
 
     // The same bytes and packet members, flagged as cut: for a packet a content decoder returns, whose encoded frame was cut.
     public MappedBytes AsCut() => IsCut ? this : new MappedBytes(this, true, FailsChecksum);
+
+    // The same bytes and packet members with the container's sync sample mark, for a container that puts its packets together before it adds the mark.
+    public MappedBytes AsSyncSample(bool isSyncSample) => new(this, IsCut, FailsChecksum) { IsSyncSample = isSyncSample };
 
     // The same bytes and packet members, flagged as failing the container's checksum: for a packet a content decoder returns, whose encoded frame lay in a failing element.
     public MappedBytes AsChecksumFailed() => FailsChecksum ? this : new MappedBytes(this, IsCut, true);
