@@ -1,0 +1,77 @@
+{
+ "description": "Eight core frames with XXCH, the fourth with a subframe of XXCH that does not end with the word 0xFFFF: its audio is a gap, since its core holds the downmix of the added channels.",
+ "length": 30796,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   3860
+  ],
+  [
+   3860,
+   3580
+  ],
+  [
+   7440,
+   3828
+  ],
+  [
+   11268,
+   3952
+  ],
+  [
+   15220,
+   3656
+  ],
+  [
+   18876,
+   3992
+  ],
+  [
+   22868,
+   3992
+  ],
+  [
+   26860,
+   3936
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS-ES",
+   "sample_rate": 48000,
+   "channels": 8,
+   "channel_mode": "3/2",
+   "channel_layout": [
+    "front center",
+    "front left",
+    "front right",
+    "side left",
+    "side right",
+    "back left",
+    "back right",
+    "LFE"
+   ],
+   "samples": 8192,
+   "is_vbr": true
+  }
+ ],
+ "fields": {},
+ "findings": [
+  [
+   "dts.subframe-sync",
+   "XXCH subframe 1"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": false,
+  "decode": false,
+  "libdca": false,
+  "skip": {
+   "ffprobe": "ffmpeg and libdca treat a damaged XXCH extension differently.",
+   "decode": "ffmpeg and libdca treat a damaged XXCH extension differently.",
+   "libdca": "ffmpeg and libdca treat a damaged XXCH extension differently."
+  }
+ }
+}

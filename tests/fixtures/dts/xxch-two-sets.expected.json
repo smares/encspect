@@ -1,0 +1,64 @@
+{
+ "description": "Six core frames with XXCH of two channel sets, which is not decoded: the core is, its channels still holding the downmix of the added ones.",
+ "length": 22888,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   3888
+  ],
+  [
+   3888,
+   3528
+  ],
+  [
+   7416,
+   3932
+  ],
+  [
+   11348,
+   3960
+  ],
+  [
+   15308,
+   3608
+  ],
+  [
+   18916,
+   3972
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS-ES",
+   "sample_rate": 48000,
+   "channels": 8,
+   "channel_mode": "3/2",
+   "channel_layout": [
+    "front center",
+    "front left",
+    "front right",
+    "side left",
+    "side right",
+    "back left",
+    "back right",
+    "LFE"
+   ],
+   "samples": 6144,
+   "is_vbr": true
+  }
+ ],
+ "fields": {},
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": false,
+  "decode": false,
+  "libdca": false,
+  "skip": {
+   "ffprobe": "ffmpeg and libdca treat a damaged XXCH extension differently.",
+   "decode": "ffmpeg and libdca treat a damaged XXCH extension differently.",
+   "libdca": "ffmpeg and libdca treat a damaged XXCH extension differently."
+  }
+ }
+}

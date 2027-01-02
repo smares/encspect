@@ -376,6 +376,8 @@ for form in ("14be", "14le"):
     MEDIAINFO_READS_OTHERWISE[f"{form}-xxch"].update(MEDIAINFO_READS_OTHERWISE["xxch"])
     MEDIAINFO_READS_OTHERWISE[f"{form}-xxch-header-overrun"]["commercial name"] = FOURTEEN_BIT_EXTENSION
 MEDIAINFO_READS_OTHERWISE["16le-xxch"] = MEDIAINFO_READS_OTHERWISE["xxch"]
+for fixture_name in ("xxch-coded", "xxch-sum-difference", "xxch-two-sets", "xxch-joint", "xxch-unreadable"):
+    MEDIAINFO_READS_OTHERWISE[fixture_name] = MEDIAINFO_READS_OTHERWISE["xxch"]
 MEDIAINFO_READS_OTHERWISE["xxch-bad-crc"] = MEDIAINFO_READS_OTHERWISE["xxch"]
 for fixture_name in ("xxch-header-overrun", "16le-xxch-header-overrun"):
     MEDIAINFO_READS_OTHERWISE[fixture_name] = {"format": "MediaInfo 26.01 does not recognize the file as DTS (" + MEASURED + "): the XXCH extension of 12 bytes ends the core frame inside its header"}
@@ -550,7 +552,8 @@ def check_dtshd(path, manifest, report, problems, tally):
         problems.append(f"ffprobe's format is {probe['format'].get('format_name')}, expected dtshd")
     info = chunk(report, "FILEINFO")
     fileinfo = probe.get("format", {}).get("tags", {}).get("fileinfo")
-    if info is not None and probe and fileinfo != mi.value(info, "Text"):
+    # The report trims the text; FILEINFO of dcadec-samples' files is a tab and a line feed.
+    if info is not None and probe and (fileinfo or "").strip() != (mi.value(info, "Text") or "").strip():
         problems.append(f"ffprobe's fileinfo tag is {fileinfo!r}, FILEINFO's text {mi.value(info, 'Text')!r}")
     presentation = chunk(report, "AUPR-HDR")
     audio_info = tally.read(path, full=True)
@@ -571,7 +574,8 @@ def check_dtshd(path, manifest, report, problems, tally):
     core, extension = chunk(report, "CORESSMD"), chunk(report, "EXTSS_MD")
     header = chunk(report, "DTSHDHDR")
     nominal = (mi.leading_number(mi.value(core, "Bit Rate")) if core else 0) + (mi.leading_number(mi.value(extension, "Average Bit Rate")) if extension else 0)
-    tally.compare("container nominal bitrate", audio.get("BitRate_Nominal"), str(nominal * 1000) if nominal else None)
+    # For dcadec-samples' files MediaInfo gives that figure as the stream's bit rate and no nominal one.
+    tally.compare("container nominal bitrate", audio.get("BitRate_Nominal") or (audio.get("BitRate") if nominal else None), str(nominal * 1000) if nominal else None)
     peak = mi.leading_number(mi.value(extension, "Peak Bit Rate")) if extension else None
     tally.compare("container maximum bitrate", audio.get("BitRate_Maximum"), str(((mi.leading_number(mi.value(core, "Bit Rate")) if core else 0) + peak) * 1000) if peak else None)
     stream_chunk = chunk(report, "STRMDATA")
@@ -580,7 +584,9 @@ def check_dtshd(path, manifest, report, problems, tally):
     code = mi.value(header, "Time Code") if header else None
     if code and audio.get("extra", {}).get("TimeCode"):
         hours, minutes, seconds, samples = code.replace(" and ", ":").replace(" samples", "").split(":")
-        tally.compare("container time code", audio["extra"]["TimeCode"], f"{hours}:{minutes}:{seconds}:00+{samples}samples")
+        # MediaInfo leaves the samples out where there are none.
+        actual = audio["extra"]["TimeCode"]
+        tally.compare("container time code", actual + ("+0samples" if samples == "0" and "+" not in actual else ""), f"{hours}:{minutes}:{seconds}:00+{samples}samples")
     else:
         tally.skip("container time code", "MediaInfo reports no time code where DTSHDHDR's frame rate is 0 or reserved, or the header is missing")
 

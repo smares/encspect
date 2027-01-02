@@ -6,8 +6,8 @@ DTS and DTS-HD files.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_dts_fixtures.py`, `dts_lossless_fixtures.py`, `dts_xll_fixtures.py`, `dts_xll_encoder.py`, `make_external_dts_fixtures.py`.
 
-- Fixtures: 290.
-- With a manifest: 290, of which without a description: 0.
+- Fixtures: 305.
+- With a manifest: 305, of which without a description: 0.
 - Without a manifest: 0.
 
 Subfolders: [`xll-coded`](xll-coded/README.md).
@@ -38,7 +38,7 @@ Back to the [index of the folders](../README.md).
   - Encoded by ffmpeg's dca encoder from 2 channels at 44100 Hz and 256kbit/s.
   - Alongside: [manifest](external-ffmpeg-stereo-44k-256k.expected.json), [report](external-ffmpeg-stereo-44k-256k.report.json), [decode golden](external-ffmpeg-stereo-44k-256k.decode.json).
 
-## Origin not recorded (283)
+## Origin not recorded (298)
 
 - [`14be-extension-missing.dts`](14be-extension-missing.dts): DTS; origin not recorded.
   - Four stereo core frames whose header says an XCh extension follows, with no sync word where its size would put it, written in 14-bit words, big endian.
@@ -169,6 +169,36 @@ Back to the [index of the folders](../README.md).
 - [`cut-frame.dts`](cut-frame.dts): DTS; origin not recorded.
   - Six stereo core frames, the third cut to its first 300 bytes.
   - Alongside: [manifest](cut-frame.expected.json), [report](cut-frame.report.json).
+- [`dcadec-core_51_24_48_768_0.dtshd`](dcadec-core_51_24_48_768_0.dtshd): DTS-HD; origin not recorded.
+  - From the public-domain dcadec-samples set: a 5.1 core at 768 kbit/s.
+  - Alongside: [manifest](dcadec-core_51_24_48_768_0.expected.json), [report](dcadec-core_51_24_48_768_0.report.json).
+- [`dcadec-core_51_24_48_768_1.dtshd`](dcadec-core_51_24_48_768_1.dtshd): DTS-HD; origin not recorded.
+  - From the public-domain dcadec-samples set: a second 5.1 core at 768 kbit/s.
+  - Alongside: [manifest](dcadec-core_51_24_48_768_1.expected.json), [report](dcadec-core_51_24_48_768_1.report.json).
+- [`dcadec-x96_51_24_96_1509.dtshd`](dcadec-x96_51_24_96_1509.dtshd): DTS-HD; origin not recorded.
+  - From the public-domain dcadec-samples set: a 5.1 core with X96.
+  - Alongside: [manifest](dcadec-x96_51_24_96_1509.expected.json), [report](dcadec-x96_51_24_96_1509.report.json).
+- [`dcadec-x96_xch_61_24_96_3840.dtshd`](dcadec-x96_xch_61_24_96_3840.dtshd): DTS-HD; origin not recorded.
+  - From the public-domain dcadec-samples set: XCh in the core and X96 in the extension substream.
+  - Alongside: [manifest](dcadec-x96_xch_61_24_96_3840.expected.json), [report](dcadec-x96_xch_61_24_96_3840.report.json).
+- [`dcadec-x96_xxch_71_24_96_3840.dtshd`](dcadec-x96_xxch_71_24_96_3840.dtshd): DTS-HD; origin not recorded.
+  - From the public-domain dcadec-samples set: XXCH and X96 in the extension substream.
+  - Alongside: [manifest](dcadec-x96_xxch_71_24_96_3840.expected.json), [report](dcadec-x96_xxch_71_24_96_3840.report.json).
+- [`dcadec-xbr_51_24_48_3840.dtshd`](dcadec-xbr_51_24_48_3840.dtshd): DTS-HD; origin not recorded.
+  - From the public-domain dcadec-samples set: XBR in the extension substream beside a 5.1 core.
+  - Alongside: [manifest](dcadec-xbr_51_24_48_3840.expected.json), [report](dcadec-xbr_51_24_48_3840.report.json).
+- [`dcadec-xbr_xch_61_24_48_3840.dtshd`](dcadec-xbr_xch_61_24_48_3840.dtshd): DTS-HD; origin not recorded.
+  - From the public-domain dcadec-samples set: XCh in the core and XBR in the extension substream.
+  - Alongside: [manifest](dcadec-xbr_xch_61_24_48_3840.expected.json), [report](dcadec-xbr_xch_61_24_48_3840.report.json).
+- [`dcadec-xbr_xxch_71_24_48_3840.dtshd`](dcadec-xbr_xxch_71_24_48_3840.dtshd): DTS-HD; origin not recorded.
+  - From the public-domain dcadec-samples set: XXCH and XBR in the extension substream.
+  - Alongside: [manifest](dcadec-xbr_xxch_71_24_48_3840.expected.json), [report](dcadec-xbr_xxch_71_24_48_3840.report.json).
+- [`dcadec-xch_61_24_48_768.dtshd`](dcadec-xch_61_24_48_768.dtshd): DTS-HD; origin not recorded.
+  - From the public-domain dcadec-samples set: a 6.1 core with XCh at 768 kbit/s.
+  - Alongside: [manifest](dcadec-xch_61_24_48_768.expected.json), [report](dcadec-xch_61_24_48_768.report.json).
+- [`dcadec-xxch_71_24_48_2046.dtshd`](dcadec-xxch_71_24_48_2046.dtshd): DTS-HD; origin not recorded.
+  - From the public-domain dcadec-samples set: XXCH in the extension substream.
+  - Alongside: [manifest](dcadec-xxch_71_24_48_2046.expected.json), [report](dcadec-xxch_71_24_48_2046.report.json).
 - [`dtshd-all-chunks.dtshd`](dtshd-all-chunks.dtshd): DTS-HD; origin not recorded.
   - A .dtshd file with every chunk Annex E defines, four units of a core frame and a lossless extension substream in STRMDATA, and BUILDVER and TIMECODE after it.
   - Alongside: [manifest](dtshd-all-chunks.expected.json), [report](dtshd-all-chunks.report.json).
@@ -855,16 +885,31 @@ Back to the [index of the folders](../README.md).
   - Alongside: [manifest](xll-x-storage-width-18.expected.json), [report](xll-x-storage-width-18.report.json).
 - [`xxch.dts`](xxch.dts): DTS; origin not recorded.
   - Four 3/2 core frames with an XXCH extension that adds a pair of rear channels (DTS-ES 7.1, XXCH).
-  - Alongside: [manifest](xxch.expected.json), [report](xxch.report.json).
+  - Alongside: [manifest](xxch.expected.json), [report](xxch.report.json), [decode golden](xxch.decode.json).
 - [`xxch-bad-crc.dts`](xxch-bad-crc.dts): DTS; origin not recorded.
   - Three 3/2 core frames with an LFE channel and an XXCH extension whose frame header CRC-16 fails in the second.
   - Alongside: [manifest](xxch-bad-crc.expected.json), [report](xxch-bad-crc.report.json).
+- [`xxch-coded.dts`](xxch-coded.dts): DTS; origin not recorded.
+  - Six 3/2 core frames with an LFE channel and XXCH that adds a pair of rear channels, mixed into the core's surround pair, its center and its LFE channel with a scale of the set.
+  - Alongside: [manifest](xxch-coded.expected.json), [report](xxch-coded.report.json), [decode golden](xxch-coded.decode.json).
 - [`xxch-header-overrun.dts`](xxch-header-overrun.dts): DTS; origin not recorded.
   - Two 3/2 core frames with an XXCH extension of 12 bytes, whose header CRC-16 holds and whose fields need more bits than it has.
   - Alongside: [manifest](xxch-header-overrun.expected.json), [report](xxch-header-overrun.report.json).
+- [`xxch-joint.dts`](xxch-joint.dts): DTS; origin not recorded.
+  - Six core frames with XXCH whose channels use joint intensity coding, which is not decoded.
+  - Alongside: [manifest](xxch-joint.expected.json), [report](xxch-joint.report.json), [decode golden](xxch-joint.decode.json).
 - [`xxch-mask-bits-5.dts`](xxch-mask-bits-5.dts): DTS; origin not recorded.
   - Four stereo core frames with an XXCH extension whose speaker mask has 5 bits, fewer than the 6 that Table 6-23 subtracts.
   - Alongside: [manifest](xxch-mask-bits-5.expected.json), [report](xxch-mask-bits-5.report.json).
+- [`xxch-sum-difference.dts`](xxch-sum-difference.dts): DTS; origin not recorded.
+  - Six core frames with XXCH whose core codes the front and surround pairs as sum and difference, which is undone before XXCH's downmix is taken out.
+  - Alongside: [manifest](xxch-sum-difference.expected.json), [report](xxch-sum-difference.report.json), [decode golden](xxch-sum-difference.decode.json).
+- [`xxch-two-sets.dts`](xxch-two-sets.dts): DTS; origin not recorded.
+  - Six core frames with XXCH of two channel sets, which is not decoded: the core is, its channels still holding the downmix of the added ones.
+  - Alongside: [manifest](xxch-two-sets.expected.json), [report](xxch-two-sets.report.json), [decode golden](xxch-two-sets.decode.json).
+- [`xxch-unreadable.dts`](xxch-unreadable.dts): DTS; origin not recorded.
+  - Eight core frames with XXCH, the fourth with a subframe of XXCH that does not end with the word 0xFFFF: its audio is a gap, since its core holds the downmix of the added channels.
+  - Alongside: [manifest](xxch-unreadable.expected.json), [report](xxch-unreadable.report.json).
 - [`zero-bytes-after-every-frame.dts`](zero-bytes-after-every-frame.dts): DTS; origin not recorded.
   - Eight stereo core frames, each but the last followed by one zero byte. Up to two zero bytes between frames do not break the chain: the frames are one stream and the zero bytes are reported, not lost sync (decided by the lead, 2026-12-15).
   - Alongside: [manifest](zero-bytes-after-every-frame.expected.json), [report](zero-bytes-after-every-frame.report.json).

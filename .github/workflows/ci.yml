@@ -875,6 +875,7 @@ jobs:
         run: |
           python3 scripts/fixtures/make_dts_fixtures.py
           python3 scripts/fixtures/make_external_dts_fixtures.py --manifests-only
+          python3 scripts/fixtures/make_dcadec_dts_fixtures.py --manifests-only
 
       - name: Regenerate the hand-built TrueHD and MLP fixtures and the encoder-made ones' manifests
         run: |

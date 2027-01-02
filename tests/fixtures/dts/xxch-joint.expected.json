@@ -1,0 +1,64 @@
+{
+ "description": "Six core frames with XXCH whose channels use joint intensity coding, which is not decoded.",
+ "length": 23184,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   3952
+  ],
+  [
+   3952,
+   3620
+  ],
+  [
+   7572,
+   3916
+  ],
+  [
+   11488,
+   3988
+  ],
+  [
+   15476,
+   3664
+  ],
+  [
+   19140,
+   4044
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS-ES",
+   "sample_rate": 48000,
+   "channels": 8,
+   "channel_mode": "3/2",
+   "channel_layout": [
+    "front center",
+    "front left",
+    "front right",
+    "side left",
+    "side right",
+    "back left",
+    "back right",
+    "LFE"
+   ],
+   "samples": 6144,
+   "is_vbr": true
+  }
+ ],
+ "fields": {},
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": false,
+  "decode": false,
+  "libdca": false,
+  "skip": {
+   "ffprobe": "ffmpeg and libdca treat a damaged XXCH extension differently.",
+   "decode": "ffmpeg and libdca treat a damaged XXCH extension differently.",
+   "libdca": "ffmpeg and libdca treat a damaged XXCH extension differently."
+  }
+ }
+}

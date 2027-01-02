@@ -55,6 +55,11 @@ public class DtsDecoderFixtureTests
         "dts/xbr-xch-stereo.dts",
         "dts/xbr-ends.dts",
         "dts/xbr-set-short.dts",
+        "dts/xxch.dts",
+        "dts/xxch-coded.dts",
+        "dts/xxch-sum-difference.dts",
+        "dts/xxch-two-sets.dts",
+        "dts/xxch-joint.dts",
     };
 
     private static (Report Report, List<PcmHashSink> Sinks) Decode(string name)
@@ -306,6 +311,29 @@ public class DtsDecoderFixtureTests
         StreamMeasurements m = Assert.IsType<StreamMeasurements>(info.Measurements);
         Assert.Equal((0, units, units * (1024 + 480)), ((int)m.LostSamples, (int)m.Gaps, (int)m.WithheldSamples));
         Assert.Equal(info.Samples, m.Samples + m.WithheldSamples);
+    }
+
+    // Several channel sets and joint intensity coding within XXCH are not decoded: the core is, and the report says why.
+    [Theory]
+    [InlineData("dts/xxch-two-sets.dts", "2 channel sets")]
+    [InlineData("dts/xxch-joint.dts", "joint intensity")]
+    public void XxchTheDecoderDoesNotReadIsSaidSo(string name, string reason)
+    {
+        (Report report, _) = Decode(name);
+        Finding finding = Assert.Single(report.Findings, f => f.Code == "dts.xxch-not-decoded");
+        Assert.Contains(reason, finding.Message, StringComparison.Ordinal);
+    }
+
+    // The core of a unit with XXCH holds the downmix of the added channels, so where XXCH cannot be read the unit is a gap.
+    [Fact]
+    public void AUnitWhoseXxchCannotBeReadIsAGap()
+    {
+        using FileStream stream = File.OpenRead(Path.Combine(Fixtures.FixtureDirectory, "dts/xxch-unreadable.dts"));
+        var options = new AnalysisOptions { Decoding = new DecodeOptions { Measure = new MeasureOptions() } };
+        StreamInfo info = Assert.Single(Analyzer.CreateDefault().Analyze("unreadable.dts", stream, options).Streams);
+        StreamMeasurements m = Assert.IsType<StreamMeasurements>(info.Measurements);
+        Assert.Equal((1024, 1), ((int)m.LostSamples, (int)m.Gaps));
+        Assert.Equal(info.Samples, m.Samples + m.WithheldSamples + m.LostSamples);
     }
 
     // Beside X96 in the core frame XBR is not added: the samples are those of the core and X96, and the report says so.
