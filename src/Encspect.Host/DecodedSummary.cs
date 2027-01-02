@@ -27,7 +27,7 @@ public sealed record DecodedSummary
     // a verification and each is true, null otherwise (including a file without audio streams).
     public bool? IsVerified { get; init; }
 
-    public VerificationState State { get; init; }
+    public VerificationState State { get; init; } = VerificationState.NotDecoded;
 
     // The verification of the stream that decided the state, in the words of the text report (VerificationText), without its verdict.
     public string? Verification { get; init; }
