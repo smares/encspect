@@ -31,7 +31,7 @@ public class DtsLosslessWalkTests
     private static XllWalk Run(byte[] data, XllSetFacts[] sets, int samples, int crcMode, int segments, int[] sizes)
     {
         var common = new XllCommon(sets.Length, data.Length, BitOperations.Log2((uint)segments), BitOperations.Log2((uint)samples), 16, crcMode, false, 8, 0, 0, true);
-        return new XllWalker().Walk(data, new XllWalkPlan(sets, common, 0, data.Length, data.Length, sizes), default, CancellationToken.None);
+        return new XllWalker().Walk(data, new XllWalkPlan(sets, common, 0, data.Length, data.Length, sizes, 1), default, CancellationToken.None);
     }
 
     private static string? Problem(byte[] data, XllSetFacts set, int samples = 8, int crcMode = 0) => Walk(data, set, samples, crcMode).Invalid?.Detail;

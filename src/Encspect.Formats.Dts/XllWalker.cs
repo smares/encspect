@@ -3,8 +3,8 @@ using Encspect.Core;
 
 namespace Encspect.Formats.Dts;
 
-// Where the walk over a frame's band data found its first problem of a kind; Segment and Set count from 0.
-internal readonly record struct XllPlace(int Segment, int Set, string Detail);
+// Where the walk over a frame's band data found its first problem of a kind; Segment, Set and the frequency band count from 0.
+internal readonly record struct XllPlace(int Segment, int Set, string Detail, int Band = 0);
 
 // What the walk over the band data of one lossless frame found: the first segment whose codes do not fit, and the first band data
 // CRC-16 that fails; and of the CRC-16 words the frame stores, how many it compared and how many of those fail.
@@ -126,7 +126,7 @@ internal sealed class XllWalker
                     stored += (crc > 0 ? 1 : 0) + (lsbCrc > 0 ? 1 : 0);
                     if (msbLength < 0)
                     {
-                        invalid ??= new XllPlace(segment, i, $"the segment's {Counts.Bytes(size)} do not hold the least significant part and the CRC-16 words");
+                        invalid ??= new XllPlace(segment, i, $"the segment's {Counts.Bytes(size)} do not hold the least significant part and the CRC-16 words", band);
                         continue;
                     }
 
@@ -162,7 +162,7 @@ internal sealed class XllWalker
 
                         if (problem is not null)
                         {
-                            invalid = new XllPlace(segment, i, problem);
+                            invalid = new XllPlace(segment, i, problem, band);
                         }
                         else if (!lent.IsEmpty && parameters.LsbSize > 0)
                         {
@@ -177,7 +177,7 @@ internal sealed class XllWalker
                         if (Crc16.Compute(block[..(msbLength + crc)]) != 0 && (isEndKnown || !mayHaveEmptyPartCrc || Crc16.Compute(block[..msbLength]) != 0))
                         {
                             failed++;
-                            crcFailure ??= new XllPlace(segment, i, string.Empty);
+                            crcFailure ??= new XllPlace(segment, i, string.Empty, band);
                         }
                     }
                 }

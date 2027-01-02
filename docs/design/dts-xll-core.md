@@ -47,7 +47,7 @@
 | a downmix scale of zero | "a downmix scale is zero" | it has no reciprocal |
 
 - The conditions concern channels with residual flag 0. Where every flag is 1 the core is not used, as in step 1, and only the downmix lines apply.
-- Sampling frequencies above 96 kHz stay refused by step 1's item 4.
+- Above 96 kHz the core is added to band 0, and the [two bands are joined](dts-xll-decoding.md#two-frequency-bands-above-96-khz) after.
 - **Overflow** is not refused, since it shows only in the samples: see [Overflow](#overflow).
 
 ## Notation

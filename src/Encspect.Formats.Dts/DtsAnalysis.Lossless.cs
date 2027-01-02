@@ -277,6 +277,9 @@ internal sealed partial class DtsAnalysis
         }
     }
 
+    // Names the upper of two frequency bands where a finding's place is in it.
+    private static string OfBand(XllPlace place) => place.Band > 0 ? " in frequency band 1" : string.Empty;
+
     // Why a session that decodes cannot take this unit's lossless frame, or null. A failed band data check or invalid codes have their own findings and are not among them.
     private static string? NotDecodedReason(XllFeed feed, AssetFacts? asset, XllCoreFacts? core, int samples, bool isExtensionLost)
     {
@@ -323,12 +326,12 @@ internal sealed partial class DtsAnalysis
     {
         if (walk.Invalid is { } invalid)
         {
-            OnIssue(Issue.LosslessDataInvalid, "Band Data", plan.DataAt * 8, plan.DataLimit * 8, $"in segment {invalid.Segment + 1} of channel set {invalid.Set + 1} {invalid.Detail}", false);
+            OnIssue(Issue.LosslessDataInvalid, "Band Data", plan.DataAt * 8, plan.DataLimit * 8, $"in segment {invalid.Segment + 1} of channel set {invalid.Set + 1}{OfBand(invalid)} {invalid.Detail}", false);
         }
 
         if (walk.CrcFailure is { } failure)
         {
-            OnIssue(Issue.CrcMismatch, "Band Data", plan.DataAt * 8, plan.DataLimit * 8, $"The lossless extension's band data CRC-16 (8.4.4) fails in segment {failure.Segment + 1} of channel set {failure.Set + 1}", false);
+            OnIssue(Issue.CrcMismatch, "Band Data", plan.DataAt * 8, plan.DataLimit * 8, $"The lossless extension's band data CRC-16 (8.4.4) fails in segment {failure.Segment + 1} of channel set {failure.Set + 1}{OfBand(failure)}", false);
         }
     }
 

@@ -751,6 +751,10 @@ def build(api):
     coded("band-crc-mismatch", "Three units with a CRC-16 after each most significant part, one bit flipped inside a sample of the second unit's second segment.",
           lambda u: [stereo(u)], plan="linear", band_crc=1, segments=1, samples=8, damage=flip_bit(1, 100), md5=False,
           check=crosscheck(cc, decode_note=CRC_NOTE), findings=[("dts.crc-mismatch", "band data CRC-16 (8.4.4) fails in segment 2 of channel set 1")])
+    coded("two-bands-crc-mismatch", "Three units of a stereo set at 192 kHz with a CRC-16 after each segment's most significant part, one bit flipped inside a sample of "
+          "the upper frequency band of the second unit.", lambda u: [two_bands(u)], band_crc=1, segments=1, samples=9, md5=False, check=crosscheck(cc, decode_note=CRC_NOTE),
+          damage=lambda unit: {"flip": lambda segment, i, data: data[:100] + bytes([data[100] ^ 1]) + data[101:] if (segment, i) == (1, 1) else data} if unit == 1 else {},
+          findings=[("dts.crc-mismatch", "band data CRC-16 (8.4.4) fails in segment 2 of channel set 1 in frequency band 1")])
     coded("lsb-crc-not-compared", "Three units with CRC-16 words after both parts, one bit flipped in a least significant part of the second unit: that CRC-16 is not compared.",
           lambda u: [stereo(u, lsb=[2, 3])], band_crc=2, segments=1, samples=8, md5=False, check=crosscheck(cc, decode_note=CRC_NOTE),
           damage=lambda unit: {"flip": lambda segment, i, data: data[:-3] + bytes([data[-3] ^ 1]) + data[-2:]} if unit == 1 else {})

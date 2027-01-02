@@ -349,7 +349,8 @@ def frame(sets, segments_log, samples_log, plan, band_crc=0, fixed_width=0, alte
     """A lossless frame of 2 ** segments_log segments of 2 ** samples_log samples (the first set's rate).
 
     plan(segment, set index) names the code of a segment: 'rice', 'linear', 'hybrid', 'joint-rice', 'joint-linear' or 'reuse'. alter(segment, set, bytes) replaces a
-    most significant part before its CRC-16 and the sizes are made; flip(segment, set, bytes) changes the finished segment data (CRC words included), keeping the length."""
+    most significant part before its CRC-16 and the sizes are made; flip(segment, set, bytes) changes the finished segment data (CRC words included), keeping the length;
+    it sees the upper frequency band's data of set i as that of set len(sets) + i."""
     segments, samples = 1 << segments_log, 1 << samples_log
     residual, low = zip(*(_residuals(s, fixed_width) for s in sets))
     scalable = fixed_width > 0 or any(any(s.lsb) or any(s.adjust) for s in sets)
@@ -395,6 +396,8 @@ def frame(sets, segments_log, samples_log, plan, band_crc=0, fixed_width=0, alte
             chunk = _high_segment(s, len(sets), upper[i], segment, samples)
             if band_crc >= 1:
                 chunk += crc16(chunk).to_bytes(2, "big")
+            if flip:
+                chunk = flip(segment, len(sets) + i, chunk)
             data.append(chunk)
             sizes.append(len(chunk))
     size_bits = max(max(sizes).bit_length() + 1, max(lsb_sizes).bit_length() + 1)

@@ -13,7 +13,7 @@
 - The band parameters of the channel set sub-headers (8.3.2), which the parser skips today.
 - Segments and entropy codes (8.5.2, C.8), read by the parser in every analysis.
 - Fixed and adaptive prediction (8.5.3, 8.5.4), pairwise decorrelation and channel order (8.5.5), the most and least significant parts (8.6.1), the output's width.
-- One to three channel sets at one sampling frequency and resolution, up to 96 kHz (one frequency band).
+- One to three channel sets at one sampling frequency and resolution, up to 192 kHz (one frequency band up to 96 kHz, two above).
 - Streams that need no core:
   - assets of coding mode 1, and of mode 0 with XLL as the only component;
   - streams with a core whose sets all state their residuals as the original audio (every bit of `nResidualChEncode` is 1). The core is then not used.
@@ -29,7 +29,7 @@ Designed in [dts-xll-core.md](dts-xll-core.md):
 
 ### Not in either step
 
-- **Extension bands** (sampling frequencies above 96 kHz): they wait for a real file; the text has no synthesis filter for them.
+- **Extension bands** (sampling frequencies above 96 kHz): built later, with the filter [as observed](#two-frequency-bands-above-96-khz).
 - **Replacement sets, sampling rate interpolation, sets of different rates or resolutions, more than three sets, more than eight channels in a set, mapping coefficients:** FFmpeg refuses them, so nothing can check a decoder of them.
 - **Lossless frames spread over several units** (peak bit rate smoothing, 7.5.3.4) and a decoding delay (`nuInitLLDecDlyFrames`) above 0: see [decision 7](#decisions-of-the-lead).
 - **DTS:X:** its extension data has no public description. The channels are decoded and the extension is named as not decoded.
@@ -185,7 +185,7 @@ The result is the plane of the set: integers at the source resolution. [The seam
 1. an XLL version above 1;
 2. a residual flag 0 ("coded against the lossy core"), with or without a core in the stream;
 3. an embedded downmix in a set after the first;
-4. a sampling frequency above 96 kHz, or an interpolation flag;
+4. a sampling frequency above 192 kHz, or an interpolation flag; and, above 96 kHz, a band 1 with a least significant part or a bit width adjustment;
 5. a replacement set;
 6. sets of different sampling frequency, resolution or storage width;
 7. mapping coefficients, or a set that is no loudspeaker feed, except a single set of two channels without coefficients;
@@ -349,35 +349,39 @@ The lead followed the design's recommendation in all seven questions (2026-12-31
 
 ## Two frequency bands (above 96 kHz)
 
-**Status:** not designed to the end. The filter that joins the bands is known in floating point and not in integers, so sets of two bands stay refused.
+**Status:** built. Sets of two bands up to 192 kHz are decoded. The text does not give the filter that joins the bands; it is used as observed in FFmpeg's output.
 
 ### What the text says
 
-- Above 96 kHz a set has two bands, each at half the sampling frequency (8.3.2). Band 1 has its own pairwise decorrelation, predictors and least significant part.
-- Behind the codes of the first segment of band 1 lie the decimator history samples: seven per channel, of 32 bits (8.5.2.4).
+- Above 96 kHz a set has two bands, each at half the sampling frequency (8.3.2). Band 1 has its own pairwise decorrelation, predictors, original channel order and least significant part.
+- Behind the codes of the first segment of band 1 lie the decimator history samples, seven per channel (8.5.2.4).
 - The filter that joins the bands is not given. The text names it only as the "final filter bank interpolation" (8.3.2, bit width adjustment). The DTS patents US8239210B2, US7930184B2 and US7668723B2 (their first 100,000 characters) do not give it either.
 
-### What is observed
+### The filter, as observed
 
-From crafted streams of one set of two channels at 192 kHz (`dts_xll_encoder.py` writes the second band), decoded by FFmpeg 8.0.1, run as a program.
+From crafted streams (`dts_xll_encoder.py` writes the second band) decoded by FFmpeg 8.0.1, run as a program; no source of a DTS decoder was read. `R(x)` is `(x + 2^22) >> 23`, and `R'(x)` is the same with a tie rounded down (`(x + 2^22 - 1) >> 23`).
 
-- A sample n of a band gives output samples from 2n to 2n + 15. Nothing is carried from frame to frame.
-- The joining filter is, in floating point, an orthogonal lattice of eight rotations with seven delays on one of its two branches:
-  - the inputs are band 0 times the square root of 2 and band 1 divided by minus the square root of 2;
-  - the tangents of the rotations, from the output back, are 0.212805, 1.465106, -0.759797, 0.421673, -0.218180, 0.094059, -0.029243 and 0.004906;
-  - the history samples are the first contents of the seven delays, the first one nearest the output.
-  - Each impulse response factors into these rotations with a remainder below 10^-4.
-- **The integer arithmetic is not found.** With the first history sample v alone, the two output samples are v - R(882683 * b, 23) and b in all 300 values tried, b being 0.208144 * v, the sine of the first rotation. No single rounded product, no sum of two and no product of two rounded one after the other gives b.
+- Per sample `lo` of band 0 and `hi` of band 1: `q = lo - R(1737338 * hi)`, `p = hi + R'(11863284 * q)`, `b = q - R(5931642 * p)`, `a = p + b`.
+- Seven rotations of `a`, `b`, each as `x = a - R(P * b)`, `y = b + R(S * x)`, `a = x - R(P * y)`, `b = y`, with `P`, `S` in this order: 20577, 41153; -122631, -245210; 393647, 785564; -904476, -1788164; 1696305, 3259333; -2825313, -5074941; 4430736, 6928550.
+- After each of the seven, `a` changes places with a delay: delay 6 after the first, down to delay 0 after the seventh.
+- A last rotation: `x = a + R'(6791313 * b)`, `y = R'(8204883 * x) - b`; the two output samples are `y` and `x - R(6791313 * y)`, each limited to 24 bits. The values between the steps pass 24 bits and are kept in more.
+- At the start of a frame delay `i` holds history sample `i` of the channel. Nothing else is carried, from frame to frame either.
+- The history samples belong to the channels in their original order, as the output has them, not in band 1's coded order.
+- Each band is reconstructed on its own before the join: prediction, pairwise decorrelation, channel order and the most and least significant parts. The core is added to band 0, at its rate, and an embedded downmix is reversed in each band, in band 1 only where `bEmbDMixInExtBand` is set. Where it is, the history samples are of the downmixed signal too and are reversed alike.
+- The history samples are stored in `n + 1` bits each, `n` from the 5 bits before them.
 
-### Work and memory, as planned
+### What is checked
 
-- Work: about 12 work units for each output sample of a channel, beside the units of both bands' residuals.
-- Memory: the lent planes hold both bands of a frame and the seven history samples of each channel; the output holds twice the samples of a band.
+- The two 192 kHz files of the dcadec project decode to the source signals they were encoded from, bit for bit in every channel; one has two channel sets with an embedded downmix. That check does not rest on FFmpeg.
+- Crafted streams (loud ones that clip, 16, 20 and 24 bits, predictors and different channel orders per band, four channels, a downmix) equal FFmpeg's samples.
+- Each rounding direction was decided by streams whose products lie exactly between two values.
 
-### Open
+### Refused
 
-- (a) Go on fitting the arithmetic against FFmpeg; no estimate holds, since the form of the first step is not known.
-- (b) A clean-room split: one agent reads FFmpeg's decoder and describes the filter without code, another implements from the description.
-- (c) Keep sets of two bands refused.
-- Recommended: (b), the project's rule where such code is the only detailed source.
+- A band 1 with a least significant part or a bit width adjustment: no file has one, and the observation does not cover it.
+- Four bands (above 192 kHz).
 
+### Work and memory
+
+- Work: 12 units for each output sample of a channel for the join, beside the units of both bands' residuals.
+- Memory: the lent planes hold both bands of a frame and the history samples of each channel; the output holds twice the samples of a band.

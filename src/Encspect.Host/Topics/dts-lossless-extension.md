@@ -11,7 +11,7 @@ references: ETSI TS 102 114 V1.6.1 (2019-08), clause 8; MediaInfoLib v24.01 File
 
 - a sub-header for each channel set (CRC-16 each): channels, resolution and storage width, sampling frequency, downmix coefficients, a channel mask and, per frequency band, the decoder's parameters (pairwise decorrelation, predictors, reflection coefficients, sizes of the least significant parts);
 - the navigation index (NAVI, CRC-16): the size of each segment of the band data per frequency band and channel set;
-- the band data, with the extra bands of sampling frequencies above 96 kHz.
+- the band data. Above 96 kHz it holds two bands, which a filter the specification does not give joins.
 
 A frame is cut into segments of equal length. A fixed or adaptive predictor estimates each sample, and the residual is coded per channel with Rice codes, hybrid Rice codes (large samples listed apart) or linear codes,, with parameters a segment can reuse. A set can also store the lowest sample bits uncoded.
 
