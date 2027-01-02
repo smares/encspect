@@ -36,6 +36,18 @@ public class AsfRouteTests
         Assert.Equal(LeftOut.Keys.Order(), AsfParser.LeftOut.Order());
     }
 
+    // The WAVEFORMATEX of MPEG Layer I and II carries an MPEG1WAVEFORMAT, whose fields are shown; ffmpeg's muxer writes Layer II, 192,000 bit/s and stereo.
+    [Fact]
+    public void TheMpeg1WaveFormatOfATagOf0x0050IsShownByField()
+    {
+        Node codec = Nodes(Fixtures.AnalyzeMpeg("asf/external-ffmpeg-mp2-stereo.asf").Root).Single(n => n.Name == "Codec Specific Data");
+        Assert.Equal(22, codec.Length);
+        Assert.Equal(["Layer", "Bitrate", "Mode", "Mode Extension", "Emphasis", "Flags", "Presentation Time Stamp Low", "Presentation Time Stamp High"], codec.Children.Select(c => c.Name));
+        Assert.Equal("0x0002 (Layer II)", codec.Children[0].Value!.ToString());
+    }
+
+    private static IEnumerable<Node> Nodes(Node node) => new[] { node }.Concat(node.Children.SelectMany(Nodes));
+
     public static TheoryData<string> Names
     {
         get

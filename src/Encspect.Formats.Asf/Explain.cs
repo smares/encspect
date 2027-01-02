@@ -68,6 +68,15 @@ internal static partial class Explain
     public const string BlockAlignment = "The block alignment in bytes, nBlockAlign of the WAVEFORMATEX (section 9.1); audio payloads are multiples of it (section 9.1.2).";
     public const string BitsPerSample = "The bits per sample of mono data, wBitsPerSample of the WAVEFORMATEX (section 9.1).";
     public const string CodecSpecificDataSize = "The size of the codec-specific data after the structure, cbSize of the WAVEFORMATEX (section 9.1).";
+    public const string Mpeg1WaveFormat = "The rest of the MPEG1WAVEFORMAT of MPEG Layer I and II, which follows the WAVEFORMATEX (mmreg.h documentation): what the stream's frames hold and the first presentation time stamp.";
+    public const string MpegLayer = "The MPEG audio layers the stream holds, fwHeadLayer of the MPEG1WAVEFORMAT: bit 0 is Layer I, bit 1 Layer II, bit 2 Layer III.";
+    public const string MpegBitrate = "The bitrate of the stream in bits per second, dwHeadBitrate of the MPEG1WAVEFORMAT; 0 if it varies or is not a standard rate.";
+    public const string MpegMode = "The channel modes the stream holds, fwHeadMode of the MPEG1WAVEFORMAT: bit 0 stereo, bit 1 joint stereo, bit 2 dual channel, bit 3 single channel.";
+    public const string MpegModeExtension = "The joint-stereo mode extensions the stream holds, fwHeadModeExt of the MPEG1WAVEFORMAT: one bit for each value of the frame header's mode extension.";
+    public const string MpegEmphasis = "The emphasis the decoder has to undo, wHeadEmphasis of the MPEG1WAVEFORMAT: 1 none, 2 50/15 µs, 3 reserved, 4 CCITT J.17.";
+    public const string MpegFlags = "The frame header bits set in any frame, fwHeadFlags of the MPEG1WAVEFORMAT: private, copyright, original, protection and the MPEG-1 ID bit.";
+    public const string PtsLow = "The low 32 bits of the presentation time stamp of the first frame, dwPTSLow of the MPEG1WAVEFORMAT.";
+    public const string PtsHigh = "The high bit of the presentation time stamp of the first frame, dwPTSHigh of the MPEG1WAVEFORMAT.";
     public const string CodecSpecificData = "Bytes the codec defines, which follow the WAVEFORMATEX (section 9.1).";
     public const string ValidBitsPerSample = "The bits of each sample that hold data, wValidBitsPerSample of the WAVEFORMATEXTENSIBLE.";
     public const string ChannelMask = "Which speakers the channels feed, as the WAVE channel mask: a bit per speaker position, dwChannelMask of the WAVEFORMATEXTENSIBLE.";

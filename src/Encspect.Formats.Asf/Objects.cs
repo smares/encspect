@@ -630,6 +630,14 @@ public sealed partial class AsfParser
 
                 _ = extensionStart;
             }
+            else if (tag == 0x0050 && extra >= Mpeg1WaveFormatExtra)
+            {
+                Node codec = f.Node.Add(new Node("Codec Specific Data", f.Position, extra) { Description = Explain.Mpeg1WaveFormat, Topic = Topics.WaveCompressed });
+                ReadMpeg1WaveFormat(new Fields(f.Reader, codec), extra);
+                entry.CodecSpecific = codec;
+                entry.CodecSpecificOffset = codec.Offset;
+                entry.CodecSpecificLength = extra;
+            }
             else if (extra > 0)
             {
                 Node codec = f.Bytes("Codec Specific Data", extra, Explain.CodecSpecificData);
@@ -645,6 +653,40 @@ public sealed partial class AsfParser
         }
 
         return new WaveFormat(tag, channels, (int)Math.Min(rate, int.MaxValue), (int)Math.Min(average, int.MaxValue), align, bits, extra, valid, mask, sub);
+    }
+
+    // What follows the WAVEFORMATEX in an MPEG1WAVEFORMAT (mmreg.h documentation): fwHeadLayer to dwPTSHigh.
+    private const int Mpeg1WaveFormatExtra = 22;
+
+    private static void ReadMpeg1WaveFormat(Fields f, int extra)
+    {
+        f.Word("Layer", Explain.MpegLayer, v => NodeValue.Text(FlagNames(v, "Layer I", "Layer II", "Layer III")), Topics.WaveCompressed);
+        f.Dword("Bitrate", Explain.MpegBitrate, v => v == 0 ? NodeValue.Text("0 (variable or not standard)") : NodeValue.Integer(v, "bit/s"), Topics.WaveCompressed);
+        f.Word("Mode", Explain.MpegMode, v => NodeValue.Text(FlagNames(v, "stereo", "joint stereo", "dual channel", "single channel")), Topics.WaveCompressed);
+        f.Word("Mode Extension", Explain.MpegModeExtension, v => NodeValue.Hex(v, 4), Topics.WaveCompressed);
+        f.Word("Emphasis", Explain.MpegEmphasis, v => NodeValue.Text(v switch { 1 => "1 (no emphasis)", 2 => "2 (50/15 µs)", 3 => "3 (reserved)", 4 => "4 (CCITT J.17)", _ => v.ToString(CultureInfo.InvariantCulture) }), Topics.WaveCompressed);
+        f.Word("Flags", Explain.MpegFlags, v => NodeValue.Hex(v, 4), Topics.WaveCompressed);
+        f.Dword("Presentation Time Stamp Low", Explain.PtsLow, v => NodeValue.Integer(v), Topics.WaveCompressed);
+        f.Dword("Presentation Time Stamp High", Explain.PtsHigh, v => NodeValue.Integer(v), Topics.WaveCompressed);
+        if (extra > Mpeg1WaveFormatExtra)
+        {
+            f.Bytes("Extra Data", extra - Mpeg1WaveFormatExtra, Explain.ExtraData);
+        }
+    }
+
+    // A flags field with the names of the set bits, from bit 0.
+    private static string FlagNames(int flags, params ReadOnlySpan<string> names)
+    {
+        var set = new List<string>();
+        for (int i = 0; i < names.Length; i++)
+        {
+            if ((flags & (1 << i)) != 0)
+            {
+                set.Add(names[i]);
+            }
+        }
+
+        return $"0x{flags:X4} ({(set.Count == 0 ? "none" : string.Join(", ", set))})";
     }
 
     internal static NodeValue FormatTagValue(int tag) => NodeValue.Text($"0x{tag:X4} ({FormatTagName(tag)})");

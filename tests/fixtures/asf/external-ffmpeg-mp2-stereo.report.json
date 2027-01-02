@@ -438,10 +438,59 @@
                         },
                         {
                           "name": "Codec Specific Data",
-                          "value": 22,
-                          "unit": "bytes",
                           "offset": 376,
-                          "length": 22
+                          "length": 22,
+                          "children": [
+                            {
+                              "name": "Layer",
+                              "value": "0x0002 (Layer II)",
+                              "offset": 376,
+                              "length": 2
+                            },
+                            {
+                              "name": "Bitrate",
+                              "value": 192000,
+                              "unit": "bit/s",
+                              "offset": 378,
+                              "length": 4
+                            },
+                            {
+                              "name": "Mode",
+                              "value": "0x0001 (stereo)",
+                              "offset": 382,
+                              "length": 2
+                            },
+                            {
+                              "name": "Mode Extension",
+                              "value": 0,
+                              "offset": 384,
+                              "length": 2
+                            },
+                            {
+                              "name": "Emphasis",
+                              "value": "1 (no emphasis)",
+                              "offset": 386,
+                              "length": 2
+                            },
+                            {
+                              "name": "Flags",
+                              "value": 16,
+                              "offset": 388,
+                              "length": 2
+                            },
+                            {
+                              "name": "Presentation Time Stamp Low",
+                              "value": 0,
+                              "offset": 390,
+                              "length": 4
+                            },
+                            {
+                              "name": "Presentation Time Stamp High",
+                              "value": 0,
+                              "offset": 394,
+                              "length": 4
+                            }
+                          ]
                         }
                       ]
                     },
