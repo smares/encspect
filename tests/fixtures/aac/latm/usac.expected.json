@@ -1,0 +1,59 @@
+{
+ "description": "Six access units of Extended HE-AAC from xaac-fd-mono.m4a in LOAS: a long configuration whose end the parser has to find.",
+ "length": 2316,
+ "format": "LOAS",
+ "boxes": [],
+ "streams": [
+  {
+   "codec": "Extended HE-AAC (USAC)",
+   "sample_rate": 48000,
+   "channels": 1,
+   "channel_mode": "Mono",
+   "channel_layout": [
+    "front center"
+   ],
+   "samples": 6144,
+   "is_vbr": true
+  }
+ ],
+ "units": [
+  [
+   31,
+   842
+  ],
+  [
+   878,
+   301
+  ],
+  [
+   1184,
+   285
+  ],
+  [
+   1474,
+   275
+  ],
+  [
+   1778,
+   268
+  ],
+  [
+   2051,
+   265
+  ]
+ ],
+ "fields": {
+  "LOAS/Frame/StreamMuxConfig/latmBufferFullness": "255",
+  "LOAS/Frame/StreamMuxConfig/numSubFrames": "0"
+ },
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": false,
+  "decode": false,
+  "skip": {
+   "ffprobe": "not compared",
+   "decode": "not compared",
+   "faad": "faad2 reads no LOAS."
+  }
+ }
+}

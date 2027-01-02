@@ -38,6 +38,7 @@ The order follows three rules: what is missing in the formats already read comes
 - **Specification:** ISO/IEC 14496-3, 1.7.
 - **Scope:** the transport, handed to the AAC codec parser.
 - **Design:** [latm-loas.md](../design/latm-loas.md).
+- **Built so far:** LOAS files with one configuration ([aac.md](aac.md#latm-and-loas)); what is left is the changes of configuration, the CRC check, buffer fullness and the cross-checks against other decoders.
 
 ### Dolby TrueHD as IEC 61937 MAT bursts in WAV
 

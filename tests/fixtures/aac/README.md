@@ -4,13 +4,13 @@ Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. A new fix
 
 MP4 and AAC.
 
-Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_mp4_fixtures.py`, `aac_block_fixtures.py`, `make_protection_fixtures.py`, `make_external_aac_fixtures.py`, `make_external_protection_fixtures.py`, `make_external_mp4_fixtures.py`, `make_external_mpeg_in_mp4_fixtures.py`, `make_ffmpeg91_aac_fixtures.py`, `import_macos_aac_fixtures.py`, `import_windows_aac_fixtures.py`.
+Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_mp4_fixtures.py`, `aac_block_fixtures.py`, `aac_latm_fixtures.py`, `make_protection_fixtures.py`, `make_external_aac_fixtures.py`, `make_external_protection_fixtures.py`, `make_external_mp4_fixtures.py`, `make_external_mpeg_in_mp4_fixtures.py`, `make_ffmpeg91_aac_fixtures.py`, `import_macos_aac_fixtures.py`, `import_windows_aac_fixtures.py`.
 
 - Fixtures: 165.
 - With a manifest: 165, of which without a description: 0.
 - Without a manifest: 0.
 
-Subfolders: [`adts`](adts/README.md), [`apple`](apple/README.md), [`hydrogenaudio`](hydrogenaudio/README.md), [`sample-kit`](sample-kit/README.md).
+Subfolders: [`adts`](adts/README.md), [`apple`](apple/README.md), [`hydrogenaudio`](hydrogenaudio/README.md), [`latm`](latm/README.md), [`sample-kit`](sample-kit/README.md).
 
 Back to the [index of the folders](../README.md).
 

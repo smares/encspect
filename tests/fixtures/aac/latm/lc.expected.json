@@ -1,0 +1,72 @@
+{
+ "description": "Eight access units of AAC LC from fdkaac-lc.m4a in LOAS, the StreamMuxConfig in every fourth frame.",
+ "length": 3030,
+ "format": "LOAS",
+ "boxes": [],
+ "streams": [
+  {
+   "codec": "AAC LC",
+   "sample_rate": 44100,
+   "channels": 2,
+   "channel_mode": "Joint stereo",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 8192,
+   "is_vbr": true,
+   "encoder": [
+    "Fraunhofer FDK AAC encoder (fdk-aac)",
+    "Medium"
+   ]
+  }
+ ],
+ "units": [
+  [
+   10,
+   372
+  ],
+  [
+   387,
+   419
+  ],
+  [
+   811,
+   327
+  ],
+  [
+   1143,
+   372
+  ],
+  [
+   1525,
+   373
+  ],
+  [
+   1903,
+   372
+  ],
+  [
+   2280,
+   373
+  ],
+  [
+   2658,
+   372
+  ]
+ ],
+ "fields": {
+  "LOAS/Frame/StreamMuxConfig/latmBufferFullness": "255",
+  "LOAS/Frame/StreamMuxConfig/numSubFrames": "0"
+ },
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": false,
+  "decode": false,
+  "skip": {
+   "ffprobe": "not compared",
+   "decode": "not compared",
+   "faad": "faad2 reads no LOAS."
+  }
+ }
+}

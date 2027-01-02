@@ -1,0 +1,28 @@
+{
+ "description": "Eighteen frames, each with useSameStreamMux 1.",
+ "length": 6795,
+ "format": "LOAS",
+ "boxes": [],
+ "streams": [],
+ "units": [],
+ "fields": {},
+ "findings": [
+  [
+   "aac.no-configuration",
+   ""
+  ],
+  [
+   "aac.loas-before-configuration",
+   "18 frames"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": false,
+  "decode": false,
+  "skip": {
+   "ffprobe": "not compared",
+   "decode": "not compared",
+   "faad": "faad2 reads no LOAS."
+  }
+ }
+}

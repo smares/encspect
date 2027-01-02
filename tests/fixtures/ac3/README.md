@@ -287,8 +287,8 @@ Back to the [index of the folders](../README.md).
   - Three 2/0 frames whose payload 1 has a fill bit after its last field that is not 0.
   - Alongside: [manifest](emdf-loudness-fill.expected.json), [report](emdf-loudness-fill.report.json), [decode golden](emdf-loudness-fill.decode.json).
 - [`emdf-loudness-moments.eac3`](emdf-loudness-moments.eac3): E-AC-3; origin not recorded.
-  - Eight access units of independent substream 0 (2/0) and a dependent substream with the rear surround pair, whose EMDF containers state the short-term and momentary loudness, the true peak and a portable device gain of the moment: changing values, a unit with none, one whose independent frame fails its CRC, two loudness payloads in one frame, a payload without these values, and values in a dependent frame.
-  - Alongside: [manifest](emdf-loudness-moments.expected.json).
+  - Nine access units of independent substream 0 (2/0) and a dependent substream with the rear surround pair, whose EMDF containers state the short-term and momentary loudness, the true peak and a portable device gain of the moment: changing values, a unit with none, one whose independent frame fails its CRC, two loudness payloads in one frame, a payload without these values, and values in a dependent frame.
+  - Alongside: [manifest](emdf-loudness-moments.expected.json), [report](emdf-loudness-moments.report.json), [decode golden](emdf-loudness-moments.decode.json).
 - [`emdf-loudness-not-compared.eac3`](emdf-loudness-not-compared.eac3): E-AC-3; origin not recorded.
   - Four 2/0 frames whose payload 1 differs from dialnorm only where nothing is to compare: -40 LUFS with dialnorm 31, +1 LUFS with dialnorm 1, -24.5 LUFS with dialnorm 24, and a speech gated -20 LUFS with dialnorm 24 measured with another gating type than the correction's.
   - Alongside: [manifest](emdf-loudness-not-compared.expected.json), [report](emdf-loudness-not-compared.report.json), [decode golden](emdf-loudness-not-compared.decode.json).

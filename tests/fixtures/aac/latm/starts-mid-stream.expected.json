@@ -1,0 +1,58 @@
+{
+ "description": "Five bytes of junk, two frames before the first StreamMuxConfig and four with it.",
+ "length": 2290,
+ "format": "LOAS",
+ "boxes": [],
+ "streams": [
+  {
+   "codec": "AAC LC",
+   "sample_rate": 44100,
+   "channels": 2,
+   "channel_mode": "Joint stereo",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 4096,
+   "is_vbr": true
+  }
+ ],
+ "units": [
+  [
+   816,
+   327
+  ],
+  [
+   1153,
+   372
+  ],
+  [
+   1535,
+   373
+  ],
+  [
+   1918,
+   372
+  ]
+ ],
+ "fields": {},
+ "findings": [
+  [
+   "aac.leading-junk",
+   "5 bytes"
+  ],
+  [
+   "aac.loas-before-configuration",
+   "2 frames"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": false,
+  "decode": false,
+  "skip": {
+   "ffprobe": "not compared",
+   "decode": "not compared",
+   "faad": "faad2 reads no LOAS."
+  }
+ }
+}

@@ -76,8 +76,8 @@ internal static class Fixtures
 
     public static IEnumerable<string> Mp4FixtureNames()
     {
-        string[] extensions = [".m4a", ".mp4", ".mov", ".m4b", ".3gp", ".aac", ".mp3"];
-        foreach (string directory in new[] { "mp4", "mp4/hydrogenaudio", "aac/adts", "aac", "aac/hydrogenaudio" })
+        string[] extensions = [".m4a", ".mp4", ".mov", ".m4b", ".3gp", ".aac", ".loas", ".mp3"];
+        foreach (string directory in new[] { "mp4", "mp4/hydrogenaudio", "aac/adts", "aac/latm", "aac", "aac/hydrogenaudio" })
         {
             string path = Path.Combine(FixtureDirectory, directory);
             if (!Directory.Exists(path))

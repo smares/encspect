@@ -235,7 +235,7 @@ How EncSpot counts, from its source (`Mp3File.cpp`, `ProcessNextFrame`), which t
 
 ### AAC (ADTS, ADIF, MP4, Matroska)
 
-The AAC codec parser serves every container that routes AAC to it. There is no LATM or LOAS parser (no source in the tree mentions either), so LATM has nothing to survey.
+The AAC codec parser serves every container that routes AAC to it. The LOAS parser hands it the access units of the first layer too, so every row holds there; latmBufferFullness is queued with step 4 of [latm-loas.md](latm-loas.md#steps).
 
 | Candidate | Field and source | Read | Tallied | Kept per unit | Status | Wave |
 | --- | --- | --- | --- | --- | --- | --- |

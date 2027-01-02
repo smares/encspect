@@ -7,7 +7,7 @@ What each format parser reads, checks and reports. Tags have their own pages und
 | MPEG audio (MP1, MP2, MP3) | [mpeg-audio.md](mpeg-audio.md) |
 | DCC-Studio (`.mpp`: PASC, the MPEG-1 Layer I of the Digital Compact Cassette, in records) | [dcc-studio.md](dcc-studio.md) |
 | MP4, M4A, M4B, 3GP and QuickTime | [mp4.md](mp4.md) |
-| AAC (in MP4, ADTS, ADIF) | [aac.md](aac.md) |
+| AAC (in MP4, ADTS, ADIF, LOAS) | [aac.md](aac.md) |
 | Ogg | [ogg.md](ogg.md) |
 | Speex | [speex.md](speex.md) |
 | Vorbis | [vorbis.md](vorbis.md) |
@@ -44,7 +44,7 @@ Which container hands which codec to its codec parser, and which codecs are deco
 
 | Codec | MP4 | Matroska | Ogg | ASF | WAV, Wave64, BW64 | Own file | Decoded |
 |---|---|---|---|---|---|---|---|
-| AAC | routed | routed | not planned | not planned | routed, as the ADTS frames of IEC 61937 bursts | ADTS, ADIF | yes (measured: LC, HE-AAC, Main, LTP, ER AAC and USAC, with the exceptions of [aac.md](aac.md)) |
+| AAC | routed | routed | not planned | not planned | routed, as the ADTS frames of IEC 61937 bursts | ADTS, ADIF, LOAS | yes (measured: LC, HE-AAC, Main, LTP, ER AAC and USAC, with the exceptions of [aac.md](aac.md)) |
 | MPEG audio | routed, as packets, whatever the number of stretches | routed (`A_MPEG/L1`, `L2`, `L3`, and `A_MS/ACM` with format tag 0x0050 or 0x0055) | not planned | routed (format tags 0x0050 and 0x0055) | routed, by the format tag or the sub-format GUID, and as IEC 61937 bursts | yes | yes (measured) |
 | AC-3, E-AC-3 | routed | routed (also `A_MS/ACM`, by the format tag 0x2000 or the sub-format GUID) | not planned | routed (AC-3, format tag 0x2000; E-AC-3 not planned) | routed, by the format tag or the sub-format GUID, and as IEC 61937 bursts | yes | yes (measured) |
 | DTS | routed | routed (also `A_MS/ACM`, by the format tag 0x0008 or 0x2001) | not planned | not routed (no ASF writer's file to check against) | routed, by the format tag, as a stream in 16-bit stereo PCM samples, and as IEC 61937 bursts | yes, and `.dtshd` | yes (measured: the core, and the lossless extension where it needs no core) |

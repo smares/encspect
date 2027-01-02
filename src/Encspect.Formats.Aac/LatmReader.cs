@@ -171,7 +171,7 @@ internal static class LatmReader
         AacConfig? config;
         if (version == 1)
         {
-            config = AudioSpecificConfig.Parse(bytes, read, Hold);
+            config = AudioSpecificConfig.Parse(bytes, (int)length, read, Hold);
         }
         else
         {

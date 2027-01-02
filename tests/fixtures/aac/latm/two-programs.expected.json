@@ -1,0 +1,61 @@
+{
+ "description": "Two programs with the same configuration and payloads; the first is the stream.",
+ "length": 3032,
+ "format": "LOAS",
+ "boxes": [],
+ "streams": [
+  {
+   "codec": "AAC LC",
+   "sample_rate": 44100,
+   "channels": 2,
+   "channel_mode": "Joint stereo",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 4096,
+   "is_vbr": true,
+   "encoder": [
+    "Fraunhofer FDK AAC encoder (fdk-aac)",
+    "Medium"
+   ]
+  }
+ ],
+ "units": [
+  [
+   14,
+   372
+  ],
+  [
+   771,
+   419
+  ],
+  [
+   1622,
+   327
+  ],
+  [
+   2289,
+   372
+  ]
+ ],
+ "fields": {
+  "LOAS/Frame/StreamMuxConfig/numProgram": "1",
+  "LOAS/Frame/StreamMuxConfig/useSameConfig": "true"
+ },
+ "findings": [
+  [
+   "aac.loas-layers-ignored",
+   "2 programs with 2 layers"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": false,
+  "decode": false,
+  "skip": {
+   "ffprobe": "not compared",
+   "decode": "not compared",
+   "faad": "faad2 reads no LOAS."
+  }
+ }
+}

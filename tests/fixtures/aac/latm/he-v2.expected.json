@@ -1,0 +1,72 @@
+{
+ "description": "Eight access units of HE-AAC v2 with hierarchical signaling from fdkaac-he-v2-hierarchical.m4a in LOAS.",
+ "length": 1538,
+ "format": "LOAS",
+ "boxes": [],
+ "streams": [
+  {
+   "codec": "HE-AAC v2",
+   "sample_rate": 44100,
+   "channels": 2,
+   "channel_mode": "Parametric stereo",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 16384,
+   "is_vbr": true,
+   "encoder": [
+    "Fraunhofer FDK AAC encoder (fdk-aac)",
+    "Medium"
+   ]
+  }
+ ],
+ "units": [
+  [
+   10,
+   186
+  ],
+  [
+   200,
+   187
+  ],
+  [
+   391,
+   219
+  ],
+  [
+   614,
+   180
+  ],
+  [
+   804,
+   162
+  ],
+  [
+   970,
+   187
+  ],
+  [
+   1161,
+   187
+  ],
+  [
+   1352,
+   186
+  ]
+ ],
+ "fields": {
+  "LOAS/Frame/StreamMuxConfig/latmBufferFullness": "255",
+  "LOAS/Frame/StreamMuxConfig/numSubFrames": "0"
+ },
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": false,
+  "decode": false,
+  "skip": {
+   "ffprobe": "not compared",
+   "decode": "not compared",
+   "faad": "faad2 reads no LOAS."
+  }
+ }
+}

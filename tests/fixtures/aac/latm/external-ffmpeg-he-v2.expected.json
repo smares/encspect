@@ -1,0 +1,183 @@
+{
+ "description": "FFmpeg 8.0.1's stream copy of fdkaac-he-v2-hierarchical.m4a into LOAS: ffmpeg -i fdkaac-he-v2-hierarchical.m4a -c copy -bitexact -f latm.",
+ "length": 6880,
+ "format": "LOAS",
+ "boxes": [],
+ "streams": [
+  {
+   "codec": "HE-AAC v2",
+   "sample_rate": 44100,
+   "channels": 2,
+   "channel_mode": "Parametric stereo",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 73728,
+   "is_vbr": true,
+   "encoder": [
+    "Fraunhofer FDK AAC encoder (fdk-aac)",
+    "Medium"
+   ]
+  }
+ ],
+ "units": [
+  [
+   10,
+   186
+  ],
+  [
+   200,
+   187
+  ],
+  [
+   391,
+   219
+  ],
+  [
+   614,
+   180
+  ],
+  [
+   798,
+   162
+  ],
+  [
+   964,
+   187
+  ],
+  [
+   1155,
+   187
+  ],
+  [
+   1346,
+   186
+  ],
+  [
+   1536,
+   187
+  ],
+  [
+   1727,
+   187
+  ],
+  [
+   1918,
+   187
+  ],
+  [
+   2109,
+   186
+  ],
+  [
+   2299,
+   187
+  ],
+  [
+   2490,
+   187
+  ],
+  [
+   2681,
+   187
+  ],
+  [
+   2872,
+   186
+  ],
+  [
+   3062,
+   187
+  ],
+  [
+   3253,
+   187
+  ],
+  [
+   3444,
+   187
+  ],
+  [
+   3635,
+   186
+  ],
+  [
+   3831,
+   187
+  ],
+  [
+   4022,
+   187
+  ],
+  [
+   4213,
+   187
+  ],
+  [
+   4404,
+   186
+  ],
+  [
+   4594,
+   187
+  ],
+  [
+   4785,
+   187
+  ],
+  [
+   4976,
+   187
+  ],
+  [
+   5167,
+   187
+  ],
+  [
+   5358,
+   186
+  ],
+  [
+   5548,
+   187
+  ],
+  [
+   5739,
+   187
+  ],
+  [
+   5930,
+   187
+  ],
+  [
+   6121,
+   186
+  ],
+  [
+   6311,
+   187
+  ],
+  [
+   6502,
+   206
+  ],
+  [
+   6712,
+   168
+  ]
+ ],
+ "fields": {
+  "LOAS/Frame/StreamMuxConfig/latmBufferFullness": "255"
+ },
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": false,
+  "decode": false,
+  "skip": {
+   "ffprobe": "not compared",
+   "decode": "not compared",
+   "faad": "faad2 reads no LOAS."
+  }
+ }
+}

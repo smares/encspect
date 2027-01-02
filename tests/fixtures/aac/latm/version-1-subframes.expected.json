@@ -1,0 +1,73 @@
+{
+ "description": "audioMuxVersion 1 with a stated configuration length and fill bits, two subframes, 12 bits of other data and a CRC.",
+ "length": 3052,
+ "format": "LOAS",
+ "boxes": [],
+ "streams": [
+  {
+   "codec": "AAC LC",
+   "sample_rate": 44100,
+   "channels": 2,
+   "channel_mode": "Joint stereo",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 8192,
+   "is_vbr": true,
+   "encoder": [
+    "Fraunhofer FDK AAC encoder (fdk-aac)",
+    "Medium"
+   ]
+  }
+ ],
+ "units": [
+  [
+   16,
+   372
+  ],
+  [
+   389,
+   419
+  ],
+  [
+   825,
+   327
+  ],
+  [
+   1153,
+   372
+  ],
+  [
+   1542,
+   373
+  ],
+  [
+   1916,
+   372
+  ],
+  [
+   2305,
+   373
+  ],
+  [
+   2679,
+   372
+  ]
+ ],
+ "fields": {
+  "LOAS/Frame/StreamMuxConfig/audioMuxVersion": "1",
+  "LOAS/Frame/StreamMuxConfig/numSubFrames": "1",
+  "LOAS/Frame/StreamMuxConfig/otherDataLenBits": "12 bits"
+ },
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": false,
+  "decode": false,
+  "skip": {
+   "ffprobe": "not compared",
+   "decode": "not compared",
+   "faad": "faad2 reads no LOAS."
+  }
+ }
+}

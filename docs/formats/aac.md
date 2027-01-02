@@ -1,6 +1,6 @@
 # AAC
 
-AAC in [MP4](mp4.md), and raw AAC files as ADTS or ADIF. A container that hands over ADTS frames one by one is served by the `aac-adts` codec parser (see below).
+AAC in [MP4](mp4.md), raw AAC files as ADTS or ADIF, and [LOAS](#latm-and-loas) streams. A container that hands over ADTS frames one by one is served by the `aac-adts` codec parser (see below).
 
 ## What is read
 
@@ -156,6 +156,21 @@ AAC in [MP4](mp4.md), and raw AAC files as ADTS or ADIF. A container that hands 
   - **A dependent first pre-roll unit:** the first access unit of an audio pre-roll element carries usacIndependencyFlag 0, where ISO/IEC 23003-3 7.18.2 asks for 1 (`aac.usac-preroll-dependent`, warning, at the unit's first bit; fixture `usac-preroll-dependent.m4a`).
   - **Tables:** the arithmetic coder's context hash, models and cumulative frequencies, the scale factor and SBR Huffman books and the MPEG Surround codebooks are format data, in `UsacTableData.cs` and `UsacMpsTableData.cs`, written by `scripts/fixtures/make_usac_tables.py` and `make_mps_tables.py` from libxaac's tables ([development.md](../development.md#extended-he-aac-usac-tables-trace-and-fixtures)).
   - **Checked against:** a libxaac decoder instrumented to print where each element and tool ends (`scripts/fixtures/usac_trace.py` compares it with the report). All ten encoder-written files, the two exhale files and the downloaded Fraunhofer and FATE files agree element by element, except at the mid-stream pre-roll units libxaac skips.
+
+## LATM and LOAS
+
+LOAS files (ISO/IEC 14496-3 1.7: AudioSyncStream frames, each with one LATM AudioMuxElement) are a format of their own, "LOAS"; the access units are read, decoded and reported as AAC's.
+
+- **Detection:** the sync word 0x2B7 and a length, in a chain of frames with no byte between them: at the start, three frames or frames to the end, one of them with a StreamMuxConfig whose payloads fill it (or 16 frames without one); further into the first MiB, eight frames or frames to the end, with a configuration.
+- **StreamMuxConfig:** audioMuxVersion 0 and 1, programs and layers, subframes, frame length types 0 and 1, other data and the CRC field. Each frame shows its configuration where it differs from the one before and one field where it repeats.
+- **The stream** is the first layer of the first program; others are named (`aac.loas-layers-ignored`).
+- **Payloads** need not start on a byte boundary; their fields are shown at the bits they have in the file.
+- **Damage:** bytes between frames (`aac.sync-lost`, `aac.leading-junk`, `aac.trailing-data`), a payload past its frame (`aac.frame-damaged`) and a cut last frame (`aac.frame-truncated`) lose units; bytes after the payloads are `aac.loas-leftover`.
+- **Not covered:**
+  - the CRC-8 of the StreamMuxConfig is shown and not checked;
+  - a change of the AudioSpecificConfig ends the reading (`aac.loas-config-changed`);
+  - access units in chunks and the frame lengths of the speech coders are not read (`aac.loas-framing-not-read`);
+  - EPAudioSyncStream, AudioPointerStream, LATM without LOAS and LOAS inside containers.
 
 ## SBR delay
 

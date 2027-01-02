@@ -46,6 +46,7 @@ from mp4_boxes import (
 ROOT = pathlib.Path(__file__).resolve().parents[2] / "tests" / "fixtures"
 MP4 = ROOT / "mp4"
 ADTS = ROOT / "aac" / "adts"
+LATM = ADTS.parent / "latm"
 
 STSD = "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a"
 ESDS = STSD + "/esds/ES_Descriptor/DecoderConfigDescriptor"
@@ -2372,7 +2373,7 @@ def main():
         if name == "crc-blocks-audible.aac":
             (ADTS / "crc-blocks-audible.provenance.json").write_text(json.dumps(audible_provenance(data), indent=1) + "\n", encoding="utf-8")
     for directory, name, data, manifest in aac_block_fixtures.fixtures():
-        write_fixture(ADTS if directory == "adts" else MP4, name, data, manifest)
+        write_fixture({"adts": ADTS, "mp4": MP4, "latm": LATM}[directory], name, data, manifest)
     print(f"{len(fixtures)} MP4 fixtures in {MP4}, the ADTS ones in {ADTS}")
 
 

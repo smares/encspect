@@ -1,0 +1,60 @@
+{
+ "description": "Six access units of ER AAC ELD with low delay MPEG Surround from xaac-eld-v2-48-512.m4a in LOAS.",
+ "length": 909,
+ "format": "LOAS",
+ "boxes": [],
+ "streams": [
+  {
+   "codec": "ER AAC ELD with SBR and MPEG Surround",
+   "sample_rate": 48000,
+   "channels": 2,
+   "channel_mode": "Parametric stereo",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 6144,
+   "is_vbr": true
+  }
+ ],
+ "units": [
+  [
+   19,
+   178
+  ],
+  [
+   201,
+   139
+  ],
+  [
+   344,
+   140
+  ],
+  [
+   488,
+   132
+  ],
+  [
+   639,
+   130
+  ],
+  [
+   773,
+   136
+  ]
+ ],
+ "fields": {
+  "LOAS/Frame/StreamMuxConfig/latmBufferFullness": "255",
+  "LOAS/Frame/StreamMuxConfig/numSubFrames": "0"
+ },
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": false,
+  "decode": false,
+  "skip": {
+   "ffprobe": "not compared",
+   "decode": "not compared",
+   "faad": "faad2 reads no LOAS."
+  }
+ }
+}

@@ -2713,13 +2713,15 @@ def elements_order_changes():
 
 
 def fixtures():
-    """(directory, name, data, manifest) of every fixture: "adts" or "mp4"."""
+    """(directory, name, data, manifest) of every fixture: "adts", "mp4" or "latm"."""
     out = [("adts",) + f for f in [windows(), window_sequences_invalid(), stereo(), stereo_coding(), stereo_coding_reserved(), stereo_coding_elements(), intensity_noise(), implicit_sbr_adts(), ps_phase_adts(), ps_phase_then_none_adts(), ps_late_start_adts(), ps_headerless_adts(), sbr_fixvar_adts(), sbr_enhancements_adts(), fill_and_data(), dynamic_range_info(), ancillary_data_fixture(), ancillary_mode_one_fixture(), ancillary_data_invalid(), uni_drc_fixture(), uni_drc_info_fixture(), uni_drc_sbr_fixture()] + loud_tools() + [elements_order_changes(), stereo_tool_order(), tns_order_above_12(), first_block_kbd(), fill_with_sbr_and_other_payload(), sbr_crc_checked(), sbr_too_many_patches(), sbr_header_unbuildable(), lfe_restrictions()] + faac_style_fixtures() + coupling_decoding() + crc_fixtures() + object_types() + main_ltp_decoding() + corrupt()]
     out += [("mp4",) + f for f in mp4_fixtures()]
     import aac_er_fixtures
     out += aac_er_fixtures.fixtures()
     import aac_auth_fixtures
     out += aac_auth_fixtures.fixtures()
+    import aac_latm_fixtures
+    out += aac_latm_fixtures.fixtures()
     import aac_eld_fixtures
     out += aac_eld_fixtures.fixtures()
     import aac_960_fixtures

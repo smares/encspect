@@ -1,0 +1,51 @@
+{
+ "description": "Frame length type 1: one access unit four times, its length stated in the StreamMuxConfig.",
+ "length": 1520,
+ "format": "LOAS",
+ "boxes": [],
+ "streams": [
+  {
+   "codec": "AAC LC",
+   "sample_rate": 44100,
+   "channels": 2,
+   "channel_mode": "Joint stereo",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 4096,
+   "is_vbr": false
+  }
+ ],
+ "units": [
+  [
+   8,
+   372
+  ],
+  [
+   388,
+   372
+  ],
+  [
+   768,
+   372
+  ],
+  [
+   1148,
+   372
+  ]
+ ],
+ "fields": {
+  "LOAS/Frame/StreamMuxConfig/frameLength": "351"
+ },
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": false,
+  "decode": false,
+  "skip": {
+   "ffprobe": "not compared",
+   "decode": "not compared",
+   "faad": "faad2 reads no LOAS."
+  }
+ }
+}

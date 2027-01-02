@@ -1,0 +1,70 @@
+{
+ "description": "Four frames of AAC LC, then the StreamMuxConfig of another configuration, and bytes after the last frame.",
+ "length": 2309,
+ "format": "LOAS",
+ "boxes": [],
+ "streams": [
+  {
+   "codec": "AAC LC",
+   "sample_rate": 44100,
+   "channels": 2,
+   "channel_mode": "Joint stereo",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 4096,
+   "is_vbr": true,
+   "encoder": [
+    "Fraunhofer FDK AAC encoder (fdk-aac)",
+    "Medium"
+   ]
+  }
+ ],
+ "units": [
+  [
+   10,
+   372
+  ],
+  [
+   392,
+   419
+  ],
+  [
+   821,
+   327
+  ],
+  [
+   1158,
+   372
+  ],
+  [
+   1541,
+   373
+  ],
+  [
+   1925,
+   372
+  ]
+ ],
+ "fields": {},
+ "findings": [
+  [
+   "aac.loas-config-changed",
+   ""
+  ],
+  [
+   "aac.trailing-data",
+   "12 bytes"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": false,
+  "decode": false,
+  "skip": {
+   "ffprobe": "not compared",
+   "decode": "not compared",
+   "faad": "faad2 reads no LOAS."
+  }
+ }
+}

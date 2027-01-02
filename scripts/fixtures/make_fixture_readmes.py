@@ -47,7 +47,7 @@ SIDECAR_LABELS = {".expected.json": "manifest", ".report.json": "report", ".deco
 FORMATS = {
     ".mp1": "MPEG audio Layer I", ".mp2": "MPEG audio Layer II", ".mp3": "MPEG audio", ".flac": "FLAC", ".ogg": "Ogg",
     ".spx": "Ogg Speex", ".opus": "Ogg Opus", ".m4a": "MP4", ".m4b": "MP4", ".mp4": "MP4", ".mov": "QuickTime", ".3gp": "3GP",
-    ".aac": "AAC", ".wav": "WAV", ".w64": "Wave64", ".aiff": "AIFF", ".aifc": "AIFF-C", ".caf": "CAF", ".wv": "WavPack",
+    ".aac": "AAC", ".loas": "LOAS", ".wav": "WAV", ".w64": "Wave64", ".aiff": "AIFF", ".aifc": "AIFF-C", ".caf": "CAF", ".wv": "WavPack",
     ".wvc": "WavPack correction file", ".ape": "Monkey's Audio", ".mpc": "Musepack", ".tak": "TAK", ".tta": "TTA",
     ".ofr": "OptimFROG", ".ofs": "OptimFROG", ".ofc": "OptimFROG", ".dts": "DTS", ".dtshd": "DTS-HD", ".ac3": "AC-3",
     ".eac3": "E-AC-3", ".thd": "Dolby TrueHD", ".mlp": "MLP", ".mka": "Matroska", ".mkv": "Matroska", ".webm": "WebM",

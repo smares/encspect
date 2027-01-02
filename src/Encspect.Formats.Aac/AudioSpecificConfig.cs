@@ -13,15 +13,18 @@ internal static class AudioSpecificConfig
 
     // The configuration, or null where it is too damaged to say what the stream is; findings say
     // what is wrong either way.
-    public static AacConfig? Parse(MappedBytes data, Node node, Action<Severity, string, string, Node> report) => Parse(data, node, report, hasStatedLength: true, out _);
+    public static AacConfig? Parse(MappedBytes data, Node node, Action<Severity, string, string, Node> report) => Parse(data, node, report, hasStatedLength: true, data.Length * 8, out _);
+
+    // A configuration of statedBits bits, which need not be a whole number of bytes, as ascLen of StreamMuxConfig version 1 states them.
+    public static AacConfig? Parse(MappedBytes data, int statedBits, Node node, Action<Severity, string, string, Node> report) => Parse(data, node, report, hasStatedLength: true, statedBits, out _);
 
     // A configuration whose length nothing states, as StreamMuxConfig of version 0 carries it: data begins with it and goes on with other things. bits_to_decode() is
     // then 0 (ISO/IEC 14496-3 1.6.3.10), so no backward compatible signal is looked for. bitLength is how many bits the configuration took, or null where its end
     // is unknown, as it was cut or holds a structure that is not analyzed.
     public static AacConfig? ParseUnsized(MappedBytes data, Node node, Action<Severity, string, string, Node> report, out int? bitLength) =>
-        Parse(data, node, report, hasStatedLength: false, out bitLength);
+        Parse(data, node, report, hasStatedLength: false, data.Length * 8, out bitLength);
 
-    private static AacConfig? Parse(MappedBytes data, Node node, Action<Severity, string, string, Node> report, bool hasStatedLength, out int? bitLength)
+    private static AacConfig? Parse(MappedBytes data, Node node, Action<Severity, string, string, Node> report, bool hasStatedLength, int statedBits, out int? bitLength)
     {
         var fields = new BitFields(data);
         var state = new State { HasStatedLength = hasStatedLength };
@@ -42,10 +45,10 @@ internal static class AudioSpecificConfig
             return null;
         }
 
-        int remaining = fields.Length - fields.Position;
+        int remaining = statedBits - fields.Position;
         if (hasStatedLength && !state.IsCut && !state.StoppedEarly && remaining >= 8)
         {
-            node.Add(Node.FromBits("Unread Bits", data, fields.Position, fields.Length, NodeValue.Integer(remaining, "bits"), description: Explain.UnreadBits));
+            node.Add(Node.FromBits("Unread Bits", data, fields.Position, statedBits, NodeValue.Integer(remaining, "bits"), description: Explain.UnreadBits));
             report(Severity.Info, "aac.config-trailing-bits", $"The AudioSpecificConfig holds {Counts.Of(remaining, "bit", "bits")} after its last field.", node);
         }
 

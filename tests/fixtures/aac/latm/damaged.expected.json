@@ -1,0 +1,103 @@
+{
+ "description": "Seven bytes of junk between frames, three bytes after a frame's payload, a payload length past its frame, a StreamMuxConfig with the reserved audioMuxVersionA 1 and a last frame that is cut.",
+ "length": 4149,
+ "format": "LOAS",
+ "boxes": [],
+ "streams": [
+  {
+   "codec": "AAC LC",
+   "sample_rate": 44100,
+   "channels": 2,
+   "channel_mode": "Joint stereo",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 11264,
+   "is_vbr": true,
+   "lost_samples": 3072,
+   "encoder": [
+    "Fraunhofer FDK AAC encoder (fdk-aac)",
+    "Medium"
+   ]
+  }
+ ],
+ "units": [
+  [
+   10,
+   373
+  ],
+  [
+   393,
+   372
+  ],
+  [
+   770,
+   419
+  ],
+  [
+   1206,
+   327
+  ],
+  [
+   1538,
+   372
+  ],
+  [
+   1915,
+   373
+  ],
+  [
+   2293,
+   372
+  ],
+  [
+   2671,
+   381
+  ],
+  [
+   3055,
+   374
+  ],
+  [
+   3439,
+   373
+  ],
+  [
+   3815,
+   334
+  ]
+ ],
+ "fields": {},
+ "findings": [
+  [
+   "aac.sync-lost",
+   "7 bytes"
+  ],
+  [
+   "aac.loas-leftover",
+   "3 bytes"
+  ],
+  [
+   "aac.frame-damaged",
+   ""
+  ],
+  [
+   "aac.loas-config-unreadable",
+   "reserved"
+  ],
+  [
+   "aac.frame-truncated",
+   ""
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": false,
+  "decode": false,
+  "skip": {
+   "ffprobe": "not compared",
+   "decode": "not compared",
+   "faad": "faad2 reads no LOAS."
+  }
+ }
+}

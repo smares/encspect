@@ -1,6 +1,6 @@
 # AAC in LATM and LOAS
 
-Status: design, not built. Plan item: [AAC in LATM and LOAS](../formats/planned.md#aac-in-latm-and-loas).
+Status: steps 1 (the bit shift) and 2 (the reader, the LOAS parser and its fixtures) are built; step 2 also reads version 1, subframes, other data, several programs named and a start mid-stream, and stops at a change of the configuration. Plan item: [AAC in LATM and LOAS](../formats/planned.md#aac-in-latm-and-loas).
 
 - **LATM** is the multiplex: an AudioMuxElement holds access units and, now and then, their configuration (StreamMuxConfig).
 - **LOAS** is the synchronization around it: AudioSyncStream puts a sync word and a length before each AudioMuxElement.
