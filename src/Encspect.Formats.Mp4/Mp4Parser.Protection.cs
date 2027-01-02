@@ -59,6 +59,10 @@ public sealed partial class Mp4Parser
             protection.OriginalFormat ??= node.Value.ToString();
             protection.OriginalFormats.Add(node.Value.ToString()!);
         }
+        else if (state.ParentType is "rinf" or "cinf" && state.CurrentEntry is { } wrapped)
+        {
+            wrapped.WrappedFormats.Add(node.Value.ToString()!);
+        }
     }
 
     // 13.4.6: scheme_type, scheme_version and, with flag 1, a URI.
@@ -74,7 +78,8 @@ public sealed partial class Mp4Parser
 
         string named = ProtectsByCommonEncryption(type) ? "Common Encryption" : SchemeName(type);
         node.Value = named.StartsWith(UnnamedScheme, StringComparison.Ordinal) ? type : $"{type} ({named})";
-        if (!state.InSinf || state.CurrentEntry is not { Protection: not null })
+        // A schm box of a rinf box names a restriction's scheme, which protects nothing (13.5.3).
+        if (state.ParentType != "rinf" && (!state.InSinf || state.CurrentEntry is not { Protection: not null }))
         {
             MarkProtectionScheme(state);
         }
@@ -533,7 +538,7 @@ public sealed partial class Mp4Parser
 
         List<SampleEntry> used = [.. indexes.Where(d => d >= 1 && d <= track.Entries.Count).Select(d => track.Entries[(int)d - 1])];
         // Where a used description's samples are not in this file, the track is read by the first one that has samples here.
-        if (used.Any(e => PlaceOf(track, e) != DataPlace.ThisFile))
+        if (used.Any(e => track.ElsewhereDescriptions.Contains((uint)track.Entries.IndexOf(e) + 1)))
         {
             HashSet<uint> here = DescriptionsInThisFile(track);
             used = [.. used.OrderBy(e => here.Contains((uint)track.Entries.IndexOf(e) + 1) ? 0 : 1)];
@@ -567,7 +572,7 @@ public sealed partial class Mp4Parser
         foreach ((uint firstChunk, uint samples, uint description) in track.SampleToChunk ?? [])
         {
             if (samples > 0 && firstChunk <= (track.ChunkOffsets?.Length ?? 0) && description >= 1 && description <= track.Entries.Count
-                && PlaceOf(track, track.Entries[(int)description - 1]) == DataPlace.ThisFile)
+                && !track.ElsewhereDescriptions.Contains(description))
             {
                 here.Add(description);
             }

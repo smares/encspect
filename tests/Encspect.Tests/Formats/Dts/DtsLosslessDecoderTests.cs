@@ -236,6 +236,23 @@ public class DtsLosslessDecoderTests
         Assert.Equal(substreams.Length * 2048, sink.Blocks.Sum(b => b.Channels[0].Length));
     }
 
+    // A frame that says X96 and whose X96 cannot be read is not a plain core: the sets coded against it are refused, and the stream states the rate that is decoded.
+    [Theory]
+    [InlineData("first-x96-unreadable", 96000, 6144)]
+    [InlineData("first-five-x96-unreadable", 48000, 4096)]
+    [InlineData("all-x96-unreadable", 48000, 3072)]
+    public void SetsCodedAgainstACoreWhoseX96CannotBeReadAreNotDecoded(string name, int rate, long samples)
+    {
+        (Report report, WaveOrderSink sink) = Decode($"dts/xll-coded/{name}.dts");
+
+        StreamInfo stream = Assert.Single(report.Streams);
+        Assert.Equal(rate, stream.SampleRate);
+        Assert.Equal(samples, stream.Samples);
+        Assert.Equal(samples, stream.Verification!.DecodedSamples);
+        Finding finding = Assert.Single(report.Findings, f => f.Code == "dts.lossless-not-decoded");
+        Assert.Contains("the core has an extension (X96)", finding.Message);
+    }
+
     // A change from the fourth of six units on that the running decoder cannot take: those units are lost, and one finding counts them and says why.
     [Theory]
     [InlineData("mid-residual", "against a core the stream does not have")]

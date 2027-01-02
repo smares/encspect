@@ -1,6 +1,6 @@
 {
  "description": "Extended HE-AAC whose third access unit lies outside the file, followed by an independent unit, which needs nothing before it.",
- "length": 655,
+ "length": 679,
  "format": "MP4",
  "boxes": [
   [
@@ -11,7 +11,7 @@
   [
    "moov",
    28,
-   604
+   628
   ],
   [
    "moov/mvhd",
@@ -21,7 +21,7 @@
   [
    "moov/trak",
    144,
-   488
+   512
   ],
   [
    "moov/trak/tkhd",
@@ -31,7 +31,7 @@
   [
    "moov/trak/mdia",
    244,
-   388
+   412
   ],
   [
    "moov/trak/mdia/mdhd",
@@ -46,7 +46,7 @@
   [
    "moov/trak/mdia/minf",
    329,
-   303
+   327
   ],
   [
    "moov/trak/mdia/minf/smhd",
@@ -71,7 +71,7 @@
   [
    "moov/trak/mdia/minf/stbl",
    389,
-   243
+   267
   ],
   [
    "moov/trak/mdia/minf/stbl/stsd",
@@ -109,8 +109,13 @@
    36
   ],
   [
-   "mdat",
+   "moov/trak/mdia/minf/stbl/stss",
    632,
+   24
+  ],
+  [
+   "mdat",
+   656,
    23
   ]
  ],
@@ -130,19 +135,19 @@
  ],
  "units": [
   [
-   640,
+   664,
    3
   ],
   [
-   643,
+   667,
    3
   ],
   [
-   649,
+   673,
    3
   ],
   [
-   652,
+   676,
    3
   ]
  ],

@@ -106,7 +106,91 @@ public class Mp4DamageTests
 
     [Fact]
     public void AChannelLayoutBoxOfVersionOneIsNotRead() =>
-        Raised(File(stsd: FullBox("stsd", U32(1), AudioEntry(Box("chnl", [1, 0, 0, 0, 1, 2])))), "mp4.chnl-version-not-read", "chnl");
+        Raised(File(stsd: FullBox("stsd", U32(1), AudioEntry(Box("chnl", [2, 0, 0, 0, 1, 2])))), "mp4.chnl-version-not-read", "chnl");
+
+    // The indices behind the listed ones are passed over where the runs are not kept: the next pattern's are still read from their place.
+    [Fact]
+    public void ALongPatternOfAnotherGroupingListsTheNextPatternsIndices()
+    {
+        // Two patterns, fields of 8 bits: 200 indices of 1, then 3 of 2.
+        byte[] csgp = Box("csgp", [0, 0, 0, 0x15], "abcd"u8.ToArray(), U32(2), [200, 200, 3, 3], [.. Enumerable.Repeat((byte)1, 200), 2, 2, 2]);
+
+        Report report = Analyze(File(stsd: FullBox("stsd", U32(1), Mp4Builder.AacEntry()), trakChildren: [], stz2: Mp4Builder.Join(Mp4Builder.Sizes([Unit.Length]), csgp)));
+
+        Node box = Assert.Single(WmaStandardStreams.FindAll(report.Root, "csgp"));
+        Assert.Equal("2 2 2", box.Children.Last(n => n.Name == "Pattern Indices").Value?.ToString());
+    }
+
+    // 8.9.5.3: fields the box may not combine, and a flag only a track fragment may set.
+    [Theory]
+    [InlineData(0x80, "fragment-local flag")]
+    [InlineData(0x04, "pattern lengths of 4 bits")]
+    public void ACompactGroupBoxWithFieldsTheStandardDoesNotAllowIsReported(byte flags, string text)
+    {
+        byte[] csgp = Box("csgp", [0, 0, 0, flags], "abcd"u8.ToArray(), U32(0));
+
+        Finding finding = Raised(File(stz2: Mp4Builder.Join(Mp4Builder.Sizes([Unit.Length]), csgp)), "mp4.csgp-invalid", "csgp");
+
+        Assert.Contains(text, finding.Message, StringComparison.Ordinal);
+    }
+
+    // A row of downmix gains is long text, so the file's rows are limited however many boxes state them.
+    [Fact]
+    public void TheRowsOfDownmixGainsAreLimitedAcrossBoxes()
+    {
+        // One downmix to 127 channels from the entry's 2000, version 0: 127 rows of 2000 codes of 4 bits.
+        byte[] dmix = FullBox("dmix", [0, 127, 1], new byte[127 * 2000 / 2]);
+        byte[] entry = AudioEntry([.. Enumerable.Repeat(dmix, 20).SelectMany(b => b)]);
+        entry[24] = 2000 >> 8;
+        entry[25] = 2000 & 255;
+
+        Report report = Analyze(File(stsd: FullBox("stsd", U32(1), entry)));
+
+        Node[] rows = [.. WmaStandardStreams.FindAll(report.Root, "Coefficients")];
+        Assert.Equal(1000, rows.Length);
+        Assert.Equal((20 * 127) - 1000, WmaStandardStreams.FindAll(report.Root, "More Entries").Sum(n => n.Value?.AsInteger() ?? 0));
+        Assert.True(rows.Sum(n => n.Value?.ToString()?.Length ?? 0) < 4_000_000);
+    }
+
+    // Every byte outside mdat, set to 0 and to 255: the sizes, counts, flags and strings of the sample groups, channel layout, downmix, data reference, label and restricted entry boxes.
+    [Theory]
+    [InlineData("usac-prol-csgp.m4a")]
+    [InlineData("chnl-v1-positions.m4a")]
+    [InlineData("dmix-version-1.m4a")]
+    [InlineData("data-reference-imda.m4a")]
+    [InlineData("track-labels.m4a")]
+    [InlineData("restricted-audio.m4a")]
+    public void ADamagedByteOutsideTheMediaDataIsNoBug(string fixture)
+    {
+        byte[] file = System.IO.File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mp4", fixture));
+        // A file whose samples lie in an imda box has no mdat, and every byte of it is damaged.
+        int type = file.AsSpan().IndexOf("mdat"u8);
+        int mdat = type < 0 ? file.Length : type - 4;
+        int mdatEnd = type < 0 ? file.Length : mdat + (int)System.Buffers.Binary.BinaryPrimitives.ReadUInt32BigEndian(file.AsSpan(mdat));
+        var analyzer = Analyzer.CreateDefault();
+        for (int at = 0; at < file.Length; at++)
+        {
+            if (at >= mdat + 8 && at < mdatEnd)
+            {
+                continue;
+            }
+
+            foreach (byte value in (byte[])[0, 255])
+            {
+                if (file[at] == value)
+                {
+                    continue;
+                }
+
+                byte[] data = [.. file];
+                data[at] = value;
+
+                Report report = analyzer.Analyze("damage.m4a", new MemoryStream(data));
+
+                Assert.False(report.Findings.Any(finding => finding.Code is "parse.failed" or "decode.failed"), $"Byte 0x{at:X} set to {value}.");
+            }
+        }
+    }
 
     [Fact]
     public void ASampleToChunkTableThatDoesNotStartAtChunkOneIsReported() =>

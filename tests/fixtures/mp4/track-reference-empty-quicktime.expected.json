@@ -1,0 +1,235 @@
+{
+ "description": "A QuickTime file with a track reference whose first entry is track ID 0, an empty reference (Apple's QuickTime File Format): no finding.",
+ "length": 1286,
+ "format": "MP4",
+ "boxes": [
+  [
+   "ftyp",
+   0,
+   20
+  ],
+  [
+   "moov",
+   20,
+   675
+  ],
+  [
+   "moov/mvhd",
+   28,
+   108
+  ],
+  [
+   "moov/trak",
+   136,
+   559
+  ],
+  [
+   "moov/trak/tkhd",
+   144,
+   92
+  ],
+  [
+   "moov/trak/mdia",
+   236,
+   435
+  ],
+  [
+   "moov/trak/mdia/mdhd",
+   244,
+   32
+  ],
+  [
+   "moov/trak/mdia/hdlr",
+   276,
+   45
+  ],
+  [
+   "moov/trak/mdia/minf",
+   321,
+   350
+  ],
+  [
+   "moov/trak/mdia/minf/smhd",
+   329,
+   16
+  ],
+  [
+   "moov/trak/mdia/minf/dinf",
+   345,
+   36
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref",
+   353,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref/url ",
+   369,
+   12
+  ],
+  [
+   "moov/trak/mdia/minf/stbl",
+   381,
+   290
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd",
+   389,
+   106
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a",
+   405,
+   90
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a/esds",
+   441,
+   54
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stts",
+   495,
+   24
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsc",
+   519,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsz",
+   547,
+   100
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stco",
+   647,
+   24
+  ],
+  [
+   "moov/trak/tref",
+   671,
+   24
+  ],
+  [
+   "moov/trak/tref/chap",
+   679,
+   16
+  ],
+  [
+   "mdat",
+   695,
+   591
+  ]
+ ],
+ "streams": [
+  {
+   "codec": "AAC LC",
+   "sample_rate": 44100,
+   "channels": 2,
+   "channel_mode": "Stereo",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 20480,
+   "is_vbr": true
+  }
+ ],
+ "units": [
+  [
+   703,
+   6
+  ],
+  [
+   709,
+   45
+  ],
+  [
+   754,
+   42
+  ],
+  [
+   796,
+   39
+  ],
+  [
+   835,
+   36
+  ],
+  [
+   871,
+   33
+  ],
+  [
+   904,
+   30
+  ],
+  [
+   934,
+   27
+  ],
+  [
+   961,
+   24
+  ],
+  [
+   985,
+   20
+  ],
+  [
+   1005,
+   17
+  ],
+  [
+   1022,
+   14
+  ],
+  [
+   1036,
+   11
+  ],
+  [
+   1047,
+   8
+  ],
+  [
+   1055,
+   46
+  ],
+  [
+   1101,
+   43
+  ],
+  [
+   1144,
+   40
+  ],
+  [
+   1184,
+   37
+  ],
+  [
+   1221,
+   34
+  ],
+  [
+   1255,
+   31
+  ]
+ ],
+ "fields": {
+  "MP4/moov/trak/tref/chap": "tracks 0, 2"
+ },
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": false,
+  "mp4box": false,
+  "faad": null,
+  "skip": {
+   "all": "a damaged or oddly built file, which tools read in their own ways"
+  }
+ }
+}

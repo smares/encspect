@@ -1,0 +1,66 @@
+{
+ "description": "Six units beside a core with X96 whose sets are coded against the core, every one with a damaged X96 sync word.",
+ "length": 23656,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   3904
+  ],
+  [
+   3904,
+   3940
+  ],
+  [
+   7844,
+   3980
+  ],
+  [
+   11824,
+   3944
+  ],
+  [
+   15768,
+   3924
+  ],
+  [
+   19692,
+   3964
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS-HD Master Audio",
+   "sample_rate": 48000,
+   "channels": 2,
+   "channel_mode": "2/0",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 3072,
+   "is_vbr": true
+  }
+ ],
+ "fields": {},
+ "findings": [
+  [
+   "dts.extension-missing",
+   "X96"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": false,
+  "decode": false,
+  "libdca": false,
+  "ffprobe_bitrate": false,
+  "libdca_channels": 2,
+  "skip": {
+   "ffprobe_bitrate": "ffmpeg's lossless decoder sets the bit rate to 0 so ffprobe lists none",
+   "decode": "ffmpeg and libdca treat a damaged X96 extension differently.",
+   "ffprobe": "ffmpeg and libdca treat a damaged X96 extension differently.",
+   "libdca": "ffmpeg and libdca treat a damaged X96 extension differently."
+  }
+ }
+}

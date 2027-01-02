@@ -1,4 +1,6 @@
 using System.ComponentModel;
+using System.Globalization;
+using System.Text;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
@@ -463,6 +465,7 @@ public sealed class ColumnsTests : IDisposable
     [InlineData("mp4/cenc-aac.m4a")]
     [InlineData("ac3/joc-atmos.eac3")]
     [InlineData("ogg/external-ffmpeg-libopus-bitexact.opus")]
+    [InlineData("tags/stack-id3v2-ape-id3v1-lyrics3.mp3")]
     public void Every_column_survives_the_cache(string fixture)
     {
         string file = _folder.Copy(Path.Combine(Fixtures.Directory, fixture), Path.GetFileName(fixture));
@@ -495,6 +498,9 @@ public sealed class ColumnsTests : IDisposable
         using var later = new Cache.SummaryCache(store, "test");
         ReportSummary read = later.TryGet(file, Cache.FileFingerprint.Read(file)!)!.Summary;
         Assert.All(SummaryColumns.All, c => Assert.Equal((c.Id, c.ValueOf(expected)), (c.Id, c.ValueOf(read))));
+
+        // The columns show one tag's value; the tooltip has every tag's.
+        Assert.Equal(expected.MergedTags.SelectMany(t => t.Values), read.MergedTags.SelectMany(t => t.Values));
     }
 
     [Fact]
@@ -652,6 +658,87 @@ public sealed class ColumnsTests : IDisposable
         Pump(main);
         ScreenshotTests.Save(main, "columns-list-subfolders.png");
     }
+
+    [AvaloniaFact]
+    public void A_tag_column_marks_a_disagreement_and_names_every_tags_value()
+    {
+        Tagged("01.mp3", "Morning Ferry", "Morning Ferry", "3/12", "3");
+        Tagged("02.mp3", "Salt on the Window Panes (Live at the Old Harbor)", "Salt on the Window Panes (Live", "4", "5");
+        MainWindow main = ShowTagColumns(2);
+
+        FileRow differing = main.Model.Rows[1];
+        TextBlock value = CellText(main, differing, "Salt on the Window Panes (Live at the Old Harbor)");
+        var cell = (DockPanel)value.Parent!;
+
+        // The title is the start of the other, cut at 30 characters; the tracks are 4 and 5.
+        Assert.Equal("ID3v2: Salt on the Window Panes (Live at the Old Harbor)\nID3v1: Salt on the Window Panes (Live", ToolTip.GetTip(cell));
+        Assert.Equal("Title: Salt on the Window Panes (Live at the Old Harbor)", AutomationProperties.GetName(value));
+        Assert.False(cell.Children[0].IsVisible);
+
+        TextBlock track = CellText(main, differing, "4");
+        Assert.True(((DockPanel)track.Parent!).Children[0].IsVisible);
+        Assert.Equal("Track: 4; the tags disagree", AutomationProperties.GetName(track));
+        Assert.Equal("Track", SummaryColumns.Find("tag-differences")!.ValueOf(differing.Summary!.Summary).Text);
+        Assert.False(((DockPanel)CellText(main, main.Model.Rows[0], "3/12").Parent!).Children[0].IsVisible);
+    }
+
+    [AvaloniaTheory]
+    [InlineData("light")]
+    [InlineData("dark")]
+    public void RendersTheTagColumns(string variant)
+    {
+        Application.Current!.RequestedThemeVariant = variant == "dark" ? ThemeVariant.Dark : ThemeVariant.Light;
+        try
+        {
+            Tagged("01 - Morning Ferry.mp3", "Morning Ferry", "Morning Ferry", "1/9", "1");
+            Tagged("02 - Salt on the Window Panes.mp3", "Salt on the Window Panes (Live at the Old Harbor)", "Salt on the Window Panes (Live", "2/9", "2");
+            Tagged("03 - Before the Tide Turns.mp3", "Before the Tide Turns", "Before the Tide Turned", "3/9", "4");
+            Tagged("04 - שיר הנמל.mp3", "שיר הנמל הישן", "??? ???? ????", "4/9", "4");
+            MainWindow main = ShowTagColumns(4);
+            ScreenshotTests.Save(main, $"tag-columns-{variant}.png");
+        }
+        finally
+        {
+            Application.Current!.RequestedThemeVariant = ThemeVariant.Default;
+        }
+    }
+
+    // An MP3 with an ID3v2.3 tag in front and an ID3v1 tag behind, the names invented.
+    private void Tagged(string name, string title, string v1Title, string track, string v1Track)
+    {
+        static byte[] Frame(string id, string text)
+        {
+            byte[] content = [1, 0xFF, 0xFE, .. Encoding.Unicode.GetBytes(text)];
+            return [.. Encoding.ASCII.GetBytes(id), 0, 0, (byte)(content.Length >> 8), (byte)content.Length, 0, 0, .. content];
+        }
+
+        static byte[] Field(string text, int length)
+        {
+            var field = new byte[length];
+            Encoding.Latin1.GetBytes(text.AsSpan(0, Math.Min(text.Length, length)), field);
+            return field;
+        }
+
+        byte[] frames = [.. Frame("TIT2", title), .. Frame("TPE1", "The Harbor Lamps"), .. Frame("TALB", "Paper Lanterns"), .. Frame("TYER", "1974"), .. Frame("TRCK", track)];
+        byte[] audio = File.ReadAllBytes(Fixtures.Mpeg("external-lame-cbr128-joint.mp3"));
+        byte[] v1 = [.. "TAG"u8, .. Field(v1Title, 30), .. Field("The Harbor Lamps", 30), .. Field("Paper Lanterns", 30), .. Field("1974", 4), .. Field(string.Empty, 29), (byte)int.Parse(v1Track, CultureInfo.InvariantCulture), 255];
+        File.WriteAllBytes(_folder[name], [.. "ID3"u8, 3, 0, 0, 0, 0, (byte)(frames.Length >> 7), (byte)(frames.Length & 0x7F), .. frames, .. audio, .. v1]);
+    }
+
+    private MainWindow ShowTagColumns(int files)
+    {
+        var settings = new Settings { FileListColumns = [.. new[] { "name", "title", "artist", "album", "track", "year", "tag-differences" }.Select(id => new ColumnSetting(id))] };
+        _main = new MainWindow(Analyzer.CreateDefault(), settings, new MainViewModel(Analyzer.CreateDefault(), roots: [])) { Width = 1400, Height = 400 };
+        _main.Show();
+        _main.SetRenderScaling(2);
+        _main.Model.Open(FileSource.ForFolder(_folder.Path));
+        UiPump.Until(() => !_main.Model.IsRunning && _main.Model.Rows.Count == files);
+        Pump(_main);
+        return _main;
+    }
+
+    private static TextBlock CellText(MainWindow main, FileRow row, string text) =>
+        main.Files.GetVisualDescendants().OfType<TextBlock>().First(t => t.Text == text && ReferenceEquals(t.DataContext, row) && t.Parent is DockPanel);
 
     [AvaloniaTheory]
     [InlineData("light")]

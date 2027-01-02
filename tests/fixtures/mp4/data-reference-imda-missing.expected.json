@@ -1,0 +1,138 @@
+{
+ "description": "A track whose data reference is an imdt entry naming identifier 9, where the file's imda box has identifier 7: its samples are not read.",
+ "length": 1278,
+ "format": "MP4",
+ "boxes": [
+  [
+   "ftyp",
+   0,
+   28
+  ],
+  [
+   "moov",
+   28,
+   655
+  ],
+  [
+   "moov/mvhd",
+   36,
+   108
+  ],
+  [
+   "moov/trak",
+   144,
+   539
+  ],
+  [
+   "moov/trak/tkhd",
+   152,
+   92
+  ],
+  [
+   "moov/trak/mdia",
+   244,
+   439
+  ],
+  [
+   "moov/trak/mdia/mdhd",
+   252,
+   32
+  ],
+  [
+   "moov/trak/mdia/hdlr",
+   284,
+   45
+  ],
+  [
+   "moov/trak/mdia/minf",
+   329,
+   354
+  ],
+  [
+   "moov/trak/mdia/minf/smhd",
+   337,
+   16
+  ],
+  [
+   "moov/trak/mdia/minf/dinf",
+   353,
+   40
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref",
+   361,
+   32
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref/imdt",
+   377,
+   16
+  ],
+  [
+   "moov/trak/mdia/minf/stbl",
+   393,
+   290
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd",
+   401,
+   106
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a",
+   417,
+   90
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a/esds",
+   453,
+   54
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stts",
+   507,
+   24
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsc",
+   531,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsz",
+   559,
+   100
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stco",
+   659,
+   24
+  ],
+  [
+   "imda",
+   683,
+   595
+  ]
+ ],
+ "streams": [],
+ "units": [],
+ "fields": {
+  "MP4/moov/trak/mdia/minf/dinf/dref/imdt/Identified Media Data ID": "9"
+ },
+ "findings": [
+  [
+   "mp4.samples-elsewhere",
+   "that the file does not have"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": false,
+  "mp4box": false,
+  "faad": null,
+  "skip": {
+   "all": "a damaged or oddly built file, which tools read in their own ways",
+   "mediainfo": "MediaInfo takes the sample tables' offsets as this file's, whatever the data reference names."
+  },
+  "mediainfo": false
+ }
+}

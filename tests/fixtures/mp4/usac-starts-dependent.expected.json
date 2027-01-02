@@ -1,6 +1,6 @@
 {
  "description": "Extended HE-AAC whose first access unit is dependent, as in a file cut from a longer stream: the arithmetic coder's context is missing.",
- "length": 625,
+ "length": 645,
  "format": "MP4",
  "boxes": [
   [
@@ -11,7 +11,7 @@
   [
    "moov",
    28,
-   580
+   600
   ],
   [
    "moov/mvhd",
@@ -21,7 +21,7 @@
   [
    "moov/trak",
    144,
-   464
+   484
   ],
   [
    "moov/trak/tkhd",
@@ -31,7 +31,7 @@
   [
    "moov/trak/mdia",
    244,
-   364
+   384
   ],
   [
    "moov/trak/mdia/mdhd",
@@ -46,7 +46,7 @@
   [
    "moov/trak/mdia/minf",
    329,
-   279
+   299
   ],
   [
    "moov/trak/mdia/minf/smhd",
@@ -71,7 +71,7 @@
   [
    "moov/trak/mdia/minf/stbl",
    389,
-   219
+   239
   ],
   [
    "moov/trak/mdia/minf/stbl/stsd",
@@ -109,8 +109,13 @@
    20
   ],
   [
-   "mdat",
+   "moov/trak/mdia/minf/stbl/stss",
    608,
+   20
+  ],
+  [
+   "mdat",
+   628,
    17
   ]
  ],
@@ -130,15 +135,15 @@
  ],
  "units": [
   [
-   616,
+   636,
    3
   ],
   [
-   619,
+   639,
    3
   ],
   [
-   622,
+   642,
    3
   ]
  ],

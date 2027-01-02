@@ -26,6 +26,8 @@ internal sealed partial class DtsAnalysis
         {
             CoreExtension.Xch when !hasCenterSurround => "XCh",
             CoreExtension.X96 => "X96",
+            // A frame that says X96 and whose X96 cannot be read is not the whole core either.
+            CoreExtension.None when facts.ClaimsX96 => "X96",
             CoreExtension.Xxch => "XXCH",
             _ => (asset.Components & Tables.ExtensionXbr) != 0 ? "XBR" : (asset.Components & Tables.ExtensionXxch) != 0 ? "XXCH" : (asset.Components & Tables.ExtensionX96) != 0 ? "X96" : null,
         };

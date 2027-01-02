@@ -125,6 +125,9 @@ public sealed record ReportSummary(
     // The compression ratio of the first audio stream as the report's statistics state it ("Overall"), in percent; null where they state none.
     public double? CompressionRatio { get; init; }
 
+    // The title, artist and other fields of the file's tags, one entry a field in the order of TagFieldKind (TagMerge).
+    public IReadOnlyList<MergedTag> MergedTags { get; init; } = [];
+
     // The schemes and systems as lists even for a summary made without them.
     public IReadOnlyList<string> ProtectionSchemes { get; init; } = ProtectionSchemes ?? [];
 
@@ -192,6 +195,7 @@ public sealed record ReportSummary(
             [.. streams.SelectMany(s => s.Protection?.Systems ?? []).Distinct()])
         {
             IsVerified = verified,
+            MergedTags = TagMerge.Merge(report.TagFields, report.Root.Value?.ToString()),
             Length = FileReports.IsNotAnalyzed(report) ? null : report.Root.Length,
             BitsPerSample = first?.BitsPerSample,
             CompressionRatio = first is null ? null : StatedRatio(first),

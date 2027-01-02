@@ -112,6 +112,9 @@ public sealed class TagProbe
 
     public int StatedLevelsOmitted { get; private init; }
 
+    // The title, artist and other fields of the tag (TagFieldList), at most TagFieldList.MaxPerTag of them.
+    public IReadOnlyList<TagField> TagFields { get; private init; } = [];
+
     public static TagProbe Accept(
         Node tag,
         long signatureOffset,
@@ -122,7 +125,8 @@ public sealed class TagProbe
         IReadOnlyList<EncoderClaim>? encoderClaims = null,
         IReadOnlyList<GaplessClaim>? gaplessClaims = null,
         StatedLevelList? statedLevels = null,
-        IReadOnlyList<TagPayload>? payloads = null)
+        IReadOnlyList<TagPayload>? payloads = null,
+        TagFieldList? tagFields = null)
     {
         ArgumentNullException.ThrowIfNull(tag);
         ArgumentNullException.ThrowIfNull(evidence);
@@ -140,6 +144,7 @@ public sealed class TagProbe
             StatedLevels = statedLevels?.Items ?? [],
             StatedLevelsOmitted = statedLevels?.Omitted ?? 0,
             Payloads = payloads ?? [],
+            TagFields = tagFields?.Items ?? [],
         };
     }
 
