@@ -273,6 +273,11 @@ public sealed class MappedBytes
         int first = (int)(sourceBit / 8);
         // A slice of a shifted slice may reach into its zero fill, past the source's last byte: a byte of the copy that no source byte holds is left off.
         int end = (int)Math.Min(_sourceLength, (sourceBit + bitLength + 7) / 8);
+        if (end <= first)
+        {
+            return new MappedBytes(Array.Empty<byte>(), [], FileEnd);
+        }
+
         return new MappedBytes(copy.AsMemory(0, Math.Min(copy.Length, end - first)), SourceRanges(first, end), null, (int)(sourceBit % 8));
     }
 
