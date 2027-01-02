@@ -59,7 +59,12 @@
   "LOAS/Frame/StreamMuxConfig/latmBufferFullness": "255",
   "LOAS/Frame/StreamMuxConfig/numSubFrames": "0"
  },
- "findings": [],
+ "findings": [
+  [
+   "aac.window-slopes-differ",
+   ""
+  ]
+ ],
  "crosscheck": {
   "ffprobe": false,
   "decode": false,

@@ -294,7 +294,12 @@
  "fields": {
   "LOAS/Frame/StreamMuxConfig/latmBufferFullness": "255"
  },
- "findings": [],
+ "findings": [
+  [
+   "aac.window-slopes-differ",
+   ""
+  ]
+ ],
  "crosscheck": {
   "ffprobe": false,
   "decode": false,

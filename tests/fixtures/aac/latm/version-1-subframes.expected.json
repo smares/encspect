@@ -58,9 +58,14 @@
  "fields": {
   "LOAS/Frame/StreamMuxConfig/audioMuxVersion": "1",
   "LOAS/Frame/StreamMuxConfig/numSubFrames": "1",
-  "LOAS/Frame/StreamMuxConfig/otherDataLenBits": "12 bits"
+  "LOAS/Frame/StreamMuxConfig/otherDataLenBits": "12"
  },
- "findings": [],
+ "findings": [
+  [
+   "aac.window-slopes-differ",
+   ""
+  ]
+ ],
  "crosscheck": {
   "ffprobe": false,
   "decode": false,

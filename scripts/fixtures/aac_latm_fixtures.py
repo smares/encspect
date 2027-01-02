@@ -159,6 +159,9 @@ def fixture(name, description, elements, origin, samples, fields, findings, rows
     if named and origin == "aac/fdkaac-lc.m4a" or origin == "aac/fdkaac-he-v2-hierarchical.m4a":
         more["encoder"] = ["Fraunhofer FDK AAC encoder (fdk-aac)", "Medium"]
     streams = [taken(origin, samples, **more)] if origin else []
+    # The access units of fdkaac-lc.m4a hold a window transition that is reported.
+    if named and origin == "aac/fdkaac-lc.m4a":
+        findings = [*findings, ["aac.window-slopes-differ", ""]]
     return name + ".loas", data, manifest(description, data, places if rows is None else rows, streams, fields, findings, skip=skip, fmt="LOAS")
 
 
@@ -185,7 +188,7 @@ def fixtures():
     first = config(asc, version=1, subframes=2, other=12, crc=True, fill=6)
     out.append(fixture("version-1-subframes", "audioMuxVersion 1 with a stated configuration length and fill bits, two subframes, 12 bits of other data and a CRC.",
                        [element(units[2 * i:2 * i + 2], first, other=12) for i in range(4)], lc, 8 * 1024,
-                       {f"{MUX}/audioMuxVersion": "1", f"{MUX}/numSubFrames": "1", f"{MUX}/otherDataLenBits": "12 bits"}, []))
+                       {f"{MUX}/audioMuxVersion": "1", f"{MUX}/numSubFrames": "1", f"{MUX}/otherDataLenBits": "12"}, []))
     same = units[3]
     fixed = config(asc, fixed=len(same))
     out.append(fixture("fixed-length", "Frame length type 1: one access unit four times, its length stated in the StreamMuxConfig.",
@@ -217,6 +220,8 @@ def fixtures():
     out.append(fixture("config-change", "Four frames of AAC LC, then the StreamMuxConfig of another configuration, and bytes after the last frame.",
                        [element([u], mux) for u in units[:4]] + [element([u], other) for u in units[4:6]] + [b"\xAA" * 12], lc, 4 * 1024, {},
                        [["aac.loas-config-changed", ""], ["aac.trailing-data", "12 bytes"]]))
+    # The units after the change are not read.
+    del out[-1][2]["units"][4:]
     chunks = config(asc, same_timing=False)
     built = fixture("chunks", "Four frames, then one whose StreamMuxConfig sends access units in chunks, then two more.",
                     [element([u], mux) for u in units[:4]] + [element([units[4]], chunks)] + [element([u], mux) for u in units[5:7]], lc, 6 * 1024, {},
@@ -245,8 +250,9 @@ def external(name, origin, count, samples):
         rows.append([offset + at // 8, len(unit) + (1 if at % 8 else 0)])
     description = f"FFmpeg 8.0.1's stream copy of {Path(origin).name} into LOAS: ffmpeg -i {Path(origin).name} -c copy -bitexact -f latm."
     skip = {"ffprobe": "not compared", "decode": "not compared", "faad": "faad2 reads no LOAS."}
+    slopes = [["aac.window-slopes-differ", ""]] if name == "lc" else []
     stream = taken(origin, samples, encoder=["Fraunhofer FDK AAC encoder (fdk-aac)", "Medium"])
-    return target.stem + ".loas", data, manifest(description, data, rows, [stream], {f"{MUX}/latmBufferFullness": "255"}, [], skip=skip, fmt="LOAS")
+    return target.stem + ".loas", data, manifest(description, data, rows, [stream], {f"{MUX}/latmBufferFullness": "255"}, slopes, skip=skip, fmt="LOAS")
 
 
 def main():

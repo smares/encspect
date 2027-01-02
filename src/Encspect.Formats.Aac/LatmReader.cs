@@ -167,7 +167,14 @@ internal static class LatmReader
         var read = new Node("AudioSpecificConfig", 0, 1);
         // The node is made once the configuration's length is known, so its findings wait for it.
         var found = new List<(Severity Severity, string Code, string Message, Node At)>();
-        void Hold(Severity severity, string code, string message, Node at) => found.Add((severity, code, message, at));
+        // Version 1 states a length that includes fill bits (ascLen, 1.7.3), so bits after the last field are no finding there.
+        void Hold(Severity severity, string code, string message, Node at)
+        {
+            if (version == 0 || code != "aac.config-trailing-bits")
+            {
+                found.Add((severity, code, message, at));
+            }
+        }
         AacConfig? config;
         if (version == 1)
         {

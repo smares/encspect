@@ -164,7 +164,7 @@ public class AacCodingSeriesTests
     private static int CoreRate(Report report, Unit[] units)
     {
         Node? holder = units.Length > 0 && units[0].Frame is { } frame ? frame
-            : Find(report.Root, n => n.Name == "AudioSpecificConfig") ?? Find(report.Root, n => n.Name == "Program Config Element" && n.Children.Any(c => c.Name == "Sample Rate"));
+            : Configuration(report) ?? Find(report.Root, n => n.Name == "Program Config Element" && n.Children.Any(c => c.Name == "Sample Rate"));
         return (int)holder!.Children.First(c => c.Name == "Sample Rate").Value!.AsInteger()!.Value;
     }
 
@@ -178,6 +178,12 @@ public class AacCodingSeriesTests
         return depth < 24 && node.HasChildren ? node.Children.Where(c => c.Kind != NodeKind.Frame).Select(c => Find(c, test, depth + 1)).FirstOrDefault(n => n is not null) : null;
     }
 
+    // The AudioSpecificConfig, which a LOAS file holds inside a frame's StreamMuxConfig, where Find does not look.
+    private static Node? Configuration(Report report) =>
+        Find(report.Root, n => n.Name == "AudioSpecificConfig")
+        ?? report.Root.Children.Where(c => c.Name == "LOAS").SelectMany(c => c.Children).SelectMany(frame => frame.Children)
+            .Select(c => Find(c, n => n.Name == "AudioSpecificConfig")).FirstOrDefault(n => n is not null);
+
     // The top of the max_sfb-th band of a window in Hz: the lines are spaced by half the sample rate over the lines of the window.
     private static int Hertz(int rate, bool is960, bool isShort, int maxSfb)
     {
@@ -189,7 +195,7 @@ public class AacCodingSeriesTests
 
     // The frame length the AudioSpecificConfig states, 1,024 where there is none (ADTS).
     private static int FrameLength(Report report) =>
-        Find(report.Root, n => n.Name == "AudioSpecificConfig")?.Children.FirstOrDefault(c => c.Name == "Frame Length")?.Value?.AsInteger() is { } length ? (int)length : 1024;
+        Configuration(report)?.Children.FirstOrDefault(c => c.Name == "Frame Length")?.Value?.AsInteger() is { } length ? (int)length : 1024;
 
     // The code of a channel pair from its nodes alone (ISO/IEC 14496-3 4.6.8): intensity stereo where the second channel names intensity
     // stereo bands, mid/side stereo where a band that is no intensity stereo and no noise substitution band has its ms_used flag set
