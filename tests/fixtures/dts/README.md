@@ -864,7 +864,7 @@ Back to the [index of the folders](../README.md).
   - Alongside: [manifest](xxch-bad-crc.expected.json), [report](xxch-bad-crc.report.json).
 - [`xxch-bad-fields.dts`](xxch-bad-fields.dts): DTS; origin not recorded.
   - Eight core frames with XXCH, of which the second to sixth cannot be used: a scale code of 10 and one of 62, a coefficient code of 62, a downmix into a position nothing feeds and a channel set header that fails its CRC-16.
-  - Alongside: [manifest](xxch-bad-fields.expected.json), [report](xxch-bad-fields.report.json), [decode golden](xxch-bad-fields.decode.json).
+  - Alongside: [manifest](xxch-bad-fields.expected.json), [report](xxch-bad-fields.report.json).
 - [`xxch-coded.dts`](xxch-coded.dts): DTS; origin not recorded.
   - Six 3/2 core frames with an LFE channel and XXCH that adds a pair of rear channels, mixed into the core's surround pair, its center and its LFE channel with a scale of the set.
   - Alongside: [manifest](xxch-coded.expected.json), [report](xxch-coded.report.json), [decode golden](xxch-coded.decode.json).
@@ -900,7 +900,7 @@ Back to the [index of the folders](../README.md).
   - Alongside: [manifest](xxch-reserved-mask.expected.json), [report](xxch-reserved-mask.report.json), [decode golden](xxch-reserved-mask.decode.json).
 - [`xxch-sets-change.dts`](xxch-sets-change.dts): DTS; origin not recorded.
   - Core frames with XXCH that has two channel sets in the third and sixth frames, which are gaps.
-  - Alongside: [manifest](xxch-sets-change.expected.json), [report](xxch-sets-change.report.json), [decode golden](xxch-sets-change.decode.json).
+  - Alongside: [manifest](xxch-sets-change.expected.json), [report](xxch-sets-change.report.json).
 - [`xxch-side-core.dts`](xxch-side-core.dts): DTS; origin not recorded.
   - Six core frames with XXCH whose core mask names side channels where the core has its surround pair: the downmix into them is taken out of that pair.
   - Alongside: [manifest](xxch-side-core.expected.json), [report](xxch-side-core.report.json), [decode golden](xxch-side-core.decode.json).

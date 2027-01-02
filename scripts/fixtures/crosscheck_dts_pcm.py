@@ -186,11 +186,9 @@ REAL_LIBDCA_SKIP |= {name: XBR_LIBDCA for name in ("real-Hi-Res-5.1-24bit.dts", 
 # The files whose samples FFmpeg cannot be compared with position by position.
 FFMPEG_SKIP = {name: "FFmpeg gives a frame whose X96 it cannot read at 48 kHz, so its output is shorter than the analyzer's" for name in ("x96-unreadable.dts", "x96-lost-frame.dts")}
 HAND_BUILT_SKIP |= {name: "libdca 0.0.7 reads the core alone, with XXCH's channels left in the downmix" for name in ("xxch-coded.dts", "xxch-sum-difference.dts", "xxch-side-core.dts",
-                                                                                                             "xxch-not-embedded.dts", "xxch-mask-change.dts", "xxch-sets-change.dts", "xxch-bad-fields.dts", "xxch-xbr.dts")}
+                                                                                                             "xxch-not-embedded.dts", "xxch-mask-change.dts", "xxch-xbr.dts")}
 FFMPEG_DIFFERENCES["xxch-sum-difference.dts"] = ("FFmpeg 8.0.1 does not undo the core's sum/difference coding where XXCH is decoded; the analyzer does, as clause 5.4.1 has it for every core",
                                                   4e-3, 2e-2)
-FFMPEG_SKIP |= {name: "FFmpeg decodes the frames whose XXCH the analyzer refuses, or decodes them otherwise, so its output differs around the analyzer's gaps"
-                for name in ("xxch-bad-fields.dts", "xxch-sets-change.dts")}
 FFMPEG_SKIP["xbr-xch-stereo.dts"] = "FFmpeg decodes XCh's channel beside a 2/0 core, which the analyzer does not, so its output has a channel more"
 
 
@@ -391,8 +389,6 @@ DCADEC_NAMES = {"front center": "C", "front left": "L", "front right": "R", "bac
                 "back center": "Cs"}
 # The largest RMS difference of a channel, in LSB of 24 bits (2 to 6 measured, 10 for the surrounds beside XCh and XBR).
 DCADEC_RMS = 12
-# The surrounds of the file with XXCH moved into the core frame, which the limiting above only approximates (32 measured).
-MOVED_SURROUND_RMS = 40
 
 
 def compare_dcadec(args, work):
@@ -441,11 +437,9 @@ def compare_dcadec(args, work):
             found = ours[channel][offset:offset + len(expected)]
             rms = math.sqrt(sum((limit(a) - b) ** 2 for a, b in zip(found, expected)) / len(expected)) if len(found) == len(expected) else math.inf
             worst.append((rms, channel))
-        # Each channel against its own bound, and the one nearest to it reported.
-        bounds = {"Lss": MOVED_SURROUND_RMS, "Rss": MOVED_SURROUND_RMS} if name == MOVED_CORE else {}
-        _, rms, channel = max((rms / bounds.get(channel, DCADEC_RMS), rms, channel) for rms, channel in worst)
-        print(f"{path.name}: {'agrees with' if rms <= bounds.get(channel, DCADEC_RMS) else 'DIFFERS from'} its references (largest RMS {rms:.1f} LSB of 24 bits, {channel})")
-        failed += rms > bounds.get(channel, DCADEC_RMS)
+        rms, channel = max(worst)
+        print(f"{path.name}: {'agrees with' if rms <= DCADEC_RMS else 'DIFFERS from'} its references (largest RMS {rms:.1f} LSB of 24 bits, {channel})")
+        failed += rms > DCADEC_RMS
     return failed
 
 

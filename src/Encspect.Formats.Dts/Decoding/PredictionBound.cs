@@ -120,5 +120,6 @@ internal sealed class PredictionBound(int channels, int bands = SubbandSynthesis
     }
 
     // Whether the frame's subframe may still be off.
-    public bool IsOff(int subframe) => _totals[subframe] > Clean;
+    // gain is what the decoder's later steps multiply an error by.
+    public bool IsOff(int subframe, double gain) => _totals[subframe] * gain > Clean;
 }

@@ -219,11 +219,22 @@ internal sealed partial class FrameDecoder : IFrameDecoder
     // What the prediction's error reaches in this frame: up to the end of the last subframe that may still be off, and the filter bank's history after it.
     private void LeaveOutPredicted(SampleBuffers lent, int subframes)
     {
+        // Taking out a downmix scales the error with the samples, so the bound is held against the inverse of its scale.
+        double gain = 1;
+        for (int channel = 0; channel < lent.Channels; channel++)
+        {
+            if (lent.Channel(channel)[LentLayout.IsDownmixed] != 0)
+            {
+                gain = CoreTableData.InverseDownmix[lent.Channel(channel)[LentLayout.DownmixScale] - 40] / 65536.0;
+                break;
+            }
+        }
+
         int end = 0;
         for (int sf = 0; sf < subframes; sf++)
         {
             end += lent.Channel(0)[LentLayout.Subframe(sf)] * 8 * 32 * _factor;
-            if (_prediction.IsOff(sf) || _highBand?.Prediction.IsOff(sf) == true)
+            if (_prediction.IsOff(sf, gain) || _highBand?.Prediction.IsOff(sf, gain) == true)
             {
                 _dependentLeft = Math.Max(_dependentLeft, end + (WithheldAfterGap * _factor));
             }
@@ -434,7 +445,7 @@ internal sealed partial class FrameDecoder : IFrameDecoder
     }
 
     // XXCH's downmix taken out (6.5.3): every channel of the core, the LFE channel too, is scaled by the inverse of the set's scale, and each channel of the set is subtracted from those it was mixed into, its
-    // coefficient times that inverse.
+    // coefficient times that inverse. The product is rounded to 15 bits as C.9 forms it (UndoDmixScale), which the public-domain reference decodes agree with.
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private void TakeOutDownmix(SampleBuffers lent, int samples, int primary)
     {
@@ -449,7 +460,8 @@ internal sealed partial class FrameDecoder : IFrameDecoder
             return;
         }
 
-        float inverse = (float)(CoreTableData.InverseDownmix[lent.Channel(first)[LentLayout.DownmixScale] - 40] / 65536.0);
+        int inverseScale = CoreTableData.InverseDownmix[lent.Channel(first)[LentLayout.DownmixScale] - 40];
+        float inverse = (float)(inverseScale / 65536.0);
         // The work is charged before it is done: a pass over a channel for its scale and one for each channel mixed into it.
         long scaled = 0;
         for (int target = 0; target < _channels; target++)
@@ -487,7 +499,8 @@ internal sealed partial class FrameDecoder : IFrameDecoder
                     continue;
                 }
 
-                float weight = Math.Sign(code) * (float)(CoreTableData.Downmix[Math.Abs(code) - 1] / 32768.0) * inverse;
+                long coefficient = Math.Sign(code) * (long)CoreTableData.Downmix[Math.Abs(code) - 1];
+                float weight = (float)(((coefficient * inverseScale) + (1 << 15) >> 16) / 32768.0);
                 ReadOnlySpan<float> source = _planar.AsSpan(channel * _stride, samples);
                 for (int i = 0; i < into.Length; i++)
                 {

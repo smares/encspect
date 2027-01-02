@@ -39,6 +39,13 @@
                   "length": 22824
                 },
                 {
+                  "name": "Lost Samples",
+                  "value": 2048,
+                  "unit": "samples",
+                  "offset": 0,
+                  "length": 22824
+                },
+                {
                   "name": "Duration",
                   "value": 0.128,
                   "unit": "s",
@@ -13932,6 +13939,7 @@
         "channelLayoutName": "7.1",
         "bitsPerSample": 24,
         "samples": 6144,
+        "lostSamples": 2048,
         "duration": 0.128,
         "averageBitrate": 1426.5,
         "isVbr": true,
@@ -13949,7 +13957,7 @@
             "path": [
               0,
               0,
-              20
+              21
             ]
           }
         ],
