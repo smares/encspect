@@ -225,7 +225,7 @@ First what the existing parsers and decoders read (containers and simple headers
 - **CAF:** Planned. Apple's Core Audio Format ([planned.md](formats/planned.md#caf)).
 - **MPEG transport and program streams:** Planned. Their audio streams handed to the codec parsers ([planned.md](formats/planned.md#mpeg-transport-and-program-streams)).
 - **Sun AU, VOC, IRCAM and NIST SPHERE:** Planned. Small headers and the encodings they name ([planned.md](formats/planned.md#sun-au-voc-ircam-and-nist-sphere)).
-- **DSF and DSDIFF:** Planned. The DSD files of SACD rips and downloads ([planned.md](formats/planned.md#dsf-and-dsdiff)).
+- **DSF and DSDIFF:** Planned. The DSD files of SACD rips and downloads, with a decoder for DST, the lossless compression of SACD ([planned.md](formats/planned.md#dsf-and-dsdiff)).
 - **AMR and AMR-WB:** Planned. With a decoder following opencore-amr ([planned.md](formats/planned.md#amr-and-amr-wb)).
 - **MPEG-4 ALS:** Planned. The ALS configuration and frames ([planned.md](formats/planned.md#mpeg-4-als)).
 - **LC3 and LC3plus:** Planned. The codec of Bluetooth LE Audio, following liblc3 ([planned.md](formats/planned.md#lc3-and-lc3plus)).
