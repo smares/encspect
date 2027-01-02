@@ -6,8 +6,8 @@ DTS and DTS-HD files.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_dts_fixtures.py`, `dts_lossless_fixtures.py`, `dts_xll_fixtures.py`, `dts_xll_encoder.py`, `make_external_dts_fixtures.py`.
 
-- Fixtures: 278.
-- With a manifest: 278, of which without a description: 0.
+- Fixtures: 279.
+- With a manifest: 279, of which without a description: 0.
 - Without a manifest: 0.
 
 Subfolders: [`xll-coded`](xll-coded/README.md).
@@ -38,7 +38,7 @@ Back to the [index of the folders](../README.md).
   - Encoded by ffmpeg's dca encoder from 2 channels at 44100 Hz and 256kbit/s.
   - Alongside: [manifest](external-ffmpeg-stereo-44k-256k.expected.json), [report](external-ffmpeg-stereo-44k-256k.report.json), [decode golden](external-ffmpeg-stereo-44k-256k.decode.json).
 
-## Origin not recorded (271)
+## Origin not recorded (272)
 
 - [`14be-extension-missing.dts`](14be-extension-missing.dts): DTS; origin not recorded.
   - Four stereo core frames whose header says an XCh extension follows, with no sync word where its size would put it, written in 14-bit words, big endian.
@@ -475,6 +475,9 @@ Back to the [index of the folders](../README.md).
 - [`subframes-reconstruct-stereo.dts`](subframes-reconstruct-stereo.dts): DTS; origin not recorded.
   - Three stereo core frames that decoders reconstruct without Annex D.10's vectors: sum/difference front channels, Huffman bit allocation and quantization indexes, transient modes and ADJ, subframes of 3 and 1 subsubframes.
   - Alongside: [manifest](subframes-reconstruct-stereo.expected.json), [report](subframes-reconstruct-stereo.report.json), [decode golden](subframes-reconstruct-stereo.decode.json).
+- [`subframes-sum-difference-uneven.dts`](subframes-sum-difference-uneven.dts): DTS; origin not recorded.
+  - Three 3/2 core frames with sum/difference front and surround channels whose two channels code different numbers of subbands (28 and 20 in front, 12 and 28 behind), without prediction or vector quantization.
+  - Alongside: [manifest](subframes-sum-difference-uneven.expected.json), [report](subframes-sum-difference-uneven.report.json), [decode golden](subframes-sum-difference-uneven.decode.json).
 - [`tags.dts`](tags.dts): DTS; origin not recorded.
   - An ID3v2 tag whose TSSE frame names the encoder, five stereo core frames, an APEv2 tag whose Encoder item names the writer and an ID3v1 tag.
   - Alongside: [manifest](tags.expected.json), [report](tags.report.json).
