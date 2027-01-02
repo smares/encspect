@@ -59,12 +59,43 @@ public sealed class DecodeAgainTests : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task Audio_that_is_not_decoded_says_so_and_why()
+    {
+        _folder.Copy(Path.Combine(Fixtures.Directory, "asf", "protected-all-objects.asf"), "protected.wma");
+        using MainViewModel model = Open(decoded: null);
+        FileRow row = Row(model, "protected.wma");
+
+        await model.DecodeAgainAsync(row);
+
+        Assert.Equal("Not decoded", Cell(row, "verified"));
+        Assert.StartsWith("The audio is protected. ", Tip(row, "verified"), StringComparison.Ordinal);
+        Assert.Equal("none", Cell(row, "integrated-loudness"));
+        Assert.Equal("The audio is protected", Tip(row, "integrated-loudness"));
+    }
+
+    [AvaloniaFact]
+    public async Task A_figure_over_a_part_of_the_audio_says_so_and_one_that_does_not_exist_too()
+    {
+        _folder.Copy(Path.Combine(Fixtures.Directory, "mpeg-audio", "damaged-units", "external-lame-crc-crc-changed.mp3"), "part.mp3");
+        using MainViewModel model = Open(decoded: null);
+        FileRow row = Row(model, "part.mp3");
+
+        await model.DecodeAgainAsync(row);
+
+        Assert.EndsWith(" dBTP *", Cell(row, "maximum-true-peak-level"), StringComparison.Ordinal);
+        Assert.Contains("overs ", Tip(row, "maximum-true-peak-level"), StringComparison.Ordinal);
+        Assert.Equal("none *", Cell(row, "spectral-cutoff"));
+        Assert.Contains("overs ", Tip(row, "spectral-cutoff"), StringComparison.Ordinal);
+    }
+
+    [AvaloniaFact]
     public async Task The_figures_are_there_again_after_a_restart_and_an_update_until_the_file_or_a_companion_changes()
     {
         string file = _folder.Copy(Path.Combine(Fixtures.Directory, "wavpack", "external-hybrid-24-b8-correction.wv"), "pair.wv");
         string correction = _folder.Copy(Path.Combine(Fixtures.Directory, "wavpack", "external-hybrid-24-b8-correction-wvc.wvc"), "pair.wvc");
+        // The correction file has just been written, which keeps no figures out of the cache.
         File.SetLastWriteTimeUtc(file, DateTime.UtcNow.AddMinutes(-1));
-        File.SetLastWriteTimeUtc(correction, DateTime.UtcNow.AddMinutes(-1));
+        DateTime written = File.GetLastWriteTimeUtc(correction);
         using (MainViewModel model = Open(Decoded()))
         {
             await model.DecodeAgainAsync(Row(model, "pair.wv"));
@@ -79,13 +110,13 @@ public sealed class DecodeAgainTests : IDisposable
             Assert.Equal("Yes", Cell(row, "verified"));
         }
 
-        File.SetLastWriteTimeUtc(correction, DateTime.UtcNow);
+        File.SetLastWriteTimeUtc(correction, DateTime.UtcNow.AddMinutes(-2));
         using (MainViewModel changed = Open(Decoded()))
         {
             Assert.Null(Cell(Row(changed, "pair.wv"), "verified"));
         }
 
-        File.SetLastWriteTimeUtc(correction, DateTime.UtcNow.AddMinutes(-1));
+        File.SetLastWriteTimeUtc(correction, written);
         File.SetLastWriteTimeUtc(file, DateTime.UtcNow);
         using MainViewModel touched = Open(Decoded());
         Assert.Null(Cell(Row(touched, "pair.wv"), "verified"));
@@ -132,6 +163,94 @@ public sealed class DecodeAgainTests : IDisposable
         Assert.Equal("Changed while it was read", Cell(row, "verified"));
         Assert.Equal(0, model.DecodedCache!.Count);
         Assert.True(MainViewModel.CanDecode(row));
+    }
+
+    [AvaloniaFact]
+    public void Of_two_instances_the_figures_made_last_are_kept()
+    {
+        string file = _folder.Copy(Path.Combine(Fixtures.Directory, "flac", "external-16-stereo-l5.flac"), "good.flac");
+        FileFingerprint fingerprint = FileFingerprint.Read(file)!;
+        long now = 0;
+        DecodedCache Instance() => new(_folder["store/decoded.bin"], flushDelay: TimeSpan.FromHours(1), clock: () => ++now);
+        DecodedSummary Made(int day) => new() { State = VerificationState.Verified, DecodedAt = new DateTime(2027, 1, day, 0, 0, 0, DateTimeKind.Utc) };
+
+        using DecodedCache first = Instance();
+        first.Put(file, fingerprint, Made(1), [], []);
+        first.Flush();
+
+        // The second instance only looks at the old figures, after the first has made new ones, and writes first.
+        using DecodedCache second = Instance();
+        Assert.NotNull(second.TryGet(file, fingerprint));
+        first.Put(file, fingerprint, Made(2), [], []);
+        Assert.NotNull(second.TryGet(file, fingerprint));
+        second.Flush();
+        first.Flush();
+
+        using DecodedCache later = Instance();
+        Assert.Equal(2, later.TryGet(file, fingerprint)!.DecodedAt!.Value.Day);
+    }
+
+    [AvaloniaFact]
+    public void A_store_of_a_later_format_is_left_alone()
+    {
+        string file = _folder.Copy(Path.Combine(Fixtures.Directory, "flac", "external-16-stereo-l5.flac"), "good.flac");
+        FileFingerprint fingerprint = FileFingerprint.Read(file)!;
+        var figures = new DecodedSummary { State = VerificationState.Verified };
+        using (DecodedCache cache = Decoded())
+        {
+            cache.Put(file, fingerprint, figures, [], []);
+        }
+
+        // The format version follows the magic line, and the hash of the whole ends the store.
+        string store = _folder["store/decoded.bin"];
+        byte[] bytes = File.ReadAllBytes(store);
+        int body = bytes.Length - System.Security.Cryptography.SHA256.HashSizeInBytes;
+        bytes[Array.IndexOf(bytes, (byte)'\n') + 1] = DecodedCache.FormatVersion + 1;
+        System.Security.Cryptography.SHA256.HashData(bytes.AsSpan(0, body), bytes.AsSpan(body));
+        File.WriteAllBytes(store, bytes);
+
+        using (DecodedCache cache = Decoded())
+        {
+            Assert.Null(cache.TryGet(file, fingerprint));
+            cache.Put(file, fingerprint, figures, [], []);
+        }
+
+        Assert.Equal(bytes, File.ReadAllBytes(store));
+    }
+
+    [AvaloniaFact]
+    public async Task No_figure_of_an_earlier_decoding_stays_when_a_new_one_gives_none()
+    {
+        string file = _folder.Copy(Path.Combine(Fixtures.Directory, "flac", "external-16-stereo-l5.flac"), "gone.flac");
+        using MainViewModel model = Open(decoded: null);
+        FileRow row = Row(model, "gone.flac");
+        await model.DecodeAgainAsync(row);
+        File.Delete(file);
+
+        await model.DecodeAgainAsync(row);
+
+        Assert.Equal("Not read", Cell(row, "verified"));
+        Assert.Null(Cell(row, "integrated-loudness"));
+        Assert.Null(Cell(row, "decoded-on"));
+        Assert.Null(row.Summary!.Summary.Decoded);
+    }
+
+    [AvaloniaFact]
+    public async Task A_file_that_changed_before_its_analysis_gets_no_cached_figures()
+    {
+        string file = _folder.Write("changing.bin", ChangingParser.File);
+        var parser = new ChangingParser(file);
+        using (DecodedCache decoded = Decoded())
+        {
+            decoded.Put(file, FileFingerprint.Read(file)!, new DecodedSummary { State = VerificationState.Verified }, [], []);
+        }
+
+        // The file is looked up as it was, and then written while it is analyzed.
+        using var model = new MainViewModel(parser.Analyzer(), action => action(), parallelism: 1, roots: [], decodedCache: Decoded());
+        model.Open(FileSource.ForFolder(_folder.Path));
+        await model.Completion;
+
+        Assert.Null(Row(model, "changing.bin").Summary!.Summary.Decoded);
     }
 
     [AvaloniaFact]

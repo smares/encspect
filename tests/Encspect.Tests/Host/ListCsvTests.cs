@@ -78,7 +78,7 @@ public class ListCsvTests
         return Split(lines[0]).Zip(Split(lines[line])).ToDictionary(p => p.First, p => p.Second, StringComparer.Ordinal);
     }
 
-    private static List<string> Split(string line)
+    internal static List<string> Split(string line)
     {
         var fields = new List<string>();
         var field = new System.Text.StringBuilder();

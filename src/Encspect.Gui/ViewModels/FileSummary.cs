@@ -38,7 +38,7 @@ public sealed record FileSummary(ReportSummary Summary, bool? IsVbr, string? Pro
         List<(string Path, long? Length)> lookedFor = LookedFor(report);
         CorrectionPairing? pairing = report.Streams.Select(s => s.Correction).FirstOrDefault(c => c is not null);
         // A list's analysis does not decode: a verdict over coded data alone is not shown as one of a decoding.
-        return new FileSummary(ReportSummary.From(report) with { Decoded = null }, isVbr, problem)
+        return new FileSummary(ReportSummary.From(report) with { Decoded = null, IsVerified = null }, isVbr, problem)
         {
             CanDecodeAudio = report.Streams.Any(s => s.Verification is { Decoding: DecodeStatus.NotRequested }),
             Correction = pairing is not null ? CorrectionLine(pairing) : report.Streams.Select(s => s.Extension).FirstOrDefault(e => e is not null) is { } extension ? ExtensionLine(extension) : null,

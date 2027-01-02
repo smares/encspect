@@ -201,8 +201,20 @@ public sealed class FileRow : ObservableObject
         Refresh();
     }
 
+    // Drops the figures of an earlier decoding, which the file is not, or may not be, what they were made of.
+    public void DropDecoded()
+    {
+        if (_summary is { Summary.Decoded: not null } summary)
+        {
+            _summary = summary with { Summary = summary.Summary with { Decoded = null } };
+            Refresh();
+        }
+    }
+
+    // Why Decode Again gave no figures. Those of an earlier decoding go with it.
     public void ShowDecodeFailure(string text, string? reason)
     {
+        DropDecoded();
         IsQueued = IsDecoding = false;
         DecodeNote = (text, reason);
         Refresh();

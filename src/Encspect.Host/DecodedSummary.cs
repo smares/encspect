@@ -27,7 +27,7 @@ public sealed record DecodedSummary
     // a verification and each is true, null otherwise (including a file without audio streams).
     public bool? IsVerified { get; init; }
 
-    public VerificationState State { get; init; }
+    public VerificationState State { get; init; } = VerificationState.NotDecoded;
 
     // The verification of the stream that decided the state, in the words of the text report (VerificationText), without its verdict.
     public string? Verification { get; init; }
@@ -94,15 +94,22 @@ public sealed record DecodedSummary
 
     public string? DecodedBy { get; init; }
 
+    // The columns of the figures above.
+    private static readonly string[] Figures =
+    [
+        "integrated-loudness", "loudness-range", "maximum-true-peak-level", "sample-peak", "spectral-cutoff", "spectral-bandwidth", "partial-cutoff",
+        "side-cutoff", "nyquist-edge-rate", "coherence-from", "replicated-bands-from", "spectral-slope", "spectral-holes", "clipping-runs",
+        "silence-stretches", "low-bits-changes",
+    ];
+
     public static DecodedSummary From(Report report)
     {
         ArgumentNullException.ThrowIfNull(report);
 
         List<StreamInfo> audio = [.. report.Streams.Where(s => s.Kind == StreamKind.Audio)];
-        bool? verified = audio.Any(s => s.Verification?.IsVerified == false) ? false
-            : audio.Count > 0 && audio.All(s => s.Verification?.IsVerified == true) ? true
-            : null;
-        StreamInfo? undecoded = audio.FirstOrDefault(s => s.Verification?.Decoding is DecodeStatus.NoDecoder or DecodeStatus.NotPossible);
+        bool? verified = ReportSummary.VerdictOf(audio);
+        // A stream without a verification had nothing handed to a decoder: protected audio, or none at all.
+        StreamInfo? undecoded = audio.FirstOrDefault(s => s.Verification is null or { Decoding: DecodeStatus.NoDecoder or DecodeStatus.NotPossible });
         VerificationState state = verified == false ? VerificationState.Differs
             : verified == true ? VerificationState.Verified
             : audio.Count == 0 || undecoded is not null ? VerificationState.NotDecoded
@@ -112,14 +119,26 @@ public sealed record DecodedSummary
             : audio.FirstOrDefault(s => s.Verification?.IsVerified != true) ?? audio.FirstOrDefault())?.Verification;
         string? sentence = state == VerificationState.NotDecoded
             ? audio.Count == 0 ? "the file holds no audio stream"
-                : undecoded!.Verification!.Decoding == DecodeStatus.NoDecoder ? "no decoder handles this coding" : "the stream cannot be decoded"
+                : undecoded!.Verification switch
+                {
+                    null => undecoded.IsProtected ? "the audio is protected" : "the audio was not decoded",
+                    { Decoding: DecodeStatus.NoDecoder } => "no decoder handles this coding",
+                    _ => "the stream cannot be decoded",
+                }
             : deciding is null ? null : VerificationText.Details(deciding);
 
         var decoded = new DecodedSummary { IsVerified = verified, State = state, Verification = sentence };
         StreamInfo? first = audio.Count > 0 ? audio[0] : null;
-        return first?.Measurements is { Status: not (MeasurementStatus.NotPossible or MeasurementStatus.Failed) } measured
-            ? decoded.With(measured, first)
-            : decoded;
+        if (first?.Measurements is { Status: not (MeasurementStatus.NotPossible or MeasurementStatus.Failed) } measured)
+        {
+            return decoded.With(measured, first);
+        }
+
+        // No figure exists, and the record, or else the verdict, says why. Without either, none was asked for.
+        string? why = first?.Measurements is { } failed ? failed.Reason ?? "the measurement failed"
+            : state == VerificationState.NotDecoded ? sentence
+            : null;
+        return why is null ? decoded : decoded with { Absent = Figures.ToDictionary(column => column, _ => why, StringComparer.Ordinal) };
     }
 
     private DecodedSummary With(StreamMeasurements m, StreamInfo stream)

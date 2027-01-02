@@ -4,7 +4,6 @@ using System.Text;
 using System.Threading.Channels;
 using Encspect.Core;
 using Encspect.Gui.Cache;
-using Encspect.Gui.Views;
 using Encspect.Host;
 
 namespace Encspect.Gui.ViewModels;
@@ -615,6 +614,9 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private void Analyze(Run run, FileRow row, FileFingerprint? fingerprint, CancellationToken token)
     {
         DateTime started = DateTime.UtcNow;
+
+        // Cached figures are asked for by the file as this analysis read it, which may be long after it was looked up.
+        FileFingerprint? read = _decodedCache is not null && row.FolderError is null ? FileFingerprint.Read(row.Path) : null;
         Core.Report report;
         if (row.FolderError is { } folderError)
         {
@@ -636,7 +638,12 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         DateTime? modified = summary.Problem is not null ? null
             : fingerprint is not null ? new DateTime(fingerprint.LastWriteTicks, DateTimeKind.Utc)
             : LastWriteTime(row.Path);
-        Apply(run, row, WithDecoded(Dated(summary, modified), row.Path, fingerprint), isCached: false);
+        if (read is not null && !(FileFingerprint.Read(row.Path) is { } after && read.Matches(after)))
+        {
+            read = null;
+        }
+
+        Apply(run, row, WithDecoded(Dated(summary, modified), row.Path, read), isCached: false);
     }
 
     // An unreadable file, or a failure of the host or the system, is a report too, which says so.

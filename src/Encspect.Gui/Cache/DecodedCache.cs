@@ -27,6 +27,8 @@ public sealed class DecodedCache : CacheStore<DecodedSummary>
         Add(path, fingerprint, decoded, decoded.DecodedBy ?? string.Empty, companionPaths, companionLengths, started);
     }
 
+    private protected override long? MadeAt(DecodedSummary value) => value.DecodedAt?.Ticks;
+
     // The version is the entry's, so it is not written twice.
     private protected override Func<BinaryReader, string, string, DecodedSummary> ValueReader()
     {

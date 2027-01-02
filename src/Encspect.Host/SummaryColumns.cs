@@ -173,7 +173,9 @@ public static class SummaryColumns
             }
 
             return figure(decoded) is { } value ? new SummaryValue(text(value), value, decoded.Coverage)
-                : decoded.Absent.TryGetValue(id, out string? why) ? new SummaryValue("none", null, why) { SortsLast = true }
+                : decoded.Absent.TryGetValue(id, out string? why)
+                    // That a figure does not exist may only hold for the part of the audio that was measured.
+                    ? new SummaryValue("none", null, decoded.Coverage is { } coverage ? $"{why}; {coverage}" : why) { SortsLast = true }
                 : default;
         });
 

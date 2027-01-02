@@ -50,7 +50,7 @@ public static class ReportCsvWriter
         foreach (Report report in reports)
         {
             ReportSummary s = ReportSummary.From(report);
-            WriteRow(writer, Fields(s, isVerifying, filter.ShowsStated ? s.Stated : null), numeric: NumericColumns);
+            WriteRow(writer, Fields(s, isVerifying ? s.IsVerified : null, filter.ShowsStated ? s.Stated : null), numeric: NumericColumns);
             writer.Flush();
         }
     }
@@ -80,7 +80,7 @@ public static class ReportCsvWriter
         WriteRow(writer, [Columns[0], .. fields.Select(f => f.Header)]);
         foreach ((string path, ReportSummary? summary) in files)
         {
-            string?[]? shared = summary is null ? null : Fields(summary, isVerifying: summary.Decoded is not null, summary.Stated);
+            string?[]? shared = summary is null ? null : Fields(summary, summary.Decoded?.IsVerified, summary.Stated);
             WriteRow(writer,
             [
                 path,
@@ -98,7 +98,7 @@ public static class ReportCsvWriter
     }
 
     // The fields of one file in the order of Columns.
-    private static string?[] Fields(ReportSummary s, bool isVerifying, StatedSummary? stated) =>
+    private static string?[] Fields(ReportSummary s, bool? isVerified, StatedSummary? stated) =>
     [
         s.Source, s.Format, Count(s.Streams), s.Codec, CodingText.Word(s.CodingClass), Fixed(s.Duration, 3), s.Samples?.ToString(CultureInfo.InvariantCulture),
         s.Samples is null ? null : s.LostSamples.ToString(CultureInfo.InvariantCulture),
@@ -106,7 +106,7 @@ public static class ReportCsvWriter
         s.EncoderConfidence?.ToString(), s.Writer, s.WriterConfidence?.ToString(), s.Processor, s.ProcessorConfidence?.ToString(), s.LossyPart, s.LossyPartConfidence?.ToString(), s.Correction is { } correction ? CorrectionText.Word(correction) : null, s.Extension is { } extension ? ExtensionText.Word(extension) : null, string.Join(", ", s.Tags), Count(s.TotalErrors), Count(s.TotalWarnings), Count(s.TotalInfos),
         s.Streams == 0 ? null : s.HasObjectAudio ? "true" : "false", s.JocObjectCount?.ToString(CultureInfo.InvariantCulture),
         s.Streams == 0 ? null : s.IsProtected ? "true" : "false",
-        string.Join("; ", s.ProtectionSchemes), string.Join("; ", s.DrmSystems), isVerifying && s.Decoded?.IsVerified is { } verified ? (verified ? "true" : "false") : null, s.Decoded?.SpectralCutoff?.ToString(CultureInfo.InvariantCulture),
+        string.Join("; ", s.ProtectionSchemes), string.Join("; ", s.DrmSystems), isVerified is { } verified ? (verified ? "true" : "false") : null, s.Decoded?.SpectralCutoff?.ToString(CultureInfo.InvariantCulture),
         s.Decoded?.SpectralBandwidth?.ToString(CultureInfo.InvariantCulture), s.Decoded?.NyquistEdgeRate?.ToString(CultureInfo.InvariantCulture), s.Decoded?.SpectralSlopeTenths is { } slopeTenths ? MeasurementText.Tenths(slopeTenths) : null, s.Decoded?.PartialCutoff?.ToString(CultureInfo.InvariantCulture), s.Decoded?.SideCutoff?.ToString(CultureInfo.InvariantCulture), s.Decoded?.CoherenceFrom?.ToString(CultureInfo.InvariantCulture), s.Decoded?.ReplicatedBandsFrom?.ToString(CultureInfo.InvariantCulture), s.Decoded?.SpectralHolesTenths is { } holes ? MeasurementText.Tenths(holes) : null,
         stated is { } claims ? Count(claims.Count) : null, Hundredths(stated?.TrackGain), Hundredths(stated?.AlbumGain), stated?.GainReference, Hundredths(stated?.Peak), Hundredths(stated?.TruePeak),
         Hundredths(stated?.IntegratedLoudness), Hundredths(stated?.LoudnessRange), Hundredths(stated?.DialogueLevel),

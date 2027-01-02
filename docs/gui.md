@@ -146,16 +146,16 @@ The list analyzes the structure of its files without decoding their audio. The d
 | Unknown | checksums are stored, but not all were compared, or none covers all of the audio |
 | No checksum | the stream stores none, as most lossy files |
 | Yes | every stored checksum holds, and one covers all of the audio |
-| Not decoded | no decoder for this coding, or the stream cannot be decoded; sorts last |
+| Not decoded | no decoder for this coding, the stream cannot be decoded, or it is protected; the figures read "none" with the reason; sorts last |
 | Not read | the file could not be read; the tooltip says why |
 | Changed while it was read | the file changed during the decoding, twice in a run, so the results were dropped |
 | … | waiting or being decoded |
 
 - **Tooltips:** Verified has the sentence of the report, and when it was decoded and by which version. Decoded on shows the date, the time and the version; its tooltip has the version with its build.
 - **"none":** the figure does not exist, such as the loudness of a stream too short for it, and the tooltip says why. It sorts after the figures.
-- **"\*":** the figure covers only part of the audio, where samples were lost or withheld or decoding stopped early. The tooltip says how much and why.
+- **"\*":** the figure covers only part of the audio, where samples were lost or withheld or decoding stopped early. The tooltip says how much and why. "none \*" is a figure that does not exist over the part that was measured.
 - **Findings** include what decoding found, so a checksum that differs shows among them.
-- **Kept over a restart and an update:** the figures are stored in `decoded.bin` beside the summary cache, until the file or a companion file changes (its size, time, ID or first and last 64 KiB). An update of Encspect keeps them; Decoded on says when each was made, and by which version. A change in the middle of a file that leaves all of these alone is not seen, so Decode Again is the way to check a file once more.
+- **Kept over a restart and an update:** the figures are stored in `decoded.bin` beside the summary cache, until the file or a companion file changes (its size, time, ID or first and last 64 KiB). An update of Encspect keeps them; Decoded on says when each was made, and by which version. An older Encspect beside a newer one leaves a store it cannot read as it is. A change in the middle of a file that leaves all of these alone is not seen, so Decode Again is the way to check a file once more.
 - **Not stored:** waveforms and spectrograms. The detail window makes them again from the file.
 
 ## Export List
@@ -174,7 +174,9 @@ What is written:
 - for a column the command line's CSV has too, the same header and text ([cli.md](cli.md)). So Bitrate is "Average Bitrate (kbps)", Encoder is followed by its confidence, Findings is three counts, and Protection is "IsProtected" with the schemes and DRM systems;
 - as UTF-8 that starts with a byte order mark, which Excel on Windows needs for other than ASCII text (the command line writes one only with `--csv-bom`), with the command line's guard against spreadsheet formulas.
 
-A file not analyzed yet has its path, name and folder only. The status bar says how many files were written, and how many of them were not analyzed yet.
+A file not analyzed yet has its path, name and folder only.
+
+A figure that covers only part of the audio is not marked in the export, which has the number without the list's "*", and IsVerified is empty for "No checksum", "Unknown" and "Not decoded" alike. The status bar says how many files were written, and how many of them were not analyzed yet.
 
 ## Summary cache
 

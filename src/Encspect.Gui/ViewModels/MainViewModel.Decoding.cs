@@ -271,7 +271,8 @@ public sealed partial class MainViewModel
             return;
         }
 
-        if (result!.Summary is { } summary)
+        result!.Keep?.Invoke();
+        if (result.Summary is { } summary)
         {
             row.Apply(summary);
         }
@@ -279,6 +280,7 @@ public sealed partial class MainViewModel
         {
             // Once more, after the others.
             row.HasChanged = true;
+            row.DropDecoded();
             row.ShowQueued();
             _queued.Add(row);
             Pump();
@@ -387,7 +389,11 @@ public sealed partial class MainViewModel
     internal const string NotRead = "Not read";
 
     // The summary with the decoded figures, or else what the row says instead of them, with the reason.
-    internal sealed record DecodeResult(FileSummary? Summary, string? Failure = null, string? Reason = null, bool HasChanged = false);
+    internal sealed record DecodeResult(FileSummary? Summary, string? Failure = null, string? Reason = null, bool HasChanged = false)
+    {
+        // Puts the figures into their cache; null where there are none or no cache.
+        public Action? Keep { get; init; }
+    }
 
     private DecodeResult Decode(string path, CancellationToken token)
     {
@@ -399,6 +405,8 @@ public sealed partial class MainViewModel
             return new DecodeResult(null, NotRead, problem);
         }
 
+        // The companion files as they are when the decoding starts, which a change during it is told by, as for the file itself.
+        FileFingerprint?[] companions = [.. structure.CompanionPaths.Select(FileFingerprint.Read)];
         Core.Report report = AnalyzeFile(path, new AnalysisOptions { CancellationToken = token, Decoding = new DecodeOptions { Measure = new MeasureOptions() } });
         FileSummary decoding = FileSummary.From(report);
         if (decoding.Problem is { } failure)
@@ -406,7 +414,8 @@ public sealed partial class MainViewModel
             return new DecodeResult(null, NotRead, failure);
         }
 
-        if (before is null || FileFingerprint.Read(path) is not { } after || !before.Matches(after))
+        if (before is null || FileFingerprint.Read(path) is not { } after || !before.Matches(after)
+            || !structure.CompanionPaths.Select(FileFingerprint.Read).Zip(companions).All(p => p.First is { } now ? p.Second is { } then && then.Matches(now) : p.Second is null))
         {
             return new DecodeResult(null, "Changed while it was read", HasChanged: true);
         }
@@ -421,8 +430,11 @@ public sealed partial class MainViewModel
             DecodedBy = ReportJsonWriter.ToolVersion,
         };
         _cache?.Put(path, before, structure, started);
-        _decodedCache?.Put(path, before, decoded, decoding.CompanionPaths, decoding.CompanionLengths, started);
         FileSummary dated = Dated(structure, new DateTime(before.LastWriteTicks, DateTimeKind.Utc));
-        return new DecodeResult(dated with { Summary = dated.Summary with { Decoded = decoded } });
+        return new DecodeResult(dated with { Summary = dated.Summary with { Decoded = decoded } })
+        {
+            // The figures are cached on the UI thread, so none is written after Clear Summary Cache, which cancels there.
+            Keep = _decodedCache is null ? null : () => _decodedCache.Put(path, before, decoded, decoding.CompanionPaths, decoding.CompanionLengths),
+        };
     }
 }

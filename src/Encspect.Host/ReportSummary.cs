@@ -36,6 +36,11 @@ public sealed record ReportSummary(
     IReadOnlyList<string>? ProtectionSchemes = null,
     IReadOnlyList<string>? DrmSystems = null)
 {
+    // The verdict over the audio streams' verification: false where one stream's is false, true where every audio stream has
+    // a verification and each is true, null otherwise (including a file without audio streams). Verification is a
+    // property of the analysis, not of the file: the CSV writes it only for an analysis that asked for decoding.
+    public bool? IsVerified { get; init; }
+
     // The software that changed the audio before it was encoded (lossyWAV), with the confidence in it: the first stream's that has one.
     public string? Processor { get; init; }
 
@@ -146,6 +151,7 @@ public sealed record ReportSummary(
             [.. streams.Select(s => s.Protection?.Scheme).OfType<string>().Distinct()],
             [.. streams.SelectMany(s => s.Protection?.Systems ?? []).Distinct()])
         {
+            IsVerified = VerdictOf(audio),
             // NotRequested and NoDecoder are what every analysis has; one that asked for decoding says in a finding that a coding has no decoder.
             Decoded = audio.Any(s => s.Measurements is not null || s.Verification is { Decoding: not (DecodeStatus.NotRequested or DecodeStatus.NoDecoder) })
                 || report.Findings.Any(f => f.Code == "decode.no-decoder")
@@ -166,6 +172,10 @@ public sealed record ReportSummary(
             LostSamples = lost,
         };
     }
+
+    internal static bool? VerdictOf(IReadOnlyList<StreamInfo> audio) => audio.Any(s => s.Verification?.IsVerified == false) ? false
+        : audio.Count > 0 && audio.All(s => s.Verification?.IsVerified == true) ? true
+        : null;
 
     private static double? StatedRatio(StreamInfo stream) => stream.Nodes
         .SelectMany(n => n.Children)
