@@ -19,6 +19,8 @@ public sealed class AacCodecParser : ICodecParser
     private const byte IsFirstOnly = 16;
     private const byte HasTrailingBytes = 32;
     private const byte IsCutPacket = 64;
+    // A shifted unit whose bytes come from no more file bytes than it has: one cut at the end of what holds it, its last byte filled up with zero bits.
+    private const byte EndsEarly = 128;
 
     public string Id => "aac";
 
@@ -357,18 +359,17 @@ public sealed class AacCodecParser : ICodecParser
         }
 
         bool usac = (unit.Flags & IsUsac) != 0;
-        return new Node("Access Unit", unit.Offset, Span(unit.Length, ranges), summary, withChildren ? () => UnitChildren(log, index, unit, ranges) : null)
-        {
-            Kind = NodeKind.Frame,
-            Ranges = ranges,
-            Description = usac ? Explain.UsacAccessUnit : Explain.AccessUnit,
-            Topic = usac ? Topics.Usac : Topics.RawDataBlocks,
-        };
+        int sourceLength = SourceLength(unit);
+        Node node = Node.FromShifted("Access Unit", unit.Offset, ranges is null ? sourceLength : ranges[^1].End - ranges[0].Offset, unit.Shift, BitWidth(unit.Length, unit.Shift, sourceLength), summary,
+            withChildren ? () => UnitChildren(log, index, unit, ranges) : null, NodeKind.Frame,
+            usac ? Explain.UsacAccessUnit : Explain.AccessUnit, usac ? Topics.Usac : Topics.RawDataBlocks);
+        node.Ranges = ranges;
+        return node;
     }
 
     private static List<Node> UnitChildren(UnitRecords log, int index, Unit unit, IReadOnlyList<ByteRange>? ranges)
     {
-        var bytes = new UnitBytes(unit.Offset, unit.Length, ranges);
+        var bytes = new UnitBytes(unit.Offset, unit.Length, ranges, unit.Shift, SourceLength(unit));
         if ((unit.Flags & IsUsac) != 0 && (unit.Flags & IsRead) == 0)
         {
             return unit.Length > 0 ? [bytes.Bits("IsIndependent", 0, 1, NodeValue.Boolean(unit.Tag != 0), Explain.IsIndependent)] : [];
@@ -404,9 +405,10 @@ public sealed class AacCodecParser : ICodecParser
         return [.. element.Nodes(bytes, 0, text)];
     }
 
-    // The bytes an access unit's node covers: its length, or for a unit split across the file
-    // from its first range to its last, so the node in the tree and the one a finding names agree.
-    private static long Span(int length, IReadOnlyList<ByteRange>? ranges) => ranges is null ? length : ranges[^1].End - ranges[0].Offset;
+    // The file bytes that hold the bits of a unit: one more than its length where it does not begin on a byte.
+    private static int SourceLength(in Unit unit) => unit.Length + (unit.Shift != 0 && unit.Length > 0 && (unit.Flags & EndsEarly) == 0 ? 1 : 0);
+
+    private static long BitWidth(int length, int shift, long sourceLength) => Math.Min(length * 8L, (sourceLength * 8) - shift);
 
     private static Node TrailingNode(UnitBytes bytes, int blockEnd, int length) =>
         bytes.Bits("Trailing Bytes", blockEnd, length * 8, NodeValue.Integer(length - (blockEnd / 8), "bytes"), Explain.TrailingUnitBytes);
@@ -517,6 +519,12 @@ public sealed class AacCodecParser : ICodecParser
             int index = Units.Count;
             IReadOnlyList<ByteRange> ranges = packet.FileRanges();
             byte flags = 0;
+            int sourceLength = (int)ranges.Sum(r => r.Length);
+            if (packet.BitShift != 0 && sourceLength == packet.Length)
+            {
+                flags |= EndsEarly;
+            }
+
             if (ranges.Count > 1)
             {
                 Splits[index] = ranges;
@@ -580,7 +588,7 @@ public sealed class AacCodecParser : ICodecParser
                     }
                 }
 
-                var where = new UnitBytes(packet.FileStart, packet.Length, ranges.Count > 1 ? ranges : null);
+                var where = new UnitBytes(packet.FileStart, packet.Length, ranges.Count > 1 ? ranges : null, packet.BitShift, sourceLength);
                 Blocks.IsFailedUnit = packet.FailsChecksum;
                 (skeleton, BlockResult result) = Blocks.Read(packet.Span, 0, packet.Length * 8, where, () => UnitNodeAt(packet, ranges), report: !packet.IsCut);
                 if (Blocks.Feed is { } feed && packet.Length > 0)
@@ -645,21 +653,23 @@ public sealed class AacCodecParser : ICodecParser
             }
 
             Lost += isLost ? 1 : 0;
-            Units.Add(new Unit(packet.FileStart, packet.Length, elements, skeleton, flags, tag));
+            Units.Add(new Unit(packet.FileStart, packet.Length, elements, skeleton, flags, tag, packet.BitShift));
         }
 
         private static Node UnitNodeAt(MappedBytes packet, IReadOnlyList<ByteRange> ranges)
         {
-            IReadOnlyList<ByteRange>? split = ranges.Count > 1 ? ranges : null;
-            return new("Access Unit", packet.FileStart, Span(packet.Length, split)) { Kind = NodeKind.Frame, Ranges = split };
+            long span = ranges.Count > 0 ? ranges[^1].End - ranges[0].Offset : 0;
+            Node unit = Node.FromShifted("Access Unit", packet.FileStart, span, packet.BitShift, BitWidth(packet.Length, packet.BitShift, ranges.Sum(r => r.Length)), kind: NodeKind.Frame);
+            unit.Ranges = ranges.Count > 1 ? ranges : null;
+            return unit;
         }
     }
 
     [StructLayout(LayoutKind.Auto)]
-    private readonly struct Unit(long offset, int length, int elements, long skeleton, byte flags, byte tag)
+    private readonly struct Unit(long offset, int length, int elements, long skeleton, byte flags, byte tag, int shift)
     {
-        // Where the store keeps the unit's block, plus one, above the flags and the tag: 24 bytes in all.
-        private readonly long _packed = ((skeleton + 1) << 16) | ((long)flags << 8) | tag;
+        // Where the store keeps the unit's block, plus one, above the bit shift (3 bits), the flags and the tag: 24 bytes in all.
+        private readonly long _packed = ((skeleton + 1) << 19) | ((long)shift << 16) | ((long)flags << 8) | tag;
 
         public long Offset => offset;
 
@@ -669,7 +679,10 @@ public sealed class AacCodecParser : ICodecParser
         public int Elements => elements;
 
         // Where the store keeps the unit's block, or -1.
-        public long Skeleton => (_packed >> 16) - 1;
+        public long Skeleton => (_packed >> 19) - 1;
+
+        // How many bits into its first byte the unit begins.
+        public int Shift => (int)(_packed >> 16) & 7;
 
         public byte Flags => (byte)(_packed >> 8);
 
