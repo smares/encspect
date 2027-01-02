@@ -6,15 +6,15 @@ A topic folder of `dts`; its scripts are those of that format.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_dts_fixtures.py`, `dts_lossless_fixtures.py`, `dts_xll_fixtures.py`, `dts_xll_encoder.py`, `make_external_dts_fixtures.py`, `import_dcadec_dts_fixtures.py`.
 
-- Fixtures: 96.
-- With a manifest: 96, of which without a description: 0.
+- Fixtures: 102.
+- With a manifest: 102, of which without a description: 0.
 - Without a manifest: 0.
 
 Parent folder: [`dts`](../README.md).
 
 Back to the [index of the folders](../../README.md).
 
-## Origin not recorded (96)
+## Origin not recorded (102)
 
 - [`16-bit-in-16.dts`](16-bit-in-16.dts): DTS; origin not recorded.
   - Three units of a stereo set of 16 bits stored in 16, at 44100 Hz.
@@ -130,6 +130,9 @@ Back to the [index of the folders](../../README.md).
 - [`core-residual-downmix.dts`](core-residual-downmix.dts): DTS; origin not recorded.
   - Six units of a 5.1 core frame and two lossless sets for 7.1, the first coded against the core and holding the second's rear pair mixed into its side pair, which the downmix codes of the second undo; the first unit is silent.
   - Alongside: [manifest](core-residual-downmix.expected.json), [report](core-residual-downmix.report.json).
+- [`core-residual-downmix-negative-scales.dts`](core-residual-downmix-negative-scales.dts): DTS; origin not recorded.
+  - Six units like core-residual-downmix whose downmix scales have no sign bit.
+  - Alongside: [manifest](core-residual-downmix-negative-scales.expected.json), [report](core-residual-downmix-negative-scales.report.json).
 - [`core-residual-downmix-signs.dts`](core-residual-downmix-signs.dts): DTS; origin not recorded.
   - Six units like core-residual-downmix with one downmix coefficient negative.
   - Alongside: [manifest](core-residual-downmix-signs.expected.json), [report](core-residual-downmix-signs.report.json).
@@ -142,6 +145,21 @@ Back to the [index of the folders](../../README.md).
 - [`core-residual-long-in-mp4.mp4`](core-residual-long-in-mp4.mp4): MP4; origin not recorded.
   - The units of core-residual-long in MP4 with a dtsh sample entry.
   - Alongside: [manifest](core-residual-long-in-mp4.expected.json), [report](core-residual-long-in-mp4.report.json).
+- [`core-residual-three-sets.dts`](core-residual-three-sets.dts): DTS; origin not recorded.
+  - Six units of a 5.1 core frame and three lossless sets for 7.1 with embedded downmixes, its center and side pair coded against the core; the first unit is silent.
+  - Alongside: [manifest](core-residual-three-sets.expected.json), [report](core-residual-three-sets.report.json).
+- [`core-residual-three-sets-front.dts`](core-residual-three-sets-front.dts): DTS; origin not recorded.
+  - Six units of a 5.1 core frame and three lossless sets for 7.1 with embedded downmixes, every channel of the first two sets but the LFE channel coded against the core; the first unit is silent.
+  - Alongside: [manifest](core-residual-three-sets-front.expected.json), [report](core-residual-three-sets-front.report.json).
+- [`core-residual-three-sets-mixed.dts`](core-residual-three-sets-mixed.dts): DTS; origin not recorded.
+  - Six units like core-residual-three-sets-front in which the third set's scales for the front left channel and for the second set's side left channel have no sign bit.
+  - Alongside: [manifest](core-residual-three-sets-mixed.expected.json), [report](core-residual-three-sets-mixed.report.json).
+- [`core-residual-three-sets-negative.dts`](core-residual-three-sets-negative.dts): DTS; origin not recorded.
+  - Six units of a 5.1 core frame and three lossless sets for 7.1 with embedded downmixes, downmix scales without their sign bit, and every channel of the first two sets but the LFE channel coded against the core; the first unit is silent.
+  - Alongside: [manifest](core-residual-three-sets-negative.expected.json), [report](core-residual-three-sets-negative.report.json).
+- [`core-residual-three-sets-tie.dts`](core-residual-three-sets-tie.dts): DTS; origin not recorded.
+  - Six units like core-residual-three-sets-front in which a negative coefficient of the second set lies exactly between two values once it is taken through the third set's scale.
+  - Alongside: [manifest](core-residual-three-sets-tie.expected.json), [report](core-residual-three-sets-tie.report.json).
 - [`cut-last-unit.dts`](cut-last-unit.dts): DTS; origin not recorded.
   - Thirty-three silent units of which the file ends inside the last one.
   - Alongside: [manifest](cut-last-unit.expected.json), [report](cut-last-unit.report.json).

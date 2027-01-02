@@ -75,6 +75,14 @@ public partial class MainWindow : Window
         _columns = ColumnLayout.Resolve(settings.FileListColumns);
         FileListColumns.Show(Files, _columnSizer, _columns);
         SaveDraggedWidths();
+        Model.FirstRowInView = FirstRowInView;
+        Model.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(MainViewModel.DecodeListedFiles) && Model.DecodeListedFiles)
+            {
+                AddDecodedColumns();
+            }
+        };
         SelectRowsLikeTheModel();
         SortByClickedHeaders();
         KeepHeadersOverTheirColumns();
@@ -173,6 +181,62 @@ public partial class MainWindow : Window
             ShowOverwritePrompt = true,
         });
         return file is null ? null : new ListTarget(file.TryGetLocalPath(), file);
+    }
+
+    // The columns the first use of Decode Listed Files adds, which the user may remove for good.
+    private static readonly string[] FirstDecodedColumns = ["verified", "spectral-cutoff", "integrated-loudness", "maximum-true-peak-level"];
+
+    private void AddDecodedColumns()
+    {
+        if (_settings.AreDecodedColumnsAdded)
+        {
+            return;
+        }
+
+        _settings.AreDecodedColumnsAdded = true;
+        var columns = _columns.ToList();
+        string[] missing = [.. FirstDecodedColumns.Where(id => columns.All(c => c.Id != id))];
+        int after = columns.FindIndex(c => c.Id == "findings");
+        columns.InsertRange(after < 0 ? columns.Count : after + 1, missing.Select(id => new ColumnSetting(id)));
+        SetColumns(columns);
+    }
+
+    // The first row in view, which the decoding of the listed files takes first.
+    private int FirstRowInView() =>
+        Files.GetRealizedContainers()
+            .Where(c => c.Bounds.Bottom > (Files.Scroll?.Offset.Y ?? 0))
+            .Select(Files.IndexFromContainer)
+            .Where(i => i >= 0)
+            .DefaultIfEmpty(0)
+            .Min();
+
+    // The question before the files that have figures are decoded again, while it is open.
+    internal ConfirmWindow? DecodeAllDialog { get; private set; }
+
+    internal async Task DecodeAllAgainAsync()
+    {
+        IReadOnlyList<FileRow> rows = Model.ListedWithAudio;
+        if (rows.Count == 0 || DecodeAllDialog is not null)
+        {
+            return;
+        }
+
+        try
+        {
+            DecodeAllDialog = new ConfirmWindow("Decode All Again", $"Decode {Format.Count(rows.Count, "file", "files")} again?", "Decode");
+            if (await DecodeAllDialog.ShowDialog<bool>(this))
+            {
+                Model.DecodeAgain(rows);
+            }
+        }
+        catch (Exception ex) when (UnhandledErrors.IsRecoverable(ex))
+        {
+            ShowError("The files could not be decoded", ex);
+        }
+        finally
+        {
+            DecodeAllDialog = null;
+        }
     }
 
     // The Columns window while it is open.
@@ -580,8 +644,10 @@ public partial class MainWindow : Window
             "View",
             Shortcuts.CheckItem(this, "Include Subfolders", Shortcuts.WithCommand(Key.I), Model, () => Model.IncludeSubfolders, on => Model.IncludeSubfolders = on, () => Model.CanIncludeSubfolders),
             Shortcuts.CheckItem(this, "Show Only Audio", null, Model, () => Model.ShowOnlyAudio, on => Model.ShowOnlyAudio = on),
+            Shortcuts.CheckItem(this, "Decode Listed Files", null, Model, () => Model.DecodeListedFiles, on => Model.DecodeListedFiles = on),
             Shortcuts.Item(this, "Refresh", OperatingSystem.IsMacOS() ? Shortcuts.WithCommand(Key.R) : new KeyGesture(Key.F5), Model.Refresh),
-            Shortcuts.Item(this, "Stop Analysis", Shortcuts.WithCommand(Key.OemPeriod), Model.Cancel));
+            Shortcuts.Item(this, "Stop Analysis", Shortcuts.WithCommand(Key.OemPeriod), Model.Cancel),
+            Shortcuts.Item(this, "Decode All Again…", null, () => _ = DecodeAllAgainAsync()));
         view.Menu!.Add(new NativeMenuItemSeparator());
         view.Menu.Add(Shortcuts.Item(this, "Columns…", null, () => _ = ShowColumnsWindowAsync()));
         view.Menu.Add(Shortcuts.Item(this, "Fit Columns to Window", null, FitColumns));
@@ -660,7 +726,18 @@ public partial class MainWindow : Window
         Model.ShowError($"{what}: {exception.Message}");
     }
 
-    private void OnStop(object? sender, RoutedEventArgs e) => Model.Cancel();
+    // The button is Continue after a decoding was stopped.
+    private void OnStop(object? sender, RoutedEventArgs e)
+    {
+        if (Model.CanContinue)
+        {
+            Model.ContinueDecoding();
+        }
+        else
+        {
+            Model.Cancel();
+        }
+    }
 
     private void OnOpenSelected(object? sender, RoutedEventArgs e) => OpenSelected(newWindow: false);
 

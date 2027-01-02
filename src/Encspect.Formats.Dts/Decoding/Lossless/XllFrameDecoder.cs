@@ -225,7 +225,7 @@ internal sealed class XllFrameDecoder(DecodeContext context, XllShape shape) : I
             }
 
             int unit = 24 - header[Layout.Resolution] + Shift(header);
-            long inverse = header[Layout.DownmixChannels] > 0 ? Inverse(header[Layout.DownmixCodes]) : 0;
+            long inverse = CoreScale(header);
             ReadOnlySpan<int> values = _coreOutput.AsSpan(core * CoreChannelSamples, n);
             Span<int> samples = Channel(plane, n);
             for (int i = 0; i < n; i++)
@@ -244,37 +244,88 @@ internal sealed class XllFrameDecoder(DecodeContext context, XllShape shape) : I
     // C.9: InvDmixTable's entry for a scale code, which the parser's checks have found positive and in the table.
     private static long Inverse(int code) => CoreTableData.InverseDownmix[(code & 0xFF) - 1 - XllDownmixCode.FirstScaleIndex];
 
-    // 8.6.2: each channel of the first set loses what the second set's channels were mixed into it, each product rounded apart.
+    private static long SignedInverse(int code) => (code & 0x100) != 0 ? Inverse(code) : -Inverse(code);
+
+    // C.9: DmixTable's entry for a code, negative where the code's sign bit is clear.
+    private static long SignedDownmix(int code) => (code & 0x100) != 0 ? CoreTableData.Downmix[(code & 0xFF) - 1] : -CoreTableData.Downmix[(code & 0xFF) - 1];
+
+    // A later set's coefficient for one channel: the reciprocal of the channel's scale without its sign, and the product rounded with the coefficient's sign put back
+    // afterwards, so that a tie rounds the magnitude (docs/design/dts-xll-core.md, "Where FFmpeg and C.9 differ").
+    private static long Coefficient(int scale, int code)
+    {
+        long magnitude = IntegerSynthesis.R(Inverse(scale) * CoreTableData.Downmix[(code & 0xFF) - 1], 16);
+        return (code & 0x100) != 0 ? magnitude : -magnitude;
+    }
+
+    // The factor the core is scaled by in a channel that later sets' downmixes change: the reciprocal of each one's scale with the scale's sign, which the coefficients
+    // of the reversal do not take, multiplied where there are two; 0 for none (docs/design/dts-xll-core.md, "Where FFmpeg and C.9 differ").
+    private static long CoreScale(ReadOnlySpan<int> header)
+    {
+        long second = header[Layout.DownmixChannels] > 0 ? SignedInverse(header[Layout.DownmixCodes]) : 0;
+        long third = header[Layout.LaterDownmixChannels] > 0 ? SignedInverse(header[Layout.LaterDownmixCodes]) : 0;
+        return second == 0 ? third : third == 0 ? second : IntegerSynthesis.R(second * third, 16);
+    }
+
+    // 8.6.2: each channel loses what the later sets' channels were mixed into it, each product rounded apart. The second set is undone first, since its channels are
+    // subtracted as they are transmitted, with the third set still in them (docs/design/dts-xll-core.md, "Three sets").
     private void ReverseDownmix(in SampleBuffers lent, int n)
     {
-        int first = 0;
-        while (first < shape.SetChannels[0])
+        int second = shape.SetChannels[0];
+        for (int plane = 0; plane < second; plane++)
         {
-            ReadOnlySpan<int> header = lent.Channel(first)[..Layout.HeaderInts];
-            int columns = header[Layout.DownmixChannels];
-            if (columns > 0)
+            ReadOnlySpan<int> header = lent.Channel(plane)[..Layout.HeaderInts];
+            for (int j = 0; j < header[Layout.DownmixChannels]; j++)
             {
-                long inverse = Inverse(header[Layout.DownmixCodes]);
-                Span<int> samples = Channel(first, n);
-                for (int j = 0; j < columns; j++)
+                int code = header[Layout.DownmixCodes + 1 + j];
+                if ((code & 0xFF) == 0)
                 {
-                    int code = header[Layout.DownmixCodes + 1 + j];
-                    if ((code & 0xFF) == 0)
-                    {
-                        continue;
-                    }
-
-                    long factor = IntegerSynthesis.R(inverse * CoreTableData.Downmix[(code & 0xFF) - 1], 16);
-                    factor = (code & 0x100) != 0 ? factor : -factor;
-                    ReadOnlySpan<int> mixed = Channel(shape.SetChannels[0] + j, n);
-                    for (int i = 0; i < n; i++)
-                    {
-                        samples[i] -= (int)IntegerSynthesis.R(factor * mixed[i], 15);
-                    }
+                    continue;
                 }
-            }
 
-            first++;
+                long factor = Coefficient(header[Layout.DownmixCodes], code);
+
+                // The coefficient is taken through the third set's scales, signs included: that of this channel, and that of the second set's channel it belongs
+                // to. Each rounding takes the signed product, as FFmpeg's samples show.
+                if (header[Layout.LaterDownmixChannels] > 0)
+                {
+                    int scale = lent.Channel(second + j)[Layout.LaterDownmixCodes];
+                    factor = IntegerSynthesis.R(SignedInverse(header[Layout.LaterDownmixCodes]) * factor, 16);
+                    factor = IntegerSynthesis.R(SignedDownmix(scale) * factor, 15);
+                }
+
+                Subtract(plane, second + j, factor, n);
+            }
+        }
+
+        if (shape.SetChannels.Count < 3)
+        {
+            return;
+        }
+
+        int third = second + shape.SetChannels[1];
+        for (int plane = 0; plane < third; plane++)
+        {
+            ReadOnlySpan<int> header = lent.Channel(plane)[..Layout.HeaderInts];
+            for (int j = 0; j < header[Layout.LaterDownmixChannels]; j++)
+            {
+                int code = header[Layout.LaterDownmixCodes + 1 + j];
+                if ((code & 0xFF) == 0)
+                {
+                    continue;
+                }
+
+                Subtract(plane, third + j, Coefficient(header[Layout.LaterDownmixCodes], code), n);
+            }
+        }
+    }
+
+    private void Subtract(int from, int mixed, long factor, int n)
+    {
+        Span<int> samples = Channel(from, n);
+        ReadOnlySpan<int> source = Channel(mixed, n);
+        for (int i = 0; i < n; i++)
+        {
+            samples[i] -= (int)IntegerSynthesis.R(factor * source[i], 15);
         }
     }
 
@@ -479,7 +530,7 @@ internal sealed class XllFrameDecoder(DecodeContext context, XllShape shape) : I
             perSample += header[Layout.PairCoefficient] != 0 ? PairUnits : 0;
             perSample += header[Layout.LsbWidth] > 0 || header[Layout.Adjustment] > 0 ? LsbUnits : 0;
             perSample += header[Layout.CoreChannel] > 0 ? CoreAddUnits : 0;
-            perSample += ReversalUnits * header[Layout.DownmixChannels];
+            perSample += ReversalUnits * (header[Layout.DownmixChannels] + header[Layout.LaterDownmixChannels]);
         }
 
         context.AddWork(perSample * samples);

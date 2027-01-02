@@ -72,14 +72,14 @@ public class DtsLosslessSupportTests
         Assert.Contains("does not exist", CoreRefusal(Core(amode: 2)), StringComparison.Ordinal);
     }
 
-    // Two channels that would take one core channel, and three sets of which a later one carries a downmix, are refused.
+    // Two channels that would take one core channel, and three sets of which only one later one carries a downmix, are refused.
     [Fact]
-    public void ACoreChannelIsTakenOnceAndThreeEmbeddedDownmixesAreRefused()
+    public void ACoreChannelIsTakenOnceAndALoneDownmixOfThreeSetsIsRefused()
     {
         XllSetFacts sides = Set(2, primary: true) with { Residual = 0, ChannelMask = (1u << 3) | (1u << 9) };
 
         Assert.Contains("does not exist", CoreRefusal(Core(), sides), StringComparison.Ordinal);
-        Assert.Contains("three channel sets", Refusal(sets: [Primary(), Set(first: 2) with { IsDownmixEmbedded = true }, Set(first: 4)]), StringComparison.Ordinal);
+        Assert.Contains("only one of its two later", Refusal(sets: [Primary(), Set(first: 2) with { IsDownmixEmbedded = true }, Set(first: 4)]), StringComparison.Ordinal);
     }
 
     // A scale of the downmix below index 40 has no entry in InvDmixTable (C.9).

@@ -1,0 +1,3262 @@
+[
+  {
+    "schemaVersion": 1,
+    "tool": {
+      "name": "encspect",
+      "version": "(build)"
+    },
+    "source": "media-authenticity.aac",
+    "root": {
+      "name": "File",
+      "value": "AAC",
+      "offset": 0,
+      "length": 534,
+      "children": [
+        {
+          "name": "ADTS",
+          "kind": "Stream",
+          "offset": 0,
+          "length": 534,
+          "children": [
+            {
+              "name": "Statistics",
+              "kind": "Statistics",
+              "offset": 0,
+              "length": 534,
+              "children": [
+                {
+                  "name": "Frames",
+                  "value": 4,
+                  "unit": "frames",
+                  "offset": 0,
+                  "length": 534
+                },
+                {
+                  "name": "Samples",
+                  "value": 4096,
+                  "unit": "samples",
+                  "offset": 0,
+                  "length": 534
+                },
+                {
+                  "name": "Duration",
+                  "value": 0.09287981859410431,
+                  "unit": "s",
+                  "offset": 0,
+                  "length": 534
+                },
+                {
+                  "name": "Average Bitrate",
+                  "value": 45.994921875,
+                  "unit": "kbps",
+                  "offset": 0,
+                  "length": 534
+                },
+                {
+                  "name": "Smallest Frame",
+                  "value": 102,
+                  "unit": "bytes",
+                  "offset": 0,
+                  "length": 534
+                },
+                {
+                  "name": "Largest Frame",
+                  "value": 157,
+                  "unit": "bytes",
+                  "offset": 0,
+                  "length": 534
+                },
+                {
+                  "name": "Minimum Bitrate",
+                  "value": 35.1421875,
+                  "unit": "kbps",
+                  "offset": 0,
+                  "length": 534
+                },
+                {
+                  "name": "Maximum Bitrate",
+                  "value": 54.09140625,
+                  "unit": "kbps",
+                  "offset": 0,
+                  "length": 534
+                },
+                {
+                  "name": "Bitrate Mode",
+                  "value": "variable",
+                  "offset": 0,
+                  "length": 534
+                },
+                {
+                  "name": "Bitrate Distribution",
+                  "offset": 0,
+                  "length": 534,
+                  "children": [
+                    {
+                      "name": "32 to 63 kbps",
+                      "value": "4 frames (100.0%)",
+                      "offset": 0,
+                      "length": 534
+                    }
+                  ]
+                },
+                {
+                  "name": "Frames Signaling Variable Bitrate",
+                  "value": 4,
+                  "unit": "frames",
+                  "offset": 0,
+                  "length": 534
+                },
+                {
+                  "name": "Raw Data Blocks",
+                  "value": 4,
+                  "unit": "blocks",
+                  "offset": 0,
+                  "length": 534
+                },
+                {
+                  "name": "Elements",
+                  "value": 8,
+                  "unit": "elements",
+                  "offset": 0,
+                  "length": 534,
+                  "children": [
+                    {
+                      "name": "SCE",
+                      "value": 4,
+                      "unit": "elements",
+                      "offset": 0,
+                      "length": 534
+                    },
+                    {
+                      "name": "FIL",
+                      "value": 4,
+                      "unit": "elements",
+                      "offset": 0,
+                      "length": 534
+                    }
+                  ]
+                },
+                {
+                  "name": "Block Usage",
+                  "value": 4,
+                  "unit": "channel streams",
+                  "offset": 0,
+                  "length": 534,
+                  "children": [
+                    {
+                      "name": "Only Long",
+                      "value": "4 channel streams (100.0%)",
+                      "offset": 0,
+                      "length": 534
+                    }
+                  ]
+                },
+                {
+                  "name": "Block Sizes",
+                  "value": 4,
+                  "unit": "channel streams",
+                  "offset": 0,
+                  "length": 534,
+                  "children": [
+                    {
+                      "name": "Long, start and stop",
+                      "value": "4 channel streams (100.0%)",
+                      "offset": 0,
+                      "length": 534
+                    }
+                  ]
+                },
+                {
+                  "name": "Window Shapes",
+                  "value": 4,
+                  "unit": "channel streams",
+                  "offset": 0,
+                  "length": 534,
+                  "children": [
+                    {
+                      "name": "Sine",
+                      "value": "4 channel streams (100.0%)",
+                      "offset": 0,
+                      "length": 534
+                    }
+                  ]
+                },
+                {
+                  "name": "Noise Substitution",
+                  "value": "0 channel streams (0.0%)",
+                  "offset": 0,
+                  "length": 534,
+                  "children": [
+                    {
+                      "name": "Noise Bands",
+                      "value": 0,
+                      "unit": "%",
+                      "offset": 0,
+                      "length": 534
+                    }
+                  ]
+                },
+                {
+                  "name": "TNS",
+                  "value": "0 channel streams (0.0%)",
+                  "offset": 0,
+                  "length": 534,
+                  "children": [
+                    {
+                      "name": "Only Long",
+                      "value": "0 of 4 (0.0%)",
+                      "offset": 0,
+                      "length": 534
+                    }
+                  ]
+                },
+                {
+                  "name": "Pulse Data",
+                  "value": "0 channel streams (0.0%)",
+                  "offset": 0,
+                  "length": 534
+                },
+                {
+                  "name": "Codebooks",
+                  "value": 80,
+                  "unit": "bands",
+                  "offset": 0,
+                  "length": 534,
+                  "children": [
+                    {
+                      "name": "Codebook 3",
+                      "value": "64 bands (80.0%)",
+                      "offset": 0,
+                      "length": 534
+                    },
+                    {
+                      "name": "Codebook 11",
+                      "value": "16 bands (20.0%)",
+                      "offset": 0,
+                      "length": 534
+                    }
+                  ]
+                },
+                {
+                  "name": "Max SFB (Long Windows)",
+                  "value": 1,
+                  "unit": "values",
+                  "offset": 0,
+                  "length": 534,
+                  "children": [
+                    {
+                      "name": "20",
+                      "value": "4 channel streams (100.0%)",
+                      "offset": 0,
+                      "length": 534
+                    }
+                  ]
+                },
+                {
+                  "name": "Coded Bandwidth",
+                  "offset": 0,
+                  "length": 534,
+                  "children": [
+                    {
+                      "name": "Lowest",
+                      "value": 2842,
+                      "unit": "Hz",
+                      "offset": 0,
+                      "length": 534
+                    },
+                    {
+                      "name": "Most Common",
+                      "value": 2842,
+                      "unit": "Hz",
+                      "offset": 0,
+                      "length": 534
+                    },
+                    {
+                      "name": "Highest",
+                      "value": 2842,
+                      "unit": "Hz",
+                      "offset": 0,
+                      "length": 534
+                    }
+                  ]
+                },
+                {
+                  "name": "Last Non-Zero Coefficient",
+                  "offset": 0,
+                  "length": 534,
+                  "children": [
+                    {
+                      "name": "Lowest",
+                      "value": 2842,
+                      "unit": "Hz",
+                      "offset": 0,
+                      "length": 534
+                    },
+                    {
+                      "name": "Most Common",
+                      "value": 2842,
+                      "unit": "Hz",
+                      "offset": 0,
+                      "length": 534
+                    },
+                    {
+                      "name": "Highest",
+                      "value": 2842,
+                      "unit": "Hz",
+                      "offset": 0,
+                      "length": 534
+                    }
+                  ]
+                },
+                {
+                  "name": "Non-Zero Coefficients",
+                  "value": 432,
+                  "unit": "coefficients",
+                  "offset": 0,
+                  "length": 534
+                },
+                {
+                  "name": "Escape-Coded Coefficients",
+                  "value": "20 coefficients (4.6%)",
+                  "offset": 0,
+                  "length": 534
+                },
+                {
+                  "name": "Global Gain",
+                  "offset": 0,
+                  "length": 534,
+                  "children": [
+                    {
+                      "name": "Channel 0",
+                      "offset": 0,
+                      "length": 534,
+                      "children": [
+                        {
+                          "name": "Minimum",
+                          "value": 150,
+                          "offset": 0,
+                          "length": 534
+                        },
+                        {
+                          "name": "Maximum",
+                          "value": 150,
+                          "offset": 0,
+                          "length": 534
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "Fill Elements",
+                  "value": "4 elements, 163 bytes",
+                  "offset": 0,
+                  "length": 534,
+                  "children": [
+                    {
+                      "name": "EXT_AUTH_DATA",
+                      "value": "4 payloads, 160 bytes",
+                      "offset": 0,
+                      "length": 534
+                    },
+                    {
+                      "name": "EXT_ADD_TYPES",
+                      "value": "1 payload, 3 bytes",
+                      "offset": 0,
+                      "length": 534
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Frame",
+              "kind": "Frame",
+              "value": "157 bytes, 1 raw data block",
+              "offset": 0,
+              "length": 157,
+              "children": [
+                {
+                  "name": "Sync Word",
+                  "value": 4095,
+                  "offset": 0,
+                  "length": 2,
+                  "bitOffset": 0,
+                  "bitLength": 12
+                },
+                {
+                  "name": "Version",
+                  "value": "MPEG-4",
+                  "offset": 1,
+                  "length": 1,
+                  "bitOffset": 4,
+                  "bitLength": 1
+                },
+                {
+                  "name": "Layer",
+                  "value": 0,
+                  "offset": 1,
+                  "length": 1,
+                  "bitOffset": 5,
+                  "bitLength": 2
+                },
+                {
+                  "name": "IsProtected",
+                  "value": false,
+                  "offset": 1,
+                  "length": 1,
+                  "bitOffset": 7,
+                  "bitLength": 1
+                },
+                {
+                  "name": "Profile",
+                  "value": "1 (AAC LC)",
+                  "offset": 2,
+                  "length": 1,
+                  "bitOffset": 0,
+                  "bitLength": 2
+                },
+                {
+                  "name": "Sample Rate",
+                  "value": 44100,
+                  "unit": "Hz",
+                  "offset": 2,
+                  "length": 1,
+                  "bitOffset": 2,
+                  "bitLength": 4
+                },
+                {
+                  "name": "IsPrivate",
+                  "value": false,
+                  "offset": 2,
+                  "length": 1,
+                  "bitOffset": 6,
+                  "bitLength": 1
+                },
+                {
+                  "name": "Channel Configuration",
+                  "value": "1 (mono)",
+                  "offset": 2,
+                  "length": 2,
+                  "bitOffset": 7,
+                  "bitLength": 3
+                },
+                {
+                  "name": "IsOriginal",
+                  "value": false,
+                  "offset": 3,
+                  "length": 1,
+                  "bitOffset": 2,
+                  "bitLength": 1
+                },
+                {
+                  "name": "IsHome",
+                  "value": false,
+                  "offset": 3,
+                  "length": 1,
+                  "bitOffset": 3,
+                  "bitLength": 1
+                },
+                {
+                  "name": "Copyright ID Bit",
+                  "value": 0,
+                  "offset": 3,
+                  "length": 1,
+                  "bitOffset": 4,
+                  "bitLength": 1
+                },
+                {
+                  "name": "IsCopyrightIdStart",
+                  "value": false,
+                  "offset": 3,
+                  "length": 1,
+                  "bitOffset": 5,
+                  "bitLength": 1
+                },
+                {
+                  "name": "Frame Length",
+                  "value": 157,
+                  "unit": "bytes",
+                  "offset": 3,
+                  "length": 3,
+                  "bitOffset": 6,
+                  "bitLength": 13
+                },
+                {
+                  "name": "Buffer Fullness",
+                  "value": "0x7FF (variable bitrate)",
+                  "offset": 5,
+                  "length": 2,
+                  "bitOffset": 3,
+                  "bitLength": 11
+                },
+                {
+                  "name": "Raw Data Blocks",
+                  "value": 1,
+                  "offset": 6,
+                  "length": 1,
+                  "bitOffset": 6,
+                  "bitLength": 2
+                },
+                {
+                  "name": "Raw Data Block",
+                  "value": "SCE, FIL",
+                  "offset": 7,
+                  "length": 150,
+                  "children": [
+                    {
+                      "name": "SCE",
+                      "value": "single channel element, tag 0",
+                      "offset": 7,
+                      "length": 84,
+                      "bitOffset": 0,
+                      "bitLength": 669,
+                      "children": [
+                        {
+                          "name": "Element ID",
+                          "value": "0 (SCE)",
+                          "offset": 7,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 3
+                        },
+                        {
+                          "name": "Element Instance Tag",
+                          "value": 0,
+                          "offset": 7,
+                          "length": 1,
+                          "bitOffset": 3,
+                          "bitLength": 4
+                        },
+                        {
+                          "name": "Channel",
+                          "kind": "SideInfo",
+                          "value": "global gain 150",
+                          "offset": 7,
+                          "length": 84,
+                          "bitOffset": 7,
+                          "bitLength": 662,
+                          "children": [
+                            {
+                              "name": "Global Gain",
+                              "value": 150,
+                              "offset": 7,
+                              "length": 2,
+                              "bitOffset": 7,
+                              "bitLength": 8
+                            },
+                            {
+                              "name": "ICS Info",
+                              "kind": "SideInfo",
+                              "value": "only long, sine, max_sfb 20",
+                              "offset": 8,
+                              "length": 3,
+                              "bitOffset": 7,
+                              "bitLength": 11,
+                              "children": [
+                                {
+                                  "name": "ICS Reserved Bit",
+                                  "value": 0,
+                                  "offset": 8,
+                                  "length": 1,
+                                  "bitOffset": 7,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Window Sequence",
+                                  "value": "0 (only long)",
+                                  "offset": 9,
+                                  "length": 1,
+                                  "bitOffset": 0,
+                                  "bitLength": 2
+                                },
+                                {
+                                  "name": "Window Shape",
+                                  "value": "0 (sine)",
+                                  "offset": 9,
+                                  "length": 1,
+                                  "bitOffset": 2,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Max SFB",
+                                  "value": 20,
+                                  "offset": 9,
+                                  "length": 2,
+                                  "bitOffset": 3,
+                                  "bitLength": 6
+                                },
+                                {
+                                  "name": "HasPredictorData",
+                                  "value": false,
+                                  "offset": 10,
+                                  "length": 1,
+                                  "bitOffset": 1,
+                                  "bitLength": 1
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Section Data",
+                              "kind": "SideInfo",
+                              "value": 2,
+                              "unit": "sections",
+                              "offset": 10,
+                              "length": 3,
+                              "bitOffset": 2,
+                              "bitLength": 18,
+                              "children": [
+                                {
+                                  "name": "Section",
+                                  "value": "codebook 11 (unsigned pairs up to 16, which escapes to larger values), bands 0-3",
+                                  "offset": 10,
+                                  "length": 2,
+                                  "bitOffset": 2,
+                                  "bitLength": 9
+                                },
+                                {
+                                  "name": "Section",
+                                  "value": "codebook 3 (unsigned quadruples up to 2), bands 4-19",
+                                  "offset": 11,
+                                  "length": 2,
+                                  "bitOffset": 3,
+                                  "bitLength": 9
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Scale Factor Data",
+                              "kind": "SideInfo",
+                              "value": 86,
+                              "unit": "bits",
+                              "offset": 12,
+                              "length": 12,
+                              "bitOffset": 4,
+                              "bitLength": 86
+                            },
+                            {
+                              "name": "HasPulseData",
+                              "value": false,
+                              "offset": 23,
+                              "length": 1,
+                              "bitOffset": 2,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasTnsData",
+                              "value": false,
+                              "offset": 23,
+                              "length": 1,
+                              "bitOffset": 3,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasGainControlData",
+                              "value": false,
+                              "offset": 23,
+                              "length": 1,
+                              "bitOffset": 4,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Spectral Data",
+                              "value": 536,
+                              "unit": "bits",
+                              "offset": 23,
+                              "length": 68,
+                              "bitOffset": 5,
+                              "bitLength": 536
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "FIL",
+                      "value": "fill element, EXT_AUTH_DATA, 64 bytes",
+                      "offset": 90,
+                      "length": 67,
+                      "bitOffset": 5,
+                      "bitLength": 527,
+                      "children": [
+                        {
+                          "name": "Element ID",
+                          "value": "6 (FIL)",
+                          "offset": 90,
+                          "length": 1,
+                          "bitOffset": 5,
+                          "bitLength": 3
+                        },
+                        {
+                          "name": "Count",
+                          "value": 15,
+                          "offset": 91,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 4
+                        },
+                        {
+                          "name": "Escape Count",
+                          "value": 50,
+                          "offset": 91,
+                          "length": 2,
+                          "bitOffset": 4,
+                          "bitLength": 8
+                        },
+                        {
+                          "name": "Extension Payload",
+                          "value": "EXT_AUTH_DATA, 64 bytes",
+                          "offset": 92,
+                          "length": 65,
+                          "bitOffset": 4,
+                          "bitLength": 512,
+                          "children": [
+                            {
+                              "name": "Extension Type",
+                              "value": "5 (EXT_AUTH_DATA)",
+                              "offset": 92,
+                              "length": 1,
+                              "bitOffset": 4,
+                              "bitLength": 4
+                            },
+                            {
+                              "name": "Fill Nibble",
+                              "value": 0,
+                              "offset": 93,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 4
+                            },
+                            {
+                              "name": "Authentication Extension",
+                              "value": "4 entries",
+                              "offset": 93,
+                              "length": 64,
+                              "bitOffset": 4,
+                              "bitLength": 501,
+                              "children": [
+                                {
+                                  "name": "Entries",
+                                  "value": 4,
+                                  "offset": 93,
+                                  "length": 1,
+                                  "bitOffset": 4,
+                                  "bitLength": 4
+                                },
+                                {
+                                  "name": "AUTH_START",
+                                  "offset": 94,
+                                  "length": 35,
+                                  "bitOffset": 0,
+                                  "bitLength": 279,
+                                  "children": [
+                                    {
+                                      "name": "Authentication Sequence",
+                                      "value": 0,
+                                      "offset": 94,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Entry Type",
+                                      "value": "0 (AUTH_START)",
+                                      "offset": 94,
+                                      "length": 1,
+                                      "bitOffset": 1,
+                                      "bitLength": 3
+                                    },
+                                    {
+                                      "name": "Authentication ID",
+                                      "value": 7,
+                                      "offset": 94,
+                                      "length": 2,
+                                      "bitOffset": 4,
+                                      "bitLength": 8
+                                    },
+                                    {
+                                      "name": "Hash Type",
+                                      "value": "2 (SHA-256)",
+                                      "offset": 95,
+                                      "length": 1,
+                                      "bitOffset": 4,
+                                      "bitLength": 4
+                                    },
+                                    {
+                                      "name": "Key ID",
+                                      "value": 1,
+                                      "offset": 96,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 3
+                                    },
+                                    {
+                                      "name": "Provider ID",
+                                      "value": "0 (the source URI)",
+                                      "offset": 96,
+                                      "length": 2,
+                                      "bitOffset": 3,
+                                      "bitLength": 8
+                                    },
+                                    {
+                                      "name": "Source URI Length",
+                                      "value": 28,
+                                      "unit": "bytes",
+                                      "offset": 97,
+                                      "length": 2,
+                                      "bitOffset": 3,
+                                      "bitLength": 8
+                                    },
+                                    {
+                                      "name": "Source URI",
+                                      "value": "https://example.invalid/auth",
+                                      "offset": 98,
+                                      "length": 29,
+                                      "bitOffset": 3,
+                                      "bitLength": 224
+                                    },
+                                    {
+                                      "name": "Resilience Levels",
+                                      "value": 1,
+                                      "offset": 126,
+                                      "length": 1,
+                                      "bitOffset": 3,
+                                      "bitLength": 4
+                                    },
+                                    {
+                                      "name": "HasAccessUnitCounter",
+                                      "value": true,
+                                      "offset": 126,
+                                      "length": 1,
+                                      "bitOffset": 7,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "IsFirstSequence",
+                                      "value": true,
+                                      "offset": 127,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "IsAuthenticationCrc",
+                                      "value": false,
+                                      "offset": 127,
+                                      "length": 1,
+                                      "bitOffset": 1,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "HasAdditionalExtensionTypes",
+                                      "value": true,
+                                      "offset": 127,
+                                      "length": 1,
+                                      "bitOffset": 2,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "IsInclusion",
+                                      "value": true,
+                                      "offset": 127,
+                                      "length": 1,
+                                      "bitOffset": 3,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Extension Type Count",
+                                      "value": 2,
+                                      "offset": 127,
+                                      "length": 1,
+                                      "bitOffset": 4,
+                                      "bitLength": 3
+                                    },
+                                    {
+                                      "name": "Extension Type",
+                                      "value": "13 (EXT_SBR_DATA)",
+                                      "offset": 127,
+                                      "length": 2,
+                                      "bitOffset": 7,
+                                      "bitLength": 4
+                                    },
+                                    {
+                                      "name": "Extension Type",
+                                      "value": "5 (EXT_AUTH_DATA)",
+                                      "offset": 128,
+                                      "length": 1,
+                                      "bitOffset": 3,
+                                      "bitLength": 4
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "AUTH_UUID",
+                                  "offset": 128,
+                                  "length": 19,
+                                  "bitOffset": 7,
+                                  "bitLength": 138,
+                                  "children": [
+                                    {
+                                      "name": "Authentication Sequence",
+                                      "value": 0,
+                                      "offset": 128,
+                                      "length": 1,
+                                      "bitOffset": 7,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Entry Type",
+                                      "value": "2 (AUTH_UUID)",
+                                      "offset": 129,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 3
+                                    },
+                                    {
+                                      "name": "IsSegmentStart",
+                                      "value": true,
+                                      "offset": 129,
+                                      "length": 1,
+                                      "bitOffset": 3,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "IsSegmentStop",
+                                      "value": true,
+                                      "offset": 129,
+                                      "length": 1,
+                                      "bitOffset": 4,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Length",
+                                      "value": 16,
+                                      "unit": "bytes",
+                                      "offset": 129,
+                                      "length": 2,
+                                      "bitOffset": 5,
+                                      "bitLength": 4
+                                    },
+                                    {
+                                      "name": "UUID",
+                                      "value": "6ba7b810-9dad-11d1-80b4-00c04fd430c8",
+                                      "offset": 130,
+                                      "length": 17,
+                                      "bitOffset": 1,
+                                      "bitLength": 128
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "AUTH_TIME",
+                                  "offset": 146,
+                                  "length": 8,
+                                  "bitOffset": 1,
+                                  "bitLength": 60,
+                                  "children": [
+                                    {
+                                      "name": "Authentication Sequence",
+                                      "value": 0,
+                                      "offset": 146,
+                                      "length": 1,
+                                      "bitOffset": 1,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Entry Type",
+                                      "value": "3 (AUTH_TIME)",
+                                      "offset": 146,
+                                      "length": 1,
+                                      "bitOffset": 2,
+                                      "bitLength": 3
+                                    },
+                                    {
+                                      "name": "Authentication ID",
+                                      "value": 7,
+                                      "offset": 146,
+                                      "length": 2,
+                                      "bitOffset": 5,
+                                      "bitLength": 8
+                                    },
+                                    {
+                                      "name": "Time Type",
+                                      "value": "0 (authTimeLong)",
+                                      "offset": 147,
+                                      "length": 2,
+                                      "bitOffset": 5,
+                                      "bitLength": 7
+                                    },
+                                    {
+                                      "name": "IsOffsetInSamples",
+                                      "value": false,
+                                      "offset": 148,
+                                      "length": 1,
+                                      "bitOffset": 4,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Time",
+                                      "value": 63158400,
+                                      "unit": "s",
+                                      "offset": 148,
+                                      "length": 5,
+                                      "bitOffset": 5,
+                                      "bitLength": 28
+                                    },
+                                    {
+                                      "name": "Time Offset",
+                                      "value": 250,
+                                      "unit": "ms",
+                                      "offset": 152,
+                                      "length": 2,
+                                      "bitOffset": 1,
+                                      "bitLength": 12
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "AUTH_SEQUENCE_AU_COUNTER",
+                                  "offset": 153,
+                                  "length": 4,
+                                  "bitOffset": 5,
+                                  "bitLength": 20,
+                                  "children": [
+                                    {
+                                      "name": "Authentication Sequence",
+                                      "value": 0,
+                                      "offset": 153,
+                                      "length": 1,
+                                      "bitOffset": 5,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Entry Type",
+                                      "value": "5 (AUTH_SEQUENCE_AU_COUNTER)",
+                                      "offset": 153,
+                                      "length": 2,
+                                      "bitOffset": 6,
+                                      "bitLength": 3
+                                    },
+                                    {
+                                      "name": "Authentication ID",
+                                      "value": 7,
+                                      "offset": 154,
+                                      "length": 2,
+                                      "bitOffset": 1,
+                                      "bitLength": 8
+                                    },
+                                    {
+                                      "name": "Access Unit Counter",
+                                      "value": 0,
+                                      "offset": 155,
+                                      "length": 2,
+                                      "bitOffset": 1,
+                                      "bitLength": 8
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "END",
+                      "value": "end of the raw data block",
+                      "offset": 156,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 3,
+                      "children": [
+                        {
+                          "name": "Element ID",
+                          "value": "7 (END)",
+                          "offset": 156,
+                          "length": 1,
+                          "bitOffset": 4,
+                          "bitLength": 3
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Byte Alignment",
+                      "value": 1,
+                      "unit": "bits",
+                      "offset": 156,
+                      "length": 1,
+                      "bitOffset": 7,
+                      "bitLength": 1
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Frame",
+              "kind": "Frame",
+              "value": "102 bytes, 1 raw data block",
+              "offset": 157,
+              "length": 102,
+              "children": [
+                {
+                  "name": "Sync Word",
+                  "value": 4095,
+                  "offset": 157,
+                  "length": 2,
+                  "bitOffset": 0,
+                  "bitLength": 12
+                },
+                {
+                  "name": "Version",
+                  "value": "MPEG-4",
+                  "offset": 158,
+                  "length": 1,
+                  "bitOffset": 4,
+                  "bitLength": 1
+                },
+                {
+                  "name": "Layer",
+                  "value": 0,
+                  "offset": 158,
+                  "length": 1,
+                  "bitOffset": 5,
+                  "bitLength": 2
+                },
+                {
+                  "name": "IsProtected",
+                  "value": false,
+                  "offset": 158,
+                  "length": 1,
+                  "bitOffset": 7,
+                  "bitLength": 1
+                },
+                {
+                  "name": "Profile",
+                  "value": "1 (AAC LC)",
+                  "offset": 159,
+                  "length": 1,
+                  "bitOffset": 0,
+                  "bitLength": 2
+                },
+                {
+                  "name": "Sample Rate",
+                  "value": 44100,
+                  "unit": "Hz",
+                  "offset": 159,
+                  "length": 1,
+                  "bitOffset": 2,
+                  "bitLength": 4
+                },
+                {
+                  "name": "IsPrivate",
+                  "value": false,
+                  "offset": 159,
+                  "length": 1,
+                  "bitOffset": 6,
+                  "bitLength": 1
+                },
+                {
+                  "name": "Channel Configuration",
+                  "value": "1 (mono)",
+                  "offset": 159,
+                  "length": 2,
+                  "bitOffset": 7,
+                  "bitLength": 3
+                },
+                {
+                  "name": "IsOriginal",
+                  "value": false,
+                  "offset": 160,
+                  "length": 1,
+                  "bitOffset": 2,
+                  "bitLength": 1
+                },
+                {
+                  "name": "IsHome",
+                  "value": false,
+                  "offset": 160,
+                  "length": 1,
+                  "bitOffset": 3,
+                  "bitLength": 1
+                },
+                {
+                  "name": "Copyright ID Bit",
+                  "value": 0,
+                  "offset": 160,
+                  "length": 1,
+                  "bitOffset": 4,
+                  "bitLength": 1
+                },
+                {
+                  "name": "IsCopyrightIdStart",
+                  "value": false,
+                  "offset": 160,
+                  "length": 1,
+                  "bitOffset": 5,
+                  "bitLength": 1
+                },
+                {
+                  "name": "Frame Length",
+                  "value": 102,
+                  "unit": "bytes",
+                  "offset": 160,
+                  "length": 3,
+                  "bitOffset": 6,
+                  "bitLength": 13
+                },
+                {
+                  "name": "Buffer Fullness",
+                  "value": "0x7FF (variable bitrate)",
+                  "offset": 162,
+                  "length": 2,
+                  "bitOffset": 3,
+                  "bitLength": 11
+                },
+                {
+                  "name": "Raw Data Blocks",
+                  "value": 1,
+                  "offset": 163,
+                  "length": 1,
+                  "bitOffset": 6,
+                  "bitLength": 2
+                },
+                {
+                  "name": "Raw Data Block",
+                  "value": "SCE, FIL",
+                  "offset": 164,
+                  "length": 95,
+                  "children": [
+                    {
+                      "name": "SCE",
+                      "value": "single channel element, tag 0",
+                      "offset": 164,
+                      "length": 84,
+                      "bitOffset": 0,
+                      "bitLength": 669,
+                      "children": [
+                        {
+                          "name": "Element ID",
+                          "value": "0 (SCE)",
+                          "offset": 164,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 3
+                        },
+                        {
+                          "name": "Element Instance Tag",
+                          "value": 0,
+                          "offset": 164,
+                          "length": 1,
+                          "bitOffset": 3,
+                          "bitLength": 4
+                        },
+                        {
+                          "name": "Channel",
+                          "kind": "SideInfo",
+                          "value": "global gain 150",
+                          "offset": 164,
+                          "length": 84,
+                          "bitOffset": 7,
+                          "bitLength": 662,
+                          "children": [
+                            {
+                              "name": "Global Gain",
+                              "value": 150,
+                              "offset": 164,
+                              "length": 2,
+                              "bitOffset": 7,
+                              "bitLength": 8
+                            },
+                            {
+                              "name": "ICS Info",
+                              "kind": "SideInfo",
+                              "value": "only long, sine, max_sfb 20",
+                              "offset": 165,
+                              "length": 3,
+                              "bitOffset": 7,
+                              "bitLength": 11,
+                              "children": [
+                                {
+                                  "name": "ICS Reserved Bit",
+                                  "value": 0,
+                                  "offset": 165,
+                                  "length": 1,
+                                  "bitOffset": 7,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Window Sequence",
+                                  "value": "0 (only long)",
+                                  "offset": 166,
+                                  "length": 1,
+                                  "bitOffset": 0,
+                                  "bitLength": 2
+                                },
+                                {
+                                  "name": "Window Shape",
+                                  "value": "0 (sine)",
+                                  "offset": 166,
+                                  "length": 1,
+                                  "bitOffset": 2,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Max SFB",
+                                  "value": 20,
+                                  "offset": 166,
+                                  "length": 2,
+                                  "bitOffset": 3,
+                                  "bitLength": 6
+                                },
+                                {
+                                  "name": "HasPredictorData",
+                                  "value": false,
+                                  "offset": 167,
+                                  "length": 1,
+                                  "bitOffset": 1,
+                                  "bitLength": 1
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Section Data",
+                              "kind": "SideInfo",
+                              "value": 2,
+                              "unit": "sections",
+                              "offset": 167,
+                              "length": 3,
+                              "bitOffset": 2,
+                              "bitLength": 18,
+                              "children": [
+                                {
+                                  "name": "Section",
+                                  "value": "codebook 11 (unsigned pairs up to 16, which escapes to larger values), bands 0-3",
+                                  "offset": 167,
+                                  "length": 2,
+                                  "bitOffset": 2,
+                                  "bitLength": 9
+                                },
+                                {
+                                  "name": "Section",
+                                  "value": "codebook 3 (unsigned quadruples up to 2), bands 4-19",
+                                  "offset": 168,
+                                  "length": 2,
+                                  "bitOffset": 3,
+                                  "bitLength": 9
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Scale Factor Data",
+                              "kind": "SideInfo",
+                              "value": 86,
+                              "unit": "bits",
+                              "offset": 169,
+                              "length": 12,
+                              "bitOffset": 4,
+                              "bitLength": 86
+                            },
+                            {
+                              "name": "HasPulseData",
+                              "value": false,
+                              "offset": 180,
+                              "length": 1,
+                              "bitOffset": 2,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasTnsData",
+                              "value": false,
+                              "offset": 180,
+                              "length": 1,
+                              "bitOffset": 3,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasGainControlData",
+                              "value": false,
+                              "offset": 180,
+                              "length": 1,
+                              "bitOffset": 4,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Spectral Data",
+                              "value": 536,
+                              "unit": "bits",
+                              "offset": 180,
+                              "length": 68,
+                              "bitOffset": 5,
+                              "bitLength": 536
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "FIL",
+                      "value": "fill element, EXT_AUTH_DATA, EXT_ADD_TYPES, 10 bytes",
+                      "offset": 247,
+                      "length": 12,
+                      "bitOffset": 5,
+                      "bitLength": 87,
+                      "children": [
+                        {
+                          "name": "Element ID",
+                          "value": "6 (FIL)",
+                          "offset": 247,
+                          "length": 1,
+                          "bitOffset": 5,
+                          "bitLength": 3
+                        },
+                        {
+                          "name": "Count",
+                          "value": 10,
+                          "offset": 248,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 4
+                        },
+                        {
+                          "name": "Extension Payload",
+                          "value": "EXT_AUTH_DATA, 7 bytes",
+                          "offset": 248,
+                          "length": 8,
+                          "bitOffset": 4,
+                          "bitLength": 56,
+                          "children": [
+                            {
+                              "name": "Extension Type",
+                              "value": "5 (EXT_AUTH_DATA)",
+                              "offset": 248,
+                              "length": 1,
+                              "bitOffset": 4,
+                              "bitLength": 4
+                            },
+                            {
+                              "name": "Fill Nibble",
+                              "value": 0,
+                              "offset": 249,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 4
+                            },
+                            {
+                              "name": "Authentication Extension",
+                              "value": "2 entries",
+                              "offset": 249,
+                              "length": 6,
+                              "bitOffset": 4,
+                              "bitLength": 44,
+                              "children": [
+                                {
+                                  "name": "Entries",
+                                  "value": 2,
+                                  "offset": 249,
+                                  "length": 1,
+                                  "bitOffset": 4,
+                                  "bitLength": 4
+                                },
+                                {
+                                  "name": "AUTH_RESILIENCE",
+                                  "offset": 250,
+                                  "length": 3,
+                                  "bitOffset": 0,
+                                  "bitLength": 20,
+                                  "children": [
+                                    {
+                                      "name": "Authentication Sequence",
+                                      "value": 0,
+                                      "offset": 250,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Entry Type",
+                                      "value": "4 (AUTH_RESILIENCE)",
+                                      "offset": 250,
+                                      "length": 1,
+                                      "bitOffset": 1,
+                                      "bitLength": 3
+                                    },
+                                    {
+                                      "name": "Authentication ID",
+                                      "value": 7,
+                                      "offset": 250,
+                                      "length": 2,
+                                      "bitOffset": 4,
+                                      "bitLength": 8
+                                    },
+                                    {
+                                      "name": "Level Count",
+                                      "value": 1,
+                                      "offset": 251,
+                                      "length": 1,
+                                      "bitOffset": 4,
+                                      "bitLength": 4
+                                    },
+                                    {
+                                      "name": "Resilience Level",
+                                      "value": 1,
+                                      "offset": 252,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 4
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "AUTH_SEQUENCE_AU_COUNTER",
+                                  "offset": 252,
+                                  "length": 3,
+                                  "bitOffset": 4,
+                                  "bitLength": 20,
+                                  "children": [
+                                    {
+                                      "name": "Authentication Sequence",
+                                      "value": 0,
+                                      "offset": 252,
+                                      "length": 1,
+                                      "bitOffset": 4,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Entry Type",
+                                      "value": "5 (AUTH_SEQUENCE_AU_COUNTER)",
+                                      "offset": 252,
+                                      "length": 1,
+                                      "bitOffset": 5,
+                                      "bitLength": 3
+                                    },
+                                    {
+                                      "name": "Authentication ID",
+                                      "value": 7,
+                                      "offset": 253,
+                                      "length": 1
+                                    },
+                                    {
+                                      "name": "Access Unit Counter",
+                                      "value": 1,
+                                      "offset": 254,
+                                      "length": 1
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "name": "Extension Payload",
+                          "value": "EXT_ADD_TYPES, 3 bytes",
+                          "offset": 255,
+                          "length": 4,
+                          "bitOffset": 4,
+                          "bitLength": 24,
+                          "children": [
+                            {
+                              "name": "Extension Type",
+                              "value": "8 (EXT_ADD_TYPES)",
+                              "offset": 255,
+                              "length": 1,
+                              "bitOffset": 4,
+                              "bitLength": 4
+                            },
+                            {
+                              "name": "Extension Type Add",
+                              "value": "0 (extension_type 15)",
+                              "offset": 256,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 4
+                            },
+                            {
+                              "name": "Other Bits",
+                              "value": 16,
+                              "unit": "bits",
+                              "offset": 256,
+                              "length": 3,
+                              "bitOffset": 4,
+                              "bitLength": 16
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "END",
+                      "value": "end of the raw data block",
+                      "offset": 258,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 3,
+                      "children": [
+                        {
+                          "name": "Element ID",
+                          "value": "7 (END)",
+                          "offset": 258,
+                          "length": 1,
+                          "bitOffset": 4,
+                          "bitLength": 3
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Byte Alignment",
+                      "value": 1,
+                      "unit": "bits",
+                      "offset": 258,
+                      "length": 1,
+                      "bitOffset": 7,
+                      "bitLength": 1
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Frame",
+              "kind": "Frame",
+              "value": "157 bytes, 1 raw data block",
+              "offset": 259,
+              "length": 157,
+              "children": [
+                {
+                  "name": "Sync Word",
+                  "value": 4095,
+                  "offset": 259,
+                  "length": 2,
+                  "bitOffset": 0,
+                  "bitLength": 12
+                },
+                {
+                  "name": "Version",
+                  "value": "MPEG-4",
+                  "offset": 260,
+                  "length": 1,
+                  "bitOffset": 4,
+                  "bitLength": 1
+                },
+                {
+                  "name": "Layer",
+                  "value": 0,
+                  "offset": 260,
+                  "length": 1,
+                  "bitOffset": 5,
+                  "bitLength": 2
+                },
+                {
+                  "name": "IsProtected",
+                  "value": false,
+                  "offset": 260,
+                  "length": 1,
+                  "bitOffset": 7,
+                  "bitLength": 1
+                },
+                {
+                  "name": "Profile",
+                  "value": "1 (AAC LC)",
+                  "offset": 261,
+                  "length": 1,
+                  "bitOffset": 0,
+                  "bitLength": 2
+                },
+                {
+                  "name": "Sample Rate",
+                  "value": 44100,
+                  "unit": "Hz",
+                  "offset": 261,
+                  "length": 1,
+                  "bitOffset": 2,
+                  "bitLength": 4
+                },
+                {
+                  "name": "IsPrivate",
+                  "value": false,
+                  "offset": 261,
+                  "length": 1,
+                  "bitOffset": 6,
+                  "bitLength": 1
+                },
+                {
+                  "name": "Channel Configuration",
+                  "value": "1 (mono)",
+                  "offset": 261,
+                  "length": 2,
+                  "bitOffset": 7,
+                  "bitLength": 3
+                },
+                {
+                  "name": "IsOriginal",
+                  "value": false,
+                  "offset": 262,
+                  "length": 1,
+                  "bitOffset": 2,
+                  "bitLength": 1
+                },
+                {
+                  "name": "IsHome",
+                  "value": false,
+                  "offset": 262,
+                  "length": 1,
+                  "bitOffset": 3,
+                  "bitLength": 1
+                },
+                {
+                  "name": "Copyright ID Bit",
+                  "value": 0,
+                  "offset": 262,
+                  "length": 1,
+                  "bitOffset": 4,
+                  "bitLength": 1
+                },
+                {
+                  "name": "IsCopyrightIdStart",
+                  "value": false,
+                  "offset": 262,
+                  "length": 1,
+                  "bitOffset": 5,
+                  "bitLength": 1
+                },
+                {
+                  "name": "Frame Length",
+                  "value": 157,
+                  "unit": "bytes",
+                  "offset": 262,
+                  "length": 3,
+                  "bitOffset": 6,
+                  "bitLength": 13
+                },
+                {
+                  "name": "Buffer Fullness",
+                  "value": "0x7FF (variable bitrate)",
+                  "offset": 264,
+                  "length": 2,
+                  "bitOffset": 3,
+                  "bitLength": 11
+                },
+                {
+                  "name": "Raw Data Blocks",
+                  "value": 1,
+                  "offset": 265,
+                  "length": 1,
+                  "bitOffset": 6,
+                  "bitLength": 2
+                },
+                {
+                  "name": "Raw Data Block",
+                  "value": "SCE, FIL",
+                  "offset": 266,
+                  "length": 150,
+                  "children": [
+                    {
+                      "name": "SCE",
+                      "value": "single channel element, tag 0",
+                      "offset": 266,
+                      "length": 84,
+                      "bitOffset": 0,
+                      "bitLength": 669,
+                      "children": [
+                        {
+                          "name": "Element ID",
+                          "value": "0 (SCE)",
+                          "offset": 266,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 3
+                        },
+                        {
+                          "name": "Element Instance Tag",
+                          "value": 0,
+                          "offset": 266,
+                          "length": 1,
+                          "bitOffset": 3,
+                          "bitLength": 4
+                        },
+                        {
+                          "name": "Channel",
+                          "kind": "SideInfo",
+                          "value": "global gain 150",
+                          "offset": 266,
+                          "length": 84,
+                          "bitOffset": 7,
+                          "bitLength": 662,
+                          "children": [
+                            {
+                              "name": "Global Gain",
+                              "value": 150,
+                              "offset": 266,
+                              "length": 2,
+                              "bitOffset": 7,
+                              "bitLength": 8
+                            },
+                            {
+                              "name": "ICS Info",
+                              "kind": "SideInfo",
+                              "value": "only long, sine, max_sfb 20",
+                              "offset": 267,
+                              "length": 3,
+                              "bitOffset": 7,
+                              "bitLength": 11,
+                              "children": [
+                                {
+                                  "name": "ICS Reserved Bit",
+                                  "value": 0,
+                                  "offset": 267,
+                                  "length": 1,
+                                  "bitOffset": 7,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Window Sequence",
+                                  "value": "0 (only long)",
+                                  "offset": 268,
+                                  "length": 1,
+                                  "bitOffset": 0,
+                                  "bitLength": 2
+                                },
+                                {
+                                  "name": "Window Shape",
+                                  "value": "0 (sine)",
+                                  "offset": 268,
+                                  "length": 1,
+                                  "bitOffset": 2,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Max SFB",
+                                  "value": 20,
+                                  "offset": 268,
+                                  "length": 2,
+                                  "bitOffset": 3,
+                                  "bitLength": 6
+                                },
+                                {
+                                  "name": "HasPredictorData",
+                                  "value": false,
+                                  "offset": 269,
+                                  "length": 1,
+                                  "bitOffset": 1,
+                                  "bitLength": 1
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Section Data",
+                              "kind": "SideInfo",
+                              "value": 2,
+                              "unit": "sections",
+                              "offset": 269,
+                              "length": 3,
+                              "bitOffset": 2,
+                              "bitLength": 18,
+                              "children": [
+                                {
+                                  "name": "Section",
+                                  "value": "codebook 11 (unsigned pairs up to 16, which escapes to larger values), bands 0-3",
+                                  "offset": 269,
+                                  "length": 2,
+                                  "bitOffset": 2,
+                                  "bitLength": 9
+                                },
+                                {
+                                  "name": "Section",
+                                  "value": "codebook 3 (unsigned quadruples up to 2), bands 4-19",
+                                  "offset": 270,
+                                  "length": 2,
+                                  "bitOffset": 3,
+                                  "bitLength": 9
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Scale Factor Data",
+                              "kind": "SideInfo",
+                              "value": 86,
+                              "unit": "bits",
+                              "offset": 271,
+                              "length": 12,
+                              "bitOffset": 4,
+                              "bitLength": 86
+                            },
+                            {
+                              "name": "HasPulseData",
+                              "value": false,
+                              "offset": 282,
+                              "length": 1,
+                              "bitOffset": 2,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasTnsData",
+                              "value": false,
+                              "offset": 282,
+                              "length": 1,
+                              "bitOffset": 3,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasGainControlData",
+                              "value": false,
+                              "offset": 282,
+                              "length": 1,
+                              "bitOffset": 4,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Spectral Data",
+                              "value": 536,
+                              "unit": "bits",
+                              "offset": 282,
+                              "length": 68,
+                              "bitOffset": 5,
+                              "bitLength": 536
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "FIL",
+                      "value": "fill element, EXT_AUTH_DATA, 64 bytes",
+                      "offset": 349,
+                      "length": 67,
+                      "bitOffset": 5,
+                      "bitLength": 527,
+                      "children": [
+                        {
+                          "name": "Element ID",
+                          "value": "6 (FIL)",
+                          "offset": 349,
+                          "length": 1,
+                          "bitOffset": 5,
+                          "bitLength": 3
+                        },
+                        {
+                          "name": "Count",
+                          "value": 15,
+                          "offset": 350,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 4
+                        },
+                        {
+                          "name": "Escape Count",
+                          "value": 50,
+                          "offset": 350,
+                          "length": 2,
+                          "bitOffset": 4,
+                          "bitLength": 8
+                        },
+                        {
+                          "name": "Extension Payload",
+                          "value": "EXT_AUTH_DATA, 64 bytes",
+                          "offset": 351,
+                          "length": 65,
+                          "bitOffset": 4,
+                          "bitLength": 512,
+                          "children": [
+                            {
+                              "name": "Extension Type",
+                              "value": "5 (EXT_AUTH_DATA)",
+                              "offset": 351,
+                              "length": 1,
+                              "bitOffset": 4,
+                              "bitLength": 4
+                            },
+                            {
+                              "name": "Fill Nibble",
+                              "value": 0,
+                              "offset": 352,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 4
+                            },
+                            {
+                              "name": "Authentication Extension",
+                              "value": "2 entries",
+                              "offset": 352,
+                              "length": 63,
+                              "bitOffset": 4,
+                              "bitLength": 499,
+                              "children": [
+                                {
+                                  "name": "Entries",
+                                  "value": 2,
+                                  "offset": 352,
+                                  "length": 1,
+                                  "bitOffset": 4,
+                                  "bitLength": 4
+                                },
+                                {
+                                  "name": "AUTH_SIG",
+                                  "offset": 353,
+                                  "length": 56,
+                                  "bitOffset": 0,
+                                  "bitLength": 443,
+                                  "children": [
+                                    {
+                                      "name": "Authentication Sequence",
+                                      "value": 0,
+                                      "offset": 353,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Entry Type",
+                                      "value": "1 (AUTH_SIG)",
+                                      "offset": 353,
+                                      "length": 1,
+                                      "bitOffset": 1,
+                                      "bitLength": 3
+                                    },
+                                    {
+                                      "name": "Authentication ID",
+                                      "value": 7,
+                                      "offset": 353,
+                                      "length": 2,
+                                      "bitOffset": 4,
+                                      "bitLength": 8
+                                    },
+                                    {
+                                      "name": "IsPartial",
+                                      "value": false,
+                                      "offset": 354,
+                                      "length": 1,
+                                      "bitOffset": 4,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Adaptive Bitrate",
+                                      "value": "1 (up and down)",
+                                      "offset": 354,
+                                      "length": 1,
+                                      "bitOffset": 5,
+                                      "bitLength": 2
+                                    },
+                                    {
+                                      "name": "Adaptive Bitrate Position",
+                                      "value": 0,
+                                      "offset": 354,
+                                      "length": 2,
+                                      "bitOffset": 7,
+                                      "bitLength": 2
+                                    },
+                                    {
+                                      "name": "Signature",
+                                      "value": "level 0, 8 bytes",
+                                      "offset": 355,
+                                      "length": 9,
+                                      "bitOffset": 1,
+                                      "bitLength": 71,
+                                      "children": [
+                                        {
+                                          "name": "Length",
+                                          "value": 8,
+                                          "unit": "bytes",
+                                          "offset": 355,
+                                          "length": 1,
+                                          "bitOffset": 1,
+                                          "bitLength": 7
+                                        },
+                                        {
+                                          "name": "Value",
+                                          "value": "abacadaeafb0b1b2",
+                                          "offset": 356,
+                                          "length": 8
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "name": "Signature",
+                                      "value": "level 0, 8 bytes",
+                                      "offset": 364,
+                                      "length": 9,
+                                      "bitOffset": 0,
+                                      "bitLength": 71,
+                                      "children": [
+                                        {
+                                          "name": "Length",
+                                          "value": 8,
+                                          "unit": "bytes",
+                                          "offset": 364,
+                                          "length": 1,
+                                          "bitOffset": 0,
+                                          "bitLength": 7
+                                        },
+                                        {
+                                          "name": "Value",
+                                          "value": "bbbcbdbebfc0c1c2",
+                                          "offset": 364,
+                                          "length": 9,
+                                          "bitOffset": 7,
+                                          "bitLength": 64
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "name": "Signature",
+                                      "value": "level 0, 8 bytes",
+                                      "offset": 372,
+                                      "length": 10,
+                                      "bitOffset": 7,
+                                      "bitLength": 71,
+                                      "children": [
+                                        {
+                                          "name": "Length",
+                                          "value": 8,
+                                          "unit": "bytes",
+                                          "offset": 372,
+                                          "length": 2,
+                                          "bitOffset": 7,
+                                          "bitLength": 7
+                                        },
+                                        {
+                                          "name": "Value",
+                                          "value": "cbcccdcecfd0d1d2",
+                                          "offset": 373,
+                                          "length": 9,
+                                          "bitOffset": 6,
+                                          "bitLength": 64
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "name": "Signature",
+                                      "value": "level 1, 8 bytes",
+                                      "offset": 381,
+                                      "length": 10,
+                                      "bitOffset": 6,
+                                      "bitLength": 71,
+                                      "children": [
+                                        {
+                                          "name": "Length",
+                                          "value": 8,
+                                          "unit": "bytes",
+                                          "offset": 381,
+                                          "length": 2,
+                                          "bitOffset": 6,
+                                          "bitLength": 7
+                                        },
+                                        {
+                                          "name": "Value",
+                                          "value": "dbdcdddedfe0e1e2",
+                                          "offset": 382,
+                                          "length": 9,
+                                          "bitOffset": 5,
+                                          "bitLength": 64
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "name": "Signature",
+                                      "value": "level 1, 8 bytes",
+                                      "offset": 390,
+                                      "length": 10,
+                                      "bitOffset": 5,
+                                      "bitLength": 71,
+                                      "children": [
+                                        {
+                                          "name": "Length",
+                                          "value": 8,
+                                          "unit": "bytes",
+                                          "offset": 390,
+                                          "length": 2,
+                                          "bitOffset": 5,
+                                          "bitLength": 7
+                                        },
+                                        {
+                                          "name": "Value",
+                                          "value": "ebecedeeeff0f1f2",
+                                          "offset": 391,
+                                          "length": 9,
+                                          "bitOffset": 4,
+                                          "bitLength": 64
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "name": "Signature",
+                                      "value": "level 1, 8 bytes",
+                                      "offset": 399,
+                                      "length": 10,
+                                      "bitOffset": 4,
+                                      "bitLength": 71,
+                                      "children": [
+                                        {
+                                          "name": "Length",
+                                          "value": 8,
+                                          "unit": "bytes",
+                                          "offset": 399,
+                                          "length": 2,
+                                          "bitOffset": 4,
+                                          "bitLength": 7
+                                        },
+                                        {
+                                          "name": "Value",
+                                          "value": "fbfcfdfeff000102",
+                                          "offset": 400,
+                                          "length": 9,
+                                          "bitOffset": 3,
+                                          "bitLength": 64
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "AUTH_TIME",
+                                  "offset": 408,
+                                  "length": 7,
+                                  "bitOffset": 3,
+                                  "bitLength": 52,
+                                  "children": [
+                                    {
+                                      "name": "Authentication Sequence",
+                                      "value": 0,
+                                      "offset": 408,
+                                      "length": 1,
+                                      "bitOffset": 3,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Entry Type",
+                                      "value": "3 (AUTH_TIME)",
+                                      "offset": 408,
+                                      "length": 1,
+                                      "bitOffset": 4,
+                                      "bitLength": 3
+                                    },
+                                    {
+                                      "name": "Authentication ID",
+                                      "value": 7,
+                                      "offset": 408,
+                                      "length": 2,
+                                      "bitOffset": 7,
+                                      "bitLength": 8
+                                    },
+                                    {
+                                      "name": "Time Type",
+                                      "value": "1 (authTimeShort)",
+                                      "offset": 409,
+                                      "length": 2,
+                                      "bitOffset": 7,
+                                      "bitLength": 7
+                                    },
+                                    {
+                                      "name": "IsOffsetInSamples",
+                                      "value": true,
+                                      "offset": 410,
+                                      "length": 1,
+                                      "bitOffset": 6,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Time Since Long Time",
+                                      "value": 20,
+                                      "unit": "s",
+                                      "offset": 410,
+                                      "length": 3,
+                                      "bitOffset": 7,
+                                      "bitLength": 12
+                                    },
+                                    {
+                                      "name": "Time Offset",
+                                      "value": 480,
+                                      "unit": "samples",
+                                      "offset": 412,
+                                      "length": 3,
+                                      "bitOffset": 3,
+                                      "bitLength": 20
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "END",
+                      "value": "end of the raw data block",
+                      "offset": 415,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 3,
+                      "children": [
+                        {
+                          "name": "Element ID",
+                          "value": "7 (END)",
+                          "offset": 415,
+                          "length": 1,
+                          "bitOffset": 4,
+                          "bitLength": 3
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Byte Alignment",
+                      "value": 1,
+                      "unit": "bits",
+                      "offset": 415,
+                      "length": 1,
+                      "bitOffset": 7,
+                      "bitLength": 1
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Frame",
+              "kind": "Frame",
+              "value": "118 bytes, 1 raw data block",
+              "offset": 416,
+              "length": 118,
+              "children": [
+                {
+                  "name": "Sync Word",
+                  "value": 4095,
+                  "offset": 416,
+                  "length": 2,
+                  "bitOffset": 0,
+                  "bitLength": 12
+                },
+                {
+                  "name": "Version",
+                  "value": "MPEG-4",
+                  "offset": 417,
+                  "length": 1,
+                  "bitOffset": 4,
+                  "bitLength": 1
+                },
+                {
+                  "name": "Layer",
+                  "value": 0,
+                  "offset": 417,
+                  "length": 1,
+                  "bitOffset": 5,
+                  "bitLength": 2
+                },
+                {
+                  "name": "IsProtected",
+                  "value": false,
+                  "offset": 417,
+                  "length": 1,
+                  "bitOffset": 7,
+                  "bitLength": 1
+                },
+                {
+                  "name": "Profile",
+                  "value": "1 (AAC LC)",
+                  "offset": 418,
+                  "length": 1,
+                  "bitOffset": 0,
+                  "bitLength": 2
+                },
+                {
+                  "name": "Sample Rate",
+                  "value": 44100,
+                  "unit": "Hz",
+                  "offset": 418,
+                  "length": 1,
+                  "bitOffset": 2,
+                  "bitLength": 4
+                },
+                {
+                  "name": "IsPrivate",
+                  "value": false,
+                  "offset": 418,
+                  "length": 1,
+                  "bitOffset": 6,
+                  "bitLength": 1
+                },
+                {
+                  "name": "Channel Configuration",
+                  "value": "1 (mono)",
+                  "offset": 418,
+                  "length": 2,
+                  "bitOffset": 7,
+                  "bitLength": 3
+                },
+                {
+                  "name": "IsOriginal",
+                  "value": false,
+                  "offset": 419,
+                  "length": 1,
+                  "bitOffset": 2,
+                  "bitLength": 1
+                },
+                {
+                  "name": "IsHome",
+                  "value": false,
+                  "offset": 419,
+                  "length": 1,
+                  "bitOffset": 3,
+                  "bitLength": 1
+                },
+                {
+                  "name": "Copyright ID Bit",
+                  "value": 0,
+                  "offset": 419,
+                  "length": 1,
+                  "bitOffset": 4,
+                  "bitLength": 1
+                },
+                {
+                  "name": "IsCopyrightIdStart",
+                  "value": false,
+                  "offset": 419,
+                  "length": 1,
+                  "bitOffset": 5,
+                  "bitLength": 1
+                },
+                {
+                  "name": "Frame Length",
+                  "value": 118,
+                  "unit": "bytes",
+                  "offset": 419,
+                  "length": 3,
+                  "bitOffset": 6,
+                  "bitLength": 13
+                },
+                {
+                  "name": "Buffer Fullness",
+                  "value": "0x7FF (variable bitrate)",
+                  "offset": 421,
+                  "length": 2,
+                  "bitOffset": 3,
+                  "bitLength": 11
+                },
+                {
+                  "name": "Raw Data Blocks",
+                  "value": 1,
+                  "offset": 422,
+                  "length": 1,
+                  "bitOffset": 6,
+                  "bitLength": 2
+                },
+                {
+                  "name": "Raw Data Block",
+                  "value": "SCE, FIL",
+                  "offset": 423,
+                  "length": 111,
+                  "children": [
+                    {
+                      "name": "SCE",
+                      "value": "single channel element, tag 0",
+                      "offset": 423,
+                      "length": 84,
+                      "bitOffset": 0,
+                      "bitLength": 669,
+                      "children": [
+                        {
+                          "name": "Element ID",
+                          "value": "0 (SCE)",
+                          "offset": 423,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 3
+                        },
+                        {
+                          "name": "Element Instance Tag",
+                          "value": 0,
+                          "offset": 423,
+                          "length": 1,
+                          "bitOffset": 3,
+                          "bitLength": 4
+                        },
+                        {
+                          "name": "Channel",
+                          "kind": "SideInfo",
+                          "value": "global gain 150",
+                          "offset": 423,
+                          "length": 84,
+                          "bitOffset": 7,
+                          "bitLength": 662,
+                          "children": [
+                            {
+                              "name": "Global Gain",
+                              "value": 150,
+                              "offset": 423,
+                              "length": 2,
+                              "bitOffset": 7,
+                              "bitLength": 8
+                            },
+                            {
+                              "name": "ICS Info",
+                              "kind": "SideInfo",
+                              "value": "only long, sine, max_sfb 20",
+                              "offset": 424,
+                              "length": 3,
+                              "bitOffset": 7,
+                              "bitLength": 11,
+                              "children": [
+                                {
+                                  "name": "ICS Reserved Bit",
+                                  "value": 0,
+                                  "offset": 424,
+                                  "length": 1,
+                                  "bitOffset": 7,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Window Sequence",
+                                  "value": "0 (only long)",
+                                  "offset": 425,
+                                  "length": 1,
+                                  "bitOffset": 0,
+                                  "bitLength": 2
+                                },
+                                {
+                                  "name": "Window Shape",
+                                  "value": "0 (sine)",
+                                  "offset": 425,
+                                  "length": 1,
+                                  "bitOffset": 2,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Max SFB",
+                                  "value": 20,
+                                  "offset": 425,
+                                  "length": 2,
+                                  "bitOffset": 3,
+                                  "bitLength": 6
+                                },
+                                {
+                                  "name": "HasPredictorData",
+                                  "value": false,
+                                  "offset": 426,
+                                  "length": 1,
+                                  "bitOffset": 1,
+                                  "bitLength": 1
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Section Data",
+                              "kind": "SideInfo",
+                              "value": 2,
+                              "unit": "sections",
+                              "offset": 426,
+                              "length": 3,
+                              "bitOffset": 2,
+                              "bitLength": 18,
+                              "children": [
+                                {
+                                  "name": "Section",
+                                  "value": "codebook 11 (unsigned pairs up to 16, which escapes to larger values), bands 0-3",
+                                  "offset": 426,
+                                  "length": 2,
+                                  "bitOffset": 2,
+                                  "bitLength": 9
+                                },
+                                {
+                                  "name": "Section",
+                                  "value": "codebook 3 (unsigned quadruples up to 2), bands 4-19",
+                                  "offset": 427,
+                                  "length": 2,
+                                  "bitOffset": 3,
+                                  "bitLength": 9
+                                }
+                              ]
+                            },
+                            {
+                              "name": "Scale Factor Data",
+                              "kind": "SideInfo",
+                              "value": 86,
+                              "unit": "bits",
+                              "offset": 428,
+                              "length": 12,
+                              "bitOffset": 4,
+                              "bitLength": 86
+                            },
+                            {
+                              "name": "HasPulseData",
+                              "value": false,
+                              "offset": 439,
+                              "length": 1,
+                              "bitOffset": 2,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasTnsData",
+                              "value": false,
+                              "offset": 439,
+                              "length": 1,
+                              "bitOffset": 3,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "HasGainControlData",
+                              "value": false,
+                              "offset": 439,
+                              "length": 1,
+                              "bitOffset": 4,
+                              "bitLength": 1
+                            },
+                            {
+                              "name": "Spectral Data",
+                              "value": 536,
+                              "unit": "bits",
+                              "offset": 439,
+                              "length": 68,
+                              "bitOffset": 5,
+                              "bitLength": 536
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "FIL",
+                      "value": "fill element, EXT_AUTH_DATA, 25 bytes",
+                      "offset": 506,
+                      "length": 28,
+                      "bitOffset": 5,
+                      "bitLength": 215,
+                      "children": [
+                        {
+                          "name": "Element ID",
+                          "value": "6 (FIL)",
+                          "offset": 506,
+                          "length": 1,
+                          "bitOffset": 5,
+                          "bitLength": 3
+                        },
+                        {
+                          "name": "Count",
+                          "value": 15,
+                          "offset": 507,
+                          "length": 1,
+                          "bitOffset": 0,
+                          "bitLength": 4
+                        },
+                        {
+                          "name": "Escape Count",
+                          "value": 11,
+                          "offset": 507,
+                          "length": 2,
+                          "bitOffset": 4,
+                          "bitLength": 8
+                        },
+                        {
+                          "name": "Extension Payload",
+                          "value": "EXT_AUTH_DATA, 25 bytes",
+                          "offset": 508,
+                          "length": 26,
+                          "bitOffset": 4,
+                          "bitLength": 200,
+                          "children": [
+                            {
+                              "name": "Extension Type",
+                              "value": "5 (EXT_AUTH_DATA)",
+                              "offset": 508,
+                              "length": 1,
+                              "bitOffset": 4,
+                              "bitLength": 4
+                            },
+                            {
+                              "name": "Fill Nibble",
+                              "value": 0,
+                              "offset": 509,
+                              "length": 1,
+                              "bitOffset": 0,
+                              "bitLength": 4
+                            },
+                            {
+                              "name": "Authentication Extension",
+                              "value": "2 entries",
+                              "offset": 509,
+                              "length": 25,
+                              "bitOffset": 4,
+                              "bitLength": 189,
+                              "children": [
+                                {
+                                  "name": "Entries",
+                                  "value": 2,
+                                  "offset": 509,
+                                  "length": 1,
+                                  "bitOffset": 4,
+                                  "bitLength": 4
+                                },
+                                {
+                                  "name": "AUTH_SIG",
+                                  "offset": 510,
+                                  "length": 12,
+                                  "bitOffset": 0,
+                                  "bitLength": 93,
+                                  "children": [
+                                    {
+                                      "name": "Authentication Sequence",
+                                      "value": 0,
+                                      "offset": 510,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Entry Type",
+                                      "value": "1 (AUTH_SIG)",
+                                      "offset": 510,
+                                      "length": 1,
+                                      "bitOffset": 1,
+                                      "bitLength": 3
+                                    },
+                                    {
+                                      "name": "Authentication ID",
+                                      "value": 7,
+                                      "offset": 510,
+                                      "length": 2,
+                                      "bitOffset": 4,
+                                      "bitLength": 8
+                                    },
+                                    {
+                                      "name": "IsPartial",
+                                      "value": true,
+                                      "offset": 511,
+                                      "length": 1,
+                                      "bitOffset": 4,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Adaptive Bitrate",
+                                      "value": "0 (none)",
+                                      "offset": 511,
+                                      "length": 1,
+                                      "bitOffset": 5,
+                                      "bitLength": 2
+                                    },
+                                    {
+                                      "name": "Signature",
+                                      "value": "level 0, 4 bytes",
+                                      "offset": 511,
+                                      "length": 6,
+                                      "bitOffset": 7,
+                                      "bitLength": 39,
+                                      "children": [
+                                        {
+                                          "name": "IsSegmentStart",
+                                          "value": true,
+                                          "offset": 511,
+                                          "length": 1,
+                                          "bitOffset": 7,
+                                          "bitLength": 1
+                                        },
+                                        {
+                                          "name": "IsSegmentStop",
+                                          "value": false,
+                                          "offset": 512,
+                                          "length": 1,
+                                          "bitOffset": 0,
+                                          "bitLength": 1
+                                        },
+                                        {
+                                          "name": "Length",
+                                          "value": 4,
+                                          "unit": "bytes",
+                                          "offset": 512,
+                                          "length": 1,
+                                          "bitOffset": 1,
+                                          "bitLength": 5
+                                        },
+                                        {
+                                          "name": "Value",
+                                          "value": "abacadae",
+                                          "offset": 512,
+                                          "length": 5,
+                                          "bitOffset": 6,
+                                          "bitLength": 32
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "name": "Signature",
+                                      "value": "level 1, 4 bytes",
+                                      "offset": 516,
+                                      "length": 6,
+                                      "bitOffset": 6,
+                                      "bitLength": 39,
+                                      "children": [
+                                        {
+                                          "name": "IsSegmentStart",
+                                          "value": false,
+                                          "offset": 516,
+                                          "length": 1,
+                                          "bitOffset": 6,
+                                          "bitLength": 1
+                                        },
+                                        {
+                                          "name": "IsSegmentStop",
+                                          "value": true,
+                                          "offset": 516,
+                                          "length": 1,
+                                          "bitOffset": 7,
+                                          "bitLength": 1
+                                        },
+                                        {
+                                          "name": "Length",
+                                          "value": 4,
+                                          "unit": "bytes",
+                                          "offset": 517,
+                                          "length": 1,
+                                          "bitOffset": 0,
+                                          "bitLength": 5
+                                        },
+                                        {
+                                          "name": "Value",
+                                          "value": "bbbcbdbe",
+                                          "offset": 517,
+                                          "length": 5,
+                                          "bitOffset": 5,
+                                          "bitLength": 32
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "AUTH_TIME",
+                                  "offset": 521,
+                                  "length": 13,
+                                  "bitOffset": 5,
+                                  "bitLength": 92,
+                                  "children": [
+                                    {
+                                      "name": "Authentication Sequence",
+                                      "value": 0,
+                                      "offset": 521,
+                                      "length": 1,
+                                      "bitOffset": 5,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "Entry Type",
+                                      "value": "3 (AUTH_TIME)",
+                                      "offset": 521,
+                                      "length": 2,
+                                      "bitOffset": 6,
+                                      "bitLength": 3
+                                    },
+                                    {
+                                      "name": "Authentication ID",
+                                      "value": 7,
+                                      "offset": 522,
+                                      "length": 2,
+                                      "bitOffset": 1,
+                                      "bitLength": 8
+                                    },
+                                    {
+                                      "name": "Time Type",
+                                      "value": "2 (authTimeTAI)",
+                                      "offset": 523,
+                                      "length": 1,
+                                      "bitOffset": 1,
+                                      "bitLength": 7
+                                    },
+                                    {
+                                      "name": "IsOffsetInSamples",
+                                      "value": false,
+                                      "offset": 524,
+                                      "length": 1,
+                                      "bitOffset": 0,
+                                      "bitLength": 1
+                                    },
+                                    {
+                                      "name": "TAI Timestamp",
+                                      "value": 81985529216486895,
+                                      "offset": 524,
+                                      "length": 9,
+                                      "bitOffset": 1,
+                                      "bitLength": 64
+                                    },
+                                    {
+                                      "name": "Status Bits",
+                                      "value": 128,
+                                      "offset": 532,
+                                      "length": 2,
+                                      "bitOffset": 1,
+                                      "bitLength": 8
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "END",
+                      "value": "end of the raw data block",
+                      "offset": 533,
+                      "length": 1,
+                      "bitOffset": 4,
+                      "bitLength": 3,
+                      "children": [
+                        {
+                          "name": "Element ID",
+                          "value": "7 (END)",
+                          "offset": 533,
+                          "length": 1,
+                          "bitOffset": 4,
+                          "bitLength": 3
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Byte Alignment",
+                      "value": 1,
+                      "unit": "bits",
+                      "offset": 533,
+                      "length": 1,
+                      "bitOffset": 7,
+                      "bitLength": 1
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "streams": [
+      {
+        "nodes": [
+          [
+            0
+          ]
+        ],
+        "codec": "AAC LC",
+        "codingClass": "lossy",
+        "sampleRate": 44100,
+        "channels": 1,
+        "channelMode": "Mono",
+        "channelLayout": [
+          "front center"
+        ],
+        "channelLayoutName": "mono",
+        "samples": 4096,
+        "duration": 0.09287981859410431,
+        "averageBitrate": 45.994921875,
+        "isVbr": true,
+        "series": [
+          {
+            "name": "Bitrate",
+            "unit": "kbps",
+            "axis": "frameOffset",
+            "concept": "bitDistribution",
+            "quantity": "Bitrate",
+            "x": [
+              0,
+              157,
+              259,
+              416
+            ],
+            "values": [
+              54.09140625,
+              35.1421875,
+              54.09140625,
+              40.6546875
+            ]
+          },
+          {
+            "name": "Bitrate Over Time",
+            "unit": "kbps",
+            "axis": "seconds",
+            "concept": "bitDistribution",
+            "quantity": "Bitrate",
+            "x": [
+              0
+            ],
+            "values": [
+              46
+            ]
+          },
+          {
+            "name": "Coded Bandwidth",
+            "unit": "Hz",
+            "axis": "frameOffset",
+            "concept": "codedBandwidth",
+            "quantity": "Coded Bandwidth",
+            "x": [
+              0,
+              157,
+              259,
+              416
+            ],
+            "values": [
+              2842,
+              2842,
+              2842,
+              2842
+            ]
+          },
+          {
+            "name": "Coded Bandwidth Over Time",
+            "unit": "Hz",
+            "axis": "seconds",
+            "concept": "codedBandwidth",
+            "quantity": "Coded Bandwidth",
+            "x": [
+              0
+            ],
+            "values": [
+              2842
+            ]
+          },
+          {
+            "name": "Last Non-Zero Coefficient",
+            "unit": "Hz",
+            "axis": "frameOffset",
+            "concept": "codedBandwidth",
+            "quantity": "Last Non-Zero Coefficient",
+            "x": [
+              0,
+              157,
+              259,
+              416
+            ],
+            "values": [
+              2842,
+              2842,
+              2842,
+              2842
+            ]
+          },
+          {
+            "name": "Last Non-Zero Coefficient Over Time",
+            "unit": "Hz",
+            "axis": "seconds",
+            "concept": "codedBandwidth",
+            "quantity": "Last Non-Zero Coefficient",
+            "x": [
+              0
+            ],
+            "values": [
+              2842
+            ]
+          },
+          {
+            "name": "Escape-Coded Coefficients",
+            "unit": "%",
+            "axis": "frameOffset",
+            "quantity": "Escape-Coded Coefficients",
+            "x": [
+              0,
+              157,
+              259,
+              416
+            ],
+            "values": [
+              4.6,
+              4.6,
+              4.6,
+              4.6
+            ]
+          }
+        ],
+        "categorySeries": [
+          {
+            "name": "Block Usage",
+            "concept": "blockSwitching",
+            "valueLabel": "channel stream",
+            "categories": [
+              {
+                "name": "Only Long",
+                "count": 4
+              },
+              {
+                "name": "Long Start",
+                "count": 0
+              },
+              {
+                "name": "Eight Short",
+                "count": 0
+              },
+              {
+                "name": "Long Stop",
+                "count": 0
+              }
+            ],
+            "total": 4,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                1,
+                4
+              ]
+            ],
+            "runs": [
+              [
+                0,
+                4
+              ]
+            ],
+            "seconds": [
+              0
+            ]
+          },
+          {
+            "name": "Block Sizes",
+            "concept": "blockSwitching",
+            "valueLabel": "channel stream",
+            "categories": [
+              {
+                "name": "Long, start and stop",
+                "count": 4
+              },
+              {
+                "name": "Short",
+                "count": 0
+              }
+            ],
+            "total": 4,
+            "xSeries": "Bitrate",
+            "groupOf": "Block Usage",
+            "map": [
+              0,
+              0,
+              1,
+              0
+            ],
+            "seconds": [
+              0
+            ]
+          },
+          {
+            "name": "Window Shapes",
+            "valueLabel": "channel stream",
+            "categories": [
+              {
+                "name": "Sine",
+                "count": 4
+              },
+              {
+                "name": "KBD",
+                "count": 0
+              }
+            ],
+            "total": 4,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                1,
+                4
+              ]
+            ],
+            "runs": [
+              [
+                0,
+                4
+              ]
+            ],
+            "seconds": [
+              0
+            ]
+          },
+          {
+            "name": "TNS",
+            "valueLabel": "channel stream",
+            "categories": [
+              {
+                "name": "With TNS",
+                "count": 0
+              },
+              {
+                "name": "Without TNS",
+                "count": 4
+              }
+            ],
+            "total": 4,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                1,
+                4
+              ]
+            ],
+            "runs": [
+              [
+                1,
+                4
+              ]
+            ],
+            "seconds": [
+              0
+            ]
+          },
+          {
+            "name": "Pulse Data",
+            "valueLabel": "channel stream",
+            "categories": [
+              {
+                "name": "With pulse data",
+                "count": 0
+              },
+              {
+                "name": "Without pulse data",
+                "count": 4
+              }
+            ],
+            "total": 4,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                1,
+                4
+              ]
+            ],
+            "runs": [
+              [
+                1,
+                4
+              ]
+            ],
+            "seconds": [
+              0
+            ]
+          },
+          {
+            "name": "Noise Substitution",
+            "valueLabel": "channel stream",
+            "categories": [
+              {
+                "name": "With noise substitution",
+                "count": 0
+              },
+              {
+                "name": "Without noise substitution",
+                "count": 4
+              }
+            ],
+            "total": 4,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                1,
+                4
+              ]
+            ],
+            "runs": [
+              [
+                1,
+                4
+              ]
+            ],
+            "seconds": [
+              0
+            ]
+          }
+        ]
+      }
+    ],
+    "findings": []
+  }
+]

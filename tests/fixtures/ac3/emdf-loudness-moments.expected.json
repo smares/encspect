@@ -1,0 +1,253 @@
+{
+ "description": "Nine access units of independent substream 0 (2/0) and a dependent substream with the rear surround pair, whose EMDF containers state the short-term and momentary loudness, the true peak and a portable device gain of the moment: changing values, a unit with none, one whose independent frame fails its CRC, two loudness payloads in one frame, a payload without these values, and values in a dependent frame.",
+ "length": 10800,
+ "format": "AC-3",
+ "frames": [
+  [
+   0,
+   600
+  ],
+  [
+   600,
+   600
+  ],
+  [
+   1200,
+   600
+  ],
+  [
+   1800,
+   600
+  ],
+  [
+   2400,
+   600
+  ],
+  [
+   3000,
+   600
+  ],
+  [
+   3600,
+   600
+  ],
+  [
+   4200,
+   600
+  ],
+  [
+   4800,
+   600
+  ],
+  [
+   5400,
+   600
+  ],
+  [
+   6000,
+   600
+  ],
+  [
+   6600,
+   600
+  ],
+  [
+   7200,
+   600
+  ],
+  [
+   7800,
+   600
+  ],
+  [
+   8400,
+   600
+  ],
+  [
+   9000,
+   600
+  ],
+  [
+   9600,
+   600
+  ],
+  [
+   10200,
+   600
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "E-AC-3",
+   "sample_rate": 48000,
+   "channels": 4,
+   "channel_mode": "2/0",
+   "channel_layout": [
+    "front left",
+    "front right",
+    "back left",
+    "back right"
+   ],
+   "samples": 13824,
+   "is_vbr": false
+  }
+ ],
+ "fields": {},
+ "findings": [
+  [
+   "ac-3.crc-mismatch",
+   "fails in 1 frame"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": false,
+  "decode": false,
+  "skip": {
+   "ffprobe": "ffmpeg reads substream 0 only.",
+   "decode": "ffmpeg decodes substream 0 only, and one frame fails its CRC."
+  }
+ },
+ "block_ends": {
+  "0": [
+   232,
+   236,
+   240,
+   244,
+   248,
+   252
+  ],
+  "600": [
+   246,
+   249,
+   252,
+   255,
+   258,
+   261
+  ],
+  "1200": [
+   232,
+   236,
+   240,
+   244,
+   248,
+   252
+  ],
+  "1800": [
+   246,
+   249,
+   252,
+   255,
+   258,
+   261
+  ],
+  "2400": [
+   232,
+   236,
+   240,
+   244,
+   248,
+   252
+  ],
+  "3000": [
+   246,
+   249,
+   252,
+   255,
+   258,
+   261
+  ],
+  "4200": [
+   246,
+   249,
+   252,
+   255,
+   258,
+   261
+  ],
+  "4800": [
+   232,
+   236,
+   240,
+   244,
+   248,
+   252
+  ],
+  "5400": [
+   246,
+   249,
+   252,
+   255,
+   258,
+   261
+  ],
+  "6000": [
+   232,
+   236,
+   240,
+   244,
+   248,
+   252
+  ],
+  "6600": [
+   246,
+   249,
+   252,
+   255,
+   258,
+   261
+  ],
+  "7200": [
+   232,
+   236,
+   240,
+   244,
+   248,
+   252
+  ],
+  "7800": [
+   246,
+   249,
+   252,
+   255,
+   258,
+   261
+  ],
+  "8400": [
+   232,
+   236,
+   240,
+   244,
+   248,
+   252
+  ],
+  "9000": [
+   246,
+   249,
+   252,
+   255,
+   258,
+   261
+  ],
+  "9600": [
+   232,
+   236,
+   240,
+   244,
+   248,
+   252
+  ],
+  "10200": [
+   246,
+   249,
+   252,
+   255,
+   258,
+   261
+  ]
+ },
+ "statedLevels": [
+  "- DialogueLevel -24.00 dBFS; E-AC-3 dialnorm",
+  "- IntegratedLoudness -24.00 LUFS; E-AC-3 loudrelgat"
+ ]
+}

@@ -1338,7 +1338,7 @@ internal sealed partial class BlockReader
         _ => UsacExtensionName(128),
     };
 
-    // The payload of an extension element: read by length (its bytes are shown) except the audio pre-roll element, whose structure is walked, and the DRC element, whose uniDrcGain() is read.
+    // The payload of an extension element: read by length (its bytes are shown) except the audio pre-roll element, whose structure is walked, and the DRC and media authenticity elements, whose uniDrcGain() and authExtension() are read.
     private void UsacExtensionPayload(ref AacBits bits, Node? n, UsacElementLayout layout, int length)
     {
         int start = bits.Original;
@@ -1350,6 +1350,11 @@ internal sealed partial class BlockReader
         else if (layout.ExtensionType == 4 && !layout.Fragmented && layout.Drc is { IsComplete: true, GainCoefficients: { } coefficients })
         {
             shown = UsacUniDrcGain(ref bits, n, coefficients, layout.Drc, start, length);
+        }
+
+        else if (layout.ExtensionType == 15 && !layout.Fragmented && length > 0)
+        {
+            shown = UsacAuthExtension(ref bits, n, start, length);
         }
 
         bits.MoveTo(start + (length * 8));
