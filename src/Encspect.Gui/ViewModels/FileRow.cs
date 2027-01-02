@@ -118,11 +118,16 @@ public sealed class FileRow : ObservableObject
 
     public string? Tags => _summary is { Summary.Tags.Count: > 0 } summary ? string.Join(", ", summary.Summary.Tags) : null;
 
-    public int? Errors => _summary?.Summary.Errors;
+    public int? Errors => _summary?.Summary.TotalErrors;
 
-    public int? Warnings => _summary?.Summary.Warnings;
+    public int? Warnings => _summary?.Summary.TotalWarnings;
 
-    public int? Infos => _summary?.Summary.Infos;
+    public int? Infos => _summary?.Summary.TotalInfos;
+
+    public bool IsDecoding { get; private set; }
+
+    // What the Verified column says in place of a verdict while the file is decoded ("…"), or why Decode Again gave none.
+    public (string Text, string? Reason)? DecodeNote { get; private set; }
 
     // Zero shows as nothing, so the counts that matter stand out.
     public string? ErrorsText => Errors is > 0 and var count ? Counts.Number(count) : null;
@@ -161,7 +166,29 @@ public sealed class FileRow : ObservableObject
 
         _summary = summary;
         IsCached = isCached;
+        IsDecoding = false;
+        DecodeNote = null;
         State = FileState.Analyzed;
+        Refresh();
+    }
+
+    public void ShowDecoding()
+    {
+        IsDecoding = true;
+        DecodeNote = ("…", "Decoding the audio.");
+        Refresh();
+    }
+
+    // Why Decode Again gave no figures. Those of an earlier decoding go with it: the file is not, or may not be, what they were made of.
+    public void ShowDecodeFailure(string text, string? reason)
+    {
+        if (_summary is { Summary.Decoded: not null } summary)
+        {
+            _summary = summary with { Summary = summary.Summary with { Decoded = null } };
+        }
+
+        IsDecoding = false;
+        DecodeNote = (text, reason);
         Refresh();
     }
 

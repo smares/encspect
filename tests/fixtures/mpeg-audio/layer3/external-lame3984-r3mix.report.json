@@ -264,6 +264,21 @@
                   ]
                 },
                 {
+                  "name": "Emphasis",
+                  "value": 1,
+                  "unit": "values",
+                  "offset": 417,
+                  "length": 31248,
+                  "children": [
+                    {
+                      "name": "None",
+                      "value": "78 frames (100.0%)",
+                      "offset": 417,
+                      "length": 31248
+                    }
+                  ]
+                },
+                {
                   "name": "Stereo Coding",
                   "value": 78,
                   "unit": "frames",
@@ -49033,6 +49048,41 @@
             "runs": [
               [
                 1,
+                78
+              ]
+            ],
+            "seconds": [
+              0,
+              39,
+              77
+            ]
+          },
+          {
+            "name": "Emphasis",
+            "valueLabel": "frame",
+            "categories": [
+              {
+                "name": "None",
+                "count": 78
+              },
+              {
+                "name": "50/15 µs",
+                "count": 0
+              },
+              {
+                "name": "Reserved",
+                "count": 0
+              },
+              {
+                "name": "CCITT J.17",
+                "count": 0
+              }
+            ],
+            "total": 78,
+            "xSeries": "Bitrate",
+            "runs": [
+              [
+                0,
                 78
               ]
             ],

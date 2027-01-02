@@ -118,6 +118,39 @@
                   ]
                 },
                 {
+                  "name": "Emphasis",
+                  "value": 4,
+                  "unit": "values",
+                  "offset": 0,
+                  "length": 5012,
+                  "children": [
+                    {
+                      "name": "None",
+                      "value": "15 frames (31.2%)",
+                      "offset": 0,
+                      "length": 5012
+                    },
+                    {
+                      "name": "50/15 µs",
+                      "value": "13 frames (27.1%)",
+                      "offset": 0,
+                      "length": 5012
+                    },
+                    {
+                      "name": "Reserved",
+                      "value": "10 frames (20.8%)",
+                      "offset": 0,
+                      "length": 5012
+                    },
+                    {
+                      "name": "CCITT J.17",
+                      "value": "10 frames (20.8%)",
+                      "offset": 0,
+                      "length": 5012
+                    }
+                  ]
+                },
+                {
                   "name": "Stereo Coding",
                   "value": 48,
                   "unit": "frames",
@@ -34612,6 +34645,75 @@
               [
                 3,
                 48
+              ]
+            ],
+            "seconds": [
+              0
+            ]
+          },
+          {
+            "name": "Emphasis",
+            "valueLabel": "frame",
+            "categories": [
+              {
+                "name": "None",
+                "count": 15
+              },
+              {
+                "name": "50/15 µs",
+                "count": 13
+              },
+              {
+                "name": "Reserved",
+                "count": 10
+              },
+              {
+                "name": "CCITT J.17",
+                "count": 10
+              }
+            ],
+            "total": 48,
+            "xSeries": "Bitrate",
+            "runs": [
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                5
+              ],
+              [
+                3,
+                5
+              ],
+              [
+                2,
+                5
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                5
+              ],
+              [
+                3,
+                5
+              ],
+              [
+                2,
+                5
+              ],
+              [
+                0,
+                5
+              ],
+              [
+                1,
+                3
               ]
             ],
             "seconds": [

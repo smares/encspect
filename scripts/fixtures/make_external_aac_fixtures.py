@@ -238,10 +238,10 @@ FIXTURES = [
     ("faac-2.1-he-24k-adts", ".aac", ["{faac 2.1}", "--object-type", "he-aac-v1", "-b", "24", "-o", "{out}", "{in}"],
      [stream("HE-AAC", 44100, 2, "Stereo", 2048, True, ("FAAC", "Medium"), "LC")], {STATS + "/SBR": "34 access units (100.0%)",
       STATS + "/SBR/SBR Headers": "5 headers"},
-     [["aac.implicit-sbr", "34 of 34 raw data blocks hold SBR data"]], {"skip": {"faad": FAAD_ADTS_RATE}}),
+     [["aac.implicit-sbr", "34 of 34 raw data blocks hold SBR data"], ["aac.noise-substitution-in-one-channel", "in only one channel"]], {"skip": {"faad": FAAD_ADTS_RATE}}),
     ("faac-2.0-he-24k", ".m4a", ["{faac 2.0}", "--object-type", "he-aac-v1", "-b", "24", "-o", "{out}", "{in}"],
      [stream("HE-AAC", 44100, 2, "Stereo", 2048, True, (FAAC_2_0, "Medium"), "HE-AAC", writer=(FAAC_2_0, "Low"))], {ASC + "/Sync Extension": "SBR present"},
-     [MOOV_AFTER, ["mp4.duration-mismatch", "mdhd box of track 1"]], {"faad": {"label": "HE AAC", "channels": 2, "rate": 44100}}),
+     [MOOV_AFTER, ["mp4.duration-mismatch", "mdhd box of track 1"], ["aac.noise-substitution-in-one-channel", "in only one channel"]], {"faad": {"label": "HE AAC", "channels": 2, "rate": 44100}}),
     # 2.2 writes the SBR data of each channel element after it, so a 5.1 stream is named; 2.0 and 2.1 write one payload after the whole
     # frame, typed as a channel pair element, which a 5.1 stream does not have (aac.sbr-without-channel-element), and so do not.
     ("faac-2.2-he-51-adts", ".aac", ["{faac 2.2}", "--object-type", "he-aac-v1", "-b", "16", "-o", "{out}", "{six}"],
@@ -249,7 +249,7 @@ FIXTURES = [
      [["aac.implicit-sbr", "35 of 35 raw data blocks hold SBR data"], ["aac.lfe-restrictions", "35 raw data blocks hold an LFE channel stream"]], {"skip": {"faad": FAAD_ADTS_RATE}}),
     ("faac-2.1-he-51-adts", ".aac", ["{faac 2.1}", "--object-type", "he-aac-v1", "-b", "16", "-o", "{out}", "{six}"],
      [stream("HE-AAC", 44100, 6, "5.1", 2048, True, None, "LC")], {STATS + "/SBR": "34 access units (100.0%)"},
-     [["aac.implicit-sbr", "34 of 34 raw data blocks hold SBR data"], ["aac.lfe-restrictions", "34 raw data blocks hold an LFE channel stream"], ["aac.sbr-without-channel-element", "SBR data"]], {"skip": {"faad": FAAD_ADTS_RATE, "faad_trace": "faad2 does not read the stream: its SBR payload follows no channel element (aac.sbr-without-channel-element), and its trace holds one raw data block."}}),
+     [["aac.implicit-sbr", "34 of 34 raw data blocks hold SBR data"], ["aac.lfe-restrictions", "34 raw data blocks hold an LFE channel stream"], ["aac.sbr-without-channel-element", "SBR data"], ["aac.noise-substitution-in-one-channel", "in only one channel"]], {"skip": {"faad": FAAD_ADTS_RATE, "faad_trace": "faad2 does not read the stream: its SBR payload follows no channel element (aac.sbr-without-channel-element), and its trace holds one raw data block."}}),
     # FAAC 3.0 (faac_tool.py): KBD long windows, rate or mode, gapless data and the encoder tag in every M4A; its HE-AAC v2 encoder only in the "3.0-ps" build.
     ("faac-3.0", ".m4a", ["{faac 3.0}", "-o", "{out}", "{in}"],
      [stream("AAC LC", 44100, 2, "Stereo", 1024, True, None, "LC", writer=(FAAC_3_0 + ", ABR 128kbps, 44100Hz, cutoff 19293Hz, LC", "Low"))],

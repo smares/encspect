@@ -34,6 +34,11 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     private readonly Analyzer _analyzer;
     private readonly Action<Action> _post;
     private readonly SummaryCache? _cache;
+    private readonly DecodedCache? _decodedCache;
+
+    // The files Decode Again decodes at the same time, each on one thread.
+    private readonly SemaphoreSlim _decodeSlots;
+    private CancellationTokenSource _decodes = new();
     private Run? _run;
     private FileSource? _source;
     private FolderItem? _selectedFolder;
@@ -50,14 +55,16 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     private string? _exportNote;
     private string? _error;
 
-    public MainViewModel(Analyzer analyzer, Action<Action>? post = null, int? parallelism = null, IReadOnlyList<FolderItem>? roots = null, SummaryCache? cache = null)
+    public MainViewModel(Analyzer analyzer, Action<Action>? post = null, int? parallelism = null, IReadOnlyList<FolderItem>? roots = null, SummaryCache? cache = null, DecodedCache? decodedCache = null)
     {
         ArgumentNullException.ThrowIfNull(analyzer);
 
         _analyzer = analyzer;
         _post = post ?? UiThread.Post;
         _cache = cache;
+        _decodedCache = decodedCache;
         Parallelism = parallelism ?? Math.Clamp(Environment.ProcessorCount / 2, 1, 4);
+        _decodeSlots = new SemaphoreSlim(Parallelism);
         RowsView = new FileListView(Rows, row => !_showOnlyAudio || !row.HasNoAudio);
         Folders = roots ?? FolderRoots.Create(_post);
     }
@@ -76,6 +83,8 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     public FileSource? Source => _source;
 
     public SummaryCache? Cache => _cache;
+
+    public DecodedCache? DecodedCache => _decodedCache;
 
     public string Title => _source?.Title ?? string.Empty;
 
@@ -308,11 +317,13 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         }
     }
 
-    // Empties the cache and analyzes the source again from scratch.
+    // Empties the caches and analyzes the source again from scratch.
     public void ClearCache()
     {
         _run?.Cancellation.Cancel();
+        CancelDecodes();
         _cache?.Clear();
+        _decodedCache?.Clear();
         Refresh();
     }
 
@@ -354,6 +365,125 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     {
         _run?.Cancellation.Cancel();
         _run = null;
+        CancelDecodes();
+    }
+
+    public static bool CanDecode(FileRow row)
+    {
+        ArgumentNullException.ThrowIfNull(row);
+        return row is { State: FileState.Analyzed, FolderError: null, IsDecoding: false };
+    }
+
+    // Decodes the file of a row now and measures it, whether or not its figures are cached. The file is analyzed again first, so the row shows it
+    // as it is now; a file that changes while it is read gets no figures.
+    public Task DecodeAgainAsync(FileRow row)
+    {
+        ArgumentNullException.ThrowIfNull(row);
+        if (!CanDecode(row))
+        {
+            return Task.CompletedTask;
+        }
+
+        string path = row.Path;
+        row.ShowDecoding();
+        CancellationToken token = _decodes.Token;
+        return Task.Run(
+            async () =>
+            {
+                await _decodeSlots.WaitAsync(token).ConfigureAwait(false);
+                try
+                {
+                    DecodeResult result = Decode(path, token);
+                    _post(() => Show(path, result, token));
+                }
+                finally
+                {
+                    _decodeSlots.Release();
+                }
+            },
+            token);
+    }
+
+    private void CancelDecodes()
+    {
+        _decodes.Cancel();
+        _decodes = new CancellationTokenSource();
+    }
+
+    // The summary with the decoded figures, or else what the row says instead of them, with the reason.
+    private sealed record DecodeResult(FileSummary? Summary, string? Failure = null, string? Reason = null)
+    {
+        // Puts the figures into their cache; null where there are none or no cache.
+        public Action? Keep { get; init; }
+    }
+
+    private DecodeResult Decode(string path, CancellationToken token)
+    {
+        FileFingerprint? before = FileFingerprint.Read(path);
+        DateTime started = DateTime.UtcNow;
+        FileSummary structure = FileSummary.From(AnalyzeFile(path, new AnalysisOptions { CancellationToken = token }));
+        if (structure.Problem is { } problem)
+        {
+            return new DecodeResult(null, "Not read", problem);
+        }
+
+        // The companion files as they are when the decoding starts, which a change during it is told by, as for the file itself.
+        FileFingerprint?[] companions = [.. structure.CompanionPaths.Select(FileFingerprint.Read)];
+        Core.Report report = AnalyzeFile(path, new AnalysisOptions { CancellationToken = token, Decoding = new DecodeOptions { Measure = new MeasureOptions() } });
+        FileSummary decoding = FileSummary.From(report);
+        if (decoding.Problem is { } failure)
+        {
+            return new DecodeResult(null, "Not read", failure);
+        }
+
+        if (before is null || FileFingerprint.Read(path) is not { } after || !before.Matches(after)
+            || !structure.CompanionPaths.Select(FileFingerprint.Read).Zip(companions).All(p => p.First is { } now ? p.Second is { } then && then.Matches(now) : p.Second is null))
+        {
+            return new DecodeResult(null, "Changed while it was read");
+        }
+
+        ReportSummary with = ReportSummary.From(report);
+        DecodedSummary decoded = DecodedSummary.From(report) with
+        {
+            AddedErrors = Math.Max(0, with.Errors - structure.Summary.Errors),
+            AddedWarnings = Math.Max(0, with.Warnings - structure.Summary.Warnings),
+            AddedInfos = Math.Max(0, with.Infos - structure.Summary.Infos),
+            DecodedAt = DateTime.UtcNow,
+            DecodedBy = ReportJsonWriter.ToolVersion,
+        };
+        _cache?.Put(path, before, structure, started);
+        FileSummary dated = Dated(structure, new DateTime(before.LastWriteTicks, DateTimeKind.Utc));
+        return new DecodeResult(dated with { Summary = dated.Summary with { Decoded = decoded } })
+        {
+            // The companions are read here; the entry is put in on the UI thread, so none is written after Clear Summary Cache, which cancels there.
+            Keep = _decodedCache?.Prepare(path, before, decoded, decoding.CompanionPaths, decoding.CompanionLengths),
+        };
+    }
+
+    // On the UI thread: gives the result to the row that lists the file now, which a refresh since may have replaced.
+    private void Show(string path, DecodeResult result, CancellationToken token)
+    {
+        if (token.IsCancellationRequested)
+        {
+            return;
+        }
+
+        result.Keep?.Invoke();
+        if (Rows.FirstOrDefault(r => r.Path == path) is not { } row)
+        {
+            return;
+        }
+
+        if (result.Summary is { } summary)
+        {
+            row.Apply(summary);
+        }
+        else
+        {
+            row.ShowDecodeFailure(result.Failure!, result.Reason);
+        }
+
+        SortAgain();
     }
 
     private void OpenSource(FileSource source)
@@ -555,12 +685,12 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     private void Look(Run run, FileRow row, ChannelWriter<(FileRow, FileFingerprint?)> analyses)
     {
         FileFingerprint? fingerprint = null;
-        if (_cache is not null && row.FolderError is null)
+        if ((_cache is not null || _decodedCache is not null) && row.FolderError is null)
         {
             fingerprint = FileFingerprint.Read(row.Path);
-            if (fingerprint is not null && _cache.TryGet(row.Path, fingerprint) is { } summary)
+            if (fingerprint is not null && _cache?.TryGet(row.Path, fingerprint) is { } summary)
             {
-                Apply(run, row, Dated(summary, new DateTime(fingerprint.LastWriteTicks, DateTimeKind.Utc)), isCached: true);
+                Apply(run, row, WithDecoded(Dated(summary, new DateTime(fingerprint.LastWriteTicks, DateTimeKind.Utc)), row.Path, fingerprint), isCached: true);
                 return;
             }
         }
@@ -571,6 +701,9 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     private void Analyze(Run run, FileRow row, FileFingerprint? fingerprint, CancellationToken token)
     {
         DateTime started = DateTime.UtcNow;
+
+        // Cached figures are asked for by the file as this analysis read it, which may be long after it was looked up.
+        FileFingerprint? read = _decodedCache is not null && row.FolderError is null ? FileFingerprint.Read(row.Path) : null;
         Core.Report report;
         if (row.FolderError is { } folderError)
         {
@@ -578,21 +711,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         }
         else
         {
-            try
-            {
-                report = _analyzer.AnalyzeFile(row.Path, new AnalysisOptions { CancellationToken = token });
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-            {
-                report = FileReports.Unreadable(row.Path, ex.Message);
-            }
-            catch (Exception ex) when (ex is not OperationCanceledException)
-            {
-                // The host turns a parser's failure into a finding, so this is the host's or the
-                // system's (out of memory): the row says so and the run goes on.
-                ErrorLog.Write($"analyzing {row.Path}", ex);
-                report = FileReports.Unreadable(row.Path, "The analysis failed: " + ex.Message);
-            }
+            report = AnalyzeFile(row.Path, new AnalysisOptions { CancellationToken = token });
         }
 
         FileSummary summary = FileSummary.From(report);
@@ -606,8 +725,39 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         DateTime? modified = summary.Problem is not null ? null
             : fingerprint is not null ? new DateTime(fingerprint.LastWriteTicks, DateTimeKind.Utc)
             : LastWriteTime(row.Path);
-        Apply(run, row, Dated(summary, modified), isCached: false);
+        if (read is not null && !(FileFingerprint.Read(row.Path) is { } after && read.Matches(after)))
+        {
+            read = null;
+        }
+
+        Apply(run, row, WithDecoded(Dated(summary, modified), row.Path, read), isCached: false);
     }
+
+    // An unreadable file, or a failure of the host or the system, is a report too, which says so.
+    private Core.Report AnalyzeFile(string path, AnalysisOptions options)
+    {
+        try
+        {
+            return _analyzer.AnalyzeFile(path, options);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return FileReports.Unreadable(path, ex.Message);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            // The host turns a parser's failure into a finding, so this is the host's or the
+            // system's (out of memory): the row says so and the run goes on.
+            ErrorLog.Write($"analyzing {path}", ex);
+            return FileReports.Unreadable(path, "The analysis failed: " + ex.Message);
+        }
+    }
+
+    // The summary with the figures a decoding of the file as it is now gave, where they are cached.
+    private FileSummary WithDecoded(FileSummary summary, string path, FileFingerprint? fingerprint) =>
+        fingerprint is not null && _decodedCache?.TryGet(path, fingerprint) is { } decoded
+            ? summary with { Summary = summary.Summary with { Decoded = decoded } }
+            : summary;
 
     // The summary with the time the file was last written, which a report does not hold and the cache does not store: it is the fingerprint's.
     private static FileSummary Dated(FileSummary summary, DateTime? modified) => summary with { Summary = summary.Summary with { LastModified = modified } };
