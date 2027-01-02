@@ -71,7 +71,7 @@ What the columns show:
   - **Selection and detail windows:** a hidden row is never selected again by Refresh. A detail window on a row that became hidden keeps its Previous and Next, which go to the rows the list shows before and after the place the list's sort would give the hidden row.
 - **Analysis:**
   - Files are analyzed in the background, a few at a time, and rows fill in as they are done. A list sorted by a column sorts again as they do, keeping the selected row.
-  - Stop cancels, and choosing another folder cancels the run before it.
+  - Stop cancels, and choosing another folder cancels the run before it. Stop and View, Stop Analysis also stop a run of decoding ([Decoded figures](#decoded-figures)).
   - "Include Subfolders" walks the whole tree as the CLI does. In the View menu, Include Subfolders and Show Only Audio are check items: each shows a checkmark while its setting is on and is bound to the same setting as the checkbox above the list, so a change in either shows in the other; Include Subfolders is dimmed while nothing is open.
   - Rows keep a file's summary, not its report.
 
@@ -113,10 +113,31 @@ Each column shows one value over all of a file's tags.
 
 ## Decoded figures
 
-The list analyzes the structure of its files and does not decode their audio. The decoded columns, in the Columns window under "Decoded Audio", are empty until a file is decoded with **Decode Again** in the menu of its row. The command is dimmed while the file is not analyzed yet or is being decoded.
+The list analyzes the structure of its files without decoding their audio. The decoded columns, in the Columns window under "Decoded Audio", are empty until a file is decoded, by one of:
+
+- **Decode Listed Files,** a checkbox above the list and in the View menu. It is off when the window opens and not remembered over a restart.
+- **Decode Again** in the menu of a row, for that file, whether it has figures or not. It goes before the listed files.
+- **View, Decode All Again…,** for all listed files with audio, after a question that names their number.
+
+**Decode Listed Files:**
+
+- **First use:** Verified, Spectral Cutoff, Integrated Loudness and Maximum True Peak Level are added after Findings, unless shown already. This happens once; columns you remove later stay away.
+- **Which files:** once the structure of the listed files is analyzed, those whose audio has a decoder and no figures. The first one in view comes first, then those below it, then those above it.
+- **Turning it off** stops the run and keeps what it found.
+
+**The run:**
+
+- **How many at a time:** as many as are analyzed at once, half the processors and at most four, each decoding on one thread.
+- **Status bar:** "Decoding 12 of 300 files", after a minute with the time left. The bar runs over the audio's duration.
+- **Stop** gives up the files in progress and drops the waiting ones, those asked for with Decode Again too. With Decode Listed Files on, the button then reads **Continue** and goes on with the files that have no figures.
+- **Another folder,** Include Subfolders, Refresh and Clear Summary Cache drop the run; the figures made are cached.
+- **A file that changes** while it is decoded is decoded once more after the others; if it changes again, its cell says so.
+- **A file that cannot be read** shows "Not read", the run goes on, and the status counts such files. If the opened folder is gone, the run stops with "The folder cannot be reached".
+- **Sorting** by a column while figures arrive sorts the list again at most every five seconds, and once when the run ends.
+
+**What is decoded and shown:**
 
 - **What it does:** analyzes the file again with decoding and every measurement on. The decoded figures are those of the first audio stream; Verified is about all audio streams. Opening a file's detail window or its Decode Audio does not fill the columns.
-- **While it runs** the Verified cell reads "…". Up to as many files are decoded at once as are analyzed at once; there is no command to stop one. Opening another folder, Refresh and Clear Summary Cache drop the results.
 - **Verified** is about checksums, never about the audio's quality or origin:
 
 | Cell | Meaning |
@@ -127,7 +148,8 @@ The list analyzes the structure of its files and does not decode their audio. Th
 | Yes | every stored checksum holds, and one covers all of the audio |
 | Not decoded | no decoder for this coding, or the stream cannot be decoded; sorts last |
 | Not read | the file could not be read; the tooltip says why |
-| Changed while it was read | the file changed during the decoding, so the result was dropped |
+| Changed while it was read | the file changed during the decoding, twice in a run, so the results were dropped |
+| … | waiting or being decoded |
 
 - **Tooltips:** Verified has the sentence of the report, and when it was decoded and by which version. Decoded on shows the date, the time and the version; its tooltip has the version with its build.
 - **"none":** the figure does not exist, such as the loudness of a stream too short for it, and the tooltip says why. It sorts after the figures.
@@ -223,7 +245,7 @@ Only the other files are analyzed.
   - "Decode Audio" in the header decodes the audio of the file shown, compares those checksums and measures the audio (the panels under "Audio" in the Graphs tab, below). It is one command and one decode: the command line's `--verify` and `--measure` and the GUI's command run the same decode.
   - **Enabled** where some stream's verification says that decoding was not asked for, which every stream of a coding with a decoder says, with checksums (FLAC, WavPack, Monkey's Audio, TrueHD) or without (WAV, Wave64, AIFF and ALAC, whose decoding is for the measurements). It analyzes the file again with decoding, which reads all of it and takes longer than the analysis.
   - The file stays on screen while it runs, with the progress bar, and "Stop" in its place ends it and leaves the analysis as it was. When it ends the new analysis replaces the old, keeping the selected node, and the line shows the verdict.
-  - A refresh, or analyzing the file as another format, keeps decoding for the file shown. The file shown stays on screen while it runs, with the progress bar and "Stop", as for Decode Audio, and stopping leaves the analysis that was shown; when it ends the new analysis replaces the old, as every reload does. A reload that cannot read the file says "Not analyzed: …" and keeps the analysis. Showing another file drops the request. On macOS the command is File, Decode Audio, which is dimmed where there is nothing to decode or a decode is running, and File, Stop Decoding is enabled only while one runs. Decode Audio fills nothing in the file list; that is [Decode Again](#decoded-figures).
+  - A refresh, or analyzing the file as another format, keeps decoding for the file shown. The file shown stays on screen while it runs, with the progress bar and "Stop", as for Decode Audio, and stopping leaves the analysis that was shown; when it ends the new analysis replaces the old, as every reload does. A reload that cannot read the file says "Not analyzed: …" and keeps the analysis. Showing another file drops the request. On macOS the command is File, Decode Audio, which is dimmed where there is nothing to decode or a decode is running, and File, Stop Decoding is enabled only while one runs. Decode Audio fills nothing in the file list; that is [Decode Listed Files and Decode Again](#decoded-figures).
   - A failure to decode (a file that went away, for instance) shows as "Not decoded: …" next to the buttons and leaves the analysis as it was.
 - **Findings:** can be filtered by severity. Selecting a finding selects its node.
 - **Copy from a context menu:** the right-click menus put plain text on the clipboard.

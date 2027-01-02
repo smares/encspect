@@ -495,5 +495,13 @@ Taken in the headless tests, with software drawing, on a busy 4-core Linux machi
 - **Rules added while building:**
   - the cache stores the coverage as the sentence the tooltip shows, not as counts of covered and missing samples;
   - Decode Again also runs the analysis without decoding first, so the row shows the file as it is now and the findings that decoding adds can be told apart;
-  - at most as many files are decoded at once as are analyzed at once, and one decoding cannot be stopped; another folder, Refresh and Clear Summary Cache drop the results;
+  - at most as many files are decoded at once as are analyzed at once;
   - the detail window's Decode Audio does not fill the cache: it never uses it.
+
+## Measured in step 6
+
+- **Rules added while building:**
+  - Decode Again and Decode All Again go into the run's queue, so Stop ends them too; a file asked for by name goes first;
+  - Continue is offered only with Decode Listed Files on;
+  - after a stopped analysis the run does not start by itself; Continue decodes the files analyzed by then;
+  - an unexpected exception in a decoding stops the run and shows.
