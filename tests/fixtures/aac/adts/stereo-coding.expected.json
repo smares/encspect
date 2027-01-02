@@ -1,5 +1,5 @@
 {
- "description": "Sixteen channel pairs: left/right (mask 0, and mask 1 with no flag set), mid/side (mask 1 with flags, mask 2), intensity stereo with the mid/side flag set only on intensity stereo bands, in every band of a mask 2 pair, and in pairs without a common window (long and short windows), both coding tools at once (mask 1 and mask 2 with intensity stereo bands), and the mid/side flag on noise substitution bands of either channel, which codes no mid/side, alone, beside a flag on an ordinary band and beside intensity stereo bands.",
+ "description": "Sixteen channel pairs: left/right (mask 0, and mask 1 with no flag set), mid/side (mask 1 with flags, mask 2), intensity stereo with the mid/side flag set only on intensity stereo bands, in every band of a mask 2 pair, and in pairs without a common window (long and short windows), both coding tools at once (mask 1 and mask 2 with intensity stereo bands), and the mid/side flag on noise substitution bands of either channel, which codes no mid/side, alone, beside a flag on an ordinary band and beside intensity stereo bands. Noise in only one channel of such a band is what ISO/IEC 14496-26 7.4.1.2.2.16 does not allow (`aac.noise-substitution-in-one-channel`).",
  "length": 5249,
  "format": "AAC",
  "boxes": [],
@@ -124,6 +124,10 @@
   [
    "aac.ms-mask-all-with-intensity",
    "ms_mask_present 2 (all bands)"
+  ],
+  [
+   "aac.noise-substitution-in-one-channel",
+   "in only one channel"
   ],
   [
    "aac.window-slopes-differ",

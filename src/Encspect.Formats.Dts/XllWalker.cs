@@ -8,7 +8,10 @@ internal readonly record struct XllPlace(int Segment, int Set, string Detail);
 
 // What the walk over the band data of one lossless frame found: the first segment whose codes do not fit, and the first band data
 // CRC-16 that fails; and of the CRC-16 words the frame stores, how many it compared and how many of those fail.
-internal readonly record struct XllWalk(XllPlace? Invalid, XllPlace? CrcFailure, int StoredCrcs = 0, int CheckedCrcs = 0, int FailedCrcs = 0);
+internal readonly record struct XllWalk(XllPlace? Invalid, XllPlace? CrcFailure, int StoredCrcs = 0, int CheckedCrcs = 0, int FailedCrcs = 0)
+{
+    public XllCodings Codings { get; init; }
+}
 
 // What the walk needs of a frame whose headers and navigation index are sound: the sets, the segments, the band data of band 0 in the unit's bytes (its Length, from
 // DataAt; the band data of all bands ends at DataLimit) and its sizes, segment by segment and set by set.
@@ -30,6 +33,11 @@ internal sealed class XllWalker
 
     private byte[] _file = [];
     private byte[] _data = [];
+
+    // The channel segments of the frame being walked, by how they are coded.
+    private int _rice;
+    private int _hybrid;
+    private int _linear;
     private readonly bool[] _isIsolated = new bool[MaxSegmentSamples];
     private readonly List<CodingParameters> _sets = [];
 
@@ -77,6 +85,7 @@ internal sealed class XllWalker
         int stored = 0;
         int compared = 0;
         int failed = 0;
+        (_rice, _hybrid, _linear) = (0, 0, 0);
         for (int segment = 0; segment < segments; segment++)
         {
             cancellation.ThrowIfCancellationRequested();
@@ -156,7 +165,7 @@ internal sealed class XllWalker
             }
         }
 
-        return new XllWalk(invalid, crcFailure, stored, compared, failed);
+        return new XllWalk(invalid, crcFailure, stored, compared, failed) { Codings = new XllCodings(_rice, _hybrid, _linear) };
     }
 
     // 8.5.2.5: the least significant values of a set's segment, channel after channel in original order, LsbWidths bits each, unsigned; checked by the caller to fit.
@@ -192,9 +201,10 @@ internal sealed class XllWalker
         int channels = set.Channels;
         XllBandParameters parameters = set.Parameters!;
 
-        // 8.3.2: the width of the coding parameters, from the storage width, one more where there are several sets.
+        // 8.3.2: the width of the coding parameters, from the storage width, one more where there are several sets; one more too in a set of two or more frequency bands,
+        // which the specification does not say (docs/design/dts-xll-decoding.md).
         int width = set.StorageWidth > 16 ? 5 : set.StorageWidth > 8 ? 4 : 3;
-        if (setCount > 1 && width < 5)
+        if ((setCount > 1 || set.FrequencyBands > 1) && width < 5)
         {
             width++;
         }
@@ -235,6 +245,19 @@ internal sealed class XllWalker
         for (int channel = 0; channel < channels; channel++)
         {
             int p = state.IsCommon ? 0 : channel;
+            if (!state.IsRice[p])
+            {
+                _linear++;
+            }
+            else if (state.Isolated[p] == 0)
+            {
+                _rice++;
+            }
+            else
+            {
+                _hybrid++;
+            }
+
             int first = state.Part1[p];
             if (first > samples)
             {

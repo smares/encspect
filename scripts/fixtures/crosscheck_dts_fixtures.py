@@ -379,6 +379,8 @@ MEDIAINFO_READS_OTHERWISE["16le-xxch"] = MEDIAINFO_READS_OTHERWISE["xxch"]
 for fixture_name in ("xxch-coded", "xxch-sum-difference", "xxch-two-sets", "xxch-joint", "xxch-unreadable"):
     MEDIAINFO_READS_OTHERWISE[fixture_name] = MEDIAINFO_READS_OTHERWISE["xxch"]
 MEDIAINFO_READS_OTHERWISE["xxch-bad-crc"] = MEDIAINFO_READS_OTHERWISE["xxch"]
+for fixture_name in ("51-16-192-768-0", "51-16-192-768-1", "51-24-48-none", "71-24-48-768-1", "71-24-96-768"):
+    MEDIAINFO_READS_OTHERWISE[f"external-dcadec-xll-{fixture_name}"] = {"format": "MediaInfo 26.01 gives no audio stream for the file (" + MEASURED + ")"}
 for fixture_name in ("xxch-header-overrun", "16le-xxch-header-overrun"):
     MEDIAINFO_READS_OTHERWISE[fixture_name] = {"format": "MediaInfo 26.01 does not recognize the file as DTS (" + MEASURED + "): the XXCH extension of 12 bytes ends the core frame inside its header"}
 for fixture_name in ("exss-lossless", "exss-bad-crc", "exss-bad-component-sync", "exss-descriptor-overrun", "exss-sizes-overrun", "exss-two-assets", "exss-assets-overrun", "exss-component-header-overrun", "exss-high-resolution"):
@@ -552,7 +554,7 @@ def check_dtshd(path, manifest, report, problems, tally):
         problems.append(f"ffprobe's format is {probe['format'].get('format_name')}, expected dtshd")
     info = chunk(report, "FILEINFO")
     fileinfo = probe.get("format", {}).get("tags", {}).get("fileinfo")
-    # The report trims the text; FILEINFO of dcadec-samples' files is a tab and a line feed.
+    # The report's text has no white space around it; ffprobe's tag keeps it.
     if info is not None and probe and (fileinfo or "").strip() != (mi.value(info, "Text") or "").strip():
         problems.append(f"ffprobe's fileinfo tag is {fileinfo!r}, FILEINFO's text {mi.value(info, 'Text')!r}")
     presentation = chunk(report, "AUPR-HDR")
@@ -584,9 +586,8 @@ def check_dtshd(path, manifest, report, problems, tally):
     code = mi.value(header, "Time Code") if header else None
     if code and audio.get("extra", {}).get("TimeCode"):
         hours, minutes, seconds, samples = code.replace(" and ", ":").replace(" samples", "").split(":")
-        # MediaInfo leaves the samples out where there are none.
-        actual = audio["extra"]["TimeCode"]
-        tally.compare("container time code", actual + ("+0samples" if samples == "0" and "+" not in actual else ""), f"{hours}:{minutes}:{seconds}:00+{samples}samples")
+        # MediaInfo leaves the samples out where there are none (measured with MediaInfo 26.01).
+        tally.compare("container time code", audio["extra"]["TimeCode"], f"{hours}:{minutes}:{seconds}:00" + (f"+{samples}samples" if int(samples) else ""))
     else:
         tally.skip("container time code", "MediaInfo reports no time code where DTSHDHDR's frame rate is 0 or reserved, or the header is missing")
 

@@ -31,7 +31,7 @@ public partial class App : Application
         {
             UnhandledErrors.InstallForUiThread();
             var cache = new SummaryCache(SummaryCache.DefaultPath, AnalyzerVersion.Current);
-            var window = new MainWindow(Analyzer.CreateDefault(), Settings.Load(Settings.DefaultPath), cache: cache);
+            var window = new MainWindow(Analyzer.CreateDefault(), Settings.Load(Settings.DefaultPath), cache: cache, decodedCache: new DecodedCache(DecodedCache.DefaultPath));
             desktop.MainWindow = window;
             if (desktop.Args is { Length: > 0 } args)
             {

@@ -136,7 +136,6 @@ internal sealed class UnitFacts
     public bool IsXbrAboveCoreBands => HasX96Component && Xbr is { } plan && plan.ActiveSubbands.Any(set => set.Any(bands => bands > 32));
 
     // The asset's descriptor says that the core's residual in XBR is there, whether or not it can be read.
-
     public bool ClaimsXbr => HasCore && (FirstAsset?.Components & Tables.ExtensionXbr) is > 0;
 
     // The channel sets' data of XBR (the analysis only), in the bit-packed stream, with spare bytes after it; null where it was not read.

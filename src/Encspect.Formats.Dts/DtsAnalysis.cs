@@ -369,7 +369,7 @@ internal sealed partial class DtsAnalysis
             long length = layout.Length;
             Findings.Add(Severity.Warning, "dts.streams-limited", () => new Node("Frame", offset, length) { Kind = NodeKind.Frame }, count =>
                 $"{(count == 1 ? "A unit is" : $"{Counts.Number(count)} units are")} in no stream and left out of the figures: the analyzer keeps at most {MaxStreams} streams, one per run of one configuration, and the unit at {At(offset)} is the first to start another.");
-            WalkLossless(facts, layout, source, default, false);
+            WalkLossless(facts, layout, source, default, false, false);
             return;
         }
 
@@ -395,9 +395,9 @@ internal sealed partial class DtsAnalysis
         }
 
         _current.Regions.Add(region);
-        ChooseLosslessSession(facts, layout, region);
-        WalkSubframes(facts, packed, layout, region, source, out SampleBuffers lossless, out bool isCoreRead);
-        WalkLossless(facts, layout, source, lossless, isCoreRead);
+        ChooseLosslessSession(facts, packed, layout, region);
+        WalkSubframes(facts, packed, layout, region, source, out SampleBuffers lossless, out bool isCoreRead, out bool isExtensionLost);
+        WalkLossless(facts, layout, source, lossless, isCoreRead, isExtensionLost);
         _current.Add(layout.Offset, layout.Length, Samples(facts), facts, layout);
     }
 
@@ -519,7 +519,16 @@ internal sealed partial class DtsAnalysis
         first.Leading.Add(statistics);
         (string? encoderName, Confidence? encoderConfidence) = ClaimRoles.Resolved(encoder);
         (string? writerName, Confidence? writerConfidence) = ClaimRoles.Resolved(writer);
-        List<Series> series = stream.Figures.Series(bitrate, Cancellation);
+        List<Series> series = stream.Figures.Series(bitrate, Cancellation, stream.CoreNode);
+        List<CategorySeries> categories = series.Count > 0 ? [.. stream.Figures.Categories(series[0], stream.StereoCodingNode)] : [];
+        if (series.Count > 0 && stream.XllAnchors is { } anchors)
+        {
+            (List<Series> lossless, List<CategorySeries> losslessCategories) = stream.XllFigures.Build(series[0], anchors, stream.Figures.Time, Cancellation);
+            series.AddRange(lossless);
+            categories.AddRange(losslessCategories);
+        }
+
+        CompressionRatio.AddTo(series, stream.LosslessPcmBitsPerSecond, stream.RatioNode, Cancellation, stream.Figures.SecondKbps);
         var stated = new StatedLevelList();
         stream.AddStatedLevels(stated);
         _context.AddStream(new StreamInfo
@@ -544,7 +553,7 @@ internal sealed partial class DtsAnalysis
             WriterConfidence = writerConfidence,
             Series = series,
             Verification = FinishSessions(stream, first.Node!),
-            CategorySeries = series.Count > 0 ? stream.Figures.Categories(series[0], stream.StereoCodingNode) : [],
+            CategorySeries = categories,
         });
     }
 

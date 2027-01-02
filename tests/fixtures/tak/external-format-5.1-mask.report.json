@@ -200,6 +200,21 @@
                   "length": 34755
                 },
                 {
+                  "name": "Channel Table Entries",
+                  "value": 12,
+                  "unit": "entries",
+                  "offset": 0,
+                  "length": 34755,
+                  "children": [
+                    {
+                      "name": "Unpaired",
+                      "value": "12 entries (100.0%)",
+                      "offset": 0,
+                      "length": 34755
+                    }
+                  ]
+                },
+                {
                   "name": "Subframe Types",
                   "value": 33,
                   "unit": "subframes",
@@ -1710,6 +1725,47 @@
           }
         ],
         "categorySeries": [
+          {
+            "name": "Channel Table Entries",
+            "concept": "stereoCoding",
+            "valueLabel": "entry",
+            "categories": [
+              {
+                "name": "Unpaired",
+                "count": 12
+              },
+              {
+                "name": "Difference",
+                "count": 0
+              },
+              {
+                "name": "Mid/side stereo",
+                "count": 0
+              },
+              {
+                "name": "Scaled prediction",
+                "count": 0
+              },
+              {
+                "name": "Filter prediction",
+                "count": 0
+              }
+            ],
+            "total": 12,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                6,
+                2
+              ]
+            ],
+            "runs": [
+              [
+                0,
+                12
+              ]
+            ]
+          },
           {
             "name": "Subframe Types",
             "concept": "prediction",
