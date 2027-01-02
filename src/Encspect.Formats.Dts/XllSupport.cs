@@ -5,7 +5,7 @@ internal static class XllSupport
 {
     public const int MaxSets = 3;
     public const int MaxChannels = 8;
-    public const int MaxSampleRate = 96000;
+    public const int MaxBandRate = 96000;
 
     private const int MaxArrangement = 9;
     private const int SumDifferenceArrangement = 3;
@@ -61,9 +61,14 @@ internal static class XllSupport
             named |= set.ChannelMask;
         }
 
-        if (sets.Any(s => s.SampleRate > MaxSampleRate || s.HasInterpolation))
+        if (sets.Any(s => s.BandRate > MaxBandRate || s.HasInterpolation))
         {
-            return "its sampling frequency is above 96 kHz or interpolated";
+            return "its sampling frequency is above 192 kHz or interpolated";
+        }
+
+        if (sets.Any(s => s.Parameters is { Upper.HasUnreadTools: true }))
+        {
+            return "its upper frequency band has a least significant part or a bit width adjustment, or no embedded downmix of its own";
         }
 
         if (sets.Any(s => s.Replacement > 0))
@@ -100,8 +105,8 @@ internal static class XllSupport
 
     // The core a stream's lossless channels are built on where it can be decoded for them; null otherwise.
     public static XllCoreShape? CoreShape(XllCoreFacts? core, IReadOnlyList<XllSetFacts> sets) =>
-        core is { } facts && sets.Count > 0 && CoreConfigurationRefusal(facts, sets[0].SampleRate) is null
-            ? new XllCoreShape(PrimaryChannels(facts), facts.Lff == 2, sets[0].SampleRate == 2 * facts.SampleRate, facts.HasCenterSurround)
+        core is { } facts && sets.Count > 0 && CoreConfigurationRefusal(facts, sets[0].BandRate) is null
+            ? new XllCoreShape(PrimaryChannels(facts), facts.Lff == 2, sets[0].BandRate == 2 * facts.SampleRate, facts.HasCenterSurround)
             : null;
 
     // Whether the core a session reconstructs serves these sets, which the core's own checks have passed: at the same sampling frequency, with the planes the channels
@@ -173,7 +178,7 @@ internal static class XllSupport
             return "a channel is coded against a core the stream does not have";
         }
 
-        if (CoreConfigurationRefusal(facts, sets[0].SampleRate) is { } reason)
+        if (CoreConfigurationRefusal(facts, sets[0].BandRate) is { } reason)
         {
             return reason;
         }

@@ -17,13 +17,19 @@ internal sealed class XllFrameDecoder(DecodeContext context, XllShape shape) : I
     private const long CoreAddUnits = 2;
     private const long ReversalUnits = 2;
 
+    // Per sample joined from two frequency bands, its share of the eight rotations and the steps ahead of them.
+    private const long JoinUnits = 12;
+
     // The samples at the core's rate after which the core's filter history is the frame's own, 15 slots of 32 (docs/design/dts-xll-core.md, "State, loss and damage").
     private const int CoreSettle = 480;
     private const int CoreChannelSamples = IntegerCore.MaxBlocks * 64;
 
     private readonly OutOfRangeSamples _outOfRange = new(OutOfRangeRule.Saturate);
     private IPcmSink? _sink;
-    private int[] _output = [];
+
+    // The samples of every band, band after band, and with two bands the joined ones.
+    private int[] _bandValues = [];
+    private int[] _joined = [];
     private readonly IntegerCore? _core = shape.Core is { } config ? new IntegerCore(config.Primary, config.HasLfe, config.IsDoubled) : null;
     private readonly int[] _coreOutput = shape.Core is { } sizes ? new int[sizes.Planes * CoreChannelSamples] : [];
 
@@ -46,7 +52,7 @@ internal sealed class XllFrameDecoder(DecodeContext context, XllShape shape) : I
     {
         SampleBuffers lent = frame.IsWalked ? context.LentBuffers : default;
         int channels = shape.Channels;
-        if (lent.IsEmpty || lent.Channels < channels || lent.Stride < Layout.HeaderInts)
+        if (lent.IsEmpty || lent.Channels < shape.Planes || lent.Stride < Layout.HeaderInts)
         {
             throw new InvalidDataException("The frame's values were not read");
         }
@@ -92,28 +98,35 @@ internal sealed class XllFrameDecoder(DecodeContext context, XllShape shape) : I
         }
 
         Charge(lent, n);
-        if (_output.Length < channels * n)
+        if (_bandValues.Length < shape.Planes * n)
         {
-            _output = new int[channels * n];
+            _bandValues = new int[shape.Planes * n];
         }
 
-        Reconstruct(lent, n);
-        if (usesCore)
+        for (int band = 0; band < shape.Bands; band++)
         {
-            AddCore(lent, n);
+            Reconstruct(lent, n, band);
+            // The core is at the rate of band 0; band 1 is coded without it.
+            if (usesCore && band == 0)
+            {
+                AddCore(lent, n);
+            }
+
+            Assemble(lent, n, band);
+            ReverseDownmix(lent, n, band);
         }
 
-        Assemble(lent, n);
-        ReverseDownmix(lent, n);
+        int[] output = shape.Bands > 1 ? Join(lent, n) : _bandValues;
+        int total = shape.Bands * n;
         Span<int> first = lent.Channel(0)[..Layout.HeaderInts];
         int width = first[Layout.StorageWidth];
         for (int plane = 0; plane < channels; plane++)
         {
-            XllAssembly.Widen(Channel(plane, n), width - first[Layout.Resolution]);
+            XllAssembly.Widen(output.AsSpan(plane * total, total), width - first[Layout.Resolution]);
         }
 
         long outside = _outOfRange.Count;
-        int count = Write(frame, n, width, usesCore);
+        int count = Write(frame, output, n, width, usesCore);
         if (_core is not null && (state & Layout.ContainerFailed) != 0)
         {
             Doubt(WithholdReason.ChecksumFailed);
@@ -133,12 +146,34 @@ internal sealed class XllFrameDecoder(DecodeContext context, XllShape shape) : I
         return [];
     }
 
+    // Each output channel's two bands, with the decimator history its band 1 carries, give its samples.
+    private int[] Join(in SampleBuffers lent, int n)
+    {
+        if (_joined.Length < shape.Planes * n)
+        {
+            _joined = new int[shape.Planes * n];
+        }
+
+        for (int plane = 0; plane < shape.Channels; plane++)
+        {
+            context.CancellationToken.ThrowIfCancellationRequested();
+            ReadOnlySpan<int> header = lent.Channel(shape.Channels + plane)[..Layout.HeaderInts];
+            // The history is that of a coded channel; the samples are at their original channel's output place.
+            int original = plane - header[Layout.CodedIndex] + header[Layout.Original];
+            XllBandJoin.Join(Channel(original, n, 0), Channel(original, n, 1), lent.Channel(shape.Channels + original).Slice(Layout.History, Layout.HistoryLength),
+                _joined.AsSpan(shape.Output[original] * 2 * n, 2 * n));
+        }
+
+        return _joined;
+    }
+
     // Each coded channel is predicted where it lies; the first channel of a pair comes before the second, so the pair is decorrelated as soon as both are. The result is
     // in the sets' original channel order, each channel at its output place.
-    private void Reconstruct(in SampleBuffers lent, int n)
+    private void Reconstruct(in SampleBuffers lent, int n, int band)
     {
         Span<int> coefficients = stackalloc int[XllBandParameters.MaxOrder];
-        for (int plane = 0; plane < shape.Channels; plane++)
+        int start = band * shape.Channels;
+        for (int plane = start; plane < start + shape.Channels; plane++)
         {
             context.CancellationToken.ThrowIfCancellationRequested();
             Span<int> header = lent.Channel(plane)[..Layout.HeaderInts];
@@ -162,19 +197,20 @@ internal sealed class XllFrameDecoder(DecodeContext context, XllShape shape) : I
 
         for (int plane = 0; plane < shape.Channels; plane++)
         {
-            Span<int> header = lent.Channel(plane)[..Layout.HeaderInts];
+            Span<int> header = lent.Channel(start + plane)[..Layout.HeaderInts];
             int original = plane - header[Layout.CodedIndex] + header[Layout.Original];
-            lent.Channel(plane).Slice(Layout.HeaderInts, n).CopyTo(Channel(original, n));
+            lent.Channel(start + plane).Slice(Layout.HeaderInts, n).CopyTo(Channel(original, n, band));
         }
     }
 
-    private void Assemble(in SampleBuffers lent, int n)
+    private void Assemble(in SampleBuffers lent, int n, int band)
     {
         for (int plane = 0; plane < shape.Channels; plane++)
         {
-            Span<int> header = lent.Channel(plane)[..Layout.HeaderInts];
+            int at = (band * shape.Channels) + plane;
+            Span<int> header = lent.Channel(at)[..Layout.HeaderInts];
             int shift = Shift(header);
-            XllAssembly.Assemble(Channel(plane, n), lent.Channel(plane).Slice(Layout.HeaderInts + n, n), shift, header[Layout.Adjustment]);
+            XllAssembly.Assemble(Channel(plane, n, band), lent.Channel(at).Slice(Layout.HeaderInts + n, n), shift, header[Layout.Adjustment]);
         }
     }
 
@@ -227,7 +263,7 @@ internal sealed class XllFrameDecoder(DecodeContext context, XllShape shape) : I
             int unit = 24 - header[Layout.Resolution] + Shift(header);
             long inverse = CoreScale(header);
             ReadOnlySpan<int> values = _coreOutput.AsSpan(core * CoreChannelSamples, n);
-            Span<int> samples = Channel(plane, n);
+            Span<int> samples = Channel(plane, n, 0);
             for (int i = 0; i < n; i++)
             {
                 long c = values[i];
@@ -268,12 +304,13 @@ internal sealed class XllFrameDecoder(DecodeContext context, XllShape shape) : I
 
     // 8.6.2: each channel loses what the later sets' channels were mixed into it, each product rounded apart. The second set is undone first, since its channels are
     // subtracted as they are transmitted, with the third set still in them (docs/design/dts-xll-core.md, "Three sets").
-    private void ReverseDownmix(in SampleBuffers lent, int n)
+    private void ReverseDownmix(in SampleBuffers lent, int n, int band)
     {
         int second = shape.SetChannels[0];
+        int start = band * shape.Channels;
         for (int plane = 0; plane < second; plane++)
         {
-            ReadOnlySpan<int> header = lent.Channel(plane)[..Layout.HeaderInts];
+            ReadOnlySpan<int> header = lent.Channel(start + plane)[..Layout.HeaderInts];
             for (int j = 0; j < header[Layout.DownmixChannels]; j++)
             {
                 int code = header[Layout.DownmixCodes + 1 + j];
@@ -288,12 +325,12 @@ internal sealed class XllFrameDecoder(DecodeContext context, XllShape shape) : I
                 // to. Each rounding takes the signed product, as FFmpeg's samples show.
                 if (header[Layout.LaterDownmixChannels] > 0)
                 {
-                    int scale = lent.Channel(second + j)[Layout.LaterDownmixCodes];
+                    int scale = lent.Channel(start + second + j)[Layout.LaterDownmixCodes];
                     factor = IntegerSynthesis.R(SignedInverse(header[Layout.LaterDownmixCodes]) * factor, 16);
                     factor = IntegerSynthesis.R(SignedDownmix(scale) * factor, 15);
                 }
 
-                Subtract(plane, second + j, factor, n);
+                Subtract(lent, plane, second + j, factor, n, band);
             }
         }
 
@@ -305,7 +342,7 @@ internal sealed class XllFrameDecoder(DecodeContext context, XllShape shape) : I
         int third = second + shape.SetChannels[1];
         for (int plane = 0; plane < third; plane++)
         {
-            ReadOnlySpan<int> header = lent.Channel(plane)[..Layout.HeaderInts];
+            ReadOnlySpan<int> header = lent.Channel(start + plane)[..Layout.HeaderInts];
             for (int j = 0; j < header[Layout.LaterDownmixChannels]; j++)
             {
                 int code = header[Layout.LaterDownmixCodes + 1 + j];
@@ -314,15 +351,26 @@ internal sealed class XllFrameDecoder(DecodeContext context, XllShape shape) : I
                     continue;
                 }
 
-                Subtract(plane, third + j, Coefficient(header[Layout.LaterDownmixCodes], code), n);
+                Subtract(lent, plane, third + j, Coefficient(header[Layout.LaterDownmixCodes], code), n, band);
             }
         }
     }
 
-    private void Subtract(int from, int mixed, long factor, int n)
+    // Band 1's decimator history is of the downmixed signal too.
+    private void Subtract(in SampleBuffers lent, int from, int mixed, long factor, int n, int band)
     {
-        Span<int> samples = Channel(from, n);
-        ReadOnlySpan<int> source = Channel(mixed, n);
+        if (band > 0)
+        {
+            Span<int> history = lent.Channel(shape.Channels + from).Slice(Layout.History, Layout.HistoryLength);
+            ReadOnlySpan<int> mixedHistory = lent.Channel(shape.Channels + mixed).Slice(Layout.History, Layout.HistoryLength);
+            for (int i = 0; i < history.Length; i++)
+            {
+                history[i] -= (int)IntegerSynthesis.R(factor * mixedHistory[i], 15);
+            }
+        }
+
+        Span<int> samples = Channel(from, n, band);
+        ReadOnlySpan<int> source = Channel(mixed, n, band);
         for (int i = 0; i < n; i++)
         {
             samples[i] -= (int)IntegerSynthesis.R(factor * source[i], 15);
@@ -333,8 +381,8 @@ internal sealed class XllFrameDecoder(DecodeContext context, XllShape shape) : I
     private int RunCore(in SampleBuffers lent, bool isExtensionLost, bool usesCenter)
     {
         XllCoreShape config = shape.Core!;
-        int first = shape.Channels * lent.Stride;
-        if (lent.Channels < shape.Channels + config.Planes)
+        int first = shape.Planes * lent.Stride;
+        if (lent.Channels < shape.Planes + config.Planes)
         {
             throw new InvalidDataException("The frame's core was not read");
         }
@@ -469,20 +517,23 @@ internal sealed class XllFrameDecoder(DecodeContext context, XllShape shape) : I
         _dependentReason = reason;
     }
 
-    private int Write(in CodedFrame frame, int n, int width, bool usesCore)
+    // samples counts those of one band; the counts of samples to leave out do too.
+    private int Write(in CodedFrame frame, int[] output, int samples, int width, bool usesCore)
     {
         int channels = shape.Channels;
-        int withheld = Math.Min(_withheldLeft, n);
+        int n = shape.Bands * samples;
+        int withheld = Math.Min(_withheldLeft, samples);
         _withheldLeft -= withheld;
-        int dependent = Math.Min(_dependentLeft, n);
+        int dependent = Math.Min(_dependentLeft, samples);
         _dependentLeft -= dependent;
         if (!usesCore)
         {
             (withheld, dependent) = (0, 0);
         }
 
+        (withheld, dependent) = (Spread(withheld, n), Spread(dependent, n));
         long outside = _outOfRange.Count;
-        _outOfRange.Confine(_output, n, channels, n, width, frame.FirstSample, frame);
+        _outOfRange.Confine(output, n, channels, n, width, frame.FirstSample, frame);
         if (withheld > 0)
         {
             context.Withhold(frame.FirstSample, withheld, WithholdReason.AfterGap);
@@ -513,17 +564,21 @@ internal sealed class XllFrameDecoder(DecodeContext context, XllShape shape) : I
             context.WithholdFromMeasurements(frame.FirstSample + withheld, dependent - withheld, _dependentReason);
         }
 
-        _sink.Write(new PcmBlock(frame.FirstSample + withheld, count, channels, n, _output.AsSpan(withheld, channels * n - withheld)));
+        _sink.Write(new PcmBlock(frame.FirstSample + withheld, count, channels, n, output.AsSpan(withheld, channels * n - withheld)));
         return count;
     }
 
-    // The output's channel for the channel at this place in the sets' original order.
-    private Span<int> Channel(int original, int samples) => _output.AsSpan(shape.Output[original] * samples, samples);
+    // Band samples at the output's rate. Joined from two bands, a sample of a band reaches as far again as the join's delays.
+    private int Spread(int count, int samples) =>
+        shape.Bands == 1 || count == 0 ? count : Math.Min(samples, shape.Bands * (count + XllBandJoin.HistoryLength));
+
+    // The place of a band's samples of the channel at this place in the sets' original order.
+    private Span<int> Channel(int original, int samples, int band) => _bandValues.AsSpan(((band * shape.Channels) + shape.Output[original]) * samples, samples);
 
     private void Charge(in SampleBuffers lent, int samples)
     {
-        long perSample = shape.Channels * DecodeWork.ForSample(CanonicalPcm.BytesPerSample(shape.StorageWidth));
-        for (int plane = 0; plane < shape.Channels; plane++)
+        long perSample = shape.Planes * (DecodeWork.ForSample(CanonicalPcm.BytesPerSample(shape.StorageWidth)) + (shape.Bands > 1 ? JoinUnits : 0));
+        for (int plane = 0; plane < shape.Planes; plane++)
         {
             Span<int> header = lent.Channel(plane)[..Layout.HeaderInts];
             perSample += TapUnits * (header[Layout.AdaptiveOrder] > 0 ? header[Layout.AdaptiveOrder] : header[Layout.FixedOrder]);

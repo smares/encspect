@@ -223,7 +223,7 @@ internal sealed partial class DtsAnalysis
 
                 bool isDecoded = asset == played && feed is { IsDecoding: true } && !layout.IsCut && !layout.IsTruncated && refused is null;
                 // Where the core was walked into the lent planes, they are the ones: a frame that is decoded has the samples the unit has.
-                SampleBuffers lent = !isDecoded ? default : coreLent.IsEmpty ? feed!.Lend(plan.Samples) : coreLent;
+                SampleBuffers lent = !isDecoded ? default : coreLent.IsEmpty ? feed!.Lend(plan.BandSamples) : coreLent;
                 XllWalk walk = _xllWalker.Walk(data, plan, lent, Cancellation);
                 if (asset == played)
                 {

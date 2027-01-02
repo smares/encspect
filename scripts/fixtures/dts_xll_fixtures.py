@@ -30,6 +30,48 @@ def crosscheck(cc, core=False, core_channels=2, **extra):
     return cc(ffprobe_bitrate=False, skip=skip, **options, **extra)
 
 
+def _product(factor, value, down=False):
+    """A product in units of 2 ** -23, rounded to the nearest with a tie up, or down."""
+    return (factor * value + (1 << 22) - down) >> 23
+
+
+# The rotations of the join of two frequency bands after the first step of its lattice: the outer and the inner factor of three lifting steps.
+JOIN_ROTATIONS = [(20577, 41153), (-122631, -245210), (393647, 785564), (-904476, -1788164), (1696305, 3259333), (-2825313, -5074941), (4430736, 6928550)]
+
+
+def join(low, high, history):
+    """The samples of one channel above 96 kHz from its two frequency bands and the upper one's seven decimator history samples: the filter as observed in FFmpeg's
+    output (docs/design/dts-xll-decoding.md, "Two frequency bands")."""
+    delays = list(history)
+    out = []
+    for lo, hi in zip(low, high):
+        q = lo - _product(1737338, hi)
+        p = hi + _product(11863284, q, down=True)
+        b = q - _product(5931642, p)
+        a = p + b
+        for (outer, inner), at in zip(JOIN_ROTATIONS, range(6, -1, -1)):
+            x = a - _product(outer, b)
+            y = b + _product(inner, x)
+            a, b = x - _product(outer, y), y
+            delays[at], a = a, delays[at]
+        x = a + _product(6791313, b, down=True)
+        y = _product(8204883, x, down=True) - b
+        a, b = y, x - _product(6791313, y)
+        out += [max(-(1 << 23), min((1 << 23) - 1, v)) for v in (a, b)]
+    return out
+
+
+def _samples(s):
+    """The samples a decoder of the set gives, at the source resolution, channel by channel in the order of the mask's bits."""
+    if s.high is None:
+        return s.pcm
+    top = 1 << (s.resolution - 1)
+    out = [None] * s.channels
+    for coded, original in enumerate(s.high.orig or range(s.channels)):
+        out[original] = [max(-top, min(top - 1, v)) for v in join(s.pcm[original], s.high.pcm[original], s.history[coded])]
+    return out
+
+
 def pcm_md5(units_sets):
     """The MD5 of the source samples as FFmpeg's pcm_s32le output holds them after a shift to the storage width: interleaved in its channel order."""
     out = array.array("i")
@@ -37,7 +79,7 @@ def pcm_md5(units_sets):
         channels = []
         for s in sets:
             speakers = [bit for bit in range(32) if s.mask & (1 << bit)]
-            channels += [(WAVE_RANK[bit], [v << (s.storage - s.resolution) for v in samples]) for bit, samples in zip(speakers, s.pcm)]
+            channels += [(WAVE_RANK[bit], [v << (s.storage - s.resolution) for v in samples]) for bit, samples in zip(speakers, _samples(s))]
         for frame in zip(*(samples for _, samples in sorted(channels, key=lambda c: c[0]))):
             out.extend(frame)
     return hashlib.md5(out.tobytes()).hexdigest()
@@ -194,13 +236,12 @@ def build(api):
             if patch:
                 frame = patch(unit, frame)
             first = sets[0]
-            per_frame = 1 << length
+            per_frame = (1 << length) * (1 if first.high is None else 2)
             samples_of_unit = declared(unit) if declared else per_frame
             total += samples_of_unit
             units.append(xll.unit(frame, sum(s.channels for s in sets), m_speakers(sets), first.rate, first.resolution, samples_of_unit,
                                   core=core(unit) if callable(core) else m.core_frame(size=512) if core else None, delay=delay))
         first = sources[0][0]
-        per_frame = 1 << length
         names = layout(sources[0])
         streams = [api["stream"](NAME, first.rate * (1 + doubled), names, mode if core else None, total * (1 + doubled), vbr=True)]
         data = b"".join(units)
@@ -307,6 +348,26 @@ def build(api):
     coded("5-1-96k", "Three units of a 5.1 set at 96 kHz, 1,024 samples in four segments, with pairs, predictors and least significant parts.",
           lambda u: [xll.ChannelSet([xll.signal(1024, 24, u * 6 + c, noise=200) for c in range(6)], 0x3F, rate=96000, orig=[1, 2, 0, 3, 4, 5], pairs=[5, -2, 0],
                                     adaptive=[[70, -40], [70, -40], [], [50], [50], []], fixed=[0, 0, 2, 0, 0, 0], lsb=[2, 2, 3, 3, 0, 1])], segments=2, samples=8)
+
+    def two_bands(u, count=1024, resolution=24, loudness=5, **choices):
+        """A stereo set at 192 kHz: count samples of each frequency band of each channel, and seven decimator history samples."""
+        amplitude = (1 << (resolution - 1)) // loudness
+        low = [xll.signal(count, resolution, u * 8 + c, amplitude=amplitude) for c in range(2)]
+        high = [xll.signal(count, resolution, u * 8 + c + 2, amplitude=amplitude // 4, noise=amplitude // 8 + 1) for c in range(2)]
+        history = [xll.signal(7, resolution, u * 8 + c + 4, amplitude=amplitude // 4) for c in range(2)]
+        upper = xll.ChannelSet(high, STEREO_MASK, resolution=resolution, storage=resolution, **choices.pop("upper", {}))
+        return xll.ChannelSet(low, STEREO_MASK, rate=192000, resolution=resolution, storage=resolution, high=upper, history=history, **choices)
+
+    two = "two frequency bands of 1,024 samples each and decimator history samples of 32 bits."
+    coded("two-bands", "Three units without a core, each a lossless frame of a stereo 24-bit set at 192 kHz: " + two, lambda u: [two_bands(u)], segments=1, samples=9)
+    coded("two-bands-predicted", "Four segments in three units of a stereo 24-bit set at 192 kHz whose frequency bands each have their own pairwise decorrelation, "
+          "predictors and original channel order; " + two,
+          lambda u: [two_bands(u, orig=None, pairs=[-6], adaptive=[[20, -5], []], fixed=[0, 1],
+                               upper=dict(orig=[1, 0], pairs=[5], adaptive=[[10, -30, 4], []], fixed=[0, 2]))], segments=2, samples=8)
+    # Samples near full scale, whose join leaves 16 bits, which a decoder confines to the width.
+    coded("two-bands-loud", "Three units of a stereo 16-bit set at 192 kHz whose frequency bands are near full scale, so that the joined samples leave the width: "
+          + two, lambda u: [two_bands(u, resolution=16, loudness=1)], segments=1, samples=9, findings=["dts.sample-out-of-range"],
+          check=crosscheck(cc, pcm_md5=pcm_md5([[two_bands(u, resolution=16, loudness=1)] for u in range(3)])), md5=False)
 
     def seven_one(u, count=512):
         first = xll.ChannelSet([xll.signal(count, 24, u * 8 + c) for c in range(6)], 0x627, adaptive=[[60], [60], [], [], [30, -10], [30, -10]], pairs=[4, 0, 1])

@@ -80,9 +80,8 @@ internal sealed class XllFigures
         Clear();
         _unitSegments = 1 << plan.Common.SegmentsLog;
         _unitCodings = walk.Codings;
-        foreach (XllSetFacts set in plan.Sets)
+        foreach ((XllSetFacts set, XllBandParameters parameters) in Bands(plan))
         {
-            XllBandParameters parameters = set.Parameters!;
             for (int channel = 0; channel < set.Channels; channel++)
             {
                 int adaptive = parameters.AdaptiveOrders[channel];
@@ -100,6 +99,19 @@ internal sealed class XllFigures
             foreach (int coefficient in parameters.Pairs)
             {
                 _unitCorrelated += coefficient != 0 ? 1 : 0;
+            }
+        }
+    }
+
+    // The parameters of every frequency band of every set, set by set.
+    private static IEnumerable<(XllSetFacts Set, XllBandParameters Parameters)> Bands(XllWalkPlan plan)
+    {
+        foreach (XllSetFacts set in plan.Sets)
+        {
+            yield return (set, set.Parameters!);
+            if (set.Parameters!.Upper is { } upper)
+            {
+                yield return (set, upper);
             }
         }
     }
@@ -147,9 +159,8 @@ internal sealed class XllFigures
 
         _frames++;
         _segmentCounts[_unitSegments] = _segmentCounts.GetValueOrDefault(_unitSegments) + 1;
-        foreach (XllSetFacts set in plan.Sets)
+        foreach ((XllSetFacts set, XllBandParameters parameters) in Bands(plan))
         {
-            XllBandParameters parameters = set.Parameters!;
             for (int channel = 0; channel < set.Channels; channel++)
             {
                 _channels++;

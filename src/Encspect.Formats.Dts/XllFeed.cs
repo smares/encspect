@@ -61,14 +61,14 @@ internal sealed class XllFeed
 
         XllCoreShape? core = coreSubframes > 0 ? _shape.Core : null;
         int stride = Math.Max(XllLentLayout.Stride(samples), core is null ? 0 : LentLayout.Stride(coreSubframes));
-        return _session.Lend(stride, _shape.Channels + (core?.Planes ?? 0));
+        return _session.Lend(stride, _shape.Planes + (core?.Planes ?? 0));
     }
 
     // The core's planes among the lent ones, empty where there are none.
     public SampleBuffers CorePlanes(in SampleBuffers lent) =>
-        _shape?.Core is not { } core || lent.IsEmpty || lent.Channels < _shape.Channels + core.Planes
+        _shape?.Core is not { } core || lent.IsEmpty || lent.Channels < _shape.Planes + core.Planes
             ? default
-            : new SampleBuffers(lent.Narrow.Slice(_shape.Channels * lent.Stride, core.Planes * lent.Stride), default, core.Planes, lent.Stride);
+            : new SampleBuffers(lent.Narrow.Slice(_shape.Planes * lent.Stride, core.Planes * lent.Stride), default, core.Planes, lent.Stride);
 
     // What the parser adds to the planes of a frame that is handed on: for each lossless channel the core channel it is added to, and for the first plane whether the
     // core's planes hold the frame and whether the container's check fails.
@@ -129,6 +129,12 @@ internal sealed record XllShape(int SampleRate, int StorageWidth, IReadOnlyList<
 {
     public XllCoreShape? Core { get; init; }
 
+    // The frequency bands of every set.
+    public int Bands { get; init; } = 1;
+
+    // The planes of the lossless channels among the lent ones: one for each channel and band.
+    public int Planes => Channels * Bands;
+
     public int Channels => Output.Count;
 
     // The output order is that of the speaker bits of the sets' masks (Table 6-22), which is the order of the layout the analyzer reports; where the masks do not name
@@ -171,10 +177,10 @@ internal sealed record XllShape(int SampleRate, int StorageWidth, IReadOnlyList<
             }
         }
 
-        return new XllShape(sets[0].SampleRate, sets[0].StorageWidth, [.. sets.Select(s => s.Channels)], output, layout);
+        return new XllShape(sets[0].SampleRate, sets[0].StorageWidth, [.. sets.Select(s => s.Channels)], output, layout) { Bands = Math.Max(1, sets[0].FrequencyBands) };
     }
 
     public bool Matches(XllShape other) =>
-        SampleRate == other.SampleRate && StorageWidth == other.StorageWidth
+        SampleRate == other.SampleRate && Bands == other.Bands && StorageWidth == other.StorageWidth
         && SetChannels.SequenceEqual(other.SetChannels) && Output.SequenceEqual(other.Output);
 }

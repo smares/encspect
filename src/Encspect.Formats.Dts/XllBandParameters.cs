@@ -26,6 +26,13 @@ internal sealed record XllBandParameters(byte[] AdaptiveOrders, int LsbSize, byt
     // False where the original channel order is no permutation or a reflection coefficient index has no entry in the table of 8.5.4.
     public bool IsValid { get; init; } = true;
 
+    // The parameters of frequency band 1 where the set has two; null with one. Its least significant part and bit width adjustment are read for the walk and not
+    // reconstructed (XllSupport).
+    public XllBandParameters? Upper { get; init; }
+
+    // Of frequency band 1: it states a least significant part or a bit width adjustment, or does not carry the set's embedded downmix.
+    public bool HasUnreadTools { get; init; }
+
     // The bits that one sample of every channel takes in the least significant part.
     public int TotalLsbWidth { get; } = LsbWidths.Sum(w => w);
 }

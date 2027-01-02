@@ -6,7 +6,8 @@ namespace Encspect.Formats.Dts;
 // within a set in coded order. Every plane starts with HeaderInts integers: the constants below, then the quantization indexes of the reflection coefficients of the
 // coded channel (8.5.4). Then the frame's n residuals of the coded channel, then the n unsigned values of the least significant part of the original channel with the
 // plane's index in its set (8.6.1), zeros where the set has no such part. Width and Adjustment are those of that original channel too, and so are CoreChannel and the
-// downmix row. Where the stream has a core that is reconstructed, the core's planes (LentLayout) follow the lossless ones.
+// downmix row. Where the sets have two frequency bands, each channel has a second plane of the same form for band 1, behind the planes of band 0, which holds the
+// channel's decimator history too. Where the stream has a core that is reconstructed, the core's planes (LentLayout) follow the lossless ones.
 internal static class XllLentLayout
 {
     public const int CodedIndex = 0;
@@ -42,20 +43,23 @@ internal static class XllLentLayout
     public const int Reflections = 16;
     public const int DownmixCodes = Reflections + XllBandParameters.MaxOrder;
     public const int LaterDownmixCodes = DownmixCodes + XllSupport.MaxChannels;
-    public const int HeaderInts = LaterDownmixCodes + XllSupport.MaxChannels;
+    // In a plane of band 1: the decimator history of the coded channel (8.5.2.4).
+    public const int History = LaterDownmixCodes + XllSupport.MaxChannels;
+    public const int HistoryLength = 7;
+    public const int HeaderInts = History + HistoryLength;
 
     public static int Stride(int samples) => HeaderInts + (2 * samples);
 
     // Writes the header integers of every plane and clears the least significant values of the sets without such a part. The sets have parameters, and the buffers
     // one plane for each of their channels, of Stride(samples) integers.
-    public static void WriteHeaders(IReadOnlyList<XllSetFacts> sets, int samples, int fixedLsbWidth, in SampleBuffers lent)
+    public static void WriteHeaders(IReadOnlyList<XllSetFacts> sets, int samples, int fixedLsbWidth, in SampleBuffers lent, int band, int firstPlane)
     {
-        int plane = 0;
+        int plane = firstPlane;
         int before = 0;
         for (int index = 0; index < sets.Count; index++)
         {
             XllSetFacts set = sets[index];
-            XllBandParameters parameters = set.Parameters!;
+            XllBandParameters parameters = band == 0 ? set.Parameters! : set.Parameters!.Upper!;
             for (int channel = 0; channel < set.Channels; channel++, plane++)
             {
                 Span<int> header = lent.Channel(plane)[..HeaderInts];

@@ -419,6 +419,7 @@ internal sealed partial class UnitSyntax
     private XllBandParameters ReadXllBandParameters(int channels, XllCommon common, int bands, bool isDownmixEmbedded)
     {
         XllBandParameters? baseBand = null;
+        XllBandParameters? upper = null;
         for (int band = 0; band < bands; band++)
         {
             _tree?.Open(band == 0 ? "Band Parameters" : $"Extension Band {band} Parameters", _pos, Explain.XllBandParameters, Topics.Lossless);
@@ -447,27 +448,37 @@ internal sealed partial class UnitSyntax
             }
             else
             {
-                if (isDownmixEmbedded)
-                {
-                    Flag("IsDownmixEmbeddedInBand", Explain.XllBandDownmix, Topics.Lossless);
-                }
+                bool isInBand = !isDownmixEmbedded || Flag("IsDownmixEmbeddedInBand", Explain.XllBandDownmix, Topics.Lossless);
 
-                if (Flag("HasLsbSplit", Explain.XllBandSplit, Topics.Lossless))
+                bool isSplit = Flag("HasLsbSplit", Explain.XllBandSplit, Topics.Lossless);
+                if (isSplit)
                 {
-                    Num("LSB Part Size", common.SegmentBits, Explain.XllLsbSize, Topics.Lossless, "bytes");
+                    lsbSize = Num("LSB Part Size", common.SegmentBits, Explain.XllLsbSize, Topics.Lossless, "bytes");
                     ReadXllPerChannel("LSB Width", 4, Explain.XllLsbWidths, widths, "bits");
                 }
 
-                if (Flag("HasScalableResolution", Explain.XllBandScalable, Topics.Lossless))
+                bool isScaled = Flag("HasScalableResolution", Explain.XllBandScalable, Topics.Lossless);
+                if (isScaled)
                 {
-                    ReadXllPerChannel("Bit Width Adjustment", 4, Explain.XllAdjustment, new byte[channels], "bits");
+                    ReadXllPerChannel("Bit Width Adjustment", 4, Explain.XllAdjustment, adjustments, "bits");
                 }
+
+                upper ??= new XllBandParameters(prediction.AdaptiveOrders, lsbSize, widths)
+                {
+                    FixedOrders = prediction.FixedOrders,
+                    Reflections = prediction.Reflections,
+                    Pairs = prediction.Pairs,
+                    Order = prediction.Order,
+                    Adjustments = adjustments,
+                    IsValid = prediction.IsValid,
+                    HasUnreadTools = isSplit || isScaled || !isInBand,
+                };
             }
 
             _tree?.Close(Here);
         }
 
-        return baseBand!;
+        return baseBand! with { Upper = upper, IsValid = baseBand.IsValid && upper?.IsValid != false };
     }
 
     // The pairwise channel decorrelation, the predictor orders and the reflection coefficient indexes of a band; the parameters returned hold
@@ -626,8 +637,10 @@ internal sealed partial class UnitSyntax
         int depth = (_tree?.Depth ?? 1) - 1;
         int sizesStart = _pos;
         bool isWalked = !_isBuilding && walkable is not null && common.IsHeaderSound && !common.IsRefused && !IsIncomplete && verdict == 1 && bandsOf.All(b => b > 0);
-        var baseSizes = new List<int>();
-        long baseBandBytes = 0;
+        // The sizes of the bands that are walked, in the index's order.
+        var walkedSizes = new List<int>();
+        long walkedBytes = 0;
+
         try
         {
             for (int band = 0; band < maxBands; band++)
@@ -640,10 +653,10 @@ internal sealed partial class UnitSyntax
                         {
                             long size = (long)Read(common.SegmentBits);
                             total += size + 1;
-                            if (band == 0 && isWalked)
+                            if (band < XllWalkPlan.MaxBands && isWalked)
                             {
-                                baseSizes.Add((int)Math.Min(size + 1, int.MaxValue / 2));
-                                baseBandBytes += size + 1;
+                                walkedSizes.Add((int)Math.Min(size + 1, int.MaxValue / 2));
+                                walkedBytes += size + 1;
                             }
                         }
                     }
@@ -693,9 +706,9 @@ internal sealed partial class UnitSyntax
             _tree?.Field("Band Data", dataAt * 8, dataLimit * 8, NodeValue.Integer(dataLimit - dataAt, "bytes"), Explain.XllBandData, Topics.Lossless);
         }
 
-        if (isWalked && dataAt + baseBandBytes <= dataLimit)
+        if (isWalked && maxBands <= XllWalkPlan.MaxBands && bandsOf.All(b => b == maxBands) && dataAt + walkedBytes <= dataLimit)
         {
-            asset.XllPlan = new XllWalkPlan(walkable!, common, dataAt, dataLimit, (int)baseBandBytes, [.. baseSizes]);
+            asset.XllPlan = new XllWalkPlan(walkable!, common, dataAt, dataLimit, (int)walkedBytes, [.. walkedSizes], maxBands);
         }
 
         // The word is not looked for after a navigation index whose CRC-16 fails. A band data size of the frame's size or more puts the end

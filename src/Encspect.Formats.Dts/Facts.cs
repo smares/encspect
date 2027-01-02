@@ -321,6 +321,9 @@ internal sealed record XllSetFacts(int Channels, int Resolution, int StorageWidt
     public bool IsLoudspeaker { get; init; } = true;
 
     public bool HasMappingCoefficients { get; init; }
+
+    // The sampling frequency of one frequency band: above 96 kHz a set has two, each at half the set's frequency (8.3.2).
+    public int BandRate => SampleRate / Math.Max(1, FrequencyBands);
 }
 
 internal enum XllExtension : byte
