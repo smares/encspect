@@ -31,8 +31,8 @@ internal static class XllBandJoin
     }
 
     // history is the decimator history of the channel's band 1, which the delays hold at the start: the first value is the one nearest the output. output holds twice
-    // the samples of a band, limited to 24 bits.
-    public static void Join(ReadOnlySpan<int> low, ReadOnlySpan<int> high, ReadOnlySpan<int> history, Span<int> output)
+    // the samples of a band, and a sample outside the resolution one step beyond its range, limit being 1 << (resolution - 1): the caller counts and limits it.
+    public static void Join(ReadOnlySpan<int> low, ReadOnlySpan<int> high, ReadOnlySpan<int> history, Span<int> output, int limit)
     {
         Span<long> delays = stackalloc long[HistoryLength];
         for (int i = 0; i < HistoryLength; i++)
@@ -61,8 +61,8 @@ internal static class XllBandJoin
             Rotate(ref first, ref second, 4430736, 6928550);
             Pass(delays, 0, ref first);
             RotateLast(ref first, ref second);
-            output[2 * t] = IntegerSynthesis.Clip24(first);
-            output[(2 * t) + 1] = IntegerSynthesis.Clip24(second);
+            output[2 * t] = (int)Math.Clamp(first, -limit - 1, limit);
+            output[(2 * t) + 1] = (int)Math.Clamp(second, -limit - 1, limit);
         }
     }
 

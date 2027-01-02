@@ -61,6 +61,12 @@ internal static class XllSupport
             named |= set.ChannelMask;
         }
 
+        // Table 8-4's bXtraFreqBands gives four bands from 192 kHz on; their joining is not known (docs/design/dts-xll-decoding.md).
+        if (sets.Any(s => s.FrequencyBands > XllWalkPlan.MaxBands))
+        {
+            return "a channel set has four frequency bands";
+        }
+
         if (sets.Any(s => s.BandRate > MaxBandRate || s.HasInterpolation))
         {
             return "its sampling frequency is above 192 kHz or interpolated";
@@ -220,6 +226,13 @@ internal static class XllSupport
         if (sets.Count > 2 && sets.Skip(1).Any(s => !s.IsDownmixEmbedded))
         {
             return "only one of its two later channel sets carries an embedded downmix";
+        }
+
+        // FFmpeg takes the second set's coefficients through the third set's scales in band 1 also where the third does not reverse there, against bEmbDMixInExtBand's
+        // words (8.3.2): nothing can settle which is right.
+        if (sets.Count > 2 && sets[1].Parameters is { Upper.IsDownmixReversed: true } && sets[2].Parameters is { Upper.IsDownmixReversed: false })
+        {
+            return "its upper frequency band reverses the second set's downmix and not the third's";
         }
 
         int before = sets[0].Channels;

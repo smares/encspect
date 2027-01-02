@@ -640,7 +640,6 @@ internal sealed partial class UnitSyntax
         // The sizes of the bands that are walked, in the index's order.
         var walkedSizes = new List<int>();
         long walkedBytes = 0;
-
         try
         {
             for (int band = 0; band < maxBands; band++)

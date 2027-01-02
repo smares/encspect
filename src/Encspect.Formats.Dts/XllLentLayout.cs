@@ -43,7 +43,7 @@ internal static class XllLentLayout
     public const int Reflections = 16;
     public const int DownmixCodes = Reflections + XllBandParameters.MaxOrder;
     public const int LaterDownmixCodes = DownmixCodes + XllSupport.MaxChannels;
-    // In a plane of band 1: the decimator history of the coded channel (8.5.2.4).
+    // In a plane of band 1: the decimator history of the original channel with the plane's index in its set (8.5.2.4).
     public const int History = LaterDownmixCodes + XllSupport.MaxChannels;
     public const int HistoryLength = 7;
     public const int HeaderInts = History + HistoryLength;

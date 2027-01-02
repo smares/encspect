@@ -27,7 +27,7 @@ Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. Every fol
 - [`dcc-studio`](dcc-studio/README.md): 20 fixtures. MPEG audio.
 - [`dts`](dts/README.md): 291 fixtures. DTS and DTS-HD files.
 - [`dts/dcadec`](dts/dcadec/README.md): 9 fixtures. DTS and DTS-HD files.
-- [`dts/xll-coded`](dts/xll-coded/README.md): 113 fixtures. A topic folder of `dts`; its scripts are those of that format.
+- [`dts/xll-coded`](dts/xll-coded/README.md): 119 fixtures. A topic folder of `dts`; its scripts are those of that format.
 - [`flac`](flac/README.md): 282 fixtures, 173 without a description. FLAC.
 - [`flac/damaged-units`](flac/damaged-units/README.md): 1 fixture. Files whose stored checksum of one unit was changed, so that unit fails its check while its data stays intact (docs/design/damaged-units.md).
 - [`flac/hydrogenaudio`](flac/hydrogenaudio/README.md): 3 fixtures. Files of the HydrogenAudio decoder test packs (MIT; copyright HydrogenAudio) whose cases no other fixture covers.

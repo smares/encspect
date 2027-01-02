@@ -154,14 +154,13 @@ internal sealed class XllFrameDecoder(DecodeContext context, XllShape shape) : I
             _joined = new int[shape.Planes * n];
         }
 
-        for (int plane = 0; plane < shape.Channels; plane++)
+        // Each original channel's history is in its plane of band 1; its samples are at its output place.
+        for (int original = 0; original < shape.Channels; original++)
         {
             context.CancellationToken.ThrowIfCancellationRequested();
-            ReadOnlySpan<int> header = lent.Channel(shape.Channels + plane)[..Layout.HeaderInts];
-            // The history is that of a coded channel; the samples are at their original channel's output place.
-            int original = plane - header[Layout.CodedIndex] + header[Layout.Original];
+            ReadOnlySpan<int> header = lent.Channel(shape.Channels + original)[..Layout.HeaderInts];
             XllBandJoin.Join(Channel(original, n, 0), Channel(original, n, 1), lent.Channel(shape.Channels + original).Slice(Layout.History, Layout.HistoryLength),
-                _joined.AsSpan(shape.Output[original] * 2 * n, 2 * n));
+                _joined.AsSpan(shape.Output[original] * 2 * n, 2 * n), 1 << (header[Layout.Resolution] - 1));
         }
 
         return _joined;
@@ -531,7 +530,7 @@ internal sealed class XllFrameDecoder(DecodeContext context, XllShape shape) : I
             (withheld, dependent) = (0, 0);
         }
 
-        (withheld, dependent) = (Spread(withheld, n), Spread(dependent, n));
+        (withheld, dependent) = (Spread(withheld, n, shape.Bands), Spread(dependent, n, shape.Bands));
         long outside = _outOfRange.Count;
         _outOfRange.Confine(output, n, channels, n, width, frame.FirstSample, frame);
         if (withheld > 0)
@@ -569,8 +568,8 @@ internal sealed class XllFrameDecoder(DecodeContext context, XllShape shape) : I
     }
 
     // Band samples at the output's rate. Joined from two bands, a sample of a band reaches as far again as the join's delays.
-    private int Spread(int count, int samples) =>
-        shape.Bands == 1 || count == 0 ? count : Math.Min(samples, shape.Bands * (count + XllBandJoin.HistoryLength));
+    internal static int Spread(int count, int samples, int bands) =>
+        bands == 1 || count == 0 ? count : Math.Min(samples, bands * (count + XllBandJoin.HistoryLength));
 
     // The place of a band's samples of the channel at this place in the sets' original order.
     private Span<int> Channel(int original, int samples, int band) => _bandValues.AsSpan(((band * shape.Channels) + shape.Output[original]) * samples, samples);

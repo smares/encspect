@@ -1,0 +1,43 @@
+{
+ "description": "Two units of a stereo 24-bit set at 192 kHz whose frequency bands are chosen so that in every sample one of the 27 products of the joining filter lies exactly between two values, which decides its rounding (docs/design/dts-xll-decoding.md).",
+ "length": 25468,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   12756
+  ],
+  [
+   12756,
+   12712
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS-HD Master Audio",
+   "sample_rate": 192000,
+   "channels": 2,
+   "channel_mode": null,
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 4096,
+   "is_vbr": true
+  }
+ ],
+ "fields": {},
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": true,
+  "libdca": false,
+  "ffprobe_bitrate": false,
+  "pcm_md5": "441ddfc9e68944c2997f0e5fde8bb32c",
+  "skip": {
+   "libdca": "libdca reads raw DTS with a core only.",
+   "ffprobe_bitrate": "ffmpeg's lossless decoder sets the bit rate to 0 so ffprobe lists none"
+  }
+ }
+}

@@ -62,7 +62,7 @@ class ChannelSet:
     reflection coefficient indexes for each channel (empty for none), fixed an order of the fixed predictor, lsb and adjust a width and an adjustment by original channel."""
 
     def __init__(self, pcm, mask, rate=48000, resolution=24, storage=24, orig=None, pairs=None, adaptive=None, fixed=None, lsb=None, adjust=None,
-                 primary=True, hier=True, dmix=None, residual=None, high=None, history=None):
+                 primary=True, hier=True, dmix=None, residual=None, high=None, history=None, four_bands=False):
         n = len(pcm)
         self.pcm, self.mask, self.rate, self.resolution, self.storage = pcm, mask, rate, resolution, storage
         self.orig = orig
@@ -81,6 +81,8 @@ class ChannelSet:
         self.high, self.history, self.history_bits = high, history or [[0] * 7 for _ in range(n)], 32
         # Of the upper band: whether the set's embedded downmix is reversed in it too (bEmbDMixInExtBand).
         self.dmix_in_upper = True
+        # Four bands (bXtraFreqBands): the three above the first are written alike, as high; for refusals only, since no filter for them is known.
+        self.four_bands = four_bands
         self.residual = (1 << n) - 1 if residual is None else residual
         # What the header states where it differs from what the residuals were made with (damage).
         self.stated_orig = None
@@ -322,7 +324,7 @@ def _set_header(s, hier_offset, mask_bits, size_bits, lsb_size, scalable, upper_
         bits.put(0, 25 * n)
     assert (s.rate > 96000) == (s.high is not None)
     if s.high is not None:
-        bits.put(0, 1)  # bXtraFreqBands: two bands.
+        bits.put(1 if s.four_bands else 0, 1)  # bXtraFreqBands
     _prediction(bits, s)
     if scalable:
         bits.put(lsb_size, size_bits)
@@ -330,7 +332,7 @@ def _set_header(s, hier_offset, mask_bits, size_bits, lsb_size, scalable, upper_
             bits.put(v, 4)
         for v in s.adjust:
             bits.put(v, 4)
-    if s.high is not None:
+    for _ in range((3 if s.four_bands else 1) if s.high is not None else 0):
         _prediction(bits, s.high)
         if s.dmix and s.dmix["embedded"]:
             bits.put(1 if s.dmix_in_upper else 0, 1)  # bEmbDMixInExtBand
@@ -404,7 +406,7 @@ def frame(sets, segments_log, samples_log, plan, band_crc=0, fixed_width=0, alte
                 chunk = flip(segment, i, chunk)
             data.append(chunk)
             sizes.append(len(chunk))
-    for segment in range(segments):
+    for _, segment in ((band, g) for band in range(3 if sets[0].four_bands else 1) for g in range(segments)):
         for i, s in enumerate(sets):
             if s.high is None:
                 continue

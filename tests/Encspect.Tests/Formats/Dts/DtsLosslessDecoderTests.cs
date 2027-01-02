@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using System.Text.Json;
 using Encspect.Core;
+using Encspect.Formats.Dts.Decoding.Lossless;
 using Encspect.Host;
 
 namespace Encspect.Tests.Formats.Dts;
@@ -118,6 +119,8 @@ public class DtsLosslessDecoderTests
     [InlineData("dts/xll-coded/sets-differ.dts", "differ in sampling frequency, resolution or storage width")]
     [InlineData("dts/xll-coded/nine-channels.dts", "more than three channel sets or more than eight channels")]
     [InlineData("dts/xll-coded/no-channel-mask.dts", "a channel set has no channel mask")]
+    [InlineData("dts/xll-coded/four-bands.dts", "a channel set has four frequency bands")]
+    [InlineData("dts/xll-coded/two-bands-downmix-mixed.dts", "its upper frequency band reverses the second set's downmix and not the third's")]
     public void AStreamTheDecoderRefusesSaysWhy(string name, string reason)
     {
         (Report report, _) = Decode(name);
@@ -659,5 +662,24 @@ public class DtsLosslessDecoderTests
         StreamMeasurements m = stream.Measurements!;
         Assert.True(m.WithheldSamples > 0);
         Assert.Equal(0, m.LostSamples);
+    }
+
+    // The lattice holds a sample of a band back by up to 7 (XllBandJoin), so what is left out of one band's samples is that and 7 more, twice in the joined ones.
+    [Theory]
+    [InlineData(0, 2048, 2, 0)]
+    [InlineData(100, 2048, 2, 214)]
+    [InlineData(2000, 2048, 2, 2048)]
+    [InlineData(100, 1024, 1, 100)]
+    public void WhatIsLeftOutOfABandReachesSevenSamplesFurtherInTheJoinedOnes(int count, int samples, int bands, int expected) =>
+        Assert.Equal(expected, XllFrameDecoder.Spread(count, samples, bands));
+
+    // The joined samples of loud bands leave 24 bits: they are counted, limited and left out of the measurements.
+    [Fact]
+    public void JoinedSamplesOutsideTheResolutionAreReported()
+    {
+        (Report report, _) = Decode("dts/xll-coded/two-bands-loud-24.dts");
+
+        Assert.Contains(report.Findings, f => f.Code == "dts.sample-out-of-range");
+        Assert.True(Assert.Single(report.Streams).Measurements!.WithheldSamples > 0);
     }
 }

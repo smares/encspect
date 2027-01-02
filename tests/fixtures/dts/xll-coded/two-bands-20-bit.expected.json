@@ -1,0 +1,47 @@
+{
+ "description": "Three units of a stereo 20-bit set at 192 kHz.",
+ "length": 26840,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   8956
+  ],
+  [
+   8956,
+   8944
+  ],
+  [
+   17900,
+   8940
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS-HD Master Audio",
+   "sample_rate": 192000,
+   "channels": 2,
+   "channel_mode": null,
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 6144,
+   "is_vbr": true
+  }
+ ],
+ "fields": {},
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": true,
+  "libdca": false,
+  "ffprobe_bitrate": false,
+  "pcm_md5": "7e015d3f352ce9f4ef053de9e8d71946",
+  "skip": {
+   "libdca": "libdca reads raw DTS with a core only.",
+   "ffprobe_bitrate": "ffmpeg's lossless decoder sets the bit rate to 0 so ffprobe lists none"
+  }
+ }
+}
