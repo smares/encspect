@@ -26,7 +26,7 @@ What the columns show:
 - protection: "Protected" for a file with a protected stream, whose tooltip names the scheme and the DRM systems;
 - findings by severity;
 - of the file: its folder below the opened one, its size (in steps of 1,000, with the exact bytes in the tooltip) and the time it was last modified;
-- of the first audio stream: coding class, samples, lost samples, compression ratio (where the report states one: not for PCM, DTS-HD Master Audio or most lossy codings), object audio, correction file, extension bitstream, processor and lossy part; and the number of streams;
+- of the first audio stream: coding class, samples, lost samples, compression ratio (where the report states one: not for PCM or most lossy codings), object audio, correction file, extension bitstream, processor and lossy part; and the number of streams;
 - what the file states about its gain and loudness: track and album gain with their reference, peak, true peak, integrated loudness, loudness range and dialogue level;
 - from the file's tags: title, artist, album, album artist, composer, genre, track, disc and year, and Tag Differences ([Tag columns](#tag-columns));
 - from the decoded audio: Verified, the loudness, level, spectrum, clipping, silence and low-bits figures, and Decoded on ([Decoded figures](#decoded-figures)).

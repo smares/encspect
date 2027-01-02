@@ -193,6 +193,11 @@ internal sealed partial class DtsAnalysis
         bool isWalked = false;
         bool failsChecksum = false;
         SampleBuffers walked = default;
+        if (_current is { } current)
+        {
+            current.WalkedFrame = null;
+        }
+
         XllCoreFacts? core = played is null ? null : CoreFactsOf(facts, played);
         string? refused = feed is { IsDecoding: true } ? NotDecodedReason(feed, played, core, samples, isExtensionLost) : null;
         if (refused is not null && !layout.IsCut && !layout.IsTruncated)
@@ -226,6 +231,12 @@ internal sealed partial class DtsAnalysis
                     walked = lent;
                     failsChecksum = walk.FailedCrcs > 0;
                     stream?.Crcs.AddBands(walk, plan, walk.Invalid is null && !layout.IsCut && !layout.IsTruncated);
+                    // A frame whose codes break is left out of the coding figures as a whole.
+                    if (stream is not null && walk.Invalid is null)
+                    {
+                        stream.XllFigures.Collect(plan, walk);
+                        stream.WalkedFrame = plan;
+                    }
                 }
 
                 Report(walk, plan);
