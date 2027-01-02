@@ -210,8 +210,9 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
 
     // The sampling frequency the stream delivers: the highest the core and the extensions state (X96 doubles the core's, an asset names
     // its own); the core's is key.SampleRate.
-    // X96 of the core frame doubles it only where no lossless session decodes, whose samples are at the sets' rate.
-    public int DeliveredRate => Math.Max(key.SampleRate, Math.Max(_extensionRate, LosslessFeed is null ? _coreX96Rate : 0));
+    // X96 of the core frame doubles it only where no lossless session decodes, whose samples are at the sets' rate, and where the core's session did not take the core
+    // alone, having read no X96 in the first units.
+    public int DeliveredRate => Math.Max(key.SampleRate, Math.Max(_extensionRate, LosslessFeed is null && !IsCoreOnly ? _coreX96Rate : 0));
 
     // The core's rate where X96 in the core frame doubles the delivered one: a container that states it is as right as one that states the output's.
     public int CoreSampleRate => _x96InCore && DeliveredRate == 2 * key.SampleRate ? key.SampleRate : 0;

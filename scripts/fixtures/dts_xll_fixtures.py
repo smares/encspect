@@ -125,9 +125,9 @@ def build(api):
         return lossless.layout_of(mask)
 
     def coded(name, description, make, plan="rice", count=3, segments=1, samples=8, band_crc=0, fixed_width=0, core=False, findings=(), fields=None,
-              md5=True, check=None, damage=None, container=None, delay=0, patch=None, declared=None, expected=None, mode="2/0", core_channels=2):
+              md5=True, check=None, damage=None, container=None, delay=0, patch=None, declared=None, expected=None, mode="2/0", core_channels=2, doubled=False):
         """make(unit) gives the channel sets of a unit; plan is a name or a function of (segment, set). core is True for a silent stereo core frame beside each unit, or a
-        function of the unit that gives its frame; mode is the core's channel mode. expected(unit) gives the sets a decoder's samples are, where they differ from make's."""
+        function of the unit that gives its frame; mode is the core's channel mode. expected(unit) gives the sets a decoder's samples are, where they differ from make's. doubled: the stream is decoded as its core with X96, at twice the sets' rate."""
         units, sources, total = [], [], 0
         choose = plan if callable(plan) else lambda segment, i: plan
         for unit in range(count):
@@ -146,7 +146,7 @@ def build(api):
         first = sources[0][0]
         per_frame = 1 << (segments + samples)
         names = layout(sources[0])
-        streams = [api["stream"](NAME, first.rate, names, mode if core else None, total, vbr=True)]
+        streams = [api["stream"](NAME, first.rate * (1 + doubled), names, mode if core else None, total * (1 + doubled), vbr=True)]
         data = b"".join(units)
         if callable(check):
             check = check([start for start, _ in rows(units)])
@@ -397,6 +397,24 @@ def build(api):
     extension = m.x96(p=m.defaults(amode=2, nch=2), ssc=[2], highres=1, nch=2, content=dict(highres=1, start=27, end=[44, 44], joinx=[0, 0], shuff=[0, 0], bhuff=[0, 0], seed=1))
     coded("beside-x96-core", "Three units of a stereo core frame with X96 and a lossless set of 48 kHz whose channels are all coded without the core: the decoded samples are at 48 kHz.",
           lambda u: [stereo(u)], core=lambda u: m.core_frame(coded=True, seed=1 + u, rate=29, ext_id=2, ext=1, extensions=[extension], ssc=[2], nblks=15), core_channels=2)
+
+    # A core that says X96 is not the whole core where its X96 cannot be read: sets coded against the core are refused there too.
+    def x96_core(damaged):
+        def frame(u):
+            data = m.core_frame(coded=True, seed=1 + u, rate=29, ext_id=2, ext=1, extensions=[extension], ssc=[2], nblks=15)
+            if u not in damaged:
+                return data
+            at = data.rindex(bytes([0x1D, 0x95, 0xF2, 0x62]))
+            return data[:at] + bytes(1) + data[at + 1:]
+        return frame
+
+    unread = crosscheck(cc, core=True, decode=False, ffprobe=False, libdca=False,
+                        skip={key: "ffmpeg and libdca treat a damaged X96 extension differently." for key in ("decode", "ffprobe", "libdca")})
+    for name, description, count, damaged in (
+            ("first-x96-unreadable", "Six units beside a core with X96 whose sets are coded against the core, the first with a damaged X96 sync word.", 6, {0}),
+            ("first-five-x96-unreadable", "Eight units beside a core with X96 whose sets are coded against the core, the first five with a damaged X96 sync word.", 8, set(range(5))),
+            ("all-x96-unreadable", "Six units beside a core with X96 whose sets are coded against the core, every one with a damaged X96 sync word.", 6, set(range(6)))):
+        coded(name, description, lambda u: [stereo(u, residual=0)], count=count, core=x96_core(damaged), md5=False, check=lambda starts: unread, doubled=name == "first-x96-unreadable", findings=[("dts.extension-missing", "X96")])
 
     # What the analyzer's decoder does not decode (docs/design/dts-xll-decoding.md, "What step 1 refuses"), of the reasons no other fixture gives.
     refused = "ffmpeg refuses the frames"
