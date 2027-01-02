@@ -3,5 +3,9 @@
   "added": [
     {"scope": "stream", "key": "lostSamples"},
     {"scope": "node", "parent": ["DTS", "Statistics"], "name": "Lost Samples"}
+  ],
+  "changed": [
+    {"scope": "stream", "fields": ["statedLevels"], "reason": "A stated level points to its node by position, and the Lost Samples node before it moves that by one."},
+    {"scope": "decode", "fields": ["pcmSha256"], "goldens": ["tests/fixtures/dts/xbr-x96.decode.json"], "reason": "XBR is now added beside X96 in the core frame."}
   ]
 }
