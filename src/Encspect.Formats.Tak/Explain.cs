@@ -132,7 +132,7 @@ internal static class Explain
     public const string StatMidSide = "Mid and side: the first channel as the mid, rounded down, and the second as the difference of the channels.";
     public const string StatScaledPrediction = "One channel coded as the difference from a scaled copy of the other (the stereo modes that scale one channel by a gain).";
     public const string StatFilterPrediction = "One channel coded as the difference from a filter of 8 or 16 taps over the other (the stereo modes that predict one channel by a filter).";
-    public const string StatTableEntries = "How the channels of the frames of codec 4 are coded, one count for each entry of the frames' channel tables: a channel by itself, or a channel paired with another by one of four kinds (tak-format.md section 6.2). A frame without a table holds each channel by itself.";
+    public const string StatTableEntries = "How the channels of the frames of codec 4 are coded, one count for each entry of the frames' channel tables: a channel by itself, or a channel paired with another by one of four kinds (tak-format.md section 6.2). A frame whose table bit is 0 holds each channel by itself; a frame of fewer than 16 samples, which has no table, counts nothing.";
     public const string StatEntryUnpaired = "A channel coded by itself, with no partner.";
     public const string StatEntryDifference = "A channel coded as its difference from the partner channel (paired type 0, add).";
     public const string StatEntryMidSide = "Two channels coded as their mid and side (paired type 1).";

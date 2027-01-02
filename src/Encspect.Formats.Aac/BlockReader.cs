@@ -662,7 +662,7 @@ internal sealed partial class BlockReader
             if (common && mask is 1 or 2 && HasNoiseInOneChannel(first, second))
             {
                 // ISO/IEC 14496-26 7.4.1.2.2.16.
-                Soft("aac.noise-substitution-in-one-channel", "noise substitution (codebook 13) in only one channel of a band that ms_used, or ms_mask_present 2, names for the pair, which ISO/IEC 14496-26 7.4.1.2.2.16 does not allow in a conforming stream",
+                Soft("aac.noise-substitution-in-one-channel", "noise substitution (codebook 13) in only one channel of a band that ms_used flags, or that ms_mask_present 2 covers, which ISO/IEC 14496-26 7.4.1.2.2.16 does not allow in a conforming stream",
                     maskBits, maskBits + 2, "Mid/Side Mask Present");
             }
 
