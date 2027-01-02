@@ -52,11 +52,11 @@ public sealed class CacheTests : IDisposable
         Assert.Equal(Encspect.Core.Confidence.Low, read.Summary.WriterConfidence);
     }
 
-    // The writer (version 4) and the protection (version 5) changed what a summary holds and so the store's layout, and version 7 dropped the verification verdict, which nothing read, and version 8 added the correction line and the companion files' fingerprints, and version 10 the tag names with their versions ("APEv2", "Lyrics3 v2"), and version 11 the file's length, bit depth and compression ratio, and version 12 the tag fields, and version 13 moved to the layout DecodedCache shares: an older store reads as empty, and the folder is analyzed again.
+    // The writer (version 4) and the protection (version 5) changed what a summary holds and so the store's layout, and version 7 dropped the verification verdict, which nothing read, and version 8 added the correction line and the companion files' fingerprints, and version 10 the tag names with their versions ("APEv2", "Lyrics3 v2"), and version 11 the file's length, bit depth and compression ratio, and version 12 the tag fields, and version 13 moved to the layout DecodedCache shares, and version 14 added whether the audio can be decoded: an older store reads as empty, and the folder is analyzed again.
     [Fact]
-    public void The_store_format_was_bumped_for_the_writer_the_protection_the_dropped_verdict_the_companions_the_versioned_tag_names_the_list_s_and_tag_columns_and_the_shared_layout()
+    public void The_store_format_was_bumped_for_the_writer_the_protection_the_dropped_verdict_the_companions_the_versioned_tag_names_the_list_s_and_tag_columns_the_shared_layout_and_decodable_audio()
     {
-        Assert.Equal(13, SummaryCache.FormatVersion);
+        Assert.Equal(14, SummaryCache.FormatVersion);
     }
 
     [Fact]
@@ -518,6 +518,7 @@ public sealed class CacheTests : IDisposable
         Assert.NotNull(actual);
         Assert.Equal(expected.IsVbr, actual.IsVbr);
         Assert.Equal(expected.Problem, actual.Problem);
+        Assert.Equal(expected.CanDecodeAudio, actual.CanDecodeAudio);
         Assert.Equal(expected.Summary.Tags, actual.Summary.Tags);
         Assert.Equal(expected.Summary.ChannelLayout, actual.Summary.ChannelLayout);
         Assert.Equal(expected.Summary.ProtectionSchemes, actual.Summary.ProtectionSchemes);

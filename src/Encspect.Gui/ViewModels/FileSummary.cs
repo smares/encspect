@@ -20,6 +20,10 @@ public sealed record FileSummary(ReportSummary Summary, bool? IsVbr, string? Pro
     // files as they are once the analysis is done, and does not keep a summary a companion that changed meanwhile contradicts.
     public IReadOnlyList<long?> CompanionLengths { get; init; } = [];
 
+    // Whether a stream has a decoder that did not run because decoding was not asked for, as the detail window's Decode Audio asks (a PCM stream, which
+    // declares no checksum, included: its decoding is for the measurements).
+    public bool CanDecodeAudio { get; init; }
+
     // Whether the analysis found no audio: no format was detected, or the file has streams and none is audio (the summary's duration and codec come from the first
     // audio stream and are null without one). A detected format without any stream stays false: a damaged header or a parser failure says nothing about the
     // audio, and a parser may keep audio it does not report as a stream. The file name never enters.
@@ -36,6 +40,7 @@ public sealed record FileSummary(ReportSummary Summary, bool? IsVbr, string? Pro
         // A list's analysis does not decode: a verdict over coded data alone is not shown as one of a decoding.
         return new FileSummary(ReportSummary.From(report) with { Decoded = null, IsVerified = null }, isVbr, problem)
         {
+            CanDecodeAudio = report.Streams.Any(s => s.Verification is { Decoding: DecodeStatus.NotRequested }),
             Correction = pairing is not null ? CorrectionLine(pairing) : report.Streams.Select(s => s.Extension).FirstOrDefault(e => e is not null) is { } extension ? ExtensionLine(extension) : null,
             CompanionPaths = lookedFor.Select(l => l.Path).ToList(),
             CompanionLengths = lookedFor.Select(l => l.Length).ToList(),

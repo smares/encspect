@@ -114,6 +114,52 @@ internal sealed class UnitStore
         }
     }
 
+    // The authentication resilience levels in force before a unit (BlockReader.AuthLevelsBefore), noted where they differ from those noted last. Past MaxAuthStates the list closes, and no
+    // unit after it has levels here.
+    private const int MaxAuthStates = 4096;
+    private readonly List<(long Position, int[] Levels)> _authStates = [];
+    private long _authClosedAt = long.MaxValue;
+
+    public void NoteAuthLevels(long position, int[] levels)
+    {
+        int[] last = _authStates.Count > 0 ? _authStates[^1].Levels : [];
+        if (_authClosedAt != long.MaxValue || ReferenceEquals(last, levels) || last.AsSpan().SequenceEqual(levels))
+        {
+            return;
+        }
+
+        if (_authStates.Count < MaxAuthStates)
+        {
+            _authStates.Add((position, levels));
+        }
+        else
+        {
+            _authClosedAt = position;
+        }
+    }
+
+    public int[] AuthLevelsAt(long position)
+    {
+        int low = 0;
+        int high = position >= _authClosedAt ? -1 : _authStates.Count - 1;
+        int[] found = [];
+        while (low <= high)
+        {
+            int middle = (low + high) / 2;
+            if (_authStates[middle].Position <= position)
+            {
+                found = _authStates[middle].Levels;
+                low = middle + 1;
+            }
+            else
+            {
+                high = middle - 1;
+            }
+        }
+
+        return found;
+    }
+
     // The configuration in force at the start of the block at position: that of the last block before it that read one, or null (also for every block after the list was closed).
     public MpegDrcConfig? UniDrcConfigBefore(long position)
     {

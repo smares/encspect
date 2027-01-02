@@ -1,7 +1,7 @@
 ---
 id: aac-object-types
 title: AAC object types and profiles
-related: audio-specific-config, sbr, parametric-stereo, usac, adts
+related: audio-specific-config, sbr, parametric-stereo, usac, adts, media-authenticity, aac-iif
 references: ISO/IEC 14496-3 1.5.1, 1.5.2, 1.6.2.1; ISO/IEC 13818-7
 ---
 

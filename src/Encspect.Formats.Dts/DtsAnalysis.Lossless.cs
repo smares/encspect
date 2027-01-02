@@ -368,6 +368,14 @@ internal sealed partial class DtsAnalysis
             Findings.AddNow(Severity.Info, "dts.lossless-not-decoded", $"The lossless extension is not decoded ({stream.LosslessRefusal ?? (stream.LosslessUnits > 0 ? UnreadableHeaders : "its first asset has no lossless component")}): the decoded audio and the measurements are of the DTS core.", streamNode);
         }
 
+        if (core.WasDecoding && stream.XbrNotAdded > 0)
+        {
+            string why = core.HasX96
+                ? "beside X96 in the core frame: the decoded audio and the measurements are of the core and X96"
+                : "where it states more than 32 active subbands beside X96 (6.3.6): the decoded audio and the measurements are of the core";
+            Findings.AddNow(Severity.Info, "dts.xbr-not-decoded", $"The XBR extension of {Counts.Of(stream.XbrNotAdded, "frame", "frames")} is not decoded {why}.", streamNode);
+        }
+
         return core.Finish(tallies);
     }
 }
