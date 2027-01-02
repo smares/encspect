@@ -129,6 +129,7 @@ internal sealed partial class BlockReader
         _blockSbrLost = false;
         _sbrBefore.Clear();
         _psBefore.Clear();
+        _authLevelsBefore = _authLevels;
         if (_setup.HasLowDelaySbr)
         {
             foreach (KeyValuePair<int, SbrHeader> header in _sbr)

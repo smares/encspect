@@ -6,8 +6,8 @@ MP4 and AAC.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_mp4_fixtures.py`, `aac_block_fixtures.py`, `make_protection_fixtures.py`, `make_external_aac_fixtures.py`, `make_external_protection_fixtures.py`, `make_external_mp4_fixtures.py`, `make_external_mpeg_in_mp4_fixtures.py`, `make_ffmpeg91_aac_fixtures.py`, `import_macos_aac_fixtures.py`, `import_windows_aac_fixtures.py`.
 
-- Fixtures: 437.
-- With a manifest: 437, of which without a description: 0.
+- Fixtures: 443.
+- With a manifest: 443, of which without a description: 0.
 - Without a manifest: 0.
 
 Subfolders: [`hydrogenaudio`](hydrogenaudio/README.md).
@@ -119,8 +119,20 @@ Back to the [index of the folders](../README.md).
   - MP4Box -quiet -crypt {crypt} {clear} -out {out} on 1.5 s of a 440/660 Hz tone, with the test key and key ID of this script.
   - Alongside: [manifest](mp4box-cens-aac.expected.json), [report](mp4box-cens-aac.report.json), [decode golden](mp4box-cens-aac.decode.json).
 
-## Origin not recorded (403)
+## Origin not recorded (409)
 
+- [`aac-iif-block-streams.m4a`](aac-iif-block-streams.m4a): MP4; origin not recorded.
+  - AAC IIF whose iif_specific_config has 257 block streams, more than any level allows.
+  - Alongside: [manifest](aac-iif-block-streams.expected.json), [report](aac-iif-block-streams.report.json).
+- [`aac-iif-config.m4a`](aac-iif-config.m4a): MP4; origin not recorded.
+  - AAC IIF (audio object type 47) whose iif_specific_config has two block streams with metadata, a stereo presentation with a subset, two target devices, a configuration update and block tags with zones; the access units are zero bytes, which nothing reads.
+  - Alongside: [manifest](aac-iif-config.expected.json), [report](aac-iif-config.report.json).
+- [`aac-iif-presentations.m4a`](aac-iif-presentations.m4a): MP4; origin not recorded.
+  - AAC IIF whose iif_specific_config has a channel presentation with a sent channel mask and a subset mixed as a channel pair, a higher order Ambisonics presentation, an object presentation and a metadata block.
+  - Alongside: [manifest](aac-iif-presentations.expected.json), [report](aac-iif-presentations.report.json).
+- [`aac-iif-reserved.m4a`](aac-iif-reserved.m4a): MP4; origin not recorded.
+  - AAC IIF whose iif_specific_config has a reserved frame_length_idx, window shape, rate multiplier and metadata type.
+  - Alongside: [manifest](aac-iif-reserved.expected.json), [report](aac-iif-reserved.report.json).
 - [`aac-too-lavc.m4a`](aac-too-lavc.m4a): MP4; origin not recorded.
   - AAC LC with ffmpeg's signature in a fill element of its first access unit, laid out as the first access unit of tests/fixtures/aac/ffmpeg-adts.aac shows it, and a tool atom set to a libavcodec encoder ID: the atom adds to the encoder's evidence and names no writer.
   - Alongside: [manifest](aac-too-lavc.expected.json), [report](aac-too-lavc.report.json), [decode golden](aac-too-lavc.decode.json).
@@ -1207,6 +1219,12 @@ Back to the [index of the folders](../README.md).
 - [`usac-max-sfb-invalid.m4a`](usac-max-sfb-invalid.m4a): MP4; origin not recorded.
   - Extended HE-AAC whose first window states max_sfb 63, more scalefactor bands than a long window of 1,024 lines at 44.1 kHz has.
   - Alongside: [manifest](usac-max-sfb-invalid.expected.json), [report](usac-max-sfb-invalid.report.json), [decode golden](usac-max-sfb-invalid.decode.json).
+- [`usac-media-authenticity.m4a`](usac-media-authenticity.m4a): MP4; origin not recorded.
+  - Extended HE-AAC with an extension element of type 15 in each access unit, carrying authExtension(): the start of an authentication sequence, a UUID, timestamps of the three kinds, the access unit counter and the six signatures the start entry asks for. The audio is that of xaac-fd-mono.m4a.
+  - Alongside: [manifest](usac-media-authenticity.expected.json), [report](usac-media-authenticity.report.json), [decode golden](usac-media-authenticity.decode.json).
+- [`usac-media-authenticity-cut.m4a`](usac-media-authenticity-cut.m4a): MP4; origin not recorded.
+  - Extended HE-AAC whose authentication payloads break: the third access unit has bytes after its last entry, the fourth states one entry more than it holds.
+  - Alongside: [manifest](usac-media-authenticity-cut.expected.json), [report](usac-media-authenticity-cut.report.json), [decode golden](usac-media-authenticity-cut.decode.json).
 - [`usac-mps-data-invalid.m4a`](usac-mps-data-invalid.m4a): MP4; origin not recorded.
   - Extended HE-AAC whose MPEG Surround 2-1-2 data states what the standard does not allow.
   - Alongside: [manifest](usac-mps-data-invalid.expected.json), [report](usac-mps-data-invalid.report.json), [decode golden](usac-mps-data-invalid.decode.json).

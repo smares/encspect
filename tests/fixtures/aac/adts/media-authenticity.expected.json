@@ -1,0 +1,59 @@
+{
+ "description": "Four mono blocks whose fill elements carry EXT_AUTH_DATA: the start of an authentication sequence with a source URI and a list of extension types, a UUID, timestamps of the three kinds, the access unit counter, resilience tags and signatures, whole and in segments; one also an EXT_ADD_TYPES payload.",
+ "length": 534,
+ "format": "AAC",
+ "boxes": [],
+ "streams": [
+  {
+   "codec": "AAC LC",
+   "sample_rate": 44100,
+   "channels": 1,
+   "channel_mode": "Mono",
+   "channel_layout": [
+    "front center"
+   ],
+   "samples": 4096,
+   "is_vbr": true
+  }
+ ],
+ "units": [
+  [
+   0,
+   157
+  ],
+  [
+   157,
+   102
+  ],
+  [
+   259,
+   157
+  ],
+  [
+   416,
+   118
+  ]
+ ],
+ "fields": {
+  "ADTS/Frame/Raw Data Block/FIL/Extension Payload/Authentication Extension/AUTH_START/Hash Type": "2 (SHA-256)",
+  "ADTS/Frame/Raw Data Block/FIL/Extension Payload/Authentication Extension/AUTH_START/Source URI": "https://example.invalid/auth",
+  "ADTS/Frame/Raw Data Block/FIL/Extension Payload/Authentication Extension/AUTH_UUID/UUID": "6ba7b810-9dad-11d1-80b4-00c04fd430c8",
+  "ADTS/Frame/Raw Data Block/FIL/Extension Payload/Authentication Extension/AUTH_TIME/Time": "63158400 s",
+  "ADTS/Frame[1]/Raw Data Block/FIL/Extension Payload/Authentication Extension/AUTH_RESILIENCE/Resilience Level": "1",
+  "ADTS/Frame[2]/Raw Data Block/FIL/Extension Payload/Authentication Extension/AUTH_SIG/Signature[5]/Value": "fbfcfdfeff000102",
+  "ADTS/Frame[3]/Raw Data Block/FIL/Extension Payload/Authentication Extension/AUTH_TIME/TAI Timestamp": "0x0123456789ABCDEF",
+  "ADTS/Frame[1]/Raw Data Block/FIL/Extension Payload[1]/Extension Type Add": "0 (extension_type 15)"
+ },
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": true,
+  "faad_trace_skip": {
+   "1": "faad2 2.11 names no extension type 8 (EXT_ADD_TYPES) in its trace."
+  },
+  "faad": {
+   "seconds": "0.093",
+   "rate": 44100
+  }
+ }
+}
