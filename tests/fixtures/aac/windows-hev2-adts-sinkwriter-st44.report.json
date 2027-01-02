@@ -558,6 +558,29 @@
                   ]
                 },
                 {
+                  "name": "Coupling Channel Elements",
+                  "value": "1 raw data block (3.1%)",
+                  "offset": 0,
+                  "length": 4761,
+                  "children": [
+                    {
+                      "name": "Coupling Switching",
+                      "value": 1,
+                      "unit": "elements",
+                      "offset": 0,
+                      "length": 4761,
+                      "children": [
+                        {
+                          "name": "Independently switched",
+                          "value": "1 element (100.0%)",
+                          "offset": 0,
+                          "length": 4761
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
                   "name": "SBR",
                   "value": "4 access units (12.5%)",
                   "offset": 0,
@@ -1502,6 +1525,49 @@
               [
                 1,
                 27
+              ]
+            ],
+            "seconds": [
+              0
+            ]
+          },
+          {
+            "name": "Coupling Switching",
+            "valueLabel": "coupling channel element",
+            "categories": [
+              {
+                "name": "Independently switched",
+                "count": 1
+              },
+              {
+                "name": "Dependently switched, before TNS",
+                "count": 0
+              },
+              {
+                "name": "Dependently switched, after TNS",
+                "count": 0
+              }
+            ],
+            "total": 1,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                0,
+                13
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                18
+              ]
+            ],
+            "runs": [
+              [
+                0,
+                1
               ]
             ],
             "seconds": [
