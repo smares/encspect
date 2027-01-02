@@ -4,7 +4,6 @@ using System.Text;
 using System.Threading.Channels;
 using Encspect.Core;
 using Encspect.Gui.Cache;
-using Encspect.Gui.Views;
 using Encspect.Host;
 
 namespace Encspect.Gui.ViewModels;
