@@ -3,7 +3,7 @@ using Encspect.Core;
 namespace Encspect.Formats.Ac3;
 
 // The two EMDF payloads that state levels (ETSI TS 102 366 H.3): 1, program loudness data (H.3.1), whose loudness, peak and range values the analysis keeps,
-// and 4, dynamic range compression data for portable devices (H.3.4), which is shown only. Both are bit-packed; "byte boundary" is counted from the payload's start.
+// and 4, dynamic range compression data for portable devices (H.3.4). The values of the moment and the portable gain also become series. Both are bit-packed; "byte boundary" is counted from the payload's start.
 internal sealed partial class FrameSyntax
 {
     // hrloudrelgat, hrloudspchgat, hrloudstrm3s and hrtruepk in tenths, by code (Tables H.3.3 and H.3.4).
@@ -88,7 +88,7 @@ internal sealed partial class FrameSyntax
                 LF("Loudness Correction Type", 1, Explain.Loudcorrtyp, v => v == 0 ? "0 (infinite look-ahead)" : "1 (real time)");
             }
 
-            int? relative = null, speech = null, shortTerm = null, truePeak = null, maxShortTerm = null, maxTruePeak = null, range = null, maxMomentary = null;
+            int? relative = null, speech = null, shortTerm = null, truePeak = null, maxShortTerm = null, maxTruePeak = null, range = null, momentary = null, maxMomentary = null;
             (string Name, int Start, int End) relativeField = default, speechField = default;
             bool isRelativeExtended = false, isSpeechExtended = false;
             if (LFlag("HasRelativeGatedLoudness", Explain.Loudrelgate))
@@ -136,12 +136,12 @@ internal sealed partial class FrameSyntax
 
             if (shortTerm is not null && LFlag("HasHighResolutionShortTermLoudness", Explain.Hrloudstrm3se))
             {
-                HighResolution("High Resolution Short-Term Loudness", "LU", Explain.Hrloudstrm3s);
+                shortTerm += HighResolution("High Resolution Short-Term Loudness", "LU", Explain.Hrloudstrm3s);
             }
 
             if (truePeak is not null && LFlag("HasHighResolutionTruePeak", Explain.Hrtruepke))
             {
-                HighResolution("High Resolution True Peak", "dB", Explain.Hrtruepk);
+                truePeak += HighResolution("High Resolution True Peak", "dB", Explain.Hrtruepk);
             }
 
             if (isDialogueCorrected == true)
@@ -170,12 +170,12 @@ internal sealed partial class FrameSyntax
 
             if (shortTerm is null && LFlag("HasExtendedShortTermLoudness", Explain.Extloudstrm3se))
             {
-                Extended("Extended Short-Term Loudness", "LUFS", Explain.Extloudstrm3s);
+                shortTerm = Extended("Extended Short-Term Loudness", "LUFS", Explain.Extloudstrm3s);
             }
 
             if (truePeak is null && LFlag("HasExtendedTruePeak", Explain.Exttruepke))
             {
-                Extended("Extended True Peak", "dBTP", Explain.Exttruepk);
+                truePeak = Extended("Extended True Peak", "dBTP", Explain.Exttruepk);
             }
 
             if (LFlag("HasMaximumShortTermLoudness", Explain.Maxloudstrm3se))
@@ -196,7 +196,7 @@ internal sealed partial class FrameSyntax
 
             if (LFlag("HasMomentaryLoudness", Explain.Loudmntrye))
             {
-                Extended("Momentary Loudness", "LUFS", Explain.Loudmntry);
+                momentary = Extended("Momentary Loudness", "LUFS", Explain.Loudmntry);
             }
 
             if (LFlag("HasMaximumMomentaryLoudness", Explain.Maxloudmntrye))
@@ -206,7 +206,7 @@ internal sealed partial class FrameSyntax
 
             SkipToPayloadByte(start, Explain.LoudnessFill);
             UnreadPayloadRest(end, Explain.LoudnessExtra);
-            _r.Loudness.Add(new EmdfLoudness(relative, isRelativeExtended, speech, isSpeechExtended, maxShortTerm, maxMomentary, maxTruePeak, range));
+            _r.Loudness.Add(new EmdfLoudness(relative, isRelativeExtended, speech, isSpeechExtended, maxShortTerm, maxMomentary, maxTruePeak, range, shortTerm, momentary, truePeak));
 
             // dialnorm has to match the loudness that the correction was gated by (H.3.1.3.8, .10, .32, .34), to the dB it states; a speech-gated value measured with another gating type than
             // the correction's "shall not be used to set the value of the dialnorm field" (H.3.1.3.35), and dialnorm says only -31 to -1 dB (4.4.2.8). Its reserved 0 has a finding of its own,
@@ -267,7 +267,7 @@ internal sealed partial class FrameSyntax
 
             if (LFlag("HasPortableDrc", Explain.Portdrce))
             {
-                LF("Portable DRC Gain Word", 8, Explain.Portdrc, Ac3Names.Compression);
+                _r.PortableDrc = Tables.CompressionHundredthsDb[LF("Portable DRC Gain Word", 8, Explain.Portdrc, Ac3Names.Compression)];
             }
 
             if (LFlag("HasDrcProfile", Explain.Drcprofinfoe))

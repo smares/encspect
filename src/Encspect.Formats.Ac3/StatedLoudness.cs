@@ -4,7 +4,7 @@ using Encspect.Core;
 namespace Encspect.Formats.Ac3;
 
 // The levels the EMDF loudness payloads of one program's frames state (docs/design/stated-gain.md), each value once: a statistic per quantity that lists them, and one entry
-// per quantity whose ends are the lowest and highest. The values of the moment (short-term, momentary and the true peak since the last one) stay in their nodes.
+// per quantity whose ends are the lowest and highest. The values of the moment (short-term, momentary and the true peak since the last one) are series (Program).
 internal sealed class StatedLoudness
 {
     // At most this many values are listed by name; the values are at most 2 048 codes, so the set is bounded.

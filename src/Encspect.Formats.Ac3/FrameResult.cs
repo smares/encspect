@@ -23,8 +23,9 @@ internal enum StopReason : byte
     Invalid,
 }
 
-// The loudness values of a frame's EMDF payload 1 (ETSI TS 102 366 H.3.1) that are entries of the stated levels, in tenths (LUFS, dBTP, LU); null where the payload states none.
-internal readonly record struct EmdfLoudness(int? RelativeGated, bool IsRelativeGatedExtended, int? SpeechGated, bool IsSpeechGatedExtended, int? MaxShortTerm, int? MaxMomentary, int? MaxTruePeak, int? Range);
+// The loudness values of a frame's EMDF payload 1 (ETSI TS 102 366 H.3.1) in tenths (LUFS, dBTP, LU), those of the stated levels and those of the moment for the series; null where the
+// payload states none.
+internal readonly record struct EmdfLoudness(int? RelativeGated, bool IsRelativeGatedExtended, int? SpeechGated, bool IsSpeechGatedExtended, int? MaxShortTerm, int? MaxMomentary, int? MaxTruePeak, int? Range, int? ShortTerm, int? Momentary, int? TruePeak);
 
 // What reading a frame found, for the frame's record, the findings and the statistics.
 internal sealed class FrameResult
@@ -69,6 +70,9 @@ internal sealed class FrameResult
     public int DynamicRangeLowest { get; set; } = None;
 
     public int CompressionLowest { get; set; } = None;
+
+    // portdrc of the frame's EMDF payload 4, in hundredths of a dB.
+    public int PortableDrc { get; set; } = None;
 
     // The compre flag of the bit stream information (where it lies, -1 where the frame has none), for the same check.
     public int CompreStart { get; set; } = -1;
@@ -163,6 +167,7 @@ internal sealed class FrameResult
             BlockSwitchBlocks = BlockSwitchBlocks,
             DynamicRangeBlocks = DynamicRangeBlocks,
             DynamicRangeLowest = DynamicRangeLowest,
+            PortableDrc = PortableDrc,
             CompreStart = CompreStart,
             CompreEnd = CompreEnd,
             CompressionLowest = CompressionLowest,
@@ -222,6 +227,7 @@ internal sealed class FrameResult
         Array.Clear(SpxEnds);
         DynamicRangeBlocks = 0;
         DynamicRangeLowest = None;
+        PortableDrc = None;
         CompreStart = -1;
         CompreEnd = 0;
         CompressionLowest = None;

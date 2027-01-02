@@ -6,8 +6,8 @@ AC-3 and E-AC-3.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_ac3_fixtures.py`, `make_external_ac3_fixtures.py`.
 
-- Fixtures: 139.
-- With a manifest: 139, of which without a description: 0.
+- Fixtures: 140.
+- With a manifest: 140, of which without a description: 0.
 - Without a manifest: 0.
 
 Subfolders: [`damaged-units`](damaged-units/README.md), [`sample-kit`](sample-kit/README.md).
@@ -77,7 +77,7 @@ Back to the [index of the folders](../README.md).
   - ffmpeg's 2/0 AC-3 with delta bit allocation in block 0, which the five blocks after it reuse: two segments for the coupling channel, three for each channel.
   - Alongside: [manifest](derived-ffmpeg-stereo-192k-delta-block0.expected.json), [report](derived-ffmpeg-stereo-192k-delta-block0.report.json), [decode golden](derived-ffmpeg-stereo-192k-delta-block0.decode.json).
 
-## Origin not recorded (120)
+## Origin not recorded (121)
 
 - [`ac3-signal-compr.ac3`](ac3-signal-compr.ac3): AC-3; origin not recorded.
   - The frames of ac3-signal-unequal-bandwidth with the exponents 6 higher (36 dB quieter, so that the gain of a decoder's RF mode stays under full scale), compre set and a compr word that is +6.02 dB (0x10) in the first six frames and -6.02 dB (0xF0) in the last six, dialnorm 27 (A/52 5.4.2.9, 5.4.2.10 and 7.7.2): to see whether a decoder that picks its output mode by the presence of compr changes its gain at the step.
@@ -286,6 +286,9 @@ Back to the [index of the folders](../README.md).
 - [`emdf-loudness-fill.eac3`](emdf-loudness-fill.eac3): E-AC-3; origin not recorded.
   - Three 2/0 frames whose payload 1 has a fill bit after its last field that is not 0.
   - Alongside: [manifest](emdf-loudness-fill.expected.json), [report](emdf-loudness-fill.report.json), [decode golden](emdf-loudness-fill.decode.json).
+- [`emdf-loudness-moments.eac3`](emdf-loudness-moments.eac3): E-AC-3; origin not recorded.
+  - Nine access units of independent substream 0 (2/0) and a dependent substream with the rear surround pair, whose EMDF containers state the short-term and momentary loudness, the true peak and a portable device gain of the moment: changing values, a unit with none, one whose independent frame fails its CRC, two loudness payloads in one frame, a payload without these values, and values in a dependent frame.
+  - Alongside: [manifest](emdf-loudness-moments.expected.json), [report](emdf-loudness-moments.report.json), [decode golden](emdf-loudness-moments.decode.json).
 - [`emdf-loudness-not-compared.eac3`](emdf-loudness-not-compared.eac3): E-AC-3; origin not recorded.
   - Four 2/0 frames whose payload 1 differs from dialnorm only where nothing is to compare: -40 LUFS with dialnorm 31, +1 LUFS with dialnorm 1, -24.5 LUFS with dialnorm 24, and a speech gated -20 LUFS with dialnorm 24 measured with another gating type than the correction's.
   - Alongside: [manifest](emdf-loudness-not-compared.expected.json), [report](emdf-loudness-not-compared.report.json), [decode golden](emdf-loudness-not-compared.decode.json).

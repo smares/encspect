@@ -197,6 +197,7 @@ public class StatedRouteTests
         "ac3/emdf-loudness-dialnorm.expected.json",
         "ac3/emdf-loudness-extended.expected.json",
         "ac3/emdf-loudness-fill.expected.json",
+        "ac3/emdf-loudness-moments.expected.json",
         "ac3/emdf-loudness-not-compared.expected.json",
         "ac3/emdf-loudness-repeated.expected.json",
         "ac3/emdf-loudness-short.expected.json",
