@@ -5024,6 +5024,193 @@
                           ]
                         },
                         {
+                          "name": "Emphasis",
+                          "value": 1,
+                          "unit": "values",
+                          "offset": 538,
+                          "length": 4766,
+                          "ranges": [
+                            {
+                              "offset": 538,
+                              "length": 208
+                            },
+                            {
+                              "offset": 763,
+                              "length": 209
+                            },
+                            {
+                              "offset": 989,
+                              "length": 209
+                            },
+                            {
+                              "offset": 1215,
+                              "length": 209
+                            },
+                            {
+                              "offset": 1441,
+                              "length": 209
+                            },
+                            {
+                              "offset": 1667,
+                              "length": 209
+                            },
+                            {
+                              "offset": 1893,
+                              "length": 209
+                            },
+                            {
+                              "offset": 2119,
+                              "length": 209
+                            },
+                            {
+                              "offset": 2345,
+                              "length": 209
+                            },
+                            {
+                              "offset": 2571,
+                              "length": 209
+                            },
+                            {
+                              "offset": 2797,
+                              "length": 209
+                            },
+                            {
+                              "offset": 3023,
+                              "length": 209
+                            },
+                            {
+                              "offset": 3249,
+                              "length": 209
+                            },
+                            {
+                              "offset": 3475,
+                              "length": 209
+                            },
+                            {
+                              "offset": 3739,
+                              "length": 209
+                            },
+                            {
+                              "offset": 3965,
+                              "length": 209
+                            },
+                            {
+                              "offset": 4191,
+                              "length": 209
+                            },
+                            {
+                              "offset": 4417,
+                              "length": 209
+                            },
+                            {
+                              "offset": 4643,
+                              "length": 209
+                            },
+                            {
+                              "offset": 4869,
+                              "length": 209
+                            },
+                            {
+                              "offset": 5095,
+                              "length": 209
+                            }
+                          ],
+                          "children": [
+                            {
+                              "name": "None",
+                              "value": "21 frames (100.0%)",
+                              "offset": 538,
+                              "length": 4766,
+                              "ranges": [
+                                {
+                                  "offset": 538,
+                                  "length": 208
+                                },
+                                {
+                                  "offset": 763,
+                                  "length": 209
+                                },
+                                {
+                                  "offset": 989,
+                                  "length": 209
+                                },
+                                {
+                                  "offset": 1215,
+                                  "length": 209
+                                },
+                                {
+                                  "offset": 1441,
+                                  "length": 209
+                                },
+                                {
+                                  "offset": 1667,
+                                  "length": 209
+                                },
+                                {
+                                  "offset": 1893,
+                                  "length": 209
+                                },
+                                {
+                                  "offset": 2119,
+                                  "length": 209
+                                },
+                                {
+                                  "offset": 2345,
+                                  "length": 209
+                                },
+                                {
+                                  "offset": 2571,
+                                  "length": 209
+                                },
+                                {
+                                  "offset": 2797,
+                                  "length": 209
+                                },
+                                {
+                                  "offset": 3023,
+                                  "length": 209
+                                },
+                                {
+                                  "offset": 3249,
+                                  "length": 209
+                                },
+                                {
+                                  "offset": 3475,
+                                  "length": 209
+                                },
+                                {
+                                  "offset": 3739,
+                                  "length": 209
+                                },
+                                {
+                                  "offset": 3965,
+                                  "length": 209
+                                },
+                                {
+                                  "offset": 4191,
+                                  "length": 209
+                                },
+                                {
+                                  "offset": 4417,
+                                  "length": 209
+                                },
+                                {
+                                  "offset": 4643,
+                                  "length": 209
+                                },
+                                {
+                                  "offset": 4869,
+                                  "length": 209
+                                },
+                                {
+                                  "offset": 5095,
+                                  "length": 209
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
                           "name": "Stereo Coding",
                           "value": 21,
                           "unit": "frames",
@@ -16377,6 +16564,39 @@
             "runs": [
               [
                 3,
+                21
+              ]
+            ],
+            "seconds": [
+              0
+            ]
+          },
+          {
+            "name": "Emphasis",
+            "valueLabel": "frame",
+            "categories": [
+              {
+                "name": "None",
+                "count": 21
+              },
+              {
+                "name": "50/15 µs",
+                "count": 0
+              },
+              {
+                "name": "Reserved",
+                "count": 0
+              },
+              {
+                "name": "CCITT J.17",
+                "count": 0
+              }
+            ],
+            "total": 21,
+            "xSeries": "Bitrate",
+            "runs": [
+              [
+                0,
                 21
               ]
             ],

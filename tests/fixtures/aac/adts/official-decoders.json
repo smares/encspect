@@ -5128,7 +5128,28 @@
     }
    ],
    "differences": [],
-   "units": [],
+   "units": [
+    {
+     "index": 0,
+     "offset": 0,
+     "length": 327,
+     "ranges": [
+      [
+       0,
+       327
+      ]
+     ],
+     "decoder": "decoded",
+     "samples": 1024,
+     "finding": "aac.noise-substitution-in-one-channel",
+     "findings": [
+      "aac.noise-substitution-in-one-channel"
+     ],
+     "verdict": "finding, decoder decodes",
+     "status": "noted",
+     "statusSource": "rule"
+    }
+   ],
    "unitList": {
     "kind": "adts",
     "codec": "aac",
@@ -10344,6 +10365,26 @@
      "verdict": "decoder concealed, no finding at its bytes (the file has findings that merge several cases or name samples outside the file: this may be one of them)",
      "status": "noted",
      "statusSource": "rule"
+    },
+    {
+     "index": 11,
+     "offset": 3691,
+     "length": 320,
+     "ranges": [
+      [
+       3691,
+       320
+      ]
+     ],
+     "decoder": "decoded",
+     "samples": 1024,
+     "finding": "aac.noise-substitution-in-one-channel",
+     "findings": [
+      "aac.noise-substitution-in-one-channel"
+     ],
+     "verdict": "finding, decoder decodes",
+     "status": "noted",
+     "statusSource": "rule"
     }
    ],
    "unitList": {
@@ -10495,6 +10536,26 @@
      "finding": "aac.ms-mask-all-with-intensity",
      "findings": [
       "aac.ms-mask-all-with-intensity"
+     ],
+     "verdict": "finding, decoder decodes",
+     "status": "noted",
+     "statusSource": "rule"
+    },
+    {
+     "index": 5,
+     "offset": 451,
+     "length": 244,
+     "ranges": [
+      [
+       451,
+       244
+      ]
+     ],
+     "decoder": "decoded",
+     "samples": 1024,
+     "finding": "aac.noise-substitution-in-one-channel",
+     "findings": [
+      "aac.noise-substitution-in-one-channel"
      ],
      "verdict": "finding, decoder decodes",
      "status": "noted",

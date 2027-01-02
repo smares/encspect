@@ -2,6 +2,7 @@
   "note": "Each category series of a stream is held equal to the tally node it is anchored to (docs/design/coding-graphs.md, 'The summary over the stream'). A series missing from this table fails CategorySummaryTests, so no exception is guessed. 'entries': the series' count of each category equals the value of the anchor's entry of the same name, and its total equals the value of the node named by 'denominator' (a name, or a list of names of which the first found counts: a series that two formats share has the denominator of each; found among the anchor's siblings, else below the anchor's grandparent). A denominator \"@entries\" is the sum of the anchor's own entries, for a tally with no node of its total. 'flag': two categories for a tally that is a single value; the count of category 'withCategory' (default 0) equals the anchor's value and the total the denominator's. 'findings': codes of findings that allow the series to be smaller than the tally (frames that belong to no stream). Each format's pull request adds its series here.",
   "series": {
     "Channel Modes": { "form": "entries", "anchor": "Channel Modes", "denominator": "Frames", "findings": ["mpeg-audio.streams-limited"] },
+    "Emphasis": { "form": "entries", "anchor": "Emphasis", "denominator": "Frames", "findings": ["mpeg-audio.streams-limited"] },
     "Stereo Coding": { "form": "entries", "anchor": "Stereo Coding", "denominator": ["Channel Pairs", "Stereo Coding", "Frames"], "findings": ["monkeys-audio.frames-not-listed", "mpeg-audio.streams-limited"] },
     "Lossless Stereo Coding": { "form": "entries", "anchor": "Lossless Stereo Coding", "denominator": "Lossless Stereo Coding", "findings": ["mpeg-audio.streams-limited"] },
     "Joint Stereo Modes": { "form": "entries", "anchor": "Joint Stereo Modes", "denominator": "Joint Stereo Modes", "findings": ["mpeg-audio.streams-limited"] },
@@ -41,6 +42,7 @@
     "Pitch Coding": { "form": "entries", "anchor": "Pitch Coding", "denominator": "@entries" },
     "Pitch Gain Index": { "form": "entries", "anchor": "Pitch Gain Index", "denominator": "@entries" },
     "Gain Correction Index": { "form": "entries", "anchor": "Gain Correction Index", "denominator": "@entries" },
+    "Channel Table Entries": { "form": "entries", "anchor": "Channel Table Entries", "denominator": "Channel Table Entries" },
     "Subframe Types": { "form": "entries", "anchor": "Subframe Types", "denominator": "Subframe Types" },
     "Fixed Predictor Orders": { "form": "entries", "anchor": "Fixed Predictor Orders", "denominator": "Fixed Predictor Orders" },
     "Partition Orders": { "form": "entries", "anchor": "Partition Orders", "denominator": "Partition Orders" },
