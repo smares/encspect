@@ -31,7 +31,7 @@ A second reference, libdca 0.0.7 (Ubuntu's libdca-dev; dca_pcm.c, a black box us
   agreeing to 1e-5); sum/difference coding (libdca's output differs by a factor of about 2) and ADJ (about 1% in gain) are applied differently too; joint intensity coding is not decoded (the manifests say so).
 
 - REAL_LIBDCA_SKIP lists the real files that only FFmpeg is compared with: libdca is outside the bounds on them by its step sizes (the figures stand there).
-- FFMPEG_SKIP lists the files whose X96 FFmpeg cannot read in some frame, so that its output has another length.
+- FFMPEG_SKIP lists the files FFmpeg is not compared with: those whose X96 it cannot read in some frame, so that its output has another length.
 - FFMPEG_DIFFERENCES lists the hand-built and real files where FFmpeg's decoder differs from the analyzer on purpose (subframes-prediction-vector-quantized.dts: FFmpeg predicts on vector quantized subbands, where the
   reading of 5.6, Table 5-29 does not). A listed file is held to caps of its own on the RMS and the largest magnitude, fails when FFmpeg agrees within the plain bounds, and is still compared with libdca.
 
@@ -53,6 +53,9 @@ import shlex
 import subprocess
 import sys
 import tempfile
+
+import downloads
+from import_dcadec_dts_fixtures import MIRROR as DCADEC_MIRROR, MOVED, MOVED_FROM, URL as DCADEC_URL
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -167,14 +170,27 @@ FFMPEG_DIFFERENCES = {
     "x96-coded.dts": (
         "X96's noise subbands and the subbands that predict from them hold each decoder's own noise. Without the noise the two agree with a model of the text to 1e-9 RMS (docs/formats/dts.md, \"Decoding\")", 3e-4, 3e-3),
     "x96-coded-highres.dts": ("as x96-coded.dts: each decoder's own noise", 2e-4, 1e-3),
+    "xbr-unreadable.dts": ("FFmpeg adds the XBR of a subframe that does not end with 0xFFFF; the analyzer decodes that unit from its core", 1e-4, 5e-4),
+    "xbr-lost-frame.dts": ("FFmpeg adds the XBR of a frame whose header CRC-16 fails; the analyzer decodes that unit from its core", 1e-4, 5e-4),
+    "xbr-x96.dts": ("FFmpeg 8.0.1 adds XBR beside X96 in the core frame; the analyzer does not yet (the lead's decision 4: no real file)", 3e-4, 1e-3),
+    "xbr-set-short.dts": ("FFmpeg adds residuals of the first channel from a set that states a size ending inside its last subframe; the analyzer decodes that unit from its core", 3e-4, 1e-3),
     "real-96-24.dts": (
         "X96's noise is each decoder's own, and FFmpeg interpolates the LFE channel to 96 kHz linearly where the analyzer uses the filter of Table 6-11. With the noise subbands taken out of the difference the primary channels "
         "agree to about 4e-7 RMS (docs/formats/dts.md, \"Decoding\")", 3e-4, 1e-3),
     "real-chronos---96-24.dts": ("X96's noise is each decoder's own, as for real-96-24.dts", 2e-5, 2e-4),
 }
 
-# The files that FFmpeg's decoder gives another number of samples for, so that no position can be compared.
+XBR_LIBDCA = "libdca 0.0.7 reads the core alone, without XBR"
+HAND_BUILT_SKIP |= {name: XBR_LIBDCA for name in ("xbr-tones.dts", "xbr-coded.dts", "xbr-coded-xch.dts", "xbr-unreadable.dts", "xbr-lost-frame.dts", "xbr-x96.dts",
+                                                  "xbr-joint-sum-difference.dts", "xbr-xch-stereo.dts", "xbr-ends.dts", "xbr-set-short.dts", "xbr-x96-above-32.dts")}
+REAL_LIBDCA_SKIP |= {name: XBR_LIBDCA for name in ("real-Hi-Res-5.1-24bit.dts", "real-Hi-Res-6.1-24bit.dts")}
+# The files whose samples FFmpeg cannot be compared with position by position.
 FFMPEG_SKIP = {name: "FFmpeg gives a frame whose X96 it cannot read at 48 kHz, so its output is shorter than the analyzer's" for name in ("x96-unreadable.dts", "x96-lost-frame.dts")}
+HAND_BUILT_SKIP |= {name: "libdca 0.0.7 reads the core alone, with XXCH's channels left in the downmix" for name in ("xxch-coded.dts", "xxch-sum-difference.dts", "xxch-side-core.dts",
+                                                                                                             "xxch-not-embedded.dts", "xxch-mask-change.dts", "xxch-xbr.dts")}
+FFMPEG_DIFFERENCES["xxch-sum-difference.dts"] = ("FFmpeg 8.0.1 does not undo the core's sum/difference coding where XXCH is decoded; the analyzer does, as clause 5.4.1 has it for every core",
+                                                  4e-3, 2e-2)
+FFMPEG_SKIP["xbr-xch-stereo.dts"] = "FFmpeg decodes XCh's channel beside a 2/0 core, which the analyzer does not, so its output has a channel more"
 
 
 def build_libdca(work):
@@ -355,6 +371,79 @@ def compare_lossless(path, args, work):
     return None
 
 
+# The file with XXCH moved into the core frame, whose channels the set names otherwise.
+MOVED_CORE = "moved"
+MOVED_NAMES = {"front center": "C", "front left": "L", "front right": "R", "side left": "Lss", "side right": "Rss", "back left": "Lsr", "back right": "Rsr"}
+# The dcadec-samples set's reference WAVs (import_dcadec_dts_fixtures.py), per file and channel, by SHA-256. Only the files whose channels are all
+# decoded are compared, and no LFE channel: the references' LFE differs from the analyzer's and FFmpeg's by about 13 % (it has a kink every 64
+# samples, which the interpolation of clause C.3.7 does not give).
+DCADEC_REFERENCES = {
+    "core_51_24_48_768_0": {"C": "ea6fa3afe047c0247706b255c18776dc433672687f97734135a33cfcf5bfec2c", "L": "bc246bc485d128f0295cd3ec3b92681ecb4aa2ecb1311358f2bd6c5d6372a11b", "Ls": "3cbf9cee70b0e5e2f9c39507e1cc74336461d8343f3e66991d9baf76d8eaf90d", "R": "dfe47d1d731de7a4773a5d5b31257ce2a42bf345b2f3ec43d084c73d6d3f890a", "Rs": "4fdf9fb4c5ce8521447deaea129ab5a01c71f30a4c6ff9485a13e1315e73bfdc"},
+    "core_51_24_48_768_1": {"C": "641857d30b04fcb439c53aefd884ef0ed41940befdfae3efda5e38f46617c563", "L": "f077d2268688595925b09336f548d6e142b708f03d504ade53e0248860ada2c1", "Ls": "5aa65525121561199e66685c0a63f21bdf095d7dacf556b147dca97c1142e44a", "R": "ebd82ed6d2e9fca8bb3a4d0bd4d2b52157600fe4eac6542d00c2088ce11be4aa", "Rs": "d1b1f8c2135fccc610b8675d9c4ca2beddb6c00863241ac7d3e1eb9045ee43b1"},
+    "x96_51_24_96_1509": {"C": "826c2338b9cbbebec8a1eecfb0389dde9cb35f56b1353bb463d70f0bcebf97c9", "L": "6088a666b26c2b60c0c51c5f1a47b433f054a392c911c15c14f84c1d6d557856", "Ls": "40040698c323cec28a5cd93f6ae9bfdd0a3bbb675b1515d442d67674bfab12c1", "R": "6088a666b26c2b60c0c51c5f1a47b433f054a392c911c15c14f84c1d6d557856", "Rs": "edc351c601a23e2f8b2c0f97abb49c6cc4bef24946b53fbd897c3da8bb4e62d5"},
+    "xbr_51_24_48_3840": {"C": "1836153f03fa0c7553085217f268ba5b23fc61b6f1ca85a79763880e1d6482de", "L": "f921d88a6faebc206977bee32b8a0be49f3ac3bf2cfd8ec62de4e5d81d15564d", "Ls": "3607e238c30231fff50d788355650982ba75ace8695b8884ba1944e4d282328e", "R": "680efd36c2a81cf60c0306f3da56827061ee3e20dbf69d95c95f21164ba28a3f", "Rs": "61199b0e3439363695cd20a6f22ddd33fb526406601834e590b36708cb05bc46"},
+    "xbr_xch_61_24_48_3840": {"C": "c5a9b4d177b4b8b1b005215db2c28321ee96726d09334c7e551ab729e64c4523", "Cs": "4198984b949b7d60d3642f7956fc16a1f227ff49947b526757e912f988b799ac", "L": "5635e048f1033342d18ffb5db9ffc050a829a42fb9360fa1a54cf2cf47573686", "Ls": "427634c3908f951962027de6f9956d613df0ff953caaf90c4e4cb726d2423637", "R": "4eb89b690db9589e0f99fb1d2cb82191294a83183f167e78d3196dd53d09906b", "Rs": "317e4e8dce26fc433b3508baab6d21c2b05ce6fb46f8ec80c8841e05ca4b706b"},
+    "xch_61_24_48_768": {"C": "7e4076a36b8dc26bdef4aa30e82e95657a99d0ba2e6289b870cd43467faf451c", "Cs": "7daad8b92ad1b2915aaaa9358fef9fff78bfa630c338af2fde5b7edb8e4382c7", "L": "1cd38fccb364dee7f8afe7a667561c3fdedea481cc43f7c76eb7d23de33a874e", "Ls": "55c97adc9c1e265686f1ecfde6c11b285249e31a59e5365751a69b69b4bef418", "R": "1cd38fccb364dee7f8afe7a667561c3fdedea481cc43f7c76eb7d23de33a874e", "Rs": "29ac4e8c11aea40c2eeaf043798074bced5a48c08f0e49f30ac6b4919dbcbd55"},
+    MOVED_CORE: {"C": "1c8c47a7689dea2a2762d3fe027647cdd5e7c97e3569edbddf7b9b7cc140da03", "L": "e33a4b31010cee6901722a777d367c1beed97c79e67827591c6f45f4bd4ec23c", "R": "e33a4b31010cee6901722a777d367c1beed97c79e67827591c6f45f4bd4ec23c", "Lsr": "3c4e229f641a9c2bc6ae3a273f76854020d3fac4e19965fb6c9c90bffcb844b6", "Rsr": "6340101706b517aa6ce4e581a44a2a385fbdb20f0f255023ed327f8d4d8eef71", "Lss": "1049a8d0a6faa1381b5f2d93a28776cfd6ba9ab94525df3de09a4521def9b9dd", "Rss": "214c0608168892a1597641259e2b9f4910a41d74852ecdf80081f92d86c709fe"},
+}
+DCADEC_NAMES = {"front center": "C", "front left": "L", "front right": "R", "back left": "Ls", "back right": "Rs", "side left": "Ls", "side right": "Rs",
+                "back center": "Cs"}
+# The largest RMS difference of a channel, in LSB of 24 bits (2 to 6 measured, 10 for the surrounds beside XCh and XBR).
+DCADEC_RMS = 12
+
+
+def compare_dcadec(args, work):
+    """The analyzer's PCM against the references of the dcadec-samples set. Returns the number of files that differ.
+
+    The references start 1,024 samples in at 48 kHz (2,048 at 96 kHz). They limit the samples to 24 bits, and beside XCh the core's surround pair and
+    Cs already before Cs is taken out, with 23170 / 32768 (D.11's 16-bit value) for the 0,7071 of clause 6.4.1: the analyzer follows the clause and
+    does not limit, as FFmpeg does not, so the pair is put back together and taken apart the reference's way here."""
+    cache = HERE.parents[1] / ".cache" / "dcadec"
+    cache.mkdir(parents=True, exist_ok=True)
+    limit = lambda value: max(-(1 << 23), min((1 << 23) - 1, value))
+    failed = 0
+    for name, channels in DCADEC_REFERENCES.items():
+        path = FIXTURES / "dcadec" / (f"external-dcadec-{name}.dtshd".replace("_", "-") if name != MOVED_CORE else MOVED + ".dts")
+        dump = work / path.stem
+        result = subprocess.run(shlex.split(args.pcmdump) + [str(dump), str(path)], capture_output=True)
+        if result.returncode != 0:
+            print(f"{path.name}: PcmDump failed: {result.stderr.decode(errors='replace')[:300]}")
+            failed += 1
+            continue
+        info = json.loads((dump / f"0000-{path.name}.pcm.json").read_text())["streams"][0]
+        samples = array.array("f")
+        samples.frombytes((dump / f"0000-{path.name}.s0.pcm").read_bytes())
+        layout = info["channelLayout"]
+        names = MOVED_NAMES if name == MOVED_CORE else DCADEC_NAMES
+        ours = {names[speaker]: [value * (1 << 23) for value in samples[index::len(layout)]] for index, speaker in enumerate(layout) if speaker != "LFE"}
+        if name == MOVED_CORE:
+            # The references limit the core's surround pair, which holds XXCH's rear pair at -3 dB (scale and coefficient alike), to 24 bits before it is taken out.
+            scale = 23170 / 32768
+            for side, rear in (("Lss", "Lsr"), ("Rss", "Rsr")):
+                ours[side] = [limit(scale * (s + r)) / scale - limit(r) for s, r in zip(ours[side], ours[rear])]
+        if "Cs" in ours:
+            for side in ("Ls", "Rs"):
+                ours[side] = [limit(limit(s + 0.70710678 * c) - 23170 / 32768 * limit(c)) for s, c in zip(ours[side], ours["Cs"])]
+        offset = 1024 * (info["sampleRate"] // 48000)
+        worst = []
+        source = MOVED_FROM if name == MOVED_CORE else name
+        for channel, digest in channels.items():
+            file = f"reference/{source}_{channel}.wav"
+            wav = cache / f"{source}_{channel}.wav"
+            downloads.fetch([DCADEC_URL + file, downloads.private(DCADEC_MIRROR + file)], digest, wav)
+            data = wav.read_bytes()
+            width = int.from_bytes(data[34:36], "little") // 8
+            start = data.index(b"data") + 8
+            expected = [int.from_bytes(data[k:k + width], "little", signed=True) for k in range(start, len(data), width)]
+            found = ours[channel][offset:offset + len(expected)]
+            rms = math.sqrt(sum((limit(a) - b) ** 2 for a, b in zip(found, expected)) / len(expected)) if len(found) == len(expected) else math.inf
+            worst.append((rms, channel))
+        rms, channel = max(worst)
+        print(f"{path.name}: {'agrees with' if rms <= DCADEC_RMS else 'DIFFERS from'} its references (largest RMS {rms:.1f} LSB of 24 bits, {channel})")
+        failed += rms > DCADEC_RMS
+    return failed
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("files", nargs="*", type=pathlib.Path)
@@ -384,7 +473,7 @@ def main():
                 print(f"{path.name}: FFmpeg skipped: {FFMPEG_SKIP[path.name]}")
             else:
                 # FFmpeg's core alone, but for a stream with XCh, whose sixth channel FFmpeg decodes and takes out of the pair as the analyzer does, and for one with X96, which it decodes at 96 kHz.
-                core_only = [] if has_xch(info["channelLayout"]) or info["streamCodec"] == "DTS 96/24" else ["-core_only", "1"]
+                core_only = [] if has_xch(info["channelLayout"]) or len(info["channelLayout"]) > 6 or info["streamCodec"] in ("DTS 96/24", "DTS-HD High Resolution Audio") else ["-core_only", "1"]
                 reference = subprocess.run([args.ffmpeg, "-v", "error", "-nostdin", *(["-f", "dts"] if path.suffix == ".dts" else []), *core_only, "-i", str(path), "-f", "f32le", "-acodec", "pcm_f32le", "-"], capture_output=True)
                 if reference.returncode != 0 or not reference.stdout:
                     print(f"{path.name}: FFmpeg did not decode it: {reference.stderr.decode(errors='replace')[:300]}")
@@ -449,6 +538,8 @@ def main():
                 print(f"{path.name}: {'exact' if problem is None else 'DIFFERS: ' + problem}")
                 if problem is not None:
                     status = 1
+            if compare_dcadec(args, work):
+                status = 1
             # A real file is compared only where it was downloaded (real_files); CI runs this script before that.
             for name in sorted(name for name in set(FFMPEG_DIFFERENCES) - seen_differences if not name.startswith("real-")):
                 print(f"{name}: listed in FFMPEG_DIFFERENCES and not compared (it is no fixture with a decode golden, or PcmDump or FFmpeg failed on it above): remove it or fix the failure")

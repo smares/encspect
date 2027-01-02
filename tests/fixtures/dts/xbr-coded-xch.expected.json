@@ -1,0 +1,69 @@
+{
+ "description": "Eight units of a 6.1 stream: a core frame with XCh and XBR whose two channel sets hold the core's channels and XCh's, with a synchronization word after every subsubframe.",
+ "length": 157620,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   19208
+  ],
+  [
+   19208,
+   19260
+  ],
+  [
+   38468,
+   19836
+  ],
+  [
+   58304,
+   19400
+  ],
+  [
+   77704,
+   20260
+  ],
+  [
+   97964,
+   19736
+  ],
+  [
+   117700,
+   20600
+  ],
+  [
+   138300,
+   19320
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS-HD High Resolution Audio",
+   "sample_rate": 48000,
+   "channels": 7,
+   "channel_mode": "3/2",
+   "channel_layout": [
+    "front center",
+    "front left",
+    "front right",
+    "side left",
+    "side right",
+    "LFE",
+    "back center"
+   ],
+   "samples": 16384,
+   "is_vbr": true
+  }
+ ],
+ "fields": {},
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": true,
+  "libdca": false,
+  "skip": {
+   "libdca": "libdca 0.0.7 reads the core alone"
+  }
+ }
+}

@@ -554,25 +554,25 @@ Back to the [index of the folders](../../README.md).
   - uzura3 -sm on 0.5 s of a quiet 440/660 Hz tone with a click every 50 ms, 44100 Hz, 2 channels.
   - Alongside: [manifest](external-uzura-short-and-mixed-clicks.expected.json), [report](external-uzura-short-and-mixed-clicks.report.json), [decode golden](external-uzura-short-and-mixed-clicks.decode.json).
 - [`external-velvet-abr160.mp3`](external-velvet-abr160.mp3): MPEG audio; encoder: `velvetmp3 -q -a 160`.
-  - velvetmp3 -q -a 160 on 1 s of tones and noise with clicks, 44100 Hz, 2 channels. Encoded by Velvet MP3 0.1.2, commit 3bcbb94808cf4d878a1f6e43792e5a28ec8b0daa of github.com/marcoarment/velvet-mp3, built with cargo build --release --locked.
+  - velvetmp3 -q -a 160 on 1 s of tones and noise with clicks, 44100 Hz, 2 channels. Encoded by Velvet MP3 at commit 3bcbb94808cf4d878a1f6e43792e5a28ec8b0daa of github.com/marcoarment/velvet-mp3, one after release 0.1.2, built with cargo build --release --locked.
   - Alongside: [manifest](external-velvet-abr160.expected.json), [report](external-velvet-abr160.report.json), [decode golden](external-velvet-abr160.decode.json).
 - [`external-velvet-cbr128.mp3`](external-velvet-cbr128.mp3): MPEG audio; encoder: `velvetmp3 -q -b 128`.
-  - velvetmp3 -q -b 128 on 1 s of tones and noise with clicks, 44100 Hz, 2 channels. Encoded by Velvet MP3 0.1.2, commit 3bcbb94808cf4d878a1f6e43792e5a28ec8b0daa of github.com/marcoarment/velvet-mp3, built with cargo build --release --locked.
+  - velvetmp3 -q -b 128 on 1 s of tones and noise with clicks, 44100 Hz, 2 channels. Encoded by Velvet MP3 at commit 3bcbb94808cf4d878a1f6e43792e5a28ec8b0daa of github.com/marcoarment/velvet-mp3, one after release 0.1.2, built with cargo build --release --locked.
   - Alongside: [manifest](external-velvet-cbr128.expected.json), [report](external-velvet-cbr128.report.json), [decode golden](external-velvet-cbr128.decode.json).
 - [`external-velvet-mono-mpeg2-cbr16.mp3`](external-velvet-mono-mpeg2-cbr16.mp3): MPEG audio; encoder: `velvetmp3 -q -b 16 -r 22050`.
-  - velvetmp3 -q -b 16 -r 22050 on 1 s of tones and noise with clicks, 22050 Hz, 1 channels. Encoded by Velvet MP3 0.1.2, commit 3bcbb94808cf4d878a1f6e43792e5a28ec8b0daa of github.com/marcoarment/velvet-mp3, built with cargo build --release --locked.
+  - velvetmp3 -q -b 16 -r 22050 on 1 s of tones and noise with clicks, 22050 Hz, 1 channels. Encoded by Velvet MP3 at commit 3bcbb94808cf4d878a1f6e43792e5a28ec8b0daa of github.com/marcoarment/velvet-mp3, one after release 0.1.2, built with cargo build --release --locked.
   - Alongside: [manifest](external-velvet-mono-mpeg2-cbr16.expected.json), [report](external-velvet-mono-mpeg2-cbr16.report.json), [decode golden](external-velvet-mono-mpeg2-cbr16.decode.json).
 - [`external-velvet-mpeg2-cbr64.mp3`](external-velvet-mpeg2-cbr64.mp3): MPEG audio; encoder: `velvetmp3 -q -b 64 -r 24000`.
-  - velvetmp3 -q -b 64 -r 24000 on 1 s of tones and noise with clicks, 24000 Hz, 2 channels. Encoded by Velvet MP3 0.1.2, commit 3bcbb94808cf4d878a1f6e43792e5a28ec8b0daa of github.com/marcoarment/velvet-mp3, built with cargo build --release --locked.
+  - velvetmp3 -q -b 64 -r 24000 on 1 s of tones and noise with clicks, 24000 Hz, 2 channels. Encoded by Velvet MP3 at commit 3bcbb94808cf4d878a1f6e43792e5a28ec8b0daa of github.com/marcoarment/velvet-mp3, one after release 0.1.2, built with cargo build --release --locked.
   - Alongside: [manifest](external-velvet-mpeg2-cbr64.expected.json), [report](external-velvet-mpeg2-cbr64.report.json), [decode golden](external-velvet-mpeg2-cbr64.decode.json).
 - [`external-velvet-mpeg25-vbr5.mp3`](external-velvet-mpeg25-vbr5.mp3): MPEG audio; encoder: `velvetmp3 -q -V 5 -r 11025`.
-  - velvetmp3 -q -V 5 -r 11025 on 1 s of tones and noise with clicks, 11025 Hz, 2 channels. Encoded by Velvet MP3 0.1.2, commit 3bcbb94808cf4d878a1f6e43792e5a28ec8b0daa of github.com/marcoarment/velvet-mp3, built with cargo build --release --locked.
+  - velvetmp3 -q -V 5 -r 11025 on 1 s of tones and noise with clicks, 11025 Hz, 2 channels. Encoded by Velvet MP3 at commit 3bcbb94808cf4d878a1f6e43792e5a28ec8b0daa of github.com/marcoarment/velvet-mp3, one after release 0.1.2, built with cargo build --release --locked.
   - Alongside: [manifest](external-velvet-mpeg25-vbr5.expected.json), [report](external-velvet-mpeg25-vbr5.report.json), [decode golden](external-velvet-mpeg25-vbr5.decode.json).
 - [`external-velvet-piped-cbr128.mp3`](external-velvet-piped-cbr128.mp3): MPEG audio; encoder: `velvetmp3 -q -b 128 {in} -`.
-  - velvetmp3 -q -b 128 {in} - on 1 s of tones and noise with clicks, 44100 Hz, 2 channels. Encoded by Velvet MP3 0.1.2, commit 3bcbb94808cf4d878a1f6e43792e5a28ec8b0daa of github.com/marcoarment/velvet-mp3, built with cargo build --release --locked.
+  - velvetmp3 -q -b 128 {in} - on 1 s of tones and noise with clicks, 44100 Hz, 2 channels. Encoded by Velvet MP3 at commit 3bcbb94808cf4d878a1f6e43792e5a28ec8b0daa of github.com/marcoarment/velvet-mp3, one after release 0.1.2, built with cargo build --release --locked.
   - Alongside: [manifest](external-velvet-piped-cbr128.expected.json), [report](external-velvet-piped-cbr128.report.json), [decode golden](external-velvet-piped-cbr128.decode.json).
 - [`external-velvet-vbr2.mp3`](external-velvet-vbr2.mp3): MPEG audio; encoder: `velvetmp3 -q -V 2`.
-  - velvetmp3 -q -V 2 on 1 s of tones and noise with clicks, 44100 Hz, 2 channels. Encoded by Velvet MP3 0.1.2, commit 3bcbb94808cf4d878a1f6e43792e5a28ec8b0daa of github.com/marcoarment/velvet-mp3, built with cargo build --release --locked.
+  - velvetmp3 -q -V 2 on 1 s of tones and noise with clicks, 44100 Hz, 2 channels. Encoded by Velvet MP3 at commit 3bcbb94808cf4d878a1f6e43792e5a28ec8b0daa of github.com/marcoarment/velvet-mp3, one after release 0.1.2, built with cargo build --release --locked.
   - Alongside: [manifest](external-velvet-vbr2.expected.json), [report](external-velvet-vbr2.report.json), [decode golden](external-velvet-vbr2.decode.json).
 - [`external-xing-joint.mp3`](external-xing-joint.mp3): MPEG audio; encoder: `tompg -L3 -B64 -M1`.
   - tompg -L3 -B64 -M1 on 2 s of tones, noise with clicks and a chord, 44100 Hz, 2 channels.

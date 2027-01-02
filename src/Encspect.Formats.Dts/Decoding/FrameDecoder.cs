@@ -1,5 +1,6 @@
 using System.Runtime.CompilerServices;
 using Encspect.Core;
+using Encspect.Formats.Dts.Decoding.Lossless;
 
 namespace Encspect.Formats.Dts.Decoding;
 
@@ -92,7 +93,7 @@ internal sealed partial class FrameDecoder : IFrameDecoder
                 case Position.RightSurround:
                     _rightSurround = i;
                     break;
-                case Position.CenterSurround:
+                case Position.CenterSurround when shared.HasXch:
                     _centerSurround = i;
                     break;
             }
@@ -114,7 +115,7 @@ internal sealed partial class FrameDecoder : IFrameDecoder
         int primary = header[0];
         int subframes = header[1];
         bool hasLfe = header[14] != 0;
-        if (primary + (hasLfe ? 1 : 0) != _channels || subframes < 1 || lent.Stride < LentLayout.Stride(subframes, _highBand is not null))
+        if (primary + (hasLfe ? 1 : 0) != _channels || subframes < 1 || lent.Stride < LentLayout.Stride(subframes, _highBand is not null, header[15] == LentLayout.XbrRead))
         {
             throw new InvalidDataException("The frame's channels are not the stream's");
         }
@@ -157,13 +158,22 @@ internal sealed partial class FrameDecoder : IFrameDecoder
         }
 
         JointIntensity(lent, primary, subframes);
+        int xbr = header[15];
+        // XBR may add to subbands above those the core codes.
+        Span<int> residualBands = stackalloc int[CoreAudioHeader.MaxChannels];
+        residualBands.Clear();
+        if (xbr == LentLayout.XbrRead)
+        {
+            AddResiduals(lent, primary, subframes, residualBands);
+        }
+
         bool hasHighBand = _highBand is null || AddHighBand(lent, primary, subframes, header[10] != 0);
         LeaveOutPredicted(lent, subframes);
         float[][] bands = _highBand?.Subbands ?? _subbands;
         Span<int> active = stackalloc int[primary];
         for (int channel = 0; channel < primary; channel++)
         {
-            active[channel] = Math.Max(lent.Channel(channel)[2], lent.Channel(channel)[13]);
+            active[channel] = Math.Max(Math.Max(lent.Channel(channel)[2], lent.Channel(channel)[13]), residualBands[channel]);
         }
 
         SumDifference(header, bands, active, blocks);
@@ -184,8 +194,11 @@ internal sealed partial class FrameDecoder : IFrameDecoder
             _highBand?.DoubleLfe(samples / 2, _planar.AsSpan(primary * _stride, samples));
         }
 
+        TakeOutDownmix(lent, samples, primary);
+
         // A frame whose X96 cannot be read is its core alone: left out of the measurements, with what the filter bank keeps of it.
-        if (!hasHighBand)
+        // A frame whose XBR cannot be read is coarser than the stream: left out likewise.
+        if (!hasHighBand || xbr == LentLayout.XbrUnread)
         {
             _dependentLeft = Math.Max(_dependentLeft, samples + (WithheldAfterGap * _factor));
             _dependentReason = WithholdReason.DamagedData;
@@ -206,11 +219,22 @@ internal sealed partial class FrameDecoder : IFrameDecoder
     // What the prediction's error reaches in this frame: up to the end of the last subframe that may still be off, and the filter bank's history after it.
     private void LeaveOutPredicted(SampleBuffers lent, int subframes)
     {
+        // Taking out a downmix scales the error with the samples, so the bound is held against the inverse of its scale.
+        double gain = 1;
+        for (int channel = 0; channel < lent.Channels; channel++)
+        {
+            if (lent.Channel(channel)[LentLayout.IsDownmixed] != 0)
+            {
+                gain = CoreTableData.InverseDownmix[lent.Channel(channel)[LentLayout.DownmixScale] - 40] / 65536.0;
+                break;
+            }
+        }
+
         int end = 0;
         for (int sf = 0; sf < subframes; sf++)
         {
             end += lent.Channel(0)[LentLayout.Subframe(sf)] * 8 * 32 * _factor;
-            if (_prediction.IsOff(sf) || _highBand?.Prediction.IsOff(sf) == true)
+            if (_prediction.IsOff(sf, gain) || _highBand?.Prediction.IsOff(sf, gain) == true)
             {
                 _dependentLeft = Math.Max(_dependentLeft, end + (WithheldAfterGap * _factor));
             }
@@ -248,6 +272,47 @@ internal sealed partial class FrameDecoder : IFrameDecoder
         Array.Clear(_lfeHistory);
         _highBand?.Reset();
         _dependentLeft = 0;
+    }
+
+    // XBR's residuals (6.3.8), added to the subbands after prediction and joint intensity coding, and never part of the prediction history: the values times the lossless step size
+    // of their ABITS and the scale factor before or after the transient.
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+    private void AddResiduals(SampleBuffers lent, int primary, int subframes, Span<int> bands)
+    {
+        for (int channel = 0; channel < primary; channel++)
+        {
+            ReadOnlySpan<int> plane = lent.Channel(channel);
+            int start = 0;
+            for (int sf = 0; sf < subframes; sf++)
+            {
+                int count = plane[LentLayout.Subframe(sf)] * 8;
+                for (int n = 0; n < 32; n++)
+                {
+                    int meta = LentLayout.XbrMetaAt(subframes, sf, n);
+                    int abits = plane[meta];
+                    if (abits <= 0)
+                    {
+                        continue;
+                    }
+
+                    _context.AddWork(SubbandSampleUnits * count);
+                    float step = (float)(SubframeTables.StepSizeLossless[Math.Min(abits, 26)] / 4194304.0);
+                    int transient = plane[meta + 3] == 0 ? count / 8 : plane[meta + 3];
+                    float first = step * plane[meta + 1];
+                    float second = step * plane[meta + 2];
+                    ReadOnlySpan<int> values = plane.Slice(LentLayout.XbrSamplesAt(subframes, sf, n), count);
+                    Span<float> samples = _subbands[channel].AsSpan((n * MaxBlocks) + start, count);
+                    for (int m = 0; m < count; m++)
+                    {
+                        samples[m] += values[m] * (m / 8 < transient ? first : second);
+                    }
+
+                    bands[channel] = Math.Max(bands[channel], n + 1);
+                }
+
+                start += count;
+            }
+        }
     }
 
     // The subband samples of one channel: the indexes times the step size of their quantizer, the scale factor of their part of the subframe and ADJ (5.6), then the prediction (C.3.3).
@@ -375,6 +440,72 @@ internal sealed partial class FrameDecoder : IFrameDecoder
             for (int i = 0; i < plane.Length; i++)
             {
                 plane[i] *= scale;
+            }
+        }
+    }
+
+    // XXCH's downmix taken out (6.5.3): every channel of the core, the LFE channel too, is scaled by the inverse of the set's scale, and each channel of the set is subtracted from those it was mixed into, its
+    // coefficient times that inverse. The product is rounded to 15 bits as C.9 forms it (UndoDmixScale), which the public-domain reference decodes agree with.
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+    private void TakeOutDownmix(SampleBuffers lent, int samples, int primary)
+    {
+        int first = 0;
+        while (first < primary && lent.Channel(first)[LentLayout.IsDownmixed] == 0)
+        {
+            first++;
+        }
+
+        if (first == primary)
+        {
+            return;
+        }
+
+        int inverseScale = CoreTableData.InverseDownmix[lent.Channel(first)[LentLayout.DownmixScale] - 40];
+        float inverse = (float)(inverseScale / 65536.0);
+        // The work is charged before it is done: a pass over a channel for its scale and one for each channel mixed into it.
+        long scaled = 0;
+        for (int target = 0; target < _channels; target++)
+        {
+            if (target < first || target == primary)
+            {
+                scaled += samples;
+                for (int channel = first; channel < primary; channel++)
+                {
+                    scaled += lent.Channel(channel)[LentLayout.DownmixCoefficients + target] == 0 ? 0 : samples;
+                }
+            }
+        }
+
+        _context.AddWork(DownmixUnits * scaled);
+        for (int target = 0; target < _channels; target++)
+        {
+            // The core's channels: those before the set's first, and the LFE channel behind them.
+            if (target >= first && target != primary)
+            {
+                continue;
+            }
+
+            Span<float> into = _planar.AsSpan(target * _stride, samples);
+            for (int i = 0; i < into.Length; i++)
+            {
+                into[i] *= inverse;
+            }
+
+            for (int channel = first; channel < primary; channel++)
+            {
+                int code = lent.Channel(channel)[LentLayout.DownmixCoefficients + target];
+                if (code == 0)
+                {
+                    continue;
+                }
+
+                long coefficient = Math.Sign(code) * (long)CoreTableData.Downmix[Math.Abs(code) - 1];
+                float weight = (float)(((coefficient * inverseScale) + (1 << 15) >> 16) / 32768.0);
+                ReadOnlySpan<float> source = _planar.AsSpan(channel * _stride, samples);
+                for (int i = 0; i < into.Length; i++)
+                {
+                    into[i] -= weight * source[i];
+                }
             }
         }
     }

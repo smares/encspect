@@ -1698,6 +1698,297 @@
                                   "bitLength": 10
                                 },
                                 {
+                                  "name": "HasDownmixCoefficients",
+                                  "value": false,
+                                  "offset": 590,
+                                  "length": 1,
+                                  "bitOffset": 4,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Subband Activity Count",
+                                  "offset": 590,
+                                  "length": 2,
+                                  "bitOffset": 5,
+                                  "bitLength": 5,
+                                  "children": [
+                                    {
+                                      "name": "Channel 1",
+                                      "value": 32,
+                                      "unit": "subbands",
+                                      "offset": 590,
+                                      "length": 2,
+                                      "bitOffset": 5,
+                                      "bitLength": 5
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "High Frequency VQ Start Subband",
+                                  "offset": 591,
+                                  "length": 1,
+                                  "bitOffset": 2,
+                                  "bitLength": 5,
+                                  "children": [
+                                    {
+                                      "name": "Channel 1",
+                                      "value": 32,
+                                      "unit": "subbands",
+                                      "offset": 591,
+                                      "length": 1,
+                                      "bitOffset": 2,
+                                      "bitLength": 5
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Joint Intensity Coding Index",
+                                  "offset": 591,
+                                  "length": 2,
+                                  "bitOffset": 7,
+                                  "bitLength": 3,
+                                  "children": [
+                                    {
+                                      "name": "Channel 1",
+                                      "value": "0 (disabled)",
+                                      "offset": 591,
+                                      "length": 2,
+                                      "bitOffset": 7,
+                                      "bitLength": 3
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Transient Mode Code Book",
+                                  "offset": 592,
+                                  "length": 1,
+                                  "bitOffset": 2,
+                                  "bitLength": 2,
+                                  "children": [
+                                    {
+                                      "name": "Channel 1",
+                                      "value": "A4",
+                                      "offset": 592,
+                                      "length": 1,
+                                      "bitOffset": 2,
+                                      "bitLength": 2
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Scale Factor Code Book",
+                                  "offset": 592,
+                                  "length": 1,
+                                  "bitOffset": 4,
+                                  "bitLength": 3,
+                                  "children": [
+                                    {
+                                      "name": "Channel 1",
+                                      "value": "6: 7-bit linear, 7-bit table",
+                                      "offset": 592,
+                                      "length": 1,
+                                      "bitOffset": 4,
+                                      "bitLength": 3
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Bit Allocation Quantizer Select",
+                                  "offset": 592,
+                                  "length": 2,
+                                  "bitOffset": 7,
+                                  "bitLength": 3,
+                                  "children": [
+                                    {
+                                      "name": "Channel 1",
+                                      "value": "5: linear, 4 bits",
+                                      "offset": 592,
+                                      "length": 2,
+                                      "bitOffset": 7,
+                                      "bitLength": 3
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Quantization Index Codebook Select",
+                                  "offset": 593,
+                                  "length": 4,
+                                  "bitOffset": 2,
+                                  "bitLength": 24,
+                                  "children": [
+                                    {
+                                      "name": "ABITS 1",
+                                      "offset": 593,
+                                      "length": 1,
+                                      "bitOffset": 2,
+                                      "bitLength": 1,
+                                      "children": [
+                                        {
+                                          "name": "Channel 1",
+                                          "value": 1,
+                                          "offset": 593,
+                                          "length": 1,
+                                          "bitOffset": 2,
+                                          "bitLength": 1
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "name": "ABITS 2",
+                                      "offset": 593,
+                                      "length": 1,
+                                      "bitOffset": 3,
+                                      "bitLength": 2,
+                                      "children": [
+                                        {
+                                          "name": "Channel 1",
+                                          "value": 3,
+                                          "offset": 593,
+                                          "length": 1,
+                                          "bitOffset": 3,
+                                          "bitLength": 2
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "name": "ABITS 3",
+                                      "offset": 593,
+                                      "length": 1,
+                                      "bitOffset": 5,
+                                      "bitLength": 2,
+                                      "children": [
+                                        {
+                                          "name": "Channel 1",
+                                          "value": 3,
+                                          "offset": 593,
+                                          "length": 1,
+                                          "bitOffset": 5,
+                                          "bitLength": 2
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "name": "ABITS 4",
+                                      "offset": 593,
+                                      "length": 2,
+                                      "bitOffset": 7,
+                                      "bitLength": 2,
+                                      "children": [
+                                        {
+                                          "name": "Channel 1",
+                                          "value": 3,
+                                          "offset": 593,
+                                          "length": 2,
+                                          "bitOffset": 7,
+                                          "bitLength": 2
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "name": "ABITS 5",
+                                      "offset": 594,
+                                      "length": 1,
+                                      "bitOffset": 1,
+                                      "bitLength": 2,
+                                      "children": [
+                                        {
+                                          "name": "Channel 1",
+                                          "value": 3,
+                                          "offset": 594,
+                                          "length": 1,
+                                          "bitOffset": 1,
+                                          "bitLength": 2
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "name": "ABITS 6",
+                                      "offset": 594,
+                                      "length": 1,
+                                      "bitOffset": 3,
+                                      "bitLength": 3,
+                                      "children": [
+                                        {
+                                          "name": "Channel 1",
+                                          "value": 7,
+                                          "offset": 594,
+                                          "length": 1,
+                                          "bitOffset": 3,
+                                          "bitLength": 3
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "name": "ABITS 7",
+                                      "offset": 594,
+                                      "length": 2,
+                                      "bitOffset": 6,
+                                      "bitLength": 3,
+                                      "children": [
+                                        {
+                                          "name": "Channel 1",
+                                          "value": 7,
+                                          "offset": 594,
+                                          "length": 2,
+                                          "bitOffset": 6,
+                                          "bitLength": 3
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "name": "ABITS 8",
+                                      "offset": 595,
+                                      "length": 1,
+                                      "bitOffset": 1,
+                                      "bitLength": 3,
+                                      "children": [
+                                        {
+                                          "name": "Channel 1",
+                                          "value": 7,
+                                          "offset": 595,
+                                          "length": 1,
+                                          "bitOffset": 1,
+                                          "bitLength": 3
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "name": "ABITS 9",
+                                      "offset": 595,
+                                      "length": 1,
+                                      "bitOffset": 4,
+                                      "bitLength": 3,
+                                      "children": [
+                                        {
+                                          "name": "Channel 1",
+                                          "value": 7,
+                                          "offset": 595,
+                                          "length": 1,
+                                          "bitOffset": 4,
+                                          "bitLength": 3
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "name": "ABITS 10",
+                                      "offset": 595,
+                                      "length": 2,
+                                      "bitOffset": 7,
+                                      "bitLength": 3,
+                                      "children": [
+                                        {
+                                          "name": "Channel 1",
+                                          "value": 7,
+                                          "offset": 595,
+                                          "length": 2,
+                                          "bitOffset": 7,
+                                          "bitLength": 3
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
                                   "name": "Channel Set Data",
                                   "value": 11,
                                   "unit": "bytes",
@@ -3247,6 +3538,297 @@
                                   "length": 2,
                                   "bitOffset": 2,
                                   "bitLength": 10
+                                },
+                                {
+                                  "name": "HasDownmixCoefficients",
+                                  "value": false,
+                                  "offset": 1230,
+                                  "length": 1,
+                                  "bitOffset": 4,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Subband Activity Count",
+                                  "offset": 1230,
+                                  "length": 2,
+                                  "bitOffset": 5,
+                                  "bitLength": 5,
+                                  "children": [
+                                    {
+                                      "name": "Channel 1",
+                                      "value": 32,
+                                      "unit": "subbands",
+                                      "offset": 1230,
+                                      "length": 2,
+                                      "bitOffset": 5,
+                                      "bitLength": 5
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "High Frequency VQ Start Subband",
+                                  "offset": 1231,
+                                  "length": 1,
+                                  "bitOffset": 2,
+                                  "bitLength": 5,
+                                  "children": [
+                                    {
+                                      "name": "Channel 1",
+                                      "value": 32,
+                                      "unit": "subbands",
+                                      "offset": 1231,
+                                      "length": 1,
+                                      "bitOffset": 2,
+                                      "bitLength": 5
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Joint Intensity Coding Index",
+                                  "offset": 1231,
+                                  "length": 2,
+                                  "bitOffset": 7,
+                                  "bitLength": 3,
+                                  "children": [
+                                    {
+                                      "name": "Channel 1",
+                                      "value": "0 (disabled)",
+                                      "offset": 1231,
+                                      "length": 2,
+                                      "bitOffset": 7,
+                                      "bitLength": 3
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Transient Mode Code Book",
+                                  "offset": 1232,
+                                  "length": 1,
+                                  "bitOffset": 2,
+                                  "bitLength": 2,
+                                  "children": [
+                                    {
+                                      "name": "Channel 1",
+                                      "value": "A4",
+                                      "offset": 1232,
+                                      "length": 1,
+                                      "bitOffset": 2,
+                                      "bitLength": 2
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Scale Factor Code Book",
+                                  "offset": 1232,
+                                  "length": 1,
+                                  "bitOffset": 4,
+                                  "bitLength": 3,
+                                  "children": [
+                                    {
+                                      "name": "Channel 1",
+                                      "value": "6: 7-bit linear, 7-bit table",
+                                      "offset": 1232,
+                                      "length": 1,
+                                      "bitOffset": 4,
+                                      "bitLength": 3
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Bit Allocation Quantizer Select",
+                                  "offset": 1232,
+                                  "length": 2,
+                                  "bitOffset": 7,
+                                  "bitLength": 3,
+                                  "children": [
+                                    {
+                                      "name": "Channel 1",
+                                      "value": "5: linear, 4 bits",
+                                      "offset": 1232,
+                                      "length": 2,
+                                      "bitOffset": 7,
+                                      "bitLength": 3
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Quantization Index Codebook Select",
+                                  "offset": 1233,
+                                  "length": 4,
+                                  "bitOffset": 2,
+                                  "bitLength": 24,
+                                  "children": [
+                                    {
+                                      "name": "ABITS 1",
+                                      "offset": 1233,
+                                      "length": 1,
+                                      "bitOffset": 2,
+                                      "bitLength": 1,
+                                      "children": [
+                                        {
+                                          "name": "Channel 1",
+                                          "value": 1,
+                                          "offset": 1233,
+                                          "length": 1,
+                                          "bitOffset": 2,
+                                          "bitLength": 1
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "name": "ABITS 2",
+                                      "offset": 1233,
+                                      "length": 1,
+                                      "bitOffset": 3,
+                                      "bitLength": 2,
+                                      "children": [
+                                        {
+                                          "name": "Channel 1",
+                                          "value": 3,
+                                          "offset": 1233,
+                                          "length": 1,
+                                          "bitOffset": 3,
+                                          "bitLength": 2
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "name": "ABITS 3",
+                                      "offset": 1233,
+                                      "length": 1,
+                                      "bitOffset": 5,
+                                      "bitLength": 2,
+                                      "children": [
+                                        {
+                                          "name": "Channel 1",
+                                          "value": 3,
+                                          "offset": 1233,
+                                          "length": 1,
+                                          "bitOffset": 5,
+                                          "bitLength": 2
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "name": "ABITS 4",
+                                      "offset": 1233,
+                                      "length": 2,
+                                      "bitOffset": 7,
+                                      "bitLength": 2,
+                                      "children": [
+                                        {
+                                          "name": "Channel 1",
+                                          "value": 3,
+                                          "offset": 1233,
+                                          "length": 2,
+                                          "bitOffset": 7,
+                                          "bitLength": 2
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "name": "ABITS 5",
+                                      "offset": 1234,
+                                      "length": 1,
+                                      "bitOffset": 1,
+                                      "bitLength": 2,
+                                      "children": [
+                                        {
+                                          "name": "Channel 1",
+                                          "value": 3,
+                                          "offset": 1234,
+                                          "length": 1,
+                                          "bitOffset": 1,
+                                          "bitLength": 2
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "name": "ABITS 6",
+                                      "offset": 1234,
+                                      "length": 1,
+                                      "bitOffset": 3,
+                                      "bitLength": 3,
+                                      "children": [
+                                        {
+                                          "name": "Channel 1",
+                                          "value": 7,
+                                          "offset": 1234,
+                                          "length": 1,
+                                          "bitOffset": 3,
+                                          "bitLength": 3
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "name": "ABITS 7",
+                                      "offset": 1234,
+                                      "length": 2,
+                                      "bitOffset": 6,
+                                      "bitLength": 3,
+                                      "children": [
+                                        {
+                                          "name": "Channel 1",
+                                          "value": 7,
+                                          "offset": 1234,
+                                          "length": 2,
+                                          "bitOffset": 6,
+                                          "bitLength": 3
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "name": "ABITS 8",
+                                      "offset": 1235,
+                                      "length": 1,
+                                      "bitOffset": 1,
+                                      "bitLength": 3,
+                                      "children": [
+                                        {
+                                          "name": "Channel 1",
+                                          "value": 7,
+                                          "offset": 1235,
+                                          "length": 1,
+                                          "bitOffset": 1,
+                                          "bitLength": 3
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "name": "ABITS 9",
+                                      "offset": 1235,
+                                      "length": 1,
+                                      "bitOffset": 4,
+                                      "bitLength": 3,
+                                      "children": [
+                                        {
+                                          "name": "Channel 1",
+                                          "value": 7,
+                                          "offset": 1235,
+                                          "length": 1,
+                                          "bitOffset": 4,
+                                          "bitLength": 3
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "name": "ABITS 10",
+                                      "offset": 1235,
+                                      "length": 2,
+                                      "bitOffset": 7,
+                                      "bitLength": 3,
+                                      "children": [
+                                        {
+                                          "name": "Channel 1",
+                                          "value": 7,
+                                          "offset": 1235,
+                                          "length": 2,
+                                          "bitOffset": 7,
+                                          "bitLength": 3
+                                        }
+                                      ]
+                                    }
+                                  ]
                                 },
                                 {
                                   "name": "Channel Set Data",
@@ -4800,6 +5382,297 @@
                                   "bitLength": 10
                                 },
                                 {
+                                  "name": "HasDownmixCoefficients",
+                                  "value": false,
+                                  "offset": 1870,
+                                  "length": 1,
+                                  "bitOffset": 4,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Subband Activity Count",
+                                  "offset": 1870,
+                                  "length": 2,
+                                  "bitOffset": 5,
+                                  "bitLength": 5,
+                                  "children": [
+                                    {
+                                      "name": "Channel 1",
+                                      "value": 32,
+                                      "unit": "subbands",
+                                      "offset": 1870,
+                                      "length": 2,
+                                      "bitOffset": 5,
+                                      "bitLength": 5
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "High Frequency VQ Start Subband",
+                                  "offset": 1871,
+                                  "length": 1,
+                                  "bitOffset": 2,
+                                  "bitLength": 5,
+                                  "children": [
+                                    {
+                                      "name": "Channel 1",
+                                      "value": 32,
+                                      "unit": "subbands",
+                                      "offset": 1871,
+                                      "length": 1,
+                                      "bitOffset": 2,
+                                      "bitLength": 5
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Joint Intensity Coding Index",
+                                  "offset": 1871,
+                                  "length": 2,
+                                  "bitOffset": 7,
+                                  "bitLength": 3,
+                                  "children": [
+                                    {
+                                      "name": "Channel 1",
+                                      "value": "0 (disabled)",
+                                      "offset": 1871,
+                                      "length": 2,
+                                      "bitOffset": 7,
+                                      "bitLength": 3
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Transient Mode Code Book",
+                                  "offset": 1872,
+                                  "length": 1,
+                                  "bitOffset": 2,
+                                  "bitLength": 2,
+                                  "children": [
+                                    {
+                                      "name": "Channel 1",
+                                      "value": "A4",
+                                      "offset": 1872,
+                                      "length": 1,
+                                      "bitOffset": 2,
+                                      "bitLength": 2
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Scale Factor Code Book",
+                                  "offset": 1872,
+                                  "length": 1,
+                                  "bitOffset": 4,
+                                  "bitLength": 3,
+                                  "children": [
+                                    {
+                                      "name": "Channel 1",
+                                      "value": "6: 7-bit linear, 7-bit table",
+                                      "offset": 1872,
+                                      "length": 1,
+                                      "bitOffset": 4,
+                                      "bitLength": 3
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Bit Allocation Quantizer Select",
+                                  "offset": 1872,
+                                  "length": 2,
+                                  "bitOffset": 7,
+                                  "bitLength": 3,
+                                  "children": [
+                                    {
+                                      "name": "Channel 1",
+                                      "value": "5: linear, 4 bits",
+                                      "offset": 1872,
+                                      "length": 2,
+                                      "bitOffset": 7,
+                                      "bitLength": 3
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Quantization Index Codebook Select",
+                                  "offset": 1873,
+                                  "length": 4,
+                                  "bitOffset": 2,
+                                  "bitLength": 24,
+                                  "children": [
+                                    {
+                                      "name": "ABITS 1",
+                                      "offset": 1873,
+                                      "length": 1,
+                                      "bitOffset": 2,
+                                      "bitLength": 1,
+                                      "children": [
+                                        {
+                                          "name": "Channel 1",
+                                          "value": 1,
+                                          "offset": 1873,
+                                          "length": 1,
+                                          "bitOffset": 2,
+                                          "bitLength": 1
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "name": "ABITS 2",
+                                      "offset": 1873,
+                                      "length": 1,
+                                      "bitOffset": 3,
+                                      "bitLength": 2,
+                                      "children": [
+                                        {
+                                          "name": "Channel 1",
+                                          "value": 3,
+                                          "offset": 1873,
+                                          "length": 1,
+                                          "bitOffset": 3,
+                                          "bitLength": 2
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "name": "ABITS 3",
+                                      "offset": 1873,
+                                      "length": 1,
+                                      "bitOffset": 5,
+                                      "bitLength": 2,
+                                      "children": [
+                                        {
+                                          "name": "Channel 1",
+                                          "value": 3,
+                                          "offset": 1873,
+                                          "length": 1,
+                                          "bitOffset": 5,
+                                          "bitLength": 2
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "name": "ABITS 4",
+                                      "offset": 1873,
+                                      "length": 2,
+                                      "bitOffset": 7,
+                                      "bitLength": 2,
+                                      "children": [
+                                        {
+                                          "name": "Channel 1",
+                                          "value": 3,
+                                          "offset": 1873,
+                                          "length": 2,
+                                          "bitOffset": 7,
+                                          "bitLength": 2
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "name": "ABITS 5",
+                                      "offset": 1874,
+                                      "length": 1,
+                                      "bitOffset": 1,
+                                      "bitLength": 2,
+                                      "children": [
+                                        {
+                                          "name": "Channel 1",
+                                          "value": 3,
+                                          "offset": 1874,
+                                          "length": 1,
+                                          "bitOffset": 1,
+                                          "bitLength": 2
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "name": "ABITS 6",
+                                      "offset": 1874,
+                                      "length": 1,
+                                      "bitOffset": 3,
+                                      "bitLength": 3,
+                                      "children": [
+                                        {
+                                          "name": "Channel 1",
+                                          "value": 7,
+                                          "offset": 1874,
+                                          "length": 1,
+                                          "bitOffset": 3,
+                                          "bitLength": 3
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "name": "ABITS 7",
+                                      "offset": 1874,
+                                      "length": 2,
+                                      "bitOffset": 6,
+                                      "bitLength": 3,
+                                      "children": [
+                                        {
+                                          "name": "Channel 1",
+                                          "value": 7,
+                                          "offset": 1874,
+                                          "length": 2,
+                                          "bitOffset": 6,
+                                          "bitLength": 3
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "name": "ABITS 8",
+                                      "offset": 1875,
+                                      "length": 1,
+                                      "bitOffset": 1,
+                                      "bitLength": 3,
+                                      "children": [
+                                        {
+                                          "name": "Channel 1",
+                                          "value": 7,
+                                          "offset": 1875,
+                                          "length": 1,
+                                          "bitOffset": 1,
+                                          "bitLength": 3
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "name": "ABITS 9",
+                                      "offset": 1875,
+                                      "length": 1,
+                                      "bitOffset": 4,
+                                      "bitLength": 3,
+                                      "children": [
+                                        {
+                                          "name": "Channel 1",
+                                          "value": 7,
+                                          "offset": 1875,
+                                          "length": 1,
+                                          "bitOffset": 4,
+                                          "bitLength": 3
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "name": "ABITS 10",
+                                      "offset": 1875,
+                                      "length": 2,
+                                      "bitOffset": 7,
+                                      "bitLength": 3,
+                                      "children": [
+                                        {
+                                          "name": "Channel 1",
+                                          "value": 7,
+                                          "offset": 1875,
+                                          "length": 2,
+                                          "bitOffset": 7,
+                                          "bitLength": 3
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
                                   "name": "Channel Set Data",
                                   "value": 11,
                                   "unit": "bytes",
@@ -6351,6 +7224,297 @@
                                   "bitLength": 10
                                 },
                                 {
+                                  "name": "HasDownmixCoefficients",
+                                  "value": false,
+                                  "offset": 2510,
+                                  "length": 1,
+                                  "bitOffset": 4,
+                                  "bitLength": 1
+                                },
+                                {
+                                  "name": "Subband Activity Count",
+                                  "offset": 2510,
+                                  "length": 2,
+                                  "bitOffset": 5,
+                                  "bitLength": 5,
+                                  "children": [
+                                    {
+                                      "name": "Channel 1",
+                                      "value": 32,
+                                      "unit": "subbands",
+                                      "offset": 2510,
+                                      "length": 2,
+                                      "bitOffset": 5,
+                                      "bitLength": 5
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "High Frequency VQ Start Subband",
+                                  "offset": 2511,
+                                  "length": 1,
+                                  "bitOffset": 2,
+                                  "bitLength": 5,
+                                  "children": [
+                                    {
+                                      "name": "Channel 1",
+                                      "value": 32,
+                                      "unit": "subbands",
+                                      "offset": 2511,
+                                      "length": 1,
+                                      "bitOffset": 2,
+                                      "bitLength": 5
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Joint Intensity Coding Index",
+                                  "offset": 2511,
+                                  "length": 2,
+                                  "bitOffset": 7,
+                                  "bitLength": 3,
+                                  "children": [
+                                    {
+                                      "name": "Channel 1",
+                                      "value": "0 (disabled)",
+                                      "offset": 2511,
+                                      "length": 2,
+                                      "bitOffset": 7,
+                                      "bitLength": 3
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Transient Mode Code Book",
+                                  "offset": 2512,
+                                  "length": 1,
+                                  "bitOffset": 2,
+                                  "bitLength": 2,
+                                  "children": [
+                                    {
+                                      "name": "Channel 1",
+                                      "value": "A4",
+                                      "offset": 2512,
+                                      "length": 1,
+                                      "bitOffset": 2,
+                                      "bitLength": 2
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Scale Factor Code Book",
+                                  "offset": 2512,
+                                  "length": 1,
+                                  "bitOffset": 4,
+                                  "bitLength": 3,
+                                  "children": [
+                                    {
+                                      "name": "Channel 1",
+                                      "value": "6: 7-bit linear, 7-bit table",
+                                      "offset": 2512,
+                                      "length": 1,
+                                      "bitOffset": 4,
+                                      "bitLength": 3
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Bit Allocation Quantizer Select",
+                                  "offset": 2512,
+                                  "length": 2,
+                                  "bitOffset": 7,
+                                  "bitLength": 3,
+                                  "children": [
+                                    {
+                                      "name": "Channel 1",
+                                      "value": "5: linear, 4 bits",
+                                      "offset": 2512,
+                                      "length": 2,
+                                      "bitOffset": 7,
+                                      "bitLength": 3
+                                    }
+                                  ]
+                                },
+                                {
+                                  "name": "Quantization Index Codebook Select",
+                                  "offset": 2513,
+                                  "length": 4,
+                                  "bitOffset": 2,
+                                  "bitLength": 24,
+                                  "children": [
+                                    {
+                                      "name": "ABITS 1",
+                                      "offset": 2513,
+                                      "length": 1,
+                                      "bitOffset": 2,
+                                      "bitLength": 1,
+                                      "children": [
+                                        {
+                                          "name": "Channel 1",
+                                          "value": 1,
+                                          "offset": 2513,
+                                          "length": 1,
+                                          "bitOffset": 2,
+                                          "bitLength": 1
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "name": "ABITS 2",
+                                      "offset": 2513,
+                                      "length": 1,
+                                      "bitOffset": 3,
+                                      "bitLength": 2,
+                                      "children": [
+                                        {
+                                          "name": "Channel 1",
+                                          "value": 3,
+                                          "offset": 2513,
+                                          "length": 1,
+                                          "bitOffset": 3,
+                                          "bitLength": 2
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "name": "ABITS 3",
+                                      "offset": 2513,
+                                      "length": 1,
+                                      "bitOffset": 5,
+                                      "bitLength": 2,
+                                      "children": [
+                                        {
+                                          "name": "Channel 1",
+                                          "value": 3,
+                                          "offset": 2513,
+                                          "length": 1,
+                                          "bitOffset": 5,
+                                          "bitLength": 2
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "name": "ABITS 4",
+                                      "offset": 2513,
+                                      "length": 2,
+                                      "bitOffset": 7,
+                                      "bitLength": 2,
+                                      "children": [
+                                        {
+                                          "name": "Channel 1",
+                                          "value": 3,
+                                          "offset": 2513,
+                                          "length": 2,
+                                          "bitOffset": 7,
+                                          "bitLength": 2
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "name": "ABITS 5",
+                                      "offset": 2514,
+                                      "length": 1,
+                                      "bitOffset": 1,
+                                      "bitLength": 2,
+                                      "children": [
+                                        {
+                                          "name": "Channel 1",
+                                          "value": 3,
+                                          "offset": 2514,
+                                          "length": 1,
+                                          "bitOffset": 1,
+                                          "bitLength": 2
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "name": "ABITS 6",
+                                      "offset": 2514,
+                                      "length": 1,
+                                      "bitOffset": 3,
+                                      "bitLength": 3,
+                                      "children": [
+                                        {
+                                          "name": "Channel 1",
+                                          "value": 7,
+                                          "offset": 2514,
+                                          "length": 1,
+                                          "bitOffset": 3,
+                                          "bitLength": 3
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "name": "ABITS 7",
+                                      "offset": 2514,
+                                      "length": 2,
+                                      "bitOffset": 6,
+                                      "bitLength": 3,
+                                      "children": [
+                                        {
+                                          "name": "Channel 1",
+                                          "value": 7,
+                                          "offset": 2514,
+                                          "length": 2,
+                                          "bitOffset": 6,
+                                          "bitLength": 3
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "name": "ABITS 8",
+                                      "offset": 2515,
+                                      "length": 1,
+                                      "bitOffset": 1,
+                                      "bitLength": 3,
+                                      "children": [
+                                        {
+                                          "name": "Channel 1",
+                                          "value": 7,
+                                          "offset": 2515,
+                                          "length": 1,
+                                          "bitOffset": 1,
+                                          "bitLength": 3
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "name": "ABITS 9",
+                                      "offset": 2515,
+                                      "length": 1,
+                                      "bitOffset": 4,
+                                      "bitLength": 3,
+                                      "children": [
+                                        {
+                                          "name": "Channel 1",
+                                          "value": 7,
+                                          "offset": 2515,
+                                          "length": 1,
+                                          "bitOffset": 4,
+                                          "bitLength": 3
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "name": "ABITS 10",
+                                      "offset": 2515,
+                                      "length": 2,
+                                      "bitOffset": 7,
+                                      "bitLength": 3,
+                                      "children": [
+                                        {
+                                          "name": "Channel 1",
+                                          "value": 7,
+                                          "offset": 2515,
+                                          "length": 2,
+                                          "bitOffset": 7,
+                                          "bitLength": 3
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
                                   "name": "Channel Set Data",
                                   "value": 11,
                                   "unit": "bytes",
@@ -6566,6 +7730,82 @@
             "values": [
               480
             ]
+          },
+          {
+            "name": "Core Data Size",
+            "unit": "bytes",
+            "axis": "frameOffset",
+            "concept": "bitDistribution",
+            "quantity": "Core Data Size",
+            "x": [
+              0,
+              640,
+              1280,
+              1920
+            ],
+            "values": [
+              512,
+              512,
+              512,
+              512
+            ]
+          },
+          {
+            "name": "X96 Data Size",
+            "unit": "bytes",
+            "axis": "frameOffset",
+            "concept": "bitDistribution",
+            "quantity": "X96 Data Size",
+            "x": [
+              0,
+              640,
+              1280,
+              1920
+            ],
+            "values": [
+              32,
+              32,
+              32,
+              32
+            ]
+          },
+          {
+            "name": "XBR Data Size",
+            "unit": "bytes",
+            "axis": "frameOffset",
+            "concept": "bitDistribution",
+            "quantity": "XBR Data Size",
+            "x": [
+              0,
+              640,
+              1280,
+              1920
+            ],
+            "values": [
+              32,
+              32,
+              32,
+              32
+            ]
+          },
+          {
+            "name": "XXCH Data Size",
+            "unit": "bytes",
+            "axis": "frameOffset",
+            "concept": "bitDistribution",
+            "quantity": "XXCH Data Size",
+            "x": [
+              0,
+              640,
+              1280,
+              1920
+            ],
+            "values": [
+              32,
+              32,
+              32,
+              32
+            ]
           }
         ],
         "categorySeries": [
@@ -6638,6 +7878,23 @@
         ]
       }
     ],
-    "findings": []
+    "findings": [
+      {
+        "severity": "Warning",
+        "code": "dts.subframe-invalid",
+        "message": "A subframe holds a value the syntax of 6.3.7 cannot use: XBR subframe 1: a scale factor index width of 0 bits (6.3.7, Table 6-14). The frame's XBR residuals are not read; its core is. First in the frame at 0x0 (4 times).",
+        "offset": 555,
+        "length": 21,
+        "path": [
+          0,
+          1,
+          1,
+          20,
+          0,
+          7
+        ],
+        "count": 4
+      }
+    ]
   }
 ]

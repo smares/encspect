@@ -44,6 +44,33 @@ public class DtsDecoderFixtureTests
         "dts/x96-coded-highres.dts",
         "dts/x96-unreadable.dts",
         "dts/x96-lost-frame.dts",
+        "dts/xbr-tones.dts",
+        "dts/xbr-coded.dts",
+        "dts/xbr-coded-xch.dts",
+        "dts/xbr-unreadable.dts",
+        "dts/xbr-lost-frame.dts",
+        "dts/xbr-x96.dts",
+        "dts/xbr-x96-above-32.dts",
+        "dts/xbr-x96-substream-above-32.dts",
+        "dts/xbr-joint-sum-difference.dts",
+        "dts/xbr-xch-stereo.dts",
+        "dts/xbr-ends.dts",
+        "dts/xbr-set-short.dts",
+        "dts/xxch.dts",
+        "dts/xxch-coded.dts",
+        "dts/xxch-sum-difference.dts",
+        "dts/xxch-two-sets.dts",
+        "dts/xxch-joint.dts",
+        "dts/xxch-not-embedded.dts",
+        "dts/xxch-side-core.dts",
+        "dts/xxch-mask-change.dts",
+        "dts/dcadec/derived-dcadec-xxch-71-24-48-2046-core.dts",
+        "dts/xxch-nine-channels.dts",
+        "dts/xxch-reserved-mask.dts",
+        "dts/xxch-core-mask.dts",
+        "dts/xxch-repeated-position.dts",
+        "dts/xxch-first-unreadable.dts",
+        "dts/xxch-xbr.dts",
     };
 
     private static (Report Report, List<PcmHashSink> Sinks) Decode(string name)
@@ -107,7 +134,7 @@ public class DtsDecoderFixtureTests
         StreamVerification verification = stream.Verification!;
         Assert.Equal(DecodeStatus.Decoded, verification.Decoding);
         Assert.True(verification.IsLossy);
-        Assert.Equal(stream.Samples, verification.DecodedSamples);
+        Assert.Equal(stream.Samples - stream.LostSamples, verification.DecodedSamples);
         Assert.Equal(verification.DecodedSamples, sinks.Sum(s => s.Samples));
     }
 
@@ -258,6 +285,146 @@ public class DtsDecoderFixtureTests
         // Each frame is 2,048 samples at 96 kHz; the measurements count each span left out as a gap.
         Assert.Equal((0, frames, frames * (2048 + 960)), ((int)m.LostSamples, (int)m.Gaps, (int)m.WithheldSamples));
         Assert.Equal(info.Samples, m.Samples + m.WithheldSamples);
+    }
+
+    // XBR adds residuals to the core's subbands, also above those the core codes: each primary channel has one tone of the core (subbands 1, 3, 5, 7 and 9) and one only XBR
+    // carries (12, 14, 16, 18 and 20), each 750 Hz wide.
+    [Fact]
+    public void EachChannelOfAStreamWithXbrCarriesTheTonesOfItsResidual()
+    {
+        var sink = new VorbisStreams.RecordingSink();
+        using FileStream stream = File.OpenRead(Path.Combine(Fixtures.FixtureDirectory, "dts/xbr-tones.dts"));
+        Analyzer.CreateDefault().Analyze("tones.dts", stream, new AnalysisOptions { Decoding = new DecodeOptions { Output = _ => sink } });
+
+        double[] core = [1125, 2625, 4125, 5625, 7125];
+        double[] added = [9375, 10875, 12375, 13875, 15375];
+        for (int channel = 0; channel < 5; channel++)
+        {
+            float[] samples = [.. sink.Blocks.SelectMany(b => b.Channels[channel]).Skip(1024)];
+            foreach (double[] frequencies in new[] { core, added })
+            {
+                double[] levels = [.. frequencies.Select(f => Level(samples, f))];
+                Assert.True(levels[channel] > 1e-4, $"channel {channel} has no tone of its own at {frequencies[channel]} Hz");
+                Assert.All(levels.Where((_, i) => i != channel), level => Assert.True(level < levels[channel] / 100, $"channel {channel} holds another channel's tone"));
+            }
+        }
+    }
+
+    // A unit whose XBR cannot be read is decoded from its core, and left out of the measurements with the filter bank's history after it.
+    [Theory]
+    [InlineData("dts/xbr-unreadable.dts", 1)]
+    [InlineData("dts/xbr-lost-frame.dts", 3)]
+    public void AUnitWhoseXbrCannotBeReadIsNotMeasured(string name, int units)
+    {
+        using FileStream stream = File.OpenRead(Path.Combine(Fixtures.FixtureDirectory, name));
+        var options = new AnalysisOptions { Decoding = new DecodeOptions { Measure = new MeasureOptions() } };
+        StreamInfo info = Assert.Single(Analyzer.CreateDefault().Analyze(Path.GetFileName(name), stream, options).Streams);
+        StreamMeasurements m = Assert.IsType<StreamMeasurements>(info.Measurements);
+        Assert.Equal((0, units, units * (1024 + 480)), ((int)m.LostSamples, (int)m.Gaps, (int)m.WithheldSamples));
+        Assert.Equal(info.Samples, m.Samples + m.WithheldSamples);
+    }
+
+    // XXCH that is not decoded from the start: the core is, its six channels are the output, and the report says why.
+    [Theory]
+    [InlineData("dts/xxch-two-sets.dts", "2 channel sets")]
+    [InlineData("dts/xxch-joint.dts", "joint intensity")]
+    [InlineData("dts/xxch-nine-channels.dts", "more than 8 channels")]
+    [InlineData("dts/xxch-reserved-mask.dts", "reserves, mask 0x80000080")]
+    [InlineData("dts/xxch-core-mask.dts", "mask, 0x7F, that does not match")]
+    [InlineData("dts/xxch-repeated-position.dts", "names a position of the core's")]
+    [InlineData("dts/xxch-first-unreadable.dts", "first frames can be read")]
+    public void XxchTheDecoderDoesNotReadIsSaidSoAndTheCoreDecoded(string name, string reason)
+    {
+        var sink = new VorbisStreams.RecordingSink();
+        using FileStream stream = File.OpenRead(Path.Combine(Fixtures.FixtureDirectory, name));
+        Report report = Analyzer.CreateDefault().Analyze(Path.GetFileName(name), stream, new AnalysisOptions { Decoding = new DecodeOptions { Output = _ => sink } });
+        Finding finding = Assert.Single(report.Findings, f => f.Code == "dts.xxch-not-decoded");
+        Assert.Contains(reason, finding.Message, StringComparison.Ordinal);
+        Assert.EndsWith("of the core, whose channels hold the extension's downmix.", finding.Message, StringComparison.Ordinal);
+        Assert.Equal(6, sink.Blocks[0].Channels.Length);
+    }
+
+    // In a stream whose XXCH is decoded, a frame whose XXCH cannot be added is a gap: one of two channel sets, or one that adds other speakers.
+    [Theory]
+    [InlineData("dts/xxch-sets-change.dts", "2 channel sets", 2, 1)]
+    [InlineData("dts/xxch-mask-change.dts", "other speaker positions", 2, 1)]
+    public void XxchThatChangesMidStreamLeavesGaps(string name, string reason, int frames, int gaps)
+    {
+        (Report report, _) = Decode(name);
+        Finding finding = Assert.Single(report.Findings, f => f.Code == "dts.xxch-not-decoded");
+        Assert.Contains(reason, finding.Message, StringComparison.Ordinal);
+        Assert.EndsWith("those frames are gaps.", finding.Message, StringComparison.Ordinal);
+        AssertLost(name, frames, gaps);
+    }
+
+    // Each of the five frames whose XXCH holds a field that cannot be used is a gap.
+    [Fact]
+    public void XxchWithAFieldThatCannotBeUsedIsAGap() => AssertLost("dts/xxch-bad-fields.dts", 5, 1);
+
+    private static void AssertLost(string name, int frames, int gaps)
+    {
+        using FileStream stream = File.OpenRead(Path.Combine(Fixtures.FixtureDirectory, name));
+        var options = new AnalysisOptions { Decoding = new DecodeOptions { Measure = new MeasureOptions() } };
+        StreamInfo info = Assert.Single(Analyzer.CreateDefault().Analyze(Path.GetFileName(name), stream, options).Streams);
+        StreamMeasurements m = Assert.IsType<StreamMeasurements>(info.Measurements);
+        Assert.Equal((frames * 1024, gaps, info.Samples), ((int)m.LostSamples, (int)m.Gaps, m.Samples + m.WithheldSamples + m.LostSamples));
+        Assert.Equal(m.LostSamples, info.LostSamples);
+    }
+
+    // The core of a unit with XXCH holds the downmix of the added channels, so where XXCH cannot be read the unit is a gap.
+    [Fact]
+    public void AUnitWhoseXxchCannotBeReadIsAGap()
+    {
+        using FileStream stream = File.OpenRead(Path.Combine(Fixtures.FixtureDirectory, "dts/xxch-unreadable.dts"));
+        var options = new AnalysisOptions { Decoding = new DecodeOptions { Measure = new MeasureOptions() } };
+        StreamInfo info = Assert.Single(Analyzer.CreateDefault().Analyze("unreadable.dts", stream, options).Streams);
+        StreamMeasurements m = Assert.IsType<StreamMeasurements>(info.Measurements);
+        Assert.Equal((1024, 1), ((int)m.LostSamples, (int)m.Gaps));
+        Assert.Equal(m.LostSamples, info.LostSamples);
+        Assert.Equal(info.Samples, m.Samples + m.WithheldSamples + m.LostSamples);
+    }
+
+    // XBR of more than 32 active subbands beside X96 in the substream is not read, which is no fault of the data: the core is decoded and measured, and the report says why.
+    [Fact]
+    public void XbrAboveSubband32BesideX96InTheSubstreamIsSaidSoAndTheCoreMeasured()
+    {
+        using FileStream stream = File.OpenRead(Path.Combine(Fixtures.FixtureDirectory, "dts/xbr-x96-substream-above-32.dts"));
+        var options = new AnalysisOptions { Decoding = new DecodeOptions { Measure = new MeasureOptions() } };
+        Report report = Analyzer.CreateDefault().Analyze("above.dts", stream, options);
+
+        Assert.Contains("more than 32 active subbands", Assert.Single(report.Findings, f => f.Code == "dts.xbr-not-decoded").Message, StringComparison.Ordinal);
+        StreamInfo info = Assert.Single(report.Streams);
+        StreamMeasurements m = Assert.IsType<StreamMeasurements>(info.Measurements);
+        Assert.Equal((0L, 0L), ((long)m.WithheldSamples, (long)m.LostSamples));
+    }
+
+    // The session may start after the stream's first frame: a broken XCh there still says that the frame's samples are not read, since the session takes XCh out of the pair.
+    [Fact]
+    public void ABrokenXchInTheFirstFrameSaysThatItsSamplesAreNotRead()
+    {
+        (Report report, _) = Decode("dts/xch-unreadable-start.dts");
+        Assert.EndsWith("The frame's samples are not read. First in the frame at 0x0 (2 times).", Assert.Single(report.Findings, f => f.Message.StartsWith("A subframe", StringComparison.Ordinal)).Message, StringComparison.Ordinal);
+    }
+
+    // Beside X96 in the core frame XBR is not added: the samples are those of the core and X96, and the report says so.
+    [Fact]
+    public void XbrBesideX96InTheCoreFrameIsNotDecodedAndSaidSo()
+    {
+        static float[][] Samples(string name, out Report report)
+        {
+            var sink = new VorbisStreams.RecordingSink();
+            using FileStream stream = File.OpenRead(Path.Combine(Fixtures.FixtureDirectory, name));
+            report = Analyzer.CreateDefault().Analyze(Path.GetFileName(name), stream, new AnalysisOptions { Decoding = new DecodeOptions { Output = _ => sink } });
+            return [.. Enumerable.Range(0, 6).Select(channel => sink.Blocks.SelectMany(b => b.Channels[channel]).ToArray())];
+        }
+
+        float[][] with = Samples("dts/xbr-x96.dts", out Report report);
+        float[][] without = Samples("dts/x96-tones.dts", out _);
+        Assert.Single(report.Findings, f => f.Code == "dts.xbr-not-decoded");
+        for (int channel = 0; channel < 6; channel++)
+        {
+            Assert.Equal(without[channel].Take(4 * 2048), with[channel]);
+        }
     }
 
     // A first extension subband above 27 is an error by 6.2.4.4, so the frame's X96 counts as unreadable: where no frame's is readable, the core's rate is delivered.

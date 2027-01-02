@@ -127,9 +127,14 @@ internal static class Explain
     public const string XxchSetChannels = "nuChInChSetXXCH: the number of channels in the channel set (6.5.3).";
     public const string XxchSetMask = "nuXXCHSpkrLayoutMask: the positions of the channel set's channels, in addition to the core's, by the bits of Table 6-22 (6.5.3).";
     public const string XxchSetCrcField = "nCRC16HeaderChSet: the CRC-16 of the channel set header (6.5.3, Annex B).";
+    public const string XxchHasDownmix = "bDownMixCoeffCodeEmbedded: whether the set states how its channels were mixed into the core's and the lower sets' (6.5.3).";
+    public const string XxchDownmixEmbedded = "bDownMixEmbedded: whether the encoder has made the downmix, which a decoder then undoes (6.5.3).";
+    public const string XxchDownmixScale = "nDmixScaleFactor: the code of the attenuation the downmix applied to the channels it went into (6.5.3, D.11).";
+    public const string XxchDownmixMap = "DownMixChMapMask: the positions, by the bits of Table 6-22, that a channel of the set was mixed into (6.5.3).";
+    public const string XxchDownmixCoefficients = "DownMixCoeffs: 7 bits for each position of the channel's map; the top bit is the sign (1 for plus) and the rest the code of the gain (6.5.3, D.11).";
     public const string XxchRefusedData = "The channel sets of an extension whose speaker mask width leaves their masks no reading (6.5.3). Not read.";
 
-    public const string XxchSetData = "The channel set header's remaining fields and its audio data. Not read (6.5.3, 6.5.4).";
+    public const string XxchSetData = "The subframes of the channel set, coded as the core's channels' are (6.5.4).";
 
     public const string Substream = "An extension substream: a header that describes up to eight audio assets and the data of each asset, which may hold extensions of the core or standalone audio (7.2, 7.5).";
     public const string SubstreamSync = "SYNCEXTSSH: 0x64582025, the sync word of an extension substream on a 32-bit boundary (7.5.2, Table 7-2).";
@@ -249,7 +254,7 @@ internal static class Explain
     public const string XbrBits = "nBits4MaxSubbands: 5 plus this is the number of bits of each channel's subband count (6.3.6).";
     public const string XbrBands = "naXBRActiveBands + 1: the number of subbands coded in the channel, from subband 0 (6.3.6).";
     public const string XbrCrc = "nCRC16HeaderXBR: the CRC-16 of the frame header from the size field to the byte alignment (6.3.5, Annex B).";
-    public const string XbrData = "The channel sets' data. Not read (6.3.7).";
+    public const string XbrData = "The channel sets' data: the residuals of each subframe (6.3.7).";
     public const string XxchComponent = "The XXCH extension inside the extension substream: channels beyond 5.1, coded like the core's (6.5).";
     public const string X96Component = "The X96 extension inside the extension substream: the high-frequency components of a 96 kHz stream (6.2.4.3).";
     public const string X96HeaderSize = "nHeaderSizeX96: the size of the frame header in bytes, from the sync word to its CRC (6.2.4.3, Table 6-3).";
@@ -442,6 +447,7 @@ internal static class Explain
     public const string CodedBandwidthOverTimeSeries = "The highest coded bandwidth of the core frames that start in each second of audio.";
     public const string StatSubframesRead = "Subframes of core frames that were read to their end, each ending with the synchronization word 5.6 requires (5.5, 5.6).";
     public const string StatBlockSwitching = "Subframes read to their end in which some subband of some channel has a transient (TMODE above 0, 5.5.1): its scale factor changes at a subsubframe, which is DTS's way of limiting pre-echo.";
+    public const string ComponentSizeSeries = "The bytes of one component of each unit, in the bit-packed stream: the core frame without its extension, and XCh, X96, XBR or XXCH, each by the size its headers give (5, 6 and 7.5).";
     public const string BlockSwitchingSeries = "Whether each subframe read has a transient in any subband of any channel, as the Subframes with Block Switching statistics count them (5.5.1). A frame the analyzer does not read has no values.";
     public const string CategoryBlockSwitched = "A subframe in which at least one subband of one channel has TMODE above 0: two scale factors, one for the subsubframes before the transient and one from it (5.5.1).";
     public const string CategoryBlockLong = "A subframe in which no subband has a transient: one scale factor for each subband (5.5.1), or transients are not coded because the subframe has a single subsubframe.";

@@ -220,4 +220,97 @@ public class MappedBytesTests
         Assert.True(cut.IsCut);
         Assert.Equal(new byte[] { 11, 12, 15, 16, 17 }, cut.Data.ToArray());
     }
+
+    // A copy that begins off a byte: bit n of it is bit n + 3 of the bytes it came from.
+    [Fact]
+    public void BitsAreCopiedIntoAlignedBytesWithTheirPlaceKept()
+    {
+        var source = new MappedBytes(new byte[] { 0b1111_0110, 0b0101_1010, 0b1100_0011, 0xFF }, 0x40);
+
+        MappedBytes bytes = source.SliceBits(3, 16);
+
+        Assert.Equal([0b1011_0010, 0b1101_0110], bytes.Span.ToArray());
+        Assert.Equal((3, 0x40L, 0x43L), (bytes.BitShift, bytes.FileStart, bytes.FileEnd));
+        Assert.Equal([new ByteRange(0x40, 3)], bytes.FileRanges());
+        Assert.Equal([new ByteRange(0x41, 2)], bytes.FileRanges(1, 2));
+        Assert.Equal(2, bytes.FileLength(0, 1));
+        Node field = Node.FromBits("Bits", bytes, 4, 9);
+        Assert.Equal((0x40L, 2L, 7, 5), (field.Offset, field.Length, field.BitOffset, field.BitLength));
+        Node whole = Node.FromMapped("Byte", bytes, 1, 2);
+        Assert.Equal((0x41L, 2L, 3, 8), (whole.Offset, whole.Length, whole.BitOffset, whole.BitLength));
+    }
+
+    // The last copied byte is filled up with zero bits, which are no bits of the file.
+    [Fact]
+    public void FillBitsOfACopyHaveNoPlaceInTheFile()
+    {
+        var source = new MappedBytes(new byte[] { 0xFF, 0xFF }, 0x40);
+
+        MappedBytes bytes = source.SliceBits(10, 6);
+
+        Assert.Equal([0b1111_1100], bytes.Span.ToArray());
+        Assert.Equal([new ByteRange(0x41, 1)], bytes.FileRanges());
+        Node all = Node.FromBits("Bits", bytes, 0, 8);
+        Assert.Equal((0x41L, 1L, 2, 6), (all.Offset, all.Length, all.BitOffset, all.BitLength));
+        Node past = Node.FromBits("Bits", bytes, 7, 8);
+        Assert.Equal((0x42L, 0L), (past.Offset, past.Length));
+    }
+
+    // Slices of a copy, and copies of one, keep counting from the source's bits, across a gap in the file as well.
+    [Fact]
+    public void ShiftedBytesSliceAcrossRanges()
+    {
+        MappedBytes bytes = Split().SliceBits(4, 48);
+
+        Assert.Equal([new ByteRange(0x100, 3), new ByteRange(0x200, 4)], bytes.FileRanges());
+        MappedBytes slice = bytes.Slice(2, 2);
+        Assert.Equal((4, 0x102L), (slice.BitShift, slice.FileStart));
+        Assert.Equal([new ByteRange(0x102, 1), new ByteRange(0x200, 2)], slice.FileRanges());
+        MappedBytes again = slice.SliceBits(6, 8);
+        Assert.Equal((2, (byte)((slice.Span[0] << 6) | (slice.Span[1] >> 2))), (again.BitShift, again.Span[0]));
+        Assert.Equal([new ByteRange(0x200, 2)], again.FileRanges());
+        Assert.Equal(4, bytes.SliceBits(4, 8).Slice(0, 1).FileLength(0, 1) + 3);
+        Assert.Equal(bytes.BitShift, bytes.AsCut().BitShift);
+        Assert.Equal(bytes.FileRanges(), bytes.AsChecksumFailed().FileRanges());
+    }
+
+    // Every packet of every container passes through MappedBytes, so what a plain one costs is held: the object and its maps, and no copy of the data.
+    [Fact]
+    public void PlainPacketsCostNoMoreThanTheirMap()
+    {
+        var data = new byte[4096];
+        _ = new MappedBytes(data, 0);
+        int shifts = 0;
+        long before = GC.GetAllocatedBytesForCurrentThread();
+        for (int i = 0; i < 1000; i++)
+        {
+            shifts += new MappedBytes(data, i).BitShift;
+        }
+
+        long each = (GC.GetAllocatedBytesForCurrentThread() - before) / 1000;
+        Assert.Equal(0, shifts);
+        Assert.InRange(each, 1, 320);
+    }
+
+    [Fact]
+    public void ASliceWhollyInTheZeroFillLiesAtTheSourcesEnd()
+    {
+        MappedBytes bytes = new MappedBytes(new byte[] { 0xAB, 0xCD }, 10).SliceBits(10, 6);
+
+        MappedBytes fill = bytes.SliceBits(6, 2);
+
+        Assert.Equal((0, 12L, 12L), (fill.Length, fill.FileStart, fill.FileEnd));
+    }
+
+    [Fact]
+    public void ASliceOfASliceMayTakeItsZeroFillAlong()
+    {
+        MappedBytes first = new MappedBytes(new byte[] { 0xFF, 0xFF, 0xFF }, 10).SliceBits(1, 9);
+
+        // first holds two bytes, 16 bits of which its two source bytes back 15.
+        MappedBytes second = first.SliceBits(7, 9);
+
+        Assert.Equal([0xC0], second.Data.ToArray());
+        Assert.Equal([new ByteRange(11, 1)], second.FileRanges());
+    }
 }

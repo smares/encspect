@@ -11949,6 +11949,60 @@
             ]
           },
           {
+            "name": "Core Data Size",
+            "unit": "bytes",
+            "axis": "frameOffset",
+            "concept": "bitDistribution",
+            "quantity": "Core Data Size",
+            "x": [
+              0,
+              556,
+              1112,
+              1668,
+              2324,
+              2880,
+              3436,
+              3992
+            ],
+            "values": [
+              460,
+              460,
+              460,
+              460,
+              460,
+              460,
+              460,
+              460
+            ]
+          },
+          {
+            "name": "XCh Data Size",
+            "unit": "bytes",
+            "axis": "frameOffset",
+            "concept": "bitDistribution",
+            "quantity": "XCh Data Size",
+            "x": [
+              0,
+              556,
+              1112,
+              1668,
+              2324,
+              2880,
+              3436,
+              3992
+            ],
+            "values": [
+              96,
+              96,
+              96,
+              96,
+              96,
+              96,
+              96,
+              96
+            ]
+          },
+          {
             "name": "Coded Bandwidth",
             "unit": "Hz",
             "axis": "frameOffset",
@@ -12063,7 +12117,7 @@
       {
         "severity": "Warning",
         "code": "dts.subframe-sync",
-        "message": "A subframe does not end with the synchronization word 0xFFFF that 5.6 puts at the end of every subframe (and of every subsubframe when ASPF is set): XCh subframe 1: the subframe does not end with the word 0xFFFF. The frame's samples are not read. First in the frame at 0x0 (8 times).",
+        "message": "A subframe does not end with the synchronization word 0xFFFF that 5.6 puts at the end of every subframe (and of every subsubframe when ASPF is set): XCh subframe 1: the subframe does not end with the word 0xFFFF. The frame's XCh channel is not read; its core is. First in the frame at 0x0 (8 times).",
         "offset": 471,
         "length": 85,
         "path": [

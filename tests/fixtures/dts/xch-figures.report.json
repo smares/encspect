@@ -6162,6 +6162,44 @@
             ]
           },
           {
+            "name": "Core Data Size",
+            "unit": "bytes",
+            "axis": "frameOffset",
+            "concept": "bitDistribution",
+            "quantity": "Core Data Size",
+            "x": [
+              0,
+              592,
+              1184,
+              1776
+            ],
+            "values": [
+              460,
+              460,
+              460,
+              460
+            ]
+          },
+          {
+            "name": "XCh Data Size",
+            "unit": "bytes",
+            "axis": "frameOffset",
+            "concept": "bitDistribution",
+            "quantity": "XCh Data Size",
+            "x": [
+              0,
+              592,
+              1184,
+              1776
+            ],
+            "values": [
+              132,
+              132,
+              132,
+              132
+            ]
+          },
+          {
             "name": "Coded Bandwidth",
             "unit": "Hz",
             "axis": "frameOffset",

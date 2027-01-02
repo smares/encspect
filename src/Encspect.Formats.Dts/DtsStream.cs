@@ -11,7 +11,7 @@ namespace Encspect.Formats.Dts;
 // configuration of the same core and structure whatever the figures, which the stream then takes.
 internal readonly record struct StreamKey(bool HasCore, int SampleRate, int Amode, bool HasLfe, CoreExtension Extension, StreamForm Form, int Substreams, int Figures = 0, bool IsPartial = false)
 {
-    // The extension the frame header says follows (XCh or X96), whether or not it is found.
+    // The extension the frame header says follows (XCh, X96 or XXCH), whether or not it is found.
     public CoreExtension Claim { get; init; }
 
     public bool Matches(StreamKey other)
@@ -39,7 +39,7 @@ internal readonly record struct StreamKey(bool HasCore, int SampleRate, int Amod
     public string Describe()
     {
         string channels = HasCore ? $"{Tables.ArrangementShort(Amode)}{(HasLfe ? " + LFE" : string.Empty)}" : "extension substream only";
-        return $"{(HasCore ? "DTS" : "DTS-HD")}, {Counts.Number(SampleRate)} Hz, {channels}{(Extension == CoreExtension.None ? string.Empty : $", with {Extension.ToString().ToUpperInvariant()}")}{(!HasCore || Substreams == 0 ? string.Empty : ", with an extension substream")}";
+        return $"{(HasCore ? "DTS" : "DTS-HD")}, {Counts.Number(SampleRate)} Hz, {channels}{(Extension == CoreExtension.None ? string.Empty : $", with {(Extension == CoreExtension.Xch ? "XCh" : Extension.ToString().ToUpperInvariant())}")}{(!HasCore || Substreams == 0 ? string.Empty : ", with an extension substream")}";
     }
 
     public static StreamKey Of(UnitFacts facts)
@@ -52,7 +52,8 @@ internal readonly record struct StreamKey(bool HasCore, int SampleRate, int Amod
             foreach (AssetFacts asset in substream.Assets)
             {
                 isPartial |= !asset.AreFiguresKnown;
-                structure = HashCode.Combine(structure, asset.Components, asset.CodingMode);
+                // XBR changes neither channels nor rate, so its beginning or end splits no stream.
+                structure = HashCode.Combine(structure, asset.Components & ~Tables.ExtensionXbr, asset.CodingMode);
                 figures = asset.AreFiguresKnown ? HashCode.Combine(figures, asset.Channels, asset.MaxSampleRate, asset.SpeakerMask) : figures;
             }
         }
@@ -128,6 +129,9 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
 
     public long UnreadOffset { get; set; }
 
+    // Where the stream's first unit lies.
+    public long FirstOffset { get; private set; } = -1;
+
     public long LackingXchWhole { get; set; }
 
     public long LackingXchOffset { get; set; }
@@ -158,6 +162,14 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
             LosslessLost[at] = (reason, LosslessLost[at].Count + count, LosslessLost[at].Offset);
         }
     }
+
+    // Frames whose XBR is left out because the stream's X96 is in the core frame.
+    public int XbrNotAdded { get; set; }
+
+    // Frames whose XXCH is not decoded though its headers can be read, and why the first is not.
+    public int XxchNotDecoded { get; set; }
+
+    public string? XxchUnsupported { get; set; }
 
     public int FirstFrame => firstFrame;
 
@@ -240,6 +252,11 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
     {
         // A unit the data or the container cuts counts in the samples and the lost samples only, not in the unit count, the sizes or the bitrates.
         bool isCut = layout.IsCut || layout.IsTruncated;
+        if (FirstOffset < 0)
+        {
+            FirstOffset = offset;
+        }
+
         (bool hasAssetDrc, bool hasAssetRevision2, int assetRange) = facts.AssetDrc();
         if (isCut)
         {
@@ -256,6 +273,10 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
             if (samples != 0)
             {
                 Figures.AddCoding(offset, facts.Walk);
+                if (facts.HasCore)
+                {
+                    Figures.AddSizes(offset, facts.Sizes);
+                }
                 Figures.AddStereo(facts is { HasCore: true, HasAudioHeader: true, PrimaryChannels: >= 2 }
                     ? (Tables.IsSumDifferenceArrangement(facts.Core.Amode)
                         || (facts.IsSumDifferenceFront && Tables.HasFrontPair(facts.Core.Amode))
@@ -438,7 +459,7 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
         }
         else if (facts.Extension == CoreExtension.Xxch && Tables.ArrangementChannels(amode) <= 5)
         {
-            positions.AddRange(Layouts.XxchMask(facts.XxchSpeakerMask));
+            positions.AddRange(facts.XxchPlan?.Positions ?? Layouts.XxchMask(facts.XxchSpeakerMask));
         }
 
         if (facts.Core.Lff is 1 or 2)

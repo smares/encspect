@@ -8,7 +8,6 @@ public sealed partial class MpegAudioParser
 {
     private const int MusicCrcChunk = 1 << 16;
 
-
     private static readonly byte[] LameSignature = "LAME"u8.ToArray();
 
     // "LAME3.87 (beta 1, Sep 29 2000)", the longest version string seen, is 30 bytes; 3.100 and later write nine.

@@ -37,6 +37,7 @@ The order follows three rules: what is missing in the formats already read comes
 - **What:** the transport of broadcast AAC.
 - **Specification:** ISO/IEC 14496-3, 1.7.
 - **Scope:** the transport, handed to the AAC codec parser.
+- **Design:** [latm-loas.md](../design/latm-loas.md).
 
 ### Dolby TrueHD as IEC 61937 MAT bursts in WAV
 
@@ -73,9 +74,14 @@ In this order.
 
 - **What:** the DSD files of SACD rips and downloads (`.dsf`, `.dff`).
 - **Specifications:** Sony's DSF specification and Philips' DSDIFF specification.
-- **Scope:** headers and chunks; the DST-compressed form of DSDIFF named and measured.
+- **Scope:** headers and chunks, and decoding: plain DSD, and DST (Direct Stream Transfer), the lossless compression of SACD that DSDIFF files can hold (added by the lead, 2027-01-02; before, DST was only to be named and measured). The decoded DSD is measured through the conversion WavPack DSD uses ([dsd-to-pcm.md](../design/dsd-to-pcm.md)).
+- **DST decoder:** written from ISO/IEC 14496-3:2019, subpart 10, which gives the syntax and the decoding. No program's source is read for it.
+- **DST files to test with:**
+  - Fixtures come from a writer of the project's own, built from the same subpart, so that every coding tool (segmentation, mapping, half probability, coded and uncoded frames, more than two channels) has a file with known input.
+  - FFmpeg 8.0.1, which decodes DST, is the second decoder, run as a program only.
+  - One file of another writer is known: `dst-64fs44-2ch.dff` of FFmpeg's test suite (fate-suite.ffmpeg.org/dst, SHA-256 29d305bd19731ce079324ed14ac17254f254115d7787b5646a943e367b238ed0, ten frames of stereo DSD64). It states no license, so it is downloaded and not committed.
 - **Fixtures:** DSD made from the project's own signals by FFmpeg 9.1's `dsd_msbf` encoder (the lead, 2026-12-10), so the files are of known origin; the same signals give WavPack further DSD inputs.
-- **Cross-check:** HydrogenAudio's DSD decoder test pack (src.hydrogenaudio.org/testsamples/dsd_test_files.zip, SHA-256 efe3a70f1a2127ff3f9266144d3628506976bb9f1ee893f706d9d09a83ce0d85, 34 files of DSD64 to DSD512, 30 of them in the 44.1 kHz family; the pack states no license, so its files are not committed): their conversion to PCM is compared with sox's and FFmpeg's at the conversion's own rate, 176.4 or 192 kHz (the lead, 2026-12-15). HydrogenAudio's own comparison asks for 96 kHz WAVs, which needs a converter from the 44.1 kHz family that the analyzer does not have and does not need, so Encspect does not take part in it.
+- **Cross-check:** HydrogenAudio's DSD decoder test pack (src.hydrogenaudio.org/testsamples/dsd_test_files.zip, SHA-256 efe3a70f1a2127ff3f9266144d3628506976bb9f1ee893f706d9d09a83ce0d85, 34 files of DSD64 to DSD512, 30 of them in the 44.1 kHz family, none of them DST: its four DSDIFF files are uncompressed; the pack states no license, so its files are not committed): their conversion to PCM is compared with sox's and FFmpeg's at the conversion's own rate, 176.4 or 192 kHz (the lead, 2026-12-15). HydrogenAudio's own comparison asks for 96 kHz WAVs, which needs a converter from the 44.1 kHz family that the analyzer does not have and does not need, so Encspect does not take part in it.
 
 ### AMR and AMR-WB
 
