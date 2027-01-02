@@ -1,0 +1,52 @@
+{
+ "description": "Three units of a stereo set at 192 kHz whose upper frequency band has a bit width adjustment.",
+ "length": 31456,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   10488
+  ],
+  [
+   10488,
+   10484
+  ],
+  [
+   20972,
+   10484
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS-HD Master Audio",
+   "sample_rate": 192000,
+   "channels": 2,
+   "channel_mode": null,
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 6144,
+   "is_vbr": true
+  }
+ ],
+ "fields": {},
+ "findings": [
+  [
+   "dts.lossless-not-decoded",
+   "its upper frequency band has a least significant part or a bit width adjustment"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": false,
+  "libdca": false,
+  "ffprobe_bitrate": false,
+  "skip": {
+   "libdca": "libdca reads raw DTS with a core only.",
+   "ffprobe_bitrate": "ffmpeg's lossless decoder sets the bit rate to 0 so ffprobe lists none",
+   "decode": "its upper frequency band has a least significant part or a bit width adjustment"
+  }
+ }
+}

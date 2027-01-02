@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using System.Text.Json;
 using Encspect.Core;
+using Encspect.Formats.Dts.Decoding.Lossless;
 using Encspect.Host;
 
 namespace Encspect.Tests.Formats.Dts;
@@ -660,4 +661,13 @@ public class DtsLosslessDecoderTests
         Assert.True(m.WithheldSamples > 0);
         Assert.Equal(0, m.LostSamples);
     }
+
+    // The lattice holds a sample of a band back by up to 7 (XllBandJoin), so what is left out of one band's samples is that and 7 more, twice in the joined ones.
+    [Theory]
+    [InlineData(0, 2048, 2, 0)]
+    [InlineData(100, 2048, 2, 214)]
+    [InlineData(2000, 2048, 2, 2048)]
+    [InlineData(100, 1024, 1, 100)]
+    public void WhatIsLeftOutOfABandReachesSevenSamplesFurtherInTheJoinedOnes(int count, int samples, int bands, int expected) =>
+        Assert.Equal(expected, XllFrameDecoder.Spread(count, samples, bands));
 }

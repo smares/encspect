@@ -118,12 +118,15 @@ internal sealed class XllWalker
                     ReadOnlySpan<byte> block = data.Slice(position, size);
                     position += size;
                     int samples = SegmentSamplesOf(set, sets[0], segmentSamples);
-                    int crc = crcMode >= 1 ? 2 : 0;
-                    // Modes 2 and 3 put a CRC-16 behind the least significant part (Table 8-2) where there is one.
-                    int lsbCrc = crcMode >= 2 && parameters.LsbSize > 0 ? 2 : 0;
-                    int msbLength = size - parameters.LsbSize - lsbCrc - crc;
-                    // The CRC-16 over a least significant part is stored and not compared: its range is not confirmed (docs/design/dts-xll-decoding.md, decision 5).
-                    stored += (crc > 0 ? 1 : 0) + (lsbCrc > 0 ? 1 : 0);
+                    // Table 8-2: band 0 has a CRC-16 behind its most significant part and, in modes 2 and 3, behind its least significant part; a band above
+                    // it has one only in mode 3, at its end.
+                    bool isBase = band == 0;
+                    int crc = isBase && crcMode >= 1 ? 2 : 0;
+                    int lsbCrc = isBase && crcMode >= 2 && parameters.LsbSize > 0 ? 2 : 0;
+                    int endCrc = !isBase && crcMode == 3 ? 2 : 0;
+                    int msbLength = size - parameters.LsbSize - lsbCrc - crc - endCrc;
+                    // A CRC-16 over a least significant part is stored and not compared: its range is not confirmed (docs/design/dts-xll-decoding.md, decision 5).
+                    stored += (crc > 0 ? 1 : 0) + (lsbCrc > 0 ? 1 : 0) + (endCrc > 0 ? 1 : 0);
                     if (msbLength < 0)
                     {
                         invalid ??= new XllPlace(segment, i, $"the segment's {Counts.Bytes(size)} do not hold the least significant part and the CRC-16 words", band);
@@ -132,7 +135,7 @@ internal sealed class XllWalker
 
                     // Table 8-2 does not say whether an empty least significant part has its CRC-16, that of no bytes (0xFFFF), in modes 2 and
                     // 3, so both layouts are taken.
-                    bool mayHaveEmptyPartCrc = crcMode >= 2 && parameters.LsbSize == 0 && msbLength >= 2 && block[^2] == 0xFF && block[^1] == 0xFF;
+                    bool mayHaveEmptyPartCrc = isBase && crcMode >= 2 && parameters.LsbSize == 0 && msbLength >= 2 && block[^2] == 0xFF && block[^1] == 0xFF;
                     bool isEndKnown = false;
 
                     // After a segment that does not fit, the state that later segments reuse is uncertain: only their CRC-16 words are read.
@@ -171,10 +174,10 @@ internal sealed class XllWalker
                     }
 
                     // Where the codes do not say which layout it is, either one may hold.
-                    if (crc > 0)
+                    if (crc > 0 || (endCrc > 0 && parameters.LsbSize == 0))
                     {
                         compared++;
-                        if (Crc16.Compute(block[..(msbLength + crc)]) != 0 && (isEndKnown || !mayHaveEmptyPartCrc || Crc16.Compute(block[..msbLength]) != 0))
+                        if (Crc16.Compute(block[..(msbLength + crc + endCrc)]) != 0 && (isEndKnown || !mayHaveEmptyPartCrc || Crc16.Compute(block[..msbLength]) != 0))
                         {
                             failed++;
                             crcFailure ??= new XllPlace(segment, i, string.Empty, band);

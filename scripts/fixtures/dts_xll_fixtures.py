@@ -211,6 +211,107 @@ class CoredSets:
         return self._unit(unit)[0]
 
 
+def tie_sets(units=2, count=1024):
+    """make(unit) for a stereo set at 192 kHz in whose every sample one product of the joining filter is exactly a half of the last place."""
+    constants = [1737338, 11863284, 5931642]
+    for p, s in ((20577, 41153), (-122631, -245210), (393647, 785564), (-904476, -1788164), (1696305, 3259333), (-2825313, -5074941), (4430736, 6928550)):
+        constants += [p, s, p]
+    constants += [6791313, 8204883, 6791313]
+    down = {1, 24, 25}
+    rnd = random.Random(7)
+    limit = (1 << 23) // 4
+
+    def times(i, value):
+        return (constants[i] * value + (1 << 22) - (i in down)) >> 23
+
+    def pick():
+        return rnd.randint(-limit, limit)
+
+    def pair(delays):
+        i = rnd.randrange(27)
+        tie = ((1 << 22) // (constants[i] & -constants[i])) * rnd.choice((1, -1))
+        if i < 3:
+            if i == 0:
+                high, low = tie, pick()
+                return low, high
+            if i == 1:
+                high = pick()
+                return tie + times(0, high), high
+            q = pick()
+            high = tie - times(1, q)
+            return q + times(0, high), high
+        k, j = divmod(i - 3, 3)
+        a = pick() if k == 0 else delays[7 - k]
+        if i == 4:
+            b0 = pick()
+            a = tie + times(3, b0)
+        base, last = 3 + 3 * k, k == 7
+
+        def operand(b):
+            if j == 0:
+                return b
+            x = a + times(base, b) if last else a - times(base, b)
+            return x if j == 1 else times(base + 1, x) - b if last else b + times(base + 1, x)
+
+        low, high = -(1 << 28), 1 << 28
+        sign = 1 if operand(high) > operand(low) else -1
+        while high - low > 1:
+            middle = (low + high) // 2
+            if sign * operand(middle) >= sign * tie:
+                high = middle
+            else:
+                low = middle
+        b = b0 if i == 4 else high
+        for stage in range(k - 1, -1, -1):
+            aa, y = pick(), b
+            x = aa + times(5 + 3 * stage, y)
+            b = y - times(4 + 3 * stage, x)
+            a = x + times(3 + 3 * stage, b)
+            if stage > 0:
+                want = delays[7 - stage]
+                for _ in range(60):
+                    if want == a:
+                        break
+                    aa += want - a
+                    x = aa + times(5 + 3 * stage, y)
+                    b = y - times(4 + 3 * stage, x)
+                    a = x + times(3 + 3 * stage, b)
+                else:
+                    break
+        p = a - b
+        q = b + times(2, p)
+        high = p - times(1, q)
+        return q + times(0, high), high
+
+    made = []
+    for _ in range(units):
+        channels = []
+        for _ in range(2):
+            history = [pick() for _ in range(7)]
+            delays, lows, highs = list(history), [], []
+            for _ in range(count):
+                low, high = pair(delays)
+                if max(abs(low), abs(high)) > 1 << 27:
+                    low, high = rnd.randint(-999, 999), rnd.randint(-999, 999)
+                lows.append(low)
+                highs.append(high)
+                q = low - times(0, high)
+                p = high + times(1, q)
+                b = q - times(2, p)
+                a = p + b
+                for stage in range(7):
+                    x = a - times(3 + 3 * stage, b)
+                    y = b + times(4 + 3 * stage, x)
+                    a = x - times(5 + 3 * stage, y)
+                    b = y
+                    delays[6 - stage], a = a, delays[6 - stage]
+            channels.append((lows, highs, history))
+        made.append(channels)
+
+    return lambda unit: [xll.ChannelSet([c[0] for c in made[unit]], STEREO_MASK, rate=192000, high=xll.ChannelSet([c[1] for c in made[unit]], STEREO_MASK),
+                                        history=[c[2] for c in made[unit]])]
+
+
 def build(api):
     fixture, rows, cc = api["fixture"], api["rows"], api["cc"]
 
@@ -751,8 +852,8 @@ def build(api):
     coded("band-crc-mismatch", "Three units with a CRC-16 after each most significant part, one bit flipped inside a sample of the second unit's second segment.",
           lambda u: [stereo(u)], plan="linear", band_crc=1, segments=1, samples=8, damage=flip_bit(1, 100), md5=False,
           check=crosscheck(cc, decode_note=CRC_NOTE), findings=[("dts.crc-mismatch", "band data CRC-16 (8.4.4) fails in segment 2 of channel set 1")])
-    coded("two-bands-crc-mismatch", "Three units of a stereo set at 192 kHz with a CRC-16 after each segment's most significant part, one bit flipped inside a sample of "
-          "the upper frequency band of the second unit.", lambda u: [two_bands(u)], band_crc=1, segments=1, samples=9, md5=False, check=crosscheck(cc, decode_note=CRC_NOTE),
+    coded("two-bands-crc-mismatch", "Three units of a stereo set at 192 kHz with CRC-16 words in mode 3, which alone gives the upper frequency band one, one bit flipped "
+          "inside a sample of the upper frequency band of the second unit.", lambda u: [two_bands(u)], band_crc=3, segments=1, samples=9, md5=False, check=crosscheck(cc, decode_note=CRC_NOTE),
           damage=lambda unit: {"flip": lambda segment, i, data: data[:100] + bytes([data[100] ^ 1]) + data[101:] if (segment, i) == (1, 1) else data} if unit == 1 else {},
           findings=[("dts.crc-mismatch", "band data CRC-16 (8.4.4) fails in segment 2 of channel set 1 in frequency band 1")])
     coded("lsb-crc-not-compared", "Three units with CRC-16 words after both parts, one bit flipped in a least significant part of the second unit: that CRC-16 is not compared.",
@@ -771,6 +872,63 @@ def build(api):
           findings=[("dts.lossless-data-invalid", "in segment 2 of channel set 1 the codes run past its end")])
     coded("segment-short", "Three units; in the second, the first segment has one byte more than its codes fill.", lambda u: [stereo(u)], segments=1, samples=8, damage=lengthen, md5=False,
           check=crosscheck(cc), findings=[("dts.lossless-data-invalid", "in segment 1 of channel set 1 the codes end 1 byte before the end of the most significant part")])
+
+    def refused(name, description, make, reason, **options):
+        coded(name, description, make, md5=False, check=crosscheck(cc, decode=False, skip={"decode": reason}), findings=[("dts.lossless-not-decoded", reason)], **options)
+
+    refused("two-bands-upper-lsb", "Three units of a stereo set at 192 kHz whose upper frequency band has a least significant part.",
+            lambda u: [two_bands(u, upper=dict(lsb=[3, 3]))], "its upper frequency band has a least significant part or a bit width adjustment", segments=1, samples=9)
+
+    def scaled(u):
+        s = two_bands(u)
+        s.high.pcm = [[v >> 2 << 2 for v in channel] for channel in s.high.pcm]
+        s.high.adjust = [2, 2]
+        return [s]
+
+    refused("two-bands-upper-adjusted", "Three units of a stereo set at 192 kHz whose upper frequency band has a bit width adjustment.", scaled,
+            "its upper frequency band has a least significant part or a bit width adjustment", segments=1, samples=9)
+
+    def fixed_width(u):
+        s = two_bands(u)
+        s.pcm = [[v >> 4 << 4 for v in channel] for channel in s.pcm]
+        s.high.pcm = [[v >> 4 << 4 for v in channel] for channel in s.high.pcm]
+        s.lsb = [4, 4]
+        return [s]
+
+    refused("two-bands-fixed-width-refused", "Three units of a stereo set at 192 kHz with a fixed width of the least significant part.", fixed_width,
+            "its two frequency bands have a fixed width of the least significant part", fixed_width=4, segments=1, samples=9)
+    refused("four-bands", "Three units of a stereo set at 192 kHz whose sub-header states four frequency bands (bXtraFreqBands).",
+            lambda u: [two_bands(u, four_bands=True)], "a channel set has four frequency bands", segments=1, samples=9)
+
+    def mixed_reversal(u):
+        sets = [stereo(u, samples=1024), xll.ChannelSet([xll.signal(1024, 24, u * 4 + 2)], 0x01, primary=False, dmix=dict(embedded=True, codes=[0x100 | 241, 0x100 | 201] * 2)),
+                xll.ChannelSet([xll.signal(1024, 24, u * 4 + 3)], 0x40, primary=False, dmix=dict(embedded=True, codes=[0x100 | 241, 0x100 | 201] * 3))]
+        for k, s in enumerate(sets):
+            s.rate = 192000
+            s.high = xll.ChannelSet([xll.signal(1024, 24, u * 4 + 8 + c, amplitude=1 << 18) for c in range(len(s.pcm))], s.mask)
+            s.history = [[0] * 7 for _ in s.pcm]
+        sets[2].dmix_in_upper = False
+        return sets
+
+    refused("two-bands-downmix-mixed", "Three units of a stereo set at 192 kHz and two later sets whose downmixes are embedded; the upper frequency band reverses the second set's "
+            "and not the third's (bEmbDMixInExtBand).", mixed_reversal, "its upper frequency band reverses the second set's downmix and not the third's", segments=1, samples=9)
+
+    coded("two-bands-loud-24", "Three units of a stereo 24-bit set at 192 kHz whose frequency bands are near full scale, so that the joined samples leave the width.",
+          lambda u: [two_bands(u, loudness=1)], segments=1, samples=9,
+          findings=[("dts.sample-out-of-range", "the channel sets store")])
+    coded("two-bands-20-bit", "Three units of a stereo 20-bit set at 192 kHz.", lambda u: [two_bands(u, resolution=20)], segments=1, samples=9)
+
+    def four_channels(u):
+        amplitude = 1 << 20
+        low = [xll.signal(1024, 24, u * 16 + c, amplitude=amplitude) for c in range(4)]
+        high = [xll.signal(1024, 24, u * 16 + c + 6, amplitude=amplitude // 4, noise=amplitude // 8) for c in range(4)]
+        history = [xll.signal(7, 24, u * 16 + c + 10, amplitude=amplitude // 4) for c in range(4)]
+        return [xll.ChannelSet(low, 0x606, rate=192000, high=xll.ChannelSet(high, 0x606), history=history)]
+
+    coded("two-bands-four-channels", "Three units of a 24-bit set of four channels at 192 kHz.", four_channels, segments=1, samples=9)
+
+    coded("two-bands-ties", "Two units of a stereo 24-bit set at 192 kHz whose frequency bands are chosen so that in every sample one of the 27 products of the joining filter "
+          "lies exactly between two values, which decides its rounding (docs/design/dts-xll-decoding.md).", tie_sets(), count=2, plan="linear", segments=1, samples=9)
 
     def bad_order(u):
         s = stereo(u, pairs=[1])

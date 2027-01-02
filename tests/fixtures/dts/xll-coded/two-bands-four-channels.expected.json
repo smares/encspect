@@ -1,0 +1,49 @@
+{
+ "description": "Three units of a 24-bit set of four channels at 192 kHz.",
+ "length": 63796,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   21284
+  ],
+  [
+   21284,
+   21256
+  ],
+  [
+   42540,
+   21256
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS-HD Master Audio",
+   "sample_rate": 192000,
+   "channels": 4,
+   "channel_mode": null,
+   "channel_layout": [
+    "front left",
+    "front right",
+    "side left",
+    "side right"
+   ],
+   "samples": 6144,
+   "is_vbr": true
+  }
+ ],
+ "fields": {},
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": true,
+  "libdca": false,
+  "ffprobe_bitrate": false,
+  "pcm_md5": "e0845e5b3e8e7a66ae663cf16f18c4e7",
+  "skip": {
+   "libdca": "libdca reads raw DTS with a core only.",
+   "ffprobe_bitrate": "ffmpeg's lossless decoder sets the bit rate to 0 so ffprobe lists none"
+  }
+ }
+}

@@ -185,7 +185,7 @@ The result is the plane of the set: integers at the source resolution. [The seam
 1. an XLL version above 1;
 2. a residual flag 0 ("coded against the lossy core"), with or without a core in the stream;
 3. an embedded downmix in a set after the first;
-4. a sampling frequency above 192 kHz, or an interpolation flag; and, above 96 kHz, a band 1 with a least significant part or a bit width adjustment;
+4. four frequency bands (`bXtraFreqBands`), a sampling frequency above 192 kHz, or an interpolation flag; above 96 kHz, a fixed least significant part width, or a downmix reversed in band 1 for the second set and not for the third (FFmpeg takes the second set's coefficients through the third's scales also then, against 8.3.2); and, above 96 kHz, a band 1 with a least significant part or a bit width adjustment;
 5. a replacement set;
 6. sets of different sampling frequency, resolution or storage width;
 7. mapping coefficients, or a set that is no loudspeaker feed, except a single set of two channels without coefficients;
@@ -364,7 +364,7 @@ From crafted streams (`dts_xll_encoder.py` writes the second band) decoded by FF
 - Per sample `lo` of band 0 and `hi` of band 1: `q = lo - R(1737338 * hi)`, `p = hi + R'(11863284 * q)`, `b = q - R(5931642 * p)`, `a = p + b`.
 - Seven rotations of `a`, `b`, each as `x = a - R(P * b)`, `y = b + R(S * x)`, `a = x - R(P * y)`, `b = y`, with `P`, `S` in this order: 20577, 41153; -122631, -245210; 393647, 785564; -904476, -1788164; 1696305, 3259333; -2825313, -5074941; 4430736, 6928550.
 - After each of the seven, `a` changes places with a delay: delay 6 after the first, down to delay 0 after the seventh.
-- A last rotation: `x = a + R'(6791313 * b)`, `y = R'(8204883 * x) - b`; the two output samples are `y` and `x - R(6791313 * y)`, each limited to 24 bits. The values between the steps pass 24 bits and are kept in more.
+- A last rotation: `x = a + R'(6791313 * b)`, `y = R'(8204883 * x) - b`; the two output samples are `y` and `x - R(6791313 * y)`, each limited to 24 bits (the analyzer counts a sample outside the set's resolution, `dts.sample-out-of-range`, and limits it there, which at 24 bits is the same value). The values between the steps pass 24 bits and are kept in more.
 - At the start of a frame delay `i` holds history sample `i` of the channel. Nothing else is carried, from frame to frame either.
 - The history samples belong to the channels in their original order, as the output has them, not in band 1's coded order.
 - Each band is reconstructed on its own before the join: prediction, pairwise decorrelation, channel order and the most and least significant parts. The core is added to band 0, at its rate, and an embedded downmix is reversed in each band, in band 1 only where `bEmbDMixInExtBand` is set. Where it is, the history samples are of the downmixed signal too and are reversed alike.
@@ -379,7 +379,9 @@ From crafted streams (`dts_xll_encoder.py` writes the second band) decoded by FF
 ### Refused
 
 - A band 1 with a least significant part or a bit width adjustment: no file has one, and the observation does not cover it.
-- Four bands (above 192 kHz).
+- Four bands (Table 8-4's `bXtraFreqBands`, which a set from 192 kHz on can state).
+- A fixed width of the least significant part with two bands (`nuFixedLSBWidth` above 0): band 1 has no rule of its own here yet.
+- `bEmbDMixInExtBand` set for the second set and clear for the third: FFmpeg's samples equal the reversal through the third set's scales, which the flag's words rule out, and nothing else can settle it.
 
 ### Work and memory
 

@@ -1,0 +1,52 @@
+{
+ "description": "Three units of a stereo set at 192 kHz whose sub-header states four frequency bands (bXtraFreqBands).",
+ "length": 64536,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   21508
+  ],
+  [
+   21508,
+   21512
+  ],
+  [
+   43020,
+   21516
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS-HD Master Audio",
+   "sample_rate": 192000,
+   "channels": 2,
+   "channel_mode": null,
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 6144,
+   "is_vbr": true
+  }
+ ],
+ "fields": {},
+ "findings": [
+  [
+   "dts.lossless-not-decoded",
+   "a channel set has four frequency bands"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": false,
+  "libdca": false,
+  "ffprobe_bitrate": false,
+  "skip": {
+   "libdca": "libdca reads raw DTS with a core only.",
+   "ffprobe_bitrate": "ffmpeg's lossless decoder sets the bit rate to 0 so ffprobe lists none",
+   "decode": "a channel set has four frequency bands"
+  }
+ }
+}

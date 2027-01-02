@@ -1,0 +1,54 @@
+{
+ "description": "Three units of a stereo set at 192 kHz and two later sets whose downmixes are embedded; the upper frequency band reverses the second set's and not the third's (bEmbDMixInExtBand).",
+ "length": 64772,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   21600
+  ],
+  [
+   21600,
+   21592
+  ],
+  [
+   43192,
+   21580
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS-HD Master Audio",
+   "sample_rate": 192000,
+   "channels": 4,
+   "channel_mode": null,
+   "channel_layout": [
+    "front center",
+    "front left",
+    "front right",
+    "back center"
+   ],
+   "samples": 6144,
+   "is_vbr": true
+  }
+ ],
+ "fields": {},
+ "findings": [
+  [
+   "dts.lossless-not-decoded",
+   "its upper frequency band reverses the second set's downmix and not the third's"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": false,
+  "libdca": false,
+  "ffprobe_bitrate": false,
+  "skip": {
+   "libdca": "libdca reads raw DTS with a core only.",
+   "ffprobe_bitrate": "ffmpeg's lossless decoder sets the bit rate to 0 so ffprobe lists none",
+   "decode": "its upper frequency band reverses the second set's downmix and not the third's"
+  }
+ }
+}
