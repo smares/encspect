@@ -94,6 +94,8 @@ public sealed record DecodedSummary
 
     public string? DecodedBy { get; init; }
 
+    private const string NothingMeasured = "nothing was measured";
+
     // The columns of the figures above.
     private static readonly string[] Figures =
     [
@@ -137,6 +139,7 @@ public sealed record DecodedSummary
         // No figure exists, and the record, or else the verdict, says why. Without either, none was asked for.
         string? why = first?.Measurements is { } failed ? failed.Reason ?? "the measurement failed"
             : state == VerificationState.NotDecoded ? sentence
+            : audio.Any(s => s.Verification?.Decoding is DecodeStatus.Stopped or DecodeStatus.Failed) ? NothingMeasured
             : null;
         return why is null ? decoded : decoded with { Absent = Figures.ToDictionary(column => column, _ => why, StringComparer.Ordinal) };
     }
@@ -200,6 +203,16 @@ public sealed record DecodedSummary
         WhyLine("loudness-range", MeasurementFigure.LoudnessRange, MeasurementFigure.Loudness);
         WhyLine("maximum-true-peak-level", MeasurementFigure.MaximumTruePeakLevel);
 
+        // Without levels no sample reached the measurements (every frame withheld, or none decoded), which the coverage explains.
+        string? coverage = CoverageOf(m, stream);
+        if (levels is null)
+        {
+            foreach (string column in Figures)
+            {
+                absent.TryAdd(column, coverage is null ? m.Reason ?? NothingMeasured : NothingMeasured);
+            }
+        }
+
         DecodedSummary filled = this with
         {
             SpectralCutoff = spectrum?.Cutoff is { IsFound: true } cutoff ? cutoff.Frequency : null,
@@ -221,7 +234,7 @@ public sealed record DecodedSummary
             LoudnessRangeTenths = m.Loudness is { NotMeasured: null, RangeAbsence: LoudnessAbsence.None, RangeTenths: var range } ? range : null,
         };
 
-        return filled with { Absent = absent, Coverage = CoverageOf(m, stream) };
+        return filled with { Absent = absent, Coverage = coverage };
 
         void Why(string column, string reason) => absent[column] = reason;
 
