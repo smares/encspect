@@ -273,4 +273,22 @@ public class MappedBytesTests
         Assert.Equal(bytes.BitShift, bytes.AsCut().BitShift);
         Assert.Equal(bytes.FileRanges(), bytes.AsChecksumFailed().FileRanges());
     }
+
+    // Every packet of every container passes through MappedBytes, so what a plain one costs is held: the object and its maps, and no copy of the data.
+    [Fact]
+    public void PlainPacketsCostNoMoreThanTheirMap()
+    {
+        var data = new byte[4096];
+        _ = new MappedBytes(data, 0);
+        int shifts = 0;
+        long before = GC.GetAllocatedBytesForCurrentThread();
+        for (int i = 0; i < 1000; i++)
+        {
+            shifts += new MappedBytes(data, i).BitShift;
+        }
+
+        long each = (GC.GetAllocatedBytesForCurrentThread() - before) / 1000;
+        Assert.Equal(0, shifts);
+        Assert.InRange(each, 1, 320);
+    }
 }
