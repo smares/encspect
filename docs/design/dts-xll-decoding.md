@@ -113,7 +113,7 @@ Per frame. "Folded" means the mapping of C.8: an unsigned u is u >> 1 where even
 ### 1. Band parameters (8.3.2)
 
 - Read in the order of Table 8-4; a pair coefficient (7 bits) and a reflection index (8 bits) are folded.
-- Width of an ABIT field: 5 bits for storage above 16 bits, 4 above 8, else 3; one more, up to 5, in a frame of several sets, and also in a set of two or more frequency bands (above 96 kHz). The specification states the first only; the second is observed in the dcadec sample `xll_51_16_192_768_0` (one 16-bit set of two bands), whose segments all end where the navigation index says with 5 bits and not with 4.
+- Width of an ABIT field: 5 bits for storage above 16 bits, 4 above 8, else 3; one more, up to 5, in a frame of several sets, and also in a set of two or more frequency bands (above 96 kHz). The specification states the first only; the second is observed in the dcadec sample `xll_51_16_192_768_0` (one 16-bit set of two bands), whose segments all end where the navigation index says with 5 bits and not with 4. Above 16 bits the cap of 5 hides the rule; for 8 bits or less (3 becomes 4) it is an extrapolation, in widths the walk reads and the decoder refuses.
 - A fixed order is present only where the adaptive order is 0.
 - **Refused as invalid** (the frame is unreadable): an original order that is no permutation; a reflection index of -128, which has no entry in the table of 8.5.4.
 

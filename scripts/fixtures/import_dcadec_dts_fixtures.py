@@ -89,7 +89,7 @@ def frames(data):
     return rows
 
 
-def source_md5(checkout, signals, layout, skip_samples):
+def source_md5(checkout, signals, layout):
     prefix, indexes = signals
     channels = []
     for speaker in sorted(layout, key=WAVE_ORDER.index):
@@ -117,7 +117,7 @@ def main():
         if signals:
             whole, source = MD5[name]
             skip = 1024 * rate // 48000
-            if args.sources and source_md5(args.sources, signals, layout, skip) != source:
+            if args.sources and source_md5(args.sources, signals, layout) != source:
                 sys.exit(f"{name}: the signals do not have the MD5 {source}")
             check.update(pcm_md5=whole, source_pcm_md5=source, source_skip=skip)
         manifest = {
