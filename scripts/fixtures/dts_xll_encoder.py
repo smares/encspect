@@ -291,7 +291,7 @@ def _prediction(bits, s):
             bits.put(fold(index), 8)
 
 
-def _set_header(s, hier_offset, mask_bits, size_bits, lsb_size, scalable):
+def _set_header(s, hier_offset, mask_bits, size_bits, lsb_size, scalable, upper_lsb_size=0):
     """One channel set sub-header (8.3.2, Table 8-4) with its size and CRC-16."""
     n = s.channels
     bits = Bits()
@@ -334,8 +334,17 @@ def _set_header(s, hier_offset, mask_bits, size_bits, lsb_size, scalable):
         _prediction(bits, s.high)
         if s.dmix and s.dmix["embedded"]:
             bits.put(1 if s.dmix_in_upper else 0, 1)  # bEmbDMixInExtBand
-        bits.put(0, 1)  # bMSBLSBSplitEnInExtBands
-        bits.put(0, 1)  # bFlagScalableResExtBand
+        split = any(s.high.lsb)
+        bits.put(1 if split else 0, 1)  # bMSBLSBSplitEnInExtBands
+        if split:
+            bits.put(upper_lsb_size, size_bits)
+            for v in s.high.lsb:
+                bits.put(v, 4)
+        adjusted = any(s.high.adjust)
+        bits.put(1 if adjusted else 0, 1)  # bFlagScalableResExtBand
+        if adjusted:
+            for v in s.high.adjust:
+                bits.put(v, 4)
     bits.align()
     raw = bytearray(bits.bytes() + b"\0\0")
     size = len(raw) - 1
@@ -345,7 +354,7 @@ def _set_header(s, hier_offset, mask_bits, size_bits, lsb_size, scalable):
     return bytes(raw)
 
 
-def frame(sets, segments_log, samples_log, plan, band_crc=0, fixed_width=0, alter=None, flip=None):
+def frame(sets, segments_log, samples_log, plan, band_crc=0, fixed_width=0, alter=None, flip=None, scalable=None):
     """A lossless frame of 2 ** segments_log segments of 2 ** samples_log samples (the first set's rate).
 
     plan(segment, set index) names the code of a segment: 'rice', 'linear', 'hybrid', 'joint-rice', 'joint-linear' or 'reuse'. alter(segment, set, bytes) replaces a
@@ -353,8 +362,14 @@ def frame(sets, segments_log, samples_log, plan, band_crc=0, fixed_width=0, alte
     it sees the upper frequency band's data of set i as that of set len(sets) + i."""
     segments, samples = 1 << segments_log, 1 << samples_log
     residual, low = zip(*(_residuals(s, fixed_width) for s in sets))
-    scalable = fixed_width > 0 or any(any(s.lsb) or any(s.adjust) for s in sets)
-    upper = [None if s.high is None else _residuals(s.high, 0)[0] for s in sets]
+    # A split upper band takes the common flag too (bScalableLSBs: "both ... are true"); scalable states the flag where it is to differ.
+    if scalable is None:
+        scalable = fixed_width > 0 or any(any(s.lsb) or any(s.adjust) or (s.high is not None and any(s.high.lsb)) for s in sets)
+    # A fixed width shifts an upper band too, split or not (8.6.1, the assembling pseudo-code); an unsplit band's source then holds zeros there.
+    upper = [None if s.high is None else _residuals(s.high, fixed_width) for s in sets]
+    for s, values in zip(sets, upper):
+        assert values is None or not fixed_width or any(s.high.lsb) or not any(v for part in values[1] for v in part), "an unsplit band under a fixed width holds low bits"
+    upper_lsb_sizes = [0] * len(sets)
     data, sizes, lsb_sizes = [], [], [0] * len(sets)
     states = [None] * len(sets)
     for segment in range(segments):
@@ -393,18 +408,28 @@ def frame(sets, segments_log, samples_log, plan, band_crc=0, fixed_width=0, alte
         for i, s in enumerate(sets):
             if s.high is None:
                 continue
-            chunk = _high_segment(s, len(sets), upper[i], segment, samples)
-            if band_crc >= 1:
+            chunk = _high_segment(s, len(sets), upper[i][0], segment, samples)
+            if any(s.high.lsb):
+                bits = Bits()
+                for c in range(s.channels):
+                    for v in upper[i][1][c][segment * samples:(segment + 1) * samples]:
+                        bits.put(v, s.high.lsb[c])
+                bits.align()
+                part = bits.bytes()
+                upper_lsb_sizes[i] = len(part)
+                chunk += part
+            # Table 8-2: a band above the first has a CRC-16 only in mode 3, at its end.
+            if band_crc == 3:
                 chunk += crc16(chunk).to_bytes(2, "big")
             if flip:
                 chunk = flip(segment, len(sets) + i, chunk)
             data.append(chunk)
             sizes.append(len(chunk))
-    size_bits = max(max(sizes).bit_length() + 1, max(lsb_sizes).bit_length() + 1)
+    size_bits = max(max(sizes).bit_length() + 1, max(lsb_sizes + upper_lsb_sizes).bit_length() + 1)
     mask_bits = max(8, max(s.mask.bit_length() for s in sets))
     headers, offset = b"", 0
     for i, s in enumerate(sets):
-        headers += _set_header(s, offset, mask_bits, size_bits, lsb_sizes[i], scalable)
+        headers += _set_header(s, offset, mask_bits, size_bits, lsb_sizes[i], scalable, upper_lsb_sizes[i])
         offset += s.channels
     navigation = Bits()
     for size in sizes:
@@ -448,7 +473,7 @@ def unit(xll, channels, speakers, rate, resolution, samples, core=None, delay=0)
     """One unit: an extension substream whose asset holds the lossless frame, alone (coding mode 1, Table 7-14) or beside a core component and a core frame.
 
     speakers is the asset's activity mask (Table 7-10)."""
-    reference = 44100 if rate == 44100 else 48000
+    reference = 44100 if rate % 44100 == 0 else 48000
     duration = samples * reference // rate // 512 - 1
     asset = dict(channels=channels, mask=speakers, max_rate=rate, bit_resolution=resolution, raw={"xll": xll}, sizes={"xll": len(xll)})
     if core is None:

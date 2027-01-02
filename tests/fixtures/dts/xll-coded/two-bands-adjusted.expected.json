@@ -1,0 +1,46 @@
+{
+ "description": "Three units of a 16-bit mono set at 176.4 kHz whose upper frequency band has a bit width adjustment and no least significant part, and whose lower band has a part. Written by the fixtures' own encoder: no real file of this form is known, and FFmpeg's output is the second way of checking.",
+ "length": 9300,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   3104
+  ],
+  [
+   3104,
+   3100
+  ],
+  [
+   6204,
+   3096
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS-HD Master Audio",
+   "sample_rate": 176400,
+   "channels": 1,
+   "channel_mode": null,
+   "channel_layout": [
+    "front center"
+   ],
+   "samples": 6144,
+   "is_vbr": true
+  }
+ ],
+ "fields": {},
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": true,
+  "libdca": false,
+  "ffprobe_bitrate": false,
+  "pcm_md5": "a0cf5a690f5610c766222b9ef54e60da",
+  "skip": {
+   "libdca": "libdca reads raw DTS with a core only.",
+   "ffprobe_bitrate": "ffmpeg's lossless decoder sets the bit rate to 0 so ffprobe lists none"
+  }
+ }
+}

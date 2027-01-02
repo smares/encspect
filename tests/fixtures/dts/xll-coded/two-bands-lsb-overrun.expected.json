@@ -1,0 +1,52 @@
+{
+ "description": "Three units of a stereo set at 192 kHz whose upper frequency band has a least significant part; in the second, the navigation index gives the upper band's second segment one byte too few.",
+ "length": 32996,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   11008
+  ],
+  [
+   11008,
+   10996
+  ],
+  [
+   22004,
+   10992
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS-HD Master Audio",
+   "sample_rate": 192000,
+   "channels": 2,
+   "channel_mode": null,
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 6144,
+   "is_vbr": true
+  }
+ ],
+ "fields": {},
+ "findings": [
+  [
+   "dts.lossless-data-invalid",
+   "in segment 2 of channel set 1 in frequency band 1"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": false,
+  "libdca": false,
+  "ffprobe_bitrate": false,
+  "skip": {
+   "libdca": "libdca reads raw DTS with a core only.",
+   "ffprobe_bitrate": "ffmpeg's lossless decoder sets the bit rate to 0 so ffprobe lists none",
+   "decode": "the comparison with ffmpeg is of whole streams, and it does not check the codes against the segment's size"
+  }
+ }
+}

@@ -1,0 +1,51 @@
+{
+ "description": "Three units of a 24-bit 5.1 set at 192 kHz whose two frequency bands have least significant parts and adjustments that differ between channels. Written by the fixtures' own encoder: no real file of this form is known, and FFmpeg's output is the second way of checking.",
+ "length": 97076,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   32376
+  ],
+  [
+   32376,
+   32356
+  ],
+  [
+   64732,
+   32344
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS-HD Master Audio",
+   "sample_rate": 192000,
+   "channels": 6,
+   "channel_mode": null,
+   "channel_layout": [
+    "front center",
+    "front left",
+    "front right",
+    "back left",
+    "back right",
+    "LFE"
+   ],
+   "samples": 6144,
+   "is_vbr": true
+  }
+ ],
+ "fields": {},
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": true,
+  "libdca": false,
+  "ffprobe_bitrate": false,
+  "pcm_md5": "4dfea5ee50f2698a9e61ea538b97ba2c",
+  "skip": {
+   "libdca": "libdca reads raw DTS with a core only.",
+   "ffprobe_bitrate": "ffmpeg's lossless decoder sets the bit rate to 0 so ffprobe lists none"
+  }
+ }
+}

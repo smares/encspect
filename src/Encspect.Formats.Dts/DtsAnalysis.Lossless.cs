@@ -411,9 +411,11 @@ internal sealed class XllCrcCounts
         _bands += walk.StoredCrcs;
         _bandsChecked += walk.CheckedCrcs;
         _bandsFailed += walk.FailedCrcs;
-        bool hasParts = plan.Sets.Any(s => s.Parameters!.LsbSize > 0);
+        bool hasParts = plan.Sets.Any(s => s.Parameters!.LsbSize > 0 || s.Parameters.Upper is { LsbSize: > 0 });
         _hasLeastSignificantParts |= hasParts;
-        _coveredUnits += isWhole && plan.Common.BandCrc > 0 && !hasParts ? 1 : 0;
+        // A band above the first has a CRC-16 only in mode 3 (Table 8-2).
+        bool isEveryBandCovered = plan.Bands > 1 ? plan.Common.BandCrc == 3 : plan.Common.BandCrc > 0;
+        _coveredUnits += isWhole && isEveryBandCovered && !hasParts ? 1 : 0;
     }
 
     public IReadOnlyList<ChecksumTally> Tallies(DtsStream stream, bool hasLoss, string? notDecoded)

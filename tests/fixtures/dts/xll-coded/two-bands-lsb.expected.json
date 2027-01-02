@@ -1,0 +1,47 @@
+{
+ "description": "Four segments in three units of a stereo 24-bit set at 192 kHz whose two frequency bands each have a least significant part of their own widths and a bit width adjustment. Written by the fixtures' own encoder: no real file of this form is known, and FFmpeg's output is the second way of checking.",
+ "length": 30808,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   10280
+  ],
+  [
+   10280,
+   10268
+  ],
+  [
+   20548,
+   10260
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS-HD Master Audio",
+   "sample_rate": 192000,
+   "channels": 2,
+   "channel_mode": null,
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 6144,
+   "is_vbr": true
+  }
+ ],
+ "fields": {},
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": true,
+  "libdca": false,
+  "ffprobe_bitrate": false,
+  "pcm_md5": "9b3773e3e16eba42bb92231ad10bd3db",
+  "skip": {
+   "libdca": "libdca reads raw DTS with a core only.",
+   "ffprobe_bitrate": "ffmpeg's lossless decoder sets the bit rate to 0 so ffprobe lists none"
+  }
+ }
+}

@@ -66,11 +66,6 @@ internal static class XllSupport
             return "its sampling frequency is above 192 kHz or interpolated";
         }
 
-        if (sets.Any(s => s.Parameters is { Upper.HasUnreadTools: true }))
-        {
-            return "its upper frequency band has a least significant part or a bit width adjustment";
-        }
-
         if (sets.Any(s => s.Replacement > 0))
         {
             return "a channel set belongs to a replacement set";

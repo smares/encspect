@@ -358,6 +358,33 @@ def build(api):
         upper = xll.ChannelSet(high, STEREO_MASK, resolution=resolution, storage=resolution, **choices.pop("upper", {}))
         return xll.ChannelSet(low, STEREO_MASK, rate=192000, resolution=resolution, storage=resolution, high=upper, history=history, **choices)
 
+    def split_bands(u, count=1024, resolution=24, mask=STEREO_MASK, channels=2, rate=192000, lower=None, upper=None):
+        """A set in two frequency bands whose bands take a least significant part or a bit width adjustment: lower and upper give lsb and adjust per channel."""
+        lower, upper = lower or {}, upper or {}
+        amplitude = (1 << (resolution - 1)) // 5
+        def removed(pcm, choices):
+            # The bits an adjustment removed are not coded, so the source holds zeros there.
+            return [[v >> a << a for v in channel] for channel, a in zip(pcm, choices.get("adjust") or [0] * channels)]
+        low = removed([xll.signal(count, resolution, u * 16 + c, amplitude=amplitude) for c in range(channels)], lower)
+        high = removed([xll.signal(count, resolution, u * 16 + c + 6, amplitude=amplitude // 4, noise=amplitude // 8 + 1) for c in range(channels)], upper)
+        history = [xll.signal(7, resolution, u * 16 + c + 12, amplitude=amplitude // 4) for c in range(channels)]
+        storage = 16 if resolution == 16 else 24
+        band = xll.ChannelSet(high, mask, resolution=resolution, storage=storage, **upper)
+        return xll.ChannelSet(low, mask, rate=rate, resolution=resolution, storage=storage, high=band, history=history, **lower)
+
+    stated = "Written by the fixtures' own encoder: no real file of this form is known, and FFmpeg's output is the second way of checking."
+    coded("two-bands-lsb", "Four segments in three units of a stereo 24-bit set at 192 kHz whose two frequency bands each have a least significant part of their own widths "
+          "and a bit width adjustment. " + stated, lambda u: [split_bands(u, lower=dict(lsb=[3, 6], adjust=[0, 2]), upper=dict(lsb=[7, 0], adjust=[2, 4]))],
+          segments=2, samples=8, band_crc=3)
+    coded("two-bands-adjusted", "Three units of a 16-bit mono set at 176.4 kHz whose upper frequency band has a bit width adjustment and no least significant part, and "
+          "whose lower band has a part. " + stated, lambda u: [split_bands(u, resolution=16, mask=1, channels=1, rate=176400, lower=dict(lsb=[2]), upper=dict(adjust=[3]))],
+          segments=1, samples=9)
+    coded("two-bands-lsb-51", "Three units of a 24-bit 5.1 set at 192 kHz whose two frequency bands have least significant parts and adjustments that differ between "
+          "channels. " + stated, lambda u: [split_bands(u, mask=0x3F, channels=6, lower=dict(lsb=[4, 0, 1, 2, 0, 3]),
+                                                        upper=dict(lsb=[2, 3, 0, 4, 5, 1], adjust=[1, 0, 2, 0, 3, 0]))], segments=1, samples=9)
+    coded("two-bands-fixed-width", "Three units of a stereo 24-bit set at 192 kHz with a fixed least significant width of 4, which shifts the upper frequency band too, "
+          "though it has no part of its own. " + stated, lambda u: [split_bands(u, lower=dict(lsb=[4, 4]), upper=dict(adjust=[4, 4]))], fixed_width=4, segments=1, samples=9)
+
     two = "two frequency bands of 1,024 samples each and decimator history samples of 32 bits."
     coded("two-bands", "Three units without a core, each a lossless frame of a stereo 24-bit set at 192 kHz: " + two, lambda u: [two_bands(u)], segments=1, samples=9)
     coded("two-bands-predicted", "Four segments in three units of a stereo 24-bit set at 192 kHz whose frequency bands each have their own pairwise decorrelation, "
@@ -751,8 +778,8 @@ def build(api):
     coded("band-crc-mismatch", "Three units with a CRC-16 after each most significant part, one bit flipped inside a sample of the second unit's second segment.",
           lambda u: [stereo(u)], plan="linear", band_crc=1, segments=1, samples=8, damage=flip_bit(1, 100), md5=False,
           check=crosscheck(cc, decode_note=CRC_NOTE), findings=[("dts.crc-mismatch", "band data CRC-16 (8.4.4) fails in segment 2 of channel set 1")])
-    coded("two-bands-crc-mismatch", "Three units of a stereo set at 192 kHz with a CRC-16 after each segment's most significant part, one bit flipped inside a sample of "
-          "the upper frequency band of the second unit.", lambda u: [two_bands(u)], band_crc=1, segments=1, samples=9, md5=False, check=crosscheck(cc, decode_note=CRC_NOTE),
+    coded("two-bands-crc-mismatch", "Three units of a stereo set at 192 kHz with CRC-16 words in mode 3, which alone gives the upper frequency band one, one bit flipped "
+          "inside a sample of the upper frequency band of the second unit.", lambda u: [two_bands(u)], band_crc=3, segments=1, samples=9, md5=False, check=crosscheck(cc, decode_note=CRC_NOTE),
           damage=lambda unit: {"flip": lambda segment, i, data: data[:100] + bytes([data[100] ^ 1]) + data[101:] if (segment, i) == (1, 1) else data} if unit == 1 else {},
           findings=[("dts.crc-mismatch", "band data CRC-16 (8.4.4) fails in segment 2 of channel set 1 in frequency band 1")])
     coded("lsb-crc-not-compared", "Three units with CRC-16 words after both parts, one bit flipped in a least significant part of the second unit: that CRC-16 is not compared.",
@@ -771,6 +798,14 @@ def build(api):
           findings=[("dts.lossless-data-invalid", "in segment 2 of channel set 1 the codes run past its end")])
     coded("segment-short", "Three units; in the second, the first segment has one byte more than its codes fill.", lambda u: [stereo(u)], segments=1, samples=8, damage=lengthen, md5=False,
           check=crosscheck(cc), findings=[("dts.lossless-data-invalid", "in segment 1 of channel set 1 the codes end 1 byte before the end of the most significant part")])
+
+    def shorten_upper(unit):
+        return {"alter": lambda segment, i, data: data[:-1] if (segment, i) == (1, 1) else data} if unit == 1 else {}
+
+    coded("two-bands-lsb-overrun", "Three units of a stereo set at 192 kHz whose upper frequency band has a least significant part; in the second, the navigation index "
+          "gives the upper band's second segment one byte too few.", lambda u: [split_bands(u, upper=dict(lsb=[4, 4]))], segments=1, samples=9, damage=shorten_upper, md5=False,
+          check=crosscheck(cc, decode=False, skip={"decode": "the comparison with ffmpeg is of whole streams, and it does not check the codes against the segment's size"}),
+          findings=[("dts.lossless-data-invalid", "in segment 2 of channel set 1 in frequency band 1")])
 
     def bad_order(u):
         s = stereo(u, pairs=[1])
