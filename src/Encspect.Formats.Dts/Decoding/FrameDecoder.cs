@@ -450,7 +450,21 @@ internal sealed partial class FrameDecoder : IFrameDecoder
         }
 
         float inverse = (float)(CoreTableData.InverseDownmix[lent.Channel(first)[LentLayout.DownmixScale] - 40] / 65536.0);
+        // The work is charged before it is done: a pass over a channel for its scale and one for each channel mixed into it.
         long scaled = 0;
+        for (int target = 0; target < _channels; target++)
+        {
+            if (target < first || target == primary)
+            {
+                scaled += samples;
+                for (int channel = first; channel < primary; channel++)
+                {
+                    scaled += lent.Channel(channel)[LentLayout.DownmixCoefficients + target] == 0 ? 0 : samples;
+                }
+            }
+        }
+
+        _context.AddWork(DownmixUnits * scaled);
         for (int target = 0; target < _channels; target++)
         {
             // The core's channels: those before the set's first, and the LFE channel behind them.
@@ -465,7 +479,6 @@ internal sealed partial class FrameDecoder : IFrameDecoder
                 into[i] *= inverse;
             }
 
-            scaled += samples;
             for (int channel = first; channel < primary; channel++)
             {
                 int code = lent.Channel(channel)[LentLayout.DownmixCoefficients + target];
@@ -480,12 +493,8 @@ internal sealed partial class FrameDecoder : IFrameDecoder
                 {
                     into[i] -= weight * source[i];
                 }
-
-                scaled += samples;
             }
         }
-
-        _context.AddWork(DownmixUnits * scaled);
     }
 
     // The discrete 6.1 channels from the downmix: Ls = Lsdm - 0.7071 Cs and Rs = Rsdm - 0.7071 Cs (6.4.1).

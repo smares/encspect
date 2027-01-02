@@ -61,6 +61,14 @@ public class DtsDecoderFixtureTests
         "dts/xxch-sum-difference.dts",
         "dts/xxch-two-sets.dts",
         "dts/xxch-joint.dts",
+        "dts/xxch-not-embedded.dts",
+        "dts/xxch-side-core.dts",
+        "dts/xxch-nine-channels.dts",
+        "dts/xxch-reserved-mask.dts",
+        "dts/xxch-core-mask.dts",
+        "dts/xxch-repeated-position.dts",
+        "dts/xxch-first-unreadable.dts",
+        "dts/xxch-xbr.dts",
     };
 
     private static (Report Report, List<PcmHashSink> Sinks) Decode(string name)
@@ -314,15 +322,50 @@ public class DtsDecoderFixtureTests
         Assert.Equal(info.Samples, m.Samples + m.WithheldSamples);
     }
 
-    // Several channel sets and joint intensity coding within XXCH are not decoded: the core is, and the report says why.
+    // XXCH that is not decoded from the start: the core is, its six channels are the output, and the report says why.
     [Theory]
     [InlineData("dts/xxch-two-sets.dts", "2 channel sets")]
     [InlineData("dts/xxch-joint.dts", "joint intensity")]
-    public void XxchTheDecoderDoesNotReadIsSaidSo(string name, string reason)
+    [InlineData("dts/xxch-nine-channels.dts", "more than 8 channels")]
+    [InlineData("dts/xxch-reserved-mask.dts", "reserves, mask 0x80000080")]
+    [InlineData("dts/xxch-core-mask.dts", "mask, 0x7F, that does not match")]
+    [InlineData("dts/xxch-repeated-position.dts", "names a position of the core's")]
+    [InlineData("dts/xxch-first-unreadable.dts", "first frames can be read")]
+    public void XxchTheDecoderDoesNotReadIsSaidSoAndTheCoreDecoded(string name, string reason)
+    {
+        var sink = new VorbisStreams.RecordingSink();
+        using FileStream stream = File.OpenRead(Path.Combine(Fixtures.FixtureDirectory, name));
+        Report report = Analyzer.CreateDefault().Analyze(Path.GetFileName(name), stream, new AnalysisOptions { Decoding = new DecodeOptions { Output = _ => sink } });
+        Finding finding = Assert.Single(report.Findings, f => f.Code == "dts.xxch-not-decoded");
+        Assert.Contains(reason, finding.Message, StringComparison.Ordinal);
+        Assert.EndsWith("of the core, whose channels hold the extension's downmix.", finding.Message, StringComparison.Ordinal);
+        Assert.Equal(6, sink.Blocks[0].Channels.Length);
+    }
+
+    // In a stream whose XXCH is decoded, a frame whose XXCH cannot be added is a gap: one of two channel sets, or one that adds other speakers.
+    [Theory]
+    [InlineData("dts/xxch-sets-change.dts", "2 channel sets", 2, 1)]
+    [InlineData("dts/xxch-mask-change.dts", "other speaker positions", 2, 1)]
+    public void XxchThatChangesMidStreamLeavesGaps(string name, string reason, int frames, int gaps)
     {
         (Report report, _) = Decode(name);
         Finding finding = Assert.Single(report.Findings, f => f.Code == "dts.xxch-not-decoded");
         Assert.Contains(reason, finding.Message, StringComparison.Ordinal);
+        Assert.EndsWith("those frames are gaps.", finding.Message, StringComparison.Ordinal);
+        AssertLost(name, frames, gaps);
+    }
+
+    // Each of the five frames whose XXCH holds a field that cannot be used is a gap.
+    [Fact]
+    public void XxchWithAFieldThatCannotBeUsedIsAGap() => AssertLost("dts/xxch-bad-fields.dts", 5, 1);
+
+    private static void AssertLost(string name, int frames, int gaps)
+    {
+        using FileStream stream = File.OpenRead(Path.Combine(Fixtures.FixtureDirectory, name));
+        var options = new AnalysisOptions { Decoding = new DecodeOptions { Measure = new MeasureOptions() } };
+        StreamInfo info = Assert.Single(Analyzer.CreateDefault().Analyze(Path.GetFileName(name), stream, options).Streams);
+        StreamMeasurements m = Assert.IsType<StreamMeasurements>(info.Measurements);
+        Assert.Equal((frames * 1024, gaps, info.Samples), ((int)m.LostSamples, (int)m.Gaps, m.Samples + m.WithheldSamples + m.LostSamples));
     }
 
     // The core of a unit with XXCH holds the downmix of the added channels, so where XXCH cannot be read the unit is a gap.

@@ -55,7 +55,7 @@ import sys
 import tempfile
 
 import downloads
-from import_dcadec_dts_fixtures import MIRROR as DCADEC_MIRROR, URL as DCADEC_URL
+from import_dcadec_dts_fixtures import MIRROR as DCADEC_MIRROR, MOVED, MOVED_FROM, URL as DCADEC_URL
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -186,9 +186,12 @@ HAND_BUILT_SKIP |= {name: XBR_LIBDCA for name in ("xbr-tones.dts", "xbr-coded.dt
 REAL_LIBDCA_SKIP |= {name: XBR_LIBDCA for name in ("real-Hi-Res-5.1-24bit.dts", "real-Hi-Res-6.1-24bit.dts")}
 # The files whose samples FFmpeg cannot be compared with position by position.
 FFMPEG_SKIP = {name: "FFmpeg gives a frame whose X96 it cannot read at 48 kHz, so its output is shorter than the analyzer's" for name in ("x96-unreadable.dts", "x96-lost-frame.dts")}
-HAND_BUILT_SKIP |= {name: "libdca 0.0.7 reads the core alone, with XXCH's channels left in the downmix" for name in ("xxch-coded.dts", "xxch-sum-difference.dts")}
+HAND_BUILT_SKIP |= {name: "libdca 0.0.7 reads the core alone, with XXCH's channels left in the downmix" for name in ("xxch-coded.dts", "xxch-sum-difference.dts", "xxch-side-core.dts",
+                                                                                                             "xxch-not-embedded.dts", "xxch-mask-change.dts", "xxch-sets-change.dts", "xxch-bad-fields.dts", "xxch-xbr.dts")}
 FFMPEG_DIFFERENCES["xxch-sum-difference.dts"] = ("FFmpeg 8.0.1 does not undo the core's sum/difference coding where XXCH is decoded; the analyzer does, as clause 5.4.1 has it for every core",
                                                   4e-3, 2e-2)
+FFMPEG_SKIP |= {name: "FFmpeg decodes the frames whose XXCH the analyzer refuses, or decodes them otherwise, so its output differs around the analyzer's gaps"
+                for name in ("xxch-bad-fields.dts", "xxch-sets-change.dts")}
 FFMPEG_SKIP["xbr-xch-stereo.dts"] = "FFmpeg decodes XCh's channel beside a 2/0 core, which the analyzer does not, so its output has a channel more"
 
 
@@ -370,6 +373,9 @@ def compare_lossless(path, args, work):
     return None
 
 
+# The file with XXCH moved into the core frame, whose channels the set names otherwise.
+MOVED_CORE = "moved"
+MOVED_NAMES = {"front center": "C", "front left": "L", "front right": "R", "side left": "Lss", "side right": "Rss", "back left": "Lsr", "back right": "Rsr"}
 # The dcadec-samples set's reference WAVs (import_dcadec_dts_fixtures.py), per file and channel, by SHA-256. Only the files whose channels are all
 # decoded are compared, and no LFE channel: the references' LFE differs from the analyzer's and FFmpeg's by about 13 % (it has a kink every 64
 # samples, which the interpolation of clause C.3.7 does not give).
@@ -380,11 +386,14 @@ DCADEC_REFERENCES = {
     "xbr_51_24_48_3840": {"C": "1836153f03fa0c7553085217f268ba5b23fc61b6f1ca85a79763880e1d6482de", "L": "f921d88a6faebc206977bee32b8a0be49f3ac3bf2cfd8ec62de4e5d81d15564d", "Ls": "3607e238c30231fff50d788355650982ba75ace8695b8884ba1944e4d282328e", "R": "680efd36c2a81cf60c0306f3da56827061ee3e20dbf69d95c95f21164ba28a3f", "Rs": "61199b0e3439363695cd20a6f22ddd33fb526406601834e590b36708cb05bc46"},
     "xbr_xch_61_24_48_3840": {"C": "c5a9b4d177b4b8b1b005215db2c28321ee96726d09334c7e551ab729e64c4523", "Cs": "4198984b949b7d60d3642f7956fc16a1f227ff49947b526757e912f988b799ac", "L": "5635e048f1033342d18ffb5db9ffc050a829a42fb9360fa1a54cf2cf47573686", "Ls": "427634c3908f951962027de6f9956d613df0ff953caaf90c4e4cb726d2423637", "R": "4eb89b690db9589e0f99fb1d2cb82191294a83183f167e78d3196dd53d09906b", "Rs": "317e4e8dce26fc433b3508baab6d21c2b05ce6fb46f8ec80c8841e05ca4b706b"},
     "xch_61_24_48_768": {"C": "7e4076a36b8dc26bdef4aa30e82e95657a99d0ba2e6289b870cd43467faf451c", "Cs": "7daad8b92ad1b2915aaaa9358fef9fff78bfa630c338af2fde5b7edb8e4382c7", "L": "1cd38fccb364dee7f8afe7a667561c3fdedea481cc43f7c76eb7d23de33a874e", "Ls": "55c97adc9c1e265686f1ecfde6c11b285249e31a59e5365751a69b69b4bef418", "R": "1cd38fccb364dee7f8afe7a667561c3fdedea481cc43f7c76eb7d23de33a874e", "Rs": "29ac4e8c11aea40c2eeaf043798074bced5a48c08f0e49f30ac6b4919dbcbd55"},
+    MOVED_CORE: {"C": "1c8c47a7689dea2a2762d3fe027647cdd5e7c97e3569edbddf7b9b7cc140da03", "L": "e33a4b31010cee6901722a777d367c1beed97c79e67827591c6f45f4bd4ec23c", "R": "e33a4b31010cee6901722a777d367c1beed97c79e67827591c6f45f4bd4ec23c", "Lsr": "3c4e229f641a9c2bc6ae3a273f76854020d3fac4e19965fb6c9c90bffcb844b6", "Rsr": "6340101706b517aa6ce4e581a44a2a385fbdb20f0f255023ed327f8d4d8eef71", "Lss": "1049a8d0a6faa1381b5f2d93a28776cfd6ba9ab94525df3de09a4521def9b9dd", "Rss": "214c0608168892a1597641259e2b9f4910a41d74852ecdf80081f92d86c709fe"},
 }
 DCADEC_NAMES = {"front center": "C", "front left": "L", "front right": "R", "back left": "Ls", "back right": "Rs", "side left": "Ls", "side right": "Rs",
                 "back center": "Cs"}
 # The largest RMS difference of a channel, in LSB of 24 bits (2 to 6 measured, 10 for the surrounds beside XCh and XBR).
 DCADEC_RMS = 12
+# The surrounds of the file with XXCH moved into the core frame, which the limiting above only approximates (32 measured).
+MOVED_SURROUND_RMS = 40
 
 
 def compare_dcadec(args, work):
@@ -398,7 +407,7 @@ def compare_dcadec(args, work):
     limit = lambda value: max(-(1 << 23), min((1 << 23) - 1, value))
     failed = 0
     for name, channels in DCADEC_REFERENCES.items():
-        path = FIXTURES / "dcadec" / f"dcadec-{name}.dtshd"
+        path = FIXTURES / "dcadec" / (f"external-dcadec-{name}.dtshd".replace("_", "-") if name != MOVED_CORE else MOVED + ".dts")
         dump = work / path.stem
         result = subprocess.run(shlex.split(args.pcmdump) + [str(dump), str(path)], capture_output=True)
         if result.returncode != 0:
@@ -409,15 +418,22 @@ def compare_dcadec(args, work):
         samples = array.array("f")
         samples.frombytes((dump / f"0000-{path.name}.s0.pcm").read_bytes())
         layout = info["channelLayout"]
-        ours = {DCADEC_NAMES[speaker]: [value * (1 << 23) for value in samples[index::len(layout)]] for index, speaker in enumerate(layout) if speaker != "LFE"}
+        names = MOVED_NAMES if name == MOVED_CORE else DCADEC_NAMES
+        ours = {names[speaker]: [value * (1 << 23) for value in samples[index::len(layout)]] for index, speaker in enumerate(layout) if speaker != "LFE"}
+        if name == MOVED_CORE:
+            # The references limit the core's surround pair, which holds XXCH's rear pair at -3 dB (scale and coefficient alike), to 24 bits before it is taken out.
+            scale = 23170 / 32768
+            for side, rear in (("Lss", "Lsr"), ("Rss", "Rsr")):
+                ours[side] = [limit(scale * (s + r)) / scale - limit(r) for s, r in zip(ours[side], ours[rear])]
         if "Cs" in ours:
             for side in ("Ls", "Rs"):
                 ours[side] = [limit(limit(s + 0.70710678 * c) - 23170 / 32768 * limit(c)) for s, c in zip(ours[side], ours["Cs"])]
         offset = 1024 * (info["sampleRate"] // 48000)
         worst = []
+        source = MOVED_FROM if name == MOVED_CORE else name
         for channel, digest in channels.items():
-            file = f"reference/{name}_{channel}.wav"
-            wav = cache / f"{name}_{channel}.wav"
+            file = f"reference/{source}_{channel}.wav"
+            wav = cache / f"{source}_{channel}.wav"
             downloads.fetch([DCADEC_URL + file, downloads.private(DCADEC_MIRROR + file)], digest, wav)
             data = wav.read_bytes()
             width = int.from_bytes(data[34:36], "little") // 8
@@ -426,9 +442,11 @@ def compare_dcadec(args, work):
             found = ours[channel][offset:offset + len(expected)]
             rms = math.sqrt(sum((limit(a) - b) ** 2 for a, b in zip(found, expected)) / len(expected)) if len(found) == len(expected) else math.inf
             worst.append((rms, channel))
-        rms, channel = max(worst)
-        print(f"{path.name}: {'agrees with' if rms <= DCADEC_RMS else 'DIFFERS from'} its references (largest RMS {rms:.1f} LSB of 24 bits, {channel})")
-        failed += rms > DCADEC_RMS
+        # Each channel against its own bound, and the one nearest to it reported.
+        bounds = {"Lss": MOVED_SURROUND_RMS, "Rss": MOVED_SURROUND_RMS} if name == MOVED_CORE else {}
+        _, rms, channel = max((rms / bounds.get(channel, DCADEC_RMS), rms, channel) for rms, channel in worst)
+        print(f"{path.name}: {'agrees with' if rms <= bounds.get(channel, DCADEC_RMS) else 'DIFFERS from'} its references (largest RMS {rms:.1f} LSB of 24 bits, {channel})")
+        failed += rms > bounds.get(channel, DCADEC_RMS)
     return failed
 
 

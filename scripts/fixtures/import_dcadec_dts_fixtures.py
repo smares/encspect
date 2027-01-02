@@ -4,13 +4,16 @@
 committed as published and each is checked against its SHA-256 here. The manifests are worked out from the set's names and the files' chunk
 layout, not by the analyzer. FFmpeg's FATE suite has the same files.
 
-Nine are DTS-HD Master Audio (external-dcadec-*, renamed). They come with the signals they were encoded from (original/*.wav): every channel of every
+The files are renamed external-dcadec-*. Nine are DTS-HD Master Audio. They come with the signals they were encoded from (original/*.wav): every channel of every
 file is one of them bit for bit, so a decoder's output is known input. "source_pcm_md5" is the MD5 of those signals, interleaved in the WAVE channel
 order as 32-bit integers, which the decoded samples must have from "source_skip" on (the encoder's delay); "pcm_md5" is that of the whole decoded
 output, which FFmpeg gives too (crosscheck_dts_fixtures.py).
 
-Ten are lossy (dcadec-*), of about 3,072 samples at 48 kHz with a core, 96/24, XBR, XCh and XXCH, alone and together. The set has one reference WAV
+Ten are lossy, of about 3,072 samples at 48 kHz with a core, 96/24, XBR, XCh and XXCH, alone and together. The set has one reference WAV
 per channel for them, which crosscheck_dts_pcm.py compares the analyzer's PCM with; who made the references is not stated.
+
+One file more is made from them (derived-dcadec-*): xxch_71_24_48_2046 with the XXCH of its extension substream moved into the core frame,
+where the analyzer decodes it, to be held to the same references.
 
     python3 scripts/fixtures/import_dcadec_dts_fixtures.py [--sources <dcadec-samples checkout>]
 
@@ -146,7 +149,8 @@ def lossy_manifest(name, length):
     if codec == HRA:
         skip["ffprobe_bitrate"] = "ffprobe lists no bit rate for these files"
     return {
-        "description": f"From the public-domain dcadec-samples set: {holds}.",
+        "description": f"{holds[0].upper()}{holds[1:]}: {name}.dtshd of the dcadec project's test samples, released in public domain "
+                       f"(github.com/foo86/dcadec-samples, commit {COMMIT}).",
         "length": length,
         "format": "DTS-HD",
         "frames": [[first + index * size, size] for index in range(LOSSY_FRAMES)],
@@ -159,15 +163,43 @@ def lossy_manifest(name, length):
     }
 
 
+def stem(name):
+    return "external-dcadec-" + name.replace("_", "-")
+
+
+MOVED_FROM = "xxch_71_24_48_2046"
+MOVED = "derived-dcadec-xxch-71-24-48-2046-core"
+
+
+def moved_into_core():
+    """The six units of MOVED_FROM as raw core frames, each with the XXCH of its extension substream behind the core's data on a 4-byte boundary:
+    FSIZE counts both, EXT_AUDIO_ID is 6 (XXCH) and EXT_AUDIO is set (ETSI TS 102 114, 5.4.1 and Table 5-1)."""
+    data = (FOLDER / (stem(MOVED_FROM) + ".dtshd")).read_bytes()
+    units = []
+    for start, length in frames(data):
+        unit = data[start:start + length]
+        core = ((int.from_bytes(unit[4:9], "big") >> 12) & 0x3FFF) + 1
+        component = unit[unit.index(bytes.fromhex("47004A03"), core):]
+        frame = bytearray(unit[:core] + bytes(-core % 4) + component)
+        bits = len(frame) * 8
+        word = int.from_bytes(frame, "big")
+        # FSIZE starts at bit 46, EXT_AUDIO_ID at bit 80 and EXT_AUDIO follows it.
+        for at, width, value in ((46, 14, len(frame) - 1), (80, 3, 6), (83, 1, 1)):
+            shift = bits - at - width
+            word = (word & ~(((1 << width) - 1) << shift)) | (value << shift)
+        units.append(word.to_bytes(len(frame), "big"))
+    return units
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--sources", type=pathlib.Path)
     args = parser.parse_args()
     for name, sha256, rate, layout, mode, samples, signals, what in SAMPLES:
-        stem = "external-dcadec-" + name.replace("_", "-")
-        data = (FOLDER / (stem + ".dtshd")).read_bytes()
+        file = stem(name)
+        data = (FOLDER / (file + ".dtshd")).read_bytes()
         if hashlib.sha256(data).hexdigest() != sha256:
-            sys.exit(f"{stem}.dtshd is not {name}.dtshd of commit {COMMIT}")
+            sys.exit(f"{file}.dtshd is not {name}.dtshd of commit {COMMIT}")
         check = {"ffprobe": True, "decode": True, "libdca": False, "ffprobe_bitrate": False,
                  "skip": {"ffprobe_bitrate": "ffmpeg's lossless decoder sets the bit rate to 0 so ffprobe lists none", "libdca": "libdca reads raw DTS only."}}
         if signals:
@@ -189,15 +221,34 @@ def main():
             "findings": [],
             "crosscheck": check,
         }
-        (FOLDER / (stem + ".expected.json")).write_text(json.dumps(manifest, indent=1) + "\n", encoding="utf-8")
+        (FOLDER / (file + ".expected.json")).write_text(json.dumps(manifest, indent=1) + "\n", encoding="utf-8")
     for name, row in LOSSY.items():
-        target = FOLDER / f"dcadec-{name}.dtshd"
+        target = FOLDER / f"{stem(name)}.dtshd"
         data = target.read_bytes()
         if hashlib.sha256(data).hexdigest() != row[0]:
             sys.exit(f"{target.name} is not {name}.dtshd of commit {COMMIT}")
         text = json.dumps(lossy_manifest(name, len(data)), indent=1, ensure_ascii=False) + "\n"
-        (FOLDER / f"dcadec-{name}.expected.json").write_text(text, encoding="utf-8")
-    print(f"{len(SAMPLES) + len(LOSSY)} manifests written to {FOLDER}.")
+        (FOLDER / f"{stem(name)}.expected.json").write_text(text, encoding="utf-8")
+    units = moved_into_core()
+    (FOLDER / (MOVED + ".dts")).write_bytes(b"".join(units))
+    offsets = [sum(map(len, units[:index])) for index in range(len(units))]
+    moved = {
+        "description": f"{MOVED_FROM}.dtshd of the dcadec project's test samples, released in public domain (github.com/foo86/dcadec-samples, commit "
+                       f"{COMMIT}), with the XXCH of its extension substream moved into the core frame, and the substream and the file's chunks left out.",
+        "derived": {"from": stem(MOVED_FROM) + ".dtshd", "tool": "import_dcadec_dts_fixtures.py"},
+        "length": sum(map(len, units)),
+        "format": "DTS",
+        "frames": [[offset, len(unit)] for offset, unit in zip(offsets, units)],
+        "gaps": [],
+        "streams": [{"codec": "DTS-ES", "sample_rate": 48000, "channels": 8, "channel_mode": "3/2",
+                     "channel_layout": ["front center", "front left", "front right", "side left", "side right", "back left", "back right", "LFE"],
+                     "samples": LOSSY_FRAMES * 512, "is_vbr": False}],
+        "fields": {},
+        "findings": [],
+        "crosscheck": {"ffprobe": True, "decode": True, "libdca": False, "skip": {"libdca": "libdca 0.0.7 reads the core alone"}},
+    }
+    (FOLDER / (MOVED + ".expected.json")).write_text(json.dumps(moved, indent=1) + "\n", encoding="utf-8")
+    print(f"{len(SAMPLES) + len(LOSSY) + 1} manifests written to {FOLDER}.")
     return 0
 
 

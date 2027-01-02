@@ -365,7 +365,7 @@ internal sealed partial class DtsAnalysis
 
         if (core.WasDecoding && stream.HasLossless)
         {
-            Findings.AddNow(Severity.Info, "dts.lossless-not-decoded", $"The lossless extension is not decoded ({stream.LosslessRefusal ?? (stream.LosslessUnits > 0 ? UnreadableHeaders : "its first asset has no lossless component")}): the decoded audio and the measurements are of the DTS core.", streamNode);
+            Findings.AddNow(Severity.Info, "dts.lossless-not-decoded", $"The lossless extension is not decoded ({stream.LosslessRefusal ?? (stream.LosslessUnits > 0 ? UnreadableHeaders : "its first asset has no lossless component")}): the decoded audio and the measurements are of the DTS core{(core.Extension.Count > 0 && !core.HasCenterSurround ? " and its XXCH extension" : string.Empty)}.", streamNode);
         }
 
         if (core.WasDecoding && stream.XbrNotAdded > 0)
@@ -376,10 +376,16 @@ internal sealed partial class DtsAnalysis
             Findings.AddNow(Severity.Info, "dts.xbr-not-decoded", $"The XBR extension of {Counts.Of(stream.XbrNotAdded, "frame", "frames")} is not decoded {why}.", streamNode);
         }
 
+        const string CoreWithDownmix = "the decoded audio and the measurements are of the core, whose channels hold the extension's downmix";
         if (core.WasDecoding && stream.XxchNotDecoded > 0)
         {
+            string then = core.Extension.Count > 0 ? "the core's channels hold its downmix, so those frames are gaps" : CoreWithDownmix;
             Findings.AddNow(Severity.Info, "dts.xxch-not-decoded",
-                $"The XXCH extension of {Counts.Of(stream.XxchNotDecoded, "frame", "frames")} is not decoded ({stream.XxchUnsupported}): the decoded audio and the measurements are of the core, whose channels hold the extension's downmix.", streamNode);
+                $"The XXCH extension of {Counts.Of(stream.XxchNotDecoded, "frame", "frames")} is not decoded (reason: {stream.XxchUnsupported}): {then}.", streamNode);
+        }
+        else if (core.WasDecoding && stream.Key.Claim == CoreExtension.Xxch && core.Extension.Count == 0)
+        {
+            Findings.AddNow(Severity.Info, "dts.xxch-not-decoded", $"No XXCH extension of the stream's first frames can be read: {CoreWithDownmix}.", streamNode);
         }
 
         return core.Finish(tallies);

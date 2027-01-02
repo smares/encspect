@@ -1,0 +1,68 @@
+{
+ "description": "Core frames with a speaker mask of bit 7 and the reserved bit 31: the core is decoded as without XXCH.",
+ "length": 22848,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   3856
+  ],
+  [
+   3856,
+   3576
+  ],
+  [
+   7432,
+   3824
+  ],
+  [
+   11256,
+   3948
+  ],
+  [
+   15204,
+   3656
+  ],
+  [
+   18860,
+   3988
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS-ES",
+   "sample_rate": 48000,
+   "channels": 7,
+   "channel_mode": "3/2",
+   "channel_layout": [
+    "front center",
+    "front left",
+    "front right",
+    "side left",
+    "side right",
+    "back left",
+    "LFE"
+   ],
+   "samples": 6144,
+   "is_vbr": true
+  }
+ ],
+ "fields": {},
+ "findings": [
+  [
+   "dts.reserved-value",
+   "Table 6-22 reserves"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": false,
+  "decode": false,
+  "libdca": false,
+  "skip": {
+   "ffprobe": "ffmpeg and libdca treat a damaged XXCH extension differently.",
+   "decode": "ffmpeg and libdca treat a damaged XXCH extension differently.",
+   "libdca": "ffmpeg and libdca treat a damaged XXCH extension differently."
+  }
+ }
+}

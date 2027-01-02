@@ -1,0 +1,65 @@
+{
+ "description": "Core frames with three channels to a 5.1 core, nine in all, which is more than is decoded.",
+ "length": 24832,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   4204
+  ],
+  [
+   4204,
+   3908
+  ],
+  [
+   8112,
+   4212
+  ],
+  [
+   12324,
+   4204
+  ],
+  [
+   16528,
+   3988
+  ],
+  [
+   20516,
+   4316
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS-ES",
+   "sample_rate": 48000,
+   "channels": 9,
+   "channel_mode": "3/2",
+   "channel_layout": [
+    "front center",
+    "front left",
+    "front right",
+    "side left",
+    "side right",
+    "back center",
+    "back left",
+    "back right",
+    "LFE"
+   ],
+   "samples": 6144,
+   "is_vbr": true
+  }
+ ],
+ "fields": {},
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": false,
+  "decode": false,
+  "libdca": false,
+  "skip": {
+   "ffprobe": "ffmpeg and libdca treat a damaged XXCH extension differently.",
+   "decode": "ffmpeg and libdca treat a damaged XXCH extension differently.",
+   "libdca": "ffmpeg and libdca treat a damaged XXCH extension differently."
+  }
+ }
+}

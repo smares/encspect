@@ -1,0 +1,66 @@
+{
+ "description": "xxch_71_24_48_2046.dtshd of the dcadec project's test samples, released in public domain (github.com/foo86/dcadec-samples, commit 8665d5718888f2b9192516f86014cc3642ed653a), with the XXCH of its extension substream moved into the core frame, and the substream and the file's chunks left out.",
+ "derived": {
+  "from": "external-dcadec-xxch-71-24-48-2046.dtshd",
+  "tool": "import_dcadec_dts_fixtures.py"
+ },
+ "length": 16200,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   2700
+  ],
+  [
+   2700,
+   2700
+  ],
+  [
+   5400,
+   2700
+  ],
+  [
+   8100,
+   2700
+  ],
+  [
+   10800,
+   2700
+  ],
+  [
+   13500,
+   2700
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS-ES",
+   "sample_rate": 48000,
+   "channels": 8,
+   "channel_mode": "3/2",
+   "channel_layout": [
+    "front center",
+    "front left",
+    "front right",
+    "side left",
+    "side right",
+    "back left",
+    "back right",
+    "LFE"
+   ],
+   "samples": 3072,
+   "is_vbr": false
+  }
+ ],
+ "fields": {},
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": true,
+  "libdca": false,
+  "skip": {
+   "libdca": "libdca 0.0.7 reads the core alone"
+  }
+ }
+}

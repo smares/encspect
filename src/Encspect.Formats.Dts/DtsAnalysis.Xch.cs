@@ -68,7 +68,14 @@ internal sealed partial class DtsAnalysis
             stream.XbrNotAdded++;
         }
 
-        if (facts.XxchUnsupported is { } reason)
+        // A session that adds XXCH's channels takes no frame whose XXCH it cannot add: the core's channels hold their downmix, so the frame is a gap.
+        string? reason = facts.XxchUnsupported;
+        if (reason is null && stream.Feed is { HasCenterSurround: false, Extension.Count: > 0 } added && facts.XxchPlan is { } other && !other.Positions.SequenceEqual(added.Extension))
+        {
+            reason = "other speaker positions than the stream's first XXCH";
+        }
+
+        if (reason is not null)
         {
             stream.XxchNotDecoded++;
             stream.XxchUnsupported ??= reason;

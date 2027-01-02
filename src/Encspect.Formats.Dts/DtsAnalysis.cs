@@ -446,6 +446,10 @@ internal sealed partial class DtsAnalysis
                 from += $" ({previous.Form.Describe()})";
                 to += $" ({key.Form.Describe()})";
             }
+            else if (previous.Substreams == 0 && previous.Extension != CoreExtension.None)
+            {
+                to += $" (its {previous.Extension.ToString().ToUpperInvariant()} can be read from here on)";
+            }
             else
             {
                 to += " (the figures of its extension substream's assets differ)";

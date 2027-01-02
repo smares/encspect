@@ -376,9 +376,12 @@ for form in ("14be", "14le"):
     MEDIAINFO_READS_OTHERWISE[f"{form}-xxch"].update(MEDIAINFO_READS_OTHERWISE["xxch"])
     MEDIAINFO_READS_OTHERWISE[f"{form}-xxch-header-overrun"]["commercial name"] = FOURTEEN_BIT_EXTENSION
 MEDIAINFO_READS_OTHERWISE["16le-xxch"] = MEDIAINFO_READS_OTHERWISE["xxch"]
-for fixture_name in ("xxch-coded", "xxch-sum-difference", "xxch-two-sets", "xxch-joint", "xxch-unreadable"):
+for fixture_name in ("xxch-coded", "xxch-sum-difference", "xxch-two-sets", "xxch-joint", "xxch-unreadable", "xxch-not-embedded", "xxch-bad-fields", "xxch-nine-channels",
+                     "xxch-reserved-mask", "xxch-core-mask", "xxch-repeated-position", "xxch-first-unreadable", "xxch-sets-change", "xxch-mask-change", "xxch-side-core",
+                     "derived-dcadec-xxch-71-24-48-2046-core"):
     MEDIAINFO_READS_OTHERWISE[fixture_name] = MEDIAINFO_READS_OTHERWISE["xxch"]
 MEDIAINFO_READS_OTHERWISE["xxch-bad-crc"] = MEDIAINFO_READS_OTHERWISE["xxch"]
+MEDIAINFO_READS_OTHERWISE["xxch-xbr"] = {"bitrate": "MediaInfo gives a bit rate of 0 where the core's rate is open and an extension substream follows (" + MEASURED + ")"}
 for fixture_name in ("51-16-192-768-0", "51-16-192-768-1", "51-24-48-none", "71-24-48-768-1", "71-24-96-768"):
     MEDIAINFO_READS_OTHERWISE[f"external-dcadec-xll-{fixture_name}"] = {"format": "MediaInfo 26.01 gives no audio stream for the file (" + MEASURED + ")"}
 for fixture_name in ("xxch-header-overrun", "16le-xxch-header-overrun"):

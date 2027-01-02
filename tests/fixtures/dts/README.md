@@ -6,8 +6,8 @@ DTS and DTS-HD files.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_dts_fixtures.py`, `dts_lossless_fixtures.py`, `dts_xll_fixtures.py`, `dts_xll_encoder.py`, `make_external_dts_fixtures.py`, `import_dcadec_dts_fixtures.py`.
 
-- Fixtures: 296.
-- With a manifest: 296, of which without a description: 0.
+- Fixtures: 307.
+- With a manifest: 307, of which without a description: 0.
 - Without a manifest: 0.
 
 Subfolders: [`dcadec`](dcadec/README.md), [`xll-coded`](xll-coded/README.md).
@@ -38,7 +38,7 @@ Back to the [index of the folders](../README.md).
   - Encoded by ffmpeg's dca encoder from 2 channels at 44100 Hz and 256kbit/s.
   - Alongside: [manifest](external-ffmpeg-stereo-44k-256k.expected.json), [report](external-ffmpeg-stereo-44k-256k.report.json), [decode golden](external-ffmpeg-stereo-44k-256k.decode.json).
 
-## Origin not recorded (289)
+## Origin not recorded (300)
 
 - [`14be-extension-missing.dts`](14be-extension-missing.dts): DTS; origin not recorded.
   - Four stereo core frames whose header says an XCh extension follows, with no sync word where its size would put it, written in 14-bit words, big endian.
@@ -862,9 +862,18 @@ Back to the [index of the folders](../README.md).
 - [`xxch-bad-crc.dts`](xxch-bad-crc.dts): DTS; origin not recorded.
   - Three 3/2 core frames with an LFE channel and an XXCH extension whose frame header CRC-16 fails in the second.
   - Alongside: [manifest](xxch-bad-crc.expected.json), [report](xxch-bad-crc.report.json).
+- [`xxch-bad-fields.dts`](xxch-bad-fields.dts): DTS; origin not recorded.
+  - Eight core frames with XXCH, of which the second to sixth cannot be used: a scale code of 10 and one of 62, a coefficient code of 62, a downmix into a position nothing feeds and a channel set header that fails its CRC-16.
+  - Alongside: [manifest](xxch-bad-fields.expected.json), [report](xxch-bad-fields.report.json), [decode golden](xxch-bad-fields.decode.json).
 - [`xxch-coded.dts`](xxch-coded.dts): DTS; origin not recorded.
   - Six 3/2 core frames with an LFE channel and XXCH that adds a pair of rear channels, mixed into the core's surround pair, its center and its LFE channel with a scale of the set.
   - Alongside: [manifest](xxch-coded.expected.json), [report](xxch-coded.report.json), [decode golden](xxch-coded.decode.json).
+- [`xxch-core-mask.dts`](xxch-core-mask.dts): DTS; origin not recorded.
+  - Core frames with a core speaker mask that names a back center the core has not: the core is decoded as without XXCH.
+  - Alongside: [manifest](xxch-core-mask.expected.json), [report](xxch-core-mask.report.json), [decode golden](xxch-core-mask.decode.json).
+- [`xxch-first-unreadable.dts`](xxch-first-unreadable.dts): DTS; origin not recorded.
+  - Core frames with XXCH whose subframes cannot be read in any frame: the core is decoded, its channels still holding the downmix.
+  - Alongside: [manifest](xxch-first-unreadable.expected.json), [report](xxch-first-unreadable.report.json), [decode golden](xxch-first-unreadable.decode.json).
 - [`xxch-header-overrun.dts`](xxch-header-overrun.dts): DTS; origin not recorded.
   - Two 3/2 core frames with an XXCH extension of 12 bytes, whose header CRC-16 holds and whose fields need more bits than it has.
   - Alongside: [manifest](xxch-header-overrun.expected.json), [report](xxch-header-overrun.report.json).
@@ -874,6 +883,27 @@ Back to the [index of the folders](../README.md).
 - [`xxch-mask-bits-5.dts`](xxch-mask-bits-5.dts): DTS; origin not recorded.
   - Four stereo core frames with an XXCH extension whose speaker mask has 5 bits, fewer than the 6 that Table 6-23 subtracts.
   - Alongside: [manifest](xxch-mask-bits-5.expected.json), [report](xxch-mask-bits-5.report.json).
+- [`xxch-mask-change.dts`](xxch-mask-change.dts): DTS; origin not recorded.
+  - Core frames with XXCH whose last two frames add other speakers than the first, which are gaps.
+  - Alongside: [manifest](xxch-mask-change.expected.json), [report](xxch-mask-change.report.json), [decode golden](xxch-mask-change.decode.json).
+- [`xxch-nine-channels.dts`](xxch-nine-channels.dts): DTS; origin not recorded.
+  - Core frames with three channels to a 5.1 core, nine in all, which is more than is decoded.
+  - Alongside: [manifest](xxch-nine-channels.expected.json), [report](xxch-nine-channels.report.json), [decode golden](xxch-nine-channels.decode.json).
+- [`xxch-not-embedded.dts`](xxch-not-embedded.dts): DTS; origin not recorded.
+  - Six core frames with XXCH that states a downmix and that the core's channels do not hold it: nothing is taken out of them.
+  - Alongside: [manifest](xxch-not-embedded.expected.json), [report](xxch-not-embedded.report.json), [decode golden](xxch-not-embedded.decode.json).
+- [`xxch-repeated-position.dts`](xxch-repeated-position.dts): DTS; origin not recorded.
+  - Core frames with a channel set that adds the side pair the core mask already names: the core is decoded as without XXCH.
+  - Alongside: [manifest](xxch-repeated-position.expected.json), [report](xxch-repeated-position.report.json), [decode golden](xxch-repeated-position.decode.json).
+- [`xxch-reserved-mask.dts`](xxch-reserved-mask.dts): DTS; origin not recorded.
+  - Core frames with a speaker mask of bit 7 and the reserved bit 31: the core is decoded as without XXCH.
+  - Alongside: [manifest](xxch-reserved-mask.expected.json), [report](xxch-reserved-mask.report.json), [decode golden](xxch-reserved-mask.decode.json).
+- [`xxch-sets-change.dts`](xxch-sets-change.dts): DTS; origin not recorded.
+  - Core frames with XXCH that has two channel sets in the third and sixth frames, which are gaps.
+  - Alongside: [manifest](xxch-sets-change.expected.json), [report](xxch-sets-change.report.json), [decode golden](xxch-sets-change.decode.json).
+- [`xxch-side-core.dts`](xxch-side-core.dts): DTS; origin not recorded.
+  - Six core frames with XXCH whose core mask names side channels where the core has its surround pair: the downmix into them is taken out of that pair.
+  - Alongside: [manifest](xxch-side-core.expected.json), [report](xxch-side-core.report.json), [decode golden](xxch-side-core.decode.json).
 - [`xxch-sum-difference.dts`](xxch-sum-difference.dts): DTS; origin not recorded.
   - Six core frames with XXCH whose core codes the front and surround pairs as sum and difference, which is undone before XXCH's downmix is taken out.
   - Alongside: [manifest](xxch-sum-difference.expected.json), [report](xxch-sum-difference.report.json), [decode golden](xxch-sum-difference.decode.json).
@@ -883,6 +913,9 @@ Back to the [index of the folders](../README.md).
 - [`xxch-unreadable.dts`](xxch-unreadable.dts): DTS; origin not recorded.
   - Eight core frames with XXCH, the fourth with a subframe of XXCH that does not end with the word 0xFFFF: its audio is a gap, since its core holds the downmix of the added channels.
   - Alongside: [manifest](xxch-unreadable.expected.json), [report](xxch-unreadable.report.json).
+- [`xxch-xbr.dts`](xxch-xbr.dts): DTS; origin not recorded.
+  - Six core frames with XXCH, each followed by an extension substream with XBR that adds tones to the core's channels and to XXCH's pair.
+  - Alongside: [manifest](xxch-xbr.expected.json), [report](xxch-xbr.report.json), [decode golden](xxch-xbr.decode.json).
 - [`zero-bytes-after-every-frame.dts`](zero-bytes-after-every-frame.dts): DTS; origin not recorded.
   - Eight stereo core frames, each but the last followed by one zero byte. Up to two zero bytes between frames do not break the chain: the frames are one stream and the zero bytes are reported, not lost sync (decided by the lead, 2026-12-15).
   - Alongside: [manifest](zero-bytes-after-every-frame.expected.json), [report](zero-bytes-after-every-frame.report.json).

@@ -481,6 +481,8 @@ def xxch_coded(sets, core_mask=0x3F, mask_bits=16, core_subs=(), ssc=None, p=Non
         raw[0] = (raw[0] & 0x01) | ((len(raw) - 1) << 1)
         if crc_chset:
             raw[-2:] = crc16(bytes(raw[:-2])).to_bytes(2, "big")
+            if spec.get("bad_crc"):
+                raw[-1] ^= 0xFF
         subs, vqsub = [s + 2 for s in h["subs"]], [v + 1 for v in h["vqsub"]]
         data = Bits()
         flags = dict(p, dynf=0, lff=0)

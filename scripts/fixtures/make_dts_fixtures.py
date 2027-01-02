@@ -986,7 +986,7 @@ def xxch_set(frame, mask, count, downmix=None, joinx=None, seed=0):
                 coded=dict(seed=seed + 20 + frame, adpcm=True, scale_range=(10, 55)))
 
 
-def xxch_coded_frames(sets_of, count=6, damaged=(), **extra):
+def xxch_coded_frames(sets_of, count=6, damaged=(), core_mask=0x3F, mask_bits=16, **extra):
     """Frames of a 3/2 + LFE core with XXCH whose channel sets are sets_of(frame); in the frames in damaged, the first set's subframes end with the word 0xFFFE."""
     selects = [XXCH_SELECTS[i % 2] for i in range(5)]
     parts = []
@@ -995,7 +995,7 @@ def xxch_coded_frames(sets_of, count=6, damaged=(), **extra):
         sets = sets_of(i)
         if i in damaged:
             sets[0]["coded"]["dsync"] = 0xFFFE
-        extension = m.xxch_coded(sets, core_mask=0x3F, core_subs=[30] * 5, ssc=[2, 2], p=p)
+        extension = m.xxch_coded(sets, core_mask=core_mask, mask_bits=mask_bits, core_subs=[30] * 5, ssc=[2, 2], p=p)
         parts.append(m.core_frame(coded=True, seed=1 + i, amode=9, nch=5, rate=29, lff=2, filts=0, ext_id=6, ext=1, extensions=[extension], cpf=0, subs=[28] * 5, vqsub=[26] * 5,
                                   bhuff=[1, 2, 5, 6, 0], shuff=[0, 2, 3, 4, 1], thuff=[0, 1, 2, 3, 0], sel=selects, ssc=[2, 2], nblks=31, adpcm=True, scale_range=(5, 30), **extra))
     return parts
@@ -1029,6 +1029,68 @@ def build_xxch():
     parts = xxch_coded_frames(surrounds, count=8, damaged={3})
     fixture("xxch-unreadable", ".dts", "Eight core frames with XXCH, the fourth with a subframe of XXCH that does not end with the word 0xFFFF: its audio is a gap, since its core holds the downmix of the added channels.",
             b"".join(parts), rows(parts), [stream("DTS-ES", 48000, layout, "3/2", 8 * 1024, vbr=True)], [("dts.subframe-sync", "XXCH subframe 1")], crosscheck=alone)
+
+    kept = lambda i: [dict(xxch_set(i, 0x180, 2), downmix=dict(embedded=0, scale=55, coefficients=[{3: PLUS_55}, {4: PLUS_55}]))]
+    parts = xxch_coded_frames(kept)
+    fixture("xxch-not-embedded", ".dts", "Six core frames with XXCH that states a downmix and that the core's channels do not hold it: nothing is taken out of them.",
+            b"".join(parts), rows(parts), [stream("DTS-ES", 48000, layout, "3/2", 6 * 1024, vbr=True)], [], crosscheck=ffmpeg_decodes)
+
+    sides = lambda i: [xxch_set(i, 0x180, 2, (55, [{9: PLUS_55}, {10: PLUS_55}]))]
+    parts = xxch_coded_frames(sides, core_mask=0x627)
+    fixture("xxch-side-core", ".dts", "Six core frames with XXCH whose core mask names side channels where the core has its surround pair: the downmix into them is taken out of that pair.",
+            b"".join(parts), rows(parts), [stream("DTS-ES", 48000, layout, "3/2", 6 * 1024, vbr=True)], [], crosscheck=ffmpeg_decodes)
+
+    def bad(i):
+        scale, second = {1: (10, {4: PLUS_55}), 2: (62, {4: PLUS_55}), 3: (55, {4: 64 + 62}), 4: (55, {12: PLUS_55})}.get(i, (55, {4: PLUS_55}))
+        return [dict(xxch_set(i, 0x180, 2, (scale, [{3: PLUS_55}, second])), bad_crc=i == 5)]
+
+    parts = xxch_coded_frames(bad, count=8)
+    fixture("xxch-bad-fields", ".dts", "Eight core frames with XXCH, of which the second to sixth cannot be used: a scale code of 10 and one of 62, a coefficient code of 62, a downmix into a position nothing feeds and a channel set header that fails its CRC-16.",
+            b"".join(parts), rows(parts), [stream("DTS-ES", 48000, layout, "3/2", 8 * 1024, vbr=True)], [("dts.reserved-value", "D.11"), ("dts.crc-mismatch", "channel set 1")], crosscheck=alone)
+
+    refused = [
+        ("xxch-nine-channels", "three channels to a 5.1 core, nine in all, which is more than is decoded", dict(sets_of=lambda i: [xxch_set(i, 0x1C0, 3)]), []),
+        ("xxch-reserved-mask", "a speaker mask of bit 7 and the reserved bit 31: the core is decoded as without XXCH", dict(sets_of=lambda i: [xxch_set(i, 0x80000080, 2)], mask_bits=32),
+         [("dts.reserved-value", "Table 6-22 reserves")]),
+        ("xxch-core-mask", "a core speaker mask that names a back center the core has not: the core is decoded as without XXCH",
+         dict(sets_of=lambda i: [xxch_set(i, 0x180, 2)], core_mask=0x7F), []),
+        ("xxch-repeated-position", "a channel set that adds the side pair the core mask already names: the core is decoded as without XXCH",
+         dict(sets_of=lambda i: [xxch_set(i, 0x600, 2)], core_mask=0x627), []),
+        ("xxch-first-unreadable", "XXCH whose subframes cannot be read in any frame: the core is decoded, its channels still holding the downmix",
+         dict(sets_of=pair, count=8, damaged=set(range(8))), [("dts.subframe-sync", "XXCH subframe 1")]),
+        ("xxch-sets-change", "XXCH that has two channel sets in the third and sixth frames, which are gaps",
+         dict(sets_of=lambda i: two(i) if i in (2, 5) else surrounds(i), count=8), []),
+        ("xxch-mask-change", "XXCH whose last two frames add other speakers than the first, which are gaps",
+         dict(sets_of=lambda i: [xxch_set(i, 0x180 if i < 4 else 0x600, 2)]), []),
+    ]
+    stated = {
+        "xxch-nine-channels": ["front center", "front left", "front right", "side left", "side right", "back center", "back left", "back right", "LFE"],
+        "xxch-reserved-mask": ["front center", "front left", "front right", "side left", "side right", "back left", "LFE"],
+        "xxch-repeated-position": ["front center", "front left", "front right", "back left", "back right", "side left", "side right", "LFE"],
+    }
+    for name, holds, made, findings in refused:
+        parts = xxch_coded_frames(**made)
+        count = len(parts)
+        # The stream states the speakers its XXCH names, whether or not they are decoded; a reserved position is none.
+        speakers = stated.get(name, layout)
+        fixture(name, ".dts", f"Core frames with {holds}.", b"".join(parts), rows(parts), [stream("DTS-ES", 48000, speakers, "3/2", count * 1024, vbr=True)], findings, crosscheck=alone)
+
+    core = xxch_coded_frames(surrounds)
+    parts = []
+    for frame in core:
+        sets = []
+        for base, channels in ((12, 5), (22, 2)):
+            rows_of = []
+            for ch in range(channels):
+                row = dict(abits=[0] * 32, scale0=[0] * 32, scale1=[0] * 32, transient=[0] * 32, samples=[[] for _ in range(32)])
+                subband = base + 2 * ch
+                row["abits"][subband], row["scale0"][subband] = 15, 40
+                row["samples"][subband] = [300, 300, -300, -300] * 4
+                rows_of.append(row)
+            sets.append(xbr_set([32] * channels, [2, 2], [rows_of, rows_of]))
+        parts.append(xbr_unit(frame, sets, channels=8, mask=0x4F, tmode_used=0))
+    fixture("xxch-xbr", ".dts", "Six core frames with XXCH, each followed by an extension substream with XBR that adds tones to the core's channels and to XXCH's pair.",
+            b"".join(parts), rows(parts), [stream("DTS-HD High Resolution Audio", 48000, [*layout[:5], "LFE", "back left", "back right"], "3/2", 6 * 1024, vbr=True)], [], crosscheck=ffmpeg_decodes)
 
 
 def patch_xch(frame, bit, width, value):

@@ -367,6 +367,29 @@ internal sealed partial class UnitSyntax
         return new XxchDownmix(isEmbedded, Math.Clamp(4 * (scale - 1), 40, 240), coefficients);
     }
 
+    // Table 6-22 reserves bits 28 to 31.
+    private const uint ReservedSpeakers = 0xF000_0000;
+
+    // The frame header's core mask has to name the positions of the core's arrangement and LFE channel (6.5.2), with the side channels (bits 9 and 10) where
+    // it puts them in place of the surround pair (bits 3 and 4); a channel set adds none of them. Returns what contradicts that, or null.
+    private string? CoreMaskContradiction(uint coreMask, uint added)
+    {
+        uint core = Layouts.Arrangement(Facts.Core.Amode).Aggregate(0u, (bits, position) => bits | (1u << (int)position));
+        core |= Facts.Core.Lff is 1 or 2 ? 1u << (int)Position.Lfe : 0;
+        uint stated = coreMask;
+        foreach ((Position side, Position surround) in new[] { (Position.LeftSide, Position.LeftSurround), (Position.RightSide, Position.RightSurround) })
+        {
+            if ((stated & (1u << (int)side)) != 0 && (stated & (1u << (int)surround)) == 0)
+            {
+                stated = (stated & ~(1u << (int)side)) | (1u << (int)surround);
+            }
+        }
+
+        return stated != core ? $"a core speaker activity mask, 0x{coreMask:X}, that does not match the core's channels"
+            : (added & (coreMask | core)) != 0 ? "a channel set that names a position of the core's"
+            : null;
+    }
+
     // 6.5.2 Table 6-21, 6.5.3 Table 6-23: the frame header with its CRC, and the first fields of each channel set's header.
     private void ReadXxch(FoundExtension found, int endBit, bool readSync = true)
     {
@@ -440,6 +463,11 @@ internal sealed partial class UnitSyntax
                 isReadable = false;
             }
 
+            if ((layout & ReservedSpeakers) != 0)
+            {
+                Report(Issue.ReservedValue, "Speaker Layout Mask", start, _pos, $"the mask of channel set {i + 1} names bits among 28 to 31, which Table 6-22 reserves");
+            }
+
             XxchDownmix? downmix = ReadXxchDownmix(i + 1, count, maskBits, coreMask | mask, ref isReadable);
             ReadCodingFields(count, (readSync ? Facts.PrimaryChannels : 0) + channels, false, !readSync);
             isJoint |= _joinx.Take(count).Any(v => v > 0);
@@ -480,15 +508,17 @@ internal sealed partial class UnitSyntax
         }
 
         Facts.XxchChannels = channels;
-        Facts.XxchSpeakerMask = mask;
+        Facts.XxchSpeakerMask = mask & ~ReservedSpeakers;
         // The decoder adds XXCH's channels to a core of up to 5.1, and outputs up to 8 channels in all. Several channel sets and joint intensity coding within XXCH are not decoded: no
         // other decoder reads them as the text does, and no real file at hand has them (docs/design/dts-extension-decoders.md).
         if (readSync && isReadable && !_isBuilding && Facts.Audio is { } audio)
         {
-            Facts.XxchUnsupported = sets > 1 ? $"its XXCH has {Counts.Number(sets)} channel sets"
-                : isJoint ? "its XXCH uses joint intensity coding"
-                : Tables.ArrangementChannels(Facts.Core.Amode) is not (> 0 and <= 5) ? "the core's arrangement is not one XXCH is added to"
-                : audio.Channels + channels + (audio.Lff > 0 ? 1 : 0) > CoreAudioHeader.MaxChannels ? $"it would have more than {CoreAudioHeader.MaxChannels} channels"
+            Facts.XxchUnsupported = (mask & ReservedSpeakers) != 0 ? $"speaker positions that Table 6-22 reserves, mask 0x{mask:X8}"
+                : sets > 1 ? $"{Counts.Number(sets)} channel sets"
+                : isJoint ? "joint intensity coding"
+                : Tables.ArrangementChannels(Facts.Core.Amode) is not (> 0 and <= 5) || Layouts.Arrangement(Facts.Core.Amode).Contains(Position.None) ? "a core arrangement that XXCH is not added to"
+                : CoreMaskContradiction(coreMask, mask) is { } contradiction ? contradiction
+                : audio.Channels + channels + (audio.Lff > 0 ? 1 : 0) > CoreAudioHeader.MaxChannels ? $"more than {CoreAudioHeader.MaxChannels} channels with the core's"
                 : null;
             Facts.XxchPlan = Facts.XxchUnsupported is null ? plan : null;
         }
