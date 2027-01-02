@@ -1,6 +1,6 @@
 # DTS extension decoders: X96, XBR and XXCH
 
-Status: [decided](#decisions-of-the-lead) by the lead, 2027-01-01. Steps 1 (X96 in the core frame) and 2 (XBR) are built.
+Status: [decided](#decisions-of-the-lead) by the lead, 2027-01-01. Steps 1 (X96 in the core frame), 2 (XBR) and 3 (XXCH in the core frame, one channel set) are built.
 
 - **Scope:** decoding of the three remaining extensions of a DTS core: X96 (DTS 96/24), XBR (DTS-HD High Resolution) and XXCH (more than 6.1 channels).
 - **Not in scope:** LBR (a codec of its own, a later design) and DTS:X (no specification).
@@ -132,6 +132,7 @@ In the two real files, of the samples in the upper 32 subbands:
 | Coefficients that are present and not embedded | nothing is undone | hand-made stream |
 
 - **The real file:** scale and coefficient are both code 55 (-3 dB), and the sixth channel is mixed into the left surround channel alone. This is the file's own statement, and FFmpeg follows it.
+- **As built:** one channel set is decoded. Several sets and joint intensity coding within XXCH are not: FFmpeg refuses the first and reads the second otherwise than the text, so neither has a second decoder (`dts.xxch-not-decoded`). The dcadec-samples set has XXCH in the substream only, which is step 4.
 - **Still open**, with no real file: several sets (the text implies undoing them from the last to the first), joint intensity across sets, LFE2, and core masks that replace the surround pair with side channels. Hand-made streams against FFmpeg settle them in the pull request. What FFmpeg refuses there stays undecoded, with a finding.
 
 ### What is added
@@ -201,7 +202,7 @@ Each row joins the survey of [coding-graphs.md](coding-graphs.md#dts-and-dts-hd)
 | "Noise-Substituted Subbands" | X96 subbands with bit allocation 0 and a scale factor above 0, the share per frame | 1 |
 | "Stereo Coding" of the extension | JOINX96, and JOINX of XXCH's sets | 1, 3 |
 | "Subframes with Block Switching" | transient modes of XXCH's channels (X96 has none, XBR uses the core's) | 3 |
-| Bytes by component | core, X96, XBR and XXCH bytes per frame | 3, once every component is read |
+| Bytes by component | core, XCh, X96, XBR and XXCH bytes per frame, one series each ("Core Data Size", ...) | 3, built |
 
 ## Work and memory
 
