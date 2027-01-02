@@ -4321,6 +4321,38 @@
             "values": [
               6844
             ]
+          },
+          {
+            "name": "Stated Short-Term Loudness",
+            "unit": "LUFS",
+            "axis": "frameOffset",
+            "quantity": "Stated Short-Term Loudness",
+            "x": [
+              0,
+              600,
+              1200
+            ],
+            "values": [
+              -100,
+              -100,
+              -100
+            ]
+          },
+          {
+            "name": "Stated True Peak",
+            "unit": "dBTP",
+            "axis": "frameOffset",
+            "quantity": "Stated True Peak",
+            "x": [
+              0,
+              600,
+              1200
+            ],
+            "values": [
+              13,
+              13,
+              13
+            ]
           }
         ],
         "categorySeries": [
