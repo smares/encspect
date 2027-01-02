@@ -195,15 +195,35 @@ public class DtsLosslessDecoderTests
         Assert.Equal(whole.Hash(), sink.Hash());
     }
 
-    // A core scaled past 24 bits is counted: its samples may differ from the original there.
-    [Fact]
-    public void ACoreBeyondItsRangeIsReported()
+    public static TheoryData<string, int> DcadecSamples
     {
-        (Report report, _) = Decode("dts/xll-coded/core-overflow.dts");
+        get
+        {
+            var samples = new TheoryData<string, int>();
+            foreach (string path in Directory.EnumerateFiles(Path.Combine(Fixtures.FixtureDirectory, "dts", "dcadec"), "*.expected.json").Order(StringComparer.Ordinal))
+            {
+                using JsonDocument manifest = JsonDocument.Parse(File.ReadAllText(path));
+                if (manifest.RootElement.GetProperty("crosscheck").TryGetProperty("source_skip", out JsonElement skip))
+                {
+                    samples.Add("dts/dcadec/" + Path.GetFileName(path).Replace(".expected.json", ".dtshd", StringComparison.Ordinal), skip.GetInt32());
+                }
+            }
 
-        Finding finding = Assert.Single(report.Findings, f => f.Code == "dts.lossless-core-overflow");
-        Assert.Equal(Severity.Info, finding.Severity);
-        Assert.StartsWith("In 5 frames the core passes the range", finding.Message);
+            return samples;
+        }
+    }
+
+    // The files of the dcadec project's test suite come with the signals they were encoded from, which every channel must give back bit for bit after the encoder's delay
+    // (import_dcadec_dts_fixtures.py).
+    [Theory]
+    [MemberData(nameof(DcadecSamples))]
+    public void ADcadecSampleDecodesToItsSourceSignals(string name, int skip)
+    {
+        (Report report, WaveOrderSink sink) = Decode(name, from: skip);
+        using JsonDocument manifest = JsonDocument.Parse(File.ReadAllText(Path.Combine(Fixtures.FixtureDirectory, Path.ChangeExtension(name, ".expected.json"))));
+
+        Assert.Equal(manifest.RootElement.GetProperty("crosscheck").GetProperty("source_pcm_md5").GetString(), sink.Hash());
+        Assert.False(Assert.Single(report.Streams).Verification!.IsLossy);
     }
 
     // A core with X96 is not one the lossless decoder can work over: the stream is decoded as the lossy stream it contains, X96 included (docs/design/dts-extension-decoders.md,
