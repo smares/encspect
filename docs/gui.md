@@ -152,7 +152,9 @@ What is written:
 - for a column the command line's CSV has too, the same header and text ([cli.md](cli.md)). So Bitrate is "Average Bitrate (kbps)", Encoder is followed by its confidence, Findings is three counts, and Protection is "IsProtected" with the schemes and DRM systems;
 - as UTF-8 that starts with a byte order mark, which Excel on Windows needs for other than ASCII text (the command line writes one only with `--csv-bom`), with the command line's guard against spreadsheet formulas.
 
-A file not analyzed yet has its path, name and folder only. The status bar says how many files were written, and how many of them were not analyzed yet.
+A file not analyzed yet has its path, name and folder only.
+
+A figure that covers only part of the audio is not marked in the export, which has the number without the list's "*", and IsVerified is empty for "No checksum", "Unknown" and "Not decoded" alike. The status bar says how many files were written, and how many of them were not analyzed yet.
 
 ## Summary cache
 
