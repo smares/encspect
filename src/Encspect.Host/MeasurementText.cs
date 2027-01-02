@@ -519,9 +519,15 @@ public static class MeasurementText
             ? Counts.Of(m.Channels, "channel", "channels")
             : $"{Counts.Of(m.Channels, "channel", "channels")} ({m.ChannelsMeasured} measured)";
         string text = $"{duration}{(isLossy || m.IsOfLossyAudio ? " (lossy stream)" : string.Empty)} of {channels}{(m.Conversion is { } conversion ? "; " + ConversionText(conversion) : string.Empty)}";
+        // A stream of which nothing was measured has no gaps to count, but its lost samples are stated all the same.
+        string lost = $"{Counts.Of(m.LostSamples, "sample", "samples")}{StreamInfo.AmountSuffix(m.LostSamples, Positions(m), m.SampleRate)}";
         if (m.Gaps > 0 && (m.LostSamples > 0 || m.WithheldSamples == 0))
         {
-            text += $"; {Counts.Of(m.Gaps, "gap", "gaps")} skipped {Counts.Of(m.LostSamples, "sample", "samples")}{StreamInfo.AmountSuffix(m.LostSamples, Positions(m), m.SampleRate)}";
+            text += $"; {Counts.Of(m.Gaps, "gap", "gaps")} skipped {lost}";
+        }
+        else if (m.Gaps == 0 && m.LostSamples > 0)
+        {
+            text += $"; {lost} lost";
         }
 
         if (m.WithheldSamples > 0)

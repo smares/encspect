@@ -69,6 +69,20 @@ public class Mp3HdCutTests
         Assert.Equal("8,353 (0.1 s, 69.6 %)", lost.Value.ToString());
     }
 
+    // All that was decoded before the cut is withheld, so the measurement holds no gap; the samples past the last MP3 frame are lost all the same.
+    [Fact]
+    public void The_measured_line_of_a_cut_stream_states_its_lost_samples()
+    {
+        byte[] file = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "mpeg-audio/mp3hd", "external-mp3hd-chord-st48-vbr2.mp3"));
+        Report report = Analyzer.CreateDefault().Analyze("cut.mp3", new MemoryStream(file[..(file.Length * 9 / 10)]), new AnalysisOptions { Decoding = new DecodeOptions { Measure = new MeasureOptions() } });
+
+        StreamInfo info = Assert.Single(report.Streams);
+        StreamMeasurements measured = info.Measurements!;
+        Assert.Equal(0, measured.Gaps);
+        Assert.Equal(info.LostSamples, measured.LostSamples);
+        Assert.Contains("; 8,353 samples (0.1 s, 69.6 %) lost; ", MeasurementText.Lines(measured, isLossy: false)[0].Text);
+    }
+
     [Fact]
     public void The_start_offset_is_taken_off_the_count()
     {
