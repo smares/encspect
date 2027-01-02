@@ -1,5 +1,5 @@
 {
- "description": "A fragmented MP4 whose data reference is an snim entry, with neither a base data offset nor default-base-is-moof: the offsets count from the payload of the imda box of the fragment's sequence number, and the samples are not read.",
+ "description": "A fragmented MP4 whose data reference is an snim entry, with neither a base data offset nor default-base-is-moof: the offsets count from the payload of the imda box of the fragment's sequence number, which follows the moof box, so the samples are read there.",
  "length": 1957,
  "format": "MP4",
  "boxes": [
@@ -244,19 +244,148 @@
    16
   ]
  ],
- "streams": [],
- "units": [],
+ "streams": [
+  {
+   "codec": "AAC LC",
+   "sample_rate": 44100,
+   "channels": 2,
+   "channel_mode": "Stereo",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 30720,
+   "is_vbr": true
+  }
+ ],
+ "units": [
+  [
+   767,
+   6
+  ],
+  [
+   773,
+   45
+  ],
+  [
+   818,
+   42
+  ],
+  [
+   860,
+   39
+  ],
+  [
+   899,
+   36
+  ],
+  [
+   935,
+   33
+  ],
+  [
+   968,
+   30
+  ],
+  [
+   998,
+   27
+  ],
+  [
+   1025,
+   24
+  ],
+  [
+   1049,
+   20
+  ],
+  [
+   1209,
+   17
+  ],
+  [
+   1226,
+   14
+  ],
+  [
+   1240,
+   11
+  ],
+  [
+   1251,
+   8
+  ],
+  [
+   1259,
+   46
+  ],
+  [
+   1305,
+   43
+  ],
+  [
+   1348,
+   40
+  ],
+  [
+   1388,
+   37
+  ],
+  [
+   1425,
+   34
+  ],
+  [
+   1459,
+   31
+  ],
+  [
+   1630,
+   28
+  ],
+  [
+   1658,
+   25
+  ],
+  [
+   1683,
+   21
+  ],
+  [
+   1704,
+   18
+  ],
+  [
+   1722,
+   15
+  ],
+  [
+   1737,
+   12
+  ],
+  [
+   1749,
+   9
+  ],
+  [
+   1758,
+   47
+  ],
+  [
+   1805,
+   44
+  ],
+  [
+   1849,
+   41
+  ]
+ ],
  "fields": {
   "MP4/moof[1]/mfhd": "Movie Fragment Header, sequence 2",
   "MP4/moof/traf/trun": "10 samples",
   "MP4/moov/mvex/trex": "Track Extends, track 1"
  },
- "findings": [
-  [
-   "mp4.samples-elsewhere",
-   "snim entry"
-  ]
- ],
+ "findings": [],
  "crosscheck": {
   "ffprobe": false,
   "mp4box": false,

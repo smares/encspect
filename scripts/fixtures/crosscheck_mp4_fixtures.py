@@ -901,7 +901,7 @@ def check_mediainfo(path, tally, check=None):
         tally.compare("sample rate", track.get("SamplingRate"), str(stream["sampleRate"]))
         # With a chan box, MediaInfo gives the configuration's channels as Channels_Original.
         tally.compare("channels", track.get("Channels", track.get("Channels_Original")), str(stream["channels"]))
-        if stream["channelLayout"]:
+        if stream.get("channelLayout"):
             # The analyzer gives the configuration's layout, and the container's where the configuration names none. MediaInfo 26.01 gives HE-AAC v2
             # the layout "L R" with its two channels (File_Aac_GeneralAudio.cpp, FillInfosHEAACv2), which is the analyzer's.
             reserved = any(f["code"] == "aac.reserved-channel-configuration" for f in report["findings"])

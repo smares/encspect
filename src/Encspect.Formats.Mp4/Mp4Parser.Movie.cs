@@ -19,6 +19,21 @@ public sealed partial class Mp4Parser
             case "tkhd":
                 TrackHeader(state, node, f);
                 return true;
+            case "elng":
+                ExtendedLanguage(node, f);
+                return true;
+            case "kind" when state.ParentType is "udta" or "prsl":
+                TrackKind(node, f);
+                return true;
+            case "labl" when state.ParentType is "udta" or "prsl":
+                Label(node, f);
+                return true;
+            case var _ when state.ParentType == "tref":
+                TrackReferences(state, node, f);
+                return true;
+            case var _ when state.ParentType == "grpl" && f.Remaining >= 12:
+                EntityGroup(state, node, header, f, depth);
+                return true;
             case "mdhd":
                 MediaHeader(state, node, f);
                 return true;
@@ -35,7 +50,7 @@ public sealed partial class Mp4Parser
                 f.Count32(node, "Entries", Explain.DataEntries);
                 if (state.IsInMediaInformation && state.Track is { DataReferences: null } referring)
                 {
-                    referring.DataReferences = DataReferences(state, node, f.Position, f.End);
+                    referring.DataReferences = DataReferences(state, referring, node, f.Position, f.End);
                 }
 
                 ReadChildren(state, node, f.Position, f.End, depth + 1);
@@ -83,9 +98,15 @@ public sealed partial class Mp4Parser
 
                 return true;
             case "imda":
-                f.U32(node, "Identified Media Data ID", Explain.ImdaIdentifier);
+                uint identifier = f.U32(node, "Identified Media Data ID", Explain.ImdaIdentifier);
                 if (depth == 0)
                 {
+                    if (!state.ImdaIdentifiers.Add(identifier))
+                    {
+                        state.Findings.Add(Severity.Warning, "mp4.imda-identifier-repeated", node,
+                            boxes => $"The imda box at 0x{node.Offset:X} has the identifier {identifier} of one before it, where ISO/IEC 14496-12 8.1.4.3 asks for different ones{(boxes > 1 ? $"; {Counts.Number(boxes)} boxes do so" : "")}; the first is read.");
+                    }
+
                     // 8.1.4: an imda box holds media data as an mdat box does, so samples may lie in it.
                     state.Mdats.Add((f.Position, f.End, node));
                 }
@@ -136,6 +157,9 @@ public sealed partial class Mp4Parser
                 return true;
             case "chnl":
                 IsoChannelLayout(state, node, f);
+                return true;
+            case "dmix" when state.CurrentEntry is not null && !state.InSinf:
+                DownmixInstructions(state, node, f);
                 return true;
             case "frma":
                 OriginalFormat(state, node, f);
@@ -192,6 +216,9 @@ public sealed partial class Mp4Parser
                 return true;
             case "sbgp":
                 SampleToGroup(state, node, f);
+                return true;
+            case "csgp":
+                CompactSampleToGroup(state, node, f);
                 return true;
             case "meta":
                 Meta(state, node, header, f, depth);
@@ -457,7 +484,7 @@ public sealed partial class Mp4Parser
 
     // 8.7.2: where each entry of a track's dref box says the media data is, in the entries' order, from 1: this file (flag 1, and any type the analyzer does not
     // know), another file (url or urn without that flag) or an imda box (imdt and snim), whose offsets count from the box's payload.
-    private static List<DataPlace> DataReferences(State state, Node dref, long position, long end)
+    private static List<DataPlace> DataReferences(State state, Track track, Node dref, long position, long end)
     {
         var places = new List<DataPlace>();
         while (position < end && places.Count < ushort.MaxValue && ReadHeader(state.Reader, position, end) is { } header && header.End > position)
@@ -484,6 +511,12 @@ public sealed partial class Mp4Parser
             }
 
             places.Add(place);
+            if (place == DataPlace.ImdaById && header.PayloadStart + 8 <= Math.Min(header.End, end))
+            {
+                var identifier = new BoxFields(state.Reader, header.PayloadStart + 4, Math.Min(header.End, end));
+                track.ImdaReferences[places.Count] = (uint)identifier.Take(4);
+            }
+
             position = header.End;
         }
 

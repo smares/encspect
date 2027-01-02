@@ -1,0 +1,181 @@
+{
+ "description": "Extended HE-AAC whose audio pre-roll group is the default one of every sample, with a csgp box that declares four patterns and holds one: the samples' groups are unknown, so no access unit is compared with them.",
+ "length": 756,
+ "format": "MP4",
+ "boxes": [
+  [
+   "ftyp",
+   0,
+   28
+  ],
+  [
+   "moov",
+   28,
+   661
+  ],
+  [
+   "moov/mvhd",
+   36,
+   108
+  ],
+  [
+   "moov/trak",
+   144,
+   545
+  ],
+  [
+   "moov/trak/tkhd",
+   152,
+   92
+  ],
+  [
+   "moov/trak/mdia",
+   244,
+   445
+  ],
+  [
+   "moov/trak/mdia/mdhd",
+   252,
+   32
+  ],
+  [
+   "moov/trak/mdia/hdlr",
+   284,
+   45
+  ],
+  [
+   "moov/trak/mdia/minf",
+   329,
+   360
+  ],
+  [
+   "moov/trak/mdia/minf/smhd",
+   337,
+   16
+  ],
+  [
+   "moov/trak/mdia/minf/dinf",
+   353,
+   36
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref",
+   361,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref/url ",
+   377,
+   12
+  ],
+  [
+   "moov/trak/mdia/minf/stbl",
+   389,
+   300
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd",
+   397,
+   108
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a",
+   413,
+   92
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a/esds",
+   449,
+   56
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stts",
+   505,
+   24
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsc",
+   529,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsz",
+   557,
+   36
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stco",
+   593,
+   20
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stss",
+   613,
+   24
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/sgpd",
+   637,
+   30
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/csgp",
+   667,
+   22
+  ],
+  [
+   "mdat",
+   689,
+   67
+  ]
+ ],
+ "streams": [
+  {
+   "codec": "Extended HE-AAC (USAC)",
+   "sample_rate": 44100,
+   "channels": 1,
+   "channel_mode": "Mono",
+   "channel_layout": [
+    "front center"
+   ],
+   "samples": 4096,
+   "is_vbr": true
+  }
+ ],
+ "units": [
+  [
+   697,
+   21
+  ],
+  [
+   718,
+   3
+  ],
+  [
+   721,
+   32
+  ],
+  [
+   753,
+   3
+  ]
+ ],
+ "fields": {},
+ "findings": [
+  [
+   "mp4.box-fields-truncated",
+   "csgp"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": false,
+  "mp4box": false,
+  "mp4box_samples": false,
+  "faad": null,
+  "skip": {
+   "ffprobe": "ffmpeg 6.1 does not implement audio object type 42 and lists no stream; MP4Box lists the samples instead.",
+   "faad": "faad2 2.11 does not read USAC configurations (it fails to open the file).",
+   "mp4box": "MP4Box (GPAC 2.2.1) does not read a file with a box cut short."
+  }
+ }
+}

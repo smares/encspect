@@ -1,7 +1,7 @@
 ---
 id: mp4-sample-tables
 title: MP4 sample tables
-related: iso-base-media-format, fragmented-mp4, audio-specific-config, edit-lists-and-priming
+related: mp4-sample-groups, iso-base-media-format, fragmented-mp4, audio-specific-config, edit-lists-and-priming
 references: ISO/IEC 14496-12 8.5.1, 8.5.2, 8.6.1.2, 8.6.2, 8.7.2, 8.7.3, 8.7.4, 8.7.5
 ---
 
@@ -18,6 +18,6 @@ references: ISO/IEC 14496-12 8.5.1, 8.5.2, 8.6.1.2, 8.6.2, 8.7.2, 8.7.3, 8.7.4, 
 
 To find a sample, a reader looks up its chunk through `stsc`, takes the chunk's offset from `stco`, and adds the sizes of the samples before it in that chunk from `stsz`. Its time is the sum of the durations before it in `stts`.
 
-**Where the offsets count.** The track's data reference box (`dref`) says where its media data is, almost always the same file. It may name another file, or an `imda` box of this one whose payload the offsets then count from; the analyzer does not read such samples, except in movie fragments whose offsets count from the `moof` box or on from data in this file.
+**Where the offsets count.** The track's data reference box (`dref`) says where its media data is, almost always the same file. It may name another file, whose samples the analyzer does not read, or an identified media data box (`imda`) of this one, whose payload the offsets then count from; those samples are read.
 
 **What you see.** Each table with its first 1000 entries and a More Entries node for the rest, which are still read. The analyzer locates every sample this way and hands them to the codec's parser, whose nodes show each access unit; samples of a description that codes differently from the one the track is read by are left out, with a finding. Findings report tables that disagree on the number of samples or place samples outside the file.
