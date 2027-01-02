@@ -2925,7 +2925,28 @@
      "statusSource": "rule"
     }
    ],
-   "units": [],
+   "units": [
+    {
+     "index": 0,
+     "offset": 36,
+     "length": 95,
+     "ranges": [
+      [
+       36,
+       95
+      ]
+     ],
+     "decoder": "decoded",
+     "samples": 1024,
+     "finding": "aac.noise-substitution-in-one-channel",
+     "findings": [
+      "aac.noise-substitution-in-one-channel"
+     ],
+     "verdict": "finding, decoder decodes",
+     "status": "noted",
+     "statusSource": "rule"
+    }
+   ],
    "unitList": {
     "kind": "mp4",
     "codec": "aac",
@@ -3063,7 +3084,28 @@
     }
    ],
    "differences": [],
-   "units": [],
+   "units": [
+    {
+     "index": 0,
+     "offset": 0,
+     "length": 102,
+     "ranges": [
+      [
+       0,
+       102
+      ]
+     ],
+     "decoder": "decoded",
+     "samples": 1024,
+     "finding": "aac.noise-substitution-in-one-channel",
+     "findings": [
+      "aac.noise-substitution-in-one-channel"
+     ],
+     "verdict": "finding, decoder decodes",
+     "status": "noted",
+     "statusSource": "rule"
+    }
+   ],
    "unitList": {
     "kind": "adts",
     "codec": "aac",
@@ -3257,6 +3299,7 @@
      "samples": 1024,
      "finding": "aac.lfe-restrictions",
      "findings": [
+      "aac.noise-substitution-in-one-channel",
       "aac.lfe-restrictions",
       "aac.sbr-without-channel-element"
      ],
