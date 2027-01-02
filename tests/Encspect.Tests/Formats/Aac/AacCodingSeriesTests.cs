@@ -153,6 +153,28 @@ public class AacCodingSeriesTests
     }
 
     // The coded lags of this fixture are 100, 100 (repeated), 488, 488 (repeated) and 876 (scripts/fixtures/aac_block_fixtures.py).
+    // The fixture's coupling channel elements take turns: differences without the sign (scale 2^(1/4), highest gain element -1: -1.51 dB), a common gain element
+    // of 7 at scale 2^(1/2), differences with the sign at scale 2, and a common gain element of -9 at scale 2^(1/8) (aac_block_fixtures.py).
+    [Fact]
+    public void The_coupling_series_are_the_switching_and_the_highest_gain_of_each_unit()
+    {
+        StreamInfo stream = Assert.Single(Fixtures.AnalyzeMpeg("aac/adts/coupling-gain-elements-pce.aac").Streams);
+
+        CategorySeries switching = Series(stream, "Coupling Switching")!;
+        Assert.Equal([0L, 4, 4], switching.Counts);
+        Assert.Equal([-1.51, -21.07, 18.06, 6.77, -1.51, -21.07, 18.06, 6.77], stream.Series.Single(s => s.Name == "Coupling Gain").Values.ToArray());
+    }
+
+    // Both channels' noise bands are 4 to 9 and 14 to 21 in the long blocks, with the energies 64 + sfb % 3 (mean 65), and 3 to 7 and 11 to 13 in the short ones of
+    // block 2 (mean 64.875): 10 log10(2^(mean / 2) / (2 L^2 32768^2)) with L = 1024 and 128.
+    [Fact]
+    public void The_noise_level_is_the_mean_of_the_noise_bands_at_the_decoders_scale()
+    {
+        StreamInfo stream = Assert.Single(Fixtures.AnalyzeMpeg("aac/adts/loud-noise-pair.aac").Streams);
+
+        Assert.Equal([-56.0, -38, -56, -56], stream.Series.Single(s => s.Name == "Noise Level").Values.ToArray());
+    }
+
     [Fact]
     public void The_pitch_of_low_delay_is_the_coded_lag_and_a_frame_length()
     {

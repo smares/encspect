@@ -113,6 +113,35 @@ public class VoiceFixtureTests
         }
     }
 
+    // One value per frame; a silence frame's is its silence gain in dB, and the statistics hold the extremes.
+    [Theory]
+    [InlineData("asf/voice-8k-residual.asf")]
+    [InlineData("asf/voice-16k-independent.asf")]
+    [InlineData("asf/voice-11k-two-blocks.asf")]
+    public void TheExcitationGainSeriesHasAValuePerFrame(string name)
+    {
+        JsonElement[] frames = [.. Fixtures.LoadMpegManifest(name).GetProperty("voice").GetProperty("superframes").EnumerateArray().SelectMany(s => s.GetProperty("frames").EnumerateArray())];
+        StreamInfo stream = Assert.Single(Fixtures.AnalyzeMpeg(name).Streams);
+
+        double[] gains = stream.Series.Single(s => s.Name == "Excitation Gain").Values.ToArray();
+
+        Assert.Equal(frames.Length, gains.Length);
+        int silent = 0;
+        for (int i = 0; i < frames.Length; i++)
+        {
+            if (frames[i].TryGetProperty("parameter", out JsonElement index))
+            {
+                Assert.Equal(20 * Math.Log10(VoiceTables.GainSilence[index.GetInt32()]), gains[i], 0.01);
+                silent++;
+            }
+        }
+
+        Assert.True(silent > 0);
+        Node statistic = Child(Child(stream.Nodes[0], "Statistics"), "Excitation Gain");
+        Assert.Equal(gains.Min(), Child(statistic, "Lowest").Value!.AsDouble());
+        Assert.Equal(gains.Max(), Child(statistic, "Highest").Value!.AsDouble());
+    }
+
     // The fixtures cover every frame type, the silence and hardcoded types among them.
     [Fact]
     public void EveryFrameTypeIsWritten()

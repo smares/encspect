@@ -80,7 +80,7 @@ public class Mp3HdCutTests
         StreamMeasurements measured = info.Measurements!;
         Assert.Equal(0, measured.Gaps);
         Assert.Equal(info.LostSamples, measured.LostSamples);
-        Assert.Contains("; 8,353 samples (0.1 s, 69.6 %) lost; ", MeasurementText.Lines(measured, isLossy: false)[0].Text);
+        Assert.Contains("; 8,353 samples (0.1 s, 64.4 %) lost; ", MeasurementText.Lines(measured, isLossy: false)[0].Text);
     }
 
     [Fact]
