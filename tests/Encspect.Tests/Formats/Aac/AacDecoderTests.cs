@@ -229,7 +229,6 @@ public class AacDecoderTests
     [Fact]
     public void A_USAC_linear_prediction_unit_after_a_TNS_filter_on_crafted_values_stays_finite()
     {
-        const int MediaData = 797;
         const int Replaced = 442;
         byte[] patch = Convert.FromBase64String(
             "ZR6jYizAQAgYAVyAAAoABAAS4AjalgQEwRq+/No/////f/SygGqlqkpzAFFSAS2t47u7u7u7u7uAAQjA1Rqi/rGQGVLWafZPERAQdMZ7AGTLvYrwfvJERG0GscsF7akOCC6SSBsfe2HBYcRe2xer5OMKjH86GL83MzrsuvWvHUe6TfogBOhm" +
@@ -237,11 +236,12 @@ public class AacDecoderTests
             "LmpKIiRGoZ61qmOB/xG217crQACGiHR+rV/zKDNaFDmJRERoYsNEoqzx9ksEdY/8UNDkEKUXm7upxuslPU2aVEhSRXVMcXuJrw7EhZdSV7KTwMwD/+AAf/gB//AAB//wAB//wAB//4AwP/+AAP/+AAP/8AA//wAD/+AA//gA/+AD/4AH/wAf" +
             "/AA/+AH//AP8B/gD/g/gH8D+A4/AP+Af/B/iTaVuyalSVRQU5AADW8d3d3d3d3d3");
         byte[] source = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "aac", "xaac-switched.m4a"));
-        byte[] file = [.. source[..(MediaData + 2)], .. patch, .. source[(MediaData + 2 + Replaced)..]];
+        int mediaData = source.AsSpan().IndexOf("mdat"u8) + 4;
+        byte[] file = [.. source[..(mediaData + 2)], .. patch, .. source[(mediaData + 2 + Replaced)..]];
         int longer = patch.Length - Replaced;
         int size = source.AsSpan().IndexOf("stsz"u8) + 16; // the first unit's entry
         BinaryPrimitives.WriteInt32BigEndian(file.AsSpan(size), BinaryPrimitives.ReadInt32BigEndian(file.AsSpan(size)) + longer);
-        BinaryPrimitives.WriteInt32BigEndian(file.AsSpan(MediaData - 8), BinaryPrimitives.ReadInt32BigEndian(file.AsSpan(MediaData - 8)) + longer);
+        BinaryPrimitives.WriteInt32BigEndian(file.AsSpan(mediaData - 8), BinaryPrimitives.ReadInt32BigEndian(file.AsSpan(mediaData - 8)) + longer);
 
         (Report report, CollectingSink sink) = Decode(file, "usac.m4a");
 

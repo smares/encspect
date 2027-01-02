@@ -142,7 +142,7 @@ SKIP_REASON = "FILTS 1 (libdca's perfect reconstruction bank differs from the sp
 
 HAND_BUILT_SKIP = {name: SKIP_REASON for name in (
     "14le-subframes.dts", "subframes-five-one.dts", "subframes-huffman.dts", "subframes-linear.dts",
-    "subframes-reconstruct-five-one.dts", "subframes-reconstruct-stereo.dts", "zero-bytes-subframes.dts")}
+    "subframes-reconstruct-five-one.dts", "subframes-reconstruct-stereo.dts", "subframes-sum-difference-uneven.dts", "zero-bytes-subframes.dts")}
 X96_LIBDCA = "libdca 0.0.7 reads the core alone, at half the sampling frequency"
 HAND_BUILT_SKIP |= {name: X96_LIBDCA for name in ("x96-coded.dts", "x96-coded-highres.dts", "x96-tones.dts", "x96-unreadable.dts", "x96-lost-frame.dts")}
 REAL_LIBDCA_SKIP |= {name: X96_LIBDCA for name in ("real-96-24.dts", "real-chronos---96-24.dts")}

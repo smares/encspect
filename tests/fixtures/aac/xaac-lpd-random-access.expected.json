@@ -10,7 +10,7 @@
    "-rap:1000"
   ]
  },
- "length": 38327,
+ "length": 38359,
  "format": "MP4",
  "boxes": [
   [
@@ -21,7 +21,7 @@
   [
    "moov",
    null,
-   860
+   892
   ],
   [
    "moov/mvhd",
@@ -31,7 +31,7 @@
   [
    "moov/trak",
    null,
-   744
+   776
   ],
   [
    "moov/trak/tkhd",
@@ -41,7 +41,7 @@
   [
    "moov/trak/mdia",
    null,
-   644
+   676
   ],
   [
    "moov/trak/mdia/mdhd",
@@ -56,7 +56,7 @@
   [
    "moov/trak/mdia/minf",
    null,
-   559
+   591
   ],
   [
    "moov/trak/mdia/minf/smhd",
@@ -81,7 +81,7 @@
   [
    "moov/trak/mdia/minf/stbl",
    null,
-   499
+   531
   ],
   [
    "moov/trak/mdia/minf/stbl/stsd",
@@ -102,6 +102,11 @@
    "moov/trak/mdia/minf/stbl/stts",
    null,
    24
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stss",
+   null,
+   32
   ],
   [
    "moov/trak/mdia/minf/stbl/stsc",

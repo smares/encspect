@@ -12,8 +12,9 @@ namespace Encspect.Gui.Cache;
 // and made off the UI thread a moment after the last change. Each write merges the entries on disk
 // with this process's changes, writes a temporary file and renames it over the store, so a reader
 // never sees half a file and two GUI instances at once at worst lose one batch of the other's
-// entries. A store that is corrupt, truncated or of an older format version reads as empty and is
-// replaced by the next write; one of a later version, which a later build wrote, reads as empty and is left as it is. Past MaxEntries, the least recently used entries are dropped. A hit
+// entries. A store that is corrupt, truncated or of another format version reads as empty and is
+// replaced by the next write, except that a cache whose entries are not bound to a version (KeepsLaterStore) leaves one of a
+// later format, which a later build wrote, as it is. Past MaxEntries, the least recently used entries are dropped. A hit
 // only notes when the entry was used, in memory: that alone is no reason to rewrite the store, so
 // it is written with the next new entry or by the final Flush.
 //
@@ -123,7 +124,12 @@ public abstract class CacheStore<TValue> : IDisposable
 
     // started: when the analysis began. A companion that was written since then (within the file system's timestamp granularity), or whose presence or size
     // is not what the report saw (companionLengths, one a path, null where it was absent), may be newer than the value, so the entry is not kept.
-    private protected void Add(string path, FileFingerprint fingerprint, TValue value, string version, IReadOnlyList<string> companionPaths, IReadOnlyList<long?> companionLengths, DateTime? started)
+    private protected void Add(string path, FileFingerprint fingerprint, TValue value, string version, IReadOnlyList<string> companionPaths, IReadOnlyList<long?> companionLengths, DateTime? started) =>
+        Prepare(path, fingerprint, value, version, companionPaths, companionLengths, started)?.Invoke();
+
+    // Add in two steps: this one reads the companion files, off the UI thread, and gives what puts the entry into the store, which reads
+    // no file; null where the entry is not to be kept.
+    private protected Action? Prepare(string path, FileFingerprint fingerprint, TValue value, string version, IReadOnlyList<string> companionPaths, IReadOnlyList<long?> companionLengths, DateTime? started)
     {
         ArgumentException.ThrowIfNullOrEmpty(path);
         ArgumentNullException.ThrowIfNull(fingerprint);
@@ -139,20 +145,26 @@ public abstract class CacheStore<TValue> : IDisposable
             bool isDifferent = isKnown && ((seen is null) != (now is null) || (seen is { } length && now is { } file && file.Size != length));
             if (isDifferent || (started is { } begun && now is not null && now.LastWriteTicks > begun.Ticks - TimestampGranularity.Ticks))
             {
-                return;
+                return null;
             }
         }
 
-        lock (_lock)
+        return () =>
         {
-            var entry = new Entry(fingerprint, version, _clock(), value, companions);
-            Loaded()[path] = entry;
-            MarkDirty(path, entry);
-        }
+            lock (_lock)
+            {
+                var entry = new Entry(fingerprint, version, _clock(), value, companions);
+                Loaded()[path] = entry;
+                MarkDirty(path, entry);
+            }
+        };
     }
 
     // Whether an entry that a version wrote is still good for this process.
     private protected virtual bool IsCurrent(string version) => true;
+
+    // Whether a store of a later format version is left as it is rather than replaced.
+    private protected virtual bool KeepsLaterStore => false;
 
     // When the value was made, for a value that says so: of two instances' entries for a file, the one made last is kept, not the one used last.
     private protected virtual long? MadeAt(TValue value) => null;
@@ -366,6 +378,7 @@ public abstract class CacheStore<TValue> : IDisposable
     // The store's entries, or null when it is missing, unreadable or not a store of this format.
     private Dictionary<string, Entry>? Read()
     {
+        _isLater = false;
         byte[] bytes;
         try
         {
@@ -393,7 +406,7 @@ public abstract class CacheStore<TValue> : IDisposable
         {
             using var reader = new BinaryReader(new MemoryStream(bytes, _magic.Length, body - _magic.Length), Encoding.UTF8);
             int format = reader.ReadInt32();
-            _isLater = format > _formatVersion;
+            _isLater = KeepsLaterStore && format > _formatVersion;
             if (format != _formatVersion)
             {
                 return null;

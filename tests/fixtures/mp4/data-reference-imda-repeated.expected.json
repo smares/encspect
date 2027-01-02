@@ -1,0 +1,237 @@
+{
+ "description": "A track whose data reference names identifier 7, which two imda boxes have: the first is read.",
+ "length": 1873,
+ "format": "MP4",
+ "boxes": [
+  [
+   "ftyp",
+   0,
+   28
+  ],
+  [
+   "moov",
+   28,
+   655
+  ],
+  [
+   "moov/mvhd",
+   36,
+   108
+  ],
+  [
+   "moov/trak",
+   144,
+   539
+  ],
+  [
+   "moov/trak/tkhd",
+   152,
+   92
+  ],
+  [
+   "moov/trak/mdia",
+   244,
+   439
+  ],
+  [
+   "moov/trak/mdia/mdhd",
+   252,
+   32
+  ],
+  [
+   "moov/trak/mdia/hdlr",
+   284,
+   45
+  ],
+  [
+   "moov/trak/mdia/minf",
+   329,
+   354
+  ],
+  [
+   "moov/trak/mdia/minf/smhd",
+   337,
+   16
+  ],
+  [
+   "moov/trak/mdia/minf/dinf",
+   353,
+   40
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref",
+   361,
+   32
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref/imdt",
+   377,
+   16
+  ],
+  [
+   "moov/trak/mdia/minf/stbl",
+   393,
+   290
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd",
+   401,
+   106
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a",
+   417,
+   90
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a/esds",
+   453,
+   54
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stts",
+   507,
+   24
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsc",
+   531,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsz",
+   559,
+   100
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stco",
+   659,
+   24
+  ],
+  [
+   "imda",
+   683,
+   595
+  ],
+  [
+   "imda",
+   1278,
+   595
+  ]
+ ],
+ "streams": [
+  {
+   "codec": "AAC LC",
+   "sample_rate": 44100,
+   "channels": 2,
+   "channel_mode": "Stereo",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 20480,
+   "is_vbr": true
+  }
+ ],
+ "units": [
+  [
+   695,
+   6
+  ],
+  [
+   701,
+   45
+  ],
+  [
+   746,
+   42
+  ],
+  [
+   788,
+   39
+  ],
+  [
+   827,
+   36
+  ],
+  [
+   863,
+   33
+  ],
+  [
+   896,
+   30
+  ],
+  [
+   926,
+   27
+  ],
+  [
+   953,
+   24
+  ],
+  [
+   977,
+   20
+  ],
+  [
+   997,
+   17
+  ],
+  [
+   1014,
+   14
+  ],
+  [
+   1028,
+   11
+  ],
+  [
+   1039,
+   8
+  ],
+  [
+   1047,
+   46
+  ],
+  [
+   1093,
+   43
+  ],
+  [
+   1136,
+   40
+  ],
+  [
+   1176,
+   37
+  ],
+  [
+   1213,
+   34
+  ],
+  [
+   1247,
+   31
+  ]
+ ],
+ "fields": {
+  "MP4/moov/trak/mdia/minf/dinf/dref/imdt/Identified Media Data ID": "7"
+ },
+ "findings": [
+  [
+   "mp4.imda-identifier-repeated",
+   "has the identifier 7 of one before it"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": false,
+  "mp4box": false,
+  "faad": null,
+  "skip": {
+   "all": "a damaged or oddly built file, which tools read in their own ways",
+   "mediainfo": "MediaInfo takes the sample tables' offsets as this file's, whatever the data reference names."
+  },
+  "mediainfo": false
+ }
+}

@@ -4,7 +4,7 @@ using Encspect.Host;
 
 namespace Encspect.Tests.Formats.Mp4;
 
-// The sync samples of a track reach the codec parser as MappedBytes.IsSyncSample: from the stss box, and in a fragmented file from the sample flags (trex, tfhd and trun);
+// The sync samples of a track reach the codec parser as MappedBytes.IsSyncSample: from the stss box (a track without one has every sample a sync sample), and in a fragmented file from the sample flags (trex, tfhd and trun);
 // null where the container says nothing. The AAC parser's side is the finding of usac-sync-sample-dependent.
 public class Mp4SyncSampleTests
 {
@@ -35,9 +35,27 @@ public class Mp4SyncSampleTests
     }
 
     [Fact]
-    public void ATrackWithoutAnStssBoxStatesNothing()
+    public void EverySampleOfATrackWithoutAnStssBoxIsASyncSample()
     {
         bool?[] flags = Flags(Read("mp4", "xhe-aac-config.m4a"));
+
+        Assert.NotEmpty(flags);
+        Assert.All(flags, f => Assert.True(f));
+    }
+
+    // A box that cannot be read still says that some samples are none: no sample is taken for one.
+    [Fact]
+    public void AnStssBoxCutInsideItsCountStatesNothing()
+    {
+        byte[] file = Read("mp4", "usac-sync-samples.m4a");
+        // The box keeps its version and flags; a free box takes the place of the rest.
+        int stss = file.AsSpan().IndexOf("stss"u8) - 4;
+        int size = file[stss + 3];
+        file[stss + 3] = 12;
+        byte[] free = [0, 0, 0, (byte)(size - 12), .. "free"u8];
+        free.CopyTo(file, stss + 12);
+
+        bool?[] flags = Flags(file);
 
         Assert.NotEmpty(flags);
         Assert.All(flags, f => Assert.Null(f));

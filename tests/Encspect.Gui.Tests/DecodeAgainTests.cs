@@ -219,6 +219,48 @@ public sealed class DecodeAgainTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void A_later_store_that_is_gone_is_no_reason_to_write_nothing()
+    {
+        string file = _folder.Copy(Path.Combine(Fixtures.Directory, "flac", "external-16-stereo-l5.flac"), "good.flac");
+        FileFingerprint fingerprint = FileFingerprint.Read(file)!;
+        var figures = new DecodedSummary { State = VerificationState.Verified };
+        using (DecodedCache cache = Decoded())
+        {
+            cache.Put(file, fingerprint, figures, [], []);
+        }
+
+        string store = _folder["store/decoded.bin"];
+        byte[] bytes = File.ReadAllBytes(store);
+        int body = bytes.Length - System.Security.Cryptography.SHA256.HashSizeInBytes;
+        bytes[Array.IndexOf(bytes, (byte)'\n') + 1] = DecodedCache.FormatVersion + 1;
+        System.Security.Cryptography.SHA256.HashData(bytes.AsSpan(0, body), bytes.AsSpan(body));
+        File.WriteAllBytes(store, bytes);
+
+        using DecodedCache open = Decoded();
+        Assert.Null(open.TryGet(file, fingerprint));
+        File.Delete(store);
+        open.Put(file, fingerprint, figures, [], []);
+        open.Flush();
+
+        Assert.True(File.Exists(store));
+    }
+
+    [AvaloniaFact]
+    public async Task Audio_of_which_nothing_was_measured_reads_none_with_why()
+    {
+        _folder.Copy(Path.Combine(Fixtures.Directory, "tta", "built-frame-crc-changed-every-frame.tta"), "lost.tta");
+        using MainViewModel model = Open(decoded: null);
+        FileRow row = Row(model, "lost.tta");
+
+        await model.DecodeAgainAsync(row);
+
+        Assert.Equal("No", Cell(row, "verified"));
+        Assert.Equal("none *", Cell(row, "integrated-loudness"));
+        Assert.Equal("none *", Cell(row, "sample-peak"));
+        Assert.Contains("othing was measured; covers ", Tip(row, "sample-peak"), StringComparison.Ordinal);
+    }
+
+    [AvaloniaFact]
     public async Task No_figure_of_an_earlier_decoding_stays_when_a_new_one_gives_none()
     {
         string file = _folder.Copy(Path.Combine(Fixtures.Directory, "flac", "external-16-stereo-l5.flac"), "gone.flac");

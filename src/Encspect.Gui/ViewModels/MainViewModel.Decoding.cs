@@ -433,8 +433,8 @@ public sealed partial class MainViewModel
         FileSummary dated = Dated(structure, new DateTime(before.LastWriteTicks, DateTimeKind.Utc));
         return new DecodeResult(dated with { Summary = dated.Summary with { Decoded = decoded } })
         {
-            // The figures are cached on the UI thread, so none is written after Clear Summary Cache, which cancels there.
-            Keep = _decodedCache is null ? null : () => _decodedCache.Put(path, before, decoded, decoding.CompanionPaths, decoding.CompanionLengths),
+            // The companions are read here; the entry is put in on the UI thread, so none is written after Clear Summary Cache, which cancels there.
+            Keep = _decodedCache?.Prepare(path, before, decoded, decoding.CompanionPaths, decoding.CompanionLengths),
         };
     }
 }

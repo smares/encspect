@@ -496,7 +496,7 @@ public sealed class AacCodecParser : ICodecParser
                 : $"{Counts.Number(n)} access units are dependent (usacIndependencyFlag 0) and their samples are in the audio pre-roll group, which holds samples a decoder can start at; the first is the one at 0x{offset:X}.");
         }
 
-        // A sample the container marks as one a decoder can start at (MappedBytes.IsSyncSample) must stand alone: usacIndependencyFlag 1 (ISO/IEC 23003-3 6.2).
+        // A sample the container takes as one a decoder can start at (MappedBytes.IsSyncSample) must stand alone: usacIndependencyFlag 1 (ISO/IEC 23003-3 6.2).
         private void CheckSyncSample(MappedBytes packet, IReadOnlyList<ByteRange> ranges, byte independent)
         {
             if (packet.IsSyncSample != true || independent != 0)
@@ -506,9 +506,10 @@ public sealed class AacCodecParser : ICodecParser
 
             Node unit = UnitNodeAt(packet, ranges);
             long offset = unit.Offset;
+            bool isByDefault = packet.IsSyncSampleByDefault;
             _findings.Add(Severity.Warning, "aac.usac-sync-sample-dependent", unit, n => n == 1
-                ? $"The access unit at 0x{offset:X} is marked as a sync sample by the container but its usacIndependencyFlag is 0, so a decoder that starts there lacks the context it needs."
-                : $"{Counts.Number(n)} access units are marked as sync samples by the container but have usacIndependencyFlag 0, first the one at 0x{offset:X}, so a decoder that starts there lacks the context it needs.");
+                ? $"The access unit at 0x{offset:X} {(isByDefault ? "is a sync sample, as every sample of a track without an stss box is," : "is marked as a sync sample by the container")} but its usacIndependencyFlag is 0, so a decoder that starts there lacks the context it needs."
+                : $"{Counts.Number(n)} access units {(isByDefault ? "are sync samples, as every sample of a track without an stss box is," : "are marked as sync samples by the container")} but have usacIndependencyFlag 0, first the one at 0x{offset:X}, so a decoder that starts there lacks the context it needs.");
         }
 
         public void Add(MappedBytes packet)
