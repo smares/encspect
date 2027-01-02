@@ -74,6 +74,21 @@ public sealed class DecodeAgainTests : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task A_figure_over_a_part_of_the_audio_says_so_and_one_that_does_not_exist_too()
+    {
+        _folder.Copy(Path.Combine(Fixtures.Directory, "mpeg-audio", "damaged-units", "external-lame-crc-crc-changed.mp3"), "part.mp3");
+        using MainViewModel model = Open(decoded: null);
+        FileRow row = Row(model, "part.mp3");
+
+        await model.DecodeAgainAsync(row);
+
+        Assert.EndsWith(" dBTP *", Cell(row, "maximum-true-peak-level"), StringComparison.Ordinal);
+        Assert.Contains("overs ", Tip(row, "maximum-true-peak-level"), StringComparison.Ordinal);
+        Assert.Equal("none *", Cell(row, "spectral-cutoff"));
+        Assert.Contains("overs ", Tip(row, "spectral-cutoff"), StringComparison.Ordinal);
+    }
+
+    [AvaloniaFact]
     public async Task The_figures_are_there_again_after_a_restart_and_an_update_until_the_file_or_a_companion_changes()
     {
         string file = _folder.Copy(Path.Combine(Fixtures.Directory, "wavpack", "external-hybrid-24-b8-correction.wv"), "pair.wv");

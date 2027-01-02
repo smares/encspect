@@ -68,9 +68,14 @@ public static class ColumnText
             return $"{Format.Date(decoded.DecodedAt!.Value)}, {decoded.DecodedBy?.Split('+')[0]}";
         }
 
-        if (column.Id == "verified" || value.Number is not { } number)
+        if (column.Id == "verified")
         {
             return text;
+        }
+
+        if (value.Number is not { } number)
+        {
+            return decoded.Coverage is null ? text : text + " *";
         }
 
         string figure = column.Unit switch
@@ -79,7 +84,7 @@ public static class ColumnText
             { } unit => text + " " + unit,
             _ => Counts.Number((long)number),
         };
-        return value.Note is null ? figure : figure + " *";
+        return decoded.Coverage is null ? figure : figure + " *";
     }
 
     // What a cell of a decoded column says beyond its text: what a verdict rests on and when it was made, why a figure does not exist, or what part
