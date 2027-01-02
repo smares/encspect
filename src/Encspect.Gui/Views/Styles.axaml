@@ -154,6 +154,16 @@
     <Setter Property="Opacity" Value="1" />
     <Setter Property="RenderTransform" Value="scaleY(-1)" />
   </Style>
+  <!-- The "2" under the second sort column's arrow. -->
+  <Style Selector="TableViewColumnHeader TextBlock.rank">
+    <Setter Property="FontSize" Value="9" />
+    <Setter Property="LineHeight" Value="10" />
+    <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+    <Setter Property="IsVisible" Value="False" />
+  </Style>
+  <Style Selector="TableViewColumnHeader.second TextBlock.rank">
+    <Setter Property="IsVisible" Value="True" />
+  </Style>
 
   <!-- Severity filters: quiet chips, dimmed when their findings are hidden. -->
   <Style Selector="ToggleButton.filter">

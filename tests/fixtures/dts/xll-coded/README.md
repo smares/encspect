@@ -6,15 +6,15 @@ A topic folder of `dts`; its scripts are those of that format.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_dts_fixtures.py`, `dts_lossless_fixtures.py`, `dts_xll_fixtures.py`, `dts_xll_encoder.py`, `make_external_dts_fixtures.py`.
 
-- Fixtures: 89.
-- With a manifest: 89, of which without a description: 0.
+- Fixtures: 93.
+- With a manifest: 93, of which without a description: 0.
 - Without a manifest: 0.
 
 Parent folder: [`dts`](../README.md).
 
 Back to the [index of the folders](../../README.md).
 
-## Origin not recorded (89)
+## Origin not recorded (93)
 
 - [`16-bit-in-16.dts`](16-bit-in-16.dts): DTS; origin not recorded.
   - Three units of a stereo set of 16 bits stored in 16, at 44100 Hz.
@@ -37,6 +37,9 @@ Back to the [index of the folders](../../README.md).
 - [`adaptive-prediction.dts`](adaptive-prediction.dts): DTS; origin not recorded.
   - Three units of three channels with adaptive predictors of the orders 1, 2 and 15.
   - Alongside: [manifest](adaptive-prediction.expected.json), [report](adaptive-prediction.report.json).
+- [`all-x96-unreadable.dts`](all-x96-unreadable.dts): DTS; origin not recorded.
+  - Six units beside a core with X96 whose sets are coded against the core, every one with a damaged X96 sync word.
+  - Alongside: [manifest](all-x96-unreadable.expected.json), [report](all-x96-unreadable.report.json).
 - [`band-crc-1.dts`](band-crc-1.dts): DTS; origin not recorded.
   - Three units whose band data holds a CRC-16 at the end of the most significant part of every segment.
   - Alongside: [manifest](band-crc-1.expected.json), [report](band-crc-1.report.json).
@@ -55,6 +58,9 @@ Back to the [index of the folders](../../README.md).
 - [`beside-core.dts`](beside-core.dts): DTS; origin not recorded.
   - Three units of a stereo core frame and a lossless set whose channels are all coded without the core.
   - Alongside: [manifest](beside-core.expected.json), [report](beside-core.report.json).
+- [`beside-x96-core.dts`](beside-x96-core.dts): DTS; origin not recorded.
+  - Three units of a stereo core frame with X96 and a lossless set of 48 kHz whose channels are all coded without the core: the decoded samples are at 48 kHz.
+  - Alongside: [manifest](beside-x96-core.expected.json), [report](beside-x96-core.report.json).
 - [`beside-xch-core.dts`](beside-xch-core.dts): DTS; origin not recorded.
   - Six units of a lossless 6.1 set beside a 6.1 core with XCh.
   - Alongside: [manifest](beside-xch-core.expected.json), [report](beside-xch-core.report.json).
@@ -136,6 +142,9 @@ Back to the [index of the folders](../../README.md).
 - [`decoding-delay.dts`](decoding-delay.dts): DTS; origin not recorded.
   - Three units whose asset descriptor states a decoding delay of one frame for the lossless decoder.
   - Alongside: [manifest](decoding-delay.expected.json), [report](decoding-delay.report.json).
+- [`first-five-x96-unreadable.dts`](first-five-x96-unreadable.dts): DTS; origin not recorded.
+  - Eight units beside a core with X96 whose sets are coded against the core, the first five with a damaged X96 sync word.
+  - Alongside: [manifest](first-five-x96-unreadable.expected.json), [report](first-five-x96-unreadable.report.json).
 - [`first-header-damaged.dts`](first-header-damaged.dts): DTS; origin not recorded.
   - Six units whose first lossless common header fails its CRC-16 with a version bit flipped.
   - Alongside: [manifest](first-header-damaged.expected.json), [report](first-header-damaged.report.json).
@@ -154,6 +163,9 @@ Back to the [index of the folders](../../README.md).
 - [`first-set-not-primary.dts`](first-set-not-primary.dts): DTS; origin not recorded.
   - Three units without a core whose first channel set is not a primary set.
   - Alongside: [manifest](first-set-not-primary.expected.json), [report](first-set-not-primary.report.json).
+- [`first-x96-unreadable.dts`](first-x96-unreadable.dts): DTS; origin not recorded.
+  - Six units beside a core with X96 whose sets are coded against the core, the first with a damaged X96 sync word.
+  - Alongside: [manifest](first-x96-unreadable.expected.json), [report](first-x96-unreadable.report.json).
 - [`fixed-prediction.dts`](fixed-prediction.dts): DTS; origin not recorded.
   - Three units of three channels predicted with fixed predictors of the orders 1, 2 and 3.
   - Alongside: [manifest](fixed-prediction.expected.json), [report](fixed-prediction.report.json).

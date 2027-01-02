@@ -39,7 +39,8 @@ public sealed partial class Mp4Parser
                 node.Value = $"Track Extends, track {id}";
                 break;
             case "mfhd":
-                node.Value = $"Movie Fragment Header, sequence {f.U32(node, "Sequence Number", Explain.SequenceNumber)}";
+                state.SequenceNumber = f.U32(node, "Sequence Number", Explain.SequenceNumber);
+                node.Value = $"Movie Fragment Header, sequence {state.SequenceNumber}";
                 break;
             case "tfhd":
                 TrackFragmentHeader(state, node, f, flags);
@@ -230,9 +231,25 @@ public sealed partial class Mp4Parser
         long baseOffset = fragment.BaseDataOffset is { } stated ? (long)Math.Min(stated, long.MaxValue / 2)
             : fragment.BaseIsMoof || state.LastFragmentMoof != moof ? moof
             : state.LastFragmentEnd ?? moof;
-        long position = baseOffset;
         uint described = fragment.Description ?? defaults?.Description ?? 1;
-        DataPlace place = described >= 1 && described <= track.Entries.Count ? PlaceOf(track, track.Entries[(int)described - 1]) : DataPlace.ThisFile;
+        SampleEntry? entry = described >= 1 && described <= track.Entries.Count ? track.Entries[(int)described - 1] : null;
+        DataPlace place = entry is null ? DataPlace.ThisFile : PlaceOf(track, entry);
+
+        // Where the reference names an imda box that the file has, offsets that would count from its payload do (8.7.2.3).
+        if (entry is not null && ImdaPayload(state, track, entry, state.SequenceNumber) is { } payload)
+        {
+            place = DataPlace.ThisFile;
+            if (fragment.BaseDataOffset is { } within)
+            {
+                baseOffset = payload + (long)Math.Min(within, long.MaxValue / 2);
+            }
+            else if (!fragment.BaseIsMoof && state.LastFragmentMoof != moof)
+            {
+                baseOffset = payload;
+            }
+        }
+
+        long position = baseOffset;
 
         // 8.8.7.1 Table 6 says what the offsets count from: the data reference alone does not decide. A stated base counts in the file or imda
         // box it names; without one they count from the moof box with default-base-is-moof; without that, the first track fragment of a moof

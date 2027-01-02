@@ -558,7 +558,7 @@ public sealed partial class Mp4Parser : IFormatParser
     {
         switch (header.Type)
         {
-            case "otyp" or "moov" or "trak" or "mdia" or "minf" or "gmhd" or "stbl" or "dinf" or "edts" or "mvex" or "moof" or "traf" or "mfra" or "sinf" or "schi" or "tref" or "wave" or "udta" or "ludt":
+            case "otyp" or "moov" or "trak" or "mdia" or "minf" or "gmhd" or "stbl" or "dinf" or "edts" or "mvex" or "moof" or "traf" or "mfra" or "sinf" or "schi" or "tref" or "wave" or "udta" or "ludt" or "grpl" or "rinf" or "cinf":
                 Container(state, node, header, f, depth);
                 break;
             case "ftyp" or "styp":

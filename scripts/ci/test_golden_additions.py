@@ -426,6 +426,54 @@ class RepositoryTests(unittest.TestCase):
     def measurement(self, levels):
         return {"measurements": {"status": "complete", "levels": levels}, "findings": []}
 
+    def test_only_the_report_golden_of_a_rewritten_fixture_is_not_compared(self):
+        def decode(md5, message):
+            return {"verification": {"decodedPcmMd5": md5}, "findings": [{"message": message}]}
+        self.write("tests/fixtures/mpeg-audio/a.mp3", ["before"])
+        self.write("tests/fixtures/mpeg-audio/a.report.json", [report([])])
+        self.write("tests/fixtures/mpeg-audio/b.report.json", [report([])])
+        self.write("tests/fixtures/mpeg-audio/a.decode.json", decode("01", "A box at 0x10."))
+        self.git("add", "-A")
+        self.git("commit", "-qm", "fixture")
+        self.git("branch", "-f", "main")
+        self.write("tests/fixtures/mpeg-audio/a.mp3", ["after"])
+        self.write("tests/fixtures/mpeg-audio/a.report.json", [report([{"name": "New"}])])
+        self.write("tests/fixtures/mpeg-audio/a.decode.json", decode("01", "A box at 0x20."))
+        entry = {"goldens": ["tests/fixtures/mpeg-audio/"], "rewritten": [{"fixtures": ["tests/fixtures/mpeg-audio/a.mp3"], "reason": "a box more"}]}
+        self.write("tests/fixtures/mpeg-audio/golden-changes.json", entry)
+        self.commit()
+        self.assertEqual(0, self.run_check())
+
+        # A changed hash of the same fixture fails, and so does another fixture's report.
+        self.write("tests/fixtures/mpeg-audio/a.decode.json", decode("02", "A box at 0x20."))
+        self.commit()
+        self.assertEqual(1, self.run_check())
+        self.write("tests/fixtures/mpeg-audio/a.decode.json", decode("01", "A box at 0x20."))
+        self.write("tests/fixtures/mpeg-audio/b.report.json", [report([{"name": "New"}])])
+        self.commit()
+        self.assertEqual(1, self.run_check())
+
+    def test_a_rewritten_entry_needs_a_reason_and_a_listed_fixture_must_change(self):
+        self.write("tests/fixtures/mpeg-audio/a.mp3", ["before"])
+        self.git("add", "-A")
+        self.git("commit", "-qm", "fixture")
+        self.git("branch", "-f", "main")
+        self.write("tests/fixtures/mpeg-audio/a.mp3", ["after"])
+        self.write("tests/fixtures/mpeg-audio/a.report.json", [report([])])
+        entry = {"goldens": ["tests/fixtures/mpeg-audio/"], "rewritten": [{"fixtures": ["tests/fixtures/mpeg-audio/a.mp3"]}]}
+        self.write("tests/fixtures/mpeg-audio/golden-changes.json", entry)
+        self.commit()
+        self.assertEqual(1, self.run_check())
+        entry["rewritten"][0]["reason"] = "a box more"
+        self.write("tests/fixtures/mpeg-audio/golden-changes.json", entry)
+        self.commit()
+        self.assertEqual(0, self.run_check())
+
+        entry["rewritten"][0]["fixtures"].append("tests/fixtures/mpeg-audio/b.mp3")
+        self.write("tests/fixtures/mpeg-audio/golden-changes.json", entry)
+        self.commit()
+        self.assertEqual(1, self.run_check())
+
     def test_a_measurement_golden_may_gain_only_the_keys_its_change_file_lists(self):
         self.write("tests/fixtures/measurement/m.measure.json", self.measurement({"bitDepth": {"lowBitsUnused": 0}}))
         self.git("add", "-A")

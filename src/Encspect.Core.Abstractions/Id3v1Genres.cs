@@ -1,10 +1,10 @@
-namespace Encspect.Tags.Id3;
+namespace Encspect.Core;
 
 // Genre names for the ID3v1 genre byte: 0-79 from the ID3v1 specification, 80-191 the Winamp
 // extensions (a community list; sources and differences in docs/development.md). Byte 255 means no genre.
-internal static class Id3v1Genres
+public static class Id3v1Genres
 {
-    public static readonly string[] Names =
+    public static IReadOnlyList<string> Names { get; } =
     [
         "Blues",
         "Classic Rock",

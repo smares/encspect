@@ -1,0 +1,243 @@
+{
+ "description": "A restricted audio sample entry over mp4a, with a rinf box of a made-up scheme: its samples are analyzed as MPEG-4 audio.",
+ "length": 1310,
+ "format": "MP4",
+ "boxes": [
+  [
+   "ftyp",
+   0,
+   28
+  ],
+  [
+   "moov",
+   28,
+   691
+  ],
+  [
+   "moov/mvhd",
+   36,
+   108
+  ],
+  [
+   "moov/trak",
+   144,
+   575
+  ],
+  [
+   "moov/trak/tkhd",
+   152,
+   92
+  ],
+  [
+   "moov/trak/mdia",
+   244,
+   475
+  ],
+  [
+   "moov/trak/mdia/mdhd",
+   252,
+   32
+  ],
+  [
+   "moov/trak/mdia/hdlr",
+   284,
+   45
+  ],
+  [
+   "moov/trak/mdia/minf",
+   329,
+   390
+  ],
+  [
+   "moov/trak/mdia/minf/smhd",
+   337,
+   16
+  ],
+  [
+   "moov/trak/mdia/minf/dinf",
+   353,
+   36
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref",
+   361,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref/url ",
+   377,
+   12
+  ],
+  [
+   "moov/trak/mdia/minf/stbl",
+   389,
+   330
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd",
+   397,
+   146
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/resa",
+   413,
+   130
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/resa/esds",
+   449,
+   54
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/resa/rinf",
+   503,
+   40
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/resa/rinf/frma",
+   511,
+   12
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/resa/rinf/schm",
+   523,
+   20
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stts",
+   543,
+   24
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsc",
+   567,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsz",
+   595,
+   100
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stco",
+   695,
+   24
+  ],
+  [
+   "mdat",
+   719,
+   591
+  ]
+ ],
+ "streams": [
+  {
+   "codec": "AAC LC",
+   "sample_rate": 44100,
+   "channels": 2,
+   "channel_mode": "Stereo",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 20480,
+   "is_vbr": true
+  }
+ ],
+ "units": [
+  [
+   727,
+   6
+  ],
+  [
+   733,
+   45
+  ],
+  [
+   778,
+   42
+  ],
+  [
+   820,
+   39
+  ],
+  [
+   859,
+   36
+  ],
+  [
+   895,
+   33
+  ],
+  [
+   928,
+   30
+  ],
+  [
+   958,
+   27
+  ],
+  [
+   985,
+   24
+  ],
+  [
+   1009,
+   20
+  ],
+  [
+   1029,
+   17
+  ],
+  [
+   1046,
+   14
+  ],
+  [
+   1060,
+   11
+  ],
+  [
+   1071,
+   8
+  ],
+  [
+   1079,
+   46
+  ],
+  [
+   1125,
+   43
+  ],
+  [
+   1168,
+   40
+  ],
+  [
+   1208,
+   37
+  ],
+  [
+   1245,
+   34
+  ],
+  [
+   1279,
+   31
+  ]
+ ],
+ "fields": {},
+ "findings": [
+  [
+   "mp4.restricted-entry",
+   "is restricted (resa"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": false,
+  "mp4box": false,
+  "faad": null,
+  "skip": {
+   "all": "a damaged or oddly built file, which tools read in their own ways"
+  }
+ }
+}
