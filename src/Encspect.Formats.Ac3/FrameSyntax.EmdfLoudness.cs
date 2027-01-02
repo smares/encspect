@@ -3,7 +3,7 @@ using Encspect.Core;
 namespace Encspect.Formats.Ac3;
 
 // The two EMDF payloads that state levels (ETSI TS 102 366 H.3): 1, program loudness data (H.3.1), whose loudness, peak and range values the analysis keeps,
-// and 4, dynamic range compression data for portable devices (H.3.4), which is shown only. Both are bit-packed; "byte boundary" is counted from the payload's start.
+// and 4, dynamic range compression data for portable devices (H.3.4). The values of the moment and the portable gain also become series. Both are bit-packed; "byte boundary" is counted from the payload's start.
 internal sealed partial class FrameSyntax
 {
     // hrloudrelgat, hrloudspchgat, hrloudstrm3s and hrtruepk in tenths, by code (Tables H.3.3 and H.3.4).

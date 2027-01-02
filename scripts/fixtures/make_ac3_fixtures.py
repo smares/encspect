@@ -901,6 +901,43 @@ def build_loudness():
         "loudness from -10.9 to -10 LUFS, without a measurement practice.", moving, [],
         [entry("IntegratedLoudness", "loudrelgat", "-28.00 to -23.50"), entry("MaximumMomentaryLoudness", "maxloudmntry", "-10.90 to -10.00")])
 
+    # The values of the moment over access units of an independent and a dependent substream (ETSI TS 102 366 H.3.1.3.48 and E.1.3.1): they change from unit to unit; the
+    # third states none, the fourth's independent frame fails its CRC, the fifth holds two loudness payloads, the sixth a payload without them, the dependent frame of the
+    # seventh states other values, and that of the eighth none.
+    def moment(short, momentary, peak):
+        return (emdf.LOUDNESS, emdf.loudness_payload(practice=0, short=short, momentary=momentary, true_peak=peak))
+
+    def gain(code):
+        return (emdf.PORTABLE_DRC, emdf.portable_drc_payload(gain=code))
+
+    def access_unit(independent=(), dependent=()):
+        def substream(payloads, **options):
+            tail = {"tail": emdf.container(list(payloads))} if payloads else {}
+            return eac3(words=300, dialnorm=24, **tail, **options)
+
+        return substream(independent, acmod=2) + substream(dependent, strmtyp=1, acmod=2, chanmap=LRS_RRS)
+
+    units = [
+        access_unit([moment(186, 824, 230), gain(0x30)]),
+        access_unit([moment(188, 834, 228), gain(0x10)]),
+        access_unit(),
+        access_unit([moment(200, 900, 220), gain(0x20)]),
+        access_unit([moment(190, 864, 230), moment(192, 844, 200)]),
+        access_unit([(emdf.LOUDNESS, emdf.loudness_payload(practice=0, relative=68))]),
+        access_unit([moment(186, 824, 230), gain(0x30)], [moment(194, 804, 210), gain(0x40)]),
+        access_unit([moment(196, 854, 224), gain(0x30)]),
+    ]
+    data = bytearray(b"".join(units))
+    data[3 * len(units[0]) + 40] ^= 0x55
+    data = bytes(data)
+    fixture("emdf-loudness-moments", ".eac3", "Eight access units of independent substream 0 (2/0) and a dependent substream with the rear surround pair, whose EMDF "
+            "containers state the short-term and momentary loudness, the true peak and a portable device gain of the moment: changing values, a unit with none, one whose "
+            "independent frame fails its CRC, two loudness payloads in one frame, a payload without these values, and values in a dependent frame.", data, frames_of(data),
+            [stream("E-AC-3", 48000, 2, 0, len(units) * 1536, layout=[m.FL, m.FR, m.BL, m.BR])], [("ac-3.crc-mismatch", "fails in 1 frame")],
+            crosscheck={"ffprobe": False, "decode": False,
+                        "skip": {"ffprobe": "ffmpeg reads substream 0 only.", "decode": "ffmpeg decodes substream 0 only, and one frame fails its CRC."}},
+            stated=["- DialogueLevel -24.00 dBFS; E-AC-3 dialnorm", entry("IntegratedLoudness", "loudrelgat", "-24.00")])
+
     # Only the extended fields, for values outside the coarse ranges.
     only = emdf.loudness_payload(practice=1, extended={"relative": 1024 - 633, "speech": 1024 + 71, "short": 1024 - 1000, "true_peak": 1024 + 130})
     one("emdf-loudness-extended", "Three 2/0 frames whose payload 1 states its loudness in the extended fields only: relative gated -63.3 LUFS, speech gated "

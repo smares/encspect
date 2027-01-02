@@ -45,11 +45,11 @@ internal static partial class Explain
     public const string IifChannelMask = "A channel mask whose bits are the channels of ISO/IEC 23091-3 Table 2.";
     public const string IifSubsets = "num_channel_config_subsets: how many channel configurations within the presentation's channels follow.";
     public const string IifSubset = "One channel configuration of the presentation.";
-    public const string IifSubsetMix = "channel_subset_mix_info: how channels of the subset that the presentation's channels lack are made from them.";
-    public const string IifMapOrMix = "map_or_mix: whether the channel is mixed from two channels or mapped to one.";
+    public const string IifSubsetMix = "channel_subset_mix_info: where each channel of the subset that the presentation's channels lack goes among those channels.";
+    public const string IifMapOrMix = "map_or_mix: whether the channel is mixed into two channels of the superset or mapped to one.";
     public const string IifChannelPair = "is_channel_pair: whether the entry covers this channel and the next.";
     public const string IifUpmixTarget = "upmix_target_ch_idx: the channel the signal goes to.";
-    public const string IifUpmixGain = "upmix_gain: the gain code of the mixing coefficient.";
+    public const string IifUpmixGain = "upmix_gain: the gain of the mixing coefficient, as a code (Table 4.284).";
     public const string IifBlockProperties = "iif_block_properties_config: the target devices and which block streams go to which of them.";
     public const string IifDevices = "num_target_devices: the number of devices signals are routed to; 0 broadcasts.";
     public const string IifAddressing = "b_enable_device_addressing: whether block streams name the devices they go to.";
