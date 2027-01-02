@@ -314,8 +314,22 @@ public class VerificationOutputTests
     [Fact]
     public void TheSummaryCarriesTheVerdict()
     {
-        Assert.True(ReportSummary.From(ReportWith(Holds)).Decoded?.IsVerified);
-        Assert.Null(ReportSummary.From(ReportWith((StreamVerification?)null)).Decoded?.IsVerified);
+        Assert.True(ReportSummary.From(ReportWith(Holds)).IsVerified);
+        Assert.Null(ReportSummary.From(ReportWith((StreamVerification?)null)).IsVerified);
+    }
+
+    // With --verify alone a decoder without a checksum of its own is not started, and the verdict rests on the coded data's checksums.
+    [Theory]
+    [InlineData("ac3/aht.eac3", "true")]
+    [InlineData("ac3/crc-damaged.ac3", "false")]
+    [InlineData("tta/built-audio-format-0.tta", "true")]
+    [InlineData("tta/built-frame-crc-changed-every-frame.tta", "false")]
+    [InlineData("mpeg-audio/damaged-units/external-lame-crc-crc-changed.mp3", "false")]
+    public void CsvHasTheVerdictFromTheCodedDataAloneWithVerify(string fixture, string expected)
+    {
+        Report report = Analyzer.CreateDefault().AnalyzeFile(Path.Combine(Fixtures.FixtureDirectory, fixture), new AnalysisOptions { Decoding = new DecodeOptions() });
+
+        Assert.Equal(expected, CsvRow(report, isVerifying: true)[1]);
     }
 
     // The command line.

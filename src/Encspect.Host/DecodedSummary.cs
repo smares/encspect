@@ -99,9 +99,7 @@ public sealed record DecodedSummary
         ArgumentNullException.ThrowIfNull(report);
 
         List<StreamInfo> audio = [.. report.Streams.Where(s => s.Kind == StreamKind.Audio)];
-        bool? verified = audio.Any(s => s.Verification?.IsVerified == false) ? false
-            : audio.Count > 0 && audio.All(s => s.Verification?.IsVerified == true) ? true
-            : null;
+        bool? verified = ReportSummary.VerdictOf(audio);
         StreamInfo? undecoded = audio.FirstOrDefault(s => s.Verification?.Decoding is DecodeStatus.NoDecoder or DecodeStatus.NotPossible);
         VerificationState state = verified == false ? VerificationState.Differs
             : verified == true ? VerificationState.Verified
