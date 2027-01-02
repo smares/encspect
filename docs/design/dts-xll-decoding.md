@@ -185,7 +185,7 @@ The result is the plane of the set: integers at the source resolution. [The seam
 1. an XLL version above 1;
 2. a residual flag 0 ("coded against the lossy core"), with or without a core in the stream;
 3. an embedded downmix in a set after the first;
-4. a sampling frequency above 192 kHz, or an interpolation flag; and, above 96 kHz, a band 1 with a least significant part or a bit width adjustment;
+4. a sampling frequency above 192 kHz, or an interpolation flag. Above 192 kHz the fallback of 8.2.5 (decode bands 0 and 1, skip the others) is not done either: there is no file and no second decoder to check it with, Table 8-4 and the text of 8.3.2 and 8.5.1 disagree on the number of bands, and the joining of four bands is not specified ([not planned](../plan.md#not-planned));
 5. a replacement set;
 6. sets of different sampling frequency, resolution or storage width;
 7. mapping coefficients, or a set that is no loudspeaker feed, except a single set of two channels without coefficients;
@@ -376,9 +376,19 @@ From crafted streams (`dts_xll_encoder.py` writes the second band) decoded by FF
 - Crafted streams (loud ones that clip, 16, 20 and 24 bits, predictors and different channel orders per band, four channels, a downmix) equal FFmpeg's samples.
 - Each rounding direction was decided by streams whose products lie exactly between two values.
 
+### Band 1's least significant part and bit width adjustment
+
+No real file has either, and no encoder known to us writes them: what is said here rests on the text and on FFmpeg 8.0.1's output for streams written by the fixtures' own encoder (`dts_xll_encoder.py`), probed 2027-01-02.
+
+- **The text:** 8.6.1 assembles each band's output words from its own widths and adjustments (`nBandIndex`), before the bands are joined (8.3.2: the adjustment pads the samples "before final filter bank interpolation"). A band above the first is split only where `bScalableLSBs` and `bMSBLSBSplitEnInExtBands` are both set (8.3.2), and has its adjustment with or without a split.
+- **Observed:** each band is assembled on its own, `(msb << shift) + (lsb << adjustment)` with the shift of 8.6.1, and then joined. The history samples are not shifted; an embedded downmix is reversed as without parts.
+- **A fixed width** (`nuFixedLSBWidth`) shifts band 1 too, also where it has no part of its own, as the pseudo-code of 8.6.1 reads.
+- **Where FFmpeg differs from the text:** it reads a part that band 1 states even where `bScalableLSBs` is 0. The analyzer does the same; such a stream is against 8.3.2.
+- **The CRC-16 of band 1** is there only in CRC mode 3, at the end of the band (Table 8-2), so in modes 1 and 2 band 1's least significant part ends the segment. FFmpeg reads the part there: with a CRC-16 put behind band 1 in mode 1 or 2 its samples are wrong. This also holds for a band 1 without a part, where the walk expected one before.
+- **Checked:** mono, stereo and 5.1; 16, 20 and 24 bits; 176.4 and 192 kHz; differing widths per channel and band; one and two segments; CRC modes 1 to 3; an embedded downmix reversed in both bands or in band 0 only. All equal the sources.
+
 ### Refused
 
-- A band 1 with a least significant part or a bit width adjustment: no file has one, and the observation does not cover it.
 - Four bands (above 192 kHz): [not planned](../plan.md#not-planned).
 
 ### Work and memory

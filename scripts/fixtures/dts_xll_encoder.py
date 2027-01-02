@@ -359,7 +359,7 @@ def frame(sets, segments_log, samples_log, plan, band_crc=0, fixed_width=0, alte
 
     plan(segment, set index) names the code of a segment: 'rice', 'linear', 'hybrid', 'joint-rice', 'joint-linear' or 'reuse'. alter(segment, set, bytes) replaces a
     most significant part before its CRC-16 and the sizes are made; flip(segment, set, bytes) changes the finished segment data (CRC words included), keeping the length;
-    it sees the upper frequency band's data of set i as that of set len(sets) + i."""
+    both see the upper frequency band's data of set i as that of set len(sets) + i."""
     segments, samples = 1 << segments_log, 1 << samples_log
     residual, low = zip(*(_residuals(s, fixed_width) for s in sets))
     # A split upper band takes the common flag too (bScalableLSBs: "both ... are true"); scalable states the flag where it is to differ.
@@ -409,6 +409,8 @@ def frame(sets, segments_log, samples_log, plan, band_crc=0, fixed_width=0, alte
             if s.high is None:
                 continue
             chunk = _high_segment(s, len(sets), upper[i][0], segment, samples)
+            if alter:
+                chunk = alter(segment, len(sets) + i, chunk)
             if any(s.high.lsb):
                 bits = Bits()
                 for c in range(s.channels):

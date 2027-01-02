@@ -6,15 +6,15 @@ A topic folder of `dts`; its scripts are those of that format.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_dts_fixtures.py`, `dts_lossless_fixtures.py`, `dts_xll_fixtures.py`, `dts_xll_encoder.py`, `make_external_dts_fixtures.py`, `import_dcadec_dts_fixtures.py`.
 
-- Fixtures: 108.
-- With a manifest: 108, of which without a description: 0.
+- Fixtures: 113.
+- With a manifest: 113, of which without a description: 0.
 - Without a manifest: 0.
 
 Parent folder: [`dts`](../README.md).
 
 Back to the [index of the folders](../../README.md).
 
-## Origin not recorded (108)
+## Origin not recorded (113)
 
 - [`16-bit-in-16.dts`](16-bit-in-16.dts): DTS; origin not recorded.
   - Three units of a stereo set of 16 bits stored in 16, at 44100 Hz.
@@ -319,8 +319,11 @@ Back to the [index of the folders](../../README.md).
 - [`two-bands.dts`](two-bands.dts): DTS; origin not recorded.
   - Three units without a core, each a lossless frame of a stereo 24-bit set at 192 kHz: two frequency bands of 1,024 samples each and decimator history samples of 32 bits.
   - Alongside: [manifest](two-bands.expected.json), [report](two-bands.report.json).
+- [`two-bands-adjusted.dts`](two-bands-adjusted.dts): DTS; origin not recorded.
+  - Three units of a 16-bit mono set at 176.4 kHz whose upper frequency band has a bit width adjustment and no least significant part, and whose lower band has a part. Written by the fixtures' own encoder: no real file of this form is known, and FFmpeg's output is the second way of checking.
+  - Alongside: [manifest](two-bands-adjusted.expected.json).
 - [`two-bands-crc-mismatch.dts`](two-bands-crc-mismatch.dts): DTS; origin not recorded.
-  - Three units of a stereo set at 192 kHz with a CRC-16 after each segment's most significant part, one bit flipped inside a sample of the upper frequency band of the second unit.
+  - Three units of a stereo set at 192 kHz with CRC-16 words in mode 3, which alone gives the upper frequency band one, one bit flipped inside a sample of the upper frequency band of the second unit.
   - Alongside: [manifest](two-bands-crc-mismatch.expected.json), [report](two-bands-crc-mismatch.report.json).
 - [`two-bands-downmix.dts`](two-bands-downmix.dts): DTS; origin not recorded.
   - Three units of a stereo set at 192 kHz with two frequency bands and a second set of one channel at the center whose embedded downmix into the first is to be reversed in both frequency bands (bEmbDMixInExtBand).
@@ -328,9 +331,21 @@ Back to the [index of the folders](../../README.md).
 - [`two-bands-downmix-lower.dts`](two-bands-downmix-lower.dts): DTS; origin not recorded.
   - Three units of a stereo set at 192 kHz with two frequency bands and a second set of one channel at the center whose embedded downmix into the first is to be reversed in the lower frequency band only (bEmbDMixInExtBand).
   - Alongside: [manifest](two-bands-downmix-lower.expected.json), [report](two-bands-downmix-lower.report.json).
+- [`two-bands-fixed-width.dts`](two-bands-fixed-width.dts): DTS; origin not recorded.
+  - Three units of a stereo 24-bit set at 192 kHz with a fixed least significant width of 4, which shifts the upper frequency band too, though it has no part of its own. Written by the fixtures' own encoder: no real file of this form is known, and FFmpeg's output is the second way of checking.
+  - Alongside: [manifest](two-bands-fixed-width.expected.json).
 - [`two-bands-loud.dts`](two-bands-loud.dts): DTS; origin not recorded.
   - Three units of a stereo 16-bit set at 192 kHz whose frequency bands are near full scale, so that the joined samples leave the width: two frequency bands of 1,024 samples each and decimator history samples of 32 bits.
   - Alongside: [manifest](two-bands-loud.expected.json), [report](two-bands-loud.report.json).
+- [`two-bands-lsb.dts`](two-bands-lsb.dts): DTS; origin not recorded.
+  - Four segments in three units of a stereo 24-bit set at 192 kHz whose two frequency bands each have a least significant part of their own widths and a bit width adjustment. Written by the fixtures' own encoder: no real file of this form is known, and FFmpeg's output is the second way of checking.
+  - Alongside: [manifest](two-bands-lsb.expected.json).
+- [`two-bands-lsb-51.dts`](two-bands-lsb-51.dts): DTS; origin not recorded.
+  - Three units of a 24-bit 5.1 set at 192 kHz whose two frequency bands have least significant parts and adjustments that differ between channels. Written by the fixtures' own encoder: no real file of this form is known, and FFmpeg's output is the second way of checking.
+  - Alongside: [manifest](two-bands-lsb-51.expected.json).
+- [`two-bands-lsb-overrun.dts`](two-bands-lsb-overrun.dts): DTS; origin not recorded.
+  - Three units of a stereo set at 192 kHz whose upper frequency band has a least significant part; in the second, the navigation index gives the upper band's second segment one byte too few.
+  - Alongside: [manifest](two-bands-lsb-overrun.expected.json).
 - [`two-bands-predicted.dts`](two-bands-predicted.dts): DTS; origin not recorded.
   - Four segments in three units of a stereo 24-bit set at 192 kHz whose frequency bands each have their own pairwise decorrelation, predictors and original channel order; two frequency bands of 1,024 samples each and decimator history samples of 32 bits.
   - Alongside: [manifest](two-bands-predicted.expected.json), [report](two-bands-predicted.report.json).

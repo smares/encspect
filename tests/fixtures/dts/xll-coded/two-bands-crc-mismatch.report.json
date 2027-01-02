@@ -830,7 +830,7 @@
                             },
                             {
                               "name": "Band Data CRC",
-                              "value": "1 (at the end of the most significant part of band 0)",
+                              "value": "3 (also at the end of bands 1 to 3)",
                               "offset": 39,
                               "length": 1,
                               "bitOffset": 2,
@@ -864,7 +864,7 @@
                             },
                             {
                               "name": "Header CRC",
-                              "value": 6527,
+                              "value": 8089,
                               "offset": 41,
                               "length": 2,
                               "children": [
@@ -1755,7 +1755,7 @@
                             },
                             {
                               "name": "Band Data CRC",
-                              "value": "1 (at the end of the most significant part of band 0)",
+                              "value": "3 (also at the end of bands 1 to 3)",
                               "offset": 11047,
                               "length": 1,
                               "bitOffset": 2,
@@ -1789,7 +1789,7 @@
                             },
                             {
                               "name": "Header CRC",
-                              "value": 53901,
+                              "value": 54379,
                               "offset": 11049,
                               "length": 2,
                               "children": [
@@ -2680,7 +2680,7 @@
                             },
                             {
                               "name": "Band Data CRC",
-                              "value": "1 (at the end of the most significant part of band 0)",
+                              "value": "3 (also at the end of bands 1 to 3)",
                               "offset": 22051,
                               "length": 1,
                               "bitOffset": 2,
@@ -2714,7 +2714,7 @@
                             },
                             {
                               "name": "Header CRC",
-                              "value": 53901,
+                              "value": 54379,
                               "offset": 22053,
                               "length": 2,
                               "children": [
