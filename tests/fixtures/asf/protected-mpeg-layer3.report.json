@@ -328,10 +328,43 @@
                         },
                         {
                           "name": "Codec Specific Data",
-                          "value": 12,
-                          "unit": "bytes",
                           "offset": 230,
-                          "length": 12
+                          "length": 12,
+                          "children": [
+                            {
+                              "name": "Identifier",
+                              "value": "1 (MPEG)",
+                              "offset": 230,
+                              "length": 2
+                            },
+                            {
+                              "name": "Flags",
+                              "value": "2 (padding off)",
+                              "offset": 232,
+                              "length": 4
+                            },
+                            {
+                              "name": "Block Size",
+                              "value": 417,
+                              "unit": "bytes",
+                              "offset": 236,
+                              "length": 2
+                            },
+                            {
+                              "name": "Frames per Block",
+                              "value": 1,
+                              "unit": "frames",
+                              "offset": 238,
+                              "length": 2
+                            },
+                            {
+                              "name": "Codec Delay",
+                              "value": 0,
+                              "unit": "samples",
+                              "offset": 240,
+                              "length": 2
+                            }
+                          ]
                         }
                       ]
                     }

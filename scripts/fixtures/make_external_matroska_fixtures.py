@@ -103,8 +103,8 @@ FIXTURES = {
                                   "-c", "copy", "-metadata", "title=A title", "-metadata", "artist=An artist"], [("Opus", 48000, 2)], [], "mka"),
     # Extended HE-AAC of exhale, whose MP4 marks the first access unit alone as a sync sample. FFmpeg 8.0.1 takes the marks over (6.1.1 marks every block); the second
     # input is the same file with the second access unit, which depends on the one before it, marked instead.
-    "external-ffmpeg-8-usac": ("ffmpeg", ["aac/exhale.m4a"], ["-c", "copy"], [("AAC", 44100, 2)], [], "mka"),
-    "external-ffmpeg-8-usac-dependent-sync": ("ffmpeg", ["exhale-dependent-sync.m4a"], ["-c", "copy"], [("AAC", 44100, 2)],
+    "external-ffmpeg-8-usac": ("ffmpeg", ["aac/exhale.m4a"], ["-c", "copy"], [("Extended HE-AAC (USAC)", 44100, 2)], [], "mka"),
+    "external-ffmpeg-8-usac-dependent-sync": ("ffmpeg", ["exhale-dependent-sync.m4a"], ["-c", "copy"], [("Extended HE-AAC (USAC)", 44100, 2)],
                                               [("aac.usac-sync-sample-dependent", "")], "mka"),
     # An application that muxes through libavformat and sets encoding_tool: ffmpeg writes the muxer's version as the MuxingApp and the tool as the WritingApp.
     "external-ffmpeg-encoding-tool": ("ffmpeg", ["ogg/external-ffmpeg-libopus.opus"], ["-c", "copy", "-metadata", "encoding_tool=HandBrake 1.7.2 2024011600"],
