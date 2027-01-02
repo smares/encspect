@@ -323,6 +323,27 @@
                       "unit": "%",
                       "offset": 0,
                       "length": 5249
+                    },
+                    {
+                      "name": "Noise Level",
+                      "offset": 0,
+                      "length": 5249,
+                      "children": [
+                        {
+                          "name": "Lowest",
+                          "value": -146,
+                          "unit": "dB",
+                          "offset": 0,
+                          "length": 5249
+                        },
+                        {
+                          "name": "Highest",
+                          "value": -131,
+                          "unit": "dB",
+                          "offset": 0,
+                          "length": 5249
+                        }
+                      ]
                     }
                   ]
                 },
@@ -8533,6 +8554,26 @@
               2842,
               2756,
               4651
+            ]
+          },
+          {
+            "name": "Noise Level",
+            "unit": "dB",
+            "axis": "frameOffset",
+            "quantity": "Noise Level",
+            "x": [
+              3691,
+              4011,
+              4357,
+              4677,
+              4966
+            ],
+            "values": [
+              -146,
+              -131,
+              -146,
+              -138,
+              -138
             ]
           },
           {

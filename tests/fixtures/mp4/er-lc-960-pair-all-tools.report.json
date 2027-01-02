@@ -1713,6 +1713,27 @@
                                   "unit": "%",
                                   "offset": 665,
                                   "length": 3718
+                                },
+                                {
+                                  "name": "Noise Level",
+                                  "offset": 665,
+                                  "length": 3718,
+                                  "children": [
+                                    {
+                                      "name": "Lowest",
+                                      "value": -162,
+                                      "unit": "dB",
+                                      "offset": 665,
+                                      "length": 3718
+                                    },
+                                    {
+                                      "name": "Highest",
+                                      "value": -144,
+                                      "unit": "dB",
+                                      "offset": 665,
+                                      "length": 3718
+                                    }
+                                  ]
                                 }
                               ]
                             },
@@ -9783,6 +9804,40 @@
               827,
               827,
               827
+            ]
+          },
+          {
+            "name": "Noise Level",
+            "unit": "dB",
+            "axis": "frameOffset",
+            "quantity": "Noise Level",
+            "x": [
+              665,
+              949,
+              1228,
+              1592,
+              1959,
+              2241,
+              2523,
+              2807,
+              3088,
+              3453,
+              3819,
+              4101
+            ],
+            "values": [
+              -162,
+              -162,
+              -144,
+              -144,
+              -162,
+              -162,
+              -162,
+              -162,
+              -144,
+              -144,
+              -162,
+              -162
             ]
           },
           {

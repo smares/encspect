@@ -417,6 +417,56 @@
                       ]
                     }
                   ]
+                },
+                {
+                  "name": "Coupling Channel Elements",
+                  "value": "4 raw data blocks (100.0%)",
+                  "offset": 0,
+                  "length": 324,
+                  "children": [
+                    {
+                      "name": "Coupling Switching",
+                      "value": 4,
+                      "unit": "elements",
+                      "offset": 0,
+                      "length": 324,
+                      "children": [
+                        {
+                          "name": "Independently switched",
+                          "value": "2 elements (50.0%)",
+                          "offset": 0,
+                          "length": 324
+                        },
+                        {
+                          "name": "Dependently switched, before TNS",
+                          "value": "2 elements (50.0%)",
+                          "offset": 0,
+                          "length": 324
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Coupling Gain",
+                      "offset": 0,
+                      "length": 324,
+                      "children": [
+                        {
+                          "name": "Lowest",
+                          "value": 0,
+                          "unit": "dB",
+                          "offset": 0,
+                          "length": 324
+                        },
+                        {
+                          "name": "Highest",
+                          "value": 0,
+                          "unit": "dB",
+                          "offset": 0,
+                          "length": 324
+                        }
+                      ]
+                    }
+                  ]
                 }
               ]
             },
@@ -3065,6 +3115,24 @@
             ]
           },
           {
+            "name": "Coupling Gain",
+            "unit": "dB",
+            "axis": "frameOffset",
+            "quantity": "Coupling Gain",
+            "x": [
+              0,
+              80,
+              161,
+              243
+            ],
+            "values": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
             "name": "Coded Bandwidth",
             "unit": "Hz",
             "axis": "frameOffset",
@@ -3378,6 +3446,53 @@
               [
                 1,
                 8
+              ]
+            ],
+            "seconds": [
+              0
+            ]
+          },
+          {
+            "name": "Coupling Switching",
+            "valueLabel": "coupling channel element",
+            "categories": [
+              {
+                "name": "Independently switched",
+                "count": 2
+              },
+              {
+                "name": "Dependently switched, before TNS",
+                "count": 2
+              },
+              {
+                "name": "Dependently switched, after TNS",
+                "count": 0
+              }
+            ],
+            "total": 4,
+            "xSeries": "Bitrate",
+            "valueCounts": [
+              [
+                1,
+                4
+              ]
+            ],
+            "runs": [
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                1
               ]
             ],
             "seconds": [

@@ -1572,6 +1572,27 @@
                                   "unit": "%",
                                   "offset": 664,
                                   "length": 6572
+                                },
+                                {
+                                  "name": "Noise Level",
+                                  "offset": 664,
+                                  "length": 6572,
+                                  "children": [
+                                    {
+                                      "name": "Lowest",
+                                      "value": -131,
+                                      "unit": "dB",
+                                      "offset": 664,
+                                      "length": 6572
+                                    },
+                                    {
+                                      "name": "Highest",
+                                      "value": -112,
+                                      "unit": "dB",
+                                      "offset": 664,
+                                      "length": 6572
+                                    }
+                                  ]
                                 }
                               ]
                             },
@@ -5613,6 +5634,40 @@
             ],
             "values": [
               201
+            ]
+          },
+          {
+            "name": "Noise Level",
+            "unit": "dB",
+            "axis": "frameOffset",
+            "quantity": "Noise Level",
+            "x": [
+              664,
+              1269,
+              1874,
+              2479,
+              2858,
+              3238,
+              3840,
+              4441,
+              5043,
+              5648,
+              6252,
+              6857
+            ],
+            "values": [
+              -131,
+              -131,
+              -131,
+              -112,
+              -112,
+              -131,
+              -131,
+              -131,
+              -131,
+              -131,
+              -131,
+              -112
             ]
           },
           {

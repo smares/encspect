@@ -1631,6 +1631,27 @@
                                   "unit": "%",
                                   "offset": 641,
                                   "length": 1773
+                                },
+                                {
+                                  "name": "Noise Level",
+                                  "offset": 641,
+                                  "length": 1773,
+                                  "children": [
+                                    {
+                                      "name": "Lowest",
+                                      "value": -154,
+                                      "unit": "dB",
+                                      "offset": 641,
+                                      "length": 1773
+                                    },
+                                    {
+                                      "name": "Highest",
+                                      "value": -154,
+                                      "unit": "dB",
+                                      "offset": 641,
+                                      "length": 1773
+                                    }
+                                  ]
                                 }
                               ]
                             },
@@ -8936,6 +8957,36 @@
               933,
               933,
               933
+            ]
+          },
+          {
+            "name": "Noise Level",
+            "unit": "dB",
+            "axis": "frameOffset",
+            "quantity": "Noise Level",
+            "x": [
+              641,
+              822,
+              1000,
+              1174,
+              1354,
+              1532,
+              1705,
+              1886,
+              2062,
+              2234
+            ],
+            "values": [
+              -154,
+              -154,
+              -154,
+              -154,
+              -154,
+              -154,
+              -154,
+              -154,
+              -154,
+              -154
             ]
           },
           {

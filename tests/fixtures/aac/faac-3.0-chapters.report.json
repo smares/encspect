@@ -445,6 +445,27 @@
                                   "unit": "%",
                                   "offset": 44,
                                   "length": 10579
+                                },
+                                {
+                                  "name": "Noise Level",
+                                  "offset": 44,
+                                  "length": 10579,
+                                  "children": [
+                                    {
+                                      "name": "Lowest",
+                                      "value": -111,
+                                      "unit": "dB",
+                                      "offset": 44,
+                                      "length": 10579
+                                    },
+                                    {
+                                      "name": "Highest",
+                                      "value": -99,
+                                      "unit": "dB",
+                                      "offset": 44,
+                                      "length": 10579
+                                    }
+                                  ]
                                 }
                               ]
                             },
@@ -28935,6 +28956,38 @@
             "values": [
               2067,
               11714
+            ]
+          },
+          {
+            "name": "Noise Level",
+            "unit": "dB",
+            "axis": "frameOffset",
+            "quantity": "Noise Level",
+            "x": [
+              44,
+              299,
+              489,
+              602,
+              710,
+              826,
+              943,
+              1060,
+              1201,
+              1335,
+              1479
+            ],
+            "values": [
+              -99,
+              -107,
+              -111,
+              -108,
+              -108,
+              -108,
+              -108,
+              -108,
+              -108,
+              -108,
+              -108
             ]
           },
           {

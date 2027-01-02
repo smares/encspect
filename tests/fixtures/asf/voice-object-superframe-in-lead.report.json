@@ -2375,6 +2375,27 @@
                           "length": 722
                         },
                         {
+                          "name": "Excitation Gain",
+                          "offset": 330,
+                          "length": 722,
+                          "children": [
+                            {
+                              "name": "Lowest",
+                              "value": -53.34,
+                              "unit": "dB",
+                              "offset": 330,
+                              "length": 722
+                            },
+                            {
+                              "name": "Highest",
+                              "value": -21.87,
+                              "unit": "dB",
+                              "offset": 330,
+                              "length": 722
+                            }
+                          ]
+                        },
+                        {
                           "name": "Shortest Pitch",
                           "value": 35,
                           "unit": "samples",
@@ -4376,6 +4397,52 @@
               94,
               81,
               117
+            ]
+          },
+          {
+            "name": "Excitation Gain",
+            "unit": "dB",
+            "axis": "frameOffset",
+            "quantity": "Excitation Gain",
+            "x": [
+              413,
+              413,
+              413,
+              461,
+              461,
+              461,
+              579,
+              579,
+              579,
+              749,
+              749,
+              749,
+              801,
+              801,
+              801,
+              855,
+              855,
+              855
+            ],
+            "values": [
+              -43.73,
+              -42.71,
+              -34.43,
+              -24.94,
+              -21.87,
+              -48.01,
+              -28.88,
+              -37.59,
+              -30.8,
+              -45.92,
+              -53.34,
+              -30.44,
+              -33.24,
+              -36.66,
+              -44.28,
+              -36.33,
+              -36.69,
+              -28.06
             ]
           }
         ],

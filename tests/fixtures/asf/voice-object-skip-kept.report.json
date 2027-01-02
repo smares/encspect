@@ -2388,6 +2388,27 @@
                           "length": 1202
                         },
                         {
+                          "name": "Excitation Gain",
+                          "offset": 330,
+                          "length": 1202,
+                          "children": [
+                            {
+                              "name": "Lowest",
+                              "value": -48.01,
+                              "unit": "dB",
+                              "offset": 330,
+                              "length": 1202
+                            },
+                            {
+                              "name": "Highest",
+                              "value": -21.87,
+                              "unit": "dB",
+                              "offset": 330,
+                              "length": 1202
+                            }
+                          ]
+                        },
+                        {
                           "name": "Shortest Pitch",
                           "value": 35,
                           "unit": "samples",
@@ -3360,6 +3381,28 @@
               40,
               112,
               35
+            ]
+          },
+          {
+            "name": "Excitation Gain",
+            "unit": "dB",
+            "axis": "frameOffset",
+            "quantity": "Excitation Gain",
+            "x": [
+              413,
+              413,
+              413,
+              987,
+              987,
+              987
+            ],
+            "values": [
+              -43.73,
+              -42.71,
+              -34.43,
+              -24.94,
+              -21.87,
+              -48.01
             ]
           }
         ],
