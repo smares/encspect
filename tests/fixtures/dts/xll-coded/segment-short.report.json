@@ -177,14 +177,14 @@
                 },
                 {
                   "name": "Predictor Types",
-                  "value": 6,
+                  "value": 4,
                   "unit": "channels",
                   "offset": 0,
                   "length": 8712,
                   "children": [
                     {
                       "name": "None",
-                      "value": "6 channels (100.0%)",
+                      "value": "4 channels (100.0%)",
                       "offset": 0,
                       "length": 8712
                     },
@@ -204,14 +204,14 @@
                 },
                 {
                   "name": "Residual Coding",
-                  "value": 10,
+                  "value": 8,
                   "unit": "channel segments",
                   "offset": 0,
                   "length": 8712,
                   "children": [
                     {
                       "name": "Rice",
-                      "value": "10 channel segments (100.0%)",
+                      "value": "8 channel segments (100.0%)",
                       "offset": 0,
                       "length": 8712
                     },
@@ -231,7 +231,7 @@
                 },
                 {
                   "name": "Pairwise Decorrelation",
-                  "value": "0 of 3 pairs (0.0%)",
+                  "value": "0 of 2 pairs (0.0%)",
                   "offset": 0,
                   "length": 8712
                 },
@@ -2842,11 +2842,9 @@
             "quantity": "Pairwise Decorrelation",
             "x": [
               0,
-              2904,
               5808
             ],
             "values": [
-              0,
               0,
               0
             ]
@@ -2890,7 +2888,7 @@
             "categories": [
               {
                 "name": "None",
-                "count": 6
+                "count": 4
               },
               {
                 "name": "Fixed Predictor",
@@ -2901,18 +2899,26 @@
                 "count": 0
               }
             ],
-            "total": 6,
+            "total": 4,
             "xSeries": "Bitrate",
             "valueCounts": [
               [
                 2,
-                3
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                2,
+                1
               ]
             ],
             "runs": [
               [
                 0,
-                6
+                4
               ]
             ],
             "seconds": [
@@ -2925,7 +2931,7 @@
             "categories": [
               {
                 "name": "Rice",
-                "count": 10
+                "count": 8
               },
               {
                 "name": "Hybrid Rice",
@@ -2936,32 +2942,32 @@
                 "count": 0
               }
             ],
-            "total": 10,
+            "total": 8,
             "xSeries": "Bitrate",
             "valueCounts": [
               [
                 1,
-                3
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
               ]
             ],
             "runs": [
               [
                 0,
-                3
+                2
               ]
             ],
             "weights": [
               [
                 4,
-                1
-              ],
-              [
-                2,
-                1
-              ],
-              [
-                4,
-                1
+                2
               ]
             ],
             "seconds": [

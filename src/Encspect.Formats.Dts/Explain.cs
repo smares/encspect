@@ -335,7 +335,7 @@ internal static class Explain
     public const string StatLosslessRate = "The sampling frequency the channel sets of the lossless extension state in their sub-headers (8.3.2).";
     public const string StatLosslessChannels = "The channels of the lossless extension: all its channel sets together.";
     public const string StatLosslessSets = "The number of channel sets of the lossless extension.";
-    public const string StatXllPredictorTypes = "How the channels of the walked lossless frames are predicted, over every channel of every frame: no prediction, a fixed or an adaptive predictor (8.3.2).";
+    public const string StatXllPredictorTypes = "How the channels of the walked lossless frames are predicted, over every channel of every frame: no prediction, a fixed or an adaptive predictor (8.3.2). Above 96 kHz the extension bands have their own, which are not counted.";
     public const string XllTypeNone = "Channels with no predictor: the residual is the signal the coding starts from (adaptive and fixed order 0, 8.3.2).";
     public const string XllTypeFixed = "Channels predicted by one of the fixed polynomial predictors of order 1 to 3 (8.5.3).";
     public const string XllTypeAdaptive = "Channels predicted by an adaptive predictor, whose reflection coefficients the channel set sub-header states (8.5.4).";
@@ -348,11 +348,11 @@ internal static class Explain
     ];
     public const string StatXllAverageOrder = "The average order of the adaptive predictors, over the channels that have one (8.3.2).";
     public const string StatXllHighestOrder = "The highest order of an adaptive predictor in any walked frame, 0 to 15 (8.3.2).";
-    public const string StatXllCoding = "How the residuals of the lossless band data are coded, counted per channel and segment (8.5.2.2).";
+    public const string StatXllCoding = "How the residuals of the lossless band data are coded, counted per channel and segment (8.5.2.2). Above 96 kHz the extension bands have their own, which are not counted.";
     public const string XllCodingRice = "Channel segments whose residuals are Rice codes (8.5.2.2).";
     public const string XllCodingHybrid = "Channel segments coded with hybrid Rice codes: isolated large samples are listed and coded linearly, the others as Rice codes (8.5.2.3).";
     public const string XllCodingLinear = "Channel segments whose residuals are stored as plain binary numbers of a fixed width (8.5.2.2).";
-    public const string StatXllPairs = "The channel pairs with a pairwise decorrelation coefficient other than 0, of all pairs of the channel sets over the walked frames (8.3.2, 8.5.5).";
+    public const string StatXllPairs = "The channel pairs with a pairwise decorrelation coefficient other than 0, of all pairs of the channel sets over the walked frames (8.3.2, 8.5.5). Above 96 kHz the extension bands have their own, which are not counted.";
     public const string StatXllSegments = "The segments a lossless frame is cut into (8.3.1); where frames differ, each value with its frames.";
     public const string StatXllSegmentValue = "Walked frames cut into this many segments (8.3.1).";
     public const string StatXllParts = "Channels, over the walked frames, whose lowest bits are stored apart from the coded residual as plain numbers, with the narrowest and widest part (8.3.2, 8.5.2.5).";

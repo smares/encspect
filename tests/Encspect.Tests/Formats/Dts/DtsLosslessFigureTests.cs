@@ -1,5 +1,6 @@
 using System.Globalization;
 using Encspect.Core;
+using Encspect.Host;
 
 namespace Encspect.Tests.Formats.Dts;
 
@@ -82,6 +83,42 @@ public class DtsLosslessFigureTests
     }
 
     [Fact]
+    public void SegmentsPerFrameAreTalliedAndDrawnWhereTheyVary()
+    {
+        Report report = Open("segment-counts");
+        Assert.Equal("3 values", Field(report, "Segments per Frame"));
+        Assert.Equal("2 frames (33.3%)", Field(report, "Segments per Frame/8 segments"));
+        Assert.Equal([2.0, 4, 8, 2, 4, 8], Assert.Single(report.Streams).Series.Single(s => s.Name == "Segments per Frame").Values.ToArray());
+    }
+
+    // The frame whose codes do not fit its segment is in none of the tallies.
+    [Fact]
+    public void AFrameWhoseCodesBreakIsLeftOut()
+    {
+        Report report = Open("segment-short");
+        Assert.Equal("4 channels", Field(report, "Predictor Types"));
+        Assert.Equal("8 channel segments", Field(report, "Residual Coding"));
+        Assert.Equal([8L, 0, 0], Categories(report, "Residual Coding").Counts);
+    }
+
+    // A unit whose lossless headers fail has no values, and the series of the others stay where their units are.
+    [Fact]
+    public void AUnitWithoutALosslessFrameKeepsTheSeriesInStep()
+    {
+        const string name = "dts/xll-coded/segment-counts.dts";
+        byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, name));
+        int[] headers = [.. Enumerable.Range(0, data.Length - 3).Where(i => data.AsSpan(i, 4).SequenceEqual(new byte[] { 0x41, 0xA2, 0x95, 0x47 }))];
+        data[headers[1] + 5] ^= 0xFF;
+
+        StreamInfo stream = Assert.Single(Analyzer.CreateDefault().Analyze("segment-counts.dts", new MemoryStream(data), new AnalysisOptions()).Streams);
+
+        double[] bitrates = stream.Series.Single(s => s.Name == "Bitrate").X.ToArray();
+        Series segments = stream.Series.Single(s => s.Name == "Segments per Frame");
+        Assert.Equal([2.0, 8, 2, 4, 8], segments.Values.ToArray());
+        Assert.Equal(bitrates.Where((_, i) => i != 1), segments.X.ToArray());
+    }
+
+    [Fact]
     public void TheCompressionRatioIsAgainstTheLosslessPcm()
     {
         Report report = Open("rice");
@@ -100,6 +137,8 @@ public class DtsLosslessFigureTests
         double lossless = double.Parse(Field(report, "Lossless Bitrate").Split(' ')[0], CultureInfo.InvariantCulture);
         Assert.Equal(stream.AverageBitrate!.Value, core + lossless, 0.11);
         Assert.Equal(6, stream.Series.Single(s => s.Name == "Core Bitrate").Values.Length);
+        // A stream whose first unit's lossless headers cannot be read has them all the same.
+        Assert.NotEqual("(missing)", Field(Open("first-header-damaged-beside-core"), "Core Bitrate"));
         // A stream without a core has neither.
         Assert.Equal("(missing)", Field(Open("rice"), "Core Bitrate"));
     }

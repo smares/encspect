@@ -145,24 +145,26 @@ def build(api):
     def coded(name, description, make, plan="rice", count=3, segments=1, samples=8, band_crc=0, fixed_width=0, core=False, findings=(), fields=None,
               md5=True, check=None, damage=None, container=None, delay=0, patch=None, declared=None, expected=None, mode="2/0", core_channels=2, doubled=False):
         """make(unit) gives the channel sets of a unit; plan is a name or a function of (segment, set). core is True for a silent stereo core frame beside each unit, or a
-        function of the unit that gives its frame; mode is the core's channel mode. expected(unit) gives the sets a decoder's samples are, where they differ from make's. doubled: the stream is decoded as its core with X96, at twice the sets' rate."""
+        function of the unit that gives its frame; segments may be a function of the unit, whose segments then hold the samples that fill the frame of samples and segments' sum; mode is the core's channel mode. expected(unit) gives the sets a decoder's samples are, where they differ from make's. doubled: the stream is decoded as its core with X96, at twice the sets' rate."""
         units, sources, total = [], [], 0
+        length = samples + (segments(0) if callable(segments) else segments)
+        split = segments if callable(segments) else lambda unit: segments
         choose = plan if callable(plan) else lambda segment, i: plan
         for unit in range(count):
             sets = make(unit)
             sources.append(sets)
             hooks = damage(unit) if damage else {}
-            frame = xll.frame(sets, segments, samples, choose, band_crc=band_crc(unit) if callable(band_crc) else band_crc, fixed_width=fixed_width, **hooks)
+            frame = xll.frame(sets, split(unit), length - split(unit), choose, band_crc=band_crc(unit) if callable(band_crc) else band_crc, fixed_width=fixed_width, **hooks)
             if patch:
                 frame = patch(unit, frame)
             first = sets[0]
-            per_frame = 1 << (segments + samples)
+            per_frame = 1 << length
             samples_of_unit = declared(unit) if declared else per_frame
             total += samples_of_unit
             units.append(xll.unit(frame, sum(s.channels for s in sets), m_speakers(sets), first.rate, first.resolution, samples_of_unit,
                                   core=core(unit) if callable(core) else m.core_frame(size=512) if core else None, delay=delay))
         first = sources[0][0]
-        per_frame = 1 << (segments + samples)
+        per_frame = 1 << length
         names = layout(sources[0])
         streams = [api["stream"](NAME, first.rate * (1 + doubled), names, mode if core else None, total * (1 + doubled), vbr=True)]
         data = b"".join(units)
@@ -202,6 +204,7 @@ def build(api):
     plans = ["linear", "rice", "hybrid", "joint-rice", "joint-linear", "linear", "joint-rice", "rice"]
     coded("segment-types", "Three units of eight segments of 64 samples, each segment with another code: linear, Rice, hybrid Rice, and both with one parameter set for all channels.",
           lambda u: [stereo(u, left_signal=dict(spikes=90))], plan=lambda s, i: plans[s], segments=3, samples=6)
+    coded("segment-counts", "Six units whose lossless frames have two, four and eight segments in turn.", lambda u: [stereo(u)], count=6, segments=lambda u: 1 + u % 3, samples=8)
     reuse = ["rice", "reuse", "reuse", "linear", "reuse", "hybrid", "reuse", "reuse"]
     coded("parameter-reuse", "Three units of eight segments in which most reuse the parameters of the one before, those of segment 0 with the first samples coded with the parameter of part 1 (adaptive orders 3 and 5).",
           lambda u: [stereo(u, adaptive=[[40, -20, 10], [30, -12, 8, -4, 2]], left_signal=dict(spikes=100))], plan=lambda s, i: reuse[s], segments=3, samples=6)

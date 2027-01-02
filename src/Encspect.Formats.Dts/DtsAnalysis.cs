@@ -512,7 +512,7 @@ internal sealed partial class DtsAnalysis
             categories.AddRange(losslessCategories);
         }
 
-        CompressionRatio.AddTo(series, stream.LosslessPcmBitsPerSecond, stream.RatioNode, Cancellation);
+        CompressionRatio.AddTo(series, stream.LosslessPcmBitsPerSecond, stream.RatioNode, Cancellation, stream.Figures.SecondKbps);
         var stated = new StatedLevelList();
         stream.AddStatedLevels(stated);
         _context.AddStream(new StreamInfo

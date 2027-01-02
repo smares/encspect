@@ -98,6 +98,7 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
     private int _assetChannels;
     private int _assets;
     private AssetFacts? _firstAsset;
+    private IReadOnlyList<XllSetFacts>? _losslessSets;
     private int _firstAssetUnits;
     private IReadOnlyList<Speaker>? _layout;
     private IReadOnlyList<Speaker>? _coreLayout;
@@ -226,9 +227,9 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
     // The bits per sample the stream states: the highest source PCM resolution of the lossless extension's frames, else the core's, else the asset's.
     public int? BitsPerSample => Lossless is not null ? _losslessResolutions.Max() : _resolutions.Count == 1 && _resolutions.First() > 0 ? _resolutions.First() : _firstAsset?.BitResolution is > 0 and var bits ? bits : null;
 
-    // The channel sets of the first asset's lossless extension, when every sub-header was read and its CRC-16 holds: the figures of the
-    // lossless layer, which is what a decoder delivers.
-    private IReadOnlyList<XllSetFacts>? Lossless => _firstAsset is { IsXllComplete: true, XllSets.Count: > 0 } asset ? asset.XllSets : null;
+    // The channel sets of the first frame's lossless extension (in its first asset) whose sub-headers were all read and hold their CRC-16: the figures of the lossless
+    // layer, which is what a decoder delivers.
+    private IReadOnlyList<XllSetFacts>? Lossless => _losslessSets;
 
     // The PCM the lossless layer holds, which the compression ratio is against: the coded size is the whole unit's, as the layer is the core and the extension.
     public long LosslessPcmBitsPerSecond => Lossless is null ? 0 : CompressionRatio.PcmBitsPerSecond(DeliveredRate, Channels, BitsPerSample);
@@ -350,6 +351,7 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
             {
                 _extensionRate = Math.Max(_extensionRate, lossless.XllSets.Max(s => s.SampleRate));
                 _losslessResolutions.Add(lossless.XllSets.Max(s => s.Resolution));
+                _losslessSets ??= lossless.XllSets;
             }
 
             AssetFacts? asset0 = facts.Substreams[0].Assets.FirstOrDefault();

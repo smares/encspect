@@ -231,7 +231,8 @@ internal sealed partial class DtsAnalysis
                     walked = lent;
                     failsChecksum = walk.FailedCrcs > 0;
                     stream?.Crcs.AddBands(walk, plan, walk.Invalid is null && !layout.IsCut && !layout.IsTruncated);
-                    if (stream is not null)
+                    // A frame whose codes break is left out of the coding figures as a whole.
+                    if (stream is not null && walk.Invalid is null)
                     {
                         stream.XllFigures.Collect(plan, walk);
                         stream.WalkedFrame = plan;

@@ -252,6 +252,55 @@
                   "length": 28108
                 },
                 {
+                  "name": "Lossless Channel Sets",
+                  "value": 1,
+                  "unit": "channel sets",
+                  "offset": 0,
+                  "length": 28108
+                },
+                {
+                  "name": "Lossless Channels",
+                  "value": 2,
+                  "unit": "channels",
+                  "offset": 0,
+                  "length": 28108
+                },
+                {
+                  "name": "Lossless Sample Rate",
+                  "value": 48000,
+                  "unit": "Hz",
+                  "offset": 0,
+                  "length": 28108
+                },
+                {
+                  "name": "Lossless Source PCM Resolution",
+                  "value": 24,
+                  "unit": "bits",
+                  "offset": 0,
+                  "length": 28108
+                },
+                {
+                  "name": "Lossless Storage Bit Width",
+                  "value": 24,
+                  "unit": "bits",
+                  "offset": 0,
+                  "length": 28108
+                },
+                {
+                  "name": "Core Bitrate",
+                  "value": 384,
+                  "unit": "kbps",
+                  "offset": 0,
+                  "length": 28108
+                },
+                {
+                  "name": "Lossless Bitrate",
+                  "value": 2251.1,
+                  "unit": "kbps",
+                  "offset": 0,
+                  "length": 28108
+                },
+                {
                   "name": "Predictor Types",
                   "value": 6,
                   "unit": "channels",
@@ -317,6 +366,34 @@
                   "unit": "segments",
                   "offset": 0,
                   "length": 28108
+                },
+                {
+                  "name": "Compression Ratio",
+                  "offset": 0,
+                  "length": 28108,
+                  "children": [
+                    {
+                      "name": "Lowest",
+                      "value": 114.2,
+                      "unit": "%",
+                      "offset": 0,
+                      "length": 28108
+                    },
+                    {
+                      "name": "Overall",
+                      "value": 114.4,
+                      "unit": "%",
+                      "offset": 0,
+                      "length": 28108
+                    },
+                    {
+                      "name": "Highest",
+                      "value": 114.5,
+                      "unit": "%",
+                      "offset": 0,
+                      "length": 28108
+                    }
+                  ]
                 },
                 {
                   "name": "Audio Assets",
@@ -17291,6 +17368,46 @@
             ]
           },
           {
+            "name": "Core Bitrate",
+            "unit": "kbps",
+            "axis": "frameOffset",
+            "concept": "bitDistribution",
+            "quantity": "Core Bitrate",
+            "x": [
+              0,
+              3516,
+              7032,
+              10548,
+              14064,
+              17576,
+              21088,
+              24600
+            ],
+            "values": [
+              384,
+              384,
+              384,
+              384,
+              384,
+              384,
+              384,
+              384
+            ]
+          },
+          {
+            "name": "Core Bitrate Over Time",
+            "unit": "kbps",
+            "axis": "seconds",
+            "concept": "bitDistribution",
+            "quantity": "Core Bitrate",
+            "x": [
+              0
+            ],
+            "values": [
+              384
+            ]
+          },
+          {
             "name": "Pairwise Decorrelation",
             "unit": "%",
             "axis": "frameOffset",
@@ -17304,6 +17421,46 @@
               0,
               0,
               0
+            ]
+          },
+          {
+            "name": "Compression Ratio",
+            "unit": "%",
+            "axis": "frameOffset",
+            "concept": "bitDistribution",
+            "quantity": "Compression Ratio",
+            "x": [
+              0,
+              3516,
+              7032,
+              10548,
+              14064,
+              17576,
+              21088,
+              24600
+            ],
+            "values": [
+              114.5,
+              114.5,
+              114.5,
+              114.5,
+              114.3,
+              114.3,
+              114.3,
+              114.2
+            ]
+          },
+          {
+            "name": "Compression Ratio Over Time",
+            "unit": "%",
+            "axis": "seconds",
+            "concept": "bitDistribution",
+            "quantity": "Compression Ratio",
+            "x": [
+              0
+            ],
+            "values": [
+              114.4
             ]
           }
         ],

@@ -6,15 +6,15 @@ A topic folder of `dts`; its scripts are those of that format.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_dts_fixtures.py`, `dts_lossless_fixtures.py`, `dts_xll_fixtures.py`, `dts_xll_encoder.py`, `make_external_dts_fixtures.py`.
 
-- Fixtures: 93.
-- With a manifest: 93, of which without a description: 0.
+- Fixtures: 94.
+- With a manifest: 94, of which without a description: 0.
 - Without a manifest: 0.
 
 Parent folder: [`dts`](../README.md).
 
 Back to the [index of the folders](../../README.md).
 
-## Origin not recorded (93)
+## Origin not recorded (94)
 
 - [`16-bit-in-16.dts`](16-bit-in-16.dts): DTS; origin not recorded.
   - Three units of a stereo set of 16 bits stored in 16, at 44100 Hz.
@@ -271,6 +271,9 @@ Back to the [index of the folders](../../README.md).
 - [`rice.dts`](rice.dts): DTS; origin not recorded.
   - Three units without a core, each a lossless frame of a stereo 24-bit set coded with Rice codes in two segments of 256 samples.
   - Alongside: [manifest](rice.expected.json), [report](rice.report.json).
+- [`segment-counts.dts`](segment-counts.dts): DTS; origin not recorded.
+  - Six units whose lossless frames have two, four and eight segments in turn.
+  - Alongside: [manifest](segment-counts.expected.json), [report](segment-counts.report.json).
 - [`segment-overrun.dts`](segment-overrun.dts): DTS; origin not recorded.
   - Three units; in the second, the navigation index gives the second segment one byte too few, so its codes run past its end.
   - Alongside: [manifest](segment-overrun.expected.json), [report](segment-overrun.report.json).

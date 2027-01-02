@@ -325,6 +325,9 @@ internal sealed class StreamFigures(int sampleRate)
 
     // Per unit, its bitrate at its offset; per second of audio, the bits of the units that start in
     // it over their duration, rounded half to even. Only these arrays grow with the number of units.
+    // The bitrate of each second of audio, before it is rounded to whole kbps for "Bitrate Over Time".
+    public double[] SecondKbps => _seconds.Select(s => s.Samples > 0 ? s.Bits * (double)sampleRate / s.Samples / 1000 : 0).ToArray();
+
     public List<Series> Series(Node? anchor, CancellationToken cancellation, Node? coreAnchor = null)
     {
         if (_points.Count == 0 && _range.Count == 0)
@@ -355,7 +358,7 @@ internal sealed class StreamFigures(int sampleRate)
         if (_seconds.Count > 0)
         {
             double[] starts = Enumerable.Range(0, _seconds.Count).Select(s => (double)s).ToArray();
-            double[] values = _seconds.Select(s => s.Samples > 0 ? Math.Round(s.Bits * (double)sampleRate / s.Samples / 1000, MidpointRounding.ToEven) : 0).ToArray();
+            double[] values = SecondKbps.Select(v => Math.Round(v, MidpointRounding.ToEven)).ToArray();
             series.Add(new("Bitrate Over Time", "kbps", SeriesAxis.Seconds, starts, values, anchor) { Description = Explain.BitrateOverTimeSeries, Concept = GraphConcept.BitDistribution, Quantity = "Bitrate" });
         }
 
@@ -440,8 +443,6 @@ internal sealed class StreamFigures(int sampleRate)
         return series;
     }
 
-    // The statistics node: counts, duration and bitrates, with the extra figures a caller adds.
-    // cover makes a node over the stream's bytes, with its description.
     // The core frames' bitrate per unit (of the units' times, so that it and the lossless part add up to "Bitrate") and per second of audio.
     private List<Series> CoreSeries(Series bitrate, Node anchor, CancellationToken cancellation)
     {
@@ -482,6 +483,8 @@ internal sealed class StreamFigures(int sampleRate)
         return series;
     }
 
+    // The statistics node: counts, duration and bitrates, with the extra figures a caller adds.
+    // cover makes a node over the stream's bytes, with its description.
     public Node Statistics(Func<string, NodeValue?, NodeKind, string, Node> cover, string unitName, string unitPlural, out Node bitrate, Action<Node>? afterSamples = null)
     {
         Node statistics = cover("Statistics", null, NodeKind.Statistics, Explain.Statistics);
