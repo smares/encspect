@@ -111,7 +111,7 @@ def usac_payload(*writers, count=None, trailing=0):
 
 
 def sig(number, length=8):
-    return bytes((number * 16 + i) & 0xFF for i in range(length))
+    return bytes((0xAB + number * 16 + i) & 0xFF for i in range(length))
 
 
 def adts_blocks(payloads):
@@ -265,19 +265,19 @@ def iif_reserved(w):
 
 def iif_fixtures():
     out = []
-    p = "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/Decoder Config/Decoder Specific Info/IIF Specific Config"
-    for name, body, description, length, findings, fields in [
+    p = "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/DecoderSpecificInfo/AudioSpecificConfig/IIF Specific Config"
+    for name, body, description, findings, fields in [
         ("aac-iif-config.m4a", iif_full, "AAC IIF (audio object type 47) whose iif_specific_config has two block streams with metadata, a stereo presentation with a subset, "
-         "two target devices, a configuration update and block tags with zones; the access units are zero bytes, which nothing reads.", 1024, [], {
-             p + "/Frame Properties/Frame Length Index": "7 (1024 samples)",
+         "two target devices, a configuration update and block tags with zones; the access units are zero bytes, which nothing reads.", [], {
+             p + "/Frame Properties/Frame Length Index": "1024 samples",
              p + "/Audio Bus Source/PCM Word Length": "24 bits",
              p + "/Block Stream Tags/Block Tags/Tag/Tag Value": "eng"}),
         ("aac-iif-reserved.m4a", iif_reserved, "AAC IIF whose iif_specific_config has a reserved frame_length_idx, window shape, rate multiplier and metadata type.",
-         0, [["aac.iif-reserved-value", "reserves"]], {p + "/Frame Properties/Frame Length Index": "11 (reserved)"}),
+         [["aac.iif-reserved-value", "reserves"]], {p + "/Frame Properties/Frame Length Index": "11 (reserved)"}),
     ]:
         units = [bytes(8)] * 3
         out.append(mp4_only(name, description, iif_asc(body), 48000, 1, units, [1024] * 3,
-                            [stream("AAC IIF", 48000, 1, "Mono", 3 * length, vbr=True)], fields,
+                            [stream("AAC IIF", 48000, 0, None, 0 if name.endswith("reserved.m4a") else 3 * 1024, vbr=True, layout=[])], fields,
                             findings + [["aac.object-type-not-analyzed", "audio data of AAC IIF"]], CHECK, extra=sync_table(units)))
     return out
 

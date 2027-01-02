@@ -20,8 +20,8 @@ internal sealed partial class BlockReader
     public void RestoreAuthLevels(int[] levels) => _authLevels = levels;
 
     // EXT_AUTH_DATA: fill_nibble '0000', auth_extension() and its byte alignment. Table 4.59 has the case return auth_extension()'s bytes alone; the byte of the type and the nibble
-    // belongs to the payload too, as in the other payloads. Returns the bytes it takes.
-    private int AuthData(ref AacBits bits, Node? n, int start)
+    // belongs to the payload too, as in the other payloads. Returns the bytes it takes: all count bytes left where its end cannot be known.
+    private int AuthData(ref AacBits bits, Node? n, int count, int start)
     {
         int nibble = (int)bits.Read(4);
         Field(n, "Fill Nibble", start + 4, start + 8, NodeValue.Integer(nibble), Explain.FillNibble);
@@ -30,8 +30,7 @@ internal sealed partial class BlockReader
             Soft("aac.auth-fill-nibble", $"an authentication payload whose fill nibble is {nibble}, where the specification requires 0", start + 4, start + 8, "Fill Nibble");
         }
 
-        AuthExtension(ref bits, n, isUsac: false);
-        int used = (bits.Original - start + 7) / 8;
+        int used = AuthExtension(ref bits, n, isUsac: false) ? (bits.Original - start + 7) / 8 : count;
         bits.MoveTo(start + (used * 8));
         return used;
     }
@@ -43,7 +42,11 @@ internal sealed partial class BlockReader
         int saved = bits.Narrow(end);
         try
         {
-            AuthExtension(ref bits, n, isUsac: true);
+            if (!AuthExtension(ref bits, n, isUsac: true))
+            {
+                return false;
+            }
+
             if (end - bits.Original >= 8)
             {
                 Soft("aac.auth-trailing", $"an authentication payload with {Counts.Bits(end - bits.Original)} after its last entry", start, end, "Payload", Severity.Info);
@@ -63,7 +66,8 @@ internal sealed partial class BlockReader
         }
     }
 
-    private void AuthExtension(ref AacBits bits, Node? parent, bool isUsac)
+    // False where a signature's configuration is missing, so the entries' end is not known.
+    private bool AuthExtension(ref AacBits bits, Node? parent, bool isUsac)
     {
         Node? n = Scratch();
         int start = bits.Original;
@@ -126,6 +130,8 @@ internal sealed partial class BlockReader
         {
             Soft("aac.auth-signature-without-config", "an authentication signature for a sequence whose configuration was not read before it", start, bits.Original, AuthNode, Severity.Info);
         }
+
+        return !withoutConfig;
     }
 
     private static string AuthTypeName(int type) => type switch

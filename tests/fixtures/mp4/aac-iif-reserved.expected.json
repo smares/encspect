@@ -123,11 +123,9 @@
   {
    "codec": "AAC IIF",
    "sample_rate": 48000,
-   "channels": 1,
-   "channel_mode": "Mono",
-   "channel_layout": [
-    "front center"
-   ],
+   "channels": 0,
+   "channel_mode": null,
+   "channel_layout": [],
    "samples": 0,
    "is_vbr": true
   }
@@ -147,7 +145,7 @@
   ]
  ],
  "fields": {
-  "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/Decoder Config/Decoder Specific Info/IIF Specific Config/Frame Properties/Frame Length Index": "11 (reserved)"
+  "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/DecoderSpecificInfo/AudioSpecificConfig/IIF Specific Config/Frame Properties/Frame Length Index": "11 (reserved)"
  },
  "findings": [
   [

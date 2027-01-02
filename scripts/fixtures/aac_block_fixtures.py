@@ -124,7 +124,7 @@ def concat(frames):
 
 def stream(codec, rate, channels, mode, samples, vbr=True, encoder=None, layout=None, **extra):
     from make_mp4_fixtures import SPEAKERS
-    entry = {"codec": codec, "sample_rate": rate, "channels": channels, "channel_mode": mode, "channel_layout": layout or SPEAKERS[channels], "samples": samples,
+    entry = {"codec": codec, "sample_rate": rate, "channels": channels, "channel_mode": mode, "channel_layout": SPEAKERS[channels] if layout is None else layout, "samples": samples,
              "is_vbr": vbr}
     if encoder:
         entry["encoder"] = list(encoder)

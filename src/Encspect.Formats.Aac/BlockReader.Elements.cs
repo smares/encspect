@@ -534,13 +534,13 @@ internal sealed partial class BlockReader
                 case 1:
                     FillData(ref bits, n, count, start);
                     break;
-                // With no LDSpatialSpecificConfig, a payload too short to hold any frame data after ancType and its flags is not taken for MPEG Surround.
                 case 5:
-                    used = AuthData(ref bits, n, start);
+                    used = AuthData(ref bits, n, count, start);
                     break;
                 case 8:
                     AddedTypes(ref bits, n, count, start);
                     break;
+                // With no LDSpatialSpecificConfig, a payload too short to hold any frame data after ancType and its flags is not taken for MPEG Surround.
                 case 9 when _setup.IsEld && (_setup.LdMps is not null || end - bits.Original >= 12):
                     LdMpsPayload(ref bits, n, end);
                     break;

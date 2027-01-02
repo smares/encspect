@@ -123,11 +123,9 @@
   {
    "codec": "AAC IIF",
    "sample_rate": 48000,
-   "channels": 1,
-   "channel_mode": "Mono",
-   "channel_layout": [
-    "front center"
-   ],
+   "channels": 0,
+   "channel_mode": null,
+   "channel_layout": [],
    "samples": 3072,
    "is_vbr": true
   }
@@ -147,9 +145,9 @@
   ]
  ],
  "fields": {
-  "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/Decoder Config/Decoder Specific Info/IIF Specific Config/Frame Properties/Frame Length Index": "7 (1024 samples)",
-  "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/Decoder Config/Decoder Specific Info/IIF Specific Config/Audio Bus Source/PCM Word Length": "24 bits",
-  "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/Decoder Config/Decoder Specific Info/IIF Specific Config/Block Stream Tags/Block Tags/Tag/Tag Value": "eng"
+  "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/DecoderSpecificInfo/AudioSpecificConfig/IIF Specific Config/Frame Properties/Frame Length Index": "1024 samples",
+  "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/DecoderSpecificInfo/AudioSpecificConfig/IIF Specific Config/Audio Bus Source/PCM Word Length": "24 bits",
+  "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/DecoderSpecificInfo/AudioSpecificConfig/IIF Specific Config/Block Stream Tags/Block Tags/Tag/Tag Value": "eng"
  },
  "findings": [
   [

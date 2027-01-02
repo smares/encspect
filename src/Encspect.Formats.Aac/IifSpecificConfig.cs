@@ -120,7 +120,8 @@ internal sealed class IifSpecificConfig
 
     private int FrameProperties(Node node, int baseRate)
     {
-        int index = (int)Field(node, "Frame Length Index", 5, Explain.IifFrameLength, v => NodeValue.Text(FrameLengths[v] is { } samples ? $"{v} ({samples} samples)" : $"{v} (reserved)"));
+        int index = (int)Field(node, "Frame Length Index", 5, Explain.IifFrameLength, v => FrameLengths[v] is not { } samples ? NodeValue.Text($"{v} (reserved)")
+            : int.TryParse(samples, out int whole) ? NodeValue.Integer(whole, "samples") : NodeValue.Text($"{samples} samples"));
         if (FrameLengths[index] is null)
         {
             _reserved.Add("frame_length_idx");
@@ -133,7 +134,7 @@ internal sealed class IifSpecificConfig
             _reserved.Add("iif_window_shape");
         }
 
-        if (Field(node, "Output Rate Multiplier Exponent", 2, Explain.IifOutputMultiplier, v => NodeValue.Text(v == 3 ? "3 (reserved)" : $"{v} ({baseRate << (int)v} Hz)")) == 3)
+        if (Field(node, "Output Rate Multiplier Exponent", 2, Explain.IifOutputMultiplier, v => v == 3 ? NodeValue.Text("3 (reserved)") : NodeValue.Integer(baseRate << (int)v, "Hz")) == 3)
         {
             _reserved.Add("out_sampling_rate_multiplier_exponent");
         }
@@ -166,7 +167,7 @@ internal sealed class IifSpecificConfig
                     block.Signals = (int)Field(group, "Audio Signals", 5, Explain.IifBlockSignals);
                     if (block.Signals > 0)
                     {
-                        if (Field(group, "Rate Multiplier Exponent", 2, Explain.IifBlockMultiplier, v => NodeValue.Text(v == 3 ? "3 (reserved)" : $"{v} ({baseRate << (int)v} Hz)")) == 3)
+                        if (Field(group, "Rate Multiplier Exponent", 2, Explain.IifBlockMultiplier, v => v == 3 ? NodeValue.Text("3 (reserved)") : NodeValue.Integer(baseRate << (int)v, "Hz")) == 3)
                         {
                             _reserved.Add("block_sampling_rate_multiplier_exponent");
                         }
