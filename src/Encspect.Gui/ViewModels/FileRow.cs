@@ -179,8 +179,14 @@ public sealed class FileRow : ObservableObject
         Refresh();
     }
 
+    // Why Decode Again gave no figures. Those of an earlier decoding go with it: the file is not, or may not be, what they were made of.
     public void ShowDecodeFailure(string text, string? reason)
     {
+        if (_summary is { Summary.Decoded: not null } summary)
+        {
+            _summary = summary with { Summary = summary.Summary with { Decoded = null } };
+        }
+
         IsDecoding = false;
         DecodeNote = (text, reason);
         Refresh();

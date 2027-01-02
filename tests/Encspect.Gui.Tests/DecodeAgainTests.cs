@@ -135,6 +135,41 @@ public sealed class DecodeAgainTests : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task No_figure_of_an_earlier_decoding_stays_when_a_new_one_gives_none()
+    {
+        string file = _folder.Copy(Path.Combine(Fixtures.Directory, "flac", "external-16-stereo-l5.flac"), "gone.flac");
+        using MainViewModel model = Open(decoded: null);
+        FileRow row = Row(model, "gone.flac");
+        await model.DecodeAgainAsync(row);
+        File.Delete(file);
+
+        await model.DecodeAgainAsync(row);
+
+        Assert.Equal("Not read", Cell(row, "verified"));
+        Assert.Null(Cell(row, "integrated-loudness"));
+        Assert.Null(Cell(row, "decoded-on"));
+        Assert.Null(row.Summary!.Summary.Decoded);
+    }
+
+    [AvaloniaFact]
+    public async Task A_file_that_changed_before_its_analysis_gets_no_cached_figures()
+    {
+        string file = _folder.Write("changing.bin", ChangingParser.File);
+        var parser = new ChangingParser(file);
+        using (DecodedCache decoded = Decoded())
+        {
+            decoded.Put(file, FileFingerprint.Read(file)!, new DecodedSummary { State = VerificationState.Verified }, [], []);
+        }
+
+        // The file is looked up as it was, and then written while it is analyzed.
+        using var model = new MainViewModel(parser.Analyzer(), action => action(), parallelism: 1, roots: [], decodedCache: Decoded());
+        model.Open(FileSource.ForFolder(_folder.Path));
+        await model.Completion;
+
+        Assert.Null(Row(model, "changing.bin").Summary!.Summary.Decoded);
+    }
+
+    [AvaloniaFact]
     public async Task A_file_that_cannot_be_read_says_why()
     {
         string file = _folder.Copy(Path.Combine(Fixtures.Directory, "flac", "external-16-stereo-l5.flac"), "gone.flac");
