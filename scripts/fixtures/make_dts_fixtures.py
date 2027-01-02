@@ -926,6 +926,10 @@ def build_coded():
     coded("subframes-reconstruct-stereo", "Three stereo core frames that decoders reconstruct without Annex D.10's vectors: sum/difference front channels, Huffman bit allocation and quantization indexes, "
           "transient modes and ADJ, subframes of 3 and 1 subsubframes.", 3, subs=[30, 30], vqsub=[31, 31], sumf=1, bhuff=[1, 0], shuff=[2, 3], thuff=[0, 1], sel=sel_a, adj=adj, ssc=[3, 1], nblks=31,
           scale_range=(5, 30))
+    # Sum and difference mix a pair over all its subbands, so each channel of it holds content up to the larger subband count of the two.
+    coded("subframes-sum-difference-uneven", "Three 3/2 core frames with sum/difference front and surround channels whose two channels code different numbers of subbands (28 and 20 in front, 12 and 28 behind), "
+          "without prediction or vector quantization.", 3, layout=SURROUND_5_1_LEFT_RIGHT[:5], mode="3/2", amode=9, sumf=1, sums=1, joinx=[0] * 5, subs=[30, 28, 20, 12, 28], vqsub=[30, 28, 20, 12, 28],
+          bhuff=[1, 2, 5, 6, 0], shuff=[0, 2, 3, 4, 1], thuff=[0, 1, 2, 3, 0], sel=[sel_a[0], sel_a[1], sel_a[0], sel_a[1], sel_a[0]], ssc=[2, 2], nblks=31, scale_range=(5, 30))
     # The same frames with one and two zero bytes between them: one stream, and the decoded samples are those of the file without them.
     clean, manifest = FIXTURES["subframes-reconstruct-stereo.dts"]
     first, second, third = (clean[offset:offset + length] for offset, length in manifest["frames"])
