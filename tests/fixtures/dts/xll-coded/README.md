@@ -132,7 +132,7 @@ Back to the [index of the folders](../../README.md).
   - Alongside: [manifest](core-residual-downmix.expected.json), [report](core-residual-downmix.report.json).
 - [`core-residual-downmix-negative-scales.dts`](core-residual-downmix-negative-scales.dts): DTS; origin not recorded.
   - Six units like core-residual-downmix whose downmix scales have no sign bit.
-  - Alongside: [manifest](core-residual-downmix-negative-scales.expected.json).
+  - Alongside: [manifest](core-residual-downmix-negative-scales.expected.json), [report](core-residual-downmix-negative-scales.report.json).
 - [`core-residual-downmix-signs.dts`](core-residual-downmix-signs.dts): DTS; origin not recorded.
   - Six units like core-residual-downmix with one downmix coefficient negative.
   - Alongside: [manifest](core-residual-downmix-signs.expected.json), [report](core-residual-downmix-signs.report.json).
