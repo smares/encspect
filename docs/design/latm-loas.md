@@ -90,6 +90,7 @@ An AudioMuxElement starts with one bit, so payloads start anywhere in a byte. In
 | FFmpeg 8.0.1, `latm` muxer | yes, from MP4 without re-encoding | refused | refused |
 | `xhe-aac-enc`, example program of fdk-aac v3.0.0 | no | no | yes |
 
+- **To probe with step 2:** whether `afconvert` on macOS writes LOAS for LC, HE-AAC, LD and ELD, which would add a writer that shares no code with fdk-aac.
 - **Committed:** short files of all three; `-smc-interval` of FFmpeg's muxer sets how often the configuration comes.
 - **Not used:** gpac 2.2.1. Its hierarchical SBR configuration is 3 bits short, its Extended HE-AAC configuration is cut, and `aac-dec` refuses its files.
 - **Hand-built,** by a Python script that writes LATM around the access units of MP4 fixtures: version 1 with fill bits, subframes, other data, CRC-8 right and wrong, frame length type 1, two programs, a configuration change, a start mid-stream, lost bytes, a cut end.
@@ -101,10 +102,11 @@ An AudioMuxElement starts with one bit, so payloads start anywhere in a byte. In
 | `xaacdec` of libxaac | decodes LC, HE-AAC v2, Extended HE-AAC and the HE-AAC capture; stops early on ELD and at the 5.1 change |
 | FFmpeg 8.0.1 | decodes LC, HE-AAC, HE-AAC v2 and both captures; not LD, ELD or Extended HE-AAC |
 | Microsoft's Media Foundation AAC decoder | not run yet. Its page documents payload type 3 from Windows 8 on: AudioSyncStream only, one program, one layer, LC, HE-AAC and HE-AAC v2, at most 6 channels and 48 kHz |
+| Core Audio on macOS 15 | not run yet on LOAS. The [probe](official-decoder-crosschecks.md) found LATM/LOAS among the file types it reads, and decoders for LC, HE-AAC, HE-AAC v2, LD, ELD and Extended HE-AAC |
 | MediaInfo 26.01 | names object type, rate, channels and, for SBR, the frame count |
 | faad2 | reads none |
 
-- **Recommendation:** `aac-dec` as the second decoder, FFmpeg in the routine cross-check. Microsoft's decoder joins as the third, in the Windows job of `official-decode.yml`, which feeds the same decoder from MP4 and ADTS today. The [page](https://learn.microsoft.com/en-us/windows/win32/medfound/aac-decoder) also lists LATM transport streams as not supported, so the first run settles it. The captures are a local check through FFmpeg's stream copy, never a fixture.
+- **Recommendation:** `aac-dec` as the second decoder, FFmpeg in the routine cross-check. Core Audio joins through the macOS job of `official-decode.yml`: by the probe's lists it is the only other official decoder for LD, ELD and Extended HE-AAC in LOAS. Microsoft's decoder joins in the Windows job for LC, HE-AAC and HE-AAC v2. Both jobs feed the same decoders from MP4 and ADTS today. The [page](https://learn.microsoft.com/en-us/windows/win32/medfound/aac-decoder) also lists LATM transport streams as not supported, so the first run settles it. The captures are a local check through FFmpeg's stream copy, never a fixture.
 
 ## Steps
 
