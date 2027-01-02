@@ -43,8 +43,8 @@ SAMPLES = [
      "5.1 noise at 48 kHz and 24 bits without a core"),
     ("xll_71_24_48_768_0", "8d380d1323a6fff90a8885d65697217b1bbc4f2c027e30af870fa0dfa50f8eb3", 48000, SEVEN_ONE, "3/2", 3072, ("sine_24_48", SINES_SEVEN_ONE),
      "7.1 at 48 kHz and 24 bits beside a 768 kbps core, loud enough that the scaled core passes 24 bits"),
-    ("xll_71_24_48_768_1", "267828d7db493d16a43d238a7e94c0c20ecd35426f11143683079e67bb2dab2b", 48000, SEVEN_ONE, "3/2", 3072, None,
-     "7.1 at 48 kHz and 24 bits in three channel sets with embedded downmixes, beside a 768 kbps core"),
+    ("xll_71_24_48_768_1", "267828d7db493d16a43d238a7e94c0c20ecd35426f11143683079e67bb2dab2b", 48000, SEVEN_ONE, "3/2", 3072, ("sine_24_48", SINES_SEVEN_ONE),
+     "7.1 at 48 kHz and 24 bits in three channel sets with embedded downmixes, one of them with negative scales, beside a 768 kbps core"),
     ("xll_71_24_96_768", "d2911b34183f7379359cf914ee93228796894e0b0f0055e6ee5baefa4fd6a923", 96000, SEVEN_ONE, "3/2", 6144, ("sine_24_96", SINES_SEVEN_ONE),
      "7.1 at 96 kHz and 24 bits beside a 768 kbps core, loud enough that the scaled core passes 24 bits"),
     ("xll_x96_51_24_96_1509", "ac8de7e1f2875145aff90db2953f62fb4910e301d7fb48007eb3db0a36d09e90", 96000, FIVE_ONE, "3/2", 6144, None,
@@ -58,6 +58,7 @@ MD5 = {
     "xll_51_24_48_768": ("25209026b9a27f47d6faa3ff5b4f0daf", "cee039063cf3224a97413542954f4d8b"),
     "xll_51_24_48_none": ("de40645e13272cdeb09e94d6a6100e8a", "c3b549494182d44c012897f596316ff9"),
     "xll_71_24_48_768_0": ("4e3513a58602ea8bb93660c6563d00e7", "acc5a604fd48ad6747902558446d23bc"),
+    "xll_71_24_48_768_1": ("4e3513a58602ea8bb93660c6563d00e7", "acc5a604fd48ad6747902558446d23bc"),
     "xll_71_24_96_768": ("307bab8feed5bcf81d551eebd1fe126c", "39d4cfb4029ec06b0a69f57feda30674"),
     "xll_xch_61_24_48_768": ("0ec89e314b8a1120101a7bacfb3cc7b8", "25af60fbc2c54dfdb5ec99ec109953ec"),
 }
