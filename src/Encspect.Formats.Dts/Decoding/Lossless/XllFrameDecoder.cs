@@ -244,11 +244,14 @@ internal sealed class XllFrameDecoder(DecodeContext context, XllShape shape) : I
     // C.9: InvDmixTable's entry for a scale code, which the parser's checks have found positive and in the table.
     private static long Inverse(int code) => CoreTableData.InverseDownmix[(code & 0xFF) - 1 - XllDownmixCode.FirstScaleIndex];
 
-    // The factor the core is scaled by in a channel that later sets' downmixes change: the reciprocal of each one's scale, multiplied where there are two; 0 for none.
+    private static long SignedInverse(int code) => (code & 0x100) != 0 ? Inverse(code) : -Inverse(code);
+
+    // The factor the core is scaled by in a channel that later sets' downmixes change: the reciprocal of each one's scale with the scale's sign, which the coefficients
+    // of the reversal do not take, multiplied where there are two; 0 for none (docs/design/dts-xll-core.md, "Where FFmpeg and C.9 differ").
     private static long CoreScale(ReadOnlySpan<int> header)
     {
-        long second = header[Layout.DownmixChannels] > 0 ? Inverse(header[Layout.DownmixCodes]) : 0;
-        long third = header[Layout.LaterDownmixChannels] > 0 ? Inverse(header[Layout.LaterDownmixCodes]) : 0;
+        long second = header[Layout.DownmixChannels] > 0 ? SignedInverse(header[Layout.DownmixCodes]) : 0;
+        long third = header[Layout.LaterDownmixChannels] > 0 ? SignedInverse(header[Layout.LaterDownmixCodes]) : 0;
         return second == 0 ? third : third == 0 ? second : IntegerSynthesis.R(second * third, 16);
     }
 

@@ -251,9 +251,10 @@ internal static class XllSupport
             int index = (code & 0xFF) - 1;
             if (i % row == 0)
             {
-                if (index < 0 || (code & 0x100) == 0)
+                // A negative scale is decoded as FFmpeg decodes it (docs/design/dts-xll-core.md, "Where FFmpeg and C.9 differ").
+                if (index < 0)
                 {
-                    return "a downmix scale is not positive";
+                    return "a downmix scale is zero";
                 }
 
                 if (index < XllDownmixCode.FirstScaleIndex)
