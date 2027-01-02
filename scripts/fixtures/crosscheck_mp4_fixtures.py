@@ -647,7 +647,11 @@ LD_SBR_DUAL_RATE = ("MediaInfo 26.01 skips ldSbrSamplingRate in ELDSpecificConfi
 LD_MPS_CHANNELS = ("MediaInfo 26.01 gives an ER AAC ELD stream with low delay MPEG Surround 2-1-2 the channels of its core, one (it does not read the MPEG Surround configuration, ELDEXT_LDSAC); "
                    "the analyzer states the two channels of the upmix (ISO/IEC 23003-2 Annex B), which it applies")
 SBR_UNREADABLE = "observed with MediaInfo 26.01: it leaves out of its access unit count the frames whose SBR data breaks a rule or runs past its fill element (one fewer for each such frame in these files); it counts the frames of a bad SBR header"
+AAC_IIF = ("MediaInfo 26.01 does not know audio object type 47 (AAC IIF): it names the codec mp4a-40-47, reads no channels and calls the bitrate constant from the equal "
+           "sizes of the access units; the analyzer names the object type and reads no channel count (channel configuration 0, ISO/IEC 14496-3:2019/Amd 1:2026)")
 MEDIAINFO_READS_OTHERWISE = {
+    "mp4/aac-iif-config": dict.fromkeys(["format", "channels", "bitrate mode"], AAC_IIF),
+    "mp4/aac-iif-reserved": dict.fromkeys(["format", "channels", "bitrate mode"], AAC_IIF),
     "aac/windows-he-m4a-cbr-eight44": {"channel layout": "MediaInfo 26.01 gives no channel layout for channel configuration 7 with explicit SBR, where the analyzer names the pairs as ISO/IEC 14496-3 Table 1.23 does"},
     "mp4/eld-sbr-crc": {"sample rate": LD_SBR_DUAL_RATE},
     "mp4/eld-sbr-mono-480": {"sample rate": LD_SBR_DUAL_RATE},

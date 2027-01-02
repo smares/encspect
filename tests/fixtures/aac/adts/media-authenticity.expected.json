@@ -48,6 +48,9 @@
  "crosscheck": {
   "ffprobe": true,
   "decode": true,
+  "faad_trace_skip": {
+   "1": "faad2 2.11 names no extension type 8 (EXT_ADD_TYPES) in its trace."
+  },
   "faad": {
    "seconds": "0.093",
    "rate": 44100

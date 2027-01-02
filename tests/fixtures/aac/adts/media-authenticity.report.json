@@ -174,7 +174,7 @@
                   "length": 534,
                   "children": [
                     {
-                      "name": "KBD",
+                      "name": "Sine",
                       "value": "4 channel streams (100.0%)",
                       "offset": 0,
                       "length": 534
@@ -333,13 +333,13 @@
                       "children": [
                         {
                           "name": "Minimum",
-                          "value": 100,
+                          "value": 150,
                           "offset": 0,
                           "length": 534
                         },
                         {
                           "name": "Maximum",
-                          "value": 100,
+                          "value": 150,
                           "offset": 0,
                           "length": 534
                         }
@@ -531,7 +531,7 @@
                         {
                           "name": "Channel",
                           "kind": "SideInfo",
-                          "value": "global gain 100",
+                          "value": "global gain 150",
                           "offset": 7,
                           "length": 84,
                           "bitOffset": 7,
@@ -539,7 +539,7 @@
                           "children": [
                             {
                               "name": "Global Gain",
-                              "value": 100,
+                              "value": 150,
                               "offset": 7,
                               "length": 2,
                               "bitOffset": 7,
@@ -548,7 +548,7 @@
                             {
                               "name": "ICS Info",
                               "kind": "SideInfo",
-                              "value": "only long, KBD, max_sfb 20",
+                              "value": "only long, sine, max_sfb 20",
                               "offset": 8,
                               "length": 3,
                               "bitOffset": 7,
@@ -572,7 +572,7 @@
                                 },
                                 {
                                   "name": "Window Shape",
-                                  "value": "1 (KBD)",
+                                  "value": "0 (sine)",
                                   "offset": 9,
                                   "length": 1,
                                   "bitOffset": 2,
@@ -1254,7 +1254,7 @@
                         {
                           "name": "Channel",
                           "kind": "SideInfo",
-                          "value": "global gain 100",
+                          "value": "global gain 150",
                           "offset": 164,
                           "length": 84,
                           "bitOffset": 7,
@@ -1262,7 +1262,7 @@
                           "children": [
                             {
                               "name": "Global Gain",
-                              "value": 100,
+                              "value": 150,
                               "offset": 164,
                               "length": 2,
                               "bitOffset": 7,
@@ -1271,7 +1271,7 @@
                             {
                               "name": "ICS Info",
                               "kind": "SideInfo",
-                              "value": "only long, KBD, max_sfb 20",
+                              "value": "only long, sine, max_sfb 20",
                               "offset": 165,
                               "length": 3,
                               "bitOffset": 7,
@@ -1295,7 +1295,7 @@
                                 },
                                 {
                                   "name": "Window Shape",
-                                  "value": "1 (KBD)",
+                                  "value": "0 (sine)",
                                   "offset": 166,
                                   "length": 1,
                                   "bitOffset": 2,
@@ -1778,7 +1778,7 @@
                         {
                           "name": "Channel",
                           "kind": "SideInfo",
-                          "value": "global gain 100",
+                          "value": "global gain 150",
                           "offset": 266,
                           "length": 84,
                           "bitOffset": 7,
@@ -1786,7 +1786,7 @@
                           "children": [
                             {
                               "name": "Global Gain",
-                              "value": 100,
+                              "value": 150,
                               "offset": 266,
                               "length": 2,
                               "bitOffset": 7,
@@ -1795,7 +1795,7 @@
                             {
                               "name": "ICS Info",
                               "kind": "SideInfo",
-                              "value": "only long, KBD, max_sfb 20",
+                              "value": "only long, sine, max_sfb 20",
                               "offset": 267,
                               "length": 3,
                               "bitOffset": 7,
@@ -1819,7 +1819,7 @@
                                 },
                                 {
                                   "name": "Window Shape",
-                                  "value": "1 (KBD)",
+                                  "value": "0 (sine)",
                                   "offset": 268,
                                   "length": 1,
                                   "bitOffset": 2,
@@ -2473,7 +2473,7 @@
                         {
                           "name": "Channel",
                           "kind": "SideInfo",
-                          "value": "global gain 100",
+                          "value": "global gain 150",
                           "offset": 423,
                           "length": 84,
                           "bitOffset": 7,
@@ -2481,7 +2481,7 @@
                           "children": [
                             {
                               "name": "Global Gain",
-                              "value": 100,
+                              "value": 150,
                               "offset": 423,
                               "length": 2,
                               "bitOffset": 7,
@@ -2490,7 +2490,7 @@
                             {
                               "name": "ICS Info",
                               "kind": "SideInfo",
-                              "value": "only long, KBD, max_sfb 20",
+                              "value": "only long, sine, max_sfb 20",
                               "offset": 424,
                               "length": 3,
                               "bitOffset": 7,
@@ -2514,7 +2514,7 @@
                                 },
                                 {
                                   "name": "Window Shape",
-                                  "value": "1 (KBD)",
+                                  "value": "0 (sine)",
                                   "offset": 425,
                                   "length": 1,
                                   "bitOffset": 2,
@@ -3136,11 +3136,11 @@
             "categories": [
               {
                 "name": "Sine",
-                "count": 0
+                "count": 4
               },
               {
                 "name": "KBD",
-                "count": 4
+                "count": 0
               }
             ],
             "total": 4,
@@ -3153,7 +3153,7 @@
             ],
             "runs": [
               [
-                1,
+                0,
                 4
               ]
             ],

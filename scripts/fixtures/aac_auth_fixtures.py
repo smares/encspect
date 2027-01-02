@@ -115,7 +115,7 @@ def sig(number, length=8):
 
 
 def adts_blocks(payloads):
-    ics = channel(M.ONLY_LONG, 1, [[(11, 4), (3, 16)]], gain=100, seed=20)
+    ics = channel(M.ONLY_LONG, 0, [[(11, 4), (3, 16)]], gain=150, seed=20)
     return [M.raw_data_block([M.Element(M.SCE, ics=ics), M.Element(M.FIL, payload=p)]) for p in payloads]
 
 
@@ -148,7 +148,8 @@ def adts_fixture():
     return "media-authenticity.aac", data, manifest(
         "Four mono blocks whose fill elements carry EXT_AUTH_DATA: the start of an authentication sequence with a source URI and a list of extension types, a UUID, "
         "timestamps of the three kinds, the access unit counter, resilience tags and signatures, whole and in segments; one also an EXT_ADD_TYPES payload.",
-        data, rows, [stream("AAC LC", RATE, 1, "Mono", 4 * 1024)], fields)
+        data, rows, [stream("AAC LC", RATE, 1, "Mono", 4 * 1024)], fields,
+        trace_skip={1: "faad2 2.11 names no extension type 8 (EXT_ADD_TYPES) in its trace."})
 
 
 def adts_invalid_fixture():
@@ -263,6 +264,10 @@ def iif_reserved(w):
     w.put(0, 1)
 
 
+IIF_CHECK = {"ffprobe": False, "mp4box": True, "mp4box_samples": True, "faad": None,
+             "skip": {"ffprobe": "ffmpeg does not implement audio object type 47.", "faad": "faad2 2.11 does not read audio object type 47."}}
+
+
 def iif_fixtures():
     out = []
     p = "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/esds/ES_Descriptor/DecoderConfigDescriptor/DecoderSpecificInfo/AudioSpecificConfig/IIF Specific Config"
@@ -278,7 +283,7 @@ def iif_fixtures():
         units = [bytes(8)] * 3
         out.append(mp4_only(name, description, iif_asc(body), 48000, 1, units, [1024] * 3,
                             [stream("AAC IIF", 48000, 0, None, 0 if name.endswith("reserved.m4a") else 3 * 1024, vbr=True, layout=[])], fields,
-                            findings + [["aac.object-type-not-analyzed", "audio data of AAC IIF"]], CHECK, extra=sync_table(units)))
+                            findings + [["aac.object-type-not-analyzed", "audio data of AAC IIF"]], IIF_CHECK, extra=sync_table(units)))
     return out
 
 
