@@ -831,6 +831,31 @@ def xbr_component(size, sets=1, channels=(2,), bad_crc=False, bad_sync=False):
     return bytes(raw) + bytes(size - len(raw))
 
 
+def xbr_coded(sets, tmode_used=1, bad_crc=False, bad_sync=False):
+    """XBR (6.3) with content: the frame header with the sub-headers of the channel sets, then each set's data padded to 4 bytes. A set is (active subbands per channel, the
+    data bytes dts_coded.write_xbr_set wrote)."""
+    padded = [data + bytes(-len(data) % 4) for _, data in sets]
+    bits = Bits()
+    bits.put(0 if bad_sync else SYNC_XBR, 32)
+    bits.put(0, 6)  # nHeaderSizeXBR - 1
+    bits.put(len(sets) - 1, 2)
+    for data in padded:
+        bits.put(len(data) - 1, 14)
+    bits.put(tmode_used, 1)
+    for bands, _ in sets:
+        width = max(5, max(b - 1 for b in bands).bit_length())
+        bits.put(len(bands) - 1, 3)
+        bits.put(width - 5, 2)
+        for count in bands:
+            bits.put(count - 1, width)
+    raw = finish_header(bits, 4)
+    raw[4] = (raw[4] & 0x03) | ((len(raw) - 1) << 2)
+    raw[-2:] = crc16(bytes(raw[4:-2])).to_bytes(2, "big")
+    if bad_crc:
+        raw[-1] ^= 0xFF
+    return bytes(raw) + b"".join(padded)
+
+
 def x96_component(size, sets=1, channels=(6,), bad_sync=False):
     """The X96 extension in an extension substream (6.2.4.3, Table 6-3): the frame header with its CRC, then filler."""
     bits = Bits()

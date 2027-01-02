@@ -15489,7 +15489,7 @@
       {
         "severity": "Warning",
         "code": "dts.subframe-sync",
-        "message": "A subframe does not end with the synchronization word 0xFFFF that 5.6 puts at the end of every subframe (and of every subsubframe when ASPF is set): X96 subframe 1: the subframe does not end with the word 0xFFFF. The frame's samples are not read. First in the frame at 0x894 (once).",
+        "message": "A subframe does not end with the synchronization word 0xFFFF that 5.6 puts at the end of every subframe (and of every subsubframe when ASPF is set): X96 subframe 1: the subframe does not end with the word 0xFFFF. The frame's X96 subbands are not read; its core is. First in the frame at 0x894 (once).",
         "offset": 2587,
         "length": 341,
         "path": [

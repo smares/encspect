@@ -5376,6 +5376,74 @@
             "values": [
               6844
             ]
+          },
+          {
+            "name": "Stated Short-Term Loudness",
+            "unit": "LUFS",
+            "axis": "frameOffset",
+            "quantity": "Stated Short-Term Loudness",
+            "x": [
+              0,
+              600,
+              1200
+            ],
+            "values": [
+              -22.9,
+              -22.9,
+              -22.9
+            ]
+          },
+          {
+            "name": "Stated Momentary Loudness",
+            "unit": "LUFS",
+            "axis": "frameOffset",
+            "quantity": "Stated Momentary Loudness",
+            "x": [
+              0,
+              600,
+              1200
+            ],
+            "values": [
+              -20.5,
+              -20.5,
+              -20.5
+            ]
+          },
+          {
+            "name": "Stated True Peak",
+            "unit": "dBTP",
+            "axis": "frameOffset",
+            "quantity": "Stated True Peak",
+            "x": [
+              0,
+              600,
+              1200
+            ],
+            "values": [
+              -0.6,
+              -0.6,
+              -0.6
+            ]
+          },
+          {
+            "name": "Portable DRC Gain",
+            "unit": "dB",
+            "axis": "frameOffset",
+            "quantity": "Portable DRC Gain",
+            "declaredRange": {
+              "minimum": -48.16,
+              "maximum": 47.89
+            },
+            "x": [
+              0,
+              600,
+              1200
+            ],
+            "values": [
+              18.06,
+              18.06,
+              18.06
+            ]
           }
         ],
         "categorySeries": [

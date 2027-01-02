@@ -96,6 +96,22 @@ internal sealed class UnitFacts
 
     public List<SubstreamFacts> Substreams { get; } = [];
 
+    // The first asset of the first extension substream, which names the stream and whose XBR extends the core.
+    private AssetFacts? FirstAsset => Substreams.FirstOrDefault()?.Assets.FirstOrDefault();
+
+    public XbrPlan? Xbr => FirstAsset?.Xbr;
+
+    public bool HasX96Component => ClaimsX96 || (FirstAsset?.Components & Tables.ExtensionX96) is > 0;
+
+    // XBR states more than 32 active subbands, as only a stream with X96 may (6.3.6). It is not read.
+    public bool IsXbrAboveCoreBands => HasX96Component && Xbr is { } plan && plan.ActiveSubbands.Any(set => set.Any(bands => bands > 32));
+
+    // The asset's descriptor says that the core's residual in XBR is there, whether or not it can be read.
+    public bool ClaimsXbr => HasCore && (FirstAsset?.Components & Tables.ExtensionXbr) is > 0;
+
+    // The channel sets' data of XBR (the analysis only), in the bit-packed stream, with spare bytes after it; null where it was not read.
+    public byte[]? XbrData { get; set; }
+
     // What the active assets of the unit's extension substreams state: whether any carries dynamic range coefficients, and the lowest gain of those in quarter dB
     // (SubframeWalk.NoRange where none is readable). An asset is active where some audio presentation of the unit's substream headers activates it (7.5.2,
     // nuActiveAssetMask); a header without static fields has one asset and one presentation.
@@ -257,6 +273,9 @@ internal sealed class AssetFacts
 
     // What the walk over the band data needs, where the headers and the navigation index are sound.
     public XllWalkPlan? XllPlan { get; set; }
+
+    // What the walk over XBR needs, where its frame header is sound.
+    public XbrPlan? Xbr { get; set; }
 
     public void CountXllCrc(int verdict)
     {

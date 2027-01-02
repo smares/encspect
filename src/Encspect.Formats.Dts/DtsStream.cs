@@ -52,7 +52,8 @@ internal readonly record struct StreamKey(bool HasCore, int SampleRate, int Amod
             foreach (AssetFacts asset in substream.Assets)
             {
                 isPartial |= !asset.AreFiguresKnown;
-                structure = HashCode.Combine(structure, asset.Components, asset.CodingMode);
+                // XBR changes neither channels nor rate, so its beginning or end splits no stream.
+                structure = HashCode.Combine(structure, asset.Components & ~Tables.ExtensionXbr, asset.CodingMode);
                 figures = asset.AreFiguresKnown ? HashCode.Combine(figures, asset.Channels, asset.MaxSampleRate, asset.SpeakerMask) : figures;
             }
         }
@@ -128,6 +129,9 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
 
     public long UnreadOffset { get; set; }
 
+    // Where the stream's first unit lies.
+    public long FirstOffset { get; private set; } = -1;
+
     public long LackingXchWhole { get; set; }
 
     public long LackingXchOffset { get; set; }
@@ -158,6 +162,9 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
             LosslessLost[at] = (reason, LosslessLost[at].Count + count, LosslessLost[at].Offset);
         }
     }
+
+    // Frames whose XBR is left out because the stream's X96 is in the core frame.
+    public int XbrNotAdded { get; set; }
 
     public int FirstFrame => firstFrame;
 
@@ -240,6 +247,11 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
     {
         // A unit the data or the container cuts counts in the samples and the lost samples only, not in the unit count, the sizes or the bitrates.
         bool isCut = layout.IsCut || layout.IsTruncated;
+        if (FirstOffset < 0)
+        {
+            FirstOffset = offset;
+        }
+
         (bool hasAssetDrc, bool hasAssetRevision2, int assetRange) = facts.AssetDrc();
         if (isCut)
         {

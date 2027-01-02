@@ -603,6 +603,78 @@
    },
    "source": "ffmpeg",
    "format": "WAV"
+  },
+  {
+   "file": "Hi-Res 5.1 24bit.dts",
+   "url": "https://samples.ffmpeg.org/A-codecs/DTS/dts/Hi-Res%205.1%2024bit.dts",
+   "sha256": "300cba0e3f2d971921678aa08d19788301d4fa97784b0796e186e554e5998d66",
+   "size": 43215851,
+   "codec": "DTS-HD High Resolution Audio",
+   "sample_rate": 48000,
+   "channels": 7,
+   "layout": [
+    "front center",
+    "front left",
+    "front right",
+    "side left",
+    "side right",
+    "LFE",
+    "back center"
+   ],
+   "bits_per_sample": 24,
+   "findings": [
+    "dts.frame-truncated"
+   ],
+   "info_findings": [],
+   "ffprobe": {
+    "profile": "DTS-HD HRA",
+    "channel_layout": "6.1"
+   },
+   "mediainfo": {
+    "Channels": "7",
+    "SamplingRate": "48000",
+    "BitDepth": "24",
+    "Compression_Mode": "Lossy",
+    "Format_Commercial_IfAny": "DTS-HD High Resolution Audio"
+   },
+   "source": "ffmpeg",
+   "format": "DTS"
+  },
+  {
+   "file": "Hi-Res 6.1 24bit.dts",
+   "url": "https://samples.ffmpeg.org/A-codecs/DTS/dts/Hi-Res%206.1%2024bit.dts",
+   "sha256": "f182cda9e008073d9f7ccf77257ff8d05665397916c0dbbe39427ca68a7058bb",
+   "size": 52428800,
+   "codec": "DTS-HD High Resolution Audio",
+   "sample_rate": 48000,
+   "channels": 7,
+   "layout": [
+    "front center",
+    "front left",
+    "front right",
+    "side left",
+    "side right",
+    "LFE",
+    "back center"
+   ],
+   "bits_per_sample": 24,
+   "findings": [
+    "dts.frame-truncated"
+   ],
+   "info_findings": [],
+   "ffprobe": {
+    "profile": "DTS-HD HRA",
+    "channel_layout": "6.1"
+   },
+   "mediainfo": {
+    "Channels": "7",
+    "SamplingRate": "48000",
+    "BitDepth": "24",
+    "Compression_Mode": "Lossy",
+    "Format_Commercial_IfAny": "DTS-HD High Resolution Audio"
+   },
+   "source": "ffmpeg",
+   "format": "DTS"
   }
  ]
 }
