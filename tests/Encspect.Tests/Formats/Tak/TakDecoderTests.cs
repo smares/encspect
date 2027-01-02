@@ -429,11 +429,11 @@ public class TakDecoderTests
             AssertDecodesTo(file, samples, $"{name} seed {seed}");
             if (name == "mid-side")
             {
-                // No fixture has a mid/side entry: here one entry of each frame's six is one.
+                // No fixture has a mid/side entry: here one of each frame's five entries is one (the sixth channel is its partner).
                 Node entries = WmaStandardStreams.FindAll(Decode(file).Report.Root, "Channel Table Entries").Single();
-                long total = entries.Value!.Value.AsInteger()!.Value;
+                long total = entries.Value!.AsInteger()!.Value;
                 Node midSide = entries.Children.Single(n => n.Name == "Mid/side stereo");
-                Assert.StartsWith($"{total / 6} ", midSide.Value!.Value.ToString(), StringComparison.Ordinal);
+                Assert.StartsWith($"{total / 5} ", midSide.Value!.ToString(), StringComparison.Ordinal);
             }
         }
     }
