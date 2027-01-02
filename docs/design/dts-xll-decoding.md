@@ -185,7 +185,7 @@ The result is the plane of the set: integers at the source resolution. [The seam
 1. an XLL version above 1;
 2. a residual flag 0 ("coded against the lossy core"), with or without a core in the stream;
 3. an embedded downmix in a set after the first;
-4. four frequency bands (`bXtraFreqBands`), a sampling frequency above 192 kHz, or an interpolation flag; above 96 kHz, a downmix reversed in band 1 for the second set and not for the third (FFmpeg takes the second set's coefficients through the third's scales also then, against 8.3.2). For four bands the fallback of 8.2.5 (decode bands 0 and 1, skip the others) is not done either: there is no file and no second decoder to check it with, Table 8-4 and the text of 8.3.2 and 8.5.1 disagree on the number of bands, and the joining of four bands is not specified ([not planned](../plan.md#not-planned));
+4. four frequency bands (`bXtraFreqBands`, which Table 8-4 reads for any set above 96 kHz), a sampling frequency above 192 kHz, or an interpolation flag; above 96 kHz, a downmix reversed in band 1 for the second set and not for the third (FFmpeg takes the second set's coefficients through the third's scales also then, against 8.3.2). For four bands the fallback of 8.2.5 (decode bands 0 and 1, skip the others) is not done either: there is no file and no second decoder to check it with, Table 8-4 and the text of 8.3.2 and 8.5.1 disagree on the number of bands, and the joining of four bands is not specified ([not planned](../plan.md#not-planned));
 5. a replacement set;
 6. sets of different sampling frequency, resolution or storage width;
 7. mapping coefficients, or a set that is no loudspeaker feed, except a single set of two channels without coefficients;
@@ -383,13 +383,13 @@ No real file has either, and no encoder known to us writes them: what is said he
 - **The text:** 8.6.1 assembles each band's output words from its own widths and adjustments (`nBandIndex`), before the bands are joined (8.3.2: the adjustment pads the samples "before final filter bank interpolation"). A band above the first is split only where `bScalableLSBs` and `bMSBLSBSplitEnInExtBands` are both set (8.3.2), and has its adjustment with or without a split.
 - **Observed:** each band is assembled on its own, `(msb << shift) + (lsb << adjustment)` with the shift of 8.6.1, and then joined. The history samples are not shifted; an embedded downmix is reversed as without parts.
 - **A fixed width** (`nuFixedLSBWidth`) shifts band 1 too, also where it has no part of its own, as the pseudo-code of 8.6.1 reads.
-- **Where FFmpeg differs from the text:** it reads a part that band 1 states even where `bScalableLSBs` is 0. The analyzer does the same; such a stream is against 8.3.2.
+- **Where FFmpeg differs from the text:** it reads a part that band 1 states even where `bScalableLSBs` is 0. The analyzer does the same and reports `dts.lossless-inconsistent`; such a stream is against 8.3.2.
 - **The CRC-16 of band 1** is there only in CRC mode 3, at the end of the band (Table 8-2), so in modes 1 and 2 band 1's least significant part ends the segment. FFmpeg reads the part there: with a CRC-16 put behind band 1 in mode 1 or 2 its samples are wrong. This also holds for a band 1 without a part, where the walk expected one before.
 - **Checked:** mono, stereo and 5.1; 16, 20 and 24 bits; 176.4 and 192 kHz; differing widths per channel and band; one and two segments; CRC modes 1 to 3; an embedded downmix reversed in both bands or in band 0 only. All equal the sources.
 
 ### Refused
 
-- Four bands (Table 8-4's `bXtraFreqBands`, which a set from 192 kHz on can state): [not planned](../plan.md#not-planned).
+- Four bands (Table 8-4's `bXtraFreqBands`, which any set above 96 kHz can state): [not planned](../plan.md#not-planned).
 - `bEmbDMixInExtBand` set for the second set and clear for the third: FFmpeg's samples equal the reversal through the third set's scales, which the flag's words rule out, and nothing else can settle it.
 
 ### Work and memory

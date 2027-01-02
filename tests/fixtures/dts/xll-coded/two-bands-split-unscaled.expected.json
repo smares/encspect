@@ -1,0 +1,52 @@
+{
+ "description": "Three units of a stereo 24-bit set at 192 kHz whose upper frequency band splits off a least significant part although the common header's bScalableLSBs is 0, against 8.3.2. Written by the fixtures' own encoder: no real file of this form is known, and FFmpeg's output is the second way of checking.",
+ "length": 32984,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   11004
+  ],
+  [
+   11004,
+   10992
+  ],
+  [
+   21996,
+   10988
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS-HD Master Audio",
+   "sample_rate": 192000,
+   "channels": 2,
+   "channel_mode": null,
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 6144,
+   "is_vbr": true
+  }
+ ],
+ "fields": {},
+ "findings": [
+  [
+   "dts.lossless-inconsistent",
+   "splits off a least significant part although bScalableLSBs is 0"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": true,
+  "libdca": false,
+  "ffprobe_bitrate": false,
+  "pcm_md5": "6e424ace8b02182385b8bdb76623d80d",
+  "skip": {
+   "libdca": "libdca reads raw DTS with a core only.",
+   "ffprobe_bitrate": "ffmpeg's lossless decoder sets the bit rate to 0 so ffprobe lists none"
+  }
+ }
+}

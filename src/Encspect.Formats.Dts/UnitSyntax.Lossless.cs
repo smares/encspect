@@ -450,9 +450,16 @@ internal sealed partial class UnitSyntax
             {
                 bool isInBand = !isDownmixEmbedded || Flag("IsDownmixEmbeddedInBand", Explain.XllBandDownmix, Topics.Lossless);
 
+                int splitStart = _pos;
                 bool isSplit = Flag("HasLsbSplit", Explain.XllBandSplit, Topics.Lossless);
                 if (isSplit)
                 {
+                    // The part is read and decoded all the same, as FFmpeg does.
+                    if (!common.IsScalable)
+                    {
+                        Report(Issue.LosslessInconsistent, "HasLsbSplit", splitStart, _pos, "a frequency band above the first splits off a least significant part although bScalableLSBs is 0 (8.3.2: only where both flags are set)");
+                    }
+
                     lsbSize = Num("LSB Part Size", common.SegmentBits, Explain.XllLsbSize, Topics.Lossless, "bytes");
                     ReadXllPerChannel("LSB Width", 4, Explain.XllLsbWidths, widths, "bits");
                 }

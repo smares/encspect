@@ -61,7 +61,7 @@ internal static class XllSupport
             named |= set.ChannelMask;
         }
 
-        // Table 8-4's bXtraFreqBands gives four bands from 192 kHz on; their joining is not known (docs/design/dts-xll-decoding.md).
+        // Table 8-4's bXtraFreqBands gives four bands to any set above 96 kHz that states it; their joining is not known (docs/design/dts-xll-decoding.md).
         if (sets.Any(s => s.FrequencyBands > XllWalkPlan.MaxBands))
         {
             return "a channel set has four frequency bands";

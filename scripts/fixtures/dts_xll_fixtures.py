@@ -486,8 +486,15 @@ def build(api):
     coded("two-bands-fixed-width", "Three units of a stereo 24-bit set at 192 kHz with a fixed least significant width of 4, which shifts the upper frequency band too, "
           "though it has no part of its own. " + stated, lambda u: [split_bands(u, lower=dict(lsb=[4, 4]), upper=dict(adjust=[4, 4]))], fixed_width=4, segments=1, samples=9)
 
+    coded("two-bands-split-unscaled", "Three units of a stereo 24-bit set at 192 kHz whose upper frequency band splits off a least significant part although the "
+          "common header's bScalableLSBs is 0, against 8.3.2. " + stated, lambda u: [split_bands(u, upper=dict(lsb=[3, 2]))], segments=1, samples=9,
+          damage=lambda unit: {"scalable": False}, findings=[("dts.lossless-inconsistent", "splits off a least significant part although bScalableLSBs is 0")])
+
     two = "two frequency bands of 1,024 samples each and decimator history samples of 32 bits."
     coded("two-bands", "Three units without a core, each a lossless frame of a stereo 24-bit set at 192 kHz: " + two, lambda u: [two_bands(u)], segments=1, samples=9)
+    # Table 8-2: a band above the first has a CRC-16 in mode 3 only, so modes 1 and 2 hold none in it and cover only part of the audio.
+    coded("two-bands-crc-mode-2", "Three units of a stereo 24-bit set at 192 kHz with CRC-16 words in mode 2, which gives the upper frequency band none: " + two,
+          lambda u: [two_bands(u)], band_crc=2, segments=1, samples=9)
     coded("two-bands-predicted", "Four segments in three units of a stereo 24-bit set at 192 kHz whose frequency bands each have their own pairwise decorrelation, "
           "predictors and original channel order; " + two,
           lambda u: [two_bands(u, orig=None, pairs=[-6], adaptive=[[20, -5], []], fixed=[0, 1],
