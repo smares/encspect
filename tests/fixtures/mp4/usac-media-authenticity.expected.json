@@ -1,6 +1,6 @@
 {
- "description": "Extended HE-AAC whose extension element of type 15 carries authExtension(): the start of an authentication sequence, a UUID, a timestamp, the access unit counter and signatures; the third unit has bytes after its last entry, the fourth states one entry more than it holds.",
- "length": 751,
+ "description": "Extended HE-AAC with an extension element of type 15 in each access unit, carrying authExtension(): the start of an authentication sequence, a UUID, timestamps of the three kinds, the access unit counter and the six signatures the start entry asks for. The audio is that of xaac-fd-mono.m4a.",
+ "length": 1964,
  "format": "MP4",
  "boxes": [
   [
@@ -11,7 +11,7 @@
   [
    "moov",
    28,
-   586
+   622
   ],
   [
    "moov/mvhd",
@@ -21,7 +21,7 @@
   [
    "moov/trak",
    144,
-   470
+   506
   ],
   [
    "moov/trak/tkhd",
@@ -31,7 +31,7 @@
   [
    "moov/trak/mdia",
    244,
-   370
+   406
   ],
   [
    "moov/trak/mdia/mdhd",
@@ -46,7 +46,7 @@
   [
    "moov/trak/mdia/minf",
    329,
-   285
+   321
   ],
   [
    "moov/trak/mdia/minf/smhd",
@@ -71,53 +71,58 @@
   [
    "moov/trak/mdia/minf/stbl",
    389,
-   225
+   261
   ],
   [
    "moov/trak/mdia/minf/stbl/stsd",
    397,
-   109
+   125
   ],
   [
    "moov/trak/mdia/minf/stbl/stsd/mp4a",
    413,
-   93
+   109
   ],
   [
    "moov/trak/mdia/minf/stbl/stsd/mp4a/esds",
    449,
-   57
+   73
   ],
   [
    "moov/trak/mdia/minf/stbl/stts",
-   506,
+   522,
    24
   ],
   [
    "moov/trak/mdia/minf/stbl/stsc",
-   530,
+   546,
    28
   ],
   [
    "moov/trak/mdia/minf/stbl/stsz",
-   558,
+   574,
    36
   ],
   [
    "moov/trak/mdia/minf/stbl/stco",
-   594,
+   610,
+   20
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stss",
+   630,
    20
   ],
   [
    "mdat",
-   614,
-   137
+   650,
+   1314
   ]
  ],
  "streams": [
   {
    "codec": "Extended HE-AAC (USAC)",
-   "sample_rate": 44100,
+   "sample_rate": 48000,
    "channels": 1,
    "channel_mode": "Mono",
    "channel_layout": [
@@ -129,33 +134,30 @@
  ],
  "units": [
   [
-   622,
-   66
+   658,
+   359
   ],
   [
-   688,
-   47
+   1017,
+   362
   ],
   [
-   735,
-   9
+   1379,
+   295
   ],
   [
-   744,
-   7
+   1674,
+   290
   ]
  ],
- "fields": {},
- "findings": [
-  [
-   "aac.auth-trailing",
-   "after its last entry"
-  ],
-  [
-   "aac.auth-unreadable",
-   "ends inside an entry"
-  ]
- ],
+ "fields": {
+  "MP4/mdat/Track 1 Samples/AAC/Access Unit/EXT[2]/Authentication Extension/AUTH_START/Extension Type[1]": "300",
+  "MP4/mdat/Track 1 Samples/AAC/Access Unit/EXT[2]/Authentication Extension/AUTH_TIME/Time": "70000 s",
+  "MP4/mdat/Track 1 Samples/AAC/Access Unit[1]/EXT[2]/Authentication Extension/AUTH_SIG/Signature[5]/Value": "fbfcfdfeff000102",
+  "MP4/mdat/Track 1 Samples/AAC/Access Unit[2]/EXT[2]/Authentication Extension/AUTH_TIME/Time Since Long Time": "20 s",
+  "MP4/mdat/Track 1 Samples/AAC/Access Unit[3]/EXT[2]/Authentication Extension/AUTH_TIME/TAI Timestamp": "0x0123456789ABCDEF"
+ },
+ "findings": [],
  "crosscheck": {
   "ffprobe": false,
   "mp4box": true,

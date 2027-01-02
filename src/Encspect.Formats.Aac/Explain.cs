@@ -6,6 +6,7 @@ internal static class Topics
     public const string ZeroBytesBetweenFrames = "zero-bytes-between-frames";
     public const string SamplesAndLostSamples = "samples-and-lost-samples";
     public const string ObjectTypes = "aac-object-types";
+    public const string Iif = "aac-iif";
     public const string AudioSpecificConfig = "audio-specific-config";
     public const string RawDataBlocks = "aac-raw-data-blocks";
     public const string Sbr = "sbr";

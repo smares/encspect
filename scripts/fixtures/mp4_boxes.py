@@ -303,7 +303,11 @@ def hdlr(handler, name=b"SoundHandler", component=b"\0\0\0\0", pascal=False):
 
 def esds(object_type_indication, config, average=0, maximum=0, buffer=0):
     def descriptor(tag, body):
-        return bytes([tag, 0x80, 0x80, 0x80, len(body)]) + body
+        # The length in four bytes of seven bits each, the high bit set in all but the last (ISO/IEC 14496-1 8.3.3). Below 256 the last byte is written whole, as the
+        # committed files have it.
+        n = len(body)
+        sizes = [0x80, 0x80, 0x80, n] if n < 256 else [0x80 | (n >> 21 & 0x7F), 0x80 | (n >> 14 & 0x7F), 0x80 | (n >> 7 & 0x7F), n & 0x7F]
+        return bytes([tag, *sizes]) + body
 
     dsi = descriptor(5, config) if config is not None else b""
     decoder = descriptor(4, bytes([object_type_indication, 0x15]) + buffer.to_bytes(3, "big") + u32(maximum) + u32(average) + dsi)

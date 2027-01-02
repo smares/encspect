@@ -652,6 +652,8 @@ AAC_IIF = ("MediaInfo 26.01 does not know audio object type 47 (AAC IIF): it nam
 MEDIAINFO_READS_OTHERWISE = {
     "mp4/aac-iif-config": dict.fromkeys(["format", "channels", "bitrate mode"], AAC_IIF),
     "mp4/aac-iif-reserved": dict.fromkeys(["format", "channels", "bitrate mode"], AAC_IIF),
+    "mp4/aac-iif-presentations": dict.fromkeys(["format", "channels", "bitrate mode"], AAC_IIF),
+    "mp4/aac-iif-block-streams": dict.fromkeys(["format", "channels", "bitrate mode"], AAC_IIF),
     "aac/windows-he-m4a-cbr-eight44": {"channel layout": "MediaInfo 26.01 gives no channel layout for channel configuration 7 with explicit SBR, where the analyzer names the pairs as ISO/IEC 14496-3 Table 1.23 does"},
     "mp4/eld-sbr-crc": {"sample rate": LD_SBR_DUAL_RATE},
     "mp4/eld-sbr-mono-480": {"sample rate": LD_SBR_DUAL_RATE},

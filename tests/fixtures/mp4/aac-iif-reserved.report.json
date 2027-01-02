@@ -10,13 +10,13 @@
       "name": "File",
       "value": "MP4",
       "offset": 0,
-      "length": 660,
+      "length": 663,
       "children": [
         {
           "name": "MP4",
           "value": "M4A (Apple audio)",
           "offset": 0,
-          "length": 660,
+          "length": 663,
           "children": [
             {
               "name": "ftyp",
@@ -73,11 +73,11 @@
               "name": "moov",
               "value": "Movie",
               "offset": 28,
-              "length": 600,
+              "length": 603,
               "children": [
                 {
                   "name": "Size",
-                  "value": 600,
+                  "value": 603,
                   "unit": "bytes",
                   "offset": 28,
                   "length": 4
@@ -175,11 +175,11 @@
                   "name": "trak",
                   "value": "Track",
                   "offset": 144,
-                  "length": 484,
+                  "length": 487,
                   "children": [
                     {
                       "name": "Size",
-                      "value": 484,
+                      "value": 487,
                       "unit": "bytes",
                       "offset": 144,
                       "length": 4
@@ -296,11 +296,11 @@
                       "name": "mdia",
                       "value": "Media",
                       "offset": 244,
-                      "length": 384,
+                      "length": 387,
                       "children": [
                         {
                           "name": "Size",
-                          "value": 384,
+                          "value": 387,
                           "unit": "bytes",
                           "offset": 244,
                           "length": 4
@@ -436,11 +436,11 @@
                           "name": "minf",
                           "value": "Media Information",
                           "offset": 329,
-                          "length": 299,
+                          "length": 302,
                           "children": [
                             {
                               "name": "Size",
-                              "value": 299,
+                              "value": 302,
                               "unit": "bytes",
                               "offset": 329,
                               "length": 4
@@ -593,11 +593,11 @@
                               "name": "stbl",
                               "value": "Sample Table",
                               "offset": 389,
-                              "length": 239,
+                              "length": 242,
                               "children": [
                                 {
                                   "name": "Size",
-                                  "value": 239,
+                                  "value": 242,
                                   "unit": "bytes",
                                   "offset": 389,
                                   "length": 4
@@ -612,11 +612,11 @@
                                   "name": "stsd",
                                   "value": "Sample Description",
                                   "offset": 397,
-                                  "length": 111,
+                                  "length": 114,
                                   "children": [
                                     {
                                       "name": "Size",
-                                      "value": 111,
+                                      "value": 114,
                                       "unit": "bytes",
                                       "offset": 397,
                                       "length": 4
@@ -649,11 +649,11 @@
                                       "name": "mp4a",
                                       "value": "mp4a (MPEG-4 audio)",
                                       "offset": 413,
-                                      "length": 95,
+                                      "length": 98,
                                       "children": [
                                         {
                                           "name": "Size",
-                                          "value": 95,
+                                          "value": 98,
                                           "unit": "bytes",
                                           "offset": 413,
                                           "length": 4
@@ -731,11 +731,11 @@
                                           "name": "esds",
                                           "value": "Elementary Stream Descriptor",
                                           "offset": 449,
-                                          "length": 59,
+                                          "length": 62,
                                           "children": [
                                             {
                                               "name": "Size",
-                                              "value": 59,
+                                              "value": 62,
                                               "unit": "bytes",
                                               "offset": 449,
                                               "length": 4
@@ -761,7 +761,7 @@
                                             {
                                               "name": "ES_Descriptor",
                                               "offset": 461,
-                                              "length": 47,
+                                              "length": 50,
                                               "children": [
                                                 {
                                                   "name": "Tag",
@@ -771,7 +771,7 @@
                                                 },
                                                 {
                                                   "name": "Length",
-                                                  "value": 42,
+                                                  "value": 45,
                                                   "unit": "bytes",
                                                   "offset": 462,
                                                   "length": 4
@@ -792,7 +792,7 @@
                                                   "name": "DecoderConfigDescriptor",
                                                   "value": "0x40 (MPEG-4 audio)",
                                                   "offset": 469,
-                                                  "length": 33,
+                                                  "length": 36,
                                                   "children": [
                                                     {
                                                       "name": "Tag",
@@ -802,7 +802,7 @@
                                                     },
                                                     {
                                                       "name": "Length",
-                                                      "value": 28,
+                                                      "value": 31,
                                                       "unit": "bytes",
                                                       "offset": 470,
                                                       "length": 4
@@ -841,10 +841,10 @@
                                                     },
                                                     {
                                                       "name": "DecoderSpecificInfo",
-                                                      "value": 10,
+                                                      "value": 13,
                                                       "unit": "bytes",
                                                       "offset": 487,
-                                                      "length": 15,
+                                                      "length": 18,
                                                       "children": [
                                                         {
                                                           "name": "Tag",
@@ -854,7 +854,7 @@
                                                         },
                                                         {
                                                           "name": "Length",
-                                                          "value": 10,
+                                                          "value": 13,
                                                           "unit": "bytes",
                                                           "offset": 488,
                                                           "length": 4
@@ -863,7 +863,7 @@
                                                           "name": "AudioSpecificConfig",
                                                           "value": "AAC IIF",
                                                           "offset": 492,
-                                                          "length": 10,
+                                                          "length": 13,
                                                           "children": [
                                                             {
                                                               "name": "Audio Object Type",
@@ -884,7 +884,7 @@
                                                             },
                                                             {
                                                               "name": "Channel Configuration",
-                                                              "value": "0 (defined in a program config element)",
+                                                              "value": "0 (defined in the iif_specific_config)",
                                                               "offset": 493,
                                                               "length": 2,
                                                               "bitOffset": 7,
@@ -893,9 +893,9 @@
                                                             {
                                                               "name": "IIF Specific Config",
                                                               "offset": 494,
-                                                              "length": 8,
+                                                              "length": 11,
                                                               "bitOffset": 3,
-                                                              "bitLength": 61,
+                                                              "bitLength": 84,
                                                               "children": [
                                                                 {
                                                                   "name": "Frame Properties",
@@ -905,7 +905,7 @@
                                                                   "bitLength": 14,
                                                                   "children": [
                                                                     {
-                                                                      "name": "Frame Length Index",
+                                                                      "name": "Frame Length",
                                                                       "value": "11 (reserved)",
                                                                       "offset": 494,
                                                                       "length": 1,
@@ -937,7 +937,7 @@
                                                                       "bitLength": 2
                                                                     },
                                                                     {
-                                                                      "name": "Output Rate Multiplier Exponent",
+                                                                      "name": "Output Sample Rate",
                                                                       "value": "3 (reserved)",
                                                                       "offset": 495,
                                                                       "length": 2,
@@ -978,7 +978,7 @@
                                                                           "bitLength": 5
                                                                         },
                                                                         {
-                                                                          "name": "Rate Multiplier Exponent",
+                                                                          "name": "Sample Rate",
                                                                           "value": "3 (reserved)",
                                                                           "offset": 497,
                                                                           "length": 1,
@@ -1105,13 +1105,6 @@
                                                                   ]
                                                                 },
                                                                 {
-                                                                  "name": "Device Routing",
-                                                                  "offset": 501,
-                                                                  "length": 1,
-                                                                  "bitOffset": 1,
-                                                                  "bitLength": 0
-                                                                },
-                                                                {
                                                                   "name": "Maximum Interleaving Depth",
                                                                   "value": 0,
                                                                   "offset": 501,
@@ -1130,24 +1123,86 @@
                                                                 {
                                                                   "name": "Block Stream Tags",
                                                                   "offset": 501,
-                                                                  "length": 1,
+                                                                  "length": 4,
                                                                   "bitOffset": 7,
-                                                                  "bitLength": 1,
+                                                                  "bitLength": 24,
                                                                   "children": [
                                                                     {
                                                                       "name": "HasBlockTags",
-                                                                      "value": false,
+                                                                      "value": true,
                                                                       "offset": 501,
                                                                       "length": 1,
                                                                       "bitOffset": 7,
                                                                       "bitLength": 1
+                                                                    },
+                                                                    {
+                                                                      "name": "Block Tags",
+                                                                      "offset": 502,
+                                                                      "length": 3,
+                                                                      "bitOffset": 0,
+                                                                      "bitLength": 23,
+                                                                      "children": [
+                                                                        {
+                                                                          "name": "HasTags",
+                                                                          "value": true,
+                                                                          "offset": 502,
+                                                                          "length": 1,
+                                                                          "bitOffset": 0,
+                                                                          "bitLength": 1
+                                                                        },
+                                                                        {
+                                                                          "name": "Tag Count",
+                                                                          "value": 1,
+                                                                          "offset": 502,
+                                                                          "length": 2,
+                                                                          "bitOffset": 1,
+                                                                          "bitLength": 8
+                                                                        },
+                                                                        {
+                                                                          "name": "Tag",
+                                                                          "offset": 503,
+                                                                          "length": 2,
+                                                                          "bitOffset": 1,
+                                                                          "bitLength": 13,
+                                                                          "children": [
+                                                                            {
+                                                                              "name": "Tag ID",
+                                                                              "value": "0 (reserved)",
+                                                                              "offset": 503,
+                                                                              "length": 2,
+                                                                              "bitOffset": 1,
+                                                                              "bitLength": 8
+                                                                            },
+                                                                            {
+                                                                              "name": "Tag Size",
+                                                                              "value": 0,
+                                                                              "unit": "bytes",
+                                                                              "offset": 504,
+                                                                              "length": 1,
+                                                                              "bitOffset": 1,
+                                                                              "bitLength": 4
+                                                                            },
+                                                                            {
+                                                                              "name": "IsControllable",
+                                                                              "value": false,
+                                                                              "offset": 504,
+                                                                              "length": 1,
+                                                                              "bitOffset": 5,
+                                                                              "bitLength": 1
+                                                                            }
+                                                                          ]
+                                                                        },
+                                                                        {
+                                                                          "name": "IsSkippedByDefault",
+                                                                          "value": false,
+                                                                          "offset": 504,
+                                                                          "length": 1,
+                                                                          "bitOffset": 6,
+                                                                          "bitLength": 1
+                                                                        }
+                                                                      ]
                                                                     }
                                                                   ]
-                                                                },
-                                                                {
-                                                                  "name": "Block Stream Zones",
-                                                                  "offset": 502,
-                                                                  "length": 0
                                                                 }
                                                               ]
                                                             }
@@ -1159,26 +1214,26 @@
                                                 },
                                                 {
                                                   "name": "SLConfigDescriptor",
-                                                  "offset": 502,
+                                                  "offset": 505,
                                                   "length": 6,
                                                   "children": [
                                                     {
                                                       "name": "Tag",
                                                       "value": 6,
-                                                      "offset": 502,
+                                                      "offset": 505,
                                                       "length": 1
                                                     },
                                                     {
                                                       "name": "Length",
                                                       "value": 1,
                                                       "unit": "bytes",
-                                                      "offset": 503,
+                                                      "offset": 506,
                                                       "length": 4
                                                     },
                                                     {
                                                       "name": "Predefined",
                                                       "value": "2 (MP4 files)",
-                                                      "offset": 507,
+                                                      "offset": 510,
                                                       "length": 1
                                                     }
                                                   ]
@@ -1194,56 +1249,56 @@
                                 {
                                   "name": "stts",
                                   "value": "3 samples, 3,072 (0.064 s)",
-                                  "offset": 508,
+                                  "offset": 511,
                                   "length": 24,
                                   "children": [
                                     {
                                       "name": "Size",
                                       "value": 24,
                                       "unit": "bytes",
-                                      "offset": 508,
+                                      "offset": 511,
                                       "length": 4
                                     },
                                     {
                                       "name": "Type",
                                       "value": "stts",
-                                      "offset": 512,
+                                      "offset": 515,
                                       "length": 4
                                     },
                                     {
                                       "name": "Version",
                                       "value": 0,
-                                      "offset": 516,
+                                      "offset": 519,
                                       "length": 1
                                     },
                                     {
                                       "name": "Flags",
                                       "value": 0,
-                                      "offset": 517,
+                                      "offset": 520,
                                       "length": 3
                                     },
                                     {
                                       "name": "Entries",
                                       "value": 1,
-                                      "offset": 520,
+                                      "offset": 523,
                                       "length": 4
                                     },
                                     {
                                       "name": "Entry",
                                       "value": "3 × 1,024",
-                                      "offset": 524,
+                                      "offset": 527,
                                       "length": 8,
                                       "children": [
                                         {
                                           "name": "Sample Count",
                                           "value": 3,
-                                          "offset": 524,
+                                          "offset": 527,
                                           "length": 4
                                         },
                                         {
                                           "name": "Sample Delta",
                                           "value": 1024,
-                                          "offset": 528,
+                                          "offset": 531,
                                           "length": 4
                                         }
                                       ]
@@ -1253,62 +1308,62 @@
                                 {
                                   "name": "stsc",
                                   "value": "Sample to Chunk",
-                                  "offset": 532,
+                                  "offset": 535,
                                   "length": 28,
                                   "children": [
                                     {
                                       "name": "Size",
                                       "value": 28,
                                       "unit": "bytes",
-                                      "offset": 532,
+                                      "offset": 535,
                                       "length": 4
                                     },
                                     {
                                       "name": "Type",
                                       "value": "stsc",
-                                      "offset": 536,
+                                      "offset": 539,
                                       "length": 4
                                     },
                                     {
                                       "name": "Version",
                                       "value": 0,
-                                      "offset": 540,
+                                      "offset": 543,
                                       "length": 1
                                     },
                                     {
                                       "name": "Flags",
                                       "value": 0,
-                                      "offset": 541,
+                                      "offset": 544,
                                       "length": 3
                                     },
                                     {
                                       "name": "Entries",
                                       "value": 1,
-                                      "offset": 544,
+                                      "offset": 547,
                                       "length": 4
                                     },
                                     {
                                       "name": "Entry",
                                       "value": "from chunk 1: 3 samples, description 1",
-                                      "offset": 548,
+                                      "offset": 551,
                                       "length": 12,
                                       "children": [
                                         {
                                           "name": "First Chunk",
                                           "value": 1,
-                                          "offset": 548,
+                                          "offset": 551,
                                           "length": 4
                                         },
                                         {
                                           "name": "Samples per Chunk",
                                           "value": 3,
-                                          "offset": 552,
+                                          "offset": 555,
                                           "length": 4
                                         },
                                         {
                                           "name": "Sample Description Index",
                                           "value": 1,
-                                          "offset": 556,
+                                          "offset": 559,
                                           "length": 4
                                         }
                                       ]
@@ -1319,66 +1374,66 @@
                                   "name": "stsz",
                                   "value": 3,
                                   "unit": "samples",
-                                  "offset": 560,
+                                  "offset": 563,
                                   "length": 32,
                                   "children": [
                                     {
                                       "name": "Size",
                                       "value": 32,
                                       "unit": "bytes",
-                                      "offset": 560,
+                                      "offset": 563,
                                       "length": 4
                                     },
                                     {
                                       "name": "Type",
                                       "value": "stsz",
-                                      "offset": 564,
+                                      "offset": 567,
                                       "length": 4
                                     },
                                     {
                                       "name": "Version",
                                       "value": 0,
-                                      "offset": 568,
+                                      "offset": 571,
                                       "length": 1
                                     },
                                     {
                                       "name": "Flags",
                                       "value": 0,
-                                      "offset": 569,
+                                      "offset": 572,
                                       "length": 3
                                     },
                                     {
                                       "name": "Sample Size",
                                       "value": 0,
                                       "unit": "bytes",
-                                      "offset": 572,
+                                      "offset": 575,
                                       "length": 4
                                     },
                                     {
                                       "name": "Sample Count",
                                       "value": 3,
-                                      "offset": 576,
+                                      "offset": 579,
                                       "length": 4
                                     },
                                     {
                                       "name": "Entry Size",
                                       "value": 8,
                                       "unit": "bytes",
-                                      "offset": 580,
+                                      "offset": 583,
                                       "length": 4
                                     },
                                     {
                                       "name": "Entry Size",
                                       "value": 8,
                                       "unit": "bytes",
-                                      "offset": 584,
+                                      "offset": 587,
                                       "length": 4
                                     },
                                     {
                                       "name": "Entry Size",
                                       "value": 8,
                                       "unit": "bytes",
-                                      "offset": 588,
+                                      "offset": 591,
                                       "length": 4
                                     }
                                   ]
@@ -1387,44 +1442,44 @@
                                   "name": "stco",
                                   "value": 1,
                                   "unit": "chunks",
-                                  "offset": 592,
+                                  "offset": 595,
                                   "length": 20,
                                   "children": [
                                     {
                                       "name": "Size",
                                       "value": 20,
                                       "unit": "bytes",
-                                      "offset": 592,
+                                      "offset": 595,
                                       "length": 4
                                     },
                                     {
                                       "name": "Type",
                                       "value": "stco",
-                                      "offset": 596,
+                                      "offset": 599,
                                       "length": 4
                                     },
                                     {
                                       "name": "Version",
                                       "value": 0,
-                                      "offset": 600,
+                                      "offset": 603,
                                       "length": 1
                                     },
                                     {
                                       "name": "Flags",
                                       "value": 0,
-                                      "offset": 601,
+                                      "offset": 604,
                                       "length": 3
                                     },
                                     {
                                       "name": "Entries",
                                       "value": 1,
-                                      "offset": 604,
+                                      "offset": 607,
                                       "length": 4
                                     },
                                     {
                                       "name": "Chunk Offset",
-                                      "value": 636,
-                                      "offset": 608,
+                                      "value": 639,
+                                      "offset": 611,
                                       "length": 4
                                     }
                                   ]
@@ -1433,38 +1488,38 @@
                                   "name": "stss",
                                   "value": 0,
                                   "unit": "sync samples",
-                                  "offset": 612,
+                                  "offset": 615,
                                   "length": 16,
                                   "children": [
                                     {
                                       "name": "Size",
                                       "value": 16,
                                       "unit": "bytes",
-                                      "offset": 612,
+                                      "offset": 615,
                                       "length": 4
                                     },
                                     {
                                       "name": "Type",
                                       "value": "stss",
-                                      "offset": 616,
+                                      "offset": 619,
                                       "length": 4
                                     },
                                     {
                                       "name": "Version",
                                       "value": 0,
-                                      "offset": 620,
+                                      "offset": 623,
                                       "length": 1
                                     },
                                     {
                                       "name": "Flags",
                                       "value": 0,
-                                      "offset": 621,
+                                      "offset": 624,
                                       "length": 3
                                     },
                                     {
                                       "name": "Entries",
                                       "value": 0,
-                                      "offset": 624,
+                                      "offset": 627,
                                       "length": 4
                                     }
                                   ]
@@ -1479,21 +1534,21 @@
                       "name": "Gapless",
                       "kind": "Statistics",
                       "offset": 144,
-                      "length": 484,
+                      "length": 487,
                       "children": [
                         {
                           "name": "Container Duration",
                           "value": 0.064,
                           "unit": "s",
                           "offset": 144,
-                          "length": 484
+                          "length": 487
                         },
                         {
                           "name": "Container Samples",
                           "value": 3072,
                           "unit": "samples",
                           "offset": 144,
-                          "length": 484
+                          "length": 487
                         }
                       ]
                     }
@@ -1504,34 +1559,34 @@
             {
               "name": "mdat",
               "value": "Media Data",
-              "offset": 628,
+              "offset": 631,
               "length": 32,
               "children": [
                 {
                   "name": "Size",
                   "value": 32,
                   "unit": "bytes",
-                  "offset": 628,
+                  "offset": 631,
                   "length": 4
                 },
                 {
                   "name": "Type",
                   "value": "mdat",
-                  "offset": 632,
+                  "offset": 635,
                   "length": 4
                 },
                 {
                   "name": "Data",
                   "value": 24,
                   "unit": "bytes",
-                  "offset": 636,
+                  "offset": 639,
                   "length": 24
                 },
                 {
                   "name": "Track 1 Samples",
                   "value": 3,
                   "unit": "samples",
-                  "offset": 636,
+                  "offset": 639,
                   "length": 24,
                   "children": [
                     {
@@ -1539,85 +1594,85 @@
                       "kind": "Stream",
                       "value": 3,
                       "unit": "access units",
-                      "offset": 636,
+                      "offset": 639,
                       "length": 24,
                       "children": [
                         {
                           "name": "Statistics",
                           "kind": "Statistics",
-                          "offset": 636,
+                          "offset": 639,
                           "length": 24,
                           "children": [
                             {
                               "name": "Access Units",
                               "value": 3,
                               "unit": "access units",
-                              "offset": 636,
+                              "offset": 639,
                               "length": 24
                             },
                             {
                               "name": "Samples",
                               "value": 0,
                               "unit": "samples",
-                              "offset": 636,
+                              "offset": 639,
                               "length": 24
                             },
                             {
                               "name": "Duration",
                               "value": 0,
                               "unit": "s",
-                              "offset": 636,
+                              "offset": 639,
                               "length": 24
                             },
                             {
                               "name": "Average Bitrate",
                               "value": "none",
-                              "offset": 636,
+                              "offset": 639,
                               "length": 24
                             },
                             {
                               "name": "Smallest Access Unit",
                               "value": 8,
                               "unit": "bytes",
-                              "offset": 636,
+                              "offset": 639,
                               "length": 24
                             },
                             {
                               "name": "Largest Access Unit",
                               "value": 8,
                               "unit": "bytes",
-                              "offset": 636,
+                              "offset": 639,
                               "length": 24
                             },
                             {
                               "name": "Minimum Bitrate",
                               "value": 0,
                               "unit": "kbps",
-                              "offset": 636,
+                              "offset": 639,
                               "length": 24
                             },
                             {
                               "name": "Maximum Bitrate",
                               "value": 0,
                               "unit": "kbps",
-                              "offset": 636,
+                              "offset": 639,
                               "length": 24
                             },
                             {
                               "name": "Bitrate Mode",
                               "value": "variable",
-                              "offset": 636,
+                              "offset": 639,
                               "length": 24
                             },
                             {
                               "name": "Bitrate Distribution",
-                              "offset": 636,
+                              "offset": 639,
                               "length": 24,
                               "children": [
                                 {
                                   "name": "0 to 31 kbps",
                                   "value": "3 access units (100.0%)",
-                                  "offset": 636,
+                                  "offset": 639,
                                   "length": 24
                                 }
                               ]
@@ -1628,21 +1683,21 @@
                           "name": "Access Unit",
                           "kind": "Frame",
                           "value": "8 bytes",
-                          "offset": 636,
+                          "offset": 639,
                           "length": 8
                         },
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
                           "value": "8 bytes",
-                          "offset": 644,
+                          "offset": 647,
                           "length": 8
                         },
                         {
                           "name": "Access Unit",
                           "kind": "Frame",
                           "value": "8 bytes",
-                          "offset": 652,
+                          "offset": 655,
                           "length": 8
                         }
                       ]
@@ -1681,9 +1736,9 @@
             "concept": "bitDistribution",
             "quantity": "Bitrate",
             "x": [
-              636,
-              644,
-              652
+              639,
+              647,
+              655
             ],
             "values": [
               0,
@@ -1711,9 +1766,9 @@
       {
         "severity": "Warning",
         "code": "aac.iif-reserved-value",
-        "message": "The iif_specific_config has values the specification reserves or does not allow: frame_length_idx, iif_window_shape, out_sampling_rate_multiplier_exponent, block_sampling_rate_multiplier_exponent, metadata_type.",
+        "message": "The iif_specific_config has values the specification reserves or does not allow: frame_length_idx, iif_window_shape, out_sampling_rate_multiplier_exponent, block_sampling_rate_multiplier_exponent, metadata_type, tag_id.",
         "offset": 492,
-        "length": 10,
+        "length": 13,
         "path": [
           0,
           1,
@@ -1736,7 +1791,7 @@
         "code": "aac.object-type-not-analyzed",
         "message": "The audio data of AAC IIF (iif_access_unit) is not read; its configuration is.",
         "offset": 492,
-        "length": 10,
+        "length": 13,
         "path": [
           0,
           1,
