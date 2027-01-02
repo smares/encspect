@@ -6,6 +6,7 @@ internal static class Topics
     public const string ZeroBytesBetweenFrames = "zero-bytes-between-frames";
     public const string SamplesAndLostSamples = "samples-and-lost-samples";
     public const string ObjectTypes = "aac-object-types";
+    public const string Iif = "aac-iif";
     public const string AudioSpecificConfig = "audio-specific-config";
     public const string RawDataBlocks = "aac-raw-data-blocks";
     public const string Sbr = "sbr";
@@ -46,6 +47,7 @@ internal static class Topics
     public const string BassPostfilter = "usac-bass-postfilter";
     public const string HarmonicTransposer = "usac-harmonic-transposer";
     public const string Pvc = "usac-predictive-vector-coding";
+    public const string MediaAuthenticity = "media-authenticity";
 }
 
 // What each AAC node is, in the words the report shows next to it. Constants only: access unit and
@@ -170,7 +172,7 @@ internal static partial class Explain
     public const string MpsResidualBands = "bsResidualBands: the number of parameter bands for which the second core channel carries a residual signal, with stereoConfigIndex 2 or 3 (ISO/IEC 23003-3 5.2).";
     public const string MpsPseudoLr = "bsPseudoLr: whether the core codes the downmix and residual as a pseudo left/right pair, which the decoder turns back into downmix and residual before the upmix (ISO/IEC 23003-3 5.2, 7.11.2.6).";
     public const string MpsEnvQuantMode = "bsEnvQuantMode: the quantization of the envelope reshaping data, with bsTempShapeConfig 2 (ISO/IEC 23003-3 5.2, ISO/IEC 23003-1).";
-    public const string ExtElementType = "usacExtElementType: what the extension element carries, such as 3 for audio pre-roll, the configuration and earlier frames a decoder needs to start at an independent frame (ISO/IEC 23003-3 5.2, Table 78); 0 to 4 are fill, MPEG Surround, SAOC, audio pre-roll and DRC, 5 to 14 are reserved for ISO/IEC 23008-3, 15 is media authenticity (ID_EXT_ELE_AUTH_INFO, added by Amd 2:2026), 16 to 127 are reserved for ISO and 128 and up are outside ISO scope. The analyzer reads no media authenticity payload (authExtension(), 7.19) and shows its bytes as they are.";
+    public const string ExtElementType = "usacExtElementType: what the extension element carries, such as 3 for audio pre-roll, the configuration and earlier frames a decoder needs to start at an independent frame (ISO/IEC 23003-3 5.2, Table 78); 0 to 4 are fill, MPEG Surround, SAOC, audio pre-roll and DRC, 5 to 14 are reserved for ISO/IEC 23008-3, 15 is media authenticity (ID_EXT_ELE_AUTH_INFO, added by Amd 2:2026), 16 to 127 are reserved for ISO and 128 and up are outside ISO scope. The analyzer reads the media authenticity payload (authExtension(), 7.19) into its fields and verifies nothing.";
     public const string ExtConfigLength = "usacExtElementConfigLength: the length of the extension's configuration in bytes (ISO/IEC 23003-3 5.2).";
     public const string HasDefaultLength = "usacExtElementDefaultLengthPresent: whether a default payload length follows (ISO/IEC 23003-3 5.2).";
     public const string DefaultLength = "The default length of the extension's payload in bytes (ISO/IEC 23003-3 5.2).";
@@ -217,7 +219,7 @@ internal static partial class Explain
     public const string ElementInstanceTag = "element_instance_tag: which element of its kind this is, so a program config element can place it (ISO/IEC 14496-3 4.4.2.1).";
     public const string FillCount = "The fill element's count: its payload length in bytes, where 15 means a further byte adds more (ISO/IEC 14496-3, fill_element).";
     public const string FillEscapeCount = "esc_count: the fill element's payload length beyond 14 bytes (ISO/IEC 14496-3, fill_element).";
-    public const string FillExtensionType = "extension_type: what the fill element carries, such as 13 or 14 for SBR data, 11 for dynamic range control, 0 or 1 for plain filler (ISO/IEC 14496-3, fill_element).";
+    public const string FillExtensionType = "extension_type: what the fill element carries, such as 13 or 14 for SBR data, 11 for dynamic range control, 0 or 1 for plain filler, 5 for media authenticity data and 8 for the extension types added above 15 (ISO/IEC 14496-3, fill_element; Amd 1:2026 Table 4.148).";
     public const string ElementText = "Readable text in the element's payload, such as an encoder's name and version.";
 
     public const string Adts = "A run of ADTS frames: raw AAC with a header before every frame, so a decoder can start anywhere and needs no container (ISO/IEC 14496-3 1.A.3.2; ISO/IEC 13818-7 6.2).";

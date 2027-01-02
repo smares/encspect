@@ -68,6 +68,8 @@ public partial class SeparatorRulesTests
         ["Evidence"] = "a quoted vendor string",
         ["Format Version Chunk"] = "a version number",
         ["Frame Offset"] = "a byte offset",
+        ["Frame Rate Denominator"] = "a term of a ratio as the syntax states it",
+        ["Frame Rate Numerator"] = "a term of a ratio as the syntax states it",
         ["Frame Sizes"] = "a list of sizes, which may hold one",
         ["Group Description Index"] = "an index into a table",
         ["Huffman Offset"] = "a coded value",

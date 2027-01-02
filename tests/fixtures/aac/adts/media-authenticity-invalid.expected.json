@@ -1,0 +1,67 @@
+{
+ "description": "Four mono blocks whose EXT_AUTH_DATA breaks the syntax: a fill nibble of 1, a reserved hash and entry type, a signature for a sequence with no configuration before it, and an entry count larger than the payload holds.",
+ "length": 396,
+ "format": "AAC",
+ "boxes": [],
+ "streams": [
+  {
+   "codec": "AAC LC",
+   "sample_rate": 44100,
+   "channels": 1,
+   "channel_mode": "Mono",
+   "channel_layout": [
+    "front center"
+   ],
+   "samples": 4096,
+   "is_vbr": true
+  }
+ ],
+ "units": [
+  [
+   0,
+   99
+  ],
+  [
+   99,
+   105
+  ],
+  [
+   204,
+   96
+  ],
+  [
+   300,
+   96
+  ]
+ ],
+ "fields": {
+  "ADTS/Frame/Raw Data Block/FIL/Extension Payload/Authentication Extension/AUTH_START/Hash Type": "7 (reserved)",
+  "ADTS/Frame[3]/Raw Data Block/FIL/Extension Payload/Authentication Extension/AUTH_SEQUENCE_AU_COUNTER/Access Unit Counter": "6"
+ },
+ "findings": [
+  [
+   "aac.auth-fill-nibble",
+   "fill nibble is 1"
+  ],
+  [
+   "aac.auth-reserved-value",
+   "reserves"
+  ],
+  [
+   "aac.auth-signature-without-config",
+   "was not read before it"
+  ],
+  [
+   "aac.fill-payload-overrun",
+   "more than"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": true,
+  "faad": null,
+  "skip": {
+   "faad": "faad2 2.11 does not know extension type 5 and its frame count is not the subject."
+  }
+ }
+}
