@@ -37,6 +37,7 @@ The order follows three rules: what is missing in the formats already read comes
 - **What:** the transport of broadcast AAC.
 - **Specification:** ISO/IEC 14496-3, 1.7.
 - **Scope:** the transport, handed to the AAC codec parser.
+- **Design:** [latm-loas.md](../design/latm-loas.md).
 
 ### Dolby TrueHD as IEC 61937 MAT bursts in WAV
 
