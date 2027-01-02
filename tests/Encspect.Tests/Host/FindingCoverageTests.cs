@@ -342,9 +342,12 @@ public partial class FindingCoverageTests
         }
 
         // The codes only a decoding analysis raises, which no manifest's plain analysis lists.
-        foreach (Match m in DtsCode().Matches(File.ReadAllText(Path.Combine(root, "tests", "Encspect.Tests", "Formats/Dts/DtsLosslessDecoderTests.cs"))))
+        foreach (string file in new[] { "Formats/Dts/DtsLosslessDecoderTests.cs", "Formats/Dts/DtsDecoderFixtureTests.cs" })
         {
-            asserted.Add(m.Groups[1].Value);
+            foreach (Match m in DtsCode().Matches(File.ReadAllText(Path.Combine(root, "tests", "Encspect.Tests", file))))
+            {
+                asserted.Add(m.Groups[1].Value);
+            }
         }
 
         string[] missing = [.. emitted.Where(code => !asserted.Contains(code)).Order(StringComparer.Ordinal)];

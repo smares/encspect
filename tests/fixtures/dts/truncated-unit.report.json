@@ -4943,6 +4943,22 @@
     "findings": [
       {
         "severity": "Warning",
+        "code": "dts.subframe-invalid",
+        "message": "A subframe holds a value the syntax of 6.3.7 cannot use: XBR subframe 1: a scale factor index width of 0 bits (6.3.7, Table 6-14). The frame's XBR residuals are not read; its core is. First in the frame at 0x0 (3 times).",
+        "offset": 551,
+        "length": 21,
+        "path": [
+          0,
+          1,
+          1,
+          20,
+          0,
+          7
+        ],
+        "count": 3
+      },
+      {
+        "severity": "Warning",
         "code": "dts.frame-truncated",
         "message": "The last frame at 0x6B4 has 300 bytes, fewer than its header says.",
         "offset": 1716,

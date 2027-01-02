@@ -55,6 +55,8 @@ public class DecoderSessionInvariantTests
         ["ER AAC LD"] = "aac",
         ["ER AAC ELD"] = "aac",
         ["ER AAC ELD with SBR"] = "aac",
+        // Its access units are not read: the decoder takes the session and refuses it.
+        ["AAC IIF"] = "aac",
         ["HE-AAC"] = "aac",
         ["HE-AAC v2"] = "aac",
         ["ER AAC LD"] = "aac",

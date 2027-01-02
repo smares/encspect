@@ -1,0 +1,54 @@
+{
+ "description": "Four units of x96-tones with XBR in the extension substream: XBR is not decoded beside X96 in the core frame, and the report says so.",
+ "length": 4324,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   1081
+  ],
+  [
+   1081,
+   1081
+  ],
+  [
+   2162,
+   1081
+  ],
+  [
+   3243,
+   1081
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS-HD High Resolution Audio",
+   "sample_rate": 96000,
+   "channels": 6,
+   "channel_mode": "3/2",
+   "channel_layout": [
+    "front center",
+    "front left",
+    "front right",
+    "back left",
+    "back right",
+    "LFE"
+   ],
+   "samples": 8192,
+   "is_vbr": false
+  }
+ ],
+ "fields": {},
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": false,
+  "decode": false,
+  "libdca": false,
+  "skip": {
+   "ffprobe": "ffmpeg and libdca treat a damaged XBR extension differently.",
+   "decode": "ffmpeg and libdca treat a damaged XBR extension differently.",
+   "libdca": "ffmpeg and libdca treat a damaged XBR extension differently."
+  }
+ }
+}

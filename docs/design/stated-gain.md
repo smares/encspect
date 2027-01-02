@@ -76,7 +76,7 @@ public sealed record LevelReference(int Level, string Unit);  // hundredths: -23
 ### Values that vary
 
 - **A level the format repeats per frame** (dialnorm, DTS dialogue normalization, prog_ref_level, EMDF loudness): one entry. `Lowest` and `Highest` are the same where the field never changes; where it does, the report shows both ends and the statistic, which lists every value, is the source.
-- **A gain that follows the signal** (dynrng, compr, dynamic_range_info, compression_value, uniDrcGain, RANGE, nuDRCCode, portdrc): no entry. Its figure is the "DRC Gain" or "Compression Gain" series, or its nodes.
+- **A gain that follows the signal** (dynrng, compr, dynamic_range_info, compression_value, uniDrcGain, RANGE, nuDRCCode, portdrc): no entry. Its figure is the "DRC Gain", "Compression Gain" or "Portable DRC Gain" series, or its nodes.
 - **1+1 programs of AC-3:** two entries, for dialnorm and dialnorm2.
 
 ### Limits
@@ -125,7 +125,7 @@ public sealed record LevelReference(int Level, string Unit);  // hundredths: -23
 | WAV `bext`, version 2, five values | EBU Tech 3285 v2, 2.3 and 2.4 | signed 16 bits, 0.01; 0x7FFF not used; valid -99.99 to 99.99, the range 0 to 99.99 | absolute (LUFS, LU, dBTP) | none | yes, "Integrated Loudness" and its four neighbors | entries |
 | AC-3 and E-AC-3, dialnorm, dialnorm2 | ATSC A/52:2018 5.4.2.8, 5.4.2.16, 7.6 | 1 to 31 is -1 to -31 dB; 0 is reserved and read as -31 | full scale; a decoder plays dialogue at -31 dBFS | none | yes, "Dialogue Normalization" | entry `DialogueLevel` |
 | E-AC-3, EMDF payload 1 | ETSI TS 102 366 V1.4.1 H.3.1 | 7, 8, 10 or 11 bits in 0.5 or 0.1 steps, see below | absolute | none | named, payload bytes only | nodes, entries |
-| E-AC-3, EMDF payload 4 | the same, H.3.4 | portdrc, read as compr | none | none | named, payload bytes only | nodes, no entry |
+| E-AC-3, EMDF payload 4 | the same, H.3.4 | portdrc, read as compr | none | none | named, payload bytes only | nodes and the "Portable DRC Gain" series, no entry |
 | DTS core, DIALNORM with VERNUM 6 or 7 | ETSI TS 102 114 V1.6.1 5.4.2, Table 5-20 | gain, 0 to -31 dB in 1 dB steps | none stated | none | yes, "Dialogue Normalization" | entry `Gain` |
 | DTS extension substream, nuDialNormCode | the same, 7.5.3.3 | gain, 0 to -31 dB | none stated | none, one per asset | yes, "Dialogue Normalization" | entry `Gain` |
 | DTS extension substream, nuDRCCode | the same, 7.5.3.3 | -32 + (code + 1) · 0.25 dB | none | none | yes, "Dynamic Range Code" | "DRC Gain" series |
@@ -136,7 +136,7 @@ public sealed record LevelReference(int Level, string Unit);  // hundredths: -23
 | TrueHD, the channel meaning's dialogue normalization | Dolby TrueHD (MLP), High-level bitstream description, 7 February 2018, sections 3.3, 4.3 and 4.4 | code 1 to 63 (2-channel) or 1 to 31, read as LKFS; 0 reserved, read as -31 | absolute | the presentation | yes, per presentation | entries `DialogueLevel` in LUFS |
 | WMA Professional, dynamic range gain | none public | raw integer | - | - | yes, raw | nothing now, see [below](#wma-professional-later) |
 
-- **EMDF payload 1:** the base fields are -58 LUFS + 0.5 · u (relative gated and speech gated), -116 + 0.5 · u (short-term, true peak); the high-resolution fields add up to 0.4 either way; the extended and maximum fields are (u - 1024) / 10; lra is u / 10. The entry takes the extended field where it is present, else the base with its high-resolution part. Only a payload of version 1 is read. The short-term and momentary values of the moment stay nodes; the maxima are entries.
+- **EMDF payload 1:** the base fields are -58 LUFS + 0.5 · u (relative gated and speech gated), -116 + 0.5 · u (short-term, true peak); the high-resolution fields add up to 0.4 either way; the extended and maximum fields are (u - 1024) / 10; lra is u / 10. The entry takes the extended field where it is present, else the base with its high-resolution part. Only a payload of version 1 is read. The short-term and momentary values of the moment and the true peak are series over the frames, not entries; the maxima are entries.
 - **AC-3 has no loudness in LUFS of its own:** dialnorm's clause names no measuring method, so the entry stays in dBFS.
 
 ### Tags
