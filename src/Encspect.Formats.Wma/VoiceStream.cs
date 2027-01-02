@@ -114,7 +114,7 @@ internal sealed class VoiceStream
         if (mediaObject.FollowsGap)
         {
             // Media objects lie missing before this one (asf.object-missing and the container's other losses): what the decoder holds is from before the loss.
-            Feed?.Gap();
+            Gap();
         }
 
         try
@@ -232,7 +232,7 @@ internal sealed class VoiceStream
         int index = PacketRecords.Count;
         if (_dropped)
         {
-            Feed?.Gap();
+            Gap();
             PacketRecords.Add(packet);
             return;
         }
@@ -268,7 +268,7 @@ internal sealed class VoiceStream
             if (at >= bits)
             {
                 // Passed over: the reading that went past the packet before went past this one too.
-                Feed?.Gap();
+                Gap();
                 PacketRecords.Add(packet);
                 PastEnd(at, bits);
                 return;
@@ -355,8 +355,12 @@ internal sealed class VoiceStream
             t.FixedCodebooks[descriptor[3]]++;
             t.AdaptiveCodebooks[descriptor[2]]++;
             t.BlockCounts[descriptor[1]]++;
-            t.LowestGain = Math.Min(t.LowestGain, sf[i].Gain);
-            t.HighestGain = Math.Max(t.HighestGain, sf[i].Gain);
+            if (sf[i].Gain != VoiceFrame.NoGain)
+            {
+                t.LowestGain = Math.Min(t.LowestGain, sf[i].Gain);
+                t.HighestGain = Math.Max(t.HighestGain, sf[i].Gain);
+            }
+
             if (sf[i].Pitch > 0)
             {
                 t.ShortestPitch = Math.Min(t.ShortestPitch, sf[i].Pitch);
@@ -473,7 +477,7 @@ internal sealed class VoiceStream
             }
             else
             {
-                Feed?.Gap();
+                Gap();
                 _findings.Add(Severity.Info, "wma.voice-cache-overflow", () => _packetNode(index), OverflowMessage);
             }
 
@@ -545,7 +549,7 @@ internal sealed class VoiceStream
         else if (spillover > 0)
         {
             packet.Lead = VoiceLead.Skipped;
-            Feed?.Gap();
+            Gap();
             Totals.SkippedSpilloverBits += spillover;
             position = headerEnd + spillover;
             bool afterMusic = failure == VoiceOutcome.Music;
@@ -925,7 +929,7 @@ internal sealed class VoiceStream
         frame.Type = (byte)type;
         int pitch = _pitch;
         int framePitch = 0;
-        int gainHundredths = int.MinValue;
+        int gainHundredths = VoiceFrame.NoGain;
         if (adaptive == 1)
         {
             int field = (int)src.Read(_p.PitchBits);
@@ -945,7 +949,7 @@ internal sealed class VoiceStream
             int gain = (int)src.Read(8);
             frame.Parameter = (ushort)gain;
             w?.Add(gain);
-            gainHundredths = Hundredths(20 * DetMath.Log10(VoiceTables.GainSilence[gain]));
+            gainHundredths = Decibels(VoiceTables.GainSilence[gain]);
             Array.Clear(_gainErrors);
         }
 
@@ -1019,7 +1023,7 @@ internal sealed class VoiceStream
                     int gain = (int)src.Read(6);
                     w?.Add(start);
                     w?.Add(gain);
-                    gainHundredths = Math.Max(gainHundredths, Hundredths(20 * DetMath.Log10(VoiceTables.GainUniversal[gain])));
+                    gainHundredths = Math.Max(gainHundredths, Decibels(VoiceTables.GainUniversal[gain]));
                     Array.Clear(_gainErrors);
                 }
                 else if (fixedKind == 3)
@@ -1058,6 +1062,16 @@ internal sealed class VoiceStream
     }
 
     private static int Hundredths(double decibels) => (int)Math.Floor((decibels * 100) + 0.5);
+
+    // A gain of the tables in hundredths of a dB; a gain of 0 (the first two of the hardcoded codebook's) has none.
+    private static int Decibels(float gain) => gain > 0 ? Hundredths(20 * DetMath.Log10(gain)) : VoiceFrame.NoGain;
+
+    // Lost or unreadable audio: the decoder clears the prediction errors, and so does the walk.
+    private void Gap()
+    {
+        Array.Clear(_gainErrors);
+        Feed?.Gap();
+    }
 
     // The fixed codebook gain of a block of blocks per frame in dB, from its index and the prediction errors, which it then takes part in: the decoder's
     // exp(prediction + F) in single precision, as 20 log10 of it without the exponential.

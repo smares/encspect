@@ -153,8 +153,10 @@ internal struct VoiceFrame
     // The silence gain, or the window index.
     public ushort Parameter;
 
-    // The highest excitation gain of the frame's blocks in hundredths of a dB.
+    // The highest excitation gain of the frame's blocks in hundredths of a dB, or NoGain where every block's gain is 0.
     public short Gain;
+
+    public const short NoGain = short.MinValue;
 }
 
 // A superframe as the walk read it, enough to rebuild its nodes. Bit positions inside it are relative to its first bit.

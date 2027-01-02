@@ -142,6 +142,28 @@ public class VoiceFixtureTests
         Assert.Equal(gains.Max(), Child(statistic, "Highest").Value!.AsDouble());
     }
 
+    // The hardcoded codebook's gains of the indexes 0 and 1 are 0: such a block does not count, and a frame of only such blocks has no value. After them the prediction
+    // errors are 0, so the first block of the frame of pulse sets has the gain 10^((F[64] - 5.2409161640) ln 10) and the second one that of the first block's error,
+    // clamped F[64], times the weights of the four places it takes (0.8169 - 0.06545 + 0.1726 + 0.0185).
+    [Fact]
+    public void AGainOfZeroHasNoValueInDecibels()
+    {
+        StreamInfo stream = Assert.Single(Fixtures.AnalyzeMpeg("asf/voice-8k-zero-gain.asf").Streams);
+
+        double[] gains = stream.Series.Single(s => s.Name == "Excitation Gain").Values.ToArray();
+
+        double silence = 20 * Math.Log10(VoiceTables.GainSilence[100]);
+        double log = VoiceTables.GainFixedLog[64];
+        double pulses = 20 * Math.Log10(Math.E) * (log - 5.2409161640 + Math.Max(0, 0.94255 * Math.Clamp(log, -2.9957322736, 1.6094379124)));
+        Assert.Equal(3, gains.Length);
+        Assert.Equal(silence, gains[0], 0.01);
+        Assert.Equal(pulses, gains[1], 0.01);
+        Assert.Equal(silence, gains[2], 0.01);
+        Node statistic = Child(Child(stream.Nodes[0], "Statistics"), "Excitation Gain");
+        Assert.Equal(gains.Min(), Child(statistic, "Lowest").Value!.AsDouble());
+        Assert.Equal(gains.Max(), Child(statistic, "Highest").Value!.AsDouble());
+    }
+
     // The fixtures cover every frame type, the silence and hardcoded types among them.
     [Fact]
     public void EveryFrameTypeIsWritten()

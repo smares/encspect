@@ -192,6 +192,45 @@ def voice_info(stream):
             "decoded_samples": stream.decoded_samples()}
 
 
+class ProbeStream:
+    """A stream of probe frames (voice_model.probe_frame): every field given. plan: for each superframe its frames as (type, keywords of probe_frame)."""
+
+    def __init__(self, config, plan):
+        self.config = config
+        superframes = []
+        self.info = []
+        for frames in plan:
+            bits = [v.probe_frame(config, type_, **kw) for type_, kw in frames]
+            superframes.append(v.probe_superframe(config, bits))
+            records = []
+            for (type_, kw), frame in zip(frames, bits):
+                record = {"type": type_, "bits": len(frame)}
+                adaptive, fixed = v.FRAME_DESCRIPTORS[type_][2:4]
+                if adaptive == 1:
+                    record["pitch"] = min(config.min_pitch + kw.get("pitch", 0), config.max_pitch - 1)
+                if fixed == 0:
+                    record["parameter"] = kw.get("gain", 0)
+                records.append(record)
+            self.info.append({"types": [t for t, _ in frames], "samples": 480, "bits": len(superframes[-1]), "additional": 0, "frames": records})
+        self.blocks, self.details = packetize(config, superframes, 0, 1)
+
+    def decoded_samples(self):
+        return sum(i["samples"] for i in self.info)
+
+
+def zero_gain():
+    """Hardcoded blocks of gain index 0 and 1, whose gains are 0, beside silence frames and a frame of pulse sets after them."""
+    def silent():
+        return (0, {"gain": 100})
+
+    def hardcoded(first, second):
+        return (1, {"blocks": [{"gain": first}, {"gain": second}]})
+
+    pulse_sets = (3, {"blocks": [{"gain": 64}, {"gain": 64}]})
+    return ProbeStream(v.Config(8000, 120, residual=False),
+                       [[silent(), hardcoded(0, 1), hardcoded(0, 0)], [hardcoded(1, 1), hardcoded(0, 0), hardcoded(1, 0)], [pulse_sets, hardcoded(0, 0), silent()]])
+
+
 # ---- valid streams ----
 
 def eight_khz(seed=7, **kw):
@@ -240,6 +279,7 @@ def valid(name, description, make_stream, per_object=1, findings=(), tail=0, cro
 
 VOICE = {}
 
+valid("voice-8k-zero-gain", "Mono at 8 kHz, three superframes with every field given: silence frames, hardcoded blocks of the gain indexes 0 and 1, whose gain is 0, and a frame of pulse sets with gain index 64 after them.", zero_gain)
 valid("voice-8k-residual", "Mono at 8 kHz with 10 LSPs sent once for the three frames of each superframe, the postfilter and a DC level of 9, all 17 frame types, sample counts of 200 and 300, additional data in three superframes, one block per media object.", eight_khz)
 valid("voice-16k-independent", "Mono at 16 kHz with 16 LSPs in every frame, the second quantizer and default modes, a denoise strength of 11 with tilt correction, a frame type table that gives the types groups 0 to 5, and a last superframe of 419 samples.", sixteen_khz)
 valid("voice-11k-two-blocks", "Mono at 11.025 kHz with two blocks of 100 bytes in each media object, as the ASF packets of Windows Media Encoder's low bitrate files hold them, a frame type table of reversed groups and no postfilter.", eleven_khz, per_object=2)

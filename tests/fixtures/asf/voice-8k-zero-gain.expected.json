@@ -1,0 +1,180 @@
+{
+ "description": "Mono at 8 kHz, three superframes with every field given: silence frames, hardcoded blocks of the gain indexes 0 and 1, whose gain is 0, and a frame of pulse sets with gain index 64 after them.",
+ "format": "ASF",
+ "length": 548,
+ "objects": [
+  [
+   "Header Object",
+   0,
+   330
+  ],
+  [
+   "Data Object",
+   330,
+   218
+  ]
+ ],
+ "header_objects": [
+  [
+   "File Properties Object",
+   30,
+   104
+  ],
+  [
+   "Stream Properties Object",
+   134,
+   150
+  ],
+  [
+   "Header Extension Object",
+   284,
+   46
+  ]
+ ],
+ "extension_objects": [],
+ "streams": [
+  {
+   "number": 1,
+   "type": "F8699E40-5B4D-11CF-A8FD-00805F5C442B",
+   "error_correction": "BFC3CD50-618F-11CF-8BB2-00AA00B4E220",
+   "encrypted": false,
+   "type_length": 64,
+   "tag": 10,
+   "channels": 1,
+   "rate": 8000,
+   "avg_bytes": 1000,
+   "block_align": 120,
+   "bits": 16,
+   "codec_data": "1000040000000000000000000000000000009501000024005292a6eb800000000000000000000000000000000000"
+  }
+ ],
+ "packets": [
+  [
+   380,
+   168,
+   1
+  ]
+ ],
+ "payloads": [
+  [
+   0,
+   1,
+   1,
+   0,
+   8,
+   120,
+   false,
+   true
+  ]
+ ],
+ "media_objects": [
+  [
+   1,
+   1,
+   120,
+   0,
+   [
+    [
+     411,
+     120
+    ]
+   ]
+  ]
+ ],
+ "file": {
+  "file_size": 548,
+  "packets": 1,
+  "play_duration": 1800000,
+  "send_duration": 0,
+  "preroll": 0,
+  "flags": 2,
+  "min_packet": 168,
+  "max_packet": 168,
+  "max_bitrate": 0
+ },
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": "ok"
+ },
+ "voice": {
+  "superframes": [
+   {
+    "types": [
+     0,
+     1,
+     1
+    ],
+    "samples": 480,
+    "bits": 151,
+    "additional": 0,
+    "frames": [
+     {
+      "type": 0,
+      "bits": 36,
+      "parameter": 100
+     },
+     {
+      "type": 1,
+      "bits": 56
+     },
+     {
+      "type": 1,
+      "bits": 56
+     }
+    ]
+   },
+   {
+    "types": [
+     1,
+     1,
+     1
+    ],
+    "samples": 480,
+    "bits": 171,
+    "additional": 0,
+    "frames": [
+     {
+      "type": 1,
+      "bits": 56
+     },
+     {
+      "type": 1,
+      "bits": 56
+     },
+     {
+      "type": 1,
+      "bits": 56
+     }
+    ]
+   },
+   {
+    "types": [
+     3,
+     1,
+     0
+    ],
+    "samples": 480,
+    "bits": 208,
+    "additional": 0,
+    "frames": [
+     {
+      "type": 3,
+      "bits": 113,
+      "pitch": 20
+     },
+     {
+      "type": 1,
+      "bits": 56
+     },
+     {
+      "type": 0,
+      "bits": 36,
+      "parameter": 100
+     }
+    ]
+   }
+  ],
+  "decoded_samples": 1440
+ }
+}

@@ -282,8 +282,11 @@ internal static class VoiceReport
 
             for (int f = 0; f < sf.Frames; f++)
             {
-                x.Add(offsets[i]);
-                y.Add(sf[f].Gain / 100.0);
+                if (sf[f].Gain != VoiceFrame.NoGain)
+                {
+                    x.Add(offsets[i]);
+                    y.Add(sf[f].Gain / 100.0);
+                }
             }
         }
 
