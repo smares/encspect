@@ -180,7 +180,8 @@ Only for the record, since [refused](#refused). In its core-only output FFmpeg a
 - The arithmetic was compared up to the largest slot there is, 64 times 2^22, for both filter banks, and beyond full scale with clipping.
 - **The core enters limited to 24 bits.** A downmix scale can take a loud core beyond them ([the downmix reversal](#the-downmix-reversal)). What is added to the residual is clip24(R(c, k)), c being the scaled core: limited after the rounding to the residual's unit, not before it, and not in one rounding with the scale. The downmix is reversed afterwards, also in a channel whose core was limited. **[measured]**
   - Known input: the 7.1 files `xll_71_24_48_768_0` and `xll_71_24_96_768` of the dcadec project's public domain samples (commit 8665d5718888f2b9192516f86014cc3642ed653a), whose decoded channels are the source signals bit for bit.
-  - Crafted streams of 24 and 20 bits with scales up to 100, against FFmpeg 8.0.1 in every sample (fixtures `core-limited`, `core-limited-20-bit` and `core-overflow`).
+  - Crafted streams of 24 and 20 bits with scales up to 100, against FFmpeg 8.0.1 in every sample (fixtures `core-limited` and `core-limited-20-bit`).
+  - At 16 bits the limit never takes effect, also at a scale of 100, since the core rounded to the residual's unit stays far inside 24 bits: fixture `core-overflow` tells the limit after the rounding from one before it.
 
 ## Combining core and residual
 

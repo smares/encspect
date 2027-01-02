@@ -146,6 +146,33 @@ public class TwoColumnSortTests
         static MenuItem Child(MenuItem menu, string header) => menu.GetRealizedContainers().OfType<MenuItem>().Single(i => (string?)i.Header == header);
     }
 
+    // Where the text stands, not what the column asks for: the grid sets its own alignment on every cell.
+    [AvaloniaFact]
+    public void Figures_and_their_headers_end_on_the_right_and_text_starts_on_the_left()
+    {
+        MainWindow main = Show(out MainViewModel model);
+        model.RowsView.SortBy("duration", ListSortDirection.Ascending);
+        UiPump.Until(() => true);
+
+        (double left, double right) = Gaps(main, "0:10.0");
+        Assert.InRange(right, 11, 13);
+        Assert.True(left > 20);
+        Assert.InRange(Gaps(main, "Duration").Right, 8, 14);
+        Assert.InRange(Gaps(main, "Opus").Left, 11, 13);
+        Assert.InRange(Gaps(main, "Codec").Left, 8, 14);
+        main.Close();
+    }
+
+    // The room between a cell's or header's sides and the glyphs of the text in it.
+    private static (double Left, double Right) Gaps(MainWindow main, string text)
+    {
+        TextBlock block = main.Files.GetVisualDescendants().OfType<TextBlock>().FirstOrDefault(b => b.Text == text)
+            ?? throw new InvalidOperationException(text + " not in: " + string.Join("|", main.Files.GetVisualDescendants().OfType<TextBlock>().Select(b => b.Text)));
+        Control owner = block.GetVisualAncestors().OfType<Control>().First(a => a is TableViewCell or TableViewColumnHeader);
+        double start = block.TranslatePoint(default, owner)!.Value.X + block.TextLayout.TextLines[0].Start;
+        return (start, owner.Bounds.Width - start - block.TextLayout.TextLines[0].Width);
+    }
+
     [AvaloniaFact]
     public void The_headers_are_header_items_to_a_screen_reader()
     {

@@ -62,10 +62,11 @@
           <TableView Name="Files" ItemsSource="{Binding RowsView}" SelectionMode="Single" CanUserResizeColumns="True"
                    Background="Transparent" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource DividerBrush}">
             <TableView.ContextMenu>
-              <ContextMenu>
+              <ContextMenu Opening="OnRowMenuOpening">
                 <MenuItem Header="Open" Click="OnOpenSelected" />
                 <MenuItem Header="Open in New Window" Click="OnOpenSelectedInNewWindow" />
                 <Separator />
+                <MenuItem Name="DecodeAgainItem" Header="Decode Again" Click="OnDecodeAgain" />
                 <MenuItem Header="Copy Path" Click="OnCopyPath" />
               </ContextMenu>
             </TableView.ContextMenu>

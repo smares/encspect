@@ -146,24 +146,26 @@ def build(api):
     def coded(name, description, make, plan="rice", count=3, segments=1, samples=8, band_crc=0, fixed_width=0, core=False, findings=(), fields=None,
               md5=True, check=None, damage=None, container=None, delay=0, patch=None, declared=None, expected=None, mode="2/0", core_channels=2, doubled=False):
         """make(unit) gives the channel sets of a unit; plan is a name or a function of (segment, set). core is True for a silent stereo core frame beside each unit, or a
-        function of the unit that gives its frame; mode is the core's channel mode. expected(unit) gives the sets a decoder's samples are, where they differ from make's. doubled: the stream is decoded as its core with X96, at twice the sets' rate."""
+        function of the unit that gives its frame; segments may be a function of the unit, whose segments then hold the samples that fill the frame of samples and segments' sum; mode is the core's channel mode. expected(unit) gives the sets a decoder's samples are, where they differ from make's. doubled: the stream is decoded as its core with X96, at twice the sets' rate."""
         units, sources, total = [], [], 0
+        length = samples + (segments(0) if callable(segments) else segments)
+        split = segments if callable(segments) else lambda unit: segments
         choose = plan if callable(plan) else lambda segment, i: plan
         for unit in range(count):
             sets = make(unit)
             sources.append(sets)
             hooks = damage(unit) if damage else {}
-            frame = xll.frame(sets, segments, samples, choose, band_crc=band_crc(unit) if callable(band_crc) else band_crc, fixed_width=fixed_width, **hooks)
+            frame = xll.frame(sets, split(unit), length - split(unit), choose, band_crc=band_crc(unit) if callable(band_crc) else band_crc, fixed_width=fixed_width, **hooks)
             if patch:
                 frame = patch(unit, frame)
             first = sets[0]
-            per_frame = 1 << (segments + samples)
+            per_frame = 1 << length
             samples_of_unit = declared(unit) if declared else per_frame
             total += samples_of_unit
             units.append(xll.unit(frame, sum(s.channels for s in sets), m_speakers(sets), first.rate, first.resolution, samples_of_unit,
                                   core=core(unit) if callable(core) else m.core_frame(size=512) if core else None, delay=delay))
         first = sources[0][0]
-        per_frame = 1 << (segments + samples)
+        per_frame = 1 << length
         names = layout(sources[0])
         streams = [api["stream"](NAME, first.rate * (1 + doubled), names, mode if core else None, total * (1 + doubled), vbr=True)]
         data = b"".join(units)
@@ -203,6 +205,7 @@ def build(api):
     plans = ["linear", "rice", "hybrid", "joint-rice", "joint-linear", "linear", "joint-rice", "rice"]
     coded("segment-types", "Three units of eight segments of 64 samples, each segment with another code: linear, Rice, hybrid Rice, and both with one parameter set for all channels.",
           lambda u: [stereo(u, left_signal=dict(spikes=90))], plan=lambda s, i: plans[s], segments=3, samples=6)
+    coded("segment-counts", "Six units whose lossless frames have two, four and eight segments in turn.", lambda u: [stereo(u)], count=6, segments=lambda u: 1 + u % 3, samples=8)
     reuse = ["rice", "reuse", "reuse", "linear", "reuse", "hybrid", "reuse", "reuse"]
     coded("parameter-reuse", "Three units of eight segments in which most reuse the parameters of the one before, those of segment 0 with the first samples coded with the parameter of part 1 (adaptive orders 3 and 5).",
           lambda u: [stereo(u, adaptive=[[40, -20, 10], [30, -12, 8, -4, 2]], left_signal=dict(spikes=100))], plan=lambda s, i: reuse[s], segments=3, samples=6)
@@ -528,19 +531,9 @@ def build(api):
     signs = [*downmix[:13], mix & 0xFF, *downmix[14:]]
     cored("core-residual-downmix-signs", "Six units like core-residual-downmix with one downmix coefficient negative.", seven_one, 9, 2, [0, 1, 2, 5, 3, 4], "3/2",
           codes=signs, is_first_silent=True, core_channels=6)
-    # A downmix scale of a hundredth (D.11 index 40) on a loud core: the scaled core passes 24 bits, where the integer core's arithmetic is no longer known.
-    def loud_pair(unit):
-        options = dict(resolution=16, storage=16)
-        sets = [xll.ChannelSet([xll.signal(512, 16, unit * 4 + c) for c in range(2)], STEREO_MASK, **options),
-                xll.ChannelSet([xll.signal(512, 16, unit * 4 + c + 2) for c in range(2)], 0x180, primary=False, **options)]
-        if unit == 0:
-            for part in sets:
-                part.pcm = [[0] * 512 for _ in part.pcm]
-        return sets
-
-    cored("core-overflow", "Six units of a loud stereo core frame and two sets of 16 bits, whose downmix codes scale the core of the first set by 100.", loud_pair, 2, 0, [0, 1],
-          "2/0", codes=[code(40), 0, 0, code(40), 0, 0], scale=(80, 120), is_first_silent=True)
-    def limited_pair(unit, resolution):
+    # A stereo set coded against the core that holds the downmix of a second set. A downmix scale of a hundredth (D.11 index 40) takes a loud core beyond 24 bits, where it
+    # is limited after the rounding to the residual's unit: at 16 bits that leaves it as it is.
+    def loud_pair(unit, resolution):
         options = dict(resolution=resolution, storage=resolution)
         sets = [xll.ChannelSet([xll.signal(512, resolution, unit * 4 + c) for c in range(2)], STEREO_MASK, **options),
                 xll.ChannelSet([xll.signal(512, resolution, unit * 4 + c + 2) for c in range(2)], 0x180, primary=False, **options)]
@@ -549,11 +542,13 @@ def build(api):
                 part.pcm = [[0] * 512 for _ in part.pcm]
         return sets
 
+    cored("core-overflow", "Six units of a loud stereo core frame and two sets of 16 bits, whose downmix codes scale the core of the first set by 100.", lambda u: loud_pair(u, 16), 2, 0, [0, 1],
+          "2/0", codes=[code(40), 0, 0, code(40), 0, 0], scale=(80, 120), is_first_silent=True)
     # A loud core scaled up by the downmix reversal passes 24 bits and enters limited to them: a scale of 100 (D.11 index 40) at 24 bits, and of 32 (index 60) at 20,
     # where the limit comes after the rounding to the residual's unit. The rear pair is mixed into the front pair, which is limited all the same.
     for name, resolution, scale in (("core-limited", 24, 40), ("core-limited-20-bit", 20, 60)):
         cored(name, f"Six units of a loud stereo core frame and two sets of {resolution} bits, whose downmix codes scale the core beyond 24 bits, where it is limited.",
-              lambda u, resolution=resolution: limited_pair(u, resolution), 2, 0, [0, 1], "2/0", codes=[code(scale), code(228), 0, code(scale), 0, code(228)], scale=(100, 125),
+              lambda u, resolution=resolution: loud_pair(u, resolution), 2, 0, [0, 1], "2/0", codes=[code(scale), code(228), 0, code(scale), 0, code(228)], scale=(100, 125),
               is_first_silent=True)
     coded("sets-differ", "Three units of two lossless sets without a core, the first of 24 bits and the second of 20.",
           lambda u: [stereo(u), xll.ChannelSet([xll.signal(512, 20, u * 2 + c + 4) for c in range(2)], 0x180, resolution=20, primary=False)], md5=False,

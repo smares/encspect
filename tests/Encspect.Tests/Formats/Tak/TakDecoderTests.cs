@@ -421,13 +421,20 @@ public class TakDecoderTests
     [MemberData(nameof(Tables))]
     public void ChannelTablesOfCodec4RoundTrip(string name)
     {
-        int channels = name == "mid-side" ? 6 : 6;
-        int[][] samples = Signal("sine", channels, 16, 1024);
+        int[][] samples = Signal("sine", 6, 16, 1024);
         foreach (int seed in new[] { 1, 2, 3 })
         {
             byte[] file = Encoder.File(samples, new Encoder.Settings { Codec = 4, Table = TableOf(name) }, seed);
 
             AssertDecodesTo(file, samples, $"{name} seed {seed}");
+            if (name == "mid-side")
+            {
+                // No fixture has a mid/side entry: here one of each frame's five entries is one (the sixth channel is its partner).
+                Node entries = WmaStandardStreams.FindAll(Decode(file).Report.Root, "Channel Table Entries").Single();
+                long total = entries.Value!.AsInteger()!.Value;
+                Node midSide = entries.Children.Single(n => n.Name == "Mid/side stereo");
+                Assert.StartsWith($"{total / 5} ", midSide.Value!.ToString(), StringComparison.Ordinal);
+            }
         }
     }
 
