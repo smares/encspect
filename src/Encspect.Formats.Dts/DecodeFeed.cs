@@ -66,11 +66,14 @@ internal sealed class DecodeFeed
 
     public bool IsDecoding => _session.IsDecoding;
 
+    // Whether a frame of this audio header has the stream's channels: one that has not is not decoded.
+    public bool HasChannelsOf(CoreAudioHeader a) => a.Channels + (a.Lff > 0 ? 1 : 0) == Channels;
+
     // The lent planes for a frame of this audio header, empty where nothing is decoded or the frame has other channels than the stream.
     public SampleBuffers Lend(CoreAudioHeader a, bool hasXbr)
     {
         int channels = a.Channels + (a.Lff > 0 ? 1 : 0);
-        if (!_session.IsDecoding || channels != Channels)
+        if (!_session.IsDecoding || !HasChannelsOf(a))
         {
             return default;
         }

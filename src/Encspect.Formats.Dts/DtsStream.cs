@@ -123,6 +123,9 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
     // whole ones among them the number and where the first lies, apart for those whose headers could be read.
     public int UnreadUnits { get; set; }
 
+    // The samples of those of them that are whole.
+    public int UnreadSamples { get; set; }
+
     public UnitFacts? UnreadFacts { get; set; }
 
     public long UnreadWhole { get; set; }

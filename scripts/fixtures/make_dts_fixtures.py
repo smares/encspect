@@ -47,7 +47,44 @@ def stream(codec, rate, layout, mode, samples, vbr=False, lost=0):
     return {"codec": codec, "sample_rate": rate, "channels": len(layout), "channel_mode": mode, "channel_layout": layout, "samples": samples, "is_vbr": vbr, **({"lost_samples": lost} if lost else {})}
 
 
+# The lost samples of the fixtures whose generator call does not state them, by the stream's index: the units whose core, XCh or lossless frame cannot be read, each with
+# the samples it declares.
+LOST_SAMPLES = {
+    "invalid-core-fields": {0: 2176},
+    "reserved-values": {0: 2048},
+    "subframe-invalid": {0: 1536},
+    "subframe-invalid-joint-scale": {0: 512},
+    "subframe-overrun": {0: 512},
+    "subframe-partial": {0: 1536},
+    "subframe-sync": {0: 512},
+    "xch-begins-damaged": {1: 1024},
+    "xch-lost-frame": {0: 1024},
+    "xch-lost-start": {0: 2048},
+    "xch-unreadable-four": {0: 4096},
+    "xch-unreadable-middle": {0: 1024},
+    "xch-unreadable-start": {0: 2048},
+    "xll-coded/beside-xch-core-both-late": {0: 4096},
+    "xll-coded/beside-xch-core-headers-late": {0: 2048},
+    "xll-coded/beside-xch-core-residual-late": {0: 2048},
+    "xll-coded/channel-order-invalid": {0: 512},
+    "xll-coded/first-header-damaged": {0: 512},
+    "xll-coded/first-header-damaged-96k-beside-core": {0: 1024},
+    "xll-coded/first-header-damaged-beside-core": {0: 512},
+    "xll-coded/first-header-damaged-residual-beside-core": {0: 512},
+    "xll-coded/first-set-header-damaged": {0: 512},
+    "xll-coded/headers-damaged-two-beside-core": {0: 1024},
+    "xll-coded/mid-residual": {0: 1536},
+    "xll-coded/mid-sample-count": {0: 3072},
+    "xll-coded/mid-storage": {0: 1536},
+    "xll-coded/reflection-index-invalid": {0: 512},
+    "xll-coded/segment-overrun": {0: 512},
+    "xll-coded/segment-short": {0: 512},
+}
+
+
 def fixture(name, extension, description, data, frames, streams, findings, fields=None, gaps=(), crosscheck=None, fmt="DTS", boxes=None, regions=None, golden_hides=None, zero_bytes=()):
+    for index, lost in LOST_SAMPLES.get(name, {}).items():
+        streams[index] = {**streams[index], "lost_samples": lost}
     FIXTURES[name + extension] = (data, {
         "description": description,
         "length": len(data),

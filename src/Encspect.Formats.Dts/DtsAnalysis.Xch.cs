@@ -20,8 +20,9 @@ internal sealed partial class DtsAnalysis
     // lossless: the lent planes of a lossless session whose core was walked into them, empty otherwise; isCoreRead: the walk filled its planes with the whole frame;
     // isExtensionLost: with the core's own channels, and not XCh's, which the session has.
     private void WalkSubframes(UnitFacts facts, byte[]? packed, UnitLayout layout, Region region, ISource source, out SampleBuffers lossless,
-        out bool isCoreRead, out bool isExtensionLost)
+        out bool isCoreRead, out bool isExtensionLost, out bool isCoreWalked)
     {
+        isCoreWalked = false;
         lossless = default;
         isCoreRead = false;
         isExtensionLost = false;
@@ -63,6 +64,13 @@ internal sealed partial class DtsAnalysis
         }
 
         facts.Walk = walk;
+        // Whether the core can be read, decoding or not, for the lost samples of a lossless stream; its XCh likewise, which a lossless session walks with it.
+        isCoreWalked = walk.IsComplete && walk.Samples == facts.Audio!.Blocks;
+        if (stream.LosslessFeed?.Core is { HasCenterSurround: true })
+        {
+            isExtensionLost = isCoreWalked && extension is not { IsComplete: true };
+        }
+
         if (facts.ClaimsXbr && facts.IsXbrAboveCoreBands)
         {
             stream.XbrNotAdded++;
@@ -122,7 +130,11 @@ internal sealed partial class DtsAnalysis
         {
             if (facts.HasCore)
             {
-                feed?.Frame(layout.Offset, layout.Length, facts.Core.Samples, false);
+                if (feed is not null)
+                {
+                    CountUnread(stream, facts, !layout.IsCut && !layout.IsTruncated);
+                    feed.Frame(layout.Offset, layout.Length, facts.Core.Samples, false);
+                }
             }
 
             return (null, null, null, null, null);
@@ -198,23 +210,33 @@ internal sealed partial class DtsAnalysis
             lent.Channel(0)[15] = xbr is { IsComplete: true } ? LentLayout.XbrRead : LentLayout.XbrUnread;
         }
 
-        // The decoder reads what the walk stored, whole frames only: the subframes' samples must be those the header counts. A frame whose X96 cannot be read is decoded
-        // from its core, and left out of the measurements.
-        bool isWalked = !lent.IsEmpty && walk.IsComplete && walk.Samples == audio.Blocks && (feed is not { Extension.Count: > 0 } || (feed.HasCenterSurround ? extension is { IsComplete: true } : channelSet is { IsComplete: true } && header != audio));
+        // The decoder reads what the walk stored, whole frames only: the subframes' samples must be those the header counts, and the session's extension must be read, XXCH's
+        // with the session's channels. A frame whose X96 cannot be read is decoded from its core, and left out of the measurements.
+        bool isReadable = walk.IsComplete && walk.Samples == audio.Blocks && (feed is null || feed.HasChannelsOf(header))
+            && (feed is not { Extension.Count: > 0 } || (feed.HasCenterSurround ? extension is { IsComplete: true } : channelSet is { IsComplete: true } && header != audio));
+        if (!isReadable && feed is not null)
+        {
+            CountUnread(stream, facts, isWhole);
+        }
+
+        bool isWalked = !lent.IsEmpty && isReadable;
         if (isWalked && feed is { IsDecoding: true, HasCenterSurround: false, Extension.Count: > 0 })
         {
             feed.StoreDownmix(lent, xxch!, audio.Channels);
         }
-        // A frame whose XXCH the session cannot add is a unit that is not read: its samples are lost (docs/design/samples-definition.md). A cut unit and one with a header
-        // that runs past its data are counted already.
-        if (feed is { HasCenterSurround: false, Extension.Count: > 0 } && isWhole && !facts.HasHeaderOverrun && walk.IsComplete && walk.Samples == audio.Blocks
-            && !(channelSet is { IsComplete: true } && header != audio))
-        {
-            stream?.Figures.AddLost(facts.Core.Samples);
-        }
 
         feed?.Frame(layout.Offset, layout.Length, facts.Core.Samples, isWalked, failsContainerCheck);
         return (walk, extension, x96, xbr, channelSet);
+    }
+
+    // A frame that the core's session cannot take is a unit that is not read: its samples are lost (docs/design/samples-definition.md). A cut unit and one with a header that
+    // runs past its data are counted already.
+    private static void CountUnread(DtsStream? stream, UnitFacts facts, bool isWhole)
+    {
+        if (isWhole && !facts.HasHeaderOverrun)
+        {
+            stream?.Figures.AddLost(facts.Core.Samples);
+        }
     }
 
     // The channel sets' data of XBR, which lies in the extension substream behind the core frame, in the bit-packed stream.

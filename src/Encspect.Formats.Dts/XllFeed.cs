@@ -24,6 +24,9 @@ internal sealed class XllFeed
 
     public bool IsDecoding => _session.IsDecoding;
 
+    // False for a stream the parser refuses as a whole.
+    public bool HasShape => _shape is not null;
+
     public int SampleRate => _shape?.SampleRate ?? 0;
 
     // The core the stream's channels are built on, null where it has none that is reconstructed.

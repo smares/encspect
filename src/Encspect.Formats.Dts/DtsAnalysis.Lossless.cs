@@ -110,6 +110,10 @@ internal sealed partial class DtsAnalysis
         {
             stream.UnreadUnits++;
             stream.UnreadFacts = facts;
+            if (!layout.IsCut && !layout.IsTruncated && !facts.HasHeaderOverrun)
+            {
+                stream.UnreadSamples += Samples(facts);
+            }
             if (layout.IsCut || layout.IsTruncated || (lacksXchAlone && isCoreLost))
             {
                 return;
@@ -130,6 +134,12 @@ internal sealed partial class DtsAnalysis
         void Start(XllFeed feed)
         {
             stream.LosslessFeed = feed;
+            // The units that waited hold no lossless frame that can be read.
+            if (feed.HasShape)
+            {
+                stream.Figures.AddLost(stream.UnreadSamples);
+            }
+
             if (stream.UnreadUnits == 0 && StartsAfterLoss)
             {
                 feed.Gap();
@@ -184,13 +194,14 @@ internal sealed partial class DtsAnalysis
         region.Node ?? _fallbackStream ?? new Node("DTS", layout.Offset, layout.Length) { Kind = NodeKind.Stream };
 
     // Walks the band data of every lossless component of the unit, into the session's planes for the one that is decoded, and hands the unit to the lossless session.
-    private void WalkLossless(UnitFacts facts, UnitLayout layout, ISource source, SampleBuffers coreLent, bool isCoreRead, bool isExtensionLost)
+    private void WalkLossless(UnitFacts facts, UnitLayout layout, ISource source, SampleBuffers coreLent, bool isCoreRead, bool isExtensionLost, bool isCoreWalked)
     {
         DtsStream? stream = _isLimited ? null : _current;
         XllFeed? feed = stream?.LosslessFeed;
         AssetFacts? played = LosslessAsset(facts);
         int samples = feed is null ? 0 : LosslessSamples(facts, feed.SampleRate);
         bool isWalked = false;
+        bool isParsed = false;
         bool failsChecksum = false;
         SampleBuffers walked = default;
         if (_current is { } current)
@@ -199,8 +210,10 @@ internal sealed partial class DtsAnalysis
         }
 
         XllCoreFacts? core = played is null ? null : CoreFactsOf(facts, played);
-        string? refused = feed is { IsDecoding: true } ? NotDecodedReason(feed, played, core, samples, isExtensionLost) : null;
-        if (refused is not null && !layout.IsCut && !layout.IsTruncated)
+        bool isWhole = !layout.IsCut && !layout.IsTruncated;
+        string? notDecoded = feed is { HasShape: true } ? NotDecodedReason(feed, played, core, samples, isExtensionLost) : null;
+        string? refused = feed is { IsDecoding: true } ? notDecoded ?? (feed.HasShape ? null : NotDecodedReason(feed, played, core, samples, isExtensionLost)) : null;
+        if (refused is not null && isWhole)
         {
             stream!.CountLosslessLost(refused, layout.Offset);
         }
@@ -227,7 +240,8 @@ internal sealed partial class DtsAnalysis
                 XllWalk walk = _xllWalker.Walk(data, plan, lent, Cancellation);
                 if (asset == played)
                 {
-                    isWalked = !lent.IsEmpty && walk.Invalid is null;
+                    isParsed = walk.Invalid is null;
+                    isWalked = !lent.IsEmpty && isParsed;
                     walked = lent;
                     failsChecksum = walk.FailedCrcs > 0;
                     stream?.Crcs.AddBands(walk, plan, walk.Invalid is null && !layout.IsCut && !layout.IsTruncated);
@@ -246,6 +260,13 @@ internal sealed partial class DtsAnalysis
         if (played is not null && stream is not null)
         {
             stream.LosslessUnits++;
+        }
+
+        // A lossless frame that cannot be read, or that the session cannot take, is lost, whether or not its core is read. A stream refused as a whole loses nothing.
+        if (stream is not null && feed is { HasShape: true } && isWhole && !facts.HasHeaderOverrun
+            && (!isParsed || notDecoded is not null || (XllSupport.UsesCore(played!.XllSets) && !isCoreWalked)))
+        {
+            stream.Figures.AddLost(Samples(facts));
         }
 
         if (feed is not null)
