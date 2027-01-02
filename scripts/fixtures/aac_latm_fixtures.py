@@ -165,7 +165,7 @@ def fixture(name, description, elements, origin, samples, fields, findings, rows
     return name + ".loas", data, manifest(description, data, places if rows is None else rows, streams, fields, findings, skip=skip, fmt="LOAS")
 
 
-MUX = "LOAS/Frame/StreamMuxConfig"
+MUX = "LOAS/Frames/Frame/StreamMuxConfig"
 
 
 def plain(name, what, origin, count, frame_samples, every=4, findings=()):

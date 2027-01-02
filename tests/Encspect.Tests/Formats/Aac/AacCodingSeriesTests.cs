@@ -181,7 +181,7 @@ public class AacCodingSeriesTests
     // The AudioSpecificConfig, which a LOAS file holds inside a frame's StreamMuxConfig, where Find does not look.
     private static Node? Configuration(Report report) =>
         Find(report.Root, n => n.Name == "AudioSpecificConfig")
-        ?? report.Root.Children.Where(c => c.Name == "LOAS").SelectMany(c => c.Children).SelectMany(frame => frame.Children)
+        ?? report.Root.Children.Where(c => c.Name == "LOAS").SelectMany(c => c.Children).Where(c => c.Name == "Frames").SelectMany(c => c.Children).SelectMany(frame => frame.Children)
             .Select(c => Find(c, n => n.Name == "AudioSpecificConfig")).FirstOrDefault(n => n is not null);
 
     // The top of the max_sfb-th band of a window in Hz: the lines are spaced by half the sample rate over the lines of the window.

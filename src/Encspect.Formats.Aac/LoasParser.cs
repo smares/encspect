@@ -132,12 +132,9 @@ public sealed class LoasParser : IFormatParser
         ByteReader reader = context.Reader;
         var records = new Records();
         var walk = new Walk(new BlockCache(reader), records, context.CancellationToken);
-        Node region = context.Root.Add(new Node("LOAS", reader.Start, reader.Length, null, () => records.Children())
-        {
-            Kind = NodeKind.Stream,
-            Description = Explain.Loas,
-            Topic = Topics.Loas,
-        });
+        // The frames and the stream of their access units lie over the same bytes, so one region holds both.
+        Node region = context.Root.Add(new Node("LOAS", reader.Start, reader.Length) { Description = Explain.Loas, Topic = Topics.Loas });
+        region.Add(new Node("Frames", reader.Start, reader.Length, null, () => records.Children()) { Description = Explain.LoasFrames, Topic = Topics.Loas });
 
         using IEnumerator<MappedBytes> units = walk.Units(reader.Start, reader.End).GetEnumerator();
         if (units.MoveNext())
@@ -150,7 +147,7 @@ public sealed class LoasParser : IFormatParser
                     config.ConfigNode);
             }
 
-            AacCodecParser.ReadUnits(context, context.Root, null, config.Config, config.ConfigNode, "The AudioSpecificConfig", walk.Findings, Rest(units), carriesNoMode: true);
+            AacCodecParser.ReadUnits(context, region, null, config.Config, config.ConfigNode, "The AudioSpecificConfig", walk.Findings, Rest(units), carriesNoMode: true);
             return;
         }
 

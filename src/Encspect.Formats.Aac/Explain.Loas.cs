@@ -3,6 +3,7 @@ namespace Encspect.Formats.Aac;
 internal static partial class Explain
 {
     public const string Loas = "The frames of a LOAS stream: each is an AudioSyncStream frame of a sync word, a length and one LATM AudioMuxElement (ISO/IEC 14496-3 1.7.2).";
+    public const string LoasFrames = "The AudioSyncStream frames in file order, with the bytes between them.";
     public const string LoasFrame = "One AudioSyncStream frame: the sync word 0x2B7, the element's length and an AudioMuxElement with its access units (ISO/IEC 14496-3 Table 1.43).";
     public const string LoasGap = "Bytes that are not a LOAS frame.";
     public const string LoasSyncword = "The sync word of AudioSyncStream, 0x2B7 in 11 bits.";

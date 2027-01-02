@@ -18,10 +18,10 @@ Back to the [index of the folders](../../README.md).
 
 - [`external-ffmpeg-he-v2.loas`](external-ffmpeg-he-v2.loas): LOAS; encoder-written (name prefix), tool not recorded in the manifest.
   - FFmpeg 8.0.1's stream copy of fdkaac-he-v2-hierarchical.m4a into LOAS: ffmpeg -i fdkaac-he-v2-hierarchical.m4a -c copy -bitexact -f latm.
-  - Alongside: [manifest](external-ffmpeg-he-v2.expected.json).
+  - Alongside: [manifest](external-ffmpeg-he-v2.expected.json), [report](external-ffmpeg-he-v2.report.json).
 - [`external-ffmpeg-lc.loas`](external-ffmpeg-lc.loas): LOAS; encoder-written (name prefix), tool not recorded in the manifest.
   - FFmpeg 8.0.1's stream copy of fdkaac-lc.m4a into LOAS: ffmpeg -i fdkaac-lc.m4a -c copy -bitexact -f latm.
-  - Alongside: [manifest](external-ffmpeg-lc.expected.json).
+  - Alongside: [manifest](external-ffmpeg-lc.expected.json), [report](external-ffmpeg-lc.report.json).
 
 ## Origin not recorded (12)
 
