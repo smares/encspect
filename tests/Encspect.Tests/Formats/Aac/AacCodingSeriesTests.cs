@@ -185,7 +185,7 @@ public class AacCodingSeriesTests
         try
         {
             File.WriteAllBytes(path, [.. cut]);
-            Report report = new Analyzer().AnalyzeFile(path);
+            Report report = Analyzer.CreateDefault().AnalyzeFile(path);
             StreamInfo stream = Assert.Single(report.Streams);
             long elements = Series(stream, "Coupling Switching")!.Counts.Sum();
             Node coupling = Assert.Single(WmaStandardStreams.FindAll(report.Root, "Coupling Channel Elements"));
