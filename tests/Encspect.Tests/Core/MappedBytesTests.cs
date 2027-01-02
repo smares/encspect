@@ -291,4 +291,16 @@ public class MappedBytesTests
         Assert.Equal(0, shifts);
         Assert.InRange(each, 1, 320);
     }
+
+    [Fact]
+    public void ASliceOfASliceMayTakeItsZeroFillAlong()
+    {
+        MappedBytes first = new MappedBytes(new byte[] { 0xFF, 0xFF, 0xFF }, 10).SliceBits(1, 9);
+
+        // first holds two bytes, 16 bits of which its two source bytes back 15.
+        MappedBytes second = first.SliceBits(7, 9);
+
+        Assert.Equal([0xC0], second.Data.ToArray());
+        Assert.Equal([new ByteRange(11, 1)], second.FileRanges());
+    }
 }
