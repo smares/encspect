@@ -1,0 +1,65 @@
+{
+ "description": "5.1 at 48 kHz and 24 bits beside a 768 kbps core: xll_51_24_48_768.dtshd of the dcadec project's test samples, released in public domain (github.com/foo86/dcadec-samples, commit 8665d5718888f2b9192516f86014cc3642ed653a).",
+ "length": 25692,
+ "format": "DTS-HD",
+ "frames": [
+  [
+   140,
+   1112
+  ],
+  [
+   1252,
+   1112
+  ],
+  [
+   2364,
+   5560
+  ],
+  [
+   7924,
+   5720
+  ],
+  [
+   13644,
+   5412
+  ],
+  [
+   19056,
+   5404
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS-HD Master Audio",
+   "sample_rate": 48000,
+   "channels": 6,
+   "channel_mode": "3/2",
+   "channel_layout": [
+    "front center",
+    "front left",
+    "front right",
+    "back left",
+    "back right",
+    "LFE"
+   ],
+   "samples": 3072,
+   "is_vbr": true
+  }
+ ],
+ "fields": {},
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": true,
+  "libdca": false,
+  "ffprobe_bitrate": false,
+  "skip": {
+   "ffprobe_bitrate": "ffmpeg's lossless decoder sets the bit rate to 0 so ffprobe lists none",
+   "libdca": "libdca reads raw DTS only."
+  },
+  "pcm_md5": "25209026b9a27f47d6faa3ff5b4f0daf",
+  "source_pcm_md5": "cee039063cf3224a97413542954f4d8b",
+  "source_skip": 1024
+ }
+}

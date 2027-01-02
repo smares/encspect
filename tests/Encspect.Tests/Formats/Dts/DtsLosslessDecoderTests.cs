@@ -195,6 +195,37 @@ public class DtsLosslessDecoderTests
         Assert.Equal(whole.Hash(), sink.Hash());
     }
 
+    public static TheoryData<string, int> DcadecSamples
+    {
+        get
+        {
+            var samples = new TheoryData<string, int>();
+            foreach (string path in Directory.EnumerateFiles(Path.Combine(Fixtures.FixtureDirectory, "dts", "dcadec"), "*.expected.json").Order(StringComparer.Ordinal))
+            {
+                using JsonDocument manifest = JsonDocument.Parse(File.ReadAllText(path));
+                if (manifest.RootElement.GetProperty("crosscheck").TryGetProperty("source_skip", out JsonElement skip))
+                {
+                    samples.Add("dts/dcadec/" + Path.GetFileName(path).Replace(".expected.json", ".dtshd", StringComparison.Ordinal), skip.GetInt32());
+                }
+            }
+
+            return samples;
+        }
+    }
+
+    // The files of the dcadec project's test suite come with the signals they were encoded from, which every channel must give back bit for bit after the encoder's delay
+    // (import_dcadec_dts_fixtures.py).
+    [Theory]
+    [MemberData(nameof(DcadecSamples))]
+    public void ADcadecSampleDecodesToItsSourceSignals(string name, int skip)
+    {
+        (Report report, WaveOrderSink sink) = Decode(name, from: skip);
+        using JsonDocument manifest = JsonDocument.Parse(File.ReadAllText(Path.Combine(Fixtures.FixtureDirectory, Path.ChangeExtension(name, ".expected.json"))));
+
+        Assert.Equal(manifest.RootElement.GetProperty("crosscheck").GetProperty("source_pcm_md5").GetString(), sink.Hash());
+        Assert.False(Assert.Single(report.Streams).Verification!.IsLossy);
+    }
+
     // A core with X96 is not one the lossless decoder can work over: the stream is decoded as the lossy stream it contains, X96 included (docs/design/dts-extension-decoders.md,
     // "Beside the lossless extension"). The units are the frames of x96-tones, each with the extension substream of a stream whose lossless channels are coded against the core.
     [Fact]

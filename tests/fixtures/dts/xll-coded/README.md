@@ -4,7 +4,7 @@ Written by `scripts/fixtures/make_fixture_readmes.py`; do not edit it. A new fix
 
 A topic folder of `dts`; its scripts are those of that format.
 
-Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_dts_fixtures.py`, `dts_lossless_fixtures.py`, `dts_xll_fixtures.py`, `dts_xll_encoder.py`, `make_external_dts_fixtures.py`.
+Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_dts_fixtures.py`, `dts_lossless_fixtures.py`, `dts_xll_fixtures.py`, `dts_xll_encoder.py`, `make_external_dts_fixtures.py`, `import_dcadec_dts_fixtures.py`.
 
 - Fixtures: 95.
 - With a manifest: 95, of which without a description: 0.
@@ -90,10 +90,10 @@ Back to the [index of the folders](../../README.md).
   - Alongside: [manifest](clipped-prediction.expected.json), [report](clipped-prediction.report.json).
 - [`core-limited.dts`](core-limited.dts): DTS; origin not recorded.
   - Six units of a loud stereo core frame and two sets of 24 bits, whose downmix codes scale the core beyond 24 bits, where it is limited.
-  - Alongside: [manifest](core-limited.expected.json).
+  - Alongside: [manifest](core-limited.expected.json), [report](core-limited.report.json).
 - [`core-limited-20-bit.dts`](core-limited-20-bit.dts): DTS; origin not recorded.
   - Six units of a loud stereo core frame and two sets of 20 bits, whose downmix codes scale the core beyond 24 bits, where it is limited.
-  - Alongside: [manifest](core-limited-20-bit.expected.json).
+  - Alongside: [manifest](core-limited-20-bit.expected.json), [report](core-limited-20-bit.report.json).
 - [`core-overflow.dts`](core-overflow.dts): DTS; origin not recorded.
   - Six units of a loud stereo core frame and two sets of 16 bits, whose downmix codes scale the core of the first set by 100.
   - Alongside: [manifest](core-overflow.expected.json), [report](core-overflow.report.json).
