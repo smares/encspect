@@ -21,11 +21,28 @@ public sealed partial class Mp4Parser
                 continue;
             }
 
+            PlaceDescriptions(state, track);
             CheckTables(state, track);
             CheckDurations(state, track);
             Route(state, track, first);
             Gapless(state, track, first);
             first = false;
+        }
+    }
+
+    // Where the samples of each of the track's sample descriptions lie: in this file, in an imda box of it, or elsewhere.
+    private static void PlaceDescriptions(State state, Track track)
+    {
+        for (int i = 0; i < track.Entries.Count; i++)
+        {
+            if (ImdaPayload(state, track, track.Entries[i], null) is { } payload)
+            {
+                track.ImdaBases[(uint)i + 1] = payload;
+            }
+            else if (PlaceOf(track, track.Entries[i]) != DataPlace.ThisFile)
+            {
+                track.ElsewhereDescriptions.Add((uint)i + 1);
+            }
         }
     }
 
@@ -97,7 +114,6 @@ public sealed partial class Mp4Parser
                 + "each for its own part, so the stream is not checked against them.", entry.Node);
         }
 
-
         // The parsers of these codings read no encrypted stream: such a track stays a track named by its sample entry.
         if (isEncrypted && codec is "flac" or "truehd" or PcmSamples)
         {
@@ -116,10 +132,6 @@ public sealed partial class Mp4Parser
                     : $"{Counts.Number(times)} sample descriptions name data references that their dref boxes do not hold, first the one at 0x{described.Offset:X}; their samples are read from this file.");
             }
 
-            if (PlaceOf(track, track.Entries[i]) != DataPlace.ThisFile)
-            {
-                track.ElsewhereDescriptions.Add((uint)i + 1);
-            }
         }
 
         List<ByteRange> ranges = SampleRanges(state, track);
@@ -241,6 +253,45 @@ public sealed partial class Mp4Parser
         }
     }
 
+    // Where the payload of the imda box starts that the entry's data reference names (ISO/IEC 14496-12 8.7.2.3): by its identifier for an imdt entry, by the movie
+    // fragment's sequence number for an snim one; null for another reference or where the file has no such box.
+    private static long? ImdaPayload(State state, Track track, SampleEntry entry, uint? sequenceNumber)
+    {
+        uint? identifier = PlaceOf(track, entry) switch
+        {
+            DataPlace.ImdaById => track.ImdaReferences.TryGetValue(entry.DataReferenceIndex, out uint named) ? named : null,
+            DataPlace.ImdaByFragment => sequenceNumber,
+            _ => null,
+        };
+        if (identifier is not { } id)
+        {
+            return null;
+        }
+
+        return (state.ImdaPayloads ??= ImdaBoxes(state)).TryGetValue(id, out long start) ? start : null;
+    }
+
+    // The imda boxes are top-level boxes and may follow the moov and moof boxes that refer to them, so the file is walked for them.
+    private static Dictionary<uint, long> ImdaBoxes(State state)
+    {
+        var boxes = new Dictionary<uint, long>();
+        long position = state.Reader.Start;
+        while (position < state.Reader.End && ReadHeader(state.Reader, position, state.Reader.End) is { } header && header.End > position)
+        {
+            state.Context.CancellationToken.ThrowIfCancellationRequested();
+            if (header.Type == "imda" && header.PayloadStart + 4 <= header.End)
+            {
+                var fields = new BoxFields(state.Reader, header.PayloadStart, header.End);
+                uint identifier = (uint)fields.Take(4);
+                boxes.TryAdd(identifier, header.PayloadStart);
+            }
+
+            position = header.End;
+        }
+
+        return boxes;
+    }
+
     private static DataPlace PlaceOf(Track track, SampleEntry entry) =>
         track.DataReferences is { } places && entry.DataReferenceIndex >= 1 && entry.DataReferenceIndex <= places.Count ? places[entry.DataReferenceIndex - 1] : DataPlace.ThisFile;
 
@@ -310,7 +361,7 @@ public sealed partial class Mp4Parser
             IsBigEndian = found.IsBigEndian,
             ContainerBits = found.Bits,
             SampleRate = (int)Math.Min(Math.Max(Math.Round(entry.SampleRate), 0), int.MaxValue),
-            ChannelLayout = entry.Layout is { } speakers && speakers.Count == channels ? speakers : null,
+            ChannelLayout = entry.Layout is { } speakers && speakers.Count == channels && entry.IsLayoutInListedOrder ? speakers : null,
         };
     }
 
@@ -697,7 +748,8 @@ public sealed partial class Mp4Parser
                     run++;
                 }
 
-                long position = offsets[chunk];
+                // An offset too large to add to the imda box's start stays too large.
+                long position = track.ImdaBases.TryGetValue(runs[run].Description, out long payload) ? payload + Math.Min(offsets[chunk], long.MaxValue / 2) : offsets[chunk];
                 long inChunk = Math.Min(runs[run].Samples, sizes - index);
                 if (track.ElsewhereDescriptions.Contains(runs[run].Description))
                 {
@@ -949,8 +1001,8 @@ public sealed partial class Mp4Parser
             return (entry is null ? DataPlace.ThisFile : PlaceOf(track, entry)) switch
             {
                 DataPlace.OtherFile => $"data reference {entry!.DataReferenceIndex}, which sample description {description} uses, names another file (a url or urn entry without the same-file flag)",
-                DataPlace.ImdaById => $"data reference {entry!.DataReferenceIndex}, which sample description {description} uses, names an imda box by its identifier (an imdt entry)",
-                DataPlace.ImdaByFragment => $"data reference {entry!.DataReferenceIndex}, which sample description {description} uses, names the imda boxes of the movie fragments (an snim entry)",
+                DataPlace.ImdaById => $"data reference {entry!.DataReferenceIndex}, which sample description {description} uses, names an imda box (an imdt entry) that the file does not have",
+                DataPlace.ImdaByFragment => $"data reference {entry!.DataReferenceIndex}, which sample description {description} uses, names the imda boxes of the movie fragments (an snim entry), of which none has the fragment's sequence number or the sample is in no fragment",
                 _ => $"those of sample description {description} continue from the data of a track fragment that is not in this file",
             };
         }).ToList();
@@ -985,6 +1037,7 @@ public sealed partial class Mp4Parser
         bool isGap = false;
         RollTable? rolls = track.FragmentSamples.Count == 0 ? RollTable.Of(track) : null;
         uint[]? sync = track.SyncSamples is { } listed ? [.. listed.Order()] : null;
+        long tableSamples = (long?)track.Sizes?.Length ?? (track.SampleSize != 0 ? track.SampleCount : 0L);
         foreach ((long Offset, long Size, long Count, bool? IsSync, uint Description, bool IsElsewhere, bool FollowsElsewhere) entry in Samples(track, state.Reader.End, new SampleWalk(track.SampleBudget)))
         {
             (long Offset, long Size) sample = (entry.Offset, entry.Size);
@@ -993,7 +1046,9 @@ public sealed partial class Mp4Parser
                 state.Context.CancellationToken.ThrowIfCancellationRequested();
             }
 
-            bool? isSync = entry.IsSync ?? (sync is not null ? Array.BinarySearch(sync, (uint)Math.Min(number, uint.MaxValue)) >= 0 : null);
+            // A sample of the sample table is a sync sample where the stss box lists it, and every one is where there is no such box (8.6.2); a fragment's samples state it themselves.
+            bool isSyncByDefault = entry.IsSync is null && !track.HasSyncSampleBox && number <= tableSamples;
+            bool? isSync = entry.IsSync ?? (sync is not null ? Array.BinarySearch(sync, (uint)Math.Min(number, uint.MaxValue)) >= 0 : isSyncByDefault ? true : null);
             number += entry.Count;
             int? roll = rolls?.Next(entry.Count);
             isGap |= entry.FollowsElsewhere;
@@ -1009,7 +1064,7 @@ public sealed partial class Mp4Parser
             {
                 // A sample the file ends inside is handed with the bytes present, flagged as cut: the codec's own syntax cannot show it. One after samples that lie outside the file
                 // follows a gap.
-                yield return MappedBytes.Read(state.Reader, [new ByteRange(sample.Offset, present)], isCut: present < sample.Size, isSyncSample: isSync, followsGap: isGap, rollDistance: roll);
+                yield return MappedBytes.Read(state.Reader, [new ByteRange(sample.Offset, present)], isCut: present < sample.Size, isSyncSample: isSync, followsGap: isGap, rollDistance: roll, isSyncSampleByDefault: isSyncByDefault);
                 isGap = false;
             }
             else if (sample.Size > 0 || entry.Count > 1)
@@ -1019,56 +1074,54 @@ public sealed partial class Mp4Parser
         }
     }
 
-    // The roll distance of each sample of a track whose sample table has an audio pre-roll group (sgpd and sbgp of type prol): the distance of the description its run names, and 0
-    // for a sample in no run or in the run of index 0 (it needs no pre-roll).
+    // The roll distance of each sample of a track whose sample table has an audio pre-roll group (sgpd of type prol, with sbgp or csgp or a default group): the distance of the
+    // description the sample's run names, else of the default one, and 0 for a sample of index 0 (it needs no pre-roll).
     private sealed class RollTable
     {
         private readonly int[] _distances;
-        private readonly List<(uint Samples, uint Index)> _runs;
+        private readonly GroupRuns? _runs;
+        private readonly uint _fallback;
         private int _run;
-        private long _left;
+        private long _used;
 
-        private RollTable(int[] distances, List<(uint Samples, uint Index)> runs)
+        private RollTable(int[] distances, GroupRuns? runs, uint fallback)
         {
             _distances = distances;
             _runs = runs;
-            _left = runs.Count > 0 ? runs[0].Samples : 0;
+            _fallback = fallback;
         }
 
         public static RollTable? Of(Track track)
         {
             int[] distances = [.. track.Rolls.Where(r => r.Type == "prol").Select(r => r.Distance)];
-            return track.PreRollRuns is { } runs && distances.Length > 0 ? new RollTable(distances, runs) : null;
+            bool isUnknown = track.PreRollRuns is { IsComplete: false } || (track.PreRollRuns is null && track.HasUnreadCompactGroups);
+            return distances.Length > 0 && !isUnknown && (track.PreRollRuns is not null || track.PreRollDefault > 0) ? new RollTable(distances, track.PreRollRuns, track.PreRollDefault) : null;
         }
 
         // The distance of the next sample, after which count samples are used up (the sample and, for a run of samples that lie nowhere, the others).
         public int? Next(long count)
         {
-            while (_left == 0 && _run + 1 < _runs.Count)
+            Skip(0);
+            uint index = _runs is not null && _run < _runs.Count ? _runs.Index(_run, _used) : _fallback;
+            Skip(count);
+            return index > 0 && index <= _distances.Length ? _distances[index - 1] : 0;
+        }
+
+        private void Skip(long count)
+        {
+            while (_runs is not null && _run < _runs.Count)
             {
+                long left = _runs.Samples(_run) - _used;
+                if (count < left)
+                {
+                    _used += count;
+                    return;
+                }
+
+                count -= left;
+                _used = 0;
                 _run++;
-                _left = _runs[_run].Samples;
             }
-
-            uint index = _run < _runs.Count && _left > 0 ? _runs[_run].Index : 0;
-            int distance = index > 0 && index <= _distances.Length ? _distances[index - 1] : 0;
-            for (long take = count; take > 0 && _run < _runs.Count;)
-            {
-                long step = Math.Min(take, _left);
-                _left -= step;
-                take -= step;
-                if (_left == 0 && _run + 1 < _runs.Count)
-                {
-                    _run++;
-                    _left = _runs[_run].Samples;
-                }
-                else if (_left == 0)
-                {
-                    break;
-                }
-            }
-
-            return distance;
         }
     }
 

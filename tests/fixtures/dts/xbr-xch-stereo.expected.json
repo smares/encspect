@@ -1,0 +1,49 @@
+{
+ "description": "Four units of a 2/0 core frame with XCh and XBR whose second channel set is for XCh's channel: XCh is not decoded without a surround pair, and that set is read and not added.",
+ "length": 9312,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   2330
+  ],
+  [
+   2330,
+   2278
+  ],
+  [
+   4608,
+   2474
+  ],
+  [
+   7082,
+   2230
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS-HD High Resolution Audio",
+   "sample_rate": 48000,
+   "channels": 3,
+   "channel_mode": "2/0",
+   "channel_layout": [
+    "front left",
+    "front right",
+    "back center"
+   ],
+   "samples": 2048,
+   "is_vbr": true
+  }
+ ],
+ "fields": {},
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": true,
+  "libdca": false,
+  "skip": {
+   "libdca": "libdca 0.0.7 reads the core alone"
+  }
+ }
+}

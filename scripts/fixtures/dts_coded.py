@@ -378,7 +378,7 @@ def xbr_rows(rng, bands, ssc, tmodes, shuff, used):
         row = dict(abits=[0] * count, scale0=[0] * count, scale1=[0] * count, samples=[[] for _ in range(count)], transient=[0] * count)
         low, high = (20, 60) if shuff[ch] == 6 else (10, 30)
         for n in range(count):
-            abits = rng.choice([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 16, 20, 26])
+            abits = rng.randrange(27)
             row["abits"][n] = abits
             if not abits:
                 continue

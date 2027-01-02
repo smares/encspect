@@ -1,5 +1,5 @@
 {
- "description": "A track whose data reference is an imdt entry, naming the imda box of identifier 7 that holds its samples: they are not read.",
+ "description": "A track whose data reference is an imdt entry, naming the imda box of identifier 7 that holds its samples and follows the moov box: they are read.",
  "length": 1278,
  "format": "MP4",
  "boxes": [
@@ -114,18 +114,106 @@
    595
   ]
  ],
- "streams": [],
- "units": [],
- "fields": {
-  "MP4/moov/trak/mdia/minf/dinf/dref/imdt/Identified Media Data ID": "7",
-  "MP4/imda/Identified Media Data ID": "7"
- },
- "findings": [
+ "streams": [
+  {
+   "codec": "AAC LC",
+   "sample_rate": 44100,
+   "channels": 2,
+   "channel_mode": "Stereo",
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 20480,
+   "is_vbr": true
+  }
+ ],
+ "units": [
   [
-   "mp4.samples-elsewhere",
-   "imdt entry"
+   695,
+   6
+  ],
+  [
+   701,
+   45
+  ],
+  [
+   746,
+   42
+  ],
+  [
+   788,
+   39
+  ],
+  [
+   827,
+   36
+  ],
+  [
+   863,
+   33
+  ],
+  [
+   896,
+   30
+  ],
+  [
+   926,
+   27
+  ],
+  [
+   953,
+   24
+  ],
+  [
+   977,
+   20
+  ],
+  [
+   997,
+   17
+  ],
+  [
+   1014,
+   14
+  ],
+  [
+   1028,
+   11
+  ],
+  [
+   1039,
+   8
+  ],
+  [
+   1047,
+   46
+  ],
+  [
+   1093,
+   43
+  ],
+  [
+   1136,
+   40
+  ],
+  [
+   1176,
+   37
+  ],
+  [
+   1213,
+   34
+  ],
+  [
+   1247,
+   31
   ]
  ],
+ "fields": {
+  "MP4/moov/trak/mdia/minf/dinf/dref/imdt/Identified Media Data ID": "7"
+ },
+ "findings": [],
  "crosscheck": {
   "ffprobe": false,
   "mp4box": false,

@@ -42,6 +42,10 @@ every child of that name. A change file:
 
 "separators": true lets a text gain thousands separators in its whole numbers of four digits or more, and "renamedTexts": {"Bits Per Sample": "Bits per Sample"}
 requires every text with those words, wherever in the golden it stands, to have the new ones; both hold for all three kinds of golden, and the rest of the text must be the same.
+"rewritten": [{"fixtures": ["tests/fixtures/aac/some.m4a"], "reason": "why the bytes differ"}] names fixtures whose bytes the pull request changes, such as a muxer that now writes
+one more box: every offset behind it moves, which no entry above can state, so the report goldens of those files are not compared. Their decode and measurement goldens are
+compared with the offsets in messages masked. An entry needs a reason, and a listed fixture that the pull request does not change fails.
+
 "addedUnits": {"Tag Size": "bytes"} lets a node of that name gain that unit where it had none.
 
 A decode golden (*.decode.json, the JSON object {"verification": ..., "findings": ...} or {"streams": [...]} that the decoder fixture tests write) is compared the same way,
@@ -421,6 +425,9 @@ def validate(change):
                 raise ChangeError(f"renamedSeries: an entry needs {field}: {json.dumps(entry)}")
         if entry["array"] not in ("series", "categorySeries"):
             raise ChangeError(f"renamedSeries: array must be series or categorySeries: {json.dumps(entry)}")
+    for entry in change.get("rewritten", []):
+        if not entry.get("fixtures") or not entry.get("reason"):
+            raise ChangeError(f"rewritten: an entry needs fixtures and a reason: {json.dumps(entry)}")
     for entry in change.get("bitrate", []):
         if "goldens" not in entry or not entry.get("reason"):
             raise ChangeError(f"bitrate: an entry needs goldens and a reason: {json.dumps(entry)}")
@@ -655,6 +662,15 @@ def separators_added(old, new):
     return re.fullmatch("".join(parts) + re.escape(old[position:]), new, re.DOTALL) is not None
 
 
+def mask_offsets(value, key=None):
+    """The value with the offsets in every message replaced, for a golden of a rewritten fixture."""
+    if isinstance(value, dict):
+        return {k: mask_offsets(v, k) for k, v in value.items()}
+    if isinstance(value, list):
+        return [mask_offsets(v, key) for v in value]
+    return re.sub(r"0x[0-9A-Fa-f]+", "0x?", value) if key == "message" and isinstance(value, str) else value
+
+
 def covers(change, path):
     return any(path == g or (g.endswith("/") and path.startswith(g)) for g in change.get("goldens", []))
 
@@ -690,6 +706,17 @@ def run(repo, base, head, change_files):
 
     problems = []
     checked = 0
+    not_compared = 0
+    modified = {line.partition("\t")[2] for line in status if line[0] == "M"}
+    rewritten = set()
+    for name, change in changes.items():
+        if any(not entry.get("reason") for entry in change.get("rewritten", [])):
+            problems.append(f"{name}: rewritten: an entry needs a reason")
+        for fixture in [fixture for entry in change.get("rewritten", []) for fixture in entry.get("fixtures", [])]:
+            if fixture in modified:
+                rewritten.add(fixture.rpartition(".")[0])
+            else:
+                problems.append(f"{name}: lists {fixture} as rewritten, which is not changed")
     for line in status:
         code, _, path = line.partition("\t")
         if not path.endswith(GOLDENS):
@@ -700,13 +727,19 @@ def run(repo, base, head, change_files):
             problems.append(f"{path}: the golden is deleted")
             continue
         owners = [name for name, change in changes.items() if covers(change, path)]
-        if not owners:
+        is_rewritten = path.rsplit(".", 2)[0] in rewritten
+        if is_rewritten and path.endswith(".report.json"):
+            not_compared += 1
+            continue
+        if not owners and not is_rewritten:
             problems.append(f"{path}: changed, and no change file covers it")
             continue
         old = json.loads(git(repo, "show", f"{merge_base}:{path}"))
         new = json.loads(git(repo, "show", f"{head}:{path}"))
+        if is_rewritten:
+            old, new = mask_offsets(old), mask_offsets(new)
         check = check_measurement_golden if path.endswith(".measure.json") else check_decode_golden if path.endswith(".decode.json") else check_golden
-        found = [check(old, with_old_texts(old, new, changes[owner]), scoped(changes[owner], path)) for owner in owners]
+        found = [check(old, with_old_texts(old, new, changes[owner]), scoped(changes[owner], path)) for owner in owners] or [differences(old, new)]
         if all(found):
             problems += [f"{path}: {d}" for d in found[0]]
         checked += 1
@@ -715,7 +748,8 @@ def run(repo, base, head, change_files):
             problems.append(f"{name}: covers no changed golden")
     for problem in problems:
         print(problem)
-    print(f"{checked} golden(s) checked against {len(changes)} change file(s); {len(problems)} problem(s).")
+    skipped = f"; {not_compared} report golden(s) of rewritten fixtures not compared" if not_compared else ""
+    print(f"{checked} golden(s) checked against {len(changes)} change file(s){skipped}; {len(problems)} problem(s).")
     return 1 if problems else 0
 
 

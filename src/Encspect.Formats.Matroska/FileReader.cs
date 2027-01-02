@@ -202,6 +202,12 @@ internal sealed partial class FileReader(ParseContext context)
             RouteTracks(segment);
         }
 
+        // The first Segment's, as a file of several is several files one after another.
+        if (_segments.Count > 0)
+        {
+            AddTagFields(_segments[0]);
+        }
+
         Describe();
     }
 

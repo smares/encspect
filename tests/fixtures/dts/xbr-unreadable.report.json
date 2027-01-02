@@ -14030,7 +14030,7 @@
       {
         "severity": "Warning",
         "code": "dts.subframe-sync",
-        "message": "A subframe does not end with the synchronization word 0xFFFF that 5.6 puts at the end of every subframe (and of every subsubframe when ASPF is set): XBR subframe 1: the subframe does not end with the word 0xFFFF. The frame's XBR residuals are not read; its core is. First in the frame at 0x84F (once).",
+        "message": "A subframe does not end with the synchronization word 0xFFFF that 6.3.7 puts at the end of every subframe (and of every subsubframe when ASPF is set): XBR subframe 1: the subframe does not end with the word 0xFFFF. The frame's XBR residuals are not read; its core is. First in the frame at 0x84F (once).",
         "offset": 2528,
         "length": 308,
         "path": [

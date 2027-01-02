@@ -103,7 +103,7 @@ In the two real files, of the samples in the upper 32 subbands:
 | The rounding with the undefined SUBBSAMPLS_QRES | not applied | FFmpeg rounds the residual to whole subband units: 1.5e-7 RMS, far below the bound of 4 LSB |
 | Transient modes | as in the text | hand-made streams over a real core with 353 transients |
 
-- **Agreement:** 1e-7 to 4e-7 RMS on the real files. `Hi-Res_6.1_24bit.dts` is nearly silent and its residual stays far below one LSB; `Hi-Res_5.1_24bit.dts` carries the weight of the check.
+- **Agreement:** 1e-7 to 4e-7 RMS on the real files. in `Hi-Res_6.1_24bit.dts` the residual is small (the core alone differs from FFmpeg by a few LSB of 16 bits at most in the first 3 MB), in `Hi-Res_5.1_24bit.dts` it is larger.
 - **More than 32 subbands:** the text allows XBR above subband 32 with X96. FFmpeg refuses it, so that case has no second decoder.
 
 ### What is added

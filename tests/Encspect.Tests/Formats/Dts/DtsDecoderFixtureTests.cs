@@ -21,6 +21,7 @@ public class DtsDecoderFixtureTests
         "dts/external-ffmpeg-5.1-48k-768k.dts",
         "dts/subframes-reconstruct-stereo.dts",
         "dts/subframes-reconstruct-five-one.dts",
+        "dts/subframes-sum-difference-uneven.dts",
         "dts/zero-bytes-subframes.dts",
         "dts/subframes-huffman.dts",
         "dts/subframes-prediction-vector-quantized.dts",
@@ -49,6 +50,11 @@ public class DtsDecoderFixtureTests
         "dts/xbr-unreadable.dts",
         "dts/xbr-lost-frame.dts",
         "dts/xbr-x96.dts",
+        "dts/xbr-x96-above-32.dts",
+        "dts/xbr-joint-sum-difference.dts",
+        "dts/xbr-xch-stereo.dts",
+        "dts/xbr-ends.dts",
+        "dts/xbr-set-short.dts",
     };
 
     private static (Report Report, List<PcmHashSink> Sinks) Decode(string name)

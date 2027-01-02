@@ -1,0 +1,240 @@
+{
+ "description": "AAC LC 5.1 with a chnl box of version 1 that gives ChannelConfiguration 6 in the order ISO/IEC 23091-3 lists it, and a base channel count of 6.",
+ "length": 1543,
+ "format": "MP4",
+ "boxes": [
+  [
+   "ftyp",
+   0,
+   28
+  ],
+  [
+   "moov",
+   28,
+   664
+  ],
+  [
+   "moov/mvhd",
+   36,
+   108
+  ],
+  [
+   "moov/trak",
+   144,
+   548
+  ],
+  [
+   "moov/trak/tkhd",
+   152,
+   92
+  ],
+  [
+   "moov/trak/mdia",
+   244,
+   448
+  ],
+  [
+   "moov/trak/mdia/mdhd",
+   252,
+   32
+  ],
+  [
+   "moov/trak/mdia/hdlr",
+   284,
+   45
+  ],
+  [
+   "moov/trak/mdia/minf",
+   329,
+   363
+  ],
+  [
+   "moov/trak/mdia/minf/smhd",
+   337,
+   16
+  ],
+  [
+   "moov/trak/mdia/minf/dinf",
+   353,
+   36
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref",
+   361,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/dinf/dref/url ",
+   377,
+   12
+  ],
+  [
+   "moov/trak/mdia/minf/stbl",
+   389,
+   303
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd",
+   397,
+   119
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a",
+   413,
+   103
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a/esds",
+   449,
+   51
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsd/mp4a/chnl",
+   500,
+   16
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stts",
+   516,
+   24
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsc",
+   540,
+   28
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stsz",
+   568,
+   100
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/stco",
+   668,
+   24
+  ],
+  [
+   "mdat",
+   692,
+   851
+  ]
+ ],
+ "streams": [
+  {
+   "codec": "AAC LC",
+   "sample_rate": 48000,
+   "channels": 6,
+   "channel_mode": "5.1",
+   "channel_layout": [
+    "front center",
+    "front left",
+    "front right",
+    "back left",
+    "back right",
+    "LFE"
+   ],
+   "samples": 20480,
+   "is_vbr": true
+  }
+ ],
+ "units": [
+  [
+   700,
+   19
+  ],
+  [
+   719,
+   58
+  ],
+  [
+   777,
+   55
+  ],
+  [
+   832,
+   52
+  ],
+  [
+   884,
+   49
+  ],
+  [
+   933,
+   46
+  ],
+  [
+   979,
+   43
+  ],
+  [
+   1022,
+   40
+  ],
+  [
+   1062,
+   37
+  ],
+  [
+   1099,
+   33
+  ],
+  [
+   1132,
+   30
+  ],
+  [
+   1162,
+   27
+  ],
+  [
+   1189,
+   24
+  ],
+  [
+   1213,
+   21
+  ],
+  [
+   1234,
+   59
+  ],
+  [
+   1293,
+   56
+  ],
+  [
+   1349,
+   53
+  ],
+  [
+   1402,
+   50
+  ],
+  [
+   1452,
+   47
+  ],
+  [
+   1499,
+   44
+  ]
+ ],
+ "fields": {
+  "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/chnl": "5.1 (front center, front left, front right, back left, back right, LFE)",
+  "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/chnl/Base Channel Count": "6 channels",
+  "MP4/moov/trak/mdia/minf/stbl/stsd/mp4a/chnl/Channel Order Definition": "0 (as ISO/IEC 23091-3 lists the configuration)"
+ },
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": false,
+  "mp4box": true,
+  "faad": {
+   "label": "LC AAC",
+   "channels": 6,
+   "rate": 48000
+  },
+  "skip": {
+   "ffprobe": "FFmpeg 8.0.1 does not open a file with a chnl box of version 1 (\"Unsupported 'chnl' box with version 1\")."
+  }
+ }
+}

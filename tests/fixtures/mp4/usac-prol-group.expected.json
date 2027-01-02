@@ -1,6 +1,6 @@
 {
  "description": "Extended HE-AAC whose audio pre-roll group (roll distance 1) holds the first and third access units, which are the independent ones.",
- "length": 758,
+ "length": 782,
  "format": "MP4",
  "boxes": [
   [
@@ -11,7 +11,7 @@
   [
    "moov",
    28,
-   663
+   687
   ],
   [
    "moov/mvhd",
@@ -21,7 +21,7 @@
   [
    "moov/trak",
    144,
-   547
+   571
   ],
   [
    "moov/trak/tkhd",
@@ -31,7 +31,7 @@
   [
    "moov/trak/mdia",
    244,
-   447
+   471
   ],
   [
    "moov/trak/mdia/mdhd",
@@ -46,7 +46,7 @@
   [
    "moov/trak/mdia/minf",
    329,
-   362
+   386
   ],
   [
    "moov/trak/mdia/minf/smhd",
@@ -71,7 +71,7 @@
   [
    "moov/trak/mdia/minf/stbl",
    389,
-   302
+   326
   ],
   [
    "moov/trak/mdia/minf/stbl/stsd",
@@ -109,18 +109,23 @@
    20
   ],
   [
-   "moov/trak/mdia/minf/stbl/sgpd",
+   "moov/trak/mdia/minf/stbl/stss",
    613,
+   24
+  ],
+  [
+   "moov/trak/mdia/minf/stbl/sgpd",
+   637,
    26
   ],
   [
    "moov/trak/mdia/minf/stbl/sbgp",
-   639,
+   663,
    52
   ],
   [
    "mdat",
-   691,
+   715,
    67
   ]
  ],
@@ -139,19 +144,19 @@
  ],
  "units": [
   [
-   699,
+   723,
    21
   ],
   [
-   720,
+   744,
    3
   ],
   [
-   723,
+   747,
    32
   ],
   [
-   755,
+   779,
    3
   ]
  ],

@@ -142,11 +142,13 @@ internal sealed partial class DtsAnalysis
 
         // XBR's channel sets follow the core's subframes, in the order of the core's channels and XCh's (6.3.7). A unit that claims XBR and holds none to read is decoded from its core.
         SubframeWalk? xbr = null;
-        if (walk.IsComplete && walk.Samples == audio.Blocks && facts.Xbr is { } plan && facts.XbrData is { } data)
+        // Beside X96 a set may hold up to 64 subbands (6.3.6), which the walk does not read; XBR is not decoded there (dts.xbr-not-decoded says so).
+        if (walk.IsComplete && walk.Samples == audio.Blocks && facts.Xbr is { } plan && facts.XbrData is { } data
+            && !(facts.HasX96Component && plan.ActiveSubbands.Any(set => set.Any(bands => bands > 32))))
         {
             CoreAudioHeader walked = extension is { IsComplete: true } ? withXch! : audio;
             bool isLent = isXbrStream && feed is { IsDecoding: true } && !lent.IsEmpty && lent.Stride >= LentLayout.Stride(audio.Subframes, hasXbr: true);
-            xbr = _walker.WalkXbr(data, plan, walked, isLent ? lent : default, Cancellation);
+            xbr = _walker.WalkXbr(data, plan, walked, isLent ? lent : default, header.Channels, Cancellation);
             if (xbr.IsComplete && isXbrStream)
             {
                 walk.Subbands = Math.Max(walk.Subbands, xbr.Subbands);
