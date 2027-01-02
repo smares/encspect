@@ -1,3 +1,4 @@
+using System.Text;
 using Encspect.Core;
 
 namespace Encspect.Formats.Aac;
@@ -24,6 +25,11 @@ internal sealed class IifSpecificConfig
     ];
 
     private static readonly int[] MaskBits = [15, 32, 43, 128];
+
+    // Table 4.284.
+    private static readonly string[] UpmixGains = ["0 dB", "-1.5 dB", "-3 dB", "-4.5 dB", "-6 dB", "-9 dB", "-12 dB", "reserved"];
+
+    private static readonly UTF8Encoding StrictUtf8 = new(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true);
 
     // Table 4.262: the levels allow 32 block streams; more than this is damage.
     private const int MaxBlocks = 256;
@@ -63,11 +69,22 @@ internal sealed class IifSpecificConfig
     private int RoutedSignals => _busWidth - _presentationSignals;
 
     // The frame length in samples of frame_length_idx, 0 where it is no whole number or reserved.
-    public static int Read(BitFields f, Node node, int samplingFrequencyIndex, Action<Severity, string, string, Node> report)
+    public static int Read(BitFields f, Node node, int samplingFrequencyIndex, Action<Severity, string, string, Node> report, out bool isStopped)
     {
         var config = new IifSpecificConfig(f, report);
         int length = 0;
-        config.Group(node, "IIF Specific Config", Explain.IifConfig, group => length = config.Config(group, samplingFrequencyIndex == 4 ? 44100 : 48000));
+        isStopped = false;
+        try
+        {
+            config.Group(node, "IIF Specific Config", Explain.IifConfig, group => length = config.Config(group, samplingFrequencyIndex == 4 ? 44100 : 48000));
+        }
+        catch (InvalidDataException)
+        {
+            isStopped = true;
+            report(Severity.Warning, "aac.iif-too-many-block-streams",
+                $"The iif_specific_config has more than {MaxBlocks} block streams, more than any level allows (ISO/IEC 14496-3 Table 4.262), so it is not read further.", node);
+        }
+
         if (config._reserved.Count > 0)
         {
             report(Severity.Warning, "aac.iif-reserved-value", $"The iif_specific_config has values the specification reserves or does not allow: {string.Join(", ", config._reserved.Distinct())}.", node);
@@ -86,7 +103,11 @@ internal sealed class IifSpecificConfig
         }
         finally
         {
-            parent.Add(_f.Span(name, start, null, description, group, Topics.ObjectTypes));
+            // A part the configuration has none of reads no bits and gets no node.
+            if (_f.Position > start)
+            {
+                parent.Add(_f.Span(name, start, null, description, group, Topics.Iif));
+            }
         }
     }
 
@@ -120,7 +141,7 @@ internal sealed class IifSpecificConfig
 
     private int FrameProperties(Node node, int baseRate)
     {
-        int index = (int)Field(node, "Frame Length Index", 5, Explain.IifFrameLength, v => FrameLengths[v] is not { } samples ? NodeValue.Text($"{v} (reserved)")
+        int index = (int)Field(node, "Frame Length", 5, Explain.IifFrameLength, v => FrameLengths[v] is not { } samples ? NodeValue.Text($"{v} (reserved)")
             : int.TryParse(samples, out int whole) ? NodeValue.Integer(whole, "samples") : NodeValue.Text($"{samples} samples"));
         if (FrameLengths[index] is null)
         {
@@ -134,7 +155,7 @@ internal sealed class IifSpecificConfig
             _reserved.Add("iif_window_shape");
         }
 
-        if (Field(node, "Output Rate Multiplier Exponent", 2, Explain.IifOutputMultiplier, v => v == 3 ? NodeValue.Text("3 (reserved)") : NodeValue.Integer(baseRate << (int)v, "Hz")) == 3)
+        if (Field(node, "Output Sample Rate", 2, Explain.IifOutputMultiplier, v => v == 3 ? NodeValue.Text("3 (reserved)") : NodeValue.Integer(baseRate << (int)v, "Hz")) == 3)
         {
             _reserved.Add("out_sampling_rate_multiplier_exponent");
         }
@@ -153,7 +174,7 @@ internal sealed class IifSpecificConfig
         {
             if (_blocks.Count >= MaxBlocks)
             {
-                throw new EndOfStreamException();
+                throw new InvalidDataException("too many block streams");
             }
 
             var block = new Block();
@@ -167,7 +188,7 @@ internal sealed class IifSpecificConfig
                     block.Signals = (int)Field(group, "Audio Signals", 5, Explain.IifBlockSignals);
                     if (block.Signals > 0)
                     {
-                        if (Field(group, "Rate Multiplier Exponent", 2, Explain.IifBlockMultiplier, v => v == 3 ? NodeValue.Text("3 (reserved)") : NodeValue.Integer(baseRate << (int)v, "Hz")) == 3)
+                        if (Field(group, "Sample Rate", 2, Explain.IifBlockMultiplier, v => v == 3 ? NodeValue.Text("3 (reserved)") : NodeValue.Integer(baseRate << (int)v, "Hz")) == 3)
                         {
                             _reserved.Add("block_sampling_rate_multiplier_exponent");
                         }
@@ -355,7 +376,10 @@ internal sealed class IifSpecificConfig
                 for (int m = 0; m < coefficients; m++)
                 {
                     Field(node, "Upmix Target Channel", 7, Explain.IifUpmixTarget);
-                    Field(node, "Upmix Gain Code", 3, Explain.IifUpmixGain);
+                    if (Field(node, "Upmix Gain", 3, Explain.IifUpmixGain, v => NodeValue.Text($"{v} ({UpmixGains[v]})")) == 7)
+                    {
+                        _reserved.Add("upmix_gain");
+                    }
                 }
 
                 if (pair)
@@ -539,10 +563,28 @@ internal sealed class IifSpecificConfig
         }
     }
 
+    // A language or text label is UTF-8 (Table 4.283); bytes that are none, or that hold control characters, stay as they are.
+    private static string? Text(byte[] bytes)
+    {
+        try
+        {
+            string text = StrictUtf8.GetString(bytes);
+            return text.Any(char.IsControl) ? null : text;
+        }
+        catch (DecoderFallbackException)
+        {
+            return null;
+        }
+    }
+
     private void BlockTag(Node node, Block block)
     {
         int id = (int)Field(node, "Tag ID", 8, Explain.IifTagId, v => NodeValue.Text($"{v} ({TagName((int)v)})"));
         block.TagIds.Add(id);
+        if (id is 0 or > 16)
+        {
+            _reserved.Add("tag_id");
+        }
         int size = (int)Field(node, "Tag Size", 4, Explain.IifTagSize, v => NodeValue.Integer(v, "bytes", "byte"));
         if (size > 0)
         {
@@ -553,8 +595,7 @@ internal sealed class IifSpecificConfig
                 bytes[i] = (byte)_f.Take(8);
             }
 
-            bool text = (id is 3 or 13) && bytes.All(b => b is >= 0x20 and < 0x7F);
-            node.Add(_f.Span("Tag Value", start, NodeValue.Text(text ? System.Text.Encoding.ASCII.GetString(bytes) : Convert.ToHexStringLower(bytes)), Explain.IifTagValue));
+            node.Add(_f.Span("Tag Value", start, NodeValue.Text((id is 3 or 13 ? Text(bytes) : null) ?? Convert.ToHexStringLower(bytes)), Explain.IifTagValue));
         }
 
         if (Flag(node, "IsControllable", Explain.IifControl) && size > 0)
