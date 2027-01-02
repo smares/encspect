@@ -566,7 +566,7 @@ Back to the [index of the folders](../README.md).
   - Eight units of xbr-tones, the fourth with a subframe of XBR that does not end with the word 0xFFFF: that unit is decoded from its core and left out of the measurements.
   - Alongside: [manifest](xbr-unreadable.expected.json), [report](xbr-unreadable.report.json), [decode golden](xbr-unreadable.decode.json).
 - [`xbr-x96.dts`](xbr-x96.dts): DTS; origin not recorded.
-  - Four units of x96-tones with XBR in the extension substream: XBR is not decoded beside X96 in the core frame, and the report says so.
+  - Four units of x96-tones with XBR in the extension substream: XBR is added to the core's subbands beside X96 in the core frame.
   - Alongside: [manifest](xbr-x96.expected.json), [report](xbr-x96.report.json), [decode golden](xbr-x96.decode.json).
 - [`xbr-x96-above-32.dts`](xbr-x96-above-32.dts): DTS; origin not recorded.
   - Four units of x96-tones with XBR whose channels state 40 active subbands, which only a stream with X96 may: nothing is reported as invalid.
