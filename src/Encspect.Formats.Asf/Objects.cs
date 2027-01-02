@@ -638,6 +638,14 @@ public sealed partial class AsfParser
                 entry.CodecSpecificOffset = codec.Offset;
                 entry.CodecSpecificLength = extra;
             }
+            else if (tag == 0x0055 && extra >= MpegLayer3WaveFormatExtra)
+            {
+                Node codec = f.Node.Add(new Node("Codec Specific Data", f.Position, extra) { Description = Explain.MpegLayer3WaveFormat, Topic = Topics.WaveCompressed });
+                ReadMpegLayer3WaveFormat(new Fields(f.Reader, codec), extra);
+                entry.CodecSpecific = codec;
+                entry.CodecSpecificOffset = codec.Offset;
+                entry.CodecSpecificLength = extra;
+            }
             else if (extra > 0)
             {
                 Node codec = f.Bytes("Codec Specific Data", extra, Explain.CodecSpecificData);
@@ -671,6 +679,22 @@ public sealed partial class AsfParser
         if (extra > Mpeg1WaveFormatExtra)
         {
             f.Bytes("Extra Data", extra - Mpeg1WaveFormatExtra, Explain.ExtraData);
+        }
+    }
+
+    // What follows the WAVEFORMATEX in an MPEGLAYER3WAVEFORMAT (mmreg.h documentation): wID to nCodecDelay; shown under the names the WAV report uses.
+    private const int MpegLayer3WaveFormatExtra = 12;
+
+    private static void ReadMpegLayer3WaveFormat(Fields f, int extra)
+    {
+        f.Word("Identifier", Explain.Mp3Id, v => NodeValue.Text(v switch { 0 => "0 (unknown)", 1 => "1 (MPEG)", 2 => "2 (constant frame size)", _ => v.ToString(CultureInfo.InvariantCulture) }), Topics.WaveCompressed);
+        f.Dword("Flags", Explain.Mp3Flags, v => NodeValue.Text(v switch { 0 => "0 (padding as in ISO)", 1 => "1 (padding on)", 2 => "2 (padding off)", _ => $"0x{v:X8}" }), Topics.WaveCompressed);
+        f.Word("Block Size", Explain.Mp3BlockSize, "bytes", Topics.WaveCompressed);
+        f.Word("Frames per Block", Explain.Mp3FramesPerBlock, "frames", Topics.WaveCompressed);
+        f.Word("Codec Delay", Explain.Mp3CodecDelay, "samples", Topics.WaveCompressed);
+        if (extra > MpegLayer3WaveFormatExtra)
+        {
+            f.Bytes("Extra Data", extra - MpegLayer3WaveFormatExtra, Explain.ExtraData);
         }
     }
 

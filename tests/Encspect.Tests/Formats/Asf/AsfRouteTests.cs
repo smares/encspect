@@ -46,6 +46,16 @@ public class AsfRouteTests
         Assert.Equal("0x0002 (Layer II)", codec.Children[0].Value!.ToString());
     }
 
+    // The 12 bytes of the MPEGLAYER3WAVEFORMAT, under the names the WAV report uses.
+    [Fact]
+    public void TheMpegLayer3WaveFormatOfATagOf0x0055IsShownByField()
+    {
+        Node codec = Nodes(Fixtures.AnalyzeMpeg("asf/external-ffmpeg-mp3-cbr.asf").Root).Single(n => n.Name == "Codec Specific Data");
+        Assert.Equal(12, codec.Length);
+        Assert.Equal(["Identifier", "Flags", "Block Size", "Frames per Block", "Codec Delay"], codec.Children.Select(c => c.Name));
+        Assert.Equal("1 (MPEG)", codec.Children[0].Value!.ToString());
+    }
+
     private static IEnumerable<Node> Nodes(Node node) => new[] { node }.Concat(node.Children.SelectMany(Nodes));
 
     public static TheoryData<string> Names

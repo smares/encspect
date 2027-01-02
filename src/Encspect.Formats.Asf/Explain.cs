@@ -77,6 +77,12 @@ internal static partial class Explain
     public const string MpegFlags = "The frame header bits set in any frame, fwHeadFlags of the MPEG1WAVEFORMAT: private, copyright, original, protection and the MPEG-1 ID bit.";
     public const string PtsLow = "The low 32 bits of the presentation time stamp of the first frame, dwPTSLow of the MPEG1WAVEFORMAT.";
     public const string PtsHigh = "The high bit of the presentation time stamp of the first frame, dwPTSHigh of the MPEG1WAVEFORMAT.";
+    public const string MpegLayer3WaveFormat = "The rest of the MPEGLAYER3WAVEFORMAT of MPEG Layer III, which follows the WAVEFORMATEX (mmreg.h documentation): the padding, block size and codec delay the writer states.";
+    public const string Mp3Id = "The identifier, wID of the MPEGLAYER3WAVEFORMAT (mmreg.h): 1 for MPEG frames, 2 for frames of constant size.";
+    public const string Mp3Flags = "The padding flags, fdwFlags of the MPEGLAYER3WAVEFORMAT: whether the padding bit is as the ISO standard has it, always on or always off.";
+    public const string Mp3BlockSize = "The size of a block in bytes, nBlockSize of the MPEGLAYER3WAVEFORMAT.";
+    public const string Mp3FramesPerBlock = "The number of frames in a block, nFramesPerBlock of the MPEGLAYER3WAVEFORMAT.";
+    public const string Mp3CodecDelay = "The delay of the codec in samples, nCodecDelay of the MPEGLAYER3WAVEFORMAT.";
     public const string CodecSpecificData = "Bytes the codec defines, which follow the WAVEFORMATEX (section 9.1).";
     public const string ValidBitsPerSample = "The bits of each sample that hold data, wValidBitsPerSample of the WAVEFORMATEXTENSIBLE.";
     public const string ChannelMask = "Which speakers the channels feed, as the WAVE channel mask: a bit per speaker position, dwChannelMask of the WAVEFORMATEXTENSIBLE.";
