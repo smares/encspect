@@ -8,7 +8,8 @@ internal sealed partial class BlockReader
     // The same bound the decoder puts on the sum of a list's gain elements.
     private const int CouplingExponentLimit = 60 * 128;
 
-    // A coupling gain of 2^(-exponent * 2^scale / 8), cc_scale being 2^(1/8), 2^(1/4), 2^(1/2) or 2 (4.6.8.3.3), clamped to 64 octaves as the decoder takes it.
+    // A coupling gain of 2^(-exponent * 2^scale / 8), cc_scale being 2^(1/8), 2^(1/4), 2^(1/2) or 2 (ISO/IEC 13818-7:2006/Cor.1:2009 12.3.3 for the minus), with the exponent
+    // clamped to 64 octaves; the decoder further holds a gain to 10^8 (160 dB), which the figure does not.
     private void NoteCouplingGain(int exponent, int scale) => _recorder?.CouplingGain(Math.Clamp(-exponent * (1 << scale), -512, 512));
 
     // Printable text in a payload is shown when it runs at least this long.

@@ -460,6 +460,7 @@ internal sealed partial class BlockReader
         {
             _tally.Blocks++;
             _tally.DamagedBlocks++;
+            _tally.CouplingBlocks += _hasCoupling ? 1 : 0;
             _recorder?.Block(false, false);
             _phases.Restart();
         }

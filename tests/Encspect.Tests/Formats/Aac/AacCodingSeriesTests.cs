@@ -165,6 +165,39 @@ public class AacCodingSeriesTests
         Assert.Equal([-1.51, -21.07, 18.06, 6.77, -1.51, -21.07, 18.06, 6.77], stream.Series.Single(s => s.Name == "Coupling Gain").Values.ToArray());
     }
 
+    // Every frame cut by its last three bytes (frame_length, ISO/IEC 13818-7 6.2.2), so every block breaks off after its coupling channel element: they count as in the series.
+    [Fact]
+    public void An_unreadable_block_with_a_coupling_element_counts_in_the_statistics()
+    {
+        byte[] data = File.ReadAllBytes(Path.Combine(Fixtures.FixtureDirectory, "aac", "adts", "coupling-gain-elements-pce.aac"));
+        var cut = new List<byte>();
+        for (int at = 0, length; at < data.Length; at += length)
+        {
+            length = ((data[at + 3] & 3) << 11) | (data[at + 4] << 3) | (data[at + 5] >> 5);
+            byte[] frame = data[at..(at + length - 3)];
+            frame[3] = (byte)((frame[3] & 0xFC) | (frame.Length >> 11));
+            frame[4] = (byte)(frame.Length >> 3);
+            frame[5] = (byte)((frame[5] & 0x1F) | (frame.Length << 5));
+            cut.AddRange(frame);
+        }
+
+        string path = Path.GetTempFileName();
+        try
+        {
+            File.WriteAllBytes(path, [.. cut]);
+            Report report = new Analyzer().AnalyzeFile(path);
+            StreamInfo stream = Assert.Single(report.Streams);
+            long elements = Series(stream, "Coupling Switching")!.Counts.Sum();
+            Node coupling = Assert.Single(WmaStandardStreams.FindAll(report.Root, "Coupling Channel Elements"));
+            Assert.NotEmpty(WmaStandardStreams.FindAll(report.Root, "Unreadable Blocks"));
+            Assert.StartsWith($"{elements} ", Fixtures.Plain(coupling.Value!.ToString()!));
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
     // Both channels' noise bands are 4 to 9 and 14 to 21 in the long blocks, with the energies 64 + sfb % 3 (mean 65), and 3 to 7 and 11 to 13 in the short ones of
     // block 2 (mean 64.875): 10 log10(2^(mean / 2) / (2 L^2 32768^2)) with L = 1024 and 128.
     [Fact]
