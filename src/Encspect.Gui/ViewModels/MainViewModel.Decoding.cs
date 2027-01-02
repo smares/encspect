@@ -13,9 +13,6 @@ public sealed partial class MainViewModel
     // While files are decoded the list sorts again at most this often, so rows do not jump for as long as the run takes.
     private static readonly TimeSpan DecodeSortInterval = TimeSpan.FromSeconds(5);
 
-    // The time left is a guess only once the run has gone on for this long.
-    private static readonly TimeSpan TimeLeftAfter = TimeSpan.FromMinutes(1);
-
     // The rows waiting for a slot, and among them those asked for by name, which go first, with the tasks of their callers.
     private readonly HashSet<FileRow> _queued = [];
     private readonly List<FileRow> _asked = [];
@@ -24,8 +21,12 @@ public sealed partial class MainViewModel
     private readonly Stopwatch _decodeClock = new();
     private CancellationTokenSource _decodes = new();
 
-    // The workers still running, those of a run since stopped included, which end soon.
-    private int _workers;
+    // The slots of the folder opened last.
+    private Slots _slots;
+
+    // Whether the Stop that holds files was the one that stopped the analysis, whose figure then says more.
+    private bool _isAnalysisStopped;
+
     private bool _decodeListedFiles;
 
     // Whether Continue has something to go on with: a run or an analysis that was stopped.
@@ -35,6 +36,9 @@ public sealed partial class MainViewModel
     private readonly DecodeRun _files = new();
     private readonly HashSet<FileRow> _notRead = [];
 
+    // The files a folder that went away took out of the run, which Continue leaves out.
+    private readonly HashSet<FileRow> _takenOut = [];
+
     // The seconds of audio done since the clock started, which the time left goes by.
     private double _audioTimed;
 
@@ -43,6 +47,9 @@ public sealed partial class MainViewModel
 
     // Which row of RowsView is the first in view, which is decoded first; the window sets it.
     public Func<int>? FirstRowInView { get; set; }
+
+    // The time left is a guess only once the run has gone on for this long; the tests do not wait.
+    internal TimeSpan TimeLeftAfter { get; set; } = TimeSpan.FromMinutes(1);
 
     // How one file is decoded; the tests put a decoder in its place that waits for them.
     internal Func<string, CancellationToken, DecodeResult>? DecodeFile { get; set; }
@@ -144,7 +151,7 @@ public sealed partial class MainViewModel
         row is { State: FileState.Analyzed, FolderError: null, Problem: null, Summary: { CanDecodeAudio: true, Summary.Decoded: null } };
 
     // One the run has not had: it is not held, and it was not tried and failed.
-    private bool IsNewToRun(FileRow row) => NeedsDecoding(row) && !_files.Contains(row) && !_notRead.Contains(row);
+    private bool IsNewToRun(FileRow row) => NeedsDecoding(row) && !_files.Contains(row) && !_notRead.Contains(row) && !_takenOut.Contains(row);
 
     private void QueueListed() => Queue([.. Rows.Where(r => !r.IsDecoding && !r.IsQueued && NeedsDecoding(r))]);
 
@@ -169,6 +176,7 @@ public sealed partial class MainViewModel
             }
 
             _audioTimed = 0;
+            _isAnalysisStopped = false;
             _decodeClock.Restart();
         }
 
@@ -178,6 +186,7 @@ public sealed partial class MainViewModel
             {
                 row.HasChanged = false;
                 _notRead.Remove(row);
+                _takenOut.Remove(row);
                 row.ShowQueued();
                 _files.Set(row, DecodeStand.Active);
             }
@@ -189,12 +198,12 @@ public sealed partial class MainViewModel
 
     private void Pump()
     {
-        while (_workers < Parallelism && Next() is { } row)
+        while (_slots.Decoding < Parallelism && Next() is { } row)
         {
             _queued.Remove(row);
             _asked.Remove(row);
             _decoding.Add(row);
-            _workers++;
+            _slots.Decoding++;
             row.ShowDecoding();
             Work(row, _decodes.Token);
         }
@@ -231,6 +240,7 @@ public sealed partial class MainViewModel
     private void Work(FileRow row, CancellationToken token)
     {
         string path = row.Path;
+        Slots slots = _slots;
         Func<string, CancellationToken, DecodeResult> decode = DecodeFile ?? Decode;
         _ = Task.Run(
             async () =>
@@ -240,7 +250,14 @@ public sealed partial class MainViewModel
                 string? gone = null;
                 try
                 {
-                    await _pool.WaitAsync(token).ConfigureAwait(false);
+                    await slots.Free.WaitAsync(token).ConfigureAwait(false);
+                    _post(() =>
+                    {
+                        if (!token.IsCancellationRequested)
+                        {
+                            row.ShowStarted();
+                        }
+                    });
                     try
                     {
                         try
@@ -261,14 +278,14 @@ public sealed partial class MainViewModel
                     }
                     finally
                     {
-                        _pool.Release();
+                        slots.Free.Release();
                     }
                 }
                 catch (OperationCanceledException) when (token.IsCancellationRequested)
                 {
                 }
 
-                _post(() => Done(row, result, failure, gone, token));
+                _post(() => Done(slots, row, result, failure, gone, token));
             },
             CancellationToken.None);
     }
@@ -285,12 +302,21 @@ public sealed partial class MainViewModel
         return missing;
     }
 
-    private void Done(FileRow row, DecodeResult? result, Exception? failure, string? gone, CancellationToken token)
+    private void Done(Slots slots, FileRow row, DecodeResult? result, Exception? failure, string? gone, CancellationToken token)
     {
-        _workers--;
+        slots.Decoding--;
         if (token.IsCancellationRequested)
         {
             Pump();
+            return;
+        }
+
+        // Without the folder that was opened nothing is left to read: the files wait, as after Stop.
+        if (gone is not null && _source?.Folder is { } opened && IsBelow(opened, gone))
+        {
+            StopDecoding();
+            ShowDecodeError($"The folder {gone} cannot be reached");
+            RaiseProgress();
             return;
         }
 
@@ -351,15 +377,22 @@ public sealed partial class MainViewModel
     // Takes the files below a folder that is not there out of the run; those being decoded end by themselves.
     private void TakeOut(string folder)
     {
-        string below = Path.EndsInDirectorySeparator(folder) ? folder : folder + Path.DirectorySeparatorChar;
-        foreach (FileRow row in _queued.Concat(_files.In(DecodeStand.Held)).Where(r => r.Path.StartsWith(below, StringComparison.Ordinal)).ToList())
+        foreach (FileRow row in _queued.Concat(_files.In(DecodeStand.Held)).Where(r => IsBelow(r.Path, folder)).ToList())
         {
+            _takenOut.Add(row);
             _queued.Remove(row);
             _asked.Remove(row);
             _files.Remove(row);
             row.ClearDecoding();
             End(row);
         }
+    }
+
+    // Whether the path is the folder or lies below it.
+    private static bool IsBelow(string path, string folder)
+    {
+        string opened = Path.TrimEndingDirectorySeparator(folder);
+        return path.StartsWith(opened, StringComparison.Ordinal) && (path.Length == opened.Length || Path.EndsInDirectorySeparator(opened) || path[opened.Length] == Path.DirectorySeparatorChar);
     }
 
     // Ends the task of a caller that asked for the row, which by now says how it ended.
@@ -426,6 +459,16 @@ public sealed partial class MainViewModel
     };
 
     internal const string NotRead = "Not read";
+
+    // The places that analyses and decodings share, Parallelism of them. Each opened folder has its own, so a read that never returns
+    // holds up only the folder it was opened with.
+    private sealed class Slots(int count)
+    {
+        public SemaphoreSlim Free { get; } = new(count);
+
+        // The decodings started and not yet over, those of a run since stopped included.
+        public int Decoding { get; set; }
+    }
 
     // The summary with the decoded figures, or else what the row says instead of them, with the reason.
     internal sealed record DecodeResult(FileSummary? Summary, string? Failure = null, string? Reason = null, bool HasChanged = false)

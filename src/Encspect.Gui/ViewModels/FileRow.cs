@@ -186,10 +186,17 @@ public sealed class FileRow : ObservableObject
         Refresh();
     }
 
+    // Taken from the queue; it may still wait for a place, which ShowStarted ends.
     public void ShowDecoding()
     {
         IsQueued = false;
         IsDecoding = true;
+        DecodeNote = ("…", "Waiting to be decoded.");
+        Refresh();
+    }
+
+    public void ShowStarted()
+    {
         DecodeNote = ("…", "Decoding the audio.");
         Refresh();
     }

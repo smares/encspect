@@ -36,9 +36,6 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private readonly SummaryCache? _cache;
     private readonly DecodedCache? _decodedCache;
 
-    // The slots that analyses and decodings share, Parallelism of them.
-    private readonly SemaphoreSlim _pool;
-
     private Run? _run;
     private FileSource? _source;
     private FolderItem? _selectedFolder;
@@ -64,7 +61,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         _cache = cache;
         _decodedCache = decodedCache;
         Parallelism = parallelism ?? Math.Clamp(Environment.ProcessorCount / 2, 1, 4);
-        _pool = new SemaphoreSlim(Parallelism);
+        _slots = new Slots(Parallelism);
         RowsView = new FileListView(Rows, row => !_showOnlyAudio || !row.HasNoAudio);
         Folders = roots ?? FolderRoots.Create(_post);
     }
@@ -231,7 +228,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             }
 
             string notRead = _notRead.Count > 0 ? $", {Format.Count(_notRead.Count, "file", "files")} not read" : string.Empty;
-            if (_files.Count(DecodeStand.Held) > 0)
+            if (_files.Count(DecodeStand.Held) > 0 && !_isAnalysisStopped)
             {
                 return $"Stopped after {_files.Count(DecodeStand.Done):N0} of {Format.Count(_files.Total, "file", "files")} decoded{notRead}";
             }
@@ -340,12 +337,14 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
     public void Cancel()
     {
-        if (_run is { } run && _isRunning)
+        bool isAnalysis = _run is not null && _isRunning;
+        if (isAnalysis)
         {
-            run.Cancellation.Cancel();
+            _run!.Cancellation.Cancel();
         }
 
         StopDecoding();
+        _isAnalysisStopped |= isAnalysis;
         RaiseProgress();
     }
 
@@ -399,6 +398,9 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         _isDecodingStopped = false;
         _files.Clear();
         _notRead.Clear();
+        _takenOut.Clear();
+        _isAnalysisStopped = false;
+        _slots = new Slots(Parallelism);
         IsRereading = isRereading;
         _reselectPath = keepSelection ? _selectedRow?.Path : null;
         SelectedRow = null;
@@ -416,7 +418,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             return;
         }
 
-        var run = new Run();
+        var run = new Run(_slots);
         _run = run;
         IsRunning = true;
         RaiseProgress();
@@ -439,14 +441,14 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         var options = new ParallelOptions { MaxDegreeOfParallelism = Parallelism, CancellationToken = token };
         Task workers = Parallel.ForEachAsync(analyses.Reader.ReadAllAsync(token), options, async (item, rowToken) =>
         {
-            await _pool.WaitAsync(rowToken).ConfigureAwait(false);
+            await run.Slots.Free.WaitAsync(rowToken).ConfigureAwait(false);
             try
             {
                 Analyze(run, item.Row, item.Fingerprint, rowToken);
             }
             finally
             {
-                _pool.Release();
+                run.Slots.Free.Release();
             }
         });
 
@@ -768,8 +770,10 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         Raise(nameof(HiddenText));
     }
 
-    private sealed class Run
+    private sealed class Run(Slots slots)
     {
+        public Slots Slots { get; } = slots;
+
         public int IsApplyPosted;
 
         public CancellationTokenSource Cancellation { get; } = new();

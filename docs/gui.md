@@ -127,14 +127,14 @@ The list analyzes the structure of its files without decoding their audio. The d
 
 **The run:**
 
-- **How many at a time:** half the processors and at most four, each decoding on one thread. The analysis of a folder shares these places, so Decode Again during it waits for one.
+- **How many at a time:** half the processors and at most four, each decoding on one thread. The analysis of a folder shares these places, so Decode Again during it waits for one. Each opened folder has places of its own, so a drive that stops answering does not hold up the folder you open next.
 - **Status bar:** "Decoding 12 of 300 files". After a minute, and once a file has finished, the time left, which changes as files finish. The bar runs over the audio's duration.
 - **Stop** gives up the files in progress and the waiting ones, those asked for with Decode Again too. With Decode Listed Files on, the button then reads **Continue** and goes on with them, after a Decode All Again too; Decode Again in between leaves them waiting.
 - **After a stopped analysis** Continue decodes the files analyzed by then; the others stay "Not analyzed" until Refresh.
 - **Another folder,** Include Subfolders, Refresh and Clear Summary Cache drop the run; the figures made are cached.
 - **A file that changes** while it is decoded is decoded once more after the others; if it changes again, its cell says so.
 - **A file that cannot be read,** or whose decoding fails unexpectedly, shows "Not read" with the reason, the run goes on, and the status counts such files. Continue does not try them again; Refresh, or turning the switch off and on, does. An unexpected failure is also named in the status bar.
-- **A folder that is gone** takes its files out of the run, which goes on with the others; the status bar says which folder cannot be reached.
+- **A folder that is gone** takes its files out of the run, which goes on with the others; the status bar says which folder cannot be reached. If it is the opened folder itself, the run stops instead, and its files wait for Continue.
 - **Sorting** by a column while figures arrive sorts the list again at most every five seconds, and once when the run ends.
 
 **What is decoded and shown:**

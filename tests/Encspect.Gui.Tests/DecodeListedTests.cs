@@ -268,7 +268,7 @@ public sealed class DecodeListedTests : IDisposable
         Assert.Equal("3 files", model.Status);
     }
 
-    // Four files at once, whether they are analyzed or decoded, also while another folder is opened and the files of the one before still end.
+    // Four files at once, whether they are analyzed or decoded, also while another folder is opened during a run.
     [AvaloniaFact]
     public void Analyses_and_decodings_together_are_never_more_than_four()
     {
@@ -279,7 +279,8 @@ public sealed class DecodeListedTests : IDisposable
                 _folder.Copy(Flac, Path.Combine(folder, $"a{i}.flac"));
             }
 
-            for (int i = 0; i < 12; i++)
+            // Many more than are let through before the audio files have had their turn.
+            for (int i = 0; i < 60; i++)
             {
                 _folder.Write(Path.Combine(folder, $"w{i:00}.bin"), GateParser.File);
             }
@@ -290,10 +291,9 @@ public sealed class DecodeListedTests : IDisposable
         ThreadPool.SetMinThreads(32, ports);
         var gate = new Gate();
         var model = new MainViewModel(new GateParser(gate).Analyzer(), _ui.Post, parallelism: 4, roots: []);
-        model.DecodeFile = (_, _) =>
+        model.DecodeFile = (_, token) =>
         {
-            // Goes on after Stop, as a read of a slow drive does, so it keeps its place.
-            gate.Pass(isDecoding: true);
+            gate.Pass(isDecoding: true, token);
             return new MainViewModel.DecodeResult(null, "Changed while it was read");
         };
 
@@ -308,7 +308,7 @@ public sealed class DecodeListedTests : IDisposable
                     return true;
                 }
 
-                // Once four are held, lets one through, until the audio files have had their turn; those of the folder before end too.
+                // Once four are held, lets one through, until the audio files have had their turn.
                 if (gate.Running(isDecoding: true) + gate.Running(isDecoding: false) == 4)
                 {
                     gate.ReleaseOne(analysisFirst: false);
@@ -344,6 +344,198 @@ public sealed class DecodeListedTests : IDisposable
         });
         ThreadPool.SetMinThreads(workers, ports);
         Assert.Equal(4, gate.Most);
+    }
+
+    [AvaloniaFact]
+    public void A_read_that_never_returns_holds_up_no_other_folder()
+    {
+        _folder.Copy(Flac, Path.Combine("x", "00.flac"));
+        _folder.Copy(Flac, Path.Combine("x", "01.flac"));
+        _folder.Copy(Flac, Path.Combine("y", "02.flac"));
+        using var never = new ManualResetEventSlim();
+        var model = new MainViewModel(Analyzer.CreateDefault(), _ui.Post, parallelism: 2, roots: []);
+        var decoder = new Decoder(_ui);
+        int stuck = 0;
+        model.DecodeFile = (path, token) =>
+        {
+            if (!path.EndsWith("02.flac", StringComparison.Ordinal))
+            {
+                Interlocked.Increment(ref stuck);
+                never.Wait(CancellationToken.None);
+            }
+
+            return decoder.Decode(path, token);
+        };
+        model.DecodeListedFiles = true;
+        model.Open(FileSource.ForFolder(_folder["x"]));
+        _ui.Until(() => Volatile.Read(ref stuck) == 2);
+
+        model.Open(FileSource.ForFolder(_folder["y"]));
+
+        decoder.Wait(1);
+        decoder.Finish("02.flac", model.Rows.Single().Summary);
+        _ui.Until(() => !model.IsDecodingRun);
+        Assert.Equal("Yes", Cell(model, "02.flac"));
+        model.Dispose();
+        never.Set();
+    }
+
+    [AvaloniaFact]
+    public void Without_the_opened_folder_its_files_wait_for_Continue()
+    {
+        using MainViewModel model = Open(0, out Decoder decoder, "gone", files: 5);
+        model.DecodeListedFiles = true;
+        decoder.Wait(2);
+        Directory.Move(_folder["gone"], _folder["away"]);
+
+        decoder.Fail("00.flac");
+        _ui.Until(() => model.Error is not null);
+
+        Assert.Equal($"The folder {_folder["gone"]} cannot be reached", model.Error);
+        Assert.Equal("Continue", model.StopText);
+        Assert.Equal("Stopped after 0 of 5 files decoded", model.Status);
+        _ui.Until(() => decoder.Running.Length == 0);
+
+        Directory.Move(_folder["away"], _folder["gone"]);
+        model.ContinueDecoding();
+        decoder.Wait(2);
+        Assert.Null(model.Error);
+        Finish(model, decoder);
+        Assert.Equal("5 files", model.Status);
+    }
+
+    [AvaloniaFact]
+    public void A_file_asked_for_comes_next_and_a_file_not_read_is_left_out_of_Continue()
+    {
+        using MainViewModel model = Open(6, out Decoder decoder);
+        model.DecodeListedFiles = true;
+        decoder.Wait(2);
+        _ = model.DecodeAgainAsync(model.Rows[5]);
+        decoder.Fail("00.flac");
+        decoder.Wait(2);
+        Assert.Equal(["01.flac", "05.flac"], decoder.Running);
+
+        model.Cancel();
+        _ui.Until(() => decoder.Running.Length == 0);
+        model.ContinueDecoding();
+        decoder.Wait(2);
+
+        Assert.Equal("Decoding 1 of 6 files…", model.Status);
+        Assert.Equal(["01.flac", "02.flac"], decoder.Running);
+        Finish(model, decoder);
+        Assert.Equal("6 files, 1 file not read", model.Status);
+        Assert.Equal("Not read", Cell(model, "00.flac"));
+    }
+
+    // Rows that moved at every file would move for hours.
+    [AvaloniaFact]
+    public void The_list_sorted_by_a_decoded_column_does_not_move_at_every_file()
+    {
+        using MainViewModel model = Open(4, out Decoder decoder);
+        model.RowsView.SortBy("verified", System.ComponentModel.ListSortDirection.Ascending);
+        model.DecodeListedFiles = true;
+        decoder.Wait(2);
+        model.SortAgain();
+        string[] Order() => [.. model.RowsView.Select(r => r.Name)];
+        string[] before = Order();
+
+        string last = decoder.Running[1];
+        decoder.Finish(last, model.Rows.Single(r => r.Name == last).Summary);
+        decoder.Wait(2);
+
+        Assert.Equal(before, Order());
+        model.Cancel();
+        Assert.NotEqual(before, Order());
+    }
+
+    // Protected audio has no decoder to hand it to.
+    [AvaloniaFact]
+    public void A_file_without_a_decoder_is_not_decoded_with_the_listed_ones()
+    {
+        _folder.Copy(Path.Combine(Fixtures.Directory, "asf", "protected-all-objects.asf"), "protected.wma");
+        _folder.Copy(Flac, "00.flac");
+        var model = new MainViewModel(Analyzer.CreateDefault(), _ui.Post, parallelism: 2, roots: []);
+        var decoder = new Decoder(_ui);
+        model.DecodeFile = decoder.Decode;
+        model.Open(FileSource.ForFolder(_folder.Path));
+        _ui.Until(() => model.Rows.Count == 2 && !model.IsRunning);
+
+        model.DecodeListedFiles = true;
+        decoder.Wait(1);
+
+        Assert.Equal("Decoding 0 of 1 file…", model.Status);
+        Finish(model, decoder);
+        Assert.Equal(["00.flac"], model.ListedWithAudio.Select(r => r.Name));
+    }
+
+    [AvaloniaFact]
+    public void A_file_that_changed_shows_no_old_figures_while_it_waits_for_its_second_turn()
+    {
+        using MainViewModel model = Open(1, out Decoder decoder);
+        model.DecodeListedFiles = true;
+        Finish(model, decoder);
+        FileRow row = model.Rows.Single();
+        _ = model.DecodeAgainAsync(row);
+        decoder.Wait(1);
+
+        decoder.Change("00.flac");
+        decoder.Wait(1);
+
+        Assert.Null(row.Summary!.Summary.Decoded);
+        Finish(model, decoder);
+    }
+
+    [AvaloniaFact]
+    public void The_time_left_starts_over_when_a_stopped_run_goes_on()
+    {
+        using MainViewModel model = Open(5, out Decoder decoder);
+        model.TimeLeftAfter = TimeSpan.Zero;
+        model.DecodeListedFiles = true;
+        decoder.Wait(2);
+        decoder.Finish("00.flac", model.Rows[0].Summary);
+        decoder.Wait(2);
+        Assert.EndsWith(" left", model.Status, StringComparison.Ordinal);
+        model.Cancel();
+        _ui.Until(() => decoder.Running.Length == 0);
+
+        model.ContinueDecoding();
+
+        Assert.Equal("Decoding 1 of 5 files…", model.Status);
+    }
+
+    // The analysis is stopped with two files analyzed and the rest held by it.
+    [AvaloniaFact]
+    public void Continue_after_a_stopped_analysis_decodes_the_files_analyzed_by_then()
+    {
+        _folder.Copy(Flac, "00.flac");
+        for (int i = 0; i < 4; i++)
+        {
+            _folder.Write($"w{i}.bin", GateParser.File);
+        }
+
+        var gate = new Gate();
+        var model = new MainViewModel(new GateParser(gate).Analyzer(), _ui.Post, parallelism: 2, roots: []);
+        var decoder = new Decoder(_ui);
+        model.DecodeFile = decoder.Decode;
+        model.DecodeListedFiles = true;
+        model.Open(FileSource.ForFolder(_folder.Path));
+        _ui.Until(() => model.Rows.Count == 5 && model.Rows.Single(r => r.Name == "00.flac").State == FileState.Analyzed && gate.Running(isDecoding: false) == 2);
+
+        model.Cancel();
+        _ui.Until(() =>
+        {
+            gate.ReleaseOne(analysisFirst: true);
+            return !model.IsRunning;
+        });
+
+        Assert.StartsWith("Stopped after ", model.Status, StringComparison.Ordinal);
+        Assert.EndsWith(" of 5 files", model.Status, StringComparison.Ordinal);
+        Assert.Equal("Continue", model.StopText);
+        model.ContinueDecoding();
+        decoder.Wait(1);
+        Assert.Equal(["00.flac"], decoder.Running);
+        Finish(model, decoder);
+        model.Dispose();
     }
 
     [AvaloniaFact]
@@ -543,28 +735,49 @@ public sealed class DecodeListedTests : IDisposable
     // Holds every file that is analyzed or decoded until the test lets it go, and counts those held at once.
     private sealed class Gate
     {
-        private readonly List<(bool IsDecoding, ManualResetEventSlim Open)> _held = [];
+        private readonly List<(bool IsDecoding, ManualResetEventSlim Open, CancellationToken Token)> _held = [];
+        private int _most;
 
-        public int Most { get; private set; }
+        public int Most
+        {
+            get
+            {
+                lock (_held)
+                {
+                    return _most;
+                }
+            }
+        }
 
+        // Those held and not canceled: a canceled one belongs to a folder since left or a run since stopped, and is on its way out.
         public int Running(bool isDecoding)
         {
             lock (_held)
             {
-                return _held.Count(h => h.IsDecoding == isDecoding);
+                return _held.Count(h => h.IsDecoding == isDecoding && !h.Token.IsCancellationRequested);
             }
         }
 
-        public void Pass(bool isDecoding)
+        public void Pass(bool isDecoding, CancellationToken token)
         {
             var open = new ManualResetEventSlim();
             lock (_held)
             {
-                _held.Add((isDecoding, open));
-                Most = Math.Max(Most, _held.Count);
+                _held.Add((isDecoding, open, token));
+                _most = Math.Max(_most, _held.Count(h => !h.Token.IsCancellationRequested));
             }
 
-            open.Wait();
+            try
+            {
+                open.Wait(token);
+            }
+            finally
+            {
+                lock (_held)
+                {
+                    _held.RemoveAll(h => h.Open == open);
+                }
+            }
         }
 
         // The one held longest; an analysis before any decoding where asked.
@@ -572,12 +785,7 @@ public sealed class DecodeListedTests : IDisposable
         {
             lock (_held)
             {
-                if (_held.Count == 0)
-                {
-                    return;
-                }
-
-                int i = analysisFirst ? _held.FindIndex(h => !h.IsDecoding) : 0;
+                int i = _held.FindIndex(h => !h.Token.IsCancellationRequested && !h.Open.IsSet && (!analysisFirst || !h.IsDecoding));
                 if (i >= 0)
                 {
                     _held[i].Open.Set();
@@ -595,9 +803,9 @@ public sealed class DecodeListedTests : IDisposable
 
         public SniffResult Sniff(SniffContext context) => context.Reader.Length >= 4 && context.Reader.MatchesAt(context.Reader.Start, "GATE"u8) ? new(100, context.Reader.Start) : SniffResult.None;
 
-        public void Parse(ParseContext context) => gate.Pass(isDecoding: false);
+        public void Parse(ParseContext context) => gate.Pass(isDecoding: false, context.CancellationToken);
 
-        public Analyzer Analyzer() => new(DefaultParsers.Tags, [this, .. DefaultParsers.Formats], DefaultParsers.Codecs);
+        public Analyzer Analyzer() => new(DefaultParsers.Tags, [this, .. DefaultParsers.Formats], DefaultParsers.Codecs, DefaultParsers.Decoders);
     }
 
     // Decodes nothing: each file waits until the test says how it ends.
@@ -628,11 +836,8 @@ public sealed class DecodeListedTests : IDisposable
                 Most = Math.Max(Most, _running.Count);
             }
 
-            try
-            {
-                return end.Task.WaitAsync(token).GetAwaiter().GetResult();
-            }
-            finally
+            // A canceled one is gone at once, on the thread that cancels, so no test takes it for one of the next run.
+            using (token.Register(() =>
             {
                 lock (_running)
                 {
@@ -641,6 +846,9 @@ public sealed class DecodeListedTests : IDisposable
                         _running.Remove(name);
                     }
                 }
+            }))
+            {
+                return end.Task.WaitAsync(token).GetAwaiter().GetResult();
             }
         }
 

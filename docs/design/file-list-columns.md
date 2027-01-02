@@ -287,7 +287,7 @@ Calculated from the store's layout with typical values (a path of 76 characters)
 - **What is done:** the file is analyzed again with decoding and every measurement on. All measurements, not only those of the shown columns, so that a column added later needs no second run. The figures beyond the spectrum, the levels, the loudness and the true peak cost about 0.1 s for three minutes of FLAC.
 - **Which file next:** the first row in view without figures; then the rows below the view, then those above it, in the list's order. Scrolling or sorting changes what comes next, never what is running.
 - **Sorting while it runs:** a list sorted by a decoded column sorts again at most every five seconds, not four times a second, and keeps the selected row and the scroll position. Otherwise rows would jump for hours.
-- **How many at a time:** as many as the structure analysis, half the processors and at most four, in one pool for both. A decoding stuck in a read (a drive that does not answer) keeps its place after Stop, so the limit holds.
+- **How many at a time:** as many as the structure analysis, half the processors and at most four, in one pool for both. A decoding stuck in a read (a drive that does not answer) keeps its place after Stop, so the limit holds; each opened folder has a pool of its own, so only reads stuck in a folder since left come on top of it.
   - **Speed:** each decode uses one core, so half stay free for the rest of the system.
   - **Memory:** see the table below. The worst case is Monkey's Audio at 24 bits, about 96 MiB a decoder by [parallel-decoding.md](parallel-decoding.md), plus the 64 MiB bound of the measurements: about 640 MiB for four.
   - **Disks:** four FLAC files at once read about 40 MB/s, which a hard disk and a home network give.
@@ -329,7 +329,7 @@ Measured with the Release build of 2027-01-01 (JIT) on one core of a shared four
 ### Errors and changes
 
 - **A file that cannot be read** shows "Not read" with its reason in Verified, and the run goes on. It is not cached, so the next run tries again. The status says "12 files not read" at the end.
-- **A network drive that goes away:** when a file fails to read, its folder is checked, off the UI thread. If it is gone, the files below the outermost missing folder leave the run with "The folder ... cannot be reached", instead of failing 8,000 files one by one, and the others go on.
+- **A network drive that goes away:** when a file fails to read, its folder is checked, off the UI thread. If it is gone, the files below the outermost missing folder leave the run with "The folder ... cannot be reached", instead of failing 8,000 files one by one, and the others go on. If that takes in the opened folder, the run stops and its files wait for Continue.
 - **A decoding that throws** (a bug in the host or the system, not a finding) marks its file "Not read" with the reason and names it; the run goes on.
 - **A file that changes meanwhile:** its fingerprint is read before and after the decode. If they differ, the result is dropped and the file goes to the end of the queue, once. If it changes again, the cell says "Changed while it was read".
 - **A failure of a decoder or measurement** is a finding, as everywhere (`decode.failed`, `measure.failed`).
