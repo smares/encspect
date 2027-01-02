@@ -29,6 +29,7 @@ public static class ColumnText
             "written-by" => row.WriterText,
             "protection" => row.ProtectionText,
             "tags" => row.Tags,
+            "verified" when row.DecodeNote is { } note => note.Text,
             _ => row.Summary is { } summary ? OfSummary(column, summary.Summary) : null,
         };
     }
@@ -41,6 +42,11 @@ public static class ColumnText
             return null;
         }
 
+        if (column.NeedsDecoding)
+        {
+            return OfDecoded(column, summary.Decoded!, value, text);
+        }
+
         return column.Id switch
         {
             "size" => Format.Size(summary.Length!.Value),
@@ -51,5 +57,66 @@ public static class ColumnText
             "coding-class" or "correction-file" or "extension-bitstream" => text,
             _ => column.Unit is { } unit ? text + " " + unit : text,
         };
+    }
+
+    // A figure that covers only part of the audio ends with "*"; its tooltip says how much.
+    private static string OfDecoded(SummaryColumn column, DecodedSummary decoded, SummaryValue value, string text)
+    {
+        if (column.Id == "decoded-on")
+        {
+            // The version without its build, which the tooltip has.
+            return $"{Format.Date(decoded.DecodedAt!.Value)}, {decoded.DecodedBy?.Split('+')[0]}";
+        }
+
+        if (column.Id == "verified")
+        {
+            return text;
+        }
+
+        if (value.Number is not { } number)
+        {
+            return decoded.Coverage is null ? text : text + " *";
+        }
+
+        string figure = column.Unit switch
+        {
+            "Hz" => Counts.Number((long)number) + " Hz",
+            { } unit => text + " " + unit,
+            _ => Counts.Number((long)number),
+        };
+        return decoded.Coverage is null ? figure : figure + " *";
+    }
+
+    // What a cell of a decoded column says beyond its text: what a verdict rests on and when it was made, why a figure does not exist, or what part
+    // of the audio one covers.
+    public static string? DecodedTip(SummaryColumn column, FileRow row)
+    {
+        ArgumentNullException.ThrowIfNull(column);
+        ArgumentNullException.ThrowIfNull(row);
+
+        if (column.Id == "verified" && row.DecodeNote is { } note)
+        {
+            return note.Reason;
+        }
+
+        if (row.Summary?.Summary is not { Decoded: { } decoded } summary)
+        {
+            return null;
+        }
+
+        if (column.Id == "decoded-on")
+        {
+            return decoded.DecodedAt is { } made ? $"Decoded on {Format.Date(made)} by Encspect {decoded.DecodedBy}." : null;
+        }
+
+        if (column.ValueOf(summary).Note is not { Length: > 0 } text)
+        {
+            return null;
+        }
+
+        string sentence = char.ToUpperInvariant(text[0]) + text[1..];
+        return column.Id == "verified" && decoded.DecodedAt is { } time
+            ? $"{sentence.TrimEnd('.')}. Decoded on {Format.Date(time)} by Encspect {decoded.DecodedBy}."
+            : sentence;
     }
 }

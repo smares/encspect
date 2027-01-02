@@ -21,8 +21,8 @@
         <TextBlock Grid.Column="1" Name="ErrorText" Text="{Binding Error}" Classes="error" Margin="16,0,0,0" VerticalAlignment="Center"
                    TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Error}" IsVisible="{Binding HasError}" />
         <ProgressBar Grid.Column="2" Width="180" Margin="12,0" VerticalAlignment="Center"
-                     IsVisible="{Binding IsRunning}" Maximum="{Binding Total}" Value="{Binding Analyzed}" />
-        <Button Grid.Column="3" Name="StopButton" Content="Stop" Padding="12,2" IsVisible="{Binding IsRunning}" Click="OnStop" />
+                     IsVisible="{Binding IsBusy}" Maximum="{Binding ProgressMaximum}" Value="{Binding ProgressValue}" />
+        <Button Grid.Column="3" Name="StopButton" Content="{Binding StopText}" Padding="12,2" IsVisible="{Binding CanStopOrContinue}" Click="OnStop" />
       </Grid>
     </Border>
 
@@ -56,16 +56,18 @@
             <CheckBox Name="OnlyAudioToggle" Content="Show Only Audio" IsChecked="{Binding ShowOnlyAudio}" />
             <CheckBox Name="SubfoldersToggle" Content="Include Subfolders"
                       IsChecked="{Binding IncludeSubfolders}" IsEnabled="{Binding CanIncludeSubfolders}" />
+            <CheckBox Name="DecodeListedToggle" Content="Decode Listed Files" IsChecked="{Binding DecodeListedFiles}" />
           </StackPanel>
         </Grid>
         <Panel>
           <TableView Name="Files" ItemsSource="{Binding RowsView}" SelectionMode="Single" CanUserResizeColumns="True"
                    Background="Transparent" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource DividerBrush}">
             <TableView.ContextMenu>
-              <ContextMenu>
+              <ContextMenu Opening="OnRowMenuOpening">
                 <MenuItem Header="Open" Click="OnOpenSelected" />
                 <MenuItem Header="Open in New Window" Click="OnOpenSelectedInNewWindow" />
                 <Separator />
+                <MenuItem Name="DecodeAgainItem" Header="Decode Again" Click="OnDecodeAgain" />
                 <MenuItem Header="Copy Path" Click="OnCopyPath" />
               </ContextMenu>
             </TableView.ContextMenu>

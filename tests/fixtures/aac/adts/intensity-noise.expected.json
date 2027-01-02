@@ -45,7 +45,12 @@
   "ADTS/Statistics/Channel Pairs/Out of Phase": "18 bands (22.5%)",
   "ADTS/Statistics/Noise Substitution": "8 channel streams (100.0%)"
  },
- "findings": [],
+ "findings": [
+  [
+   "aac.noise-substitution-in-one-channel",
+   "in only one channel"
+  ]
+ ],
  "crosscheck": {
   "ffprobe": true,
   "decode": true,
