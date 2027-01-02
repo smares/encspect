@@ -346,3 +346,38 @@ The lead followed the design's recommendation in all seven questions (2026-12-31
 - Storage of more than 24 bits, more than eight channels in a frame, segments of fewer than 64 samples, and frames of more than 4,096 samples.
 - FFmpeg's results on invalid values beyond the runs above.
 - FFmpeg versions other than 6.1.1 for rounds one, three and four and for the derived real files.
+
+## Two frequency bands (above 96 kHz)
+
+**Status:** not designed to the end. The filter that joins the bands is known in floating point and not in integers, so sets of two bands stay refused.
+
+### What the text says
+
+- Above 96 kHz a set has two bands, each at half the sampling frequency (8.3.2). Band 1 has its own pairwise decorrelation, predictors and least significant part.
+- Behind the codes of the first segment of band 1 lie the decimator history samples: seven per channel, of 32 bits (8.5.2.4).
+- The filter that joins the bands is not given. The text names it only as the "final filter bank interpolation" (8.3.2, bit width adjustment). The DTS patents US8239210B2, US7930184B2 and US7668723B2 (their first 100,000 characters) do not give it either.
+
+### What is observed
+
+From crafted streams of one set of two channels at 192 kHz (`dts_xll_encoder.py` writes the second band), decoded by FFmpeg 8.0.1, run as a program.
+
+- A sample n of a band gives output samples from 2n to 2n + 15. Nothing is carried from frame to frame.
+- The joining filter is, in floating point, an orthogonal lattice of eight rotations with seven delays on one of its two branches:
+  - the inputs are band 0 times the square root of 2 and band 1 divided by minus the square root of 2;
+  - the tangents of the rotations, from the output back, are 0.212805, 1.465106, -0.759797, 0.421673, -0.218180, 0.094059, -0.029243 and 0.004906;
+  - the history samples are the first contents of the seven delays, the first one nearest the output.
+  - Each impulse response factors into these rotations with a remainder below 10^-4.
+- **The integer arithmetic is not found.** With the first history sample v alone, the two output samples are v - R(882683 * b, 23) and b in all 300 values tried, b being 0.208144 * v, the sine of the first rotation. No single rounded product, no sum of two and no product of two rounded one after the other gives b.
+
+### Work and memory, as planned
+
+- Work: about 12 work units for each output sample of a channel, beside the units of both bands' residuals.
+- Memory: the lent planes hold both bands of a frame and the seven history samples of each channel; the output holds twice the samples of a band.
+
+### Open
+
+- (a) Go on fitting the arithmetic against FFmpeg; no estimate holds, since the form of the first step is not known.
+- (b) A clean-room split: one agent reads FFmpeg's decoder and describes the filter without code, another implements from the description.
+- (c) Keep sets of two bands refused.
+- Recommended: (b), the project's rule where such code is the only detailed source.
+

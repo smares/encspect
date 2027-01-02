@@ -62,7 +62,7 @@ class ChannelSet:
     reflection coefficient indexes for each channel (empty for none), fixed an order of the fixed predictor, lsb and adjust a width and an adjustment by original channel."""
 
     def __init__(self, pcm, mask, rate=48000, resolution=24, storage=24, orig=None, pairs=None, adaptive=None, fixed=None, lsb=None, adjust=None,
-                 primary=True, hier=True, dmix=None, residual=None):
+                 primary=True, hier=True, dmix=None, residual=None, high=None, history=None):
         n = len(pcm)
         self.pcm, self.mask, self.rate, self.resolution, self.storage = pcm, mask, rate, resolution, storage
         self.orig = orig
@@ -72,6 +72,8 @@ class ChannelSet:
         self.lsb = lsb or [0] * n
         self.adjust = adjust or [0] * n
         self.primary, self.hier, self.dmix = primary, hier, dmix
+        # Above 96 kHz the set has two frequency bands: pcm is the lower one, high the upper one with no prediction, history its seven decimator history samples.
+        self.high, self.history = high, history or [[0] * 7 for _ in range(n)]
         self.residual = (1 << n) - 1 if residual is None else residual
         # What the header states where it differs from what the residuals were made with (damage).
         self.stated_orig = None
@@ -146,7 +148,7 @@ def _best_k(values, limit):
 
 def _abit_bits(s, sets):
     bits = 5 if s.storage > 16 else 4 if s.storage > 8 else 3
-    return bits + 1 if sets > 1 and bits < 5 else bits
+    return bits + 1 if (sets > 1 or s.high is not None) and bits < 5 else bits
 
 
 def _parameters(s, sets, residual, ranges, plan):
@@ -196,6 +198,12 @@ def _code(bits, values, rice, k):
 
 def _segment(s, sets, residual, segment, samples, parameters, reuse):
     """One channel set's most significant part of one segment (8.5.2.2, 8.5.2.3), byte aligned."""
+    bits = _segment_bits(s, sets, residual, segment, samples, parameters, reuse)
+    bits.align()
+    return bits.bytes()
+
+
+def _segment_bits(s, sets, residual, segment, samples, parameters, reuse):
     nabit = _abit_bits(s, sets)
     bits = Bits()
     if segment:
@@ -234,6 +242,20 @@ def _segment(s, sets, residual, segment, samples, parameters, reuse):
                     _code(bits, [v], True, g["k1"])
         else:
             _code(bits, rest, g["rice"], g["k1"])
+    return bits
+
+
+def _high_segment(s, sets, segment, samples):
+    """One channel set's part of one segment of the upper frequency band (8.5.2), with the decimator history behind the codes of the first segment (8.5.2.4)."""
+    upper = ChannelSet(s.high, s.mask, resolution=s.resolution, storage=s.storage)
+    upper.high = s.high  # Both bands have the wider ABIT field.
+    parameters = _parameters(upper, sets, s.high, [(segment * samples, (segment + 1) * samples)], "rice")
+    bits = _segment_bits(upper, sets, s.high, segment, samples, parameters, False)
+    if segment == 0:
+        bits.put(31, 5)
+        for channel in s.history:
+            for value in channel:
+                bits.put(value & 0xFFFFFFFF, 32)
     bits.align()
     return bits.bytes()
 
@@ -267,7 +289,9 @@ def _set_header(s, hier_offset, mask_bits, size_bits, lsb_size, scalable):
         bits.put(s.mask, mask_bits)
     else:
         bits.put(0, 25 * n)
-    assert s.rate <= 96000
+    assert (s.rate > 96000) == (s.high is not None)
+    if s.high is not None:
+        bits.put(0, 1)  # bXtraFreqBands: two bands.
     orig = s.stated_orig or s.orig
     pairwise = orig is not None or any(s.pairs)
     bits.put(1 if pairwise else 0, 1)
@@ -293,6 +317,16 @@ def _set_header(s, hier_offset, mask_bits, size_bits, lsb_size, scalable):
             bits.put(v, 4)
         for v in s.adjust:
             bits.put(v, 4)
+    if s.high is not None:
+        bits.put(0, 1)  # bPWChDecorEnabled
+        for _ in range(n):
+            bits.put(0, 4)
+        for _ in range(n):
+            bits.put(0, 2)
+        if s.dmix and s.dmix["embedded"]:
+            bits.put(0, 1)  # bEmbDMixInExtBand
+        bits.put(0, 1)  # bMSBLSBSplitEnInExtBands
+        bits.put(0, 1)  # bFlagScalableResExtBand
     bits.align()
     raw = bytearray(bits.bytes() + b"\0\0")
     size = len(raw) - 1
@@ -342,6 +376,15 @@ def frame(sets, segments_log, samples_log, plan, band_crc=0, fixed_width=0, alte
                 chunk += part
             if flip:
                 chunk = flip(segment, i, chunk)
+            data.append(chunk)
+            sizes.append(len(chunk))
+    for segment in range(segments):
+        for i, s in enumerate(sets):
+            if s.high is None:
+                continue
+            chunk = _high_segment(s, len(sets), segment, samples)
+            if band_crc >= 1:
+                chunk += crc16(chunk).to_bytes(2, "big")
             data.append(chunk)
             sizes.append(len(chunk))
     size_bits = max(max(sizes).bit_length() + 1, max(lsb_sizes).bit_length() + 1)
