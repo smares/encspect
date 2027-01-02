@@ -49,9 +49,11 @@ What the columns show:
   - The settings file keeps the columns, their order and the saved widths; while you have changed nothing, it keeps none, so a later version's default set reaches you. A column this version does not know stays in the file.
 
 - **Sorting and selection:**
-  - Shift+click for a second sort column is not offered: one column sorts at a time.
-  - The order of the columns is set in the Columns window; the headers cannot be dragged. Removing the sorted column clears the sort.
+  - The order of the columns is set in the Columns window; the headers cannot be dragged. Removing a sorted column takes it out of the sort; the other sorted column, if any, stays.
   - A click on a header sorts by its column, ascending and then descending; an arrow on the header shows the direction. Ctrl+click (Cmd+click on macOS) clears the sort. Each column sorts by the figure behind its text, so durations and bitrates sort as numbers; text sorts without regard to case, empty cells come last in both directions (Findings sorts by errors, then warnings, then infos, and a file without findings counts as zero, not as empty, so it comes first ascending), and equal figures stay in the order of the files' paths.
+  - Shift+click on another header sorts by a second column, which orders the files equal in the first: Album and then Track, for example. A "2" under its arrow marks it. Shift+click on either sorted column turns its direction around, a Shift+click on a third column replaces the second, and a plain click sorts by one column again. Empty cells come last for both columns.
+  - By keyboard: View, Sort by lists the shown columns, Ascending, Descending and Clear Sort; View, Then by does the same for the second column, with None to drop it. Screen readers hear each sorted header's direction and, with two columns, which is the first and which the second.
+  - The sort is not saved: the list starts in the files' order.
   - One row is selected at a time. Page Up and Page Down move the selection by a page; Up, Down, Home and End move it by a row or to an end; Enter opens the file.
 
 - **Opening files:**
