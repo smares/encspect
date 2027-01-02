@@ -376,7 +376,12 @@ for form in ("14be", "14le"):
     MEDIAINFO_READS_OTHERWISE[f"{form}-xxch"].update(MEDIAINFO_READS_OTHERWISE["xxch"])
     MEDIAINFO_READS_OTHERWISE[f"{form}-xxch-header-overrun"]["commercial name"] = FOURTEEN_BIT_EXTENSION
 MEDIAINFO_READS_OTHERWISE["16le-xxch"] = MEDIAINFO_READS_OTHERWISE["xxch"]
+for fixture_name in ("xxch-coded", "xxch-sum-difference", "xxch-two-sets", "xxch-joint", "xxch-unreadable", "xxch-not-embedded", "xxch-bad-fields", "xxch-nine-channels",
+                     "xxch-reserved-mask", "xxch-core-mask", "xxch-repeated-position", "xxch-first-unreadable", "xxch-sets-change", "xxch-mask-change", "xxch-side-core",
+                     "derived-dcadec-xxch-71-24-48-2046-core"):
+    MEDIAINFO_READS_OTHERWISE[fixture_name] = MEDIAINFO_READS_OTHERWISE["xxch"]
 MEDIAINFO_READS_OTHERWISE["xxch-bad-crc"] = MEDIAINFO_READS_OTHERWISE["xxch"]
+MEDIAINFO_READS_OTHERWISE["xxch-xbr"] = {"bitrate": "MediaInfo gives a bit rate of 0 where the core's rate is open and an extension substream follows (" + MEASURED + ")"}
 for fixture_name in ("51-16-192-768-0", "51-16-192-768-1", "51-24-48-none", "71-24-48-768-1", "71-24-96-768"):
     MEDIAINFO_READS_OTHERWISE[f"external-dcadec-xll-{fixture_name}"] = {"format": "MediaInfo 26.01 gives no audio stream for the file (" + MEASURED + ")"}
 for fixture_name in ("xxch-header-overrun", "16le-xxch-header-overrun"):
@@ -574,7 +579,8 @@ def check_dtshd(path, manifest, report, problems, tally):
     core, extension = chunk(report, "CORESSMD"), chunk(report, "EXTSS_MD")
     header = chunk(report, "DTSHDHDR")
     nominal = (mi.leading_number(mi.value(core, "Bit Rate")) if core else 0) + (mi.leading_number(mi.value(extension, "Average Bit Rate")) if extension else 0)
-    tally.compare("container nominal bitrate", audio.get("BitRate_Nominal"), str(nominal * 1000) if nominal else None)
+    # For dcadec-samples' files MediaInfo gives that figure as the stream's bit rate and no nominal one.
+    tally.compare("container nominal bitrate", audio.get("BitRate_Nominal") or (audio.get("BitRate") if nominal else None), str(nominal * 1000) if nominal else None)
     peak = mi.leading_number(mi.value(extension, "Peak Bit Rate")) if extension else None
     tally.compare("container maximum bitrate", audio.get("BitRate_Maximum"), str(((mi.leading_number(mi.value(core, "Bit Rate")) if core else 0) + peak) * 1000) if peak else None)
     stream_chunk = chunk(report, "STRMDATA")

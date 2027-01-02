@@ -16305,6 +16305,52 @@
             ]
           },
           {
+            "name": "Core Data Size",
+            "unit": "bytes",
+            "axis": "frameOffset",
+            "concept": "bitDistribution",
+            "quantity": "Core Data Size",
+            "x": [
+              0,
+              3904,
+              7844,
+              11824,
+              15768,
+              19692
+            ],
+            "values": [
+              900,
+              720,
+              760,
+              724,
+              708,
+              748
+            ]
+          },
+          {
+            "name": "X96 Data Size",
+            "unit": "bytes",
+            "axis": "frameOffset",
+            "concept": "bitDistribution",
+            "quantity": "X96 Data Size",
+            "x": [
+              0,
+              3904,
+              7844,
+              11824,
+              15768,
+              19692
+            ],
+            "values": [
+              0,
+              216,
+              216,
+              216,
+              216,
+              216
+            ]
+          },
+          {
             "name": "Noise-Substituted Subbands",
             "unit": "%",
             "axis": "frameOffset",

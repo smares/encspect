@@ -1,0 +1,61 @@
+{
+ "description": "A 6.1 core with XCh at 768 kbit/s: xch_61_24_48_768.dtshd of the dcadec project's test samples, released in public domain (github.com/foo86/dcadec-samples, commit 8665d5718888f2b9192516f86014cc3642ed653a).",
+ "length": 7368,
+ "format": "DTS-HD",
+ "frames": [
+  [
+   116,
+   1024
+  ],
+  [
+   1140,
+   1024
+  ],
+  [
+   2164,
+   1024
+  ],
+  [
+   3188,
+   1024
+  ],
+  [
+   4212,
+   1024
+  ],
+  [
+   5236,
+   1024
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS-ES",
+   "sample_rate": 48000,
+   "channels": 7,
+   "channel_mode": "3/2",
+   "channel_layout": [
+    "front center",
+    "front left",
+    "front right",
+    "side left",
+    "side right",
+    "back center",
+    "LFE"
+   ],
+   "samples": 3072,
+   "is_vbr": false
+  }
+ ],
+ "fields": {},
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": true,
+  "libdca": false,
+  "skip": {
+   "libdca": "libdca reads raw DTS only."
+  }
+ }
+}

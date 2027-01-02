@@ -1,0 +1,65 @@
+{
+ "description": "Core frames with XXCH whose last two frames add other speakers than the first, which are gaps.",
+ "length": 22824,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   3852
+  ],
+  [
+   3852,
+   3572
+  ],
+  [
+   7424,
+   3820
+  ],
+  [
+   11244,
+   3944
+  ],
+  [
+   15188,
+   3652
+  ],
+  [
+   18840,
+   3984
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS-ES",
+   "sample_rate": 48000,
+   "channels": 8,
+   "channel_mode": "3/2",
+   "channel_layout": [
+    "front center",
+    "front left",
+    "front right",
+    "side left",
+    "side right",
+    "back left",
+    "back right",
+    "LFE"
+   ],
+   "samples": 6144,
+   "is_vbr": true,
+   "lost_samples": 2048
+  }
+ ],
+ "fields": {},
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": false,
+  "decode": false,
+  "libdca": false,
+  "skip": {
+   "ffprobe": "ffmpeg and libdca treat a damaged XXCH extension differently.",
+   "decode": "ffmpeg and libdca treat a damaged XXCH extension differently.",
+   "libdca": "ffmpeg and libdca treat a damaged XXCH extension differently."
+  }
+ }
+}

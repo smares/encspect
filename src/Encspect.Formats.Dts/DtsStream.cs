@@ -11,7 +11,7 @@ namespace Encspect.Formats.Dts;
 // configuration of the same core and structure whatever the figures, which the stream then takes.
 internal readonly record struct StreamKey(bool HasCore, int SampleRate, int Amode, bool HasLfe, CoreExtension Extension, StreamForm Form, int Substreams, int Figures = 0, bool IsPartial = false)
 {
-    // The extension the frame header says follows (XCh or X96), whether or not it is found.
+    // The extension the frame header says follows (XCh, X96 or XXCH), whether or not it is found.
     public CoreExtension Claim { get; init; }
 
     public bool Matches(StreamKey other)
@@ -39,7 +39,7 @@ internal readonly record struct StreamKey(bool HasCore, int SampleRate, int Amod
     public string Describe()
     {
         string channels = HasCore ? $"{Tables.ArrangementShort(Amode)}{(HasLfe ? " + LFE" : string.Empty)}" : "extension substream only";
-        return $"{(HasCore ? "DTS" : "DTS-HD")}, {Counts.Number(SampleRate)} Hz, {channels}{(Extension == CoreExtension.None ? string.Empty : $", with {Extension.ToString().ToUpperInvariant()}")}{(!HasCore || Substreams == 0 ? string.Empty : ", with an extension substream")}";
+        return $"{(HasCore ? "DTS" : "DTS-HD")}, {Counts.Number(SampleRate)} Hz, {channels}{(Extension == CoreExtension.None ? string.Empty : $", with {(Extension == CoreExtension.Xch ? "XCh" : Extension.ToString().ToUpperInvariant())}")}{(!HasCore || Substreams == 0 ? string.Empty : ", with an extension substream")}";
     }
 
     public static StreamKey Of(UnitFacts facts)
@@ -166,6 +166,11 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
     // Frames whose XBR is left out because the stream's X96 is in the core frame.
     public int XbrNotAdded { get; set; }
 
+    // Frames whose XXCH is not decoded though its headers can be read, and why the first is not.
+    public int XxchNotDecoded { get; set; }
+
+    public string? XxchUnsupported { get; set; }
+
     public int FirstFrame => firstFrame;
 
     // The session took the core alone although the headers say XCh or X96, none having been read in the first units: one read later starts another stream.
@@ -268,6 +273,10 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
             if (samples != 0)
             {
                 Figures.AddCoding(offset, facts.Walk);
+                if (facts.HasCore)
+                {
+                    Figures.AddSizes(offset, facts.Sizes);
+                }
                 Figures.AddStereo(facts is { HasCore: true, HasAudioHeader: true, PrimaryChannels: >= 2 }
                     ? (Tables.IsSumDifferenceArrangement(facts.Core.Amode)
                         || (facts.IsSumDifferenceFront && Tables.HasFrontPair(facts.Core.Amode))
@@ -450,7 +459,7 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
         }
         else if (facts.Extension == CoreExtension.Xxch && Tables.ArrangementChannels(amode) <= 5)
         {
-            positions.AddRange(Layouts.XxchMask(facts.XxchSpeakerMask));
+            positions.AddRange(facts.XxchPlan?.Positions ?? Layouts.XxchMask(facts.XxchSpeakerMask));
         }
 
         if (facts.Core.Lff is 1 or 2)

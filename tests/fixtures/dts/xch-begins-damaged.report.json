@@ -311,7 +311,7 @@
             {
               "name": "Statistics",
               "kind": "Statistics",
-              "value": "DTS, 48,000 Hz, 3/2 + LFE, with XCH",
+              "value": "DTS, 48,000 Hz, 3/2 + LFE, with XCh",
               "offset": 0,
               "length": 4160,
               "children": [
@@ -11030,6 +11030,48 @@
             ],
             "values": [
               208
+            ]
+          },
+          {
+            "name": "Core Data Size",
+            "unit": "bytes",
+            "axis": "frameOffset",
+            "concept": "bitDistribution",
+            "quantity": "Core Data Size",
+            "x": [
+              1380,
+              1936,
+              2492,
+              3048,
+              3604
+            ],
+            "values": [
+              556,
+              460,
+              460,
+              460,
+              460
+            ]
+          },
+          {
+            "name": "XCh Data Size",
+            "unit": "bytes",
+            "axis": "frameOffset",
+            "concept": "bitDistribution",
+            "quantity": "XCh Data Size",
+            "x": [
+              1380,
+              1936,
+              2492,
+              3048,
+              3604
+            ],
+            "values": [
+              0,
+              96,
+              96,
+              96,
+              96
             ]
           },
           {

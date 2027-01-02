@@ -186,6 +186,7 @@ internal sealed partial class DtsAnalysis
         "XCh" => "The frame's XCh channel is not read; its core is.",
         "X96" => "The frame's X96 subbands are not read; its core is.",
         "XBR" => "The frame's XBR residuals are not read; its core is.",
+        "XXCH" => "The frame's XXCH channels are not read; what the core holds is their downmix.",
         _ => "The frame's samples are not read.",
     };
 
@@ -436,7 +437,7 @@ internal sealed partial class DtsAnalysis
             // Neither what a header says of an extension where none is found, the form nor the extension substream's figures are in the description, so say which one differs.
             if (previous.Claim != key.Claim)
             {
-                static string Says(CoreExtension claim) => claim == CoreExtension.None ? string.Empty : $" (its headers say that {(claim == CoreExtension.Xch ? "XCh" : "X96")} follows)";
+                static string Says(CoreExtension claim) => claim == CoreExtension.None ? string.Empty : $" (its headers say that {(claim switch { CoreExtension.Xch => "XCh", CoreExtension.X96 => "X96", _ => "XXCH" })} follows)";
                 from += Says(previous.Claim);
                 to += Says(key.Claim);
             }
@@ -444,6 +445,10 @@ internal sealed partial class DtsAnalysis
             {
                 from += $" ({previous.Form.Describe()})";
                 to += $" ({key.Form.Describe()})";
+            }
+            else if (previous.Substreams == 0 && previous.Extension != CoreExtension.None)
+            {
+                to += $" (its {previous.Extension.ToString().ToUpperInvariant()} can be read from here on)";
             }
             else
             {

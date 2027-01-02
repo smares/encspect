@@ -13166,6 +13166,60 @@
             ]
           },
           {
+            "name": "Core Data Size",
+            "unit": "bytes",
+            "axis": "frameOffset",
+            "concept": "bitDistribution",
+            "quantity": "Core Data Size",
+            "x": [
+              0,
+              709,
+              1418,
+              2127,
+              2836,
+              3224,
+              3612,
+              4000
+            ],
+            "values": [
+              360,
+              360,
+              360,
+              360,
+              360,
+              360,
+              360,
+              360
+            ]
+          },
+          {
+            "name": "XBR Data Size",
+            "unit": "bytes",
+            "axis": "frameOffset",
+            "concept": "bitDistribution",
+            "quantity": "XBR Data Size",
+            "x": [
+              0,
+              709,
+              1418,
+              2127,
+              2836,
+              3224,
+              3612,
+              4000
+            ],
+            "values": [
+              321,
+              321,
+              321,
+              321,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
             "name": "Coded Bandwidth",
             "unit": "Hz",
             "axis": "frameOffset",

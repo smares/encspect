@@ -1,0 +1,64 @@
+{
+ "description": "XXCH and XBR in the extension substream: xbr_xxch_71_24_48_3840.dtshd of the dcadec project's test samples, released in public domain (github.com/foo86/dcadec-samples, commit 8665d5718888f2b9192516f86014cc3642ed653a).",
+ "length": 36064,
+ "format": "DTS-HD",
+ "frames": [
+  [
+   140,
+   5120
+  ],
+  [
+   5260,
+   5120
+  ],
+  [
+   10380,
+   5120
+  ],
+  [
+   15500,
+   5120
+  ],
+  [
+   20620,
+   5120
+  ],
+  [
+   25740,
+   5120
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS-HD High Resolution Audio",
+   "sample_rate": 48000,
+   "channels": 8,
+   "channel_mode": "3/2",
+   "channel_layout": [
+    "front center",
+    "front left",
+    "front right",
+    "LFE",
+    "back left",
+    "back right",
+    "side left",
+    "side right"
+   ],
+   "samples": 3072,
+   "is_vbr": false
+  }
+ ],
+ "fields": {},
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": true,
+  "libdca": false,
+  "ffprobe_bitrate": false,
+  "skip": {
+   "libdca": "libdca reads raw DTS only.",
+   "ffprobe_bitrate": "ffprobe lists no bit rate for these files"
+  }
+ }
+}
