@@ -85,11 +85,12 @@ public class Ac3GainSeriesTests
 
     // emdf-loudness-moments: access units of 1,200 bytes whose states are worked out from the codes (loudness and peak -116 + 0.5 per step or (code - 1024) / 10, gain as
     // compr). Unit 2 states nothing; 3 fails its CRC, which keeps its gain only; 4 has two loudness payloads (momentary loudness and peak take the highest, the 3 second
-    // loudness the last); 5 states none of the three; 6's dependent frame replaces every value of the independent one; 7's states none.
+    // loudness the last); 5 states none of the three; 6's dependent frame replaces every value of the independent one; 7's states none; 8 has two payloads of which the second
+    // holds the higher momentary loudness and peak and the lower 3 second loudness.
     [Theory]
-    [InlineData("Stated Short-Term Loudness", "0:-23 1:-22 4:-20 6:-19 7:-18")]
-    [InlineData("Stated Momentary Loudness", "0:-20 1:-19 4:-16 6:-22 7:-17")]
-    [InlineData("Stated True Peak", "0:-1 1:-2 4:-1 6:-11 7:-4")]
+    [InlineData("Stated Short-Term Loudness", "0:-23 1:-22 4:-20 6:-19 7:-18 8:-22")]
+    [InlineData("Stated Momentary Loudness", "0:-20 1:-19 4:-16 6:-22 7:-17 8:-14")]
+    [InlineData("Stated True Peak", "0:-1 1:-2 4:-1 6:-11 7:-4 8:4")]
     [InlineData("Portable DRC Gain", "0:18.06 1:6.02 3:12.04 6:24.08 7:18.06")]
     public void The_values_of_the_moment_are_those_each_program_frame_states(string name, string expected)
     {

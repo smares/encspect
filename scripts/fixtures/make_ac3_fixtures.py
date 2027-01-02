@@ -926,11 +926,12 @@ def build_loudness():
         access_unit([(emdf.LOUDNESS, emdf.loudness_payload(practice=0, relative=68))]),
         access_unit([moment(186, 824, 230), gain(0x30)], [moment(194, 804, 210), gain(0x40)]),
         access_unit([moment(196, 854, 224), gain(0x30)]),
+        access_unit([moment(196, 824, 210), moment(188, 884, 240)]),
     ]
     data = bytearray(b"".join(units))
-    data[3 * len(units[0]) + 40] ^= 0x55
+    data[3 * len(units[0]) + 100] ^= 0x55
     data = bytes(data)
-    fixture("emdf-loudness-moments", ".eac3", "Eight access units of independent substream 0 (2/0) and a dependent substream with the rear surround pair, whose EMDF "
+    fixture("emdf-loudness-moments", ".eac3", "Nine access units of independent substream 0 (2/0) and a dependent substream with the rear surround pair, whose EMDF "
             "containers state the short-term and momentary loudness, the true peak and a portable device gain of the moment: changing values, a unit with none, one whose "
             "independent frame fails its CRC, two loudness payloads in one frame, a payload without these values, and values in a dependent frame.", data, frames_of(data),
             [stream("E-AC-3", 48000, 2, 0, len(units) * 1536, layout=[m.FL, m.FR, m.BL, m.BR])], [("ac-3.crc-mismatch", "fails in 1 frame")],
