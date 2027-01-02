@@ -114,7 +114,7 @@ public sealed class MappedBytes
         FileStart = segments > 0 ? _offsets[0] : FileEnd;
     }
 
-    private MappedBytes(MappedBytes other, bool isCut, bool failsChecksum)
+    private MappedBytes(MappedBytes other, bool isCut, bool failsChecksum, bool followsGap)
     {
         Data = other.Data;
         _starts = other._starts;
@@ -127,7 +127,7 @@ public sealed class MappedBytes
         EndPosition = other.EndPosition;
         EndPositionField = other.EndPositionField;
         IsEndOfStream = other.IsEndOfStream;
-        FollowsGap = other.FollowsGap;
+        FollowsGap = followsGap;
         IsCut = isCut;
         FailsChecksum = failsChecksum;
         IsSyncSample = other.IsSyncSample;
@@ -220,10 +220,13 @@ public sealed class MappedBytes
     }
 
     // The same bytes and packet members, flagged as cut: for a packet a content decoder returns, whose encoded frame was cut.
-    public MappedBytes AsCut() => IsCut ? this : new MappedBytes(this, true, FailsChecksum);
+    public MappedBytes AsCut() => IsCut ? this : new MappedBytes(this, true, FailsChecksum, FollowsGap);
 
     // The same bytes and packet members, flagged as failing the container's checksum: for a packet a content decoder returns, whose encoded frame lay in a failing element.
-    public MappedBytes AsChecksumFailed() => FailsChecksum ? this : new MappedBytes(this, IsCut, true);
+    public MappedBytes AsChecksumFailed() => FailsChecksum ? this : new MappedBytes(this, IsCut, true, FollowsGap);
+
+    // The same bytes and packet members, flagged as the first packet after lost ones: for a packet made from another, as by SliceBits.
+    public MappedBytes AsFollowingGap() => FollowsGap ? this : new MappedBytes(this, IsCut, FailsChecksum, true);
 
     // Data that begins bitShift bits into the first of the ranges' bytes: the ranges hold the bytes its bits touch.
     public static MappedBytes Shifted(ReadOnlyMemory<byte> data, IReadOnlyList<ByteRange> ranges, int bitShift)
@@ -268,8 +271,9 @@ public sealed class MappedBytes
 
         long sourceBit = BitShift + startBit;
         int first = (int)(sourceBit / 8);
-        int end = (int)((sourceBit + bitLength + 7) / 8);
-        return new MappedBytes(copy, SourceRanges(first, end), null, (int)(sourceBit % 8));
+        // A slice of a shifted slice may reach into its zero fill, past the source's last byte: a byte of the copy that no source byte holds is left off.
+        int end = (int)Math.Min(_sourceLength, (sourceBit + bitLength + 7) / 8);
+        return new MappedBytes(copy.AsMemory(0, Math.Min(copy.Length, end - first)), SourceRanges(first, end), null, (int)(sourceBit % 8));
     }
 
     // Reads the ranges, in file order, into one buffer: a packet put together from its pages.
