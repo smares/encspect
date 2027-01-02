@@ -4,6 +4,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Interactivity;
 using Avalonia.Styling;
 using Avalonia.VisualTree;
+using Encspect.Core;
 using Encspect.Gui.Cache;
 using Encspect.Gui.ViewModels;
 using Encspect.Gui.Views;
@@ -267,6 +268,84 @@ public sealed class DecodeListedTests : IDisposable
         Assert.Equal("3 files", model.Status);
     }
 
+    // Four files at once, whether they are analyzed or decoded, also while another folder is opened and the files of the one before still end.
+    [AvaloniaFact]
+    public void Analyses_and_decodings_together_are_never_more_than_four()
+    {
+        foreach (string folder in (string[])["x", "y"])
+        {
+            for (int i = 0; i < 4; i++)
+            {
+                _folder.Copy(Flac, Path.Combine(folder, $"a{i}.flac"));
+            }
+
+            for (int i = 0; i < 12; i++)
+            {
+                _folder.Write(Path.Combine(folder, $"w{i:00}.bin"), GateParser.File);
+            }
+        }
+
+        // A held file holds its thread: with enough of them, whatever may run does, so a fifth would show.
+        ThreadPool.GetMinThreads(out int workers, out int ports);
+        ThreadPool.SetMinThreads(32, ports);
+        var gate = new Gate();
+        var model = new MainViewModel(new GateParser(gate).Analyzer(), _ui.Post, parallelism: 4, roots: []);
+        model.DecodeFile = (_, _) =>
+        {
+            // Goes on after Stop, as a read of a slow drive does, so it keeps its place.
+            gate.Pass(isDecoding: true);
+            return new MainViewModel.DecodeResult(null, "Changed while it was read");
+        };
+
+        foreach (string folder in (string[])["x", "y"])
+        {
+            model.Open(FileSource.ForFolder(_folder[folder]));
+            FileRow[] Audio() => [.. model.Rows.Where(r => r.Name.EndsWith(".flac", StringComparison.Ordinal))];
+            _ui.Until(() =>
+            {
+                if (Audio() is { Length: 4 } rows && rows.All(r => r.State == FileState.Analyzed) && gate.Running(isDecoding: false) == 4)
+                {
+                    return true;
+                }
+
+                // Once four are held, lets one through, until the audio files have had their turn; those of the folder before end too.
+                if (gate.Running(isDecoding: true) + gate.Running(isDecoding: false) == 4)
+                {
+                    gate.ReleaseOne(analysisFirst: false);
+                }
+
+                return false;
+            });
+
+            foreach (FileRow row in Audio())
+            {
+                _ = model.DecodeAgainAsync(row);
+            }
+
+            // Analyses give way until a decoding has a place beside them: both kinds then fill the four.
+            _ui.Until(() =>
+            {
+                int analyses = gate.Running(isDecoding: false);
+                int decodings = gate.Running(isDecoding: true);
+                if (analyses + decodings == 4 && decodings == 0)
+                {
+                    gate.ReleaseOne(analysisFirst: true);
+                }
+
+                return analyses + decodings == 4 && analyses > 0 && decodings > 0;
+            });
+            Thread.Sleep(300);
+        }
+
+        _ui.Until(() =>
+        {
+            gate.ReleaseOne(analysisFirst: false);
+            return !model.IsBusy && gate.Running(isDecoding: true) + gate.Running(isDecoding: false) == 0;
+        });
+        ThreadPool.SetMinThreads(workers, ports);
+        Assert.Equal(4, gate.Most);
+    }
+
     [AvaloniaFact]
     public void Clear_Summary_Cache_ends_the_run()
     {
@@ -459,6 +538,66 @@ public sealed class DecodeListedTests : IDisposable
         model.Open(FileSource.ForFolder(_folder[below]));
         _ui.Until(() => model.Rows.Count == Math.Max(copies, files) && !model.IsRunning);
         return model;
+    }
+
+    // Holds every file that is analyzed or decoded until the test lets it go, and counts those held at once.
+    private sealed class Gate
+    {
+        private readonly List<(bool IsDecoding, ManualResetEventSlim Open)> _held = [];
+
+        public int Most { get; private set; }
+
+        public int Running(bool isDecoding)
+        {
+            lock (_held)
+            {
+                return _held.Count(h => h.IsDecoding == isDecoding);
+            }
+        }
+
+        public void Pass(bool isDecoding)
+        {
+            var open = new ManualResetEventSlim();
+            lock (_held)
+            {
+                _held.Add((isDecoding, open));
+                Most = Math.Max(Most, _held.Count);
+            }
+
+            open.Wait();
+        }
+
+        // The one held longest; an analysis before any decoding where asked.
+        public void ReleaseOne(bool analysisFirst)
+        {
+            lock (_held)
+            {
+                if (_held.Count == 0)
+                {
+                    return;
+                }
+
+                int i = analysisFirst ? _held.FindIndex(h => !h.IsDecoding) : 0;
+                if (i >= 0)
+                {
+                    _held[i].Open.Set();
+                    _held.RemoveAt(i);
+                }
+            }
+        }
+    }
+
+    private sealed class GateParser(Gate gate) : IFormatParser
+    {
+        public static byte[] File => "GATE and some bytes"u8.ToArray();
+
+        public string Name => "Gate";
+
+        public SniffResult Sniff(SniffContext context) => context.Reader.Length >= 4 && context.Reader.MatchesAt(context.Reader.Start, "GATE"u8) ? new(100, context.Reader.Start) : SniffResult.None;
+
+        public void Parse(ParseContext context) => gate.Pass(isDecoding: false);
+
+        public Analyzer Analyzer() => new(DefaultParsers.Tags, [this, .. DefaultParsers.Formats], DefaultParsers.Codecs);
     }
 
     // Decodes nothing: each file waits until the test says how it ends.
