@@ -117,22 +117,24 @@ The list analyzes the structure of its files without decoding their audio. The d
 
 - **Decode Listed Files,** a checkbox above the list and in the View menu. It is off when the window opens and not remembered over a restart.
 - **Decode Again** in the menu of a row, for that file, whether it has figures or not. It goes before the listed files.
-- **View, Decode All Again…,** for all listed files with audio, after a question that names their number.
+- **View, Decode All Again…,** for all listed files whose audio has a decoder, after a question that names their number.
 
 **Decode Listed Files:**
 
 - **First use:** Verified, Spectral Cutoff, Integrated Loudness and Maximum True Peak Level are added after Findings, unless shown already. This happens once; columns you remove later stay away.
-- **Which files:** once the structure of the listed files is analyzed, those whose audio has a decoder and no figures. The first one in view comes first, then those below it, then those above it.
+- **Which files:** once the structure of the listed files is analyzed, those whose audio has a decoder and no figures. The first one in view comes first, then those below it, then those above it. A file without a decoder keeps an empty Verified cell; Decode Again says "Not decoded" and why.
 - **Turning it off** stops the run and keeps what it found.
 
 **The run:**
 
-- **How many at a time:** as many as are analyzed at once, half the processors and at most four, each decoding on one thread.
-- **Status bar:** "Decoding 12 of 300 files", after a minute with the time left. The bar runs over the audio's duration.
-- **Stop** gives up the files in progress and drops the waiting ones, those asked for with Decode Again too. With Decode Listed Files on, the button then reads **Continue** and goes on with the files that have no figures.
+- **How many at a time:** half the processors and at most four, each decoding on one thread. The analysis of a folder shares these places, so Decode Again during it waits for one.
+- **Status bar:** "Decoding 12 of 300 files". After a minute, and once a file has finished, the time left, which changes as files finish. The bar runs over the audio's duration.
+- **Stop** gives up the files in progress and the waiting ones, those asked for with Decode Again too. With Decode Listed Files on, the button then reads **Continue** and goes on with them, after a Decode All Again too; Decode Again in between leaves them waiting.
+- **After a stopped analysis** Continue decodes the files analyzed by then; the others stay "Not analyzed" until Refresh.
 - **Another folder,** Include Subfolders, Refresh and Clear Summary Cache drop the run; the figures made are cached.
 - **A file that changes** while it is decoded is decoded once more after the others; if it changes again, its cell says so.
-- **A file that cannot be read** shows "Not read", the run goes on, and the status counts such files. If the opened folder is gone, the run stops with "The folder cannot be reached".
+- **A file that cannot be read,** or whose decoding fails unexpectedly, shows "Not read" with the reason, the run goes on, and the status counts such files. Continue does not try them again; Refresh, or turning the switch off and on, does. An unexpected failure is also named in the status bar.
+- **A folder that is gone** takes its files out of the run, which goes on with the others; the status bar says which folder cannot be reached.
 - **Sorting** by a column while figures arrive sorts the list again at most every five seconds, and once when the run ends.
 
 **What is decoded and shown:**

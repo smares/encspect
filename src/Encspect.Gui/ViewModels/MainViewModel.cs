@@ -36,6 +36,9 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private readonly SummaryCache? _cache;
     private readonly DecodedCache? _decodedCache;
 
+    // The slots that analyses and decodings share, Parallelism of them.
+    private readonly SemaphoreSlim _pool;
+
     private Run? _run;
     private FileSource? _source;
     private FolderItem? _selectedFolder;
@@ -61,6 +64,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         _cache = cache;
         _decodedCache = decodedCache;
         Parallelism = parallelism ?? Math.Clamp(Environment.ProcessorCount / 2, 1, 4);
+        _pool = new SemaphoreSlim(Parallelism);
         RowsView = new FileListView(Rows, row => !_showOnlyAudio || !row.HasNoAudio);
         Folders = roots ?? FolderRoots.Create(_post);
     }
@@ -226,17 +230,13 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
                 return DecodingStatus();
             }
 
-            if (_wasCanceled)
+            string notRead = _notRead.Count > 0 ? $", {Format.Count(_notRead.Count, "file", "files")} not read" : string.Empty;
+            if (_files.Count(DecodeStand.Held) > 0)
             {
-                return $"Stopped after {_analyzed:N0} of {files}";
+                return $"Stopped after {_files.Count(DecodeStand.Done):N0} of {Format.Count(_files.Total, "file", "files")} decoded{notRead}";
             }
 
-            if (_isDecodingStopped)
-            {
-                return $"Stopped after {_decodeDone:N0} of {Format.Count(_decodeTotal, "file", "files")} decoded";
-            }
-
-            return _decodeNotRead > 0 ? $"{files}, {Format.Count(_decodeNotRead, "file", "files")} not read" : files;
+            return _wasCanceled ? $"Stopped after {_analyzed:N0} of {files}" : files + notRead;
         }
     }
 
@@ -397,7 +397,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         _run?.Cancellation.Cancel();
         StopDecoding();
         _isDecodingStopped = false;
-        _decodeNotRead = 0;
+        _files.Clear();
+        _notRead.Clear();
         IsRereading = isRereading;
         _reselectPath = keepSelection ? _selectedRow?.Path : null;
         SelectedRow = null;
@@ -436,10 +437,17 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         var analyses = Channel.CreateUnbounded<(FileRow Row, FileFingerprint? Fingerprint)>();
         Task looking = LookAllAsync(run, lookups.Reader, analyses.Writer, token);
         var options = new ParallelOptions { MaxDegreeOfParallelism = Parallelism, CancellationToken = token };
-        Task workers = Parallel.ForEachAsync(analyses.Reader.ReadAllAsync(token), options, (item, rowToken) =>
+        Task workers = Parallel.ForEachAsync(analyses.Reader.ReadAllAsync(token), options, async (item, rowToken) =>
         {
-            Analyze(run, item.Row, item.Fingerprint, rowToken);
-            return ValueTask.CompletedTask;
+            await _pool.WaitAsync(rowToken).ConfigureAwait(false);
+            try
+            {
+                Analyze(run, item.Row, item.Fingerprint, rowToken);
+            }
+            finally
+            {
+                _pool.Release();
+            }
         });
 
         try

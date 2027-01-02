@@ -139,26 +139,183 @@ public sealed class DecodeListedTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void A_folder_that_goes_away_stops_the_run_and_so_does_an_unexpected_exception()
+    public void A_folder_that_goes_away_takes_only_its_own_files_out_of_the_run()
     {
-        using MainViewModel model = Open(0, out Decoder decoder, "gone", files: 5);
+        for (int i = 0; i < 3; i++)
+        {
+            _folder.Copy(Flac, Path.Combine("x", $"{i:00}.flac"));
+            _folder.Copy(Flac, Path.Combine("y", $"{i + 3:00}.flac"));
+        }
+
+        var model = new MainViewModel(Analyzer.CreateDefault(), _ui.Post, parallelism: 2, roots: []);
+        var decoder = new Decoder(_ui);
+        model.DecodeFile = decoder.Decode;
+        model.Open(FileSource.ForItems([_folder["x"], _folder["y"]]));
+        _ui.Until(() => model.Rows.Count == 6 && !model.IsRunning);
         model.DecodeListedFiles = true;
         decoder.Wait(2);
-        Directory.Delete(_folder["gone"], recursive: true);
+        Directory.Delete(_folder["x"], recursive: true);
 
         decoder.Fail("00.flac");
         _ui.Until(() => model.Error is not null);
 
-        Assert.Equal("The folder cannot be reached", model.Error);
-        Assert.Equal("Continue", model.StopText);
-        Assert.Equal("Stopped after 1 of 5 files decoded", model.Status);
+        Assert.Equal($"The folder {_folder["x"]} cannot be reached", model.Error);
+        decoder.Finish("01.flac");
+        decoder.Wait(2);
+        Assert.Equal(["03.flac", "04.flac"], decoder.Running);
+        Assert.Null(ColumnText.Of(SummaryColumns.Find("verified")!, model.Rows[2]));
+        Assert.Equal("Decoding 2 of 5 files…", model.Status);
+    }
+
+    [AvaloniaFact]
+    public async Task A_file_whose_decoding_throws_is_marked_and_named_and_the_run_goes_on()
+    {
+        using MainViewModel model = Open(4, out Decoder decoder);
+        Task asked = model.DecodeAgainAsync(model.Rows[0]);
+        model.DecodeListedFiles = true;
+        decoder.Wait(2);
+
+        decoder.Throw("00.flac");
+        decoder.Wait(2);
+        await asked;
+
+        Assert.Equal("Not read", Cell(model, "00.flac"));
+        Assert.Equal("00.flac could not be decoded: A bug.", model.Error);
+        Finish(model, decoder);
+        Assert.Equal("4 files, 1 file not read", model.Status);
+
+        // Decode Again on another file leaves the count; the next run takes the message away.
+        Task again = model.DecodeAgainAsync(model.Rows[1]);
+        Assert.Null(model.Error);
+        decoder.Wait(1);
+        decoder.Finish("01.flac");
+        _ui.Until(() => !model.IsDecodingRun);
+        await again;
+        Assert.Equal("4 files, 1 file not read", model.Status);
+    }
+
+    [AvaloniaFact]
+    public void The_bar_and_the_count_stay_right_over_Stop_and_Continue()
+    {
+        using MainViewModel model = Open(5, out Decoder decoder);
+        model.DecodeListedFiles = true;
+        decoder.Wait(2);
+        double whole = model.ProgressMaximum;
+        double one = model.Rows[0].Duration!.Value is var seconds ? Math.Max(1, seconds) : 0;
+        Assert.Equal(5 * one, whole, 6);
+        decoder.Finish("00.flac");
+        decoder.Wait(2);
+
+        for (int i = 0; i < 3; i++)
+        {
+            model.Cancel();
+            model.ContinueDecoding();
+            decoder.Wait(2);
+            Assert.Equal(whole, model.ProgressMaximum, 6);
+            Assert.Equal(one, model.ProgressValue, 6);
+            Assert.Equal("Decoding 1 of 5 files…", model.Status);
+        }
+
+        // The old workers end before the new ones start, and the run goes on to its end.
+        Finish(model, decoder);
+        Assert.Equal("5 files", model.Status);
+    }
+
+    [AvaloniaFact]
+    public async Task A_stopped_run_keeps_its_waiting_files_through_Decode_Again()
+    {
+        using MainViewModel model = Open(5, out Decoder decoder);
+        model.DecodeListedFiles = true;
+        decoder.Wait(2);
+        decoder.Finish("00.flac");
+        decoder.Wait(2);
+        model.Cancel();
         _ui.Until(() => decoder.Running.Length == 0);
 
+        Task asked = model.DecodeAgainAsync(model.Rows[4]);
+        decoder.Wait(1);
+        Assert.Equal("Decoding 1 of 5 files…", model.Status);
+        decoder.Finish("04.flac");
+        _ui.Until(() => !model.IsDecodingRun);
+        await asked;
+
+        Assert.Equal("Continue", model.StopText);
+        Assert.Equal("Stopped after 2 of 5 files decoded", model.Status);
         model.ContinueDecoding();
         decoder.Wait(2);
-        decoder.Throw(decoder.Running[0]);
-        _ui.Until(() => !model.IsDecodingRun);
-        Assert.StartsWith("Decoding stopped: ", model.Error, StringComparison.Ordinal);
+        Assert.Equal(["01.flac", "02.flac"], decoder.Running);
+        Finish(model, decoder);
+        Assert.Equal("5 files", model.Status);
+    }
+
+    [AvaloniaFact]
+    public void Decode_All_Again_that_was_stopped_goes_on()
+    {
+        using MainViewModel model = Open(3, out Decoder decoder);
+        model.DecodeListedFiles = true;
+        Finish(model, decoder);
+        model.DecodeAgain(model.ListedWithAudio);
+        decoder.Wait(2);
+        model.Cancel();
+        _ui.Until(() => decoder.Running.Length == 0);
+
+        Assert.Equal("Continue", model.StopText);
+        Assert.Equal("Stopped after 0 of 3 files decoded", model.Status);
+        model.ContinueDecoding();
+        decoder.Wait(2);
+        Finish(model, decoder);
+        Assert.Equal("3 files", model.Status);
+    }
+
+    [AvaloniaFact]
+    public void Clear_Summary_Cache_ends_the_run()
+    {
+        using MainViewModel model = Open(4, out Decoder decoder);
+        model.DecodeListedFiles = true;
+        decoder.Wait(2);
+
+        model.DecodeListedFiles = false;
+        model.DecodeAgain(model.ListedWithAudio);
+        decoder.Wait(2);
+        model.ClearCache();
+
+        _ui.Until(() => decoder.Running.Length == 0 && !model.IsRunning);
+        Assert.False(model.IsDecodingRun);
+        Assert.Equal("4 files", model.Status);
+    }
+
+    [AvaloniaFact]
+    public void In_the_window_the_first_row_in_view_comes_first_Continue_continues_and_closing_ends_the_run()
+    {
+        for (int i = 0; i < 60; i++)
+        {
+            _folder.Copy(Flac, $"{i:00}.flac");
+        }
+
+        var model = new MainViewModel(Analyzer.CreateDefault(), _ui.Post, parallelism: 2, roots: []);
+        var decoder = new Decoder(_ui);
+        model.DecodeFile = decoder.Decode;
+        var main = new MainWindow(Analyzer.CreateDefault(), new Settings(), model) { Width = 1200, Height = 400 };
+        main.Show();
+        model.Open(FileSource.ForFolder(_folder.Path));
+        _ui.Until(() => model.Rows.Count == 60 && !model.IsRunning);
+        main.Files.ScrollIntoView(model.Rows[59]);
+        UiPump.Until(() => main.Files.Scroll!.Offset.Y > 0);
+
+        model.DecodeListedFiles = true;
+        decoder.Wait(2);
+        Assert.All(decoder.Running, name => Assert.True(string.CompareOrdinal(name, "30.flac") > 0, name));
+
+        Button stop = main.FindControl<Button>("StopButton")!;
+        stop.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        _ui.Until(() => decoder.Running.Length == 0);
+        Assert.True(model.CanContinue);
+        stop.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        decoder.Wait(2);
+
+        main.Close();
+        _ui.Until(() => decoder.Running.Length == 0);
+        Assert.False(model.IsDecodingRun);
     }
 
     [AvaloniaFact]
@@ -269,6 +426,20 @@ public sealed class DecodeListedTests : IDisposable
         main.Close();
     }
 
+    // Finishes every file of the run as it comes up.
+    private void Finish(MainViewModel model, Decoder decoder)
+    {
+        while (model.IsDecodingRun)
+        {
+            _ui.Until(() => !model.IsDecodingRun || decoder.Running.Length > 0);
+            if (decoder.Running.Length > 0)
+            {
+                string name = decoder.Running[0];
+                decoder.Finish(name, model.Rows.Single(r => r.Name == name).Summary);
+            }
+        }
+    }
+
     private static string Flac => Path.Combine(Fixtures.Directory, "flac", "external-16-stereo-l5.flac");
 
     private static string? Cell(MainViewModel model, string name) => ColumnText.Of(SummaryColumns.Find("verified")!, model.Rows.Single(r => r.Name == name));
@@ -320,8 +491,7 @@ public sealed class DecodeListedTests : IDisposable
 
             try
             {
-                end.Task.Wait(token);
-                return end.Task.Result;
+                return end.Task.WaitAsync(token).GetAwaiter().GetResult();
             }
             finally
             {

@@ -287,7 +287,7 @@ Calculated from the store's layout with typical values (a path of 76 characters)
 - **What is done:** the file is analyzed again with decoding and every measurement on. All measurements, not only those of the shown columns, so that a column added later needs no second run. The figures beyond the spectrum, the levels, the loudness and the true peak cost about 0.1 s for three minutes of FLAC.
 - **Which file next:** the first row in view without figures; then the rows below the view, then those above it, in the list's order. Scrolling or sorting changes what comes next, never what is running.
 - **Sorting while it runs:** a list sorted by a decoded column sorts again at most every five seconds, not four times a second, and keeps the selected row and the scroll position. Otherwise rows would jump for hours.
-- **How many at a time:** as many as the structure analysis, half the processors and at most four, in one pool for both.
+- **How many at a time:** as many as the structure analysis, half the processors and at most four, in one pool for both. A decoding stuck in a read (a drive that does not answer) keeps its place after Stop, so the limit holds.
   - **Speed:** each decode uses one core, so half stay free for the rest of the system.
   - **Memory:** see the table below. The worst case is Monkey's Audio at 24 bits, about 96 MiB a decoder by [parallel-decoding.md](parallel-decoding.md), plus the 64 MiB bound of the measurements: about 640 MiB for four.
   - **Disks:** four FLAC files at once read about 40 MB/s, which a hard disk and a home network give.
@@ -315,20 +315,22 @@ Measured with the Release build of 2027-01-01 (JIT) on one core of a shared four
 
 - A file of one second takes 51 MB, so most of the memory is the process itself, which the GUI shares among its files.
 - **A library:** with tracks of four minutes at 0.7 s a minute, 10,000 files take about 8 CPU hours, or 2 hours with four at a time. 100,000 files take about 20 hours. Calculated, and only if the disk keeps up.
+- Each file's structure is analyzed once more before its decoding, which adds 0.25 to 1 s a file (the first column above) to these figures.
 - Monkey's Audio costs more: 3.3 to 9.6 s to decode 300 s at its levels from high to insane ([parallel-decoding.md](parallel-decoding.md)), before measuring.
 
 ### Status bar, Stop and Continue
 
 - "Decoding 1,234 of 8,000 files, about 2 hours left". The bar runs over the audio's duration, which the structure analysis knows, so one audio book does not stall it. The time left appears after the first minute.
 - **Stop** ends the run. Files in progress are given up; everything finished is kept.
-- After Stop the button reads **Continue** and the status "Stopped after 1,234 of 8,000 files decoded". Continue goes on with the files that have no figures. This is the pause: a separate one would only save the few seconds of the files in progress.
+- After Stop the button reads **Continue** and the status "Stopped after 1,234 of 8,000 files decoded". Continue goes on with the files that were waiting, and with listed ones without figures that the run has not had. Decode Again while stopped leaves them waiting. This is the pause: a separate one would only save the few seconds of the files in progress.
 - **Another folder,** Include Subfolders or Refresh cancels the run before it, as today. Finished figures are in the cache, so a folder opened again goes on where it was.
 - The detail window's Decode Audio is independent and runs beside it.
 
 ### Errors and changes
 
 - **A file that cannot be read** shows "Not read" with its reason in Verified, and the run goes on. It is not cached, so the next run tries again. The status says "12 files not read" at the end.
-- **A network drive that goes away:** when a file fails to read, the opened folder is checked. If it is gone too, the run stops with "The folder cannot be reached" and Continue, instead of failing 8,000 files one by one.
+- **A network drive that goes away:** when a file fails to read, its folder is checked, off the UI thread. If it is gone, the files below the outermost missing folder leave the run with "The folder ... cannot be reached", instead of failing 8,000 files one by one, and the others go on.
+- **A decoding that throws** (a bug in the host or the system, not a finding) marks its file "Not read" with the reason and names it; the run goes on.
 - **A file that changes meanwhile:** its fingerprint is read before and after the decode. If they differ, the result is dropped and the file goes to the end of the queue, once. If it changes again, the cell says "Changed while it was read".
 - **A failure of a decoder or measurement** is a finding, as everywhere (`decode.failed`, `measure.failed`).
 

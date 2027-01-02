@@ -5,8 +5,8 @@ using Encspect.Host;
 
 namespace Encspect.Gui.ViewModels;
 
-// Decoding the listed files (docs/design/file-list-columns.md, "Decoding the listed files"): a queue of rows, at most Parallelism of them decoded at a
-// time. With Decode Listed Files on, it takes every file that has no figures once the structure of the listed files is analyzed; Decode Again and Decode
+// Decoding the listed files (docs/design/file-list-columns.md, "Decoding the listed files"): a queue of rows, decoded in the slots the analysis uses
+// too. With Decode Listed Files on, it takes every file that has no figures once the structure of the listed files is analyzed; Decode Again and Decode
 // All Again put rows into the same queue, so Stop ends those too. All of its state belongs to the UI thread; only Decode runs elsewhere.
 public sealed partial class MainViewModel
 {
@@ -27,17 +27,19 @@ public sealed partial class MainViewModel
     // The workers still running, those of a run since stopped included, which end soon.
     private int _workers;
     private bool _decodeListedFiles;
+
+    // Whether Continue has something to go on with: a run or an analysis that was stopped.
     private bool _isDecodingStopped;
-    private int _decodeDone;
 
-    // The files of the run that was stopped, done and left.
-    private int _decodeTotal;
-    private int _decodeNotRead;
+    // The files of the run, and those listed that the last decoding could not read.
+    private readonly DecodeRun _files = new();
+    private readonly HashSet<FileRow> _notRead = [];
 
-    // The seconds of audio of the run and those done, and those done since the clock started.
-    private double _audio;
-    private double _audioDone;
+    // The seconds of audio done since the clock started, which the time left goes by.
     private double _audioTimed;
+
+    // The message a decoding put into the status bar, which the next run takes away.
+    private string? _decodeError;
 
     // Which row of RowsView is the first in view, which is decoded first; the window sets it.
     public Func<int>? FirstRowInView { get; set; }
@@ -60,9 +62,11 @@ public sealed partial class MainViewModel
             {
                 StopDecoding();
                 _isDecodingStopped = false;
+                _files.Clear();
             }
             else if (!IsRunning)
             {
+                _isDecodingStopped = false;
                 QueueListed();
             }
 
@@ -73,7 +77,7 @@ public sealed partial class MainViewModel
     public bool IsDecodingRun => _queued.Count + _decoding.Count > 0;
 
     // Whether the run was stopped and has files left, which Continue goes on with.
-    public bool CanContinue => _isDecodingStopped && !IsRunning && !IsDecodingRun && Rows.Any(NeedsDecoding);
+    public bool CanContinue => _isDecodingStopped && !IsRunning && !IsDecodingRun && (_files.Count(DecodeStand.Held) > 0 || Rows.Any(IsNewToRun));
 
     public bool IsBusy => IsRunning || IsDecodingRun;
 
@@ -82,9 +86,9 @@ public sealed partial class MainViewModel
     public string StopText => CanContinue ? "Continue" : "Stop";
 
     // The progress bar runs over the files while they are analyzed, and then over the seconds of audio that are decoded.
-    public double ProgressValue => IsRunning ? _analyzed : _audioDone;
+    public double ProgressValue => IsRunning ? _analyzed : _files.Seconds(DecodeStand.Done);
 
-    public double ProgressMaximum => IsRunning ? _total : _audio;
+    public double ProgressMaximum => IsRunning ? _total : _files.TotalSeconds;
 
     // The rows of the list that Decode All Again would decode.
     public IReadOnlyList<FileRow> ListedWithAudio => [.. RowsView.Where(r => CanDecode(r) && r.Summary is { CanDecodeAudio: true })];
@@ -125,15 +129,22 @@ public sealed partial class MainViewModel
 
     public void ContinueDecoding()
     {
-        if (CanContinue)
+        if (!CanContinue)
         {
-            QueueListed();
+            return;
         }
+
+        Queue([.. _files.In(DecodeStand.Held), .. Rows.Where(IsNewToRun)]);
+        _isDecodingStopped = false;
+        RaiseProgress();
     }
 
     // A file whose audio has a decoder and has not been decoded.
     private static bool NeedsDecoding(FileRow row) =>
         row is { State: FileState.Analyzed, FolderError: null, Problem: null, Summary: { CanDecodeAudio: true, Summary.Decoded: null } };
+
+    // One the run has not had: it is not held, and it was not tried and failed.
+    private bool IsNewToRun(FileRow row) => NeedsDecoding(row) && !_files.Contains(row) && !_notRead.Contains(row);
 
     private void QueueListed() => Queue([.. Rows.Where(r => !r.IsDecoding && !r.IsQueued && NeedsDecoding(r))]);
 
@@ -144,46 +155,37 @@ public sealed partial class MainViewModel
             return;
         }
 
-        bool isResumed = _isDecodingStopped;
         if (!IsDecodingRun)
         {
-            // A run that was stopped goes on counting; any other starts over.
-            if (!isResumed)
+            // A run with files still held goes on counting; any other starts over.
+            if (_files.Count(DecodeStand.Held) == 0)
             {
-                _decodeDone = 0;
-                _audio = _audioDone = 0;
+                _files.Clear();
             }
 
-            _decodeNotRead = 0;
+            if (Error is not null && Error == _decodeError)
+            {
+                Error = null;
+            }
+
             _audioTimed = 0;
             _decodeClock.Restart();
         }
 
         foreach (FileRow row in rows)
         {
-            if (_queued.Add(row))
+            if (!_decoding.Contains(row) && _queued.Add(row))
             {
-                // A file that failed before the run was stopped is counted anew.
-                if (isResumed && row.DecodeNote is not null)
-                {
-                    _decodeDone--;
-                    _audio -= Seconds(row);
-                    _audioDone -= Seconds(row);
-                }
-
                 row.HasChanged = false;
+                _notRead.Remove(row);
                 row.ShowQueued();
-                _audio += Seconds(row);
+                _files.Set(row, DecodeStand.Active);
             }
         }
 
-        _isDecodingStopped = false;
         Pump();
         RaiseProgress();
     }
-
-    // A file without a duration still counts for something, so the bar moves.
-    private static double Seconds(FileRow row) => Math.Max(1, row.Duration ?? 0);
 
     private void Pump()
     {
@@ -230,28 +232,60 @@ public sealed partial class MainViewModel
     {
         string path = row.Path;
         Func<string, CancellationToken, DecodeResult> decode = DecodeFile ?? Decode;
-        _ = Task.Run(() =>
-        {
-            DecodeResult? result = null;
-            Exception? failure = null;
-            try
+        _ = Task.Run(
+            async () =>
             {
-                result = decode(path, token);
-            }
-            catch (OperationCanceledException) when (token.IsCancellationRequested)
-            {
-            }
-            catch (Exception ex)
-            {
-                failure = ex;
-                ErrorLog.Write($"decoding {path}", ex);
-            }
+                DecodeResult? result = null;
+                Exception? failure = null;
+                string? gone = null;
+                try
+                {
+                    await _pool.WaitAsync(token).ConfigureAwait(false);
+                    try
+                    {
+                        try
+                        {
+                            result = decode(path, token);
+                        }
+                        catch (Exception ex) when (ex is not OperationCanceledException || !token.IsCancellationRequested)
+                        {
+                            failure = ex;
+                            ErrorLog.Write($"decoding {path}", ex);
+                        }
 
-            _post(() => Done(row, result, failure, token));
-        }, CancellationToken.None);
+                        // A drive that went away would otherwise fail every file of it that is left, one by one.
+                        if (failure is not null || result!.Failure == NotRead)
+                        {
+                            gone = MissingFolder(path);
+                        }
+                    }
+                    finally
+                    {
+                        _pool.Release();
+                    }
+                }
+                catch (OperationCanceledException) when (token.IsCancellationRequested)
+                {
+                }
+
+                _post(() => Done(row, result, failure, gone, token));
+            },
+            CancellationToken.None);
     }
 
-    private void Done(FileRow row, DecodeResult? result, Exception? failure, CancellationToken token)
+    // The outermost folder above the file that is not there, or null where its folder is.
+    private static string? MissingFolder(string path)
+    {
+        string? missing = null;
+        for (string? folder = Path.GetDirectoryName(path); folder is { Length: > 0 } && !Directory.Exists(folder); folder = Path.GetDirectoryName(folder))
+        {
+            missing = folder;
+        }
+
+        return missing;
+    }
+
+    private void Done(FileRow row, DecodeResult? result, Exception? failure, string? gone, CancellationToken token)
     {
         _workers--;
         if (token.IsCancellationRequested)
@@ -261,22 +295,16 @@ public sealed partial class MainViewModel
         }
 
         _decoding.Remove(row);
-        if (failure is not null)
+        if (failure is null)
         {
-            row.ClearDecoding();
-            End(row, failure);
-            StopDecoding();
-            Error = "Decoding stopped: " + failure.Message;
-            RaiseProgress();
-            return;
+            result!.Keep?.Invoke();
         }
 
-        result!.Keep?.Invoke();
-        if (result.Summary is { } summary)
+        if (result?.Summary is { } summary)
         {
             row.Apply(summary);
         }
-        else if (result.HasChanged && !row.HasChanged)
+        else if (result is { HasChanged: true } && !row.HasChanged)
         {
             // Once more, after the others.
             row.HasChanged = true;
@@ -289,26 +317,24 @@ public sealed partial class MainViewModel
         }
         else
         {
-            row.ShowDecodeFailure(result.Failure!, result.Reason);
+            row.ShowDecodeFailure(failure is null ? result!.Failure! : NotRead, failure is null ? result!.Reason : failure.Message);
+            if (failure is not null || result!.Failure == NotRead)
+            {
+                _notRead.Add(row);
+            }
         }
 
-        _decodeDone++;
-        _audioDone += Seconds(row);
-        _audioTimed += Seconds(row);
-        End(row, failure: null);
-
-        if (result.Failure == NotRead)
+        _audioTimed += _files.Set(row, DecodeStand.Done);
+        End(row);
+        if (failure is not null)
         {
-            _decodeNotRead++;
+            ShowDecodeError($"{row.Name} could not be decoded: {failure.Message}");
+        }
 
-            // A drive that went away would otherwise fail every file that is left, one by one.
-            if ((_source?.Folder ?? Path.GetDirectoryName(row.Path)) is { Length: > 0 } folder && !Directory.Exists(folder))
-            {
-                StopDecoding();
-                Error = "The folder cannot be reached";
-                RaiseProgress();
-                return;
-            }
+        if (gone is not null)
+        {
+            TakeOut(gone);
+            ShowDecodeError($"The folder {gone} cannot be reached");
         }
 
         Pump();
@@ -320,25 +346,32 @@ public sealed partial class MainViewModel
         RaiseProgress();
     }
 
-    // Ends the task of a caller that asked for the row.
-    private void End(FileRow row, Exception? failure)
-    {
-        if (!_requests.Remove(row, out TaskCompletionSource? request))
-        {
-            return;
-        }
+    private void ShowDecodeError(string message) => Error = _decodeError = message;
 
-        if (failure is null)
+    // Takes the files below a folder that is not there out of the run; those being decoded end by themselves.
+    private void TakeOut(string folder)
+    {
+        string below = Path.EndsInDirectorySeparator(folder) ? folder : folder + Path.DirectorySeparatorChar;
+        foreach (FileRow row in _queued.Concat(_files.In(DecodeStand.Held)).Where(r => r.Path.StartsWith(below, StringComparison.Ordinal)).ToList())
         {
-            request.TrySetResult();
-        }
-        else
-        {
-            request.TrySetException(failure);
+            _queued.Remove(row);
+            _asked.Remove(row);
+            _files.Remove(row);
+            row.ClearDecoding();
+            End(row);
         }
     }
 
-    // Gives up the files in progress and drops those waiting; what is done is kept.
+    // Ends the task of a caller that asked for the row, which by now says how it ended.
+    private void End(FileRow row)
+    {
+        if (_requests.Remove(row, out TaskCompletionSource? request))
+        {
+            request.TrySetResult();
+        }
+    }
+
+    // Gives up the files in progress and those waiting, which Continue takes up again with Decode Listed Files on; what is done is kept.
     private void StopDecoding()
     {
         if (!IsDecodingRun)
@@ -346,12 +379,19 @@ public sealed partial class MainViewModel
             return;
         }
 
-        _decodeTotal = _decodeDone + _queued.Count + _decoding.Count;
         _decodes.Cancel();
         _decodes = new CancellationTokenSource();
         foreach (FileRow row in _queued.Concat(_decoding))
         {
             row.ClearDecoding();
+            if (_decodeListedFiles)
+            {
+                _files.Set(row, DecodeStand.Held);
+            }
+            else
+            {
+                _files.Remove(row);
+            }
         }
 
         foreach (TaskCompletionSource request in _requests.Values)
@@ -369,14 +409,13 @@ public sealed partial class MainViewModel
 
     private string DecodingStatus()
     {
-        string files = Format.Count(_decodeDone + _queued.Count + _decoding.Count, "file", "files");
-        string status = $"Decoding {_decodeDone:N0} of {files}";
+        string status = $"Decoding {_files.Count(DecodeStand.Done):N0} of {Format.Count(_files.Total, "file", "files")}";
         if (_decodeClock.Elapsed < TimeLeftAfter || _audioTimed <= 0)
         {
             return status + "…";
         }
 
-        return $"{status}, {TimeLeft(_decodeClock.Elapsed * ((_audio - _audioDone) / _audioTimed))}";
+        return $"{status}, {TimeLeft(_decodeClock.Elapsed * (_files.Seconds(DecodeStand.Active) / _audioTimed))}";
     }
 
     internal static string TimeLeft(TimeSpan left) => left.TotalMinutes switch
