@@ -100,6 +100,13 @@ internal static class VoiceReport
         Add("UsesPostfilter", NodeValue.Boolean(p.HasPostfilter), VoiceExplain.StatPostfilter, Topics.WmaVoiceSynthesis);
         Add("Pitch Range", $"{Counts.Number(p.MinPitch)} to {Counts.Number(p.MaxPitch - 1)} samples", VoiceExplain.StatPitchRange);
 
+        if (t.HighestGain > int.MinValue)
+        {
+            Node gain = node.Add("Excitation Gain", container.Offset, container.Length, description: VoiceExplain.StatExcitationGain, topic: Topics.WmaVoiceSynthesis);
+            gain.Add("Lowest", container.Offset, container.Length, NodeValue.Decimal(t.LowestGain / 100.0, 2, "dB"), VoiceExplain.StatLowestGain);
+            gain.Add("Highest", container.Offset, container.Length, NodeValue.Decimal(t.HighestGain / 100.0, 2, "dB"), VoiceExplain.StatHighestGain);
+        }
+
         if (t.LongestPitch > 0)
         {
             Add("Shortest Pitch", NodeValue.Integer(t.ShortestPitch, "samples"), VoiceExplain.StatShortestPitch, Topics.WmaVoiceSynthesis);
@@ -210,7 +217,18 @@ internal static class VoiceReport
             Quantity = "Bitrate",
         };
         Series? pitch = PitchOf(stream, offsets, statistics);
-        return pitch is null ? [perSuperframe, perSecond] : [perSuperframe, perSecond, pitch];
+        var result = new List<Series> { perSuperframe, perSecond };
+        if (pitch is not null)
+        {
+            result.Add(pitch);
+        }
+
+        if (GainOf(stream, offsets, statistics) is { } gain)
+        {
+            result.Add(gain);
+        }
+
+        return result;
     }
 
     // The pitch of each frame that sends one (types 2 to 16: the pitch of the frame, or of its last block), at its superframe's offset; the three frames of a superframe share the x.
@@ -242,6 +260,34 @@ internal static class VoiceReport
         }
 
         return x.Count == 0 ? null : new Series("Pitch", "samples", SeriesAxis.FrameOffset, x.ToArray(), y.ToArray(), anchor) { Description = VoiceExplain.PitchSeries, Quantity = "Pitch" };
+    }
+
+    // The highest excitation gain of each frame of the superframes read, at its superframe's offset.
+    private static Series? GainOf(VoiceStream stream, double[] offsets, Node statistics)
+    {
+        if (statistics.Children.FirstOrDefault(c => c.Name == "Excitation Gain") is not { } anchor)
+        {
+            return null;
+        }
+
+        var x = new List<double>();
+        var y = new List<double>();
+        for (int i = 0; i < stream.Superframes; i++)
+        {
+            VoiceSuperframe sf = stream.SuperframeRecords[i];
+            if (sf.Outcome != VoiceOutcome.Read)
+            {
+                continue;
+            }
+
+            for (int f = 0; f < sf.Frames; f++)
+            {
+                x.Add(offsets[i]);
+                y.Add(sf[f].Gain / 100.0);
+            }
+        }
+
+        return x.Count == 0 ? null : new Series("Excitation Gain", "dB", SeriesAxis.FrameOffset, x.ToArray(), y.ToArray(), anchor) { Description = VoiceExplain.GainSeries, Quantity = "Excitation Gain" };
     }
 
     private static readonly Category[] FrameTypeCategories = [.. Enumerable.Range(0, VoiceParameters.FrameTypes)

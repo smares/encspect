@@ -66,6 +66,12 @@ internal static partial class Explain
     public const string TnsSeries = "Whether each channel stream of every unit carries temporal noise shaping data, as the tally of TNS counts them.";
     public const string PulseSeries = "Whether each channel stream of every unit carries pulse data, as the tally of Pulse Data counts them.";
     public const string NoiseSeries = "Whether each channel stream of every unit codes a band with perceptual noise substitution, as the tally of Noise Substitution counts them.";
+    public const string CouplingIndependent = "A coupling channel element that is added after the inverse transform, with a block switching of its own (ind_sw_cce_flag 1, ISO/IEC 14496-3 4.5.2).";
+    public const string CouplingBeforeTns = "A dependently switched coupling channel element, whose spectrum is added to its targets before TNS (cc_domain 0).";
+    public const string CouplingAfterTns = "A dependently switched coupling channel element, whose spectrum is added to its targets after TNS (cc_domain 1).";
+    public const string CouplingSwitchingSeries = "How each coupling channel element of every unit is added: after the inverse transform, or to the targets' spectrum before or after TNS.";
+    public const string CouplingGainSeries = "The highest gain of the gain element lists of every unit with one, in dB relative to the coupled signal.";
+    public const string NoiseLevelSeries = "The noise level of every unit with noise substitution, in dB relative to full scale (the formula of the statistics' Noise Level).";
     public const string SbrSeries = "Whether each raw data block holds SBR data, as the tally of SBR counts them; a block that could not be read has none.";
     public const string PsSeries = "Whether each raw data block's SBR data carries the parametric stereo extension, as the tally of Parametric Stereo counts them; a block that could not be read has none.";
     public const string SbrFrameClassFixFix = "SBR frames of class FIXFIX: the envelopes divide the frame into equal parts, and the noise floor changes at its middle (ISO/IEC 14496-3, 4.4.2.8, sbr_grid).";

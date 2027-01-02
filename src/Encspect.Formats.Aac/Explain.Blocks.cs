@@ -117,6 +117,14 @@ internal static partial class Explain
     public const string StatOutOfPhase = "Intensity stereo bands whose second channel is out of phase with the first: codebook 14, or codebook 15 inverted by ms_used. Only ms_mask_present 1 inverts here, as faad2 and fdk-aac decode it; with ms_mask_present 2 FFmpeg inverts every intensity stereo band and the other two do not.";
     public const string StatNoise = "Channel streams that code at least one band with perceptual noise substitution (codebook 13).";
     public const string StatNoiseBands = "The share of all coded scalefactor bands that are noise substitution bands.";
+    public const string NoiseLevel = "The noise level of perceptual noise substitution of each raw data block: the mean over its noise bands of 10 log10(2^(noise energy / 2) / (2 L² 32768²)) in dB relative to full scale, L the lines of the band's window, as the decoder scales the noise (ISO/IEC 14496-3 4.6.13), before TNS, the stereo tools and the window.";
+    public const string NoiseLevelLowest = "The lowest noise level of a raw data block.";
+    public const string NoiseLevelHighest = "The highest noise level of a raw data block.";
+    public const string StatCoupling = "Raw data blocks read whole that hold a coupling channel element, which adds a signal of its own to other channels.";
+    public const string StatCouplingSwitching = "The coupling channel elements by how their signal is added (ind_sw_cce_flag and cc_domain).";
+    public const string StatCouplingGain = "The gains the gain element lists apply to the coupled signal, in dB: cc_scale to the power of minus the gain element, where the coded values of a list add up (ISO/IEC 14496-3 4.6.8.3.3); the first list of an element is not coded and applies 0 dB, which is not counted.";
+    public const string CouplingGainLowest = "The lowest gain of a gain element list of the stream.";
+    public const string CouplingGainHighest = "The highest gain of a gain element list of the stream.";
     public const string StatTns = "Channel streams with temporal noise shaping data, and per window sequence how many of its channel streams use it.";
     public const string StatTnsWindow = "The channel streams of this window sequence with TNS data, of all of that window sequence.";
     public const string StatTnsFilters = "TNS filters in all channel streams.";

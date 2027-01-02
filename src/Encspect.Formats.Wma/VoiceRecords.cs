@@ -152,6 +152,9 @@ internal struct VoiceFrame
 
     // The silence gain, or the window index.
     public ushort Parameter;
+
+    // The highest excitation gain of the frame's blocks in hundredths of a dB.
+    public short Gain;
 }
 
 // A superframe as the walk read it, enough to rebuild its nodes. Bit positions inside it are relative to its first bit.
@@ -216,4 +219,6 @@ internal sealed class VoiceTotals
     public long[] BlockCounts = new long[4];
     public int ShortestPitch = int.MaxValue;
     public int LongestPitch;
+    public int LowestGain = int.MaxValue;
+    public int HighestGain = int.MinValue;
 }

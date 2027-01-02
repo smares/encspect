@@ -180,7 +180,7 @@ public sealed class MemoryTests(ITestOutputHelper output) : MemoryTestBase(outpu
     // for a stereo access unit the window sequences of its two channel streams and a count byte, the stereo coding of its pair and a count
     // byte (5 bytes), the window shape and the TNS, pulse data and noise substitution flags of its two channel streams with a count byte for each series (12), and the
     // coded bandwidth, which the report keeps as a value of 8 bytes (25 in all, 17 of them codes and count bytes; a stream with SBR adds the SBR and parametric stereo flags of each
-    // block and a count byte each: 4 more). The bound is on the growth between
+    // block and a count byte each: 4 more; a stream with noise substitution, as this one, also keeps the "Noise Level" series' value of 8 bytes a unit). The bound is on the growth between
     // two counts of frames, so that what is kept whatever the count (pools, the records of the first frames) does not count: the series'
     // own bytes grow by at most their budget, and the whole report and the heap the analysis holds above it by less than the bounds of
     // ManyAdtsFramesStayCompact, which stay as they were.

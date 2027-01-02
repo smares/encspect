@@ -350,6 +350,7 @@ internal sealed partial class BlockReader
         {
             _tally.Blocks++;
             EndDrcBlock();
+            _tally.CouplingBlocks += _hasCoupling ? 1 : 0;
             _recorder?.Block(_hasSbr, _hasPs);
             EndLdMpsBlock();
             _phases.EndBlock();
@@ -1030,6 +1031,7 @@ internal sealed partial class BlockReader
         }
 
         bool noise = false;
+        int noiseBands = 0;
         for (int g = 0; g < ics.Groups; g++)
         {
             for (int sfb = 0; sfb < ics.MaxSfb; sfb++)
@@ -1040,12 +1042,18 @@ internal sealed partial class BlockReader
                 if (book == 13)
                 {
                     noise = true;
+                    noiseBands++;
                     tally.NoiseBands++;
                 }
             }
         }
 
         tally.NoiseStreams += noise ? 1 : 0;
+        if (noise)
+        {
+            _recorder?.NoiseEnergies(ics.NoiseEnergySum, noiseBands, ics.WindowSequence == 2);
+        }
+
         tally.NonZero += ics.NonZero;
         tally.Escapes += ics.Escapes;
         _recorder?.Stream(ics.WindowSequence, ics.Offsets[ics.MaxSfb], ics.LastLine, ics.NonZero, ics.Escapes);
@@ -1413,6 +1421,7 @@ internal sealed partial class BlockReader
             int scalefactor = gain;
             bool firstNoise = true;
             bool outOfRange = false;
+            ics.NoiseEnergySum = 0;
             Span<int> stored = _store is not null && ics.Slot >= 0 ? _store.At(ics.Slot).Slice(BlockRecord.ScaleFactors, 512) : default;
             // The noise energy and the intensity position are coded as differences of their own (ISO/IEC 14496-3 4.6.2 and 4.6.3, as libxaac's ixheaacd_read_scale_factor_data takes them).
             int noise = gain - 90;
@@ -1431,6 +1440,7 @@ internal sealed partial class BlockReader
                     {
                         firstNoise = false;
                         noise += (int)bits.Read(9) - 256;
+                        AddNoiseEnergy(ics, noise);
                         if (!stored.IsEmpty)
                         {
                             stored[(g * MaxBands) + sfb] = noise;
@@ -1448,17 +1458,24 @@ internal sealed partial class BlockReader
                                 stored[(g * MaxBands) + sfb] = scalefactor;
                             }
                         }
-                        else if (!stored.IsEmpty)
+                        else
                         {
                             if (book == 13)
                             {
                                 noise += difference;
-                                stored[(g * MaxBands) + sfb] = noise;
+                                AddNoiseEnergy(ics, noise);
+                                if (!stored.IsEmpty)
+                                {
+                                    stored[(g * MaxBands) + sfb] = noise;
+                                }
                             }
                             else
                             {
                                 position += difference;
-                                stored[(g * MaxBands) + sfb] = position;
+                                if (!stored.IsEmpty)
+                                {
+                                    stored[(g * MaxBands) + sfb] = position;
+                                }
                             }
                         }
                     }
@@ -1479,6 +1496,8 @@ internal sealed partial class BlockReader
             parent.Add(_where.Bits("Scale Factor Data", start, start + length, NodeValue.Integer(length, "bits"), Explain.ScaleFactorData, Topics.Codebooks, NodeKind.SideInfo));
         }
     }
+
+    private static void AddNoiseEnergy(Ics ics, int energy) => ics.NoiseEnergySum += Math.Clamp(energy, -100, 155);
 
     // pulse_data (ISO/IEC 14496-3 4.4.2): up to four pulses added to the quantized values of a long
     // window, from a start band.
@@ -2117,6 +2136,9 @@ internal sealed partial class BlockReader
         public int RvlcLength { get; set; }
 
         public bool HasNoise { get; set; }
+
+        // The noise energies of the stream's bands of codebook 13, clamped as the decoder takes them, summed (4.6.13).
+        public long NoiseEnergySum { get; set; }
 
         public int DpcmNoise { get; set; }
 

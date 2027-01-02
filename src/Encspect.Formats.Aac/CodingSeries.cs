@@ -88,6 +88,14 @@ internal static class CodingCategories
         new("Without pulse data", Explain.FlagWithoutPulses) { Topic = Topics.PulseData },
     ];
 
+    // The codes of "Coupling Switching": how a coupling channel element is added (ind_sw_cce_flag and cc_domain).
+    public static readonly Category[] CouplingSwitching =
+    [
+        new("Independently switched", Explain.CouplingIndependent) { Topic = Topics.Coupling },
+        new("Dependently switched, before TNS", Explain.CouplingBeforeTns) { Topic = Topics.Coupling },
+        new("Dependently switched, after TNS", Explain.CouplingAfterTns) { Topic = Topics.Coupling },
+    ];
+
     public static readonly Category[] WithNoise =
     [
         new("With noise substitution", Explain.FlagWithNoise) { Topic = Topics.Pns },
@@ -291,6 +299,12 @@ internal sealed record CodingNodes(Node? WindowSequences, Node? BlockSizes, Node
 
     public Node? Noise { get; init; }
 
+    public Node? NoiseLevel { get; init; }
+
+    public Node? CouplingSwitching { get; init; }
+
+    public Node? CouplingGain { get; init; }
+
     public Node? Tns { get; init; }
 
     public Node? Pulses { get; init; }
@@ -444,6 +458,77 @@ internal sealed class CodingRecorder(StreamSetup setup)
     private readonly LazySeries _psMixing = new("Parametric Stereo Mixing", CodingCategories.PsMixing, "raw data block");
     private readonly LazySeries _psPhase = new("Parametric Stereo Phase", CodingCategories.PsPhase, "raw data block");
     private CategorySeriesBuilder? _psSeries;
+    private readonly LazySeries _coupling = new("Coupling Switching", CodingCategories.CouplingSwitching, "coupling channel element");
+    private readonly LazyValues _couplingGains = new();
+    private int _unitCouplingGain = int.MinValue;
+    private readonly LazyValues _noiseLevels = new();
+    private long _unitNoiseSum;
+    private long _unitNoiseLong;
+    private long _unitNoiseShort;
+
+    // The stored coupling gains (the highest of a unit, in hundredths of a dB) and noise levels (whole dB) count from these, so that they are not negative.
+    public const int CouplingGainZero = 100_000;
+    public const int NoiseLevelZero = 1_000;
+
+    // The coupling channel elements by switching, and the lowest and highest gain of a gain element in hundredths of a dB.
+    public long[] CouplingElements { get; } = new long[3];
+
+    public int? LowestCouplingGain { get; private set; }
+
+    public int? HighestCouplingGain { get; private set; }
+
+    // The lowest and highest noise level of a unit in whole dB.
+    public int? LowestNoiseLevel { get; private set; }
+
+    public int? HighestNoiseLevel { get; private set; }
+
+    public void Coupling(bool independent, int domain)
+    {
+        int code = independent ? 0 : 1 + domain;
+        CouplingElements[code]++;
+        _coupling.Values.Add((byte)code);
+    }
+
+    // A gain of eighths eighths of an octave (20 log10(2) dB each is 6.0206 dB).
+    public void CouplingGain(int eighths)
+    {
+        int hundredths = (int)Math.Floor((eighths * 602.0599913279624 / 8.0) + 0.5);
+        _unitCouplingGain = Math.Max(_unitCouplingGain, hundredths);
+        LowestCouplingGain = Math.Min(LowestCouplingGain ?? hundredths, hundredths);
+        HighestCouplingGain = Math.Max(HighestCouplingGain ?? hundredths, hundredths);
+    }
+
+    // The noise energies of the bands of a channel stream that codes noise substitution, their sum and count.
+    public void NoiseEnergies(long sum, int bands, bool isShort)
+    {
+        _unitNoiseSum += sum;
+        if (isShort)
+        {
+            _unitNoiseShort += bands;
+        }
+        else
+        {
+            _unitNoiseLong += bands;
+        }
+    }
+
+    // The unit's noise level: the mean over its noise bands of 10 log10(2^(energy / 2) / (2 L^2 32768^2)), L the lines of the band's window (the formula is Explain.NoiseLevel's).
+    private int NoiseLevelOfUnit()
+    {
+        long bands = _unitNoiseLong + _unitNoiseShort;
+        if (bands == 0)
+        {
+            return -1;
+        }
+
+        double offsets = (_unitNoiseLong * Offset(setup.LongLines)) + (_unitNoiseShort * Offset(setup.LongLines / 8));
+        int level = (int)Math.Floor(((_unitNoiseSum * 1.505149978319906) - offsets) / bands + 0.5);
+        LowestNoiseLevel = Math.Min(LowestNoiseLevel ?? level, level);
+        HighestNoiseLevel = Math.Max(HighestNoiseLevel ?? level, level);
+        return level + NoiseLevelZero;
+
+        static double Offset(int lines) => 10.0 * DetMath.Log10(2.0 * lines * lines * 32768.0 * 32768.0);
+    }
     private ChunkedList<byte>? _blockCounts = new();
 
     // The phase difference indexes of the unit being read, one value for each of the PsPhaseIndices.MaxBands rows (None where it has none), and the two series, which exist from the first unit that has some: the
@@ -919,6 +1004,11 @@ internal sealed class CodingRecorder(StreamSetup setup)
         }
 
         AddSbr();
+        _coupling.End(Count);
+        _couplingGains.End(Count, _unitCouplingGain == int.MinValue ? -1 : _unitCouplingGain + CouplingGainZero);
+        _unitCouplingGain = int.MinValue;
+        _noiseLevels.End(Count, NoiseLevelOfUnit());
+        _unitNoiseSum = _unitNoiseLong = _unitNoiseShort = 0;
         _sbrFrameClasses.End(Count);
         _sbrEnvelopes.End(Count);
         _sbrDecisions.End(Count);
@@ -1086,6 +1176,7 @@ internal sealed class CodingRecorder(StreamSetup setup)
         Add(_ltpSeries, nodes.LongTermPrediction, Explain.LtpSeries, Topics.LongTermPrediction);
         Add(_pulseSeries, nodes.Pulses, Explain.PulseSeries, Topics.PulseData);
         Add(_noiseSeries, nodes.Noise, Explain.NoiseSeries, Topics.Pns);
+        Add(_coupling.Builder, nodes.CouplingSwitching, Explain.CouplingSwitchingSeries, Topics.Coupling);
         Add(_ldMpsSetSeries, nodes.LdMpsSets, Explain.MpsSetsSeries, Topics.Mps212);
         Add(_ldMpsIndependentSeries, nodes.LdMpsIndependent, Explain.LdMpsIndependentSeries, Topics.Mps212);
         Add(_sbrFrameClasses.Builder, nodes.SbrFrameClasses, Explain.SbrFrameClassesSeries, Topics.Sbr);
@@ -1142,6 +1233,15 @@ internal sealed class CodingRecorder(StreamSetup setup)
         // ltp_lag has 11 bits, 10 in ER AAC LD (Table 4.57).
         AddPitchSeries(offsets, nodes.LtpPitchLag, Explain.LtpPitchLagSeries, setup.ObjectType == 23 ? ValueRange.Between(setup.LongLines, setup.LongLines + 1023) : ValueRange.Between(0, 2047), series, cancellation);
         AddBound(offsets, nodes.IntensityBound, series, cancellation);
+        if (_noiseLevels.Values is { } levels)
+        {
+            AddValues(levels, new ValueSeries("Noise Level", "dB", Explain.NoiseLevelSeries, GraphConcept.None) { Zero = NoiseLevelZero }, offsets, nodes.NoiseLevel, null, series, cancellation);
+        }
+
+        if (_couplingGains.Values is { } gains)
+        {
+            AddValues(gains, new ValueSeries("Coupling Gain", "dB", Explain.CouplingGainSeries, GraphConcept.None) { Zero = CouplingGainZero, Divisor = 100 }, offsets, nodes.CouplingGain, null, series, cancellation);
+        }
         AddBandwidth(offsets, nodes.CodedBandwidth, time, series, cancellation);
         void Sbr(LazyValues? values, ValueSeries kind, Node? anchor)
         {
@@ -1555,7 +1655,7 @@ internal sealed class CodingRecorder(StreamSetup setup)
 
             if (source[i] >= 0)
             {
-                values[n] = kind.InBits ? Sbr.WholeBytes(source[i]) : source[i] / kind.Divisor;
+                values[n] = kind.InBits ? Sbr.WholeBytes(source[i]) : (source[i] - kind.Zero) / kind.Divisor;
                 if (own is not null)
                 {
                     own[n] = offsets.Span[i];
@@ -1604,7 +1704,7 @@ internal sealed class CodingRecorder(StreamSetup setup)
             if (figure >= 0)
             {
                 starts.Add(time.Starts.Span[interval]);
-                figures.Add(kind.InBits ? Sbr.WholeBytes(figure) : figure / kind.Divisor);
+                figures.Add(kind.InBits ? Sbr.WholeBytes(figure) : (figure - kind.Zero) / kind.Divisor);
             }
         }
 
@@ -1629,6 +1729,9 @@ internal sealed record ValueSeries(string Name, string Unit, string Description,
     public bool IsSummed { get; init; }
 
     public double Divisor { get; init; } = 1;
+
+    // The stored integer that stands for the value 0, where the values can be negative.
+    public int Zero { get; init; }
 
     public bool InBits { get; init; }
 

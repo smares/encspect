@@ -77,6 +77,9 @@ internal sealed class CodingTally
 
     public long NoiseBands { get; set; }
 
+    // Raw data blocks read whole that hold a coupling channel element.
+    public long CouplingBlocks { get; set; }
+
     // max_sfb of long and of eight short windows.
     public long[] MaxSfbLong { get; } = new long[64];
 

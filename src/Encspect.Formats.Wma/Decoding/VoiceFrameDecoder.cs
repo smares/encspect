@@ -14,8 +14,6 @@ internal sealed class VoiceFrameDecoder : IFrameDecoder
     // Work units per sample of a frame that is not silence for the denoise filter: the description's estimate was 141; the measured time of this decoder (DecoderWorkTests) asks for more.
     private const int DenoiseUnits = 500;
 
-    private static readonly float[] PredictionWeights = [0.8169f, -0.06545f, 0.1726f, 0.0185f, -0.0359f, 0.0458f];
-
     private readonly DecodeContext _context;
     private readonly VoiceParameters _p;
     private readonly VoiceLsp _lsp;
@@ -393,7 +391,7 @@ internal sealed class VoiceFrameDecoder : IFrameDecoder
         if (fixedKind == 0)
         {
             int index = c.Next();
-            _silenceGain = VoiceDecodingTables.GainSilence[index];
+            _silenceGain = VoiceTables.GainSilence[index];
             _isSilenceGainUnknown = false;
             _codesSignal = false;
             Silence(frameStart, 0);
@@ -435,7 +433,7 @@ internal sealed class VoiceFrameDecoder : IFrameDecoder
                 {
                     int startAt = c.Next();
                     int gain = c.Next();
-                    float g = VoiceDecodingTables.GainUniversal[gain];
+                    float g = VoiceTables.GainUniversal[gain];
                     for (int i = 0; i < blockSize; i++)
                     {
                         _excitation[_history + blockStart + i] = VoiceDecodingTables.StandardCodebook[startAt + i] * g;
@@ -616,13 +614,13 @@ internal sealed class VoiceFrameDecoder : IFrameDecoder
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private void Mix(int index, int blocks, int blockStart, int size)
     {
-        float sum = _errors[0] * PredictionWeights[0];
+        float sum = _errors[0] * VoiceTables.GainPredictionWeights[0];
         for (int m = 1; m < 6; m++)
         {
-            sum += _errors[m] * PredictionWeights[m];
+            sum += _errors[m] * VoiceTables.GainPredictionWeights[m];
         }
 
-        float gainFixed = (float)DetMath.Exp((float)((sum - 5.2409161640f) + VoiceDecodingTables.GainFixedLog[index]));
+        float gainFixed = (float)DetMath.Exp((float)((sum - 5.2409161640f) + VoiceTables.GainFixedLog[index]));
         float gainAdaptive = VoiceDecodingTables.GainAdaptive[index];
         int shift = 8 / blocks;
         for (int m = 5; m >= shift; m--)
@@ -630,7 +628,7 @@ internal sealed class VoiceFrameDecoder : IFrameDecoder
             _errors[m] = _errors[m - shift];
         }
 
-        float value = Math.Clamp(VoiceDecodingTables.GainFixedLog[index], -2.9957322736f, 1.6094379124f);
+        float value = Math.Clamp(VoiceTables.GainFixedLog[index], -2.9957322736f, 1.6094379124f);
         for (int m = 0; m < shift; m++)
         {
             _errors[m] = value;

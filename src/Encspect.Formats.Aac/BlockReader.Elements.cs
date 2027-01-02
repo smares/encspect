@@ -5,6 +5,12 @@ namespace Encspect.Formats.Aac;
 
 internal sealed partial class BlockReader
 {
+    // The same bound the decoder puts on the sum of a list's gain elements.
+    private const int CouplingExponentLimit = 60 * 128;
+
+    // A coupling gain of 2^(-exponent * 2^scale / 8), cc_scale being 2^(1/8), 2^(1/4), 2^(1/2) or 2 (4.6.8.3.3), clamped to 64 octaves as the decoder takes it.
+    private void NoteCouplingGain(int exponent, int scale) => _recorder?.CouplingGain(Math.Clamp(-exponent * (1 << scale), -512, 512));
+
     // Printable text in a payload is shown when it runs at least this long.
     private const int MinimumText = 4;
 
@@ -75,6 +81,7 @@ internal sealed partial class BlockReader
             Ics ics = _ics[0];
             ics.Slot = _store?.BeginCoupling(BlockRecord.KindCoupling, tag) ?? -1;
             _hasCoupling = true;
+            _recorder?.Coupling(independent, domain);
             if (_store is not null && ics.Slot >= 0)
             {
                 Span<int> header = _store.At(ics.Slot);
@@ -98,12 +105,14 @@ internal sealed partial class BlockReader
             {
                 for (int c = 1; c < lists; c++)
                 {
+                    int sum = 0;
                     bool common = independent || bits.ReadBit();
                     int slot = _store is not null && ics.Slot >= 0 ? _store.BeginCoupling(BlockRecord.KindCouplingGain, c) : -1;
                     Span<int> gain = slot >= 0 ? _store!.At(slot) : default;
                     if (common)
                     {
                         int value = Codebooks.Scalefactor.Decode(ref bits) - 60;
+                        NoteCouplingGain(value, scale);
                         if (slot >= 0)
                         {
                             gain[BlockRecord.Flags] = BlockRecord.GainCommon;
@@ -120,6 +129,10 @@ internal sealed partial class BlockReader
                             if (ics.Codebooks[(g * MaxBands) + sfb] != 0)
                             {
                                 int value = Codebooks.Scalefactor.Decode(ref bits) - 60;
+
+                                // The gain elements of a list add up; with a sign the lowest bit of the sum is the sign and the rest the exponent (4.6.8.3.3).
+                                sum = Math.Clamp(sum + value, -CouplingExponentLimit, CouplingExponentLimit);
+                                NoteCouplingGain(sign != 0 ? sum >> 1 : sum, scale);
                                 if (slot >= 0)
                                 {
                                     gain[BlockRecord.ScaleFactors + (g * MaxBands) + sfb] = value;

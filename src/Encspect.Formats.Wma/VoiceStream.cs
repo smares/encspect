@@ -26,6 +26,9 @@ internal sealed class VoiceStream
     private int _cached;
     private int _skip;
     private int _pitch = 40;
+
+    // The fixed codebook gain's prediction errors of the six positions before, as the decoder keeps them.
+    private readonly float[] _gainErrors = new float[6];
     private int _kind;
     private int _lastSequence = -1;
 
@@ -352,6 +355,8 @@ internal sealed class VoiceStream
             t.FixedCodebooks[descriptor[3]]++;
             t.AdaptiveCodebooks[descriptor[2]]++;
             t.BlockCounts[descriptor[1]]++;
+            t.LowestGain = Math.Min(t.LowestGain, sf[i].Gain);
+            t.HighestGain = Math.Max(t.HighestGain, sf[i].Gain);
             if (sf[i].Pitch > 0)
             {
                 t.ShortestPitch = Math.Min(t.ShortestPitch, sf[i].Pitch);
@@ -920,6 +925,7 @@ internal sealed class VoiceStream
         frame.Type = (byte)type;
         int pitch = _pitch;
         int framePitch = 0;
+        int gainHundredths = int.MinValue;
         if (adaptive == 1)
         {
             int field = (int)src.Read(_p.PitchBits);
@@ -939,6 +945,8 @@ internal sealed class VoiceStream
             int gain = (int)src.Read(8);
             frame.Parameter = (ushort)gain;
             w?.Add(gain);
+            gainHundredths = Hundredths(20 * DetMath.Log10(VoiceTables.GainSilence[gain]));
+            Array.Clear(_gainErrors);
         }
 
         if (fixedKind == 2)
@@ -968,10 +976,12 @@ internal sealed class VoiceStream
             int pulse = (int)src.Read(lag ? 5 : 4);
             int sign = (int)src.Read(1);
             int gain0 = (int)src.Read(7);
+            gainHundredths = Math.Max(gainHundredths, Hundredths(PredictedGain(gain0, blocks)));
             int set1 = (int)src.Read(12);
             int pulse1 = (int)src.Read(lag ? 3 : 4);
             int sign1 = (int)src.Read(1);
             int gain1 = (int)src.Read(7);
+            gainHundredths = Math.Max(gainHundredths, Hundredths(PredictedGain(gain1, blocks)));
             if (w is not null)
             {
                 foreach (int v in new[] { set, pulse, sign, gain0, set1, pulse1, sign1, gain1 })
@@ -1009,6 +1019,8 @@ internal sealed class VoiceStream
                     int gain = (int)src.Read(6);
                     w?.Add(start);
                     w?.Add(gain);
+                    gainHundredths = Math.Max(gainHundredths, Hundredths(20 * DetMath.Log10(VoiceTables.GainUniversal[gain])));
+                    Array.Clear(_gainErrors);
                 }
                 else if (fixedKind == 3)
                 {
@@ -1027,6 +1039,7 @@ internal sealed class VoiceStream
 
                     int gain = (int)src.Read(7);
                     w?.Add(gain);
+                    gainHundredths = Math.Max(gainHundredths, Hundredths(PredictedGain(gain, blocks)));
                 }
             }
 
@@ -1039,8 +1052,37 @@ internal sealed class VoiceStream
 
         _pitch = adaptive == 1 ? framePitch : adaptive == 2 ? pitch : 0;
         _kind = adaptive;
+        frame.Gain = (short)gainHundredths;
         frame.Bits = (ushort)Math.Min(src.Position - frameStart, ushort.MaxValue);
         return true;
+    }
+
+    private static int Hundredths(double decibels) => (int)Math.Floor((decibels * 100) + 0.5);
+
+    // The fixed codebook gain of a block of blocks per frame in dB, from its index and the prediction errors, which it then takes part in: the decoder's
+    // exp(prediction + F) in single precision, as 20 log10 of it without the exponential.
+    private double PredictedGain(int index, int blocks)
+    {
+        float sum = _gainErrors[0] * VoiceTables.GainPredictionWeights[0];
+        for (int m = 1; m < 6; m++)
+        {
+            sum += _gainErrors[m] * VoiceTables.GainPredictionWeights[m];
+        }
+
+        float log = (float)((sum - 5.2409161640f) + VoiceTables.GainFixedLog[index]);
+        int shift = 8 / blocks;
+        for (int m = 5; m >= shift; m--)
+        {
+            _gainErrors[m] = _gainErrors[m - shift];
+        }
+
+        float value = Math.Clamp(VoiceTables.GainFixedLog[index], -2.9957322736f, 1.6094379124f);
+        for (int m = 0; m < shift; m++)
+        {
+            _gainErrors[m] = value;
+        }
+
+        return log * 8.685889638065037;
     }
 
     private int BlockPitch(int value)

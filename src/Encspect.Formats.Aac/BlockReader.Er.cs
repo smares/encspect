@@ -391,6 +391,7 @@ internal sealed partial class BlockReader
         int position = 0;
         int noise = gain - 90 - 256;
         bool noiseSeen = false;
+        ics.NoiseEnergySum = 0;
         bool intensity = false;
         bool factorSeen = false;
         bool outOfRange = false;
@@ -409,6 +410,7 @@ internal sealed partial class BlockReader
                 {
                     noiseSeen = true;
                     noise += ics.DpcmNoise;
+                    AddNoiseEnergy(ics, noise);
                     if (!stored.IsEmpty)
                     {
                         stored[index] = noise;
@@ -430,6 +432,7 @@ internal sealed partial class BlockReader
                 else if (book == 13)
                 {
                     noise += difference;
+                    AddNoiseEnergy(ics, noise);
                     if (!stored.IsEmpty)
                     {
                         stored[index] = noise;

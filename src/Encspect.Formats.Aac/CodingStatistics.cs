@@ -34,6 +34,9 @@ internal static partial class CodingStatistics
         Node? shapesNode = null;
         Node? midSideBandsNode = null;
         Node? noiseNode = null;
+        Node? noiseLevelNode = null;
+        Node? couplingSwitchingNode = null;
+        Node? couplingGainNode = null;
         Node? tnsStreams = null;
         Node? predictionNode = null;
         Node? predictionBandsNode = null;
@@ -155,6 +158,12 @@ internal static partial class CodingStatistics
         {
             Node noise = noiseNode = statistics.Add(cover("Noise Substitution", Share(tally.NoiseStreams, streams, "channel stream"), Explain.StatNoise, Topics.Pns));
             noise.Add(cover("Noise Bands", Percent(tally.NoiseBands, tally.Bands), Explain.StatNoiseBands, null));
+            if (log.Recorder.LowestNoiseLevel is { } lowestNoise)
+            {
+                noiseLevelNode = noise.Add(cover("Noise Level", null, Explain.NoiseLevel, Topics.Pns));
+                noiseLevelNode.Add(cover("Lowest", NodeValue.Integer(lowestNoise, "dB"), Explain.NoiseLevelLowest, null));
+                noiseLevelNode.Add(cover("Highest", NodeValue.Integer(log.Recorder.HighestNoiseLevel!.Value, "dB"), Explain.NoiseLevelHighest, null));
+            }
             long tns = tally.Tns.Sum();
             Node tnsNode = tnsStreams = statistics.Add(cover("TNS", Share(tns, streams, "channel stream"), Explain.StatTns, Topics.Tns));
             for (int w = 0; w < 4; w++)
@@ -253,6 +262,18 @@ internal static partial class CodingStatistics
                     channel.Add(cover("Minimum", NodeValue.Integer(tally.MinimumGain[ch]), Explain.StatGainMinimum, null));
                     channel.Add(cover("Maximum", NodeValue.Integer(tally.MaximumGain[ch]), Explain.StatGainMaximum, null));
                 }
+            }
+        }
+
+        if (tally.CouplingBlocks > 0)
+        {
+            Node coupling = statistics.Add(cover("Coupling Channel Elements", Share(tally.CouplingBlocks, tally.Blocks, "raw data block"), Explain.StatCoupling, Topics.Coupling));
+            couplingSwitchingNode = AddCategories(cover, coupling, "Coupling Switching", log.Recorder.CouplingElements, CodingCategories.CouplingSwitching, Explain.StatCouplingSwitching, Topics.Coupling, "element");
+            if (log.Recorder.LowestCouplingGain is { } lowestGain)
+            {
+                couplingGainNode = coupling.Add(cover("Coupling Gain", null, Explain.StatCouplingGain, Topics.Coupling));
+                couplingGainNode.Add(cover("Lowest", NodeValue.Decimal(lowestGain / 100.0, 2, "dB"), Explain.CouplingGainLowest, null));
+                couplingGainNode.Add(cover("Highest", NodeValue.Decimal(log.Recorder.HighestCouplingGain!.Value / 100.0, 2, "dB"), Explain.CouplingGainHighest, null));
             }
         }
 
@@ -370,6 +391,9 @@ internal static partial class CodingStatistics
             Shapes = shapesNode,
             MidSideBands = midSideBandsNode,
             Noise = noiseNode,
+            NoiseLevel = noiseLevelNode,
+            CouplingSwitching = couplingSwitchingNode,
+            CouplingGain = couplingGainNode,
             Tns = tnsStreams,
             Prediction = predictionNode,
             PredictionBands = predictionBandsNode,
