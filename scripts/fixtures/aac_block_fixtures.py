@@ -2718,6 +2718,8 @@ def fixtures():
     out += [("mp4",) + f for f in mp4_fixtures()]
     import aac_er_fixtures
     out += aac_er_fixtures.fixtures()
+    import aac_auth_fixtures
+    out += aac_auth_fixtures.fixtures()
     import aac_eld_fixtures
     out += aac_eld_fixtures.fixtures()
     import aac_960_fixtures

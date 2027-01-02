@@ -1,6 +1,6 @@
 ---
 id: usac
-title: USAC (Extended HE-AAC)
+title: USAC (Extended HE-AAC), media-authenticity
 related: mpeg-d-drc, sbr, aac-object-types, audio-specific-config, parametric-stereo, usac-arithmetic-coding, usac-lpd-core, usac-mpeg-surround, usac-audio-pre-roll
 references: ISO/IEC 23003-3 5.2, 6.1; exhale 1.2.2 source (bitStreamWriter.cpp); Fraunhofer's demonstration files, libxaac's output and eight conformance streams
 ---

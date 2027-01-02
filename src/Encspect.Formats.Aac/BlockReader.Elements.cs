@@ -516,7 +516,7 @@ internal sealed partial class BlockReader
         Field(n, "Extension Type", start, start + 4, $"{type} ({AacTables.ExtensionTypeName(type)})", Explain.FillExtensionType);
         int end = start + (count * 8);
         int used = count;
-        string? topic = type == 9 && _setup.IsEld ? Topics.Mps212 : type is 13 or 14 ? Topics.Sbr : type == 11 ? Topics.DynamicRange : type == 4 ? Topics.MpegDrc : null;
+        string? topic = type == 9 && _setup.IsEld ? Topics.Mps212 : type is 13 or 14 ? Topics.Sbr : type == 11 ? Topics.DynamicRange : type == 4 ? Topics.MpegDrc : type == 5 ? Topics.MediaAuthenticity : null;
         int limit = bits.Narrow(end);
         try
         {
@@ -535,6 +535,12 @@ internal sealed partial class BlockReader
                     FillData(ref bits, n, count, start);
                     break;
                 // With no LDSpatialSpecificConfig, a payload too short to hold any frame data after ancType and its flags is not taken for MPEG Surround.
+                case 5:
+                    used = AuthData(ref bits, n, start);
+                    break;
+                case 8:
+                    AddedTypes(ref bits, n, count, start);
+                    break;
                 case 9 when _setup.IsEld && (_setup.LdMps is not null || end - bits.Original >= 12):
                     LdMpsPayload(ref bits, n, end);
                     break;
@@ -556,6 +562,11 @@ internal sealed partial class BlockReader
             Soft(type is 13 or 14 ? "aac.sbr-past-fill" : "aac.fill-payload-overrun",
                 type is 13 or 14 ? "SBR data that runs past its fill element" : $"an extension payload that needs more than the {Counts.Of(count, "byte", "bytes")} its fill element has left",
                 start, start + 4, "Extension Type");
+            if (type == 5)
+            {
+                used = count;
+            }
+
             bits.Restore(limit);
             bits.MoveTo(end);
         }
@@ -577,6 +588,14 @@ internal sealed partial class BlockReader
         }
 
         return used;
+    }
+
+    // EXT_ADD_TYPES (ISO/IEC 14496-3:2019/Amd 1:2026 Table 4.59): extension_type_add, which 15 is added to, and the payload's other bytes, whose types none is defined for yet.
+    private void AddedTypes(ref AacBits bits, Node? n, int count, int start)
+    {
+        int add = (int)bits.Read(4);
+        Field(n, "Extension Type Add", start + 4, start + 8, n is null ? null : NodeValue.Text($"{add} (extension_type {15 + add})"), Explain.ExtensionTypeAdd);
+        Payload(ref bits, n, (count - 1) * 8, "Other Bits", Explain.OtherBits, inBytes: false);
     }
 
     private int _wrappedBytes;

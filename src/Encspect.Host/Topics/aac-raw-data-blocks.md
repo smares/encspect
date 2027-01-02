@@ -1,6 +1,6 @@
 ---
 id: aac-raw-data-blocks
-title: AAC raw data blocks and syntax elements
+title: AAC raw data blocks and syntax elements, media-authenticity
 related: audio-specific-config, adts, sbr, mid-side-stereo, intensity-stereo, encoder-detection, aac-windows-and-blocks, aac-section-data-and-codebooks, tns, pns, aac-pulse-data, aac-dynamic-range-control
 references: ISO/IEC 14496-3 4.4.2.1, 4.5.2.1; ISO/IEC 13818-7
 ---

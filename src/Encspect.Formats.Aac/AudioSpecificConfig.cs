@@ -72,6 +72,7 @@ internal static class AudioSpecificConfig
     private static void Read(BitFields f, Node node, State state, Action<Severity, string, string, Node> report)
     {
         int type = ObjectType(f, node, "Audio Object Type", Explain.ObjectType);
+        long rateIndex = f.Remaining >= 4 ? f.Look(4) : 0;
         int rate = SampleRate(f, node, "Sample Rate", Explain.SampleRate, report);
         int configuration = (int)f.Read(node, "Channel Configuration", 4, Explain.ChannelConfiguration, v => $"{v} ({AacTables.ChannelLayout((int)v)})", Topics.ChannelLayouts);
         state.SampleRate = rate;
@@ -104,6 +105,10 @@ internal static class AudioSpecificConfig
                 break;
             case 39:
                 EldSpecificConfig(f, node, state, configuration, report);
+                break;
+            case 47:
+                state.FrameLength = IifSpecificConfig.Read(f, node, (int)rateIndex, report);
+                report(Severity.Info, "aac.object-type-not-analyzed", "The audio data of AAC IIF (iif_access_unit) is not read; its configuration is.", node);
                 break;
             case 42:
                 UsacConfig(f, node, state, report);
