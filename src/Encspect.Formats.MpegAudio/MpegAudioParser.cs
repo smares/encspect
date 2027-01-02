@@ -2590,6 +2590,9 @@ public sealed partial class MpegAudioParser : IFormatParser, ICodecParser
         // The lossless frames of mp3HD that belong to a stream.
         public Mp3HdStream? Mp3Hd { get; set; }
 
+        // The header frames whose byte count is one short as Velvet MP3 writes it, which CheckMusicCrcs has confirmed.
+        public HashSet<int> ShortByteCounts { get; } = [];
+
         // The frames each VBR header describes, by the header frame's index.
         public Dictionary<int, Coverage> Coverages { get; } = [];
 

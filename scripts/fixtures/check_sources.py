@@ -98,6 +98,7 @@ import vorbis_tool
 import tak_tool
 import wavpack_legacy_tool
 import wma1_microsoft_samples
+import velvet_tool
 import wavpack_tool
 import xing_tool
 import xiph_tool
@@ -108,7 +109,7 @@ ARCHIVE_PAUSE = 5
 
 def commits():
     """(name, repository, commit) of what is fetched by commit and checked by asking the repository for it."""
-    for tool in (alac_tool, libxaac_tool, faad_trace_tool, ebur128_tool, lossywav_tool, oxideav_mp3_tool, flame_tool, r8brain_tool):
+    for tool in (alac_tool, libxaac_tool, faad_trace_tool, ebur128_tool, lossywav_tool, oxideav_mp3_tool, flame_tool, r8brain_tool, velvet_tool):
         yield tool.NAME, tool.REPOSITORY, tool.COMMIT
     for part, (repository, commit, *_) in third_decoders_oxideav.CRATES.items():
         yield f"oxideav-{part}", repository, commit
@@ -126,7 +127,7 @@ def commits():
 def git_copies():
     """The private repository's git bundles (downloads.Pin) of everything commits() and the tags name."""
     for tool in (alac_tool, libxaac_tool, faad_trace_tool, ebur128_tool, faac_tool, xiph_tool, aotuv_tool, lamex_tool, lossywav_tool, oxideav_mp3_tool, crosscheck_ac3_oxideav, flame_tool,
-                 third_decoders_oxideav, fdk_tool, r8brain_tool, helix_tool, exhale_tool):
+                 third_decoders_oxideav, fdk_tool, r8brain_tool, helix_tool, exhale_tool, velvet_tool):
         yield from tool.pins()
 
 

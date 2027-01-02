@@ -334,7 +334,7 @@ public sealed partial class MpegAudioParser
         }
 
         long bytes = frame.Length + covered.Bytes;
-        if (header.ByteCount is { } claimedBytes && claimedBytes != bytes && claimedBytes != bytes - frame.Length)
+        if (header.ByteCount is { } claimedBytes && claimedBytes != bytes && claimedBytes != bytes - frame.Length && !state.ShortByteCounts.Contains(index))
         {
             findings.Add(Severity.Warning, "mpeg-audio.vbr-byte-count-mismatch", node, count =>
                 $"The {header.Type} header of {Frames(count)} claims a byte count the stream after it does not have, the first at {state.Findings.At(position)}: {Number(claimedBytes)} claimed, {Number(bytes)} counted.");

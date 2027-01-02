@@ -541,8 +541,21 @@ def releases_agree(tag, drained):
     return tag["kind"] == drained["kind"] and (tag["patch"] is None or drained["patch"] is None or tag["patch"] == drained["patch"])
 
 
+VELVET_TAG = "LAME/VMP3"
+
+
+def is_velvet_short_count(tag, region, header_length):
+    """Whether tag, in the header frame that starts region (the stream's bytes), is Velvet MP3's Info header of a CBR file: its byte count and music
+    length are one less than the bytes the stream holds, and its music CRC covers them all (velvet-mp3 src/info.rs)."""
+    lame = tag.get("lame")
+    return (tag["type"] == "Info" and lame is not None and lame["encoder"] == VELVET_TAG and lame["tag_crc"] == lame["tag_crc_computed"]
+            and tag.get("bytes") == lame["music_length"] == len(region) - 1 and lame["music_crc"] == crc16(region[header_length:]))
+
+
 def lame_name(text):
     """The encoder name for LAME's version text: "LAME 3.98 (beta)", "LAME 3.99.x", or as written."""
+    if text.rstrip("\0 ") == VELVET_TAG:
+        return "Velvet MP3"
     release = lame_release(text)
     if release:
         return release_name(release)

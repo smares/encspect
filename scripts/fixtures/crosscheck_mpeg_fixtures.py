@@ -1580,7 +1580,9 @@ def check(path, manifest, tools):
             if mad_count != manifest["mpg123_frames"] - (1 if skipped else 0) or skipped != any("bad audio data length" in line for line in output):
                 problems.append(f"libmad decodes {mad_count} frames of the free-format stream, expected {manifest['mpg123_frames'] - (1 if skipped else 0)}")
         else:
-            if ffprobe_packets(path) != [tuple(f) for f in manifest["ffprobe_packets"]]:
+            # ffprobe lists an Info frame without counts as a packet; the manifest holds the audio frames.
+            listed = ffprobe_packets(path)[1 if manifest.get("ffprobe_lists_header_frame") else 0 :]
+            if listed != [tuple(f) for f in manifest["ffprobe_packets"]]:
                 problems.append("ffprobe's packets differ from the ones recorded in the manifest")
             stream = ffprobe_stream(path)
             if int(stream["sample_rate"]) != settings["sample_rate"]:

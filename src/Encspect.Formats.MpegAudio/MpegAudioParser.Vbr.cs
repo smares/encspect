@@ -8,6 +8,9 @@ public sealed partial class MpegAudioParser
 {
     private const int MusicCrcChunk = 1 << 16;
 
+    // The nine bytes Velvet MP3 writes as its encoder string (NAME in src/info.rs of github.com/marcoarment/velvet-mp3); the file holds no version.
+    private const string VelvetTag = "LAME/VMP3";
+
     private static readonly byte[] LameSignature = "LAME"u8.ToArray();
 
     // "LAME3.87 (beta 1, Sep 29 2000)", the longest version string seen, is 30 bytes; 3.100 and later write nine.
@@ -241,6 +244,15 @@ public sealed partial class MpegAudioParser
             }
 
             int crc = running[end] ^ VbrHeader.LameCrcShift(running[frame.End], state.Blocks.Between(frame.End, end));
+            if (CrcOfVelvetAudio(state, index, vbr, crc) is { } whole)
+            {
+                state.Build.MusicCrcs[position] = whole;
+                state.ShortByteCounts.Add(index);
+                state.Findings.Add(Severity.Info, "mpeg-audio.velvet-byte-count", node, count =>
+                    $"The Info header of {Frames(count)} and the music length of its LAME tag state one byte less than the audio holds, as Velvet MP3 writes a constant bitrate file on purpose (so that CoreAudio does not play part of the padding); the music CRC holds over every byte. The first at {state.Findings.At(position)}.");
+                continue;
+            }
+
             state.Build.MusicCrcs[position] = crc;
             if (crc == vbr.StoredMusicCrc)
             {
@@ -262,6 +274,28 @@ public sealed partial class MpegAudioParser
                     : $"The audio after the LAME tag of {Frames(count)} no longer matches the tag's music CRC: it changed after encoding, as MP3Gain and other editors change it. The first at {state.Findings.At(position)}.");
             }
         }
+    }
+
+    // Velvet MP3 states one byte less than a CBR file holds, in the Info byte count and the music length, while its music CRC covers every byte (src/info.rs).
+    // Where all of that holds, the CRC over the whole audio; crc is the one up to the music length. Anything else is reported as for any other file.
+    private static int? CrcOfVelvetAudio(StreamState state, int index, VbrHeader vbr, int crc)
+    {
+        if (vbr is not { Type: "Info", LameEncoder: VelvetTag, IsTagCrcValid: true, HasVbrx: false } || vbr.ByteCount != vbr.MusicLength)
+        {
+            return null;
+        }
+
+        Entry frame = state.Build.Frames[index];
+        Coverage covered = Covered(state, index);
+        long whole = vbr.MusicLength + 1L;
+        long end = state.Blocks.Advance(frame.Offset, whole);
+        if (covered.HasTruncated || frame.Length + covered.Bytes != whole || end > state.Blocks.End)
+        {
+            return null;
+        }
+
+        int all = VbrHeader.LameCrc(state.Blocks.Read(end - 1, 1), crc);
+        return all == vbr.StoredMusicCrc ? all : null;
     }
 
     // The running CRC from the first range's start at every start and end of a music CRC range,
@@ -760,6 +794,11 @@ public sealed partial class MpegAudioParser
     private static string? LameName(string text)
     {
         text = text.TrimEnd(' ', '\0');
+        if (text == VelvetTag)
+        {
+            return "Velvet MP3";
+        }
+
         if (text.Length > 5 && text.StartsWith("LAMEX", StringComparison.Ordinal) && char.IsAsciiDigit(text[5]))
         {
             // LAME-X (Poikosoft) writes its own version after "LAMEX" in the LAME tag's nine bytes.

@@ -4,7 +4,7 @@ libmp3lame, libshine and its own MP2 encoder, the Helix MP3 Encoder 5.2.4, its A
 Fraunhofer's MP3 Surround encoder 1.5 (fhg_tool.py), which also writes plain MP3, VBRI headers and
 Original File Length (OFL) blocks, Xing's tompg 3.0 under Wine (xing_tool.py), the first external
 source of Layer I here, CrO2 0.5.0 built from source (cro2_tool.py, the second), Uzura1 under Wine (uzura_tool.py),
-CDex's mp2enc 0.10 under Wine (mp2enc_tool.py), FLAME and LAME 4.1 built from source (flame_tool.py, old_lame_tool.py), BladeEnc 0.80 to 0.94.2 (blade_tool.py), LAME 3.90.1 to 3.94 beta 1, 3.98 beta 8, 3.99 alpha 12,
+CDex's mp2enc 0.10 under Wine (mp2enc_tool.py), FLAME and LAME 4.1 built from source (flame_tool.py, old_lame_tool.py), Velvet MP3 built from source (velvet_tool.py), BladeEnc 0.80 to 0.94.2 (blade_tool.py), LAME 3.90.1 to 3.94 beta 1, 3.98 beta 8, 3.99 alpha 12,
 3.99.5, 3.101 and 4.0 built from source (old_lame_tool.py), the Windows builds of LAME 3.91 and HydrogenAudio's 3.90.3 under Wine
 (lame_win_tool.py) and Gogo-no-coda 3.12 under Wine (gogo_tool.py). Besides a tone, some encode two seconds of tones, noise, clicks
 and a chord, which give each encoder's habits room to show, or silence.
@@ -91,6 +91,7 @@ import fhg_tool
 import gogo_tool
 import hz8_mp3_tool
 import uzura_tool
+import velvet_tool
 import flame_tool
 import mp2enc_tool
 import mpeg_audio_layers
@@ -209,6 +210,7 @@ UZURA_PROGRAM = "Uzura3 0.4b under Wine: uzura3.exe (SHA-256 e8a58ea11df48f81478
 UZURA1_PROGRAM = "Uzura1 under Wine: uzura1.exe (SHA-256 b70d8b71389c0c4032fccb5e321a36f48dfb904d13544c4fa644702eddb8325f) from uzura1.zip of rarewares.org (SHA-256 fca04fe2043b51febecba2c625bc42e89454029f31f1e48c6f9f2c74a0c8dfcf)"
 MP2ENC_PROGRAM = "CDex mp2enc 0.10 under Wine: mp2enc.exe (SHA-256 fb7a52d35344a9d9f8b3a5c973f16fd4f85569222338b03048ab8093d0580783) from mp2enc.zip of rarewares.org (SHA-256 b2314df0527dd722ee17cf71ba8c3ea49a0e320cca296632df9aa8ead343f6bf)"
 FLAME_PROGRAM = f"FLAME, commit {flame_tool.COMMIT} of github.com/marcoarment/flame, built with its configure script"
+VELVET_PROGRAM = f"Velvet MP3 {velvet_tool.VERSION}, commit {velvet_tool.COMMIT} of github.com/marcoarment/velvet-mp3, built with cargo build --release --locked"
 LAME41_PROGRAM = f"LAME 4.1 from lame-4.1.tar.gz (SHA-256 {old_lame_tool.RELEASES['4.1']})"
 
 FIXTURES = [
@@ -765,6 +767,21 @@ FIXTURES = [
      dict(version="1", layer=2, sample_rate=44100, channel_mode="Stereo", bitrate=96, info_frame=False, channel_mode_changes=True, program=MP2ENC_PROGRAM, signal="short-music")),
     ("layer2/external-mp2enc-vbr-crc", ".mp2", 44100, 2, ["mp2enc", "-v", "3", "-e", "-c"],
      dict(version="1", layer=2, sample_rate=44100, channel_mode="Stereo", bitrate=None, info_frame=False, protected=True, program=MP2ENC_PROGRAM, signal="clicks")),
+    # Velvet MP3 (velvet_tool.py): CBR, ABR, VBR, the lower sampling frequencies and a piped encode, which states no frame or byte count. The mono file's Info frame takes a higher bitrate index than its audio.
+    ("external-velvet-cbr128", ".mp3", 44100, 2, ["velvetmp3", "-q", "-b", "128"],
+     dict(version="1", layer=3, sample_rate=44100, channel_mode="Joint stereo", bitrate=128, info_frame=True, program=VELVET_PROGRAM, signal="short-music")),
+    ("external-velvet-mono-mpeg2-cbr16", ".mp3", 22050, 1, ["velvetmp3", "-q", "-b", "16", "-r", "22050"],
+     dict(version="2", layer=3, sample_rate=22050, channel_mode="Mono", bitrate=16, info_frame=True, program=VELVET_PROGRAM, signal="short-music")),
+    ("external-velvet-abr160", ".mp3", 44100, 2, ["velvetmp3", "-q", "-a", "160"],
+     dict(version="1", layer=3, sample_rate=44100, channel_mode="Joint stereo", bitrate=None, info_frame=True, program=VELVET_PROGRAM, signal="short-music")),
+    ("external-velvet-vbr2", ".mp3", 44100, 2, ["velvetmp3", "-q", "-V", "2"],
+     dict(version="1", layer=3, sample_rate=44100, channel_mode="Joint stereo", bitrate=None, info_frame=True, program=VELVET_PROGRAM, signal="short-music")),
+    ("external-velvet-mpeg2-cbr64", ".mp3", 24000, 2, ["velvetmp3", "-q", "-b", "64", "-r", "24000"],
+     dict(version="2", layer=3, sample_rate=24000, channel_mode="Joint stereo", bitrate=64, info_frame=True, program=VELVET_PROGRAM, signal="short-music")),
+    ("external-velvet-mpeg25-vbr5", ".mp3", 11025, 2, ["velvetmp3", "-q", "-V", "5", "-r", "11025"],
+     dict(version="2.5", layer=3, sample_rate=11025, channel_mode="Joint stereo", bitrate=None, info_frame=True, program=VELVET_PROGRAM, signal="short-music")),
+    ("external-velvet-piped-cbr128", ".mp3", 44100, 2, ["velvetmp3", "-q", "-b", "128", "{in}", "-"],
+     dict(version="1", layer=3, sample_rate=44100, channel_mode="Joint stereo", bitrate=128, info_frame=True, program=VELVET_PROGRAM, signal="short-music")),
     # FLAME (built on LAME 4.1 beta 1) and LAME 4.1, at the same settings. At 64 kbit/s LAME resamples to 24 kHz, which FLAME does not; at 128 kbit/s the click signal switches to short blocks.
     ("external-flame-cbr64", ".mp3", 44100, 2, ["flame", "--silent", "--cbr", "-b", "64"],
      dict(version="1", layer=3, sample_rate=44100, channel_mode="Joint stereo", bitrate=64, info_frame=True, program=FLAME_PROGRAM, signal="short-music")),
@@ -1178,6 +1195,10 @@ def detected_encoder(command, tag, settings, rows, path):
     if command[0] in ("uzura1", "mp2enc"):
         # No trait of their frames holds against every other Layer I and Layer II fixture.
         return None
+    if command[0] == "velvetmp3":
+        # Its LAME tag holds "LAME/VMP3", which names the encoder and gives no version.
+        lame = tag["lame"]
+        return {"name": vbr_tags.lame_name(lame["encoder"]), "confidence": "High" if lame["tag_crc"] == lame["tag_crc_computed"] else "Medium"}
     if command[0] == "flame" or command[0].startswith("lame-"):
         lame = tag.get("lame") if tag else None
         string = guessenc_tag_lines(path).get("Encoder string")
@@ -1322,10 +1343,16 @@ def describe_tag(path, command, manifest):
     start, length = first_frame(data)
     end = len(data) - (128 if data[-128:-125] == b"TAG" else 0)
     tag = vbr_tags.read(data[start : start + length], data[start + length : end])
+    velvet = tag is not None and vbr_tags.is_velvet_short_count(tag, data[start : end], length)
+    if velvet:
+        # The stored CRC covers every byte, one more than the music length states, and the analyzer shows that one as computed.
+        tag["lame"]["music_crc_computed"] = tag["lame"]["music_crc"]
     if tag is not None:
         tag["frame_offset"] = start
         manifest["vbr_header_fields"] = vbr_tags.report_fields(tag)
         manifest["vbr_findings"] = [{"code": code, "contains": contains} for code, contains in vbr_tags.findings(tag, start, audio_header=data[start + length : start + length + 4])]
+        if velvet:
+            manifest["vbr_findings"].append({"code": "mpeg-audio.velvet-byte-count", "contains": f"0x{start:X}"})
         # ffprobe lists the frames after the header; LAME 3.94 beta 1 counts the header too.
         packets = manifest.get("ffprobe_packets")
         if packets and tag["type"] != "VBRI":
@@ -1333,7 +1360,7 @@ def describe_tag(path, command, manifest):
             counted = length + sum(size for _, size in packets)
             if tag.get("frames") is not None and tag["frames"] not in (len(packets), len(packets) + 1):
                 manifest["vbr_findings"].append({"code": "mpeg-audio.vbr-frame-count-mismatch", "contains": f"0x{start:X}"})
-            if tag.get("bytes") is not None and tag["bytes"] not in (counted, counted - length):
+            if tag.get("bytes") is not None and tag["bytes"] not in (counted, counted - length) and not velvet:
                 manifest["vbr_findings"].append({"code": "mpeg-audio.vbr-byte-count-mismatch", "contains": f"0x{start:X}"})
         if tag.get("lame") and packets and tag.get("frames") == len(packets) + 1:
             samples = 1152 if manifest["encoder"]["version"] == "1" else 576
@@ -1397,6 +1424,9 @@ def encode(command, source, path, temp):
     if command[0] == "flame":
         subprocess.run([str(FLAME_ENCODER[0]), *command[1:], str(source), str(path)], check=True)
         return
+    if command[0] == "velvetmp3":
+        velvet_tool.encode(VELVET_ENCODER[0], command[1:], source, path)
+        return
     if command[0] == "m3ec":
         m3e_tool.encode(M3E_ENCODER[0], command[1:], source, path)
         return
@@ -1439,8 +1469,10 @@ def write_manifest(name, path, rate, channels, command, settings, dumper):
         signal = f"0.5 s of a 5.1 tone of {'/'.join(map(str, SURROUND_FREQUENCIES))} Hz"
     elif channels > 2:
         signal = f"0.5 s of tones of {'/'.join(map(str, SURROUND_FREQUENCIES[:channels]))} Hz, one in each channel"
+    # Velvet MP3's files name no version, so the description gives the build.
+    build = f" Encoded by {VELVET_PROGRAM}." if command[0] == "velvetmp3" else ""
     manifest = {
-        "description": f"{' '.join(command)} on {signal}, {rate} Hz, {channels} channels.",
+        "description": f"{' '.join(command)} on {signal}, {rate} Hz, {channels} channels.{build}",
         "crosscheck": True,
         "encoder": {"command": command, **{k: v for k, v in settings.items() if k not in ("golden_hides", "omit_side_info")}},
     }
@@ -1450,6 +1482,10 @@ def write_manifest(name, path, rate, channels, command, settings, dumper):
         manifest["mpg123_frames"] = mpg123_frame_count(path, 1152, channels)
     else:
         manifest["ffprobe_packets"] = ffprobe_packets(path)
+        if settings["info_frame"] and manifest["ffprobe_packets"][0][0] == first_frame(path.read_bytes())[0]:
+            # ffprobe lists an Info frame that states no counts (a piped encode's) as a packet; it is not audio.
+            del manifest["ffprobe_packets"][0]
+            manifest["ffprobe_lists_header_frame"] = True
         # Findings beyond the VBR header's that the analyzer must report.
         manifest["findings"] = ["mpeg-audio.frame-truncated"] if truncated_last(path, manifest["ffprobe_packets"]) else []
         if settings.get("channel_mode_changes"):
@@ -1512,6 +1548,7 @@ UZURA_ENCODER = []
 UZURA1_ENCODER = []
 MP2ENC_ENCODER = []
 FLAME_ENCODER = []
+VELVET_ENCODER = []
 OXIDEAV_ENCODER = []
 M3E_ENCODER = []
 FHG_ACM_DIRECTORY = []
@@ -1574,6 +1611,8 @@ def main(names):
         MP2ENC_ENCODER.append(mp2enc_tool.fetch())
     if "flame" in heads:
         FLAME_ENCODER.append(flame_tool.build())
+    if "velvetmp3" in heads:
+        VELVET_ENCODER.append(velvet_tool.build())
     if "m3ec" in heads:
         M3E_ENCODER.append(m3e_tool.fetch())
     if acm := sorted(h[len("acmenc-"):] for h in heads if h.startswith("acmenc-")):
