@@ -38,12 +38,12 @@ public sealed class MemoryTests(ITestOutputHelper output) : MemoryTestBase(outpu
         Assert.True(kept < Frames * 250L, $"The report keeps {kept / Frames} bytes per frame.");
         Assert.True(peak < Frames * 350L, $"The live heap grew by {peak / Frames} bytes per frame.");
 
-        // The coding series of the stream (docs/design/coding-graphs.md, "Memory budget"): a Layer III stereo frame adds at most 27 bytes (scalefactor scaling 4 of them),
-        // channel modes 1, stereo coding 1, joint stereo modes 1, block usage 4 and channel bit share 16 (a value and its own x); block
+        // The coding series of the stream (docs/design/coding-graphs.md, "Memory budget"): a Layer III stereo frame adds at most 28 bytes (scalefactor scaling 4 of them),
+        // channel modes 1, emphasis 1, stereo coding 1, joint stereo modes 1, block usage 4 and channel bit share 16 (a value and its own x); block
         // sizes is a grouping and costs its map. This frame is stereo, not joint stereo, and has a share, so its x values are the bitrate series'. The coded bandwidth
         // of the entropy pass adds 8 bytes (its values; its x values are the bitrate series' too), and the highest global_gain 8 more in the same way, so the numeric series keep 24.
         StreamInfo stream = Assert.Single(report.Streams);
-        CheckCodingBytes(stream, categoryBytesPerFrame: 10, numericBytesPerFrame: 24);
+        CheckCodingBytes(stream, categoryBytesPerFrame: 11, numericBytesPerFrame: 24);
         Output.WriteLine($"{stream.CategorySeries.Sum(c => c.StorageBytes) / Frames} bytes of category series per frame");
         GC.KeepAlive(report);
     }
@@ -100,8 +100,8 @@ public sealed class MemoryTests(ITestOutputHelper output) : MemoryTestBase(outpu
         GC.KeepAlive(report);
     }
 
-    // The same for MPEG-1 Layer II stereo frames of 417 bytes, whose series are channel modes 1, stereo coding 1, intensity stereo bounds
-    // 1, coded bandwidth 8 and channel bit share 16: 27 bytes per frame at most.
+    // The same for MPEG-1 Layer II stereo frames of 417 bytes, whose series are channel modes 1, emphasis 1, stereo coding 1, intensity stereo
+    // bounds 1, coded bandwidth 8 and channel bit share 16: 28 bytes per frame at most.
     [Fact]
     public void ManyLayer2FramesStayCompact()
     {
@@ -114,7 +114,7 @@ public sealed class MemoryTests(ITestOutputHelper output) : MemoryTestBase(outpu
         Assert.True(kept < Frames * 250L, $"The report keeps {kept / Frames} bytes per frame.");
         Assert.True(peak < Frames * 350L, $"The live heap grew by {peak / Frames} bytes per frame.");
         StreamInfo stream = Assert.Single(report.Streams);
-        CheckCodingBytes(stream, categoryBytesPerFrame: 2, numericBytesPerFrame: 16);
+        CheckCodingBytes(stream, categoryBytesPerFrame: 3, numericBytesPerFrame: 16);
         Output.WriteLine($"{stream.CategorySeries.Sum(c => c.StorageBytes) / Frames} bytes of category series per frame");
         GC.KeepAlive(report);
     }

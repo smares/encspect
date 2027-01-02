@@ -31,6 +31,9 @@ internal static class XllLentLayout
     public const int CoreRead = 1;
     public const int ContainerFailed = 2;
 
+    // The core planes hold the core's own channels, and not XCh's behind them, which the session has.
+    public const int ExtensionLost = 4;
+
     // In a plane of the first set: the channels of the second set whose downmix the first set's channel holds (0 for none), then from DownmixCodes on the row of 9-bit
     // codes of this channel: its scale, and one coefficient for each of those channels (C.9).
     public const int DownmixChannels = 13;

@@ -1,0 +1,64 @@
+{
+ "description": "7.1 at 48 kHz and 24 bits in three channel sets with embedded downmixes, beside a 768 kbps core: xll_71_24_48_768_1.dtshd of the dcadec project's test samples, released in public domain (github.com/foo86/dcadec-samples, commit 8665d5718888f2b9192516f86014cc3642ed653a).",
+ "length": 33520,
+ "format": "DTS-HD",
+ "frames": [
+  [
+   140,
+   1164
+  ],
+  [
+   1304,
+   1164
+  ],
+  [
+   2468,
+   7928
+  ],
+  [
+   10396,
+   7236
+  ],
+  [
+   17632,
+   7156
+  ],
+  [
+   24788,
+   7448
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS-HD Master Audio",
+   "sample_rate": 48000,
+   "channels": 8,
+   "channel_mode": "3/2",
+   "channel_layout": [
+    "front center",
+    "front left",
+    "front right",
+    "LFE",
+    "back left",
+    "back right",
+    "side left",
+    "side right"
+   ],
+   "samples": 3072,
+   "is_vbr": true
+  }
+ ],
+ "fields": {},
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": true,
+  "libdca": false,
+  "ffprobe_bitrate": false,
+  "skip": {
+   "ffprobe_bitrate": "ffmpeg's lossless decoder sets the bit rate to 0 so ffprobe lists none",
+   "libdca": "libdca reads raw DTS only."
+  }
+ }
+}

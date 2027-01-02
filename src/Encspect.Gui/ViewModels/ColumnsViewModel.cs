@@ -65,6 +65,7 @@ public sealed class ColumnsViewModel : ObservableObject
         SummaryGroup.Findings => "Findings",
         SummaryGroup.Stated => "Stated",
         SummaryGroup.TagContents => "Tag Contents",
+        SummaryGroup.DecodedAudio => "Decoded Audio",
         _ => throw new ArgumentOutOfRangeException(nameof(group)),
     };
 

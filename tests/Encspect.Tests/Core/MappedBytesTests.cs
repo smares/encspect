@@ -293,6 +293,16 @@ public class MappedBytesTests
     }
 
     [Fact]
+    public void ASliceWhollyInTheZeroFillLiesAtTheSourcesEnd()
+    {
+        MappedBytes bytes = new MappedBytes(new byte[] { 0xAB, 0xCD }, 10).SliceBits(10, 6);
+
+        MappedBytes fill = bytes.SliceBits(6, 2);
+
+        Assert.Equal((0, 12L, 12L), (fill.Length, fill.FileStart, fill.FileEnd));
+    }
+
+    [Fact]
     public void ASliceOfASliceMayTakeItsZeroFillAlong()
     {
         MappedBytes first = new MappedBytes(new byte[] { 0xFF, 0xFF, 0xFF }, 10).SliceBits(1, 9);

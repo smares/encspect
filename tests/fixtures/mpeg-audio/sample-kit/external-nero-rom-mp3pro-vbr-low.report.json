@@ -75224,6 +75224,27 @@
                   ]
                 },
                 {
+                  "name": "Emphasis",
+                  "value": 2,
+                  "unit": "values",
+                  "offset": 1494,
+                  "length": 52140,
+                  "children": [
+                    {
+                      "name": "None",
+                      "value": "385 frames (99.7%)",
+                      "offset": 1494,
+                      "length": 52140
+                    },
+                    {
+                      "name": "CCITT J.17",
+                      "value": "1 frame (0.3%)",
+                      "offset": 1494,
+                      "length": 52140
+                    }
+                  ]
+                },
+                {
                   "name": "Stereo Coding",
                   "value": 386,
                   "unit": "frames",
@@ -221681,6 +221702,57 @@
               ],
               [
                 1,
+                1
+              ]
+            ],
+            "seconds": [
+              0,
+              39,
+              77,
+              115,
+              154,
+              192,
+              230,
+              268,
+              307,
+              345,
+              383
+            ]
+          },
+          {
+            "name": "Emphasis",
+            "valueLabel": "frame",
+            "categories": [
+              {
+                "name": "None",
+                "count": 385
+              },
+              {
+                "name": "50/15 µs",
+                "count": 0
+              },
+              {
+                "name": "Reserved",
+                "count": 0
+              },
+              {
+                "name": "CCITT J.17",
+                "count": 1
+              }
+            ],
+            "total": 386,
+            "xSeries": "Bitrate",
+            "runs": [
+              [
+                0,
+                384
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                0,
                 1
               ]
             ],
