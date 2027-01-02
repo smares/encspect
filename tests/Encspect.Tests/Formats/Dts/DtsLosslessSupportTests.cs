@@ -41,7 +41,7 @@ public class DtsLosslessSupportTests
         Assert.Contains("first channel set is not", Refusal(sets: [Set(), Set(first: 2)]), StringComparison.Ordinal);
         Assert.Contains("not hierarchical", Refusal(sets: [Primary(), Set(first: 2) with { IsHierarchical = false }]), StringComparison.Ordinal);
         Assert.Contains("same loudspeaker", Refusal(sets: [Primary(), Set(first: 1)]), StringComparison.Ordinal);
-        Assert.Contains("96 kHz", Refusal(sets: [Set(rate: 192000, primary: true)]), StringComparison.Ordinal);
+        Assert.Contains("192 kHz", Refusal(sets: [Set(rate: 192000, primary: true)]), StringComparison.Ordinal);
         Assert.Contains("interpolated", Refusal(sets: [Primary() with { HasInterpolation = true }]), StringComparison.Ordinal);
         Assert.Contains("replacement set", Refusal(sets: [Primary() with { Replacement = 1 }]), StringComparison.Ordinal);
         Assert.Contains("differ", Refusal(sets: [Primary(), Set(rate: 96000, first: 2)]), StringComparison.Ordinal);

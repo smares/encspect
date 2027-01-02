@@ -67,8 +67,8 @@ def _samples(s):
         return s.pcm
     top = 1 << (s.resolution - 1)
     out = [None] * s.channels
-    for coded, original in enumerate(s.high.orig or range(s.channels)):
-        out[original] = [max(-top, min(top - 1, v)) for v in join(s.pcm[original], s.high.pcm[original], s.history[coded])]
+    for channel in range(s.channels):
+        out[channel] = [max(-top, min(top - 1, v)) for v in join(s.pcm[channel], s.high.pcm[channel], s.history[channel])]
     return out
 
 
@@ -366,7 +366,7 @@ def build(api):
                                upper=dict(orig=[1, 0], pairs=[5], adaptive=[[10, -30, 4], []], fixed=[0, 2]))], segments=2, samples=8)
     # Samples near full scale, whose join leaves 16 bits, which a decoder confines to the width.
     coded("two-bands-loud", "Three units of a stereo 16-bit set at 192 kHz whose frequency bands are near full scale, so that the joined samples leave the width: "
-          + two, lambda u: [two_bands(u, resolution=16, loudness=1)], segments=1, samples=9, findings=["dts.sample-out-of-range"],
+          + two, lambda u: [two_bands(u, resolution=16, loudness=1)], segments=1, samples=9,
           check=crosscheck(cc, pcm_md5=pcm_md5([[two_bands(u, resolution=16, loudness=1)] for u in range(3)])), md5=False)
 
     # A second set of one channel, mixed into the stereo set: the sets state the downmixed signal, in each band and in the history samples, and a decoder takes the

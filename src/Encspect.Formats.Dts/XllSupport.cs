@@ -68,7 +68,7 @@ internal static class XllSupport
 
         if (sets.Any(s => s.Parameters is { Upper.HasUnreadTools: true }))
         {
-            return "its upper frequency band has a least significant part or a bit width adjustment, or no embedded downmix of its own";
+            return "its upper frequency band has a least significant part or a bit width adjustment";
         }
 
         if (sets.Any(s => s.Replacement > 0))

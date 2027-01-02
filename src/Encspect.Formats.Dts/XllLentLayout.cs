@@ -75,12 +75,12 @@ internal static class XllLentLayout
                 header[FixedLsbWidth] = fixedLsbWidth;
                 header[Resolution] = set.Resolution;
                 header[StorageWidth] = set.StorageWidth;
-                if (index == 0 && sets.Count > 1)
+                if (index == 0 && sets.Count > 1 && (band == 0 || sets[1].Parameters!.Upper!.IsDownmixReversed))
                 {
                     WriteRow(header, DownmixChannels, DownmixCodes, sets[1], set.Channels, channel);
                 }
 
-                if (index < 2 && sets.Count > 2)
+                if (index < 2 && sets.Count > 2 && (band == 0 || sets[2].Parameters!.Upper!.IsDownmixReversed))
                 {
                     WriteRow(header, LaterDownmixChannels, LaterDownmixCodes, sets[2], sets[0].Channels + sets[1].Channels, before + channel);
                 }

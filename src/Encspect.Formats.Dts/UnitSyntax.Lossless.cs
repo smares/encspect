@@ -471,7 +471,8 @@ internal sealed partial class UnitSyntax
                     Order = prediction.Order,
                     Adjustments = adjustments,
                     IsValid = prediction.IsValid,
-                    HasUnreadTools = isSplit || isScaled || !isInBand,
+                    HasUnreadTools = isSplit || isScaled,
+                    IsDownmixReversed = isInBand,
                 };
             }
 

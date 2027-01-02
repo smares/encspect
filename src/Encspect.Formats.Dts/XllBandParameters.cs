@@ -30,8 +30,11 @@ internal sealed record XllBandParameters(byte[] AdaptiveOrders, int LsbSize, byt
     // reconstructed (XllSupport).
     public XllBandParameters? Upper { get; init; }
 
-    // Of frequency band 1: it states a least significant part or a bit width adjustment, or does not carry the set's embedded downmix.
+    // Of frequency band 1: it states a least significant part or a bit width adjustment.
     public bool HasUnreadTools { get; init; }
+
+    // Of frequency band 1: false where the set's embedded downmix is not to be reversed in it (bEmbDMixInExtBand).
+    public bool IsDownmixReversed { get; init; } = true;
 
     // The bits that one sample of every channel takes in the least significant part.
     public int TotalLsbWidth { get; } = LsbWidths.Sum(w => w);
