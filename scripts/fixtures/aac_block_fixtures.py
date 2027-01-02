@@ -275,7 +275,7 @@ def intensity_noise():
     return "intensity-noise.aac", data, manifest(
         "Channel pairs whose second channel codes bands 20 to 39 with intensity stereo, codebook 15 in phase and 14 out of phase, where a mid/side "
         "mask on some of them inverts the sign, and whose channels code other bands with noise substitution.",
-        data, rows, [stream("AAC LC", RATE, 2, "Stereo", 4 * 1024)], fields)
+        data, rows, [stream("AAC LC", RATE, 2, "Stereo", 4 * 1024)], fields, [["aac.noise-substitution-in-one-channel", "in only one channel"]])
 
 def loud_tools():
     """Two files at a level that an agreement within 16-bit steps means something (the other hand-built files peak near -100 dBFS): a mono one with pulse data and TNS in every
@@ -473,10 +473,11 @@ def stereo_coding():
         "Sixteen channel pairs: left/right (mask 0, and mask 1 with no flag set), mid/side (mask 1 with flags, mask 2), intensity stereo with the "
         "mid/side flag set only on intensity stereo bands, in every band of a mask 2 pair, and in pairs without a common window (long and short "
         "windows), both coding tools at once (mask 1 and mask 2 with intensity stereo bands), and the mid/side flag on noise substitution bands "
-        "of either channel, which codes no mid/side, alone, beside a flag on an ordinary band and beside intensity stereo bands.",
+        "of either channel, which codes no mid/side, alone, beside a flag on an ordinary band and beside intensity stereo bands. Noise in only one channel of such a band is "
+        "what ISO/IEC 14496-26 7.4.1.2.2.16 does not allow (`aac.noise-substitution-in-one-channel`).",
         data, rows, [stream("AAC LC", RATE, 2, "Stereo", len(cases) * 1024)], fields,
         [["aac.intensity-without-common-window", "without a common window"], ["aac.ms-mask-all-with-intensity", "ms_mask_present 2 (all bands)"],
-         ["aac.window-slopes-differ", "a window sequence whose left slope differs"]])
+         ["aac.noise-substitution-in-one-channel", "in only one channel"], ["aac.window-slopes-differ", "a window sequence whose left slope differs"]])
 
 
 def stereo_coding_reserved():
@@ -2079,7 +2080,7 @@ def stereo_tool_order():
         "channel of noise and a second of intensity stereo, without a mask (the second channel equals the first) and with the flags under mask 1 (the inverted first channel); and "
         "a pair with noise in both channels and in one.",
         data, rows, [stream("AAC LC", RATE, 2, "Stereo", 15 * 1024)], fields,
-        [["aac.ms-mask-all-with-intensity", "ms_mask_present 2 (all bands)"]],
+        [["aac.ms-mask-all-with-intensity", "ms_mask_present 2 (all bands)"], ["aac.noise-substitution-in-one-channel", "in only one channel"]],
         skip={"decode": "ffmpeg's decoder inverts intensity bands under ms_mask_present 2 and draws its own noise.",
               "faad_trace": "faad2 checks the first channel's noise only for mid/side stereo, and the units' stereo codings may differ."})
 

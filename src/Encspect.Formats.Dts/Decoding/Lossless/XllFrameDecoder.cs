@@ -31,12 +31,16 @@ internal sealed class XllFrameDecoder(DecodeContext context, XllShape shape) : I
     private readonly uint[] _unknown = new uint[shape.Core?.Primary ?? 0];
     private bool _isFresh = true;
     private bool _isCoreLost;
+
+    // XCh's channel started at 0 after a frame whose XCh was lost: the next unit that takes it in settles like one after a lost core frame.
+    private bool _isCenterLost;
+
+    // A frame that does not take XCh's channel left its prediction history unknown: the next one that does is left out of the measurements as long as its filter reaches back.
+    private bool _isCenterDoubted;
     private bool _isBreakPending;
     private int _withheldLeft;
     private int _dependentLeft;
     private WithholdReason _dependentReason;
-    private long _overflowFrames;
-    private Node? _overflowNode;
 
     public int Decode(in CodedFrame frame)
     {
@@ -58,7 +62,7 @@ internal sealed class XllFrameDecoder(DecodeContext context, XllShape shape) : I
                 throw new InvalidDataException("The frame's core was not read");
             }
 
-            int written = RunCore(lent);
+            int written = RunCore(lent, (state & Layout.ExtensionLost) != 0, usesCenter: true);
             _isBreakPending = true;
             _withheldLeft -= Math.Min(_withheldLeft, written);
             _dependentLeft -= Math.Min(_dependentLeft, written);
@@ -73,7 +77,7 @@ internal sealed class XllFrameDecoder(DecodeContext context, XllShape shape) : I
         int coreSamples = 0;
         if (isCoreRead)
         {
-            coreSamples = RunCore(lent);
+            coreSamples = RunCore(lent, (state & Layout.ExtensionLost) != 0, UsesCenter(lent));
         }
         else if (_core is not null)
         {
@@ -96,7 +100,7 @@ internal sealed class XllFrameDecoder(DecodeContext context, XllShape shape) : I
         Reconstruct(lent, n);
         if (usesCore)
         {
-            AddCore(lent, frame, n);
+            AddCore(lent, n);
         }
 
         Assemble(lent, n);
@@ -126,13 +130,6 @@ internal sealed class XllFrameDecoder(DecodeContext context, XllShape shape) : I
     public IReadOnlyList<ChecksumResult> Finish(DecodeEnd end)
     {
         _outOfRange.Report(context, "dts.sample-out-of-range", shape.StorageWidth, "the channel sets store", "frame");
-        if (_overflowFrames > 0)
-        {
-            context.AddFinding(Severity.Info, "dts.lossless-core-overflow",
-                $"In {Counts.Of(_overflowFrames, "frame", "frames")} the core passes the range in which its integer arithmetic is known: samples there may differ from the original.",
-                _overflowNode, (int)Math.Min(_overflowFrames, int.MaxValue));
-        }
-
         return [];
     }
 
@@ -196,11 +193,28 @@ internal sealed class XllFrameDecoder(DecodeContext context, XllShape shape) : I
         return false;
     }
 
-    // The core's 24 bits, rounded to the unit of the most significant part, are added to the residual of each channel coded against it; in a channel that a later set's
-    // downmix changes, the core is scaled first (docs/design/dts-xll-core.md, "Where the core enters").
-    private void AddCore(in SampleBuffers lent, in CodedFrame frame, int n)
+    private bool UsesCenter(in SampleBuffers lent)
     {
-        bool overflows = false;
+        if (shape.Core is not { HasCenterSurround: true } core)
+        {
+            return false;
+        }
+
+        for (int plane = 0; plane < shape.Channels; plane++)
+        {
+            if (lent.Channel(plane)[Layout.CoreChannel] == core.Primary)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    // The core's 24 bits, rounded to the unit of the most significant part, are added to the residual of each channel coded against it; in a channel that a later set's
+    // downmix changes, the core is scaled first (docs/design/dts-xll-core.md, "Where the core enters"). What enters is limited to 24 bits ("Overflow").
+    private void AddCore(in SampleBuffers lent, int n)
+    {
         for (int plane = 0; plane < shape.Channels; plane++)
         {
             ReadOnlySpan<int> header = lent.Channel(plane)[..Layout.HeaderInts];
@@ -220,17 +234,10 @@ internal sealed class XllFrameDecoder(DecodeContext context, XllShape shape) : I
                 if (inverse != 0)
                 {
                     c = IntegerSynthesis.R(c * inverse, 16);
-                    overflows |= c != IntegerSynthesis.Clip24(c);
                 }
 
-                samples[i] += (int)IntegerSynthesis.R(c, unit);
+                samples[i] += IntegerSynthesis.Clip24(IntegerSynthesis.R(c, unit));
             }
-        }
-
-        if (overflows)
-        {
-            _overflowFrames++;
-            _overflowNode ??= new Node(frame.NodeName, frame.Bytes.FileStart, frame.Bytes.FileEnd - frame.Bytes.FileStart);
         }
     }
 
@@ -272,7 +279,7 @@ internal sealed class XllFrameDecoder(DecodeContext context, XllShape shape) : I
     }
 
     // The core's frame, for its state and the samples the channels take; what it may have wrong after a loss is counted as it goes.
-    private int RunCore(in SampleBuffers lent)
+    private int RunCore(in SampleBuffers lent, bool isExtensionLost, bool usesCenter)
     {
         XllCoreShape config = shape.Core!;
         int first = shape.Channels * lent.Stride;
@@ -287,9 +294,31 @@ internal sealed class XllFrameDecoder(DecodeContext context, XllShape shape) : I
             ForgetCore(config);
         }
 
-        context.AddWork(_core!.Units(_core.Blocks(planes)));
-        int samples = _core.Decode(planes, _coreOutput, CoreChannelSamples);
-        FollowPrediction(planes, config);
+        int held = isExtensionLost ? config.CoreHeaderChannels : config.Primary;
+        // A frame that throws leaves the core's state behind.
+        _isCoreLost = true;
+        context.AddWork(_core!.Units(_core.Blocks(planes, held)));
+        int samples = _core.Decode(planes, _coreOutput, CoreChannelSamples, held);
+        _isCoreLost = false;
+        FollowPrediction(planes, config, held, usesCenter || !config.HasCenterSurround ? config.Primary : config.CoreHeaderChannels);
+        if (isExtensionLost)
+        {
+            ForgetExtension(config);
+        }
+        else if (usesCenter)
+        {
+            if (_isCenterDoubted)
+            {
+                _isCenterDoubted = false;
+                _dependentLeft = Math.Max(_dependentLeft, config.IsDoubled ? 2 * CoreSettle : CoreSettle);
+            }
+
+            if (_isCenterLost)
+            {
+                Settle(config);
+            }
+        }
+
         return samples;
     }
 
@@ -299,16 +328,44 @@ internal sealed class XllFrameDecoder(DecodeContext context, XllShape shape) : I
     {
         _core!.Reset();
         _isCoreLost = false;
+        _isCenterLost = false;
+        _isCenterDoubted = false;
         Array.Fill(_unknown, uint.MaxValue);
         int settle = config.IsDoubled ? 2 * CoreSettle : CoreSettle;
         (_withheldLeft, _dependentLeft) = _isFresh ? (0, settle) : (settle, 0);
         _dependentReason = WithholdReason.AfterGap;
     }
 
+    // XCh's channel after a frame whose XCh was lost: its state starts at 0. Units that code the center surround without the core are not concerned.
+    private void ForgetExtension(XllCoreShape config)
+    {
+        int channel = config.Primary - 1;
+        _core!.Forget(channel);
+        _unknown[channel] = uint.MaxValue;
+        _isCenterLost = true;
+    }
+
+    // The samples the zeroed filter history of XCh's channel reaches into are not written, as after a lost core frame.
+    private void Settle(XllCoreShape config)
+    {
+        _isCenterLost = false;
+        int settle = config.IsDoubled ? 2 * CoreSettle : CoreSettle;
+        if (_isFresh)
+        {
+            _dependentLeft = Math.Max(_dependentLeft, settle);
+        }
+        else
+        {
+            _withheldLeft = Math.Max(_withheldLeft, settle);
+        }
+
+        _dependentReason = WithholdReason.AfterGap;
+    }
+
     // Which subband histories may differ from the encoder's: known after a frame without predictor history (HFLAG 0) and after a subframe that does not predict the subband,
     // and for a subband that joint intensity coding copies, where its source is known. The samples up to the end of the last subframe with an unknown subband, and the filter
     // history after it, are left out of the measurements.
-    private void FollowPrediction(in SampleBuffers planes, XllCoreShape config)
+    private void FollowPrediction(in SampleBuffers planes, XllCoreShape config, int held, int heard)
     {
         if (planes.Channel(0)[10] == 0)
         {
@@ -323,7 +380,7 @@ internal sealed class XllFrameDecoder(DecodeContext context, XllShape shape) : I
         {
             end += planes.Channel(0)[LentLayout.Subframe(sf)] * 8 * perSlot;
             bool isOff = false;
-            for (int channel = 0; channel < config.Primary; channel++)
+            for (int channel = 0; channel < held; channel++)
             {
                 ReadOnlySpan<int> plane = planes.Channel(channel);
                 int source = plane[4] - 1;
@@ -341,7 +398,9 @@ internal sealed class XllFrameDecoder(DecodeContext context, XllShape shape) : I
                     }
                 }
 
-                isOff |= _unknown[channel] != 0;
+                isOff |= channel < heard && _unknown[channel] != 0;
+
+                _isCenterDoubted |= channel >= heard && _unknown[channel] != 0;
             }
 
             if (isOff)

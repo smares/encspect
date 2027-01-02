@@ -1,0 +1,61 @@
+{
+ "description": "Six units of a loud stereo core frame and two sets of 20 bits, whose downmix codes scale the core beyond 24 bits, where it is limited.",
+ "length": 30548,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   540
+  ],
+  [
+   540,
+   5896
+  ],
+  [
+   6436,
+   6040
+  ],
+  [
+   12476,
+   6016
+  ],
+  [
+   18492,
+   6016
+  ],
+  [
+   24508,
+   6040
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS-HD Master Audio",
+   "sample_rate": 48000,
+   "channels": 4,
+   "channel_mode": "2/0",
+   "channel_layout": [
+    "front left",
+    "front right",
+    "back left",
+    "back right"
+   ],
+   "samples": 3072,
+   "is_vbr": true
+  }
+ ],
+ "fields": {},
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": true,
+  "libdca": true,
+  "ffprobe_bitrate": false,
+  "libdca_channels": 2,
+  "pcm_md5": "ea9ca9454c6eb2965b76d59a727286b9",
+  "skip": {
+   "ffprobe_bitrate": "ffmpeg's lossless decoder sets the bit rate to 0 so ffprobe lists none"
+  }
+ }
+}

@@ -321,12 +321,15 @@ public class MpegDeEmphasisTests
     {
         Decode("emphasis/layer1-steps-44k-j17.mp1", out Report report);
 
-        Node emphasis = Find(report.Root, "Emphasis")!;
+        Node emphasis = HeaderEmphasis(report)!;
         Assert.Contains("CCITT J.17", emphasis.Description!, StringComparison.Ordinal);
         Assert.Contains("decoder applies", emphasis.Description!, StringComparison.Ordinal);
         Decode("emphasis/layer1-steps-44k-reserved.mp1", out report);
-        Assert.Contains("applies no de-emphasis", Find(report.Root, "Emphasis")!.Description!, StringComparison.Ordinal);
+        Assert.Contains("applies no de-emphasis", HeaderEmphasis(report)!.Description!, StringComparison.Ordinal);
     }
+
+    // The header's field, not the statistic of the same name.
+    private static Node? HeaderEmphasis(Report report) => Find(Find(report.Root, "Header")!, "Emphasis");
 
     private static Node? Find(Node node, string name)
     {

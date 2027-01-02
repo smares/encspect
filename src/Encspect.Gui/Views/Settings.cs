@@ -86,6 +86,10 @@ public sealed class Settings
     [JsonConverter(typeof(ColumnSettingsConverter))]
     public List<ColumnSetting>? FileListColumns { get; set; }
 
+    // Whether Decode Listed Files has added its columns, which it does once.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool AreDecodedColumnsAdded { get; set; }
+
     [JsonIgnore]
     public string? FilePath { get; private set; }
 

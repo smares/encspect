@@ -81,6 +81,10 @@ internal sealed class WalkedFrame
     // The stereo mode of a frame of codec 2 with two channels (u(3)), else -1.
     public int StereoMode = -1;
 
+    // The entries of a codec 4 frame's channel table, in order: 0 for a channel by itself, else its paired type plus 1.
+    public readonly byte[] TableEntries = new byte[16];
+    public int TableEntryCount;
+
     // The bytes the fields end in.
     public int ConsumedBytes;
 
@@ -100,6 +104,7 @@ internal sealed class WalkedFrame
         Decorrelations.Clear();
         ParameterCount = 0;
         StereoMode = -1;
+        TableEntryCount = 0;
         ConsumedBytes = 0;
         Array.Clear(Wasted);
         Array.Clear(DifferenceOrder);
@@ -328,6 +333,12 @@ internal sealed class FrameSyntax
                     throw new InvalidDataException($"The channel table leaves channel {c} out");
                 }
             }
+        }
+
+        frame.TableEntryCount = entries;
+        for (int i = 0; i < entries; i++)
+        {
+            frame.TableEntries[i] = paired[i] ? (byte)(type[i] + 1) : (byte)0;
         }
 
         for (int i = 0; i < entries; i++)

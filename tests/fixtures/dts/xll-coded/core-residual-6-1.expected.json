@@ -1,0 +1,64 @@
+{
+ "description": "Six units of a 6.1 core frame with XCh and a lossless 6.1 set of 24 bits coded against it; in every third unit the center surround takes its upper subbands from the left surround by joint intensity coding.",
+ "length": 65752,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   10996
+  ],
+  [
+   10996,
+   10948
+  ],
+  [
+   21944,
+   10928
+  ],
+  [
+   32872,
+   11012
+  ],
+  [
+   43884,
+   10992
+  ],
+  [
+   54876,
+   10876
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS-HD Master Audio",
+   "sample_rate": 48000,
+   "channels": 7,
+   "channel_mode": "3/2",
+   "channel_layout": [
+    "front center",
+    "front left",
+    "front right",
+    "side left",
+    "side right",
+    "LFE",
+    "back center"
+   ],
+   "samples": 3072,
+   "is_vbr": true
+  }
+ ],
+ "fields": {},
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": true,
+  "libdca": true,
+  "ffprobe_bitrate": false,
+  "libdca_channels": 6,
+  "pcm_md5": "9ada6b5f5a10569a042873079ba4fbe7",
+  "skip": {
+   "ffprobe_bitrate": "ffmpeg's lossless decoder sets the bit rate to 0 so ffprobe lists none"
+  }
+ }
+}

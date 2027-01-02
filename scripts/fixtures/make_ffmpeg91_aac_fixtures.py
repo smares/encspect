@@ -76,7 +76,7 @@ FIXTURES = [
     ("ffmpeg91-nmr-mono", ".m4a", "mix1-44100-1.5.wav", ["-c:a", "aac", "-aac_coder", "nmr", "-b:a", "32k"], [native(44100, 1, "Mono", ".m4a")], {},
      [external.MOOV_AFTER], {"label": "LC AAC", "channels": 2, "rate": 44100}),
     ("ffmpeg91-twoloop-ms-all", ".aac", "mix2-44100-1.5.wav", ["-c:a", "aac", "-aac_coder", "twoloop", "-b:a", "64k", "-aac_ms", "1"], [native(44100, 2, "Stereo", ".aac")], {},
-     [["aac.ms-mask-all-with-intensity", ""]], "adts"),
+     [["aac.ms-mask-all-with-intensity", ""], ["aac.noise-substitution-in-one-channel", ""]], "adts"),
     ("xhe-fdk-stereo-16k", ".m4a", "mix2-48000-1.5.wav", fdk("-b:a", "16k"), [xhe(48000, 2, "Stereo", 4096)], {STREAM_ID: "16", LOUDNESS: "-24.00 LUFS"}, [external.MOOV_AFTER], None),
     ("xhe-fdk-tones-24k", ".m4a", "tone2-48000-1.5.wav", fdk("-b:a", "24k"), [xhe(48000, 2, "Stereo", 2048)], {}, [external.MOOV_AFTER], None),
     ("xhe-fdk-lead-24k", ".m4a", "lead-44100-3.wav", fdk("-b:a", "24k"), [xhe(44100, 2, "Stereo", 2048)], {}, [external.MOOV_AFTER], None),
