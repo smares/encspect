@@ -1,7 +1,7 @@
 ---
 id: edit-lists-and-priming
 title: Edit lists, priming and AAC encoder delay
-related: gapless-playback, mp4-sample-tables, itunes-metadata, aac-raw-data-blocks
+related: mp4-sample-groups, gapless-playback, mp4-sample-tables, itunes-metadata, aac-raw-data-blocks
 references: QuickTime File Format, Appendix G (audio priming); ISO/IEC 14496-12 8.6.6, 8.9, 10.1
 ---
 

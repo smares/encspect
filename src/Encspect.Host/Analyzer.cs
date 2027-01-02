@@ -239,6 +239,7 @@ public sealed partial class Analyzer
 
         long embeddedBytes = embedded.Sum(c => c.Tag.Length);
         IReadOnlyList<StreamInfo> streams = [];
+        IReadOnlyList<TagField> tagFields = [];
         FormatDetection? detection = null;
         IReadOnlyList<CompanionReport> companions = [];
         if (dataEnd - dataStart > embeddedBytes)
@@ -258,7 +259,7 @@ public sealed partial class Analyzer
             var sniff = new SniffContext(window, Path.GetExtension(source)) { FirstEmbeddedTag = inWindow.Count > 0 ? inWindow.Min(t => t.Offset) : null };
             using var companionSession = new CompanionSession(this, source, options.Companions ?? defaultCompanions, options.CancellationToken);
             List<TagPayload> payloads = leading.SelectMany(c => c.Probe.Payloads).ToList();
-            (streams, detection) = ParseData(sniff, root, inWindow, claims, gaplessClaims, payloads, findings, failures, forced, decodeRun, companionSession);
+            (streams, tagFields, detection) = ParseData(sniff, root, inWindow, claims, gaplessClaims, payloads, findings, failures, forced, decodeRun, companionSession);
             streams = WithTagLevels(streams, leading.Concat(embedded).Concat(trailing));
             companions = companionSession.Finish(decodeRun);
             Mp3Hd.Apply(leading.Select(c => c.Tag), root.Value?.ToString(), streams, reader.Length, findings);
@@ -302,7 +303,11 @@ public sealed partial class Analyzer
 
         streams = streams.Select(s => StatedLevels.Attach(s, paths, shown) with { CodingClass = CodingClasses.Of(s), NodePaths = s.Nodes.Select(paths.Find).ToList(), Measurements = StatedBound.Attach(s, WithChannelReason(s, decodeRun?.RecordFor(s) ?? s.Measurements)) }).ToList();
         progress?.Report(reader.Length);
-        return new Report(source, root, WithStreamRates(ordered, streams), WithStreamRates(streams), detection, companions);
+        return new Report(source, root, WithStreamRates(ordered, streams), WithStreamRates(streams), detection, companions)
+        {
+            // The tags around the file's data, then those inside it and the format's own metadata.
+            TagFields = [.. leading.Concat(embedded).Concat(trailing).OrderBy(c => c.Tag.Offset).SelectMany(c => c.Probe.TagFields), .. tagFields],
+        };
     }
 
     // The reason of a stream whose decoder withheld all gets its time the same way.
@@ -913,7 +918,7 @@ public sealed partial class Analyzer
         return _formatParsers.First(p => p.Name == matches[0]);
     }
 
-    private (IReadOnlyList<StreamInfo> Streams, FormatDetection? Detection) ParseData(SniffContext sniff, Node root, List<Node> embedded, List<EncoderClaim> claims,
+    private (IReadOnlyList<StreamInfo> Streams, IReadOnlyList<TagField> TagFields, FormatDetection? Detection) ParseData(SniffContext sniff, Node root, List<Node> embedded, List<EncoderClaim> claims,
         List<GaplessClaim> gaplessClaims, List<TagPayload> payloads, List<Finding> findings, List<Failure> failures, IFormatParser? forced, DecodeRun? decoding, CompanionSession companions)
     {
         ByteReader window = sniff.Reader;
@@ -945,7 +950,7 @@ public sealed partial class Analyzer
                     first ?? root));
             }
 
-            return ([], null);
+            return ([], [], null);
         }
 
         FormatDetection? detection = Describe(ranked, parser, forced is not null, findings, root, sniff, failures);
@@ -984,7 +989,7 @@ public sealed partial class Analyzer
         decoding?.ThrowIfSinkFailed();
         companions.ThrowIfFailed();
         findings.AddRange(context.Findings);
-        return ([.. context.Streams.Select(s => StatedLevels.With(s, context.StatedLevels, context.StatedLevelsOmitted))], detection);
+        return ([.. context.Streams.Select(s => StatedLevels.With(s, context.StatedLevels, context.StatedLevelsOmitted))], context.TagFields, detection);
     }
 
     // A parser's sniff with its place in the host's list, which breaks exact ties.

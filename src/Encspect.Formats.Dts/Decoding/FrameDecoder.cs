@@ -170,11 +170,16 @@ internal sealed partial class FrameDecoder : IFrameDecoder
         bool hasHighBand = _highBand is null || AddHighBand(lent, primary, subframes, header[10] != 0);
         LeaveOutPredicted(lent, subframes);
         float[][] bands = _highBand?.Subbands ?? _subbands;
-        SumDifference(header, bands, primary, blocks);
+        Span<int> active = stackalloc int[primary];
         for (int channel = 0; channel < primary; channel++)
         {
-            int active = Math.Max(Math.Max(lent.Channel(channel)[2], lent.Channel(channel)[13]), residualBands[channel]);
-            _synthesis[channel].Run(bands[channel], MaxBlocks, blocks, _highBand is null ? active : 32 * _factor, header[5] != 0, _planar.AsSpan(channel * _stride, samples));
+            active[channel] = Math.Max(Math.Max(lent.Channel(channel)[2], lent.Channel(channel)[13]), residualBands[channel]);
+        }
+
+        SumDifference(header, bands, active, blocks);
+        for (int channel = 0; channel < primary; channel++)
+        {
+            _synthesis[channel].Run(bands[channel], MaxBlocks, blocks, _highBand is null ? active[channel] : 32 * _factor, header[5] != 0, _planar.AsSpan(channel * _stride, samples));
         }
 
         Scale(samples, primary);
@@ -263,7 +268,6 @@ internal sealed partial class FrameDecoder : IFrameDecoder
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private void AddResiduals(SampleBuffers lent, int primary, int subframes, Span<int> bands)
     {
-        int added = 0;
         for (int channel = 0; channel < primary; channel++)
         {
             ReadOnlySpan<int> plane = lent.Channel(channel);
@@ -280,6 +284,7 @@ internal sealed partial class FrameDecoder : IFrameDecoder
                         continue;
                     }
 
+                    _context.AddWork(SubbandSampleUnits * count);
                     float step = (float)(SubframeTables.StepSizeLossless[Math.Min(abits, 26)] / 4194304.0);
                     int transient = plane[meta + 3] == 0 ? count / 8 : plane[meta + 3];
                     float first = step * plane[meta + 1];
@@ -292,14 +297,11 @@ internal sealed partial class FrameDecoder : IFrameDecoder
                     }
 
                     bands[channel] = Math.Max(bands[channel], n + 1);
-                    added += count;
                 }
 
                 start += count;
             }
         }
-
-        _context.AddWork(SubbandSampleUnits * added);
     }
 
     // The subband samples of one channel: the indexes times the step size of their quantizer, the scale factor of their part of the subframe and ADJ (5.6), then the prediction (C.3.3).
@@ -549,7 +551,7 @@ internal sealed partial class FrameDecoder : IFrameDecoder
 
     // C.3.5: the channels of the front pair and of the surround pair that are coded as sum and difference become left and right.
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
-    private void SumDifference(ReadOnlySpan<int> header, float[][] bands, int primary, int blocks)
+    private void SumDifference(ReadOnlySpan<int> header, float[][] bands, Span<int> active, int blocks)
     {
         int amode = header[8];
         (int front, int surround) = amode switch
@@ -562,22 +564,25 @@ internal sealed partial class FrameDecoder : IFrameDecoder
         };
         if (front >= 0 && (amode == 3 || header[6] != 0))
         {
-            Mix(bands, front, front + 1, primary, blocks);
+            Mix(bands, front, front + 1, active, blocks);
         }
 
         if (surround >= 0 && header[7] != 0)
         {
-            Mix(bands, surround, surround + 1, primary, blocks);
+            Mix(bands, surround, surround + 1, active, blocks);
         }
     }
 
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
-    private static void Mix(float[][] bands, int first, int second, int primary, int blocks)
+    private static void Mix(float[][] bands, int first, int second, Span<int> active, int blocks)
     {
-        if (second >= primary)
+        if (second >= active.Length)
         {
             return;
         }
+
+        // Both channels of the pair hold content up to the larger subband count of the two once they are mixed, so the filter bank runs that far for both.
+        active[first] = active[second] = Math.Max(active[first], active[second]);
 
         for (int n = 0; n < bands[first].Length / MaxBlocks; n++)
         {

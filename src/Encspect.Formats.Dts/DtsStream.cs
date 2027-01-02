@@ -94,6 +94,7 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
     private int _componentUnion;
     private int _profileUnion;
     private int _extensionRate;
+    private int _coreX96Rate;
     private bool _x96InCore;
     private int _assetChannels;
     private int _assets;
@@ -218,7 +219,9 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
 
     // The sampling frequency the stream delivers: the highest the core and the extensions state (X96 doubles the core's, an asset names
     // its own); the core's is key.SampleRate.
-    public int DeliveredRate => Math.Max(key.SampleRate, _extensionRate);
+    // X96 of the core frame doubles it only where no lossless session decodes, whose samples are at the sets' rate, and where the core's session did not take the core
+    // alone, having read no X96 in the first units.
+    public int DeliveredRate => Math.Max(key.SampleRate, Math.Max(_extensionRate, LosslessFeed is null && !IsCoreOnly ? _coreX96Rate : 0));
 
     // The core's rate where X96 in the core frame doubles the delivered one: a container that states it is as right as one that states the output's.
     public int CoreSampleRate => _x96InCore && DeliveredRate == 2 * key.SampleRate ? key.SampleRate : 0;
@@ -304,7 +307,7 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
                 case CoreExtension.X96:
                     X96Frames++;
                     // Above REVNO 8 a decoder ignores the extension (Table 6-2), so only a frame whose header it reads doubles the rate.
-                    _extensionRate = Math.Max(_extensionRate, facts.X96 is null ? 0 : core.SampleRate * 2);
+                    _coreX96Rate = Math.Max(_coreX96Rate, facts.X96 is null ? 0 : core.SampleRate * 2);
                     _x96InCore |= facts.X96 is not null;
                     break;
                 case CoreExtension.Xxch:
@@ -533,9 +536,10 @@ internal sealed class DtsStream(StreamKey key, int firstFrame)
             Add("Core Sample Rate", NodeValue.Integer(key.SampleRate, "Hz"), Explain.StatSampleRate, Topics.CoreFrames);
         }
 
-        if (_extensionRate > key.SampleRate)
+        int extensionRate = Math.Max(_extensionRate, _coreX96Rate);
+        if (extensionRate > key.SampleRate)
         {
-            Add("Extension Sample Rate", NodeValue.Integer(_extensionRate, "Hz"), Explain.StatExtensionRate, Topics.CoreExtensions);
+            Add("Extension Sample Rate", NodeValue.Integer(extensionRate, "Hz"), Explain.StatExtensionRate, Topics.CoreExtensions);
         }
 
         if (_nominal.Count > 0)

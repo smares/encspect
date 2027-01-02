@@ -103,57 +103,82 @@ public sealed partial class Mp4Parser
 
     // ISO/IEC 14496-12 12.2.4: whether the stream carries channels or objects, then for channels a
     // ChannelConfiguration of ISO/IEC 23091-3 with a map of the channels it leaves out, or 0 and a
-    // speaker position per channel of the sample entry (a position of 126 adds its azimuth and
-    // elevation). Version 1 is laid out differently and is not read.
+    // speaker position per channel (a position of 126 adds its azimuth and elevation). Version 0 counts
+    // those positions by the sample entry's channel count; version 1 states the counts itself and the
+    // order the channels have in the stream.
     private static void IsoChannelLayout(State state, Node node, BoxFields f)
     {
         int version = FullBox(node, f).Version;
-        if (version != 0)
+        if (version > 1)
         {
             if (f.Remaining > 0)
             {
                 node.Add(new Node("Data", f.Position, f.Remaining, NodeValue.Integer(f.Remaining, "bytes")) { Description = Explain.UnreadData });
             }
 
-            state.Findings.AddNow(Severity.Info, "mp4.chnl-version-not-read", $"The chnl box at 0x{node.Offset:X} is of version {version}, which is not read; only version 0 is.", node);
+            state.Findings.AddNow(Severity.Info, "mp4.chnl-version-not-read", $"The chnl box at 0x{node.Offset:X} is of version {version}, which is not read; only versions 0 and 1 are.", node);
             return;
         }
 
-        int structure = (int)f.Field(node, "Stream Structure", 1, Explain.ChnlStreamStructure, v => (v & 3) switch
+        int structure;
+        int? baseChannels = null;
+        if (version == 0)
         {
-            1 => $"{v} (channels)",
-            2 => $"{v} (objects)",
-            3 => $"{v} (channels and objects)",
-            _ => $"{v} (neither)",
-        });
+            structure = (int)f.Field(node, "Stream Structure", 1, Explain.ChnlStreamStructure, v => StructureText((int)v & 3, v));
+        }
+        else
+        {
+            long at = f.Position;
+            int first = (int)f.Take(1);
+            structure = first >> 4;
+            node.Add(Node.FromBits("Stream Structure", at, 0, 4, StructureText(structure & 3, (ulong)structure), description: Explain.ChnlStreamStructure, topic: Topics.ChannelLayouts));
+            node.Add(Node.FromBits("Format Ordering", at, 4, 8, (first & 15) switch
+            {
+                0 => "0 (unknown)",
+                1 => "1 (channels, then objects)",
+                2 => "2 (objects, then channels)",
+                var other => $"{other} (reserved)",
+            }, description: Explain.ChnlFormatOrdering));
+            baseChannels = (int)f.Field(node, "Base Channel Count", 1, Explain.ChnlBaseChannelCount, v => NodeValue.Integer((long)v, "channels", "channel"));
+        }
+
         IReadOnlyList<Speaker>? layout = null;
+        bool isInListedOrder = true;
         if ((structure & 1) != 0)
         {
             int defined = (int)f.Field(node, "Defined Layout", 1, Explain.ChnlDefinedLayout, v => DefinedText((int)v), topic: Topics.ChannelLayouts);
             if (defined == 0)
             {
-                int channels = state.CurrentEntry?.Channels ?? 0;
-                var positions = new List<int>();
-                for (int i = 0; i < channels; i++)
-                {
-                    int position = (int)f.Field(node, "Speaker Position", 1, Explain.ChnlSpeakerPosition, v => PositionText((int)v));
-                    positions.Add(position);
-                    if (position == 126)
-                    {
-                        long at = f.Position;
-                        short azimuth = (short)f.Take(2);
-                        node.Add(new Node("Azimuth", at, 2, NodeValue.Integer(azimuth, "degrees")) { Description = Explain.ChnlAzimuth });
-                        at = f.Position;
-                        sbyte elevation = (sbyte)f.Take(1);
-                        node.Add(new Node("Elevation", at, 1, NodeValue.Integer(elevation, "degrees")) { Description = Explain.ChnlElevation });
-                    }
-                }
-
-                layout = positions.Count > 0 ? FromPositions(positions) : null;
+                int channels = version == 0 ? state.CurrentEntry?.Channels ?? 0 : (int)f.Field(node, "Layout Channel Count", 1, Explain.ChnlLayoutChannelCount, v => NodeValue.Integer((long)v, "channels", "channel"));
+                layout = SpeakerPositions(node, f, channels);
             }
             else
             {
-                ulong omitted = f.Field(node, "Omitted Channels", 8, Explain.ChnlOmittedChannels, v => NodeValue.Hex(v, 16));
+                ulong omitted = 0;
+                if (version == 0)
+                {
+                    omitted = f.Field(node, "Omitted Channels", 8, Explain.ChnlOmittedChannels, v => NodeValue.Hex(v, 16));
+                }
+                else
+                {
+                    long at = f.Position;
+                    int flags = (int)f.Take(1);
+                    int order = (flags >> 1) & 7;
+                    isInListedOrder = order == 0;
+                    node.Add(Node.FromBits("Channel Order Definition", at, 4, 7, order switch
+                    {
+                        0 => "0 (as ISO/IEC 23091-3 lists the configuration)",
+                        1 => "1 (the codec's default order)",
+                        <= 4 => $"{order} (the codec's channel ordering {order})",
+                        _ => $"{order} (reserved)",
+                    }, description: Explain.ChnlChannelOrder));
+                    node.Add(Node.FromBits("HasOmittedChannels", at, 7, 8, NodeValue.Boolean((flags & 1) != 0), description: Explain.ChnlHasOmittedChannels));
+                    if ((flags & 1) != 0)
+                    {
+                        omitted = f.Field(node, "Omitted Channels", 8, Explain.ChnlOmittedChannels, v => NodeValue.Hex(v, 16));
+                    }
+                }
+
                 if (defined < Configurations.Length && Configurations[defined] is { } configuration)
                 {
                     // The lowest bit stands for the configuration's first channel.
@@ -162,16 +187,54 @@ public sealed partial class Mp4Parser
             }
         }
 
-        if ((structure & 2) != 0)
+        // Version 1 has no object count of its own: it is what the base channel count holds beyond the layout's.
+        if (version == 0 && (structure & 2) != 0)
         {
             f.U8(node, "Object Count", Explain.ChnlObjectCount);
         }
 
-        Stated(state, node, layout, "chnl");
+        if (state.CurrentEntry is { BaseChannels: null } entry)
+        {
+            entry.BaseChannels = baseChannels ?? layout?.Count;
+            // In the codec's own order the positions of the channels are not known, so neither is which of them is the LFE channel.
+            entry.BaseLayout = isInListedOrder && layout is not null && layout.Count == entry.BaseChannels ? layout : null;
+        }
+
+        Stated(state, node, layout, "chnl", isInListedOrder);
     }
 
-    // The box's value and the sample entry's statement, of which the first box read counts.
-    private static void Stated(State state, Node node, IReadOnlyList<Speaker>? layout, string box)
+    private static NodeValue StructureText(int flags, ulong stated) => flags switch
+    {
+        1 => $"{stated} (channels)",
+        2 => $"{stated} (objects)",
+        3 => $"{stated} (channels and objects)",
+        _ => $"{stated} (neither)",
+    };
+
+    private static IReadOnlyList<Speaker>? SpeakerPositions(Node node, BoxFields f, int channels)
+    {
+        var positions = new List<int>();
+        for (int i = 0; i < channels; i++)
+        {
+            int position = (int)f.Field(node, "Speaker Position", 1, Explain.ChnlSpeakerPosition, v => PositionText((int)v));
+            positions.Add(position);
+            if (position == 126)
+            {
+                long at = f.Position;
+                short azimuth = (short)f.Take(2);
+                node.Add(new Node("Azimuth", at, 2, NodeValue.Integer(azimuth, "degrees")) { Description = Explain.ChnlAzimuth });
+                at = f.Position;
+                sbyte elevation = (sbyte)f.Take(1);
+                node.Add(new Node("Elevation", at, 1, NodeValue.Integer(elevation, "degrees")) { Description = Explain.ChnlElevation });
+            }
+        }
+
+        return positions.Count > 0 ? FromPositions(positions) : null;
+    }
+
+    // The box's value and the sample entry's statement, of which the first box read counts. A layout whose channels the stream holds in the codec's own order is compared with the
+    // coded one and given to no stream that states none.
+    private static void Stated(State state, Node node, IReadOnlyList<Speaker>? layout, string box, bool isInListedOrder = true)
     {
         node.Value = layout is null ? "no layout stated that the analyzer knows" : ChannelLayouts.Describe(layout);
         if (layout is not null && state.CurrentEntry is { Layout: null } entry)
@@ -179,6 +242,7 @@ public sealed partial class Mp4Parser
             entry.Layout = layout;
             entry.LayoutNode = node;
             entry.LayoutBox = box;
+            entry.IsLayoutInListedOrder = isInListedOrder;
         }
     }
 
@@ -195,13 +259,18 @@ public sealed partial class Mp4Parser
 
         foreach (StreamInfo stream in state.Context.Streams.Skip(streamsBefore).ToList())
         {
-            if (stream.ChannelLayout is null && (stream.Channels == 0 || stream.Channels == stated.Count))
+            if (stream.ChannelLayout is null && (stream.Channels == 0 || stream.Channels == stated.Count) && entry.IsLayoutInListedOrder)
             {
                 state.Context.UpdateStream(stream, stream with { ChannelLayout = stated, Channels = stated.Count });
                 continue;
             }
 
             IReadOnlyList<Speaker>? coded = stream.ChannelLayout;
+            if (coded is null && !entry.IsLayoutInListedOrder && (stream.Channels == 0 || stream.Channels == stated.Count))
+            {
+                continue;
+            }
+
             if (coded is not null && (ChannelLayouts.HaveSameSpeakers(stated, coded) || AreSameBesideBackCenter(stated, coded)))
             {
                 continue;

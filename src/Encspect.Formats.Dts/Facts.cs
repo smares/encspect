@@ -131,6 +131,8 @@ internal sealed class UnitFacts
     public XbrPlan? Xbr => FirstAsset?.Xbr;
 
     // The asset's descriptor says that the core's residual in XBR is there, whether or not it can be read.
+    public bool HasX96Component => ClaimsX96 || (FirstAsset?.Components & Tables.ExtensionX96) is > 0;
+
     public bool ClaimsXbr => HasCore && (FirstAsset?.Components & Tables.ExtensionXbr) is > 0;
 
     // The channel sets' data of XBR (the analysis only), in the bit-packed stream, with spare bytes after it; null where it was not read.

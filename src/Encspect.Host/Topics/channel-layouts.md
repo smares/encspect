@@ -1,7 +1,7 @@
 ---
 id: channel-layouts
 title: Channel layouts
-related: dts-channel-arrangements, channel-modes, mpeg-multichannel, parametric-stereo, iso-base-media-format, opus-channel-mapping, eac3-substreams
+related: downmix-instructions, dts-channel-arrangements, channel-modes, mpeg-multichannel, parametric-stereo, iso-base-media-format, opus-channel-mapping, eac3-substreams
 references: ITU-R BS.775; ISO/IEC 14496-3 Table 1.19; ISO/IEC 13818-3; ATSC A/52:2018 Table 5.8, Annex E 2.3.1.8; ETSI TS 102 114 Table 5-4; ISO/IEC 14496-12 12.2.4; ISO/IEC 23091-3; Vorbis I specification 4.3.9; RFC 7845 5.1.1.2; Apple Core Audio, CoreAudioBaseTypes.h (AudioChannelLayout); Apple Core Audio Format Specification, Channel Layout Chunk
 ---
 
@@ -9,7 +9,7 @@ references: ITU-R BS.775; ISO/IEC 14496-3 Table 1.19; ISO/IEC 13818-3; ATSC A/52
 
 **How it works.** A layout gives every channel a speaker position. ITU-R BS.775 places the fronts of 5.1 at 30 degrees left and right of the center and the surround pair at 100 to 120 degrees; 7.1 adds a second surround pair, so one pair sits at the sides and the other at the back. 6.1 adds a back center instead, and the report names the surround pair beside it side left and side right; positions stated as back or rear (a WAVE channel mask, AAC's program config element) keep back, though two back pairs without side pairs are side and back. The ".1" is the LFE channel, which carries only the lowest frequencies.
 
-Each format fixes the order of its channels. AAC's 5.1 starts with the center (ISO/IEC 14496-3 Table 1.23), the MPEG-2 multichannel extension with the left and right of its stereo base (ISO/IEC 13818-3), Vorbis with front left, center and front right and the LFE last (Vorbis I specification, section 4.3.9), an order Opus (RFC 7845, section 5.1.1.2) and AC-3 share; a program config element lists AAC's channels itself, and E-AC-3's [dependent substreams](eac3-substreams) add locations to a program. Containers can state a layout too: QuickTime's chan box and the CHAN chunk of AIFF files hold Core Audio's layout tag, channel bitmap or per-channel labels, and ISO/IEC 14496-12's chnl box a configuration or speaker positions of ISO/IEC 23091-3. DTS's core names one of 16 arrangements, and its extensions add speakers by masks ([DTS arrangements](dts-channel-arrangements)).
+Each format fixes the order of its channels. AAC's 5.1 starts with the center (ISO/IEC 14496-3 Table 1.23), the MPEG-2 multichannel extension with the left and right of its stereo base (ISO/IEC 13818-3), Vorbis with front left, center and front right and the LFE last (Vorbis I specification, section 4.3.9), an order Opus (RFC 7845, section 5.1.1.2) and AC-3 share; a program config element lists AAC's channels itself, and E-AC-3's [dependent substreams](eac3-substreams) add locations to a program. Containers can state a layout too: QuickTime's chan box and the CHAN chunk of AIFF files hold Core Audio's layout tag, channel bitmap or per-channel labels, and ISO/IEC 14496-12's chnl box a configuration or speaker positions of ISO/IEC 23091-3; its version 1 also says whether the stream holds them in that order or the codec's. DTS's core names one of 16 arrangements, and its extensions add speakers by masks ([DTS arrangements](dts-channel-arrangements)).
 
 Some channels feed no speaker. In dual channel the two channels are independent programs, such as two languages. MPEG-2's multilingual channels, up to seven, carry other languages or commentary that a decoder plays in place of a speaker channel.
 

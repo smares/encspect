@@ -264,6 +264,7 @@ public sealed class Id3v2TagParser : ITagParser
         long? next = state.SeekOffset is { } seek ? declaredEnd + seek : null;
         List<GaplessClaim> gapless = GaplessClaims(state);
         StatedLevelList stated = StatedLevels(state);
+        TagFieldList fields = Id3v2Fields.Of(state.Frames.Where(f => !state.CutFrames.Contains(f)), reader.CancellationToken);
 
         // A size that runs past the end of the file does not say where the tag ends, so it ends
         // where its frames and zero padding stop: what follows them is left to the other parsers
@@ -286,10 +287,10 @@ public sealed class Id3v2TagParser : ITagParser
                 $"The {what} of the ID3v2 tag stop at 0x{stop:X}, where its declared size cannot end; the tag is taken to end there.",
                 cut));
             return TagProbe.Accept(cut, signatureOffset, confidence, state.Evidence, state.Findings.Select(f => f.Node == tag ? f with { Node = cut } : f).ToList(), next,
-                EncoderClaims(state), gapless, stated, state.Payloads);
+                EncoderClaims(state), gapless, stated, state.Payloads, fields);
         }
 
-        return TagProbe.Accept(tag, signatureOffset, confidence, state.Evidence, state.Findings, next, EncoderClaims(state), gapless, stated, state.Payloads);
+        return TagProbe.Accept(tag, signatureOffset, confidence, state.Evidence, state.Findings, next, EncoderClaims(state), gapless, stated, state.Payloads, fields);
     }
 
     // TSSE (TSS in ID3v2.2): "the used audio encoder and its settings when the file was encoded"

@@ -113,6 +113,7 @@ public sealed class MappedBytes
         IsCut = isCut;
         FailsChecksum = failsChecksum;
         IsSyncSample = other.IsSyncSample;
+        IsSyncSampleByDefault = other.IsSyncSampleByDefault;
         RollDistance = other.RollDistance;
     }
 
@@ -152,11 +153,14 @@ public sealed class MappedBytes
     public bool IsCut { get; init; }
 
     // For a packet a container hands to a codec parser: whether the container marks it as a sync sample, a point a decoder can start at without the packets before it
-    // (an MP4 sample listed in the stss box or without the non-sync flag in a track fragment; no other container sets it yet). Null where the container says nothing: a track
-    // without an stss box states no sync samples, and the standard's default there (every sample is one) is not a statement about the codec's data. A codec whose units say
+    // (an MP4 sample listed in the stss box or without the non-sync flag in a track fragment, or any sample of a track without an stss box, where every sample is one:
+    // ISO/IEC 14496-12 8.6.2; no other container sets it yet). Null where the container says nothing, as for a track whose stss box cannot be read. A codec whose units say
     // themselves whether they stand alone (USAC's usacIndependencyFlag) compares the two and reports a sync sample that does not. Like IsCut it describes a packet and is
     // not carried by Slice.
     public bool? IsSyncSample { get; init; }
+
+    // Whether IsSyncSample is true only because the track has no stss box, so that a finding can say so. Like IsCut it describes a packet and is not carried by Slice.
+    public bool IsSyncSampleByDefault { get; init; }
 
     // For a packet a container hands to a codec parser: the roll distance the container gives its sample, the number of samples a decoder decodes beside it to have the state it needs
     // (an MP4 sample's roll_distance in the audio pre-roll group `prol`, ISO/IEC 14496-12 10.1; 0 for a sample of a track that has such a group and lies in none of its runs). Null where
@@ -197,7 +201,8 @@ public sealed class MappedBytes
     public MappedBytes AsChecksumFailed() => FailsChecksum ? this : new MappedBytes(this, IsCut, true);
 
     // Reads the ranges, in file order, into one buffer: a packet put together from its pages.
-    public static MappedBytes Read(ByteReader reader, IReadOnlyList<ByteRange> ranges, bool isCut = false, bool? isSyncSample = null, bool followsGap = false, int? rollDistance = null)
+    public static MappedBytes Read(ByteReader reader, IReadOnlyList<ByteRange> ranges, bool isCut = false, bool? isSyncSample = null, bool followsGap = false, int? rollDistance = null,
+        bool isSyncSampleByDefault = false)
     {
         ArgumentNullException.ThrowIfNull(reader);
         ArgumentNullException.ThrowIfNull(ranges);
@@ -232,7 +237,7 @@ public sealed class MappedBytes
             at += (int)range.Length;
         }
 
-        return new MappedBytes(data, ranges, ranges.Count > 0 ? ranges[^1].End : reader.Start) { IsCut = isCut, IsSyncSample = isSyncSample, FollowsGap = followsGap, RollDistance = rollDistance };
+        return new MappedBytes(data, ranges, ranges.Count > 0 ? ranges[^1].End : reader.Start) { IsCut = isCut, IsSyncSample = isSyncSample, IsSyncSampleByDefault = isSyncSampleByDefault, FollowsGap = followsGap, RollDistance = rollDistance };
     }
 
     // The file offset of the byte at index; Length maps to FileEnd.

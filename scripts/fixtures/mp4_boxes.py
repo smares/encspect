@@ -345,6 +345,36 @@ def chnl(defined=0, positions=(), omitted=0, objects=None):
     return fullbox("chnl", 0, 0, body)
 
 
+def chnl_v1(defined=0, positions=(), order=0, omitted=None, objects=0, ordering=1, base=None):
+    """The channel layout box of version 1: a defined layout with the order its channels have in the stream, or a count of speaker positions and one each, and a base
+    channel count that holds the objects too (ISO/IEC 14496-12 12.2.4). For a defined layout base must be given."""
+    count = len(positions)
+    structure = 1 | (2 if objects else 0)
+    body = u8(structure << 4 | ordering) + u8(count + objects if base is None else base) + u8(defined)
+    if defined:
+        body += u8(order << 1 | (omitted is not None)) + (b"" if omitted is None else u64(omitted))
+    else:
+        body += u8(count) + b"".join(u8(126) + struct.pack(">hb", *p) if isinstance(p, tuple) else u8(p) for p in positions)
+    return fullbox("chnl", 1, 0, body)
+
+
+def dmix(downmixes, version=0):
+    """The downmix instructions box (ISO/IEC 14496-12 12.2.5): downmixes as (target layout, downmix_ID, rows), a row of coefficient codes per channel of the downmix, or a
+    channel count in place of the rows where the coefficients are in the coded stream. Version 0 holds one downmix, 4 bits a code; version 1 several, 5 bits a code after
+    an offset of 4 bits."""
+    body = u8(len(downmixes)) if version else b""
+    for layout, downmix_id, rows in downmixes:
+        in_stream = isinstance(rows, int)
+        body += u8(layout) + u8(rows if in_stream else len(rows)) + u8(in_stream << 7 | downmix_id)
+        if not in_stream:
+            codes = [f"{code:0{5 if version else 4}b}" for row in rows for code in row]
+            bits = ("0000" if version else "") + "".join(codes)
+            if not version and len(bits) % 8:
+                bits += "1111"
+            body += packed([bits])
+    return fullbox("dmix", version, 0, body)
+
+
 def stsd(*entries, version=0):
     return fullbox("stsd", version, 0, u32(len(entries)), *entries)
 
@@ -380,8 +410,34 @@ def elst(edits, version=0, flags=0):
     return box("edts", b"", fullbox("elst", version, flags, u32(len(edits)) + body))
 
 
+def sync_table(samples):
+    """The stss box a writer gives Extended HE-AAC: the access units that start with usacIndependencyFlag 1, their first bit; no box where all do, which ISO/IEC 14496-12 8.6.2 reads
+    as every sample being a sync sample. Returns the boxes for a track's extra."""
+    listed = [number for number, sample in enumerate(samples, 1) if sample[:1] >= b"\x80"]
+    return [] if len(listed) == len(samples) else [fullbox("stss", 0, 0, u32(len(listed)) + b"".join(u32(number) for number in listed))]
+
+
 def sgpd_roll(distance, grouping=b"roll"):
     return fullbox("sgpd", 1, 0, grouping + u32(2) + u32(1) + struct.pack(">h", distance))
+
+
+def sgpd_prol(distances, default=0):
+    """A version 2 pre-roll group description with the index of the samples no sample-to-group box maps (ISO/IEC 14496-12 8.9.3)."""
+    return fullbox("sgpd", 2, 0, b"prol" + u32(2) + u32(default) + u32(len(distances)) + b"".join(struct.pack(">h", d) for d in distances))
+
+
+def csgp(patterns, grouping=b"prol", length_bits=4, count_bits=4, index_bits=4, version=0):
+    """The compact sample to group box (ISO/IEC 14496-12 8.9.5): patterns as (sample_count, [group description index, ...]), fields of 4, 8, 16 or 32 bits."""
+    code = {4: 0, 8: 1, 16: 2, 32: 3}
+    flags = (code[length_bits] << 4) | (code[count_bits] << 2) | code[index_bits]
+    pairs = [value for count, indices in patterns for value in (f"{len(indices):0{length_bits}b}", f"{count:0{count_bits}b}")]
+    return fullbox("csgp", version, flags, grouping + u32(len(patterns)) + packed(pairs) + packed(f"{i:0{index_bits}b}" for _, indices in patterns for i in indices))
+
+
+def packed(fields):
+    """Bit strings back to back, padded with zeros to whole bytes."""
+    bits = "".join(fields)
+    return bytes(int(bits[i:i + 8].ljust(8, "0"), 2) for i in range(0, len(bits), 8))
 
 
 def sbgp(count, grouping=b"roll"):
@@ -427,7 +483,7 @@ class Track:
     """An audio track whose samples are laid out in chunks of chunk samples."""
 
     def __init__(self, track_id, samples, rate, channels, sample_entry, timescale=None, chunk=10, extra=(), edits=None, mdhd_duration=None, stts_entries=None,
-                 stsz_box=None, stsc_box=None, durations=None, more_entries=(), before_mdia=(), after_mdia=(), presented=None, edit_flags=0, data_entries=()):
+                 stsz_box=None, stsc_box=None, durations=None, more_entries=(), before_mdia=(), after_mdia=(), presented=None, edit_flags=0, data_entries=(), after_mdhd=()):
         self.track_id = track_id
         self.samples = samples
         self.rate = rate
@@ -448,6 +504,7 @@ class Track:
         self.presented = presented
         self.edit_flags = edit_flags
         self.data_entries = list(data_entries)
+        self.after_mdhd = list(after_mdhd)
 
     def chunks(self):
         return [self.samples[i:i + self.chunk] for i in range(0, len(self.samples), self.chunk)]
@@ -485,7 +542,7 @@ class Track:
             stco_box or stco(chunk_offsets, wide),
         ] + self.extra
         children += self.before_mdia
-        children.append(box("mdia", b"", mdhd(self.timescale, duration), hdlr(b"soun"), box("minf", b"", fullbox("smhd", 0, 0, bytes(4)), dinf(*self.data_entries), box("stbl", b"", *table))))
+        children.append(box("mdia", b"", mdhd(self.timescale, duration), *self.after_mdhd, hdlr(b"soun"), box("minf", b"", fullbox("smhd", 0, 0, bytes(4)), dinf(*self.data_entries), box("stbl", b"", *table))))
         children += self.after_mdia
         return box("trak", b"", *children)
 
@@ -524,6 +581,23 @@ def movie(tracks, before=(), after=(), movie_timescale=1000, moov_first=True, wi
 
 
 # --- Protection: sinf, Common Encryption, iTunes protection and Audible ----------------------------------------
+
+
+def elng(tag):
+    return fullbox("elng", 0, 0, tag + b"\0")
+
+
+def kind(scheme, value=b""):
+    return fullbox("kind", 0, 0, scheme + b"\0" + value + b"\0")
+
+
+def labl(label_id, language, text, group=False):
+    return fullbox("labl", 0, int(group), u16(label_id) + language + b"\0" + text + b"\0")
+
+
+def entity_group(kind_, group_id, ids, flags=0, extra=b"", *children):
+    """An entity group of a grpl box (ISO/IEC 14496-12 8.15.3); a preselection's strings, priority and boxes follow the IDs."""
+    return fullbox(kind_, 0, flags, u32(group_id) + u32(len(ids)) + b"".join(u32(i) for i in ids) + extra, *children)
 
 
 def frma(original):

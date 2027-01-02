@@ -180,7 +180,7 @@ internal sealed partial class DtsAnalysis
             $"{(count == 1 ? "A core frame's header is" : $"{Counts.Number(count)} core frames' headers are")} invalid, first at {At(offset)}: {reason}; the bytes are not read as a frame.");
     }
 
-    // A walk over an extension's subframes that fails leaves the core's samples, which are decoded.
+    // A walk over an extension's subframes that fails leaves the core's samples, which are decoded (XCh's in a session with center surround does not).
     private static string Unread(string detail) => detail.Split(' ')[0] switch
     {
         "XCh" => "The frame's XCh channel is not read; its core is.",
@@ -202,6 +202,9 @@ internal sealed partial class DtsAnalysis
         // The node is placed now, in the unit it belongs to: a lookup by offset could name the unit after it, whose position overlaps this one's end.
         Node Field() => Pieces.PlaceIn(offset, isGroup ? locator.Group(field, start, end) : locator.Field(field, start, end));
         string at = $"the frame at {At(offset)}";
+        bool isXbr = detail.StartsWith("XBR ", StringComparison.Ordinal);
+        // A session that takes XCh's center surround out of the pair has no output for a frame without it.
+        string unread = detail.StartsWith("XCh ", StringComparison.Ordinal) && _current?.Feed is { HasCenterSurround: true } ? Unread(string.Empty) : Unread(detail);
         switch (issue)
         {
             case Issue.XchWithoutEsFlag:
@@ -307,19 +310,19 @@ internal sealed partial class DtsAnalysis
                 break;
             case Issue.SubframeSync:
                 Findings.AddInFile(Severity.Warning, "dts.subframe-sync", Field, count =>
-                    $"A subframe does not end with the synchronization word 0xFFFF that 5.6 puts at the end of every subframe (and of every subsubframe when ASPF is set): {detail}. {Unread(detail)} First in {at} ({Times(count)}).");
+                    $"A subframe does not end with the synchronization word 0xFFFF that {(isXbr ? "6.3.7" : "5.6")} puts at the end of every subframe (and of every subsubframe when ASPF is set): {detail}. {unread} First in {at} ({Times(count)}).");
                 break;
             case Issue.SubframeOverrun:
                 Findings.AddInFile(Severity.Warning, "dts.subframe-overrun", Field, count =>
-                    $"The subframes of a core frame run past the end of its data: {detail}. {Unread(detail)} First in {at} ({Times(count)}).");
+                    $"The subframes of {(isXbr ? "an XBR channel set" : "a core frame")} run past the end of its data: {detail}. {unread} First in {at} ({Times(count)}).");
                 break;
             case Issue.SubframeInvalid:
                 Findings.AddInFile(Severity.Warning, "dts.subframe-invalid", Field, count =>
-                    $"A subframe holds a value the syntax of 5.5 and 5.6 cannot use: {detail}. {Unread(detail)} First in {at} ({Times(count)}).");
+                    $"A subframe holds a value the syntax of {(isXbr ? "6.3.7" : "5.5 and 5.6")} cannot use: {detail}. {unread} First in {at} ({Times(count)}).");
                 break;
             case Issue.SubframePartial:
                 Findings.AddInFile(Severity.Info, "dts.subframe-partial", Field, count =>
-                    $"A subframe ends with a partial subsubframe (5.5.1, PSC above 0), whose coding the specification does not give: {detail}. {Unread(detail)} First in {at} ({Times(count)}).");
+                    $"A subframe ends with a partial subsubframe (5.5.1, PSC above 0), whose coding the specification does not give: {detail}. {unread} First in {at} ({Times(count)}).");
                 break;
             case Issue.CodingModeAuxiliary:
                 Findings.AddInFile(Severity.Info, "dts.coding-mode-auxiliary", Field, count =>
