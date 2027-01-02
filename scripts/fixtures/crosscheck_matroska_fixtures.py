@@ -109,7 +109,8 @@ MEDIAINFO_FORMATS = {
 
 # The analyzer's reading against MediaInfo's, per fixture and field: MediaInfo's own reading with the evidence (MediaInfoLib v26.01,
 # Source/MediaInfo). A listed difference that no longer occurs fails the run.
-EXPLAINED = {}
+USAC_CODEC = {"codec": "MediaInfo names the coding of the AudioSpecificConfig (object type 42) \"USAC\", not the codec ID's AAC"}
+EXPLAINED = {"external-ffmpeg-8-usac": USAC_CODEC, "external-ffmpeg-8-usac-dependent-sync": USAC_CODEC}
 
 
 def run(command, text=False):
