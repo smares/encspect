@@ -178,9 +178,9 @@ Only for the record, since [refused](#refused). In its core-only output FFmpeg a
 ### Overflow
 
 - The arithmetic was compared up to the largest slot there is, 64 times 2^22, for both filter banks, and beyond full scale with clipping.
-- **Downmix scales below -7.5 dB** at full level: 99.85 % of the samples equal, where the scaled core passes 24 bits.
-- No real signal comes near that.
-- **Handling:** the samples are written. A frame with a scaled core value beyond 24 bits counts in the finding `dts.lossless-core-overflow` ([Findings](#findings)). Its samples are left out of nothing.
+- **The core enters limited to 24 bits.** A downmix scale can take a loud core beyond them ([the downmix reversal](#the-downmix-reversal)). What is added to the residual is clip24(R(c, k)), c being the scaled core: limited after the rounding to the residual's unit, not before it, and not in one rounding with the scale. The downmix is reversed afterwards, also in a channel whose core was limited. **[measured]**
+  - Known input: the 7.1 files `xll_71_24_48_768_0` and `xll_71_24_96_768` of the dcadec project's public domain samples (commit 8665d5718888f2b9192516f86014cc3642ed653a), whose decoded channels are the source signals bit for bit.
+  - Crafted streams of 24 and 20 bits with scales up to 100, against FFmpeg 8.0.1 in every sample (fixtures `core-limited`, `core-limited-20-bit` and `core-overflow`).
 
 ## Combining core and residual
 
@@ -198,7 +198,7 @@ It enters before stage 5 of step 1, not after it. For a channel with residual fl
 
 1. c = the core's sample, 24 bits; in a set that a later set's downmix changes, scaled first ([below](#the-downmix-reversal)).
 2. k = 24 - source resolution + shift, where shift is stage 5's: `nuFixedLSBWidth`, w - 1 + a or w + a.
-3. v = residual + R(c, k). **[measured]**
+3. v = residual + clip24(R(c, k)) ([Overflow](#overflow)). **[measured]**
 4. sample = (v << shift) + (least significant value << a). **[spec]** 8.6.1
 
 So the core is rounded to the unit of the most significant part, and the least significant bits come from the stream alone. Checked with 16 and 24 bits, with 14 bits stored in 16, and with least significant parts.
@@ -357,7 +357,6 @@ First figures, to be set from `DecoderWorkTests`:
 | Finding | Severity | When |
 | --- | --- | --- |
 | `dts.lossless-not-decoded` (step 1) | info | the conditions of [Refused](#refused) |
-| `dts.lossless-core-overflow` (new) | info | "In 3 frames the core passes the range in which its integer arithmetic is known: samples there may differ from the original" |
 | `dts.lossless-inconsistent` (exists) | as now | also a scale code whose index is below 40, which has no entry in InvDmixTable |
 
 ## Check values

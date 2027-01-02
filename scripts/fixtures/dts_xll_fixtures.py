@@ -115,7 +115,8 @@ class CoredSets:
                         factor = dts_integer_core.round_shift(inverse * tables["Downmix"][(code & 0xFF) - 1], 16)
                         mixed.append((factor if code & 0x100 else -factor, sources[1].pcm[j]))
             shift = 24 - first.resolution
-            pcm.append([v + sum(dts_integer_core.round_shift(f * other[n], 15) for f, other in mixed) - dts_integer_core.round_shift(core[n], shift)
+            # The core enters limited to 24 bits (docs/design/dts-xll-core.md, "Overflow").
+            pcm.append([v + sum(dts_integer_core.round_shift(f * other[n], 15) for f, other in mixed) - max(-(1 << 23), min((1 << 23) - 1, dts_integer_core.round_shift(core[n], shift)))
                         for n, v in enumerate(samples)])
             if i in alone:
                 pcm[i] = samples
@@ -539,6 +540,21 @@ def build(api):
 
     cored("core-overflow", "Six units of a loud stereo core frame and two sets of 16 bits, whose downmix codes scale the core of the first set by 100.", loud_pair, 2, 0, [0, 1],
           "2/0", codes=[code(40), 0, 0, code(40), 0, 0], scale=(80, 120), is_first_silent=True)
+    def limited_pair(unit, resolution):
+        options = dict(resolution=resolution, storage=resolution)
+        sets = [xll.ChannelSet([xll.signal(512, resolution, unit * 4 + c) for c in range(2)], STEREO_MASK, **options),
+                xll.ChannelSet([xll.signal(512, resolution, unit * 4 + c + 2) for c in range(2)], 0x180, primary=False, **options)]
+        if unit == 0:
+            for part in sets:
+                part.pcm = [[0] * 512 for _ in part.pcm]
+        return sets
+
+    # A loud core scaled up by the downmix reversal passes 24 bits and enters limited to them: a scale of 100 (D.11 index 40) at 24 bits, and of 32 (index 60) at 20,
+    # where the limit comes after the rounding to the residual's unit. The rear pair is mixed into the front pair, which is limited all the same.
+    for name, resolution, scale in (("core-limited", 24, 40), ("core-limited-20-bit", 20, 60)):
+        cored(name, f"Six units of a loud stereo core frame and two sets of {resolution} bits, whose downmix codes scale the core beyond 24 bits, where it is limited.",
+              lambda u, resolution=resolution: limited_pair(u, resolution), 2, 0, [0, 1], "2/0", codes=[code(scale), code(228), 0, code(scale), 0, code(228)], scale=(100, 125),
+              is_first_silent=True)
     coded("sets-differ", "Three units of two lossless sets without a core, the first of 24 bits and the second of 20.",
           lambda u: [stereo(u), xll.ChannelSet([xll.signal(512, 20, u * 2 + c + 4) for c in range(2)], 0x180, resolution=20, primary=False)], md5=False,
           check=lambda starts: crosscheck(cc, decode=False, ffprobe=False, decode_errors={str(s): "No valid DCA sub-stream found" for s in starts},

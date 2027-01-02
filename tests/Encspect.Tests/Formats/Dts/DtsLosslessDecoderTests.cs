@@ -195,17 +195,6 @@ public class DtsLosslessDecoderTests
         Assert.Equal(whole.Hash(), sink.Hash());
     }
 
-    // A core scaled past 24 bits is counted: its samples may differ from the original there.
-    [Fact]
-    public void ACoreBeyondItsRangeIsReported()
-    {
-        (Report report, _) = Decode("dts/xll-coded/core-overflow.dts");
-
-        Finding finding = Assert.Single(report.Findings, f => f.Code == "dts.lossless-core-overflow");
-        Assert.Equal(Severity.Info, finding.Severity);
-        Assert.StartsWith("In 5 frames the core passes the range", finding.Message);
-    }
-
     // A core with X96 is not one the lossless decoder can work over: the stream is decoded as the lossy stream it contains, X96 included (docs/design/dts-extension-decoders.md,
     // "Beside the lossless extension"). The units are the frames of x96-tones, each with the extension substream of a stream whose lossless channels are coded against the core.
     [Fact]
