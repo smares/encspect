@@ -1,5 +1,5 @@
 {
-  "goldens": ["tests/fixtures/aac/", "tests/fixtures/asf/", "tests/fixtures/matroska/", "tests/fixtures/mp4/"],
+  "goldens": ["tests/fixtures/aac/", "tests/fixtures/asf/", "tests/fixtures/matroska/", "tests/fixtures/mp4/", "tests/fixtures/wav/"],
   "added": [
     {"scope": "node", "parent": ["ADTS", "Statistics"], "name": "Coupling Channel Elements"},
     {"scope": "node", "parent": ["ADTS", "Statistics", "Coupling Channel Elements"], "name": "Coupling Switching"},
@@ -44,7 +44,10 @@
     {"scope": "node", "parent": ["Matroska", "Track 1 Frames", "Windows Media Audio Voice", "Statistics", "Excitation Gain"], "name": "Highest"},
     {"scope": "node", "parent": ["Matroska", "Track 2 Frames", "AAC", "Statistics", "Noise Substitution"], "name": "Noise Level"},
     {"scope": "node", "parent": ["Matroska", "Track 2 Frames", "AAC", "Statistics", "Noise Substitution", "Noise Level"], "name": "Lowest"},
-    {"scope": "node", "parent": ["Matroska", "Track 2 Frames", "AAC", "Statistics", "Noise Substitution", "Noise Level"], "name": "Highest"}
+    {"scope": "node", "parent": ["Matroska", "Track 2 Frames", "AAC", "Statistics", "Noise Substitution", "Noise Level"], "name": "Highest"},
+    {"scope": "node", "parent": ["RIFF", "Data Chunk", "AAC", "Statistics", "Noise Substitution"], "name": "Noise Level"},
+    {"scope": "node", "parent": ["RIFF", "Data Chunk", "AAC", "Statistics", "Noise Substitution", "Noise Level"], "name": "Lowest"},
+    {"scope": "node", "parent": ["RIFF", "Data Chunk", "AAC", "Statistics", "Noise Substitution", "Noise Level"], "name": "Highest"}
   ],
   "changed": [
     {"path": ["ASF", "Header Object", "Stream Properties Object", "Type-Specific Data", "Codec Specific Data"], "fields": ["value", "unit"], "goldens": ["tests/fixtures/asf/external-ffmpeg-mp2-stereo.report.json"], "reason": "ASF: the MPEG1WAVEFORMAT of format tag 0x0050 is shown by field, so the node is a group and no longer a byte count."}
