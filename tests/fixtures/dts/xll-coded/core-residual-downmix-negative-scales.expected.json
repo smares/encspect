@@ -1,0 +1,65 @@
+{
+ "description": "Six units like core-residual-downmix whose downmix scales have no sign bit.",
+ "length": 62348,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   872
+  ],
+  [
+   872,
+   12292
+  ],
+  [
+   13164,
+   12320
+  ],
+  [
+   25484,
+   12344
+  ],
+  [
+   37828,
+   12276
+  ],
+  [
+   50104,
+   12244
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS-HD Master Audio",
+   "sample_rate": 48000,
+   "channels": 8,
+   "channel_mode": "3/2",
+   "channel_layout": [
+    "front center",
+    "front left",
+    "front right",
+    "LFE",
+    "back left",
+    "back right",
+    "side left",
+    "side right"
+   ],
+   "samples": 3072,
+   "is_vbr": true
+  }
+ ],
+ "fields": {},
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": true,
+  "libdca": true,
+  "ffprobe_bitrate": false,
+  "libdca_channels": 6,
+  "pcm_md5": "a979950729c852af17ea3adadf2f9ae8",
+  "skip": {
+   "ffprobe_bitrate": "ffmpeg's lossless decoder sets the bit rate to 0 so ffprobe lists none"
+  }
+ }
+}

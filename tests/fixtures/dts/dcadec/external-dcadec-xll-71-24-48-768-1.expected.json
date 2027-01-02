@@ -1,5 +1,5 @@
 {
- "description": "7.1 at 48 kHz and 24 bits in three channel sets with embedded downmixes, beside a 768 kbps core: xll_71_24_48_768_1.dtshd of the dcadec project's test samples, released in public domain (github.com/foo86/dcadec-samples, commit 8665d5718888f2b9192516f86014cc3642ed653a).",
+ "description": "7.1 at 48 kHz and 24 bits in three channel sets with embedded downmixes, one of them with negative scales, beside a 768 kbps core: xll_71_24_48_768_1.dtshd of the dcadec project's test samples, released in public domain (github.com/foo86/dcadec-samples, commit 8665d5718888f2b9192516f86014cc3642ed653a).",
  "length": 33520,
  "format": "DTS-HD",
  "frames": [
@@ -59,6 +59,9 @@
   "skip": {
    "ffprobe_bitrate": "ffmpeg's lossless decoder sets the bit rate to 0 so ffprobe lists none",
    "libdca": "libdca reads raw DTS only."
-  }
+  },
+  "pcm_md5": "4e3513a58602ea8bb93660c6563d00e7",
+  "source_pcm_md5": "acc5a604fd48ad6747902558446d23bc",
+  "source_skip": 1024
  }
 }
