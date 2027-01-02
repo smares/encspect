@@ -105,7 +105,7 @@ public class DtsLosslessWalkTests
         byte[] msb = Linear();
         int crc = Crc16.Compute(msb);
         byte[] data = [.. msb, (byte)(crc >> 8), (byte)crc];
-        Assert.Equal(new XllWalk(null, null, 1, 1, 0), Walk(data, Set(), crcMode: 1));
+        Assert.Equal(new XllWalk(null, null, 1, 1, 0) { Codings = new XllCodings(0, 0, 1) }, Walk(data, Set(), crcMode: 1));
         data[3] ^= 1;
         XllWalk walk = Walk(data, Set(), crcMode: 1);
         Assert.Null(walk.Invalid);
@@ -121,8 +121,8 @@ public class DtsLosslessWalkTests
         int crc = Crc16.Compute(msb);
         byte[] one = [.. msb, (byte)(crc >> 8), (byte)crc];
         byte[] two = [.. one, 0xFF, 0xFF];
-        Assert.Equal(new XllWalk(null, null, 1, 1, 0), Walk(one, Set(), crcMode: crcMode));
-        Assert.Equal(new XllWalk(null, null, 1, 1, 0), Walk(two, Set(), crcMode: crcMode));
+        Assert.Equal(new XllWalk(null, null, 1, 1, 0) { Codings = new XllCodings(0, 0, 1) }, Walk(one, Set(), crcMode: crcMode));
+        Assert.Equal(new XllWalk(null, null, 1, 1, 0) { Codings = new XllCodings(0, 0, 1) }, Walk(two, Set(), crcMode: crcMode));
         two[3] ^= 1;
         XllWalk walk = Walk(two, Set(), crcMode: crcMode);
         Assert.Null(walk.Invalid);

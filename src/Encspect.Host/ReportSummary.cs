@@ -60,55 +60,16 @@ public sealed record ReportSummary(
     // The lost samples of the streams Samples adds up (StreamInfo.LostSamples), counted the same way: the longest stream of a playback group once.
     public long LostSamples { get; init; }
 
-    // The spectral cutoff in hertz of the first audio stream's combined spectrum, where measurements found one; null otherwise.
-    public int? SpectralCutoff { get; init; }
+    // What only an analysis with the audio decoded has: the verdict and the measured figures. Null without decoding; a front end may keep it apart
+    // and put it back (summary with { Decoded = … }).
+    public DecodedSummary? Decoded { get; init; }
 
-    // The spectral bandwidth and the partial cutoff in hertz of the same stream, where measurements found one; null otherwise.
-    public int? SpectralBandwidth { get; init; }
+    // The counts of findings with those that decoding added (DecodedSummary.AddedErrors and the like).
+    public int TotalErrors => Errors + (Decoded?.AddedErrors ?? 0);
 
-    // The lower rate in hertz of the highest Nyquist edge of the same stream, where one was found; null otherwise.
-    public int? NyquistEdgeRate { get; init; }
+    public int TotalWarnings => Warnings + (Decoded?.AddedWarnings ?? 0);
 
-    public int? PartialCutoff { get; init; }
-
-    // The spectral slope in tenths of a dB per kilohertz of the same stream, where measurements found one; null otherwise.
-    public int? SpectralSlopeTenths { get; init; }
-
-    // The spectral cutoff in hertz of the side spectrum of the same stream (null without a pair of channels or where none was found), and the
-    // share of the cells with signal that are spectral holes, in tenths of a percent (null where there are none with signal).
-    public int? SideCutoff { get; init; }
-
-    // The frequency in hertz from which the inter-channel coherence of the pair stays at 85 % or more, where one was found.
-    public int? CoherenceFrom { get; init; }
-
-    // The frequency in hertz from which the combined spectrum's fine structure repeats that of the band an offset lower, up to the top of the content, where found.
-    public int? ReplicatedBandsFrom { get; init; }
-
-    public int? SpectralHolesTenths { get; init; }
-
-    // The sample peak in tenths of a dB relative to full scale, the highest over the channels of the first audio stream, where
-    // measurements found one (a stream whose samples are all 0 has none); null otherwise.
-    public int? SamplePeakTenths { get; init; }
-
-    // The clipping runs and the digital silence stretches of the first audio stream, where measurements have levels (the stretches are null for a stream
-    // that states no sample rate).
-    public long? ClippingRuns { get; init; }
-
-    public long? SilentStretches { get; init; }
-
-    // The changes of Low Bits Unused between spans of the first audio stream (integers only, where measurements have them), and the grid of the
-    // changes in samples, null where none is found.
-    public long? LowBitsChanges { get; init; }
-
-    public int? LowBitsGrid { get; init; }
-
-    // The highest true peak over the channels of the first audio stream in tenths of a dBTP, the stream's integrated loudness in tenths of a
-    // LUFS and its loudness range in tenths of a LU, where measurements have them (none for silence, a stream too short or one not measured).
-    public int? TruePeakTenths { get; init; }
-
-    public int? IntegratedLoudnessTenths { get; init; }
-
-    public int? LoudnessRangeTenths { get; init; }
+    public int TotalInfos => Infos + (Decoded?.AddedInfos ?? 0);
 
     // What the first audio stream states about its gain and loudness; null without an audio stream.
     public StatedSummary? Stated { get; init; }
@@ -165,10 +126,6 @@ public sealed record ReportSummary(
         long samples = counted.Sum(s => s.Samples);
         long lost = counted.Sum(s => s.LostSamples);
 
-        bool? verified = audio.Any(s => s.Verification?.IsVerified == false) ? false
-            : audio.Count > 0 && audio.All(s => s.Verification?.IsVerified == true) ? true
-            : null;
-
         return new ReportSummary(
             report.Source,
             report.Root.Value?.ToString(),
@@ -194,7 +151,12 @@ public sealed record ReportSummary(
             [.. streams.Select(s => s.Protection?.Scheme).OfType<string>().Distinct()],
             [.. streams.SelectMany(s => s.Protection?.Systems ?? []).Distinct()])
         {
-            IsVerified = verified,
+            IsVerified = VerdictOf(audio),
+            // NotRequested and NoDecoder are what every analysis has; one that asked for decoding says in a finding that a coding has no decoder.
+            Decoded = audio.Any(s => s.Measurements is not null || s.Verification is { Decoding: not (DecodeStatus.NotRequested or DecodeStatus.NoDecoder) })
+                || report.Findings.Any(f => f.Code == "decode.no-decoder")
+                ? DecodedSummary.From(report)
+                : null,
             MergedTags = TagMerge.Merge(report.TagFields, report.Root.Value?.ToString()),
             Length = FileReports.IsNotAnalyzed(report) ? null : report.Root.Length,
             BitsPerSample = first?.BitsPerSample,
@@ -208,25 +170,12 @@ public sealed record ReportSummary(
             Correction = first?.Correction?.Status,
             Extension = first?.Extension?.Status,
             LostSamples = lost,
-            SpectralCutoff = first?.Measurements?.Spectrum?.Cutoff is { IsFound: true } cutoff ? cutoff.Frequency : null,
-            SpectralBandwidth = first?.Measurements?.Spectrum?.Bandwidth is { IsFound: true } bandwidth ? bandwidth.Frequency : null,
-            NyquistEdgeRate = first?.Measurements?.Spectrum?.NyquistEdges is { Count: > 0 } edges ? edges[0].LowerRate : null,
-            SpectralSlopeTenths = first?.Measurements?.Spectrum?.Slope is { IsFound: true } slope ? slope.TenthsOfDbPerKilohertz : null,
-            PartialCutoff = first?.Measurements?.Spectrum?.PartialCutoff is { IsFound: true } partial ? partial.Frequency : null,
-            SideCutoff = first?.Measurements?.Spectrum?.MidSide?.SideCutoff is { IsFound: true } side ? side.Frequency : null,
-            CoherenceFrom = first?.Measurements?.Spectrum?.Coherence is { IsFound: true } coherence ? coherence.FromFrequency : null,
-            ReplicatedBandsFrom = first?.Measurements?.Spectrum?.ReplicatedBands is { IsFound: true } replicated ? replicated.FromFrequency : null,
-            SpectralHolesTenths = first?.Measurements?.Spectrum?.Holes is { CellsWithSignal: > 0 } holes ? holes.ShareTenths : null,
-            SamplePeakTenths = first?.Measurements?.Levels?.Stream.SamplePeakTenths is { } peak && peak != MeasurementLimits.NoLevel ? peak : null,
-            ClippingRuns = first?.Measurements?.Levels is { HasBitDepthAndClipping: true } clipped ? clipped.Stream.ClippingRuns : null,
-            SilentStretches = first?.Measurements?.Levels is { MinimumSilentStretch: > 0 } silence ? silence.Stream.SilentStretches : null,
-            LowBitsChanges = first?.Measurements?.Levels?.Spans?.Changes,
-            LowBitsGrid = first?.Measurements?.Levels?.Spans is { Grid: > 0 } spans ? spans.Grid : null,
-            TruePeakTenths = first?.Measurements?.TruePeak is { NotMeasured: null, StreamTenths: var truePeak } && truePeak != MeasurementLimits.NoLevel ? truePeak : null,
-            IntegratedLoudnessTenths = first?.Measurements?.Loudness is { NotMeasured: null, IntegratedAbsence: LoudnessAbsence.None, IntegratedTenths: var integrated } && integrated != MeasurementLimits.NoLevel ? integrated : null,
-            LoudnessRangeTenths = first?.Measurements?.Loudness is { NotMeasured: null, RangeAbsence: LoudnessAbsence.None, RangeTenths: var range } ? range : null,
         };
     }
+
+    internal static bool? VerdictOf(IReadOnlyList<StreamInfo> audio) => audio.Any(s => s.Verification?.IsVerified == false) ? false
+        : audio.Count > 0 && audio.All(s => s.Verification?.IsVerified == true) ? true
+        : null;
 
     private static double? StatedRatio(StreamInfo stream) => stream.Nodes
         .SelectMany(n => n.Children)

@@ -358,7 +358,7 @@ Measured with the Release build of 2027-01-01 (JIT) on one core of a shared four
 - **Why not in the summary's entry:** the summary goes with every update, since its fields and the code behind them change. Decoded figures took seconds a file to make.
 - **Key:** path, fingerprint and companion files, as for the summary, but not the build.
 - **Content:** the decoded figures as integers, the verdict and its sentence, the covered and missing samples, the findings decoding added, the time, and the version.
-- **After an update** the figures stay and say which version made them ([decision 6](#decisions-of-the-lead)).
+- **After an update** the figures stay and say which version made them ([decision 6](#decisions-of-the-lead)). So a later format of the store has to read the older ones; an older build leaves a later store as it is and keeps nothing.
 - **Clear Summary Cache** empties both, and says so in its tooltip.
 - **A moved or renamed file** is decoded again. Finding it by its file ID is possible and left for later.
 
@@ -489,3 +489,11 @@ Taken in the headless tests, with software drawing, on a busy 4-core Linux machi
 
 - **100,000 rows** in the headless GUI: sorting by one text column takes 0.66 s, adding a second, numeric column 0.4 s, and 100 rows arriving in a sorted list 3 ms.
 - **Rules added while building:** the "2" stands under the arrow, within its width, so no header needs more room; a removed column leaves the sort and the other one stays; View, Then by is the second column's submenu; the sort is still not saved between sessions.
+
+## Measured in step 5
+
+- **Rules added while building:**
+  - the cache stores the coverage as the sentence the tooltip shows, not as counts of covered and missing samples;
+  - Decode Again also runs the analysis without decoding first, so the row shows the file as it is now and the findings that decoding adds can be told apart;
+  - at most as many files are decoded at once as are analyzed at once, and one decoding cannot be stopped; another folder, Refresh and Clear Summary Cache drop the results;
+  - the detail window's Decode Audio does not fill the cache: it never uses it.

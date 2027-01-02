@@ -3,7 +3,7 @@ using Encspect.Core;
 namespace Encspect.Formats.Tak;
 
 // The coding series of the frames (docs/design/coding-graphs.md, the TAK survey), one unit for each frame that has a bitrate point, recorded while the frames are walked: the
-// stereo mode of a frame of two channels, the subframes' types, the channels with wasted bits, and the highest prediction order, precision and residual mode of a frame. The names, units and axes
+// stereo mode of a frame of two channels, the channel table's entries of codec 4, the subframes' types, the channels with wasted bits, and the highest prediction order, precision and residual mode of a frame. The names, units and axes
 // are those of FLAC's, TTA's, WavPack's and Monkey's Audio's where the concept is the same.
 internal sealed class CodingSeries
 {
@@ -15,6 +15,16 @@ internal sealed class CodingSeries
         new("Mid/side stereo", Explain.StatMidSide) { Topic = Topics.MidSide },
         new("Scaled prediction", Explain.StatScaledPrediction) { Topic = Topics.Prediction },
         new("Filter prediction", Explain.StatFilterPrediction) { Topic = Topics.Prediction },
+    ];
+
+    // By WalkedFrame.TableEntries.
+    private static readonly Category[] TableEntryKinds =
+    [
+        new("Unpaired", Explain.StatEntryUnpaired),
+        new("Difference", Explain.StatEntryDifference) { Topic = Topics.LeftSide },
+        new("Mid/side stereo", Explain.StatEntryMidSide) { Topic = Topics.MidSide },
+        new("Scaled prediction", Explain.StatEntryScaled) { Topic = Topics.Prediction },
+        new("Filter prediction", Explain.StatEntryFilter) { Topic = Topics.Prediction },
     ];
 
     private static readonly Category[] Types =
@@ -32,6 +42,7 @@ internal sealed class CodingSeries
     private readonly bool _isStereo;
     private readonly long _sampleRate;
     private readonly UnitCategoryTally _stereo = new("Stereo Coding", StereoCodings, "frame", GraphConcept.StereoCoding);
+    private readonly UnitCategoryTally _entries = new("Channel Table Entries", TableEntryKinds, "entry", GraphConcept.StereoCoding, isVariable: true);
     private readonly UnitCategoryTally _types = new("Subframe Types", Types, "subframe", GraphConcept.Prediction, isVariable: true);
     private readonly UnitCategoryTally _wasted = new("Channels with Wasted Bits", Wasted, "channel", GraphConcept.None, isVariable: true);
     private readonly ChunkedList<ushort> _orders = new();
@@ -68,6 +79,7 @@ internal sealed class CodingSeries
     public void AddFrame(WalkedFrame frame)
     {
         _stereo.Add(_isStereo && frame.StereoMode >= 0 ? frame.StereoMode switch { 0 => 0, 1 => 1, 2 => 2, 3 => 3, 4 or 5 => 4, _ => 5 } : null);
+        _entries.AddAll(frame.TableEntries.AsSpan(0, frame.TableEntryCount));
         Span<byte> types = stackalloc byte[frame.Subframes.Count];
         int order = 0;
         int precision = 0;
@@ -135,6 +147,7 @@ internal sealed class CodingSeries
     public void AddEmpty(int samples)
     {
         _stereo.Add(null);
+        _entries.AddAll([]);
         _types.AddAll([]);
         _wasted.AddAll([]);
         Finish(samples, 0, 0, 0);
@@ -144,6 +157,7 @@ internal sealed class CodingSeries
     public Anchors AddTo(Node statistics, Func<string, NodeValue?, string, string?, Node> cover)
     {
         Node? stereo = _stereo.AddTo(statistics, cover, Explain.StatStereoCoding, Topics.MidSide, "Frame", "Frames");
+        Node? entries = _entries.AddTo(statistics, cover, Explain.StatTableEntries, Topics.LeftSide, "Entry", "Entries");
         Node? types = _types.AddTo(statistics, cover, Explain.StatSubframeTypes, Topics.Prediction, "Subframe", "Subframes");
         Node? order = null;
         Node? precision = null;
@@ -156,7 +170,7 @@ internal sealed class CodingSeries
 
         Node? wasted = _wasted.AddTo(statistics, cover, Explain.StatWasted, Topics.WastedBits, "Channel", "Channels");
         Node? modes = _modeMax >= 0 ? statistics.Add(cover("Highest Residual Mode", NodeValue.Integer(_modeMax), Explain.StatHighestMode, Topics.Residual)) : null;
-        return new Anchors(stereo, types, wasted, order, precision, modes);
+        return new Anchors(stereo, entries, types, wasted, order, precision, modes);
     }
 
     public (List<Series> Series, List<CategorySeries> Categories) Build(Series bitrate, Anchors nodes, CancellationToken cancellation)
@@ -179,6 +193,11 @@ internal sealed class CodingSeries
         if (nodes.Stereo is not null)
         {
             Add(_stereo.Build(bitrate, nodes.Stereo, Explain.StereoCodingSeries, Topics.MidSide, null));
+        }
+
+        if (nodes.Entries is not null)
+        {
+            Add(_entries.Build(bitrate, nodes.Entries, Explain.TableEntriesSeries, Topics.LeftSide, null));
         }
 
         if (nodes.Types is not null)
@@ -266,5 +285,5 @@ internal sealed class CodingSeries
         }
     }
 
-    public sealed record Anchors(Node? Stereo, Node? Types, Node? Wasted, Node? Order, Node? Precision, Node? Modes);
+    public sealed record Anchors(Node? Stereo, Node? Entries, Node? Types, Node? Wasted, Node? Order, Node? Precision, Node? Modes);
 }
