@@ -221,7 +221,7 @@ So the core is rounded to the unit of the most significant part, and the least s
 
 For channel i of the first set:
 
-1. **Scale the core:** c' = R(c * Inv_i, 16). c' enters as c in the step above. Only the core is scaled: the residual already is at the level of the output. **[measured]**
+1. **Scale the core:** c' = R(c * sign of the second set's scale * Inv_i, 16). c' enters as c in the step above. Only the core is scaled: the residual already is at the level of the output. **[measured]**
 2. **Assemble** both sets as above.
 3. **Undo:** for each channel j of the second set, `u_ij` = sign * R(|Inv_i * Coef_ij|, 16), and sample_i = sample_i - R(u_ij * sample_j, 15). Each product is rounded apart and subtracted. **[measured]**
 
@@ -233,8 +233,8 @@ For channel i of the first set:
 
 | Point | C.9 | FFmpeg | This design |
 | --- | --- | --- | --- |
-| a negative product exactly between two values | (Inv * Coef + 2^15) >> 16: toward plus infinity | rounds the magnitude: away from 0 | FFmpeg's |
-| a negative scale | its sign goes into the product | the sign is carried into the core's scale (with two later sets, the product of both) and not into `u_ij` | FFmpeg's |
+| a negative product exactly between two values | (Inv * Coef + 2^15) >> 16: toward plus infinity | rounds the magnitude: away from 0 | FFmpeg's **[measured]** |
+| a negative scale | its sign goes into the product | the sign is carried into the core's scale (with two later sets, the product of both) and not into `u_ij`; the third set's signs also go into the second set's factor | FFmpeg's **[measured]** |
 
 - **The first point** matters for 103 of the 48,441 pairs of table entries, nearly all with a coefficient of -1.0. There the two factors differ by 2^-15.
 - **Why FFmpeg's:** the whole of this step rests on its output, which is the only one that was compared. C.9's line does not settle the matter: the text gives the formula for a product and says nothing of a tie. No real file decides it, and a fixture will hold the case so that a later witness can be compared.
@@ -246,10 +246,15 @@ The sets are the front pair; the center, LFE channel and side pair; the rear pai
 
 - **Order:** ascending. The second set is undone first, with its channels as transmitted, which is before the third set's reversal. Then the third set is undone in the first and second.
 - **The core** of a channel of the first set is scaled by R(Inv2_i * Inv3_i, 16) in place of `Inv_i`, that of a channel of the second set by Inv3_i.
-- **The second set's factor:** u = R(|Inv2_i * Coef2_ij|, 16); then R(Inv3_i * u, 16); then R(DmixScale3_j * that, 15), where DmixScale3_j is the third set's scale for the second set's channel j, from DmixTable. The coefficient's sign is put back at the end.
+- **The second set's factor**, in order **[measured]**, where DmixScale3_j is the third set's scale for the second set's channel j, from DmixTable, S3 a third set's scale code and sign(x) its sign bit's sign:
+  1. u = sign(Coef2_ij) * R(|Inv2_i * Coef2_ij|, 16);
+  2. v = R(sign(S3_i) * Inv3_i * u, 16);
+  3. w = R(sign(S3_j) * DmixScale3_j * v, 15).
+- The second set's own scale sign stays out of the factor. The two signs of the third set cancel where they are equal, so only files in which they differ show them.
 - **The third set's factor:** as for two sets, with Inv3_i.
-- **Known input:** `xll_71_24_48_768_1` of the dcadec samples, whose decoded channels are the source signals bit for bit; its second set's scales are negative.
-- **Crafted streams** against FFmpeg 8.0.1 in every sample (fixtures `core-residual-three-sets`, `-front` and `-negative`, and `core-residual-downmix-negative-scales` for two sets). FFmpeg writes only the core for their first frame, which is silent.
+- **Known input:** `xll_71_24_48_768_1` of the dcadec samples, whose decoded channels are the source signals bit for bit. Its second set's scales are negative for both front channels, which are coded without the core, so the file shows that the coefficients do not take that sign and says nothing about the core: that the core takes it rests on FFmpeg alone. Its third set's scales are all positive.
+- **Where FFmpeg departs:** where the scaled core passes 32 bits (a product of the two reciprocals above 256 on a full-scale core), FFmpeg's value wraps. The decoder keeps the limit to 24 bits there.
+- **Crafted streams** against FFmpeg 8.0.1 in every sample (fixtures `core-residual-three-sets`, `-front`, `-negative`, `-mixed` (third set's scales of different signs) and `-tie` (a negative coefficient on a tie), and `core-residual-downmix-negative-scales` for two sets). FFmpeg writes only the core for their first frame, which is silent.
 
 ## Structure
 

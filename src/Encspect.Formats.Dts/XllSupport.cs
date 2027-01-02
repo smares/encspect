@@ -24,7 +24,7 @@ internal static class XllSupport
             return coreReason;
         }
 
-        if (DownmixRefusal(commonSets, sets) is { } downmixReason)
+        if (DownmixRefusal(sets) is { } downmixReason)
         {
             return downmixReason;
         }
@@ -209,7 +209,7 @@ internal static class XllSupport
         return sampleRate == core.SampleRate || sampleRate == 2 * core.SampleRate ? null : "the lossless extension's sampling frequency is not the core's or twice it";
     }
 
-    private static string? DownmixRefusal(int commonSets, IReadOnlyList<XllSetFacts> sets)
+    private static string? DownmixRefusal(IReadOnlyList<XllSetFacts> sets)
     {
         if (!sets.Skip(1).Any(s => s.IsDownmixEmbedded))
         {

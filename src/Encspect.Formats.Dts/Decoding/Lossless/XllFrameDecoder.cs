@@ -246,6 +246,17 @@ internal sealed class XllFrameDecoder(DecodeContext context, XllShape shape) : I
 
     private static long SignedInverse(int code) => (code & 0x100) != 0 ? Inverse(code) : -Inverse(code);
 
+    // C.9: DmixTable's entry for a code, negative where the code's sign bit is clear.
+    private static long SignedDownmix(int code) => (code & 0x100) != 0 ? CoreTableData.Downmix[(code & 0xFF) - 1] : -CoreTableData.Downmix[(code & 0xFF) - 1];
+
+    // A later set's coefficient for one channel: the reciprocal of the channel's scale without its sign, and the product rounded with the coefficient's sign put back
+    // afterwards, so that a tie rounds the magnitude (docs/design/dts-xll-core.md, "Where FFmpeg and C.9 differ").
+    private static long Coefficient(int scale, int code)
+    {
+        long magnitude = IntegerSynthesis.R(Inverse(scale) * CoreTableData.Downmix[(code & 0xFF) - 1], 16);
+        return (code & 0x100) != 0 ? magnitude : -magnitude;
+    }
+
     // The factor the core is scaled by in a channel that later sets' downmixes change: the reciprocal of each one's scale with the scale's sign, which the coefficients
     // of the reversal do not take, multiplied where there are two; 0 for none (docs/design/dts-xll-core.md, "Where FFmpeg and C.9 differ").
     private static long CoreScale(ReadOnlySpan<int> header)
@@ -271,17 +282,18 @@ internal sealed class XllFrameDecoder(DecodeContext context, XllShape shape) : I
                     continue;
                 }
 
-                long factor = IntegerSynthesis.R(Inverse(header[Layout.DownmixCodes]) * CoreTableData.Downmix[(code & 0xFF) - 1], 16);
+                long factor = Coefficient(header[Layout.DownmixCodes], code);
 
-                // The coefficient is taken through the third set's scales: that of this channel, and that of the second set's channel it belongs to.
+                // The coefficient is taken through the third set's scales, signs included: that of this channel, and that of the second set's channel it belongs
+                // to. Each rounding takes the signed product, as FFmpeg's samples show.
                 if (header[Layout.LaterDownmixChannels] > 0)
                 {
                     int scale = lent.Channel(second + j)[Layout.LaterDownmixCodes];
-                    factor = IntegerSynthesis.R(Inverse(header[Layout.LaterDownmixCodes]) * factor, 16);
-                    factor = IntegerSynthesis.R(CoreTableData.Downmix[(scale & 0xFF) - 1] * factor, 15);
+                    factor = IntegerSynthesis.R(SignedInverse(header[Layout.LaterDownmixCodes]) * factor, 16);
+                    factor = IntegerSynthesis.R(SignedDownmix(scale) * factor, 15);
                 }
 
-                Subtract(plane, second + j, (code & 0x100) != 0 ? factor : -factor, n);
+                Subtract(plane, second + j, factor, n);
             }
         }
 
@@ -302,8 +314,7 @@ internal sealed class XllFrameDecoder(DecodeContext context, XllShape shape) : I
                     continue;
                 }
 
-                long factor = IntegerSynthesis.R(Inverse(header[Layout.LaterDownmixCodes]) * CoreTableData.Downmix[(code & 0xFF) - 1], 16);
-                Subtract(plane, third + j, (code & 0x100) != 0 ? factor : -factor, n);
+                Subtract(plane, third + j, Coefficient(header[Layout.LaterDownmixCodes], code), n);
             }
         }
     }
@@ -318,6 +329,7 @@ internal sealed class XllFrameDecoder(DecodeContext context, XllShape shape) : I
         }
     }
 
+    // The core's frame, for its state and the samples the channels take; what it may have wrong after a loss is counted as it goes.
     private int RunCore(in SampleBuffers lent, bool isExtensionLost, bool usesCenter)
     {
         XllCoreShape config = shape.Core!;
