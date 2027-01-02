@@ -379,7 +379,7 @@ From crafted streams (`dts_xll_encoder.py` writes the second band) decoded by FF
 ### Refused
 
 - A band 1 with a least significant part or a bit width adjustment: no file has one, and the observation does not cover it.
-- Four bands (above 192 kHz).
+- Four bands (above 192 kHz): [not planned](../plan.md#not-planned).
 
 ### Work and memory
 
