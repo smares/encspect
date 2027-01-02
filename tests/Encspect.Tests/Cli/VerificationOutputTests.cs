@@ -287,7 +287,7 @@ public class VerificationOutputTests
         string[] lines = writer.ToString().Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
         string[] header = lines[0].Split(',');
         Assert.Equal("IsVerified", header[Array.IndexOf(header, "DRM Systems") + 1]);
-        return [header[Array.IndexOf(header, "IsVerified")], lines[1].Split(',')[Array.IndexOf(header, "IsVerified")]];
+        return [header[Array.IndexOf(header, "IsVerified")], Encspect.Tests.Host.ListCsvTests.Split(lines[1])[Array.IndexOf(header, "IsVerified")]];
     }
 
     [Fact]
