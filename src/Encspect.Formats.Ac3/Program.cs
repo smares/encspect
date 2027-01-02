@@ -257,13 +257,22 @@ internal sealed class Program(Ac3Analysis.ProgramKey key, int firstFrame)
 
         if (!crcError)
         {
+            // The momentary loudness and the true peak each cover the time since the one before (H.3.1.3.14, H.3.1.3.48), so the payloads of one frame
+            // cover different stretches and the highest counts; the 3 second loudness takes the last. A later frame of the program unit states the whole program's.
+            int? shortTerm = null;
+            int? momentary = null;
+            int? truePeak = null;
             foreach (EmdfLoudness loudness in result.Loudness)
             {
                 _loudness.Add(loudness);
-                _shortTerm.Pending = loudness.ShortTerm ?? _shortTerm.Pending;
-                _momentary.Pending = loudness.Momentary ?? _momentary.Pending;
-                _truePeak.Pending = loudness.TruePeak ?? _truePeak.Pending;
+                shortTerm = loudness.ShortTerm ?? shortTerm;
+                momentary = Highest(momentary, loudness.Momentary);
+                truePeak = Highest(truePeak, loudness.TruePeak);
             }
+
+            _shortTerm.Pending = shortTerm ?? _shortTerm.Pending;
+            _momentary.Pending = momentary ?? _momentary.Pending;
+            _truePeak.Pending = truePeak ?? _truePeak.Pending;
         }
 
         if (result.PortableDrc != FrameResult.None)
@@ -293,6 +302,8 @@ internal sealed class Program(Ac3Analysis.ProgramKey key, int firstFrame)
         return false;
     }
 
+    private static int? Highest(int? first, int? second) => first is null || second > first ? second ?? first : first;
+
     private static int DynamicRangeOf(FrameResult result) => result.DynamicRangeBlocks > 0 ? result.DynamicRangeLowest : FrameResult.None;
 
     // "DRC Gain" and "Compression Gain": a point per program frame that states the gain, at its offset. A program with dependent
@@ -309,7 +320,7 @@ internal sealed class Program(Ac3Analysis.ProgramKey key, int firstFrame)
         _shortTerm.AddTo(series, "Stated Short-Term Loudness", "LUFS", Explain.ShortTermSeries);
         _momentary.AddTo(series, "Stated Momentary Loudness", "LUFS", Explain.MomentarySeries);
         _truePeak.AddTo(series, "Stated True Peak", "dBTP", Explain.TruePeakSeries);
-        _portableDrc.AddTo(series, "Portable DRC Gain", "dB", Explain.PortableDrcSeries);
+        _portableDrc.AddTo(series, "Portable DRC Gain", "dB", Explain.PortableDrcSeries, ValueRange.Between(Tables.CompressionMinimum / 100.0, Tables.CompressionMaximum / 100.0));
         return series;
     }
 
@@ -348,7 +359,7 @@ internal sealed class Program(Ac3Analysis.ProgramKey key, int firstFrame)
             }
         }
 
-        public void AddTo(List<Series> series, string name, string unit, string description)
+        public void AddTo(List<Series> series, string name, string unit, string description, ValueRange? range = null)
         {
             if (_values.Count == 0)
             {
@@ -363,7 +374,7 @@ internal sealed class Program(Ac3Analysis.ProgramKey key, int firstFrame)
                 y[i] = _values[i] / (double)scale;
             }
 
-            series.Add(new Series(name, unit, SeriesAxis.FrameOffset, x, y) { Description = description, Quantity = name });
+            series.Add(new Series(name, unit, SeriesAxis.FrameOffset, x, y) { Description = description, Quantity = name, DeclaredRange = range });
         }
     }
 
