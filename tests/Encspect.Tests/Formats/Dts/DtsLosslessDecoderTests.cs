@@ -119,6 +119,11 @@ public class DtsLosslessDecoderTests
     [InlineData("dts/xll-coded/sets-differ.dts", "differ in sampling frequency, resolution or storage width")]
     [InlineData("dts/xll-coded/nine-channels.dts", "more than three channel sets or more than eight channels")]
     [InlineData("dts/xll-coded/no-channel-mask.dts", "a channel set has no channel mask")]
+    [InlineData("dts/xll-coded/two-bands-upper-lsb.dts", "its upper frequency band has a least significant part or a bit width adjustment")]
+    [InlineData("dts/xll-coded/two-bands-upper-adjusted.dts", "its upper frequency band has a least significant part or a bit width adjustment")]
+    [InlineData("dts/xll-coded/two-bands-fixed-width-refused.dts", "its two frequency bands have a fixed width of the least significant part")]
+    [InlineData("dts/xll-coded/four-bands.dts", "a channel set has four frequency bands")]
+    [InlineData("dts/xll-coded/two-bands-downmix-mixed.dts", "its upper frequency band reverses the second set's downmix and not the third's")]
     public void AStreamTheDecoderRefusesSaysWhy(string name, string reason)
     {
         (Report report, _) = Decode(name);
@@ -670,4 +675,14 @@ public class DtsLosslessDecoderTests
     [InlineData(100, 1024, 1, 100)]
     public void WhatIsLeftOutOfABandReachesSevenSamplesFurtherInTheJoinedOnes(int count, int samples, int bands, int expected) =>
         Assert.Equal(expected, XllFrameDecoder.Spread(count, samples, bands));
+
+    // The joined samples of loud bands leave 24 bits: they are counted, limited and left out of the measurements.
+    [Fact]
+    public void JoinedSamplesOutsideTheResolutionAreReported()
+    {
+        (Report report, _) = Decode("dts/xll-coded/two-bands-loud-24.dts");
+
+        Assert.Contains(report.Findings, f => f.Code == "dts.sample-out-of-range");
+        Assert.True(Assert.Single(report.Streams).Measurements!.WithheldSamples > 0);
+    }
 }

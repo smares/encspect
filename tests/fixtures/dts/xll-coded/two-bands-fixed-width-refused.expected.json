@@ -32,12 +32,7 @@
   }
  ],
  "fields": {},
- "findings": [
-  [
-   "dts.lossless-not-decoded",
-   "its two frequency bands have a fixed width of the least significant part"
-  ]
- ],
+ "findings": [],
  "crosscheck": {
   "ffprobe": true,
   "decode": false,

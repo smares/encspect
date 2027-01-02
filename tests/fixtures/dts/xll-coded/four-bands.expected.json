@@ -32,21 +32,17 @@
   }
  ],
  "fields": {},
- "findings": [
-  [
-   "dts.lossless-not-decoded",
-   "a channel set has four frequency bands"
-  ]
- ],
+ "findings": [],
  "crosscheck": {
-  "ffprobe": true,
+  "ffprobe": false,
   "decode": false,
   "libdca": false,
   "ffprobe_bitrate": false,
   "skip": {
    "libdca": "libdca reads raw DTS with a core only.",
    "ffprobe_bitrate": "ffmpeg's lossless decoder sets the bit rate to 0 so ffprobe lists none",
-   "decode": "a channel set has four frequency bands"
+   "decode": "ffmpeg refuses four bands",
+   "ffprobe": "ffmpeg refuses four bands and gives no channels"
   }
  }
 }

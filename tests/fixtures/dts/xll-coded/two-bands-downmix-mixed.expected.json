@@ -34,12 +34,7 @@
   }
  ],
  "fields": {},
- "findings": [
-  [
-   "dts.lossless-not-decoded",
-   "its upper frequency band reverses the second set's downmix and not the third's"
-  ]
- ],
+ "findings": [],
  "crosscheck": {
   "ffprobe": true,
   "decode": false,

@@ -873,8 +873,9 @@ def build(api):
     coded("segment-short", "Three units; in the second, the first segment has one byte more than its codes fill.", lambda u: [stereo(u)], segments=1, samples=8, damage=lengthen, md5=False,
           check=crosscheck(cc), findings=[("dts.lossless-data-invalid", "in segment 1 of channel set 1 the codes end 1 byte before the end of the most significant part")])
 
-    def refused(name, description, make, reason, **options):
-        coded(name, description, make, md5=False, check=crosscheck(cc, decode=False, skip={"decode": reason}), findings=[("dts.lossless-not-decoded", reason)], **options)
+    # The refusals are the decoder's findings, which DtsLosslessDecoderTests asserts; a manifest's findings are the parser's.
+    def refused(name, description, make, reason, check=None, **options):
+        coded(name, description, make, md5=False, check=check or crosscheck(cc, decode=False, skip={"decode": reason}), **options)
 
     refused("two-bands-upper-lsb", "Three units of a stereo set at 192 kHz whose upper frequency band has a least significant part.",
             lambda u: [two_bands(u, upper=dict(lsb=[3, 3]))], "its upper frequency band has a least significant part or a bit width adjustment", segments=1, samples=9)
@@ -898,7 +899,8 @@ def build(api):
     refused("two-bands-fixed-width-refused", "Three units of a stereo set at 192 kHz with a fixed width of the least significant part.", fixed_width,
             "its two frequency bands have a fixed width of the least significant part", fixed_width=4, segments=1, samples=9)
     refused("four-bands", "Three units of a stereo set at 192 kHz whose sub-header states four frequency bands (bXtraFreqBands).",
-            lambda u: [two_bands(u, four_bands=True)], "a channel set has four frequency bands", segments=1, samples=9)
+            lambda u: [two_bands(u, four_bands=True)], "a channel set has four frequency bands", segments=1, samples=9,
+            check=crosscheck(cc, decode=False, ffprobe=False, skip={"decode": "ffmpeg refuses four bands", "ffprobe": "ffmpeg refuses four bands and gives no channels"}))
 
     def mixed_reversal(u):
         sets = [stereo(u, samples=1024), xll.ChannelSet([xll.signal(1024, 24, u * 4 + 2)], 0x01, primary=False, dmix=dict(embedded=True, codes=[0x100 | 241, 0x100 | 201] * 2)),
@@ -914,8 +916,7 @@ def build(api):
             "and not the third's (bEmbDMixInExtBand).", mixed_reversal, "its upper frequency band reverses the second set's downmix and not the third's", segments=1, samples=9)
 
     coded("two-bands-loud-24", "Three units of a stereo 24-bit set at 192 kHz whose frequency bands are near full scale, so that the joined samples leave the width.",
-          lambda u: [two_bands(u, loudness=1)], segments=1, samples=9,
-          findings=[("dts.sample-out-of-range", "the channel sets store")])
+          lambda u: [two_bands(u, loudness=1)], segments=1, samples=9)
     coded("two-bands-20-bit", "Three units of a stereo 20-bit set at 192 kHz.", lambda u: [two_bands(u, resolution=20)], segments=1, samples=9)
 
     def four_channels(u):

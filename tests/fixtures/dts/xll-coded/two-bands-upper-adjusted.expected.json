@@ -32,12 +32,7 @@
   }
  ],
  "fields": {},
- "findings": [
-  [
-   "dts.lossless-not-decoded",
-   "its upper frequency band has a least significant part or a bit width adjustment"
-  ]
- ],
+ "findings": [],
  "crosscheck": {
   "ffprobe": true,
   "decode": false,
