@@ -6,8 +6,8 @@ DTS and DTS-HD files.
 
 Scripts of `scripts/fixtures` that write this folder (docs/development.md): `make_dts_fixtures.py`, `dts_lossless_fixtures.py`, `dts_xll_fixtures.py`, `dts_xll_encoder.py`, `make_external_dts_fixtures.py`.
 
-- Fixtures: 289.
-- With a manifest: 289, of which without a description: 0.
+- Fixtures: 290.
+- With a manifest: 290, of which without a description: 0.
 - Without a manifest: 0.
 
 Subfolders: [`xll-coded`](xll-coded/README.md).
@@ -38,7 +38,7 @@ Back to the [index of the folders](../README.md).
   - Encoded by ffmpeg's dca encoder from 2 channels at 44100 Hz and 256kbit/s.
   - Alongside: [manifest](external-ffmpeg-stereo-44k-256k.expected.json), [report](external-ffmpeg-stereo-44k-256k.report.json), [decode golden](external-ffmpeg-stereo-44k-256k.decode.json).
 
-## Origin not recorded (282)
+## Origin not recorded (283)
 
 - [`14be-extension-missing.dts`](14be-extension-missing.dts): DTS; origin not recorded.
   - Four stereo core frames whose header says an XCh extension follows, with no sync word where its size would put it, written in 14-bit words, big endian.
@@ -549,16 +549,16 @@ Back to the [index of the folders](../README.md).
   - Alongside: [manifest](xbr-coded-xch.expected.json), [report](xbr-coded-xch.report.json), [decode golden](xbr-coded-xch.decode.json).
 - [`xbr-ends.dts`](xbr-ends.dts): DTS; origin not recorded.
   - Four units of xbr-tones, then four whose extension substream goes on without an XBR component: one stream.
-  - Alongside: [manifest](xbr-ends.expected.json).
+  - Alongside: [manifest](xbr-ends.expected.json), [report](xbr-ends.report.json), [decode golden](xbr-ends.decode.json).
 - [`xbr-joint-sum-difference.dts`](xbr-joint-sum-difference.dts): DTS; origin not recorded.
   - Eight units of a 3/2 core frame with joint intensity coding and sum/difference front and surround channels, and XBR whose residuals are added after both: the residuals of a pair's two channels reach different subbands.
-  - Alongside: [manifest](xbr-joint-sum-difference.expected.json).
+  - Alongside: [manifest](xbr-joint-sum-difference.expected.json), [report](xbr-joint-sum-difference.report.json), [decode golden](xbr-joint-sum-difference.decode.json).
 - [`xbr-lost-frame.dts`](xbr-lost-frame.dts): DTS; origin not recorded.
   - Eight units of xbr-tones, the first and the fifth with a damaged XBR sync word and the third with a header CRC-16 that fails: one stream, whose three units are decoded from their core.
   - Alongside: [manifest](xbr-lost-frame.expected.json), [report](xbr-lost-frame.report.json), [decode golden](xbr-lost-frame.decode.json).
 - [`xbr-set-short.dts`](xbr-set-short.dts): DTS; origin not recorded.
   - Four units of a 2/0 core frame and two XBR channel sets, the first of which states a size that ends inside its last subframe.
-  - Alongside: [manifest](xbr-set-short.expected.json).
+  - Alongside: [manifest](xbr-set-short.expected.json), [report](xbr-set-short.report.json), [decode golden](xbr-set-short.decode.json).
 - [`xbr-tones.dts`](xbr-tones.dts): DTS; origin not recorded.
   - Six units of a 3/2 core frame with an LFE channel and XBR in the extension substream: each primary channel has one tone of the core and one that only XBR's residual adds, in subbands 12, 14, 16, 18 and 20.
   - Alongside: [manifest](xbr-tones.expected.json), [report](xbr-tones.report.json), [decode golden](xbr-tones.decode.json).
@@ -568,9 +568,12 @@ Back to the [index of the folders](../README.md).
 - [`xbr-x96.dts`](xbr-x96.dts): DTS; origin not recorded.
   - Four units of x96-tones with XBR in the extension substream: XBR is not decoded beside X96 in the core frame, and the report says so.
   - Alongside: [manifest](xbr-x96.expected.json), [report](xbr-x96.report.json), [decode golden](xbr-x96.decode.json).
+- [`xbr-x96-above-32.dts`](xbr-x96-above-32.dts): DTS; origin not recorded.
+  - Four units of x96-tones with XBR whose channels state 40 active subbands, which only a stream with X96 may: nothing is reported as invalid.
+  - Alongside: [manifest](xbr-x96-above-32.expected.json), [report](xbr-x96-above-32.report.json), [decode golden](xbr-x96-above-32.decode.json).
 - [`xbr-xch-stereo.dts`](xbr-xch-stereo.dts): DTS; origin not recorded.
   - Four units of a 2/0 core frame with XCh and XBR whose second channel set is for XCh's channel: XCh is not decoded without a surround pair, and that set is read and not added.
-  - Alongside: [manifest](xbr-xch-stereo.expected.json).
+  - Alongside: [manifest](xbr-xch-stereo.expected.json), [report](xbr-xch-stereo.report.json), [decode golden](xbr-xch-stereo.decode.json).
 - [`xch.dts`](xch.dts): DTS; origin not recorded.
   - Four 3/2 core frames with an XCh extension for a back center channel (DTS-ES 6.1).
   - Alongside: [manifest](xch.expected.json), [report](xch.report.json), [decode golden](xch.decode.json).
