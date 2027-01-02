@@ -164,6 +164,11 @@ FRAGMENTS = {
     "aac.usac-extension-past-end": "holds a payload longer than the bytes left in its access unit",
     "aac.usac-dependent-without-context": "is not independent but follows no unit that gives it",
     "aac.usac-lpd-mode-reserved": "has a reserved lpd_mode",
+    # The Ex streams of 2019 fill an extension of type 15, then reserved, with arbitrary bytes; ISO/IEC 23003-3:2020/Amd 2:2026 made the type authentication data.
+    "aac.auth-reserved-value": "a value the specification reserves",
+    "aac.auth-signature-without-config": "whose configuration was not read before it",
+    "aac.auth-trailing": "after its last entry",
+    "aac.auth-unreadable": "ends inside an entry",
 }
 
 
