@@ -68,7 +68,7 @@ public sealed class DecodeAgainTests : IDisposable
         await model.DecodeAgainAsync(row);
 
         Assert.Equal("Not decoded", Cell(row, "verified"));
-        Assert.Equal("The audio is protected", Tip(row, "verified"));
+        Assert.StartsWith("The audio is protected. ", Tip(row, "verified"), StringComparison.Ordinal);
         Assert.Equal("none", Cell(row, "integrated-loudness"));
         Assert.Equal("The audio is protected", Tip(row, "integrated-loudness"));
     }
