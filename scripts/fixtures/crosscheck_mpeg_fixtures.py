@@ -1316,7 +1316,9 @@ ENCSPOT_ENCODER_DIFFERENCES = {
 
 # EncSpot's names by the analyzer's: the start of EncSpot's name for each encoder the analyzer names.
 ENCSPOT_NAMES = {"LAME": ("Lame",), "BladeEnc": ("Blade",), "Fraunhofer": ("FhG",), "Shine": ("Shine",), "Xing": ("Xing",), "Gogo": ("Gogo",),
-                 "Helix MP3 Encoder": (), "TwoLAME or Xing": (), "mp3PRO": ("RCA", "Thomson")}
+                 "Helix MP3 Encoder": (), "TwoLAME or Xing": (), "mp3PRO": ("RCA", "Thomson"),
+                 # EncSpot reads Velvet MP3's "LAME/VMP3" as a LAME version.
+                 "Velvet MP3": ("Lame /VMP",)}
 
 
 def encspot_names_same(theirs, ours):
@@ -1886,7 +1888,8 @@ def check_mediainfo(path, tally):
         # frames, or names Gogo for "GOGO" or "MPGE" (Header_Encoders), or takes an ID3v2 TSSE.
         encoder = report["streams"][0].get("encoder") or ""
         texts = [n.get("value") for n in mi.walk(report["root"]) if n["name"] in ("TSSE", "TSS")]
-        family = "LAME" if library.startswith(("LAME", "L3.9")) else "Gogo" if library.startswith("Gogo") else None
+        # Velvet MP3's string starts with "LAME" so that players trim its padding (velvet-mp3 src/info.rs); it names another encoder.
+        family = "Velvet MP3" if library.startswith(vbr_tags.VELVET_TAG) else "LAME" if library.startswith(("LAME", "L3.9")) else "Gogo" if library.startswith("Gogo") else None
         if family is not None:
             tally.compare("encoder family", family if encoder.startswith(family) else encoder, family)
         else:
