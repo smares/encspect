@@ -31,6 +31,16 @@ public sealed partial class MpegAudioParser
         }
 
         region.Nodes.ChannelModes = modes;
+        Node emphasis = node.Add("Emphasis", start, length, NodeValue.Integer(tally.Emphases.Count(c => c > 0), "values", "value"), Explain.EmphasisTally, Topics.Emphasis);
+        for (int value = 0; value < 4; value++)
+        {
+            if (tally.Emphases[value] > 0)
+            {
+                emphasis.Add(MpegHeader.Emphases[value], start, length, Share(FramesText(tally.Emphases[value]), tally.Emphases[value], frames), EmphasisCategories[value].Description);
+            }
+        }
+
+        region.Nodes.Emphasis = emphasis;
         Node coding = node.Add("Stereo Coding", start, length, NodeValue.Integer(frames, "frames", "frame"), Explain.StereoCoding, Topics.JointStereo);
         for (int code = 0; code < StereoCodings.Length; code++)
         {
@@ -220,6 +230,8 @@ public sealed partial class MpegAudioParser
     {
         public int[] ChannelModes { get; } = new int[4];
 
+        public int[] Emphases { get; } = new int[4];
+
         // Joint stereo frames by mode extension: Layer III's stereo coding, Layers I and II's
         // intensity stereo bound.
         public int[] Layer3Extensions { get; } = new int[4];
@@ -281,6 +293,7 @@ public sealed partial class MpegAudioParser
         public void Add(MpegHeader header, int length, Layer3SideInfo? info, int audioEnd)
         {
             ChannelModes[header.ChannelModeBits]++;
+            Emphases[header.EmphasisBits]++;
             StereoCodings[StereoCode(header)]++;
             UsesPadding |= header.Padding == 1;
             var key = (header.IsFreeFormat ? (int?)null : header.Bitrate, header.Padding == 1, length);

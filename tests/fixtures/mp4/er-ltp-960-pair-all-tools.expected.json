@@ -195,7 +195,12 @@
   "MP4/mdat/Track 1 Samples/AAC/Statistics/Codebooks/Codebook 16": "4 bands (0.8%)",
   "MP4/mdat/Track 1 Samples/AAC/Statistics/Codebooks/Codebook 20": "12 bands (2.4%)"
  },
- "findings": [],
+ "findings": [
+  [
+   "aac.noise-substitution-in-one-channel",
+   "in only one channel"
+  ]
+ ],
  "crosscheck": {
   "ffprobe": false,
   "mp4box": true,

@@ -274,6 +274,21 @@
                   ]
                 },
                 {
+                  "name": "Emphasis",
+                  "value": 1,
+                  "unit": "values",
+                  "offset": 0,
+                  "length": 4178,
+                  "children": [
+                    {
+                      "name": "None",
+                      "value": "14 frames (100.0%)",
+                      "offset": 0,
+                      "length": 4178
+                    }
+                  ]
+                },
+                {
                   "name": "Stereo Coding",
                   "value": 14,
                   "unit": "frames",
@@ -7173,6 +7188,39 @@
             ]
           },
           {
+            "name": "Emphasis",
+            "valueLabel": "frame",
+            "categories": [
+              {
+                "name": "None",
+                "count": 8
+              },
+              {
+                "name": "50/15 µs",
+                "count": 0
+              },
+              {
+                "name": "Reserved",
+                "count": 0
+              },
+              {
+                "name": "CCITT J.17",
+                "count": 0
+              }
+            ],
+            "total": 8,
+            "xSeries": "Bitrate",
+            "runs": [
+              [
+                0,
+                8
+              ]
+            ],
+            "seconds": [
+              0
+            ]
+          },
+          {
             "name": "Stereo Coding",
             "concept": "stereoCoding",
             "valueLabel": "frame",
@@ -7641,6 +7689,39 @@
             "runs": [
               [
                 1,
+                6
+              ]
+            ],
+            "seconds": [
+              0
+            ]
+          },
+          {
+            "name": "Emphasis",
+            "valueLabel": "frame",
+            "categories": [
+              {
+                "name": "None",
+                "count": 6
+              },
+              {
+                "name": "50/15 µs",
+                "count": 0
+              },
+              {
+                "name": "Reserved",
+                "count": 0
+              },
+              {
+                "name": "CCITT J.17",
+                "count": 0
+              }
+            ],
+            "total": 6,
+            "xSeries": "Bitrate",
+            "runs": [
+              [
+                0,
                 6
               ]
             ],

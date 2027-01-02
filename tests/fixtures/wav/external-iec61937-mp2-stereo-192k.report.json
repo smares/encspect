@@ -1031,6 +1031,65 @@
                           ]
                         },
                         {
+                          "name": "Emphasis",
+                          "value": 1,
+                          "unit": "values",
+                          "offset": 86,
+                          "length": 19008,
+                          "ranges": [
+                            {
+                              "offset": 86,
+                              "length": 576
+                            },
+                            {
+                              "offset": 4694,
+                              "length": 576
+                            },
+                            {
+                              "offset": 9302,
+                              "length": 576
+                            },
+                            {
+                              "offset": 13910,
+                              "length": 576
+                            },
+                            {
+                              "offset": 18518,
+                              "length": 576
+                            }
+                          ],
+                          "children": [
+                            {
+                              "name": "None",
+                              "value": "5 frames (100.0%)",
+                              "offset": 86,
+                              "length": 19008,
+                              "ranges": [
+                                {
+                                  "offset": 86,
+                                  "length": 576
+                                },
+                                {
+                                  "offset": 4694,
+                                  "length": 576
+                                },
+                                {
+                                  "offset": 9302,
+                                  "length": 576
+                                },
+                                {
+                                  "offset": 13910,
+                                  "length": 576
+                                },
+                                {
+                                  "offset": 18518,
+                                  "length": 576
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
                           "name": "Stereo Coding",
                           "value": 5,
                           "unit": "frames",
@@ -10052,6 +10111,39 @@
               },
               {
                 "name": "Mono",
+                "count": 0
+              }
+            ],
+            "total": 5,
+            "xSeries": "Bitrate",
+            "runs": [
+              [
+                0,
+                5
+              ]
+            ],
+            "seconds": [
+              0
+            ]
+          },
+          {
+            "name": "Emphasis",
+            "valueLabel": "frame",
+            "categories": [
+              {
+                "name": "None",
+                "count": 5
+              },
+              {
+                "name": "50/15 µs",
+                "count": 0
+              },
+              {
+                "name": "Reserved",
+                "count": 0
+              },
+              {
+                "name": "CCITT J.17",
                 "count": 0
               }
             ],

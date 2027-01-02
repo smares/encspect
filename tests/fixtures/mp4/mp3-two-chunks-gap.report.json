@@ -1532,6 +1532,41 @@
                               ]
                             },
                             {
+                              "name": "Emphasis",
+                              "value": 1,
+                              "unit": "values",
+                              "offset": 645,
+                              "length": 5020,
+                              "ranges": [
+                                {
+                                  "offset": 645,
+                                  "length": 2502
+                                },
+                                {
+                                  "offset": 3163,
+                                  "length": 2502
+                                }
+                              ],
+                              "children": [
+                                {
+                                  "name": "None",
+                                  "value": "12 frames (100.0%)",
+                                  "offset": 645,
+                                  "length": 5020,
+                                  "ranges": [
+                                    {
+                                      "offset": 645,
+                                      "length": 2502
+                                    },
+                                    {
+                                      "offset": 3163,
+                                      "length": 2502
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
                               "name": "Stereo Coding",
                               "value": 12,
                               "unit": "frames",
@@ -9450,6 +9485,39 @@
               },
               {
                 "name": "Mono",
+                "count": 0
+              }
+            ],
+            "total": 12,
+            "xSeries": "Bitrate",
+            "runs": [
+              [
+                0,
+                12
+              ]
+            ],
+            "seconds": [
+              0
+            ]
+          },
+          {
+            "name": "Emphasis",
+            "valueLabel": "frame",
+            "categories": [
+              {
+                "name": "None",
+                "count": 12
+              },
+              {
+                "name": "50/15 µs",
+                "count": 0
+              },
+              {
+                "name": "Reserved",
+                "count": 0
+              },
+              {
+                "name": "CCITT J.17",
                 "count": 0
               }
             ],

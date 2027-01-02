@@ -659,6 +659,13 @@ internal sealed partial class BlockReader
                     maskBits, maskBits + 2, "Mid/Side Mask Present");
             }
 
+            if (common && mask is 1 or 2 && HasNoiseInOneChannel(first, second))
+            {
+                // ISO/IEC 14496-26 7.4.1.2.2.16.
+                Soft("aac.noise-substitution-in-one-channel", "noise substitution (codebook 13) in only one channel of a band that ms_used flags, or that ms_mask_present 2 covers, which ISO/IEC 14496-26 7.4.1.2.2.16 does not allow in a conforming stream",
+                    maskBits, maskBits + 2, "Mid/Side Mask Present");
+            }
+
             if (n is not null)
             {
                 IntensityNode(n, second, common && mask == 1);
@@ -680,6 +687,24 @@ internal sealed partial class BlockReader
         {
             throw Fail(e, parent, n, "CPE", start, bits, "channel pair element", Explain.ChannelElement);
         }
+    }
+
+    // Over the bands of the common window; _midSide holds the pair's ms_used flags, all set for ms_mask_present 2.
+    private bool HasNoiseInOneChannel(Ics first, Ics second)
+    {
+        for (int g = 0; g < first.Groups; g++)
+        {
+            for (int sfb = 0; sfb < first.MaxSfb; sfb++)
+            {
+                int band = (g * MaxBands) + sfb;
+                if (_midSide[band] && (first.Codebooks[band] == 13) != (second.Codebooks[band] == 13))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     // The pair's stereo coding (ISO/IEC 14496-3 4.6.8), whether or not it has a common window: intensity stereo is in any band of the

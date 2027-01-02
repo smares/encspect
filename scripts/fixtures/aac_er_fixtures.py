@@ -246,7 +246,7 @@ def lc_all():
     second = [(9, 4), (11, 1), (17, 1), (3, 3), (14, 4), (15, 6), (0, 2), (13, 3), (4, 4), (6, 4)]
     blocks, streams = pair(config, 12, [first], [second], [[(11, 1), (16, 1), (5, 3), (0, 3)], [(11, 1), (3, 4), (0, 3)], [(7, 4), (1, 4)]], steps=spread)
     return mp4("er-lc-pair-all-tools", "ER AAC LC with all three tools: a channel pair with a common window at 32000 Hz, mid/side stereo in two thirds of the blocks and intensity stereo in "
-               "the second channel, noise substitution, long and short windows. Some blocks combine ms_mask_present 2 with intensity stereo, which `aac.ms-mask-all-with-intensity` reports.", config, blocks, streams, findings=[["aac.ms-mask-all-with-intensity", "ms_mask_present 2 (all bands)"]])
+               "the second channel, noise substitution, long and short windows. Some blocks combine ms_mask_present 2 with intensity stereo, which `aac.ms-mask-all-with-intensity` reports.", config, blocks, streams, findings=[["aac.ms-mask-all-with-intensity", "ms_mask_present 2 (all bands)"], ["aac.noise-substitution-in-one-channel", "in only one channel"]])
 
 
 def ltp_all():
@@ -254,7 +254,7 @@ def ltp_all():
     first = [(1, 3), (11, 1), (20, 1), (2, 2), (5, 3), (9, 3), (0, 2), (13, 3), (7, 4), (10, 3)]
     blocks, streams = pair(config, 10, [first], [first], [[(11, 1), (16, 1), (5, 3), (0, 3)], [(11, 1), (3, 4), (0, 3)], [(7, 4), (1, 4)]], ltp=True)
     return mp4("er-ltp-pair-all-tools", "ER AAC LTP (object type 19) with all three tools: a channel pair with a common window, whose second channel's long-term prediction data comes "
-               "after the first channel's data, long-term prediction in every long block, and long and short windows.", config, blocks, streams)
+               "after the first channel's data, long-term prediction in every long block, and long and short windows.", config, blocks, streams, findings=[["aac.noise-substitution-in-one-channel", "in only one channel"]])
 
 
 def ltp_mono():
@@ -273,7 +273,7 @@ def ld(name, description, rate, frame, channels=1, tools=(False, False, False), 
     else:
         sections = [VIRTUAL[:2] + VIRTUAL[2:8] + [(9, 3), (5, 4), (7, 4), (0, 2), (13, 3), (10, 4)]] if tools[0] else [BOOKS]
         blocks, streams = mono(config, count, [BOOKS_QUIET] if ffmpeg else sections, steps=spread if tools[1] else None, ltp=ltp)
-    return mp4(name, description, config, blocks, streams, ffmpeg=ffmpeg, decode=decode, findings=[["aac.ms-mask-all-with-intensity", "ms_mask_present 2 (all bands)"]] if channels == 2 else ())
+    return mp4(name, description, config, blocks, streams, ffmpeg=ffmpeg, decode=decode, findings=[["aac.ms-mask-all-with-intensity", "ms_mask_present 2 (all bands)"], ["aac.noise-substitution-in-one-channel", "in only one channel"]] if channels == 2 else ())
 
 
 def ld_fixtures():
@@ -488,7 +488,7 @@ def lc_960_all():
     second = [(9, 4), (11, 1), (17, 1), (3, 3), (14, 4), (15, 6), (0, 2), (13, 3), (4, 4), (6, 4)]
     blocks, streams = pair(config, 12, [first], [second], [[(11, 1), (16, 1), (5, 3), (0, 3)], [(11, 1), (3, 4), (0, 3)], [(7, 4), (1, 4)]], steps=spread)
     return mp4("er-lc-960-pair-all-tools", "ER AAC LC with frames of 960 samples and all three resilience tools: a channel pair with a common window at 44100 Hz, mid/side stereo in two thirds of the "
-               "blocks and intensity stereo in the second channel, noise substitution, long and short windows, the reordered spectral data of 960 and 120 lines. Some blocks combine ms_mask_present 2 with intensity stereo, which `aac.ms-mask-all-with-intensity` reports.", config, blocks, streams, findings=[["aac.ms-mask-all-with-intensity", "ms_mask_present 2 (all bands)"]])
+               "blocks and intensity stereo in the second channel, noise substitution, long and short windows, the reordered spectral data of 960 and 120 lines. Some blocks combine ms_mask_present 2 with intensity stereo, which `aac.ms-mask-all-with-intensity` reports.", config, blocks, streams, findings=[["aac.ms-mask-all-with-intensity", "ms_mask_present 2 (all bands)"], ["aac.noise-substitution-in-one-channel", "in only one channel"]])
 
 
 def ltp_960_all():
@@ -496,7 +496,7 @@ def ltp_960_all():
     first = [(1, 3), (11, 1), (20, 1), (2, 2), (5, 3), (9, 3), (0, 2), (13, 3), (7, 4), (10, 3)]
     blocks, streams = pair(config, 10, [first], [first], [[(11, 1), (16, 1), (5, 3), (0, 3)], [(11, 1), (3, 4), (0, 3)], [(7, 4), (1, 4)]], ltp=True)
     return mp4("er-ltp-960-pair-all-tools", "ER AAC LTP with frames of 960 samples and all three resilience tools: a channel pair with a common window at 48000 Hz, long-term prediction in every long "
-               "block, and long and short windows.", config, blocks, streams)
+               "block, and long and short windows.", config, blocks, streams, findings=[["aac.noise-substitution-in-one-channel", "in only one channel"]])
 
 
 def ltp_960_mono():

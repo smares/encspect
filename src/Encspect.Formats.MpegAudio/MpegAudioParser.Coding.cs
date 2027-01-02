@@ -53,6 +53,15 @@ internal static class CodingCategories
         .. Enumerable.Range(0, 4).Select(e => new Category($"Bands {(e + 1) * 4} to 31", Explain.IntensityBound) { Topic = Topics.IntensityStereo }),
     ];
 
+    // By the header's emphasis field (ISO/IEC 11172-3 2.4.2.3).
+    public static readonly Category[] EmphasisCategories =
+    [
+        new(MpegHeader.Emphases[0], Explain.EmphasisCategoryNone) { Topic = Topics.Emphasis },
+        new(MpegHeader.Emphases[1], Explain.EmphasisCategory5015) { Topic = Topics.Emphasis },
+        new(MpegHeader.Emphases[2], Explain.EmphasisCategoryReserved) { Topic = Topics.Emphasis },
+        new(MpegHeader.Emphases[3], Explain.EmphasisCategoryJ17) { Topic = Topics.Emphasis },
+    ];
+
     // The transmission channels of a multichannel frame in the order of McFigure.Bits.
     public static readonly string[] TransmissionChannelNames = ["T0", "T1", "T2", "T3", "T4", "LFE"];
 
@@ -121,6 +130,8 @@ public sealed partial class MpegAudioParser
     private sealed class TallyNodes
     {
         public Node? ChannelModes { get; set; }
+
+        public Node? Emphasis { get; set; }
 
         public Node? StereoCoding { get; set; }
 
@@ -238,6 +249,7 @@ public sealed partial class MpegAudioParser
         private readonly bool _hasTwoChannels;
         private readonly int _layer;
         private readonly CategorySeriesBuilder _modes = new("Channel Modes", ChannelModeCategories, "frame", 1);
+        private readonly CategorySeriesBuilder _emphasis = new("Emphasis", EmphasisCategories, "frame", 1);
         private readonly CategorySeriesBuilder _stereo = new("Stereo Coding", StereoCodings, "frame", 1, concept: GraphConcept.StereoCoding);
         private readonly CategorySeriesBuilder? _joint;
         private readonly CategorySeriesBuilder? _bounds;
@@ -307,6 +319,7 @@ public sealed partial class MpegAudioParser
             _sbr?.Add(index, second);
             _plusV?.Add(index, second);
             _modes.Add((byte)header.ChannelModeBits);
+            _emphasis.Add((byte)header.EmphasisBits);
             _stereo.Add(StereoCode(header));
             bool isJoint = header.ChannelModeBits == 1;
             _joint?.Add(isJoint ? StereoCode(header) : CategorySeries.None);
@@ -395,6 +408,7 @@ public sealed partial class MpegAudioParser
         {
             ReadOnlyMemory<double> x = bitrate.X;
             categories.Add(_modes.Build(x, bitrate, Anchor(r => r.Nodes.ChannelModes), SeriesText.ChannelModesSeries, Topics.ChannelModes, time));
+            categories.Add(_emphasis.Build(x, bitrate, Anchor(r => r.Nodes.Emphasis), SeriesText.EmphasisSeries, Topics.Emphasis, time));
             categories.Add(_stereo.Build(x, bitrate, Anchor(r => r.Nodes.StereoCoding), SeriesText.StereoCodingSeries, Topics.JointStereo, time));
             if (_joint is not null)
             {
