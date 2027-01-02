@@ -323,11 +323,11 @@ internal sealed class StreamFigures(int sampleRate)
         _distribution.Add(bitrate);
     }
 
-    // Per unit, its bitrate at its offset; per second of audio, the bits of the units that start in
-    // it over their duration, rounded half to even. Only these arrays grow with the number of units.
     // The bitrate of each second of audio, before it is rounded to whole kbps for "Bitrate Over Time".
     public double[] SecondKbps => _seconds.Select(s => s.Samples > 0 ? s.Bits * (double)sampleRate / s.Samples / 1000 : 0).ToArray();
 
+    // Per unit, its bitrate at its offset; per second of audio, the bits of the units that start in
+    // it over their duration, rounded half to even. Only these arrays grow with the number of units.
     public List<Series> Series(Node? anchor, CancellationToken cancellation, Node? coreAnchor = null)
     {
         if (_points.Count == 0 && _range.Count == 0)
