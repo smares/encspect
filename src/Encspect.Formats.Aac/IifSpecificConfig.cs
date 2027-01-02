@@ -31,7 +31,7 @@ internal sealed class IifSpecificConfig
 
     private static readonly UTF8Encoding StrictUtf8 = new(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true);
 
-    // Table 4.262: the levels allow 32 block streams; more than this is damage.
+    // Amd 1:2026 Table 1.17: the levels allow 32 block streams; more than this is damage.
     private const int MaxBlocks = 256;
 
     private readonly BitFields _f;
@@ -82,7 +82,7 @@ internal sealed class IifSpecificConfig
         {
             isStopped = true;
             report(Severity.Warning, "aac.iif-too-many-block-streams",
-                $"The iif_specific_config has more than {MaxBlocks} block streams, more than any level allows (ISO/IEC 14496-3 Table 4.262), so it is not read further.", node);
+                $"The iif_specific_config has more than {MaxBlocks} block streams, more than any level allows (ISO/IEC 14496-3:2019/Amd 1:2026 Table 1.17), so it is not read further.", node);
         }
 
         if (config._reserved.Count > 0)

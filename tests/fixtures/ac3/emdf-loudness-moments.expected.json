@@ -1,6 +1,6 @@
 {
- "description": "Eight access units of independent substream 0 (2/0) and a dependent substream with the rear surround pair, whose EMDF containers state the short-term and momentary loudness, the true peak and a portable device gain of the moment: changing values, a unit with none, one whose independent frame fails its CRC, two loudness payloads in one frame, a payload without these values, and values in a dependent frame.",
- "length": 9600,
+ "description": "Nine access units of independent substream 0 (2/0) and a dependent substream with the rear surround pair, whose EMDF containers state the short-term and momentary loudness, the true peak and a portable device gain of the moment: changing values, a unit with none, one whose independent frame fails its CRC, two loudness payloads in one frame, a payload without these values, and values in a dependent frame.",
+ "length": 10800,
  "format": "AC-3",
  "frames": [
   [
@@ -66,6 +66,14 @@
   [
    9000,
    600
+  ],
+  [
+   9600,
+   600
+  ],
+  [
+   10200,
+   600
   ]
  ],
  "gaps": [],
@@ -81,7 +89,7 @@
     "back left",
     "back right"
    ],
-   "samples": 12288,
+   "samples": 13824,
    "is_vbr": false
   }
  ],
@@ -214,6 +222,22 @@
    252
   ],
   "9000": [
+   246,
+   249,
+   252,
+   255,
+   258,
+   261
+  ],
+  "9600": [
+   232,
+   236,
+   240,
+   244,
+   248,
+   252
+  ],
+  "10200": [
    246,
    249,
    252,
