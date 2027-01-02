@@ -216,12 +216,29 @@ internal static class XllSupport
             return null;
         }
 
-        if (commonSets > 2)
+        // Only three sets of which both later ones carry a downmix have been measured.
+        if (sets.Count > 2 && sets.Skip(1).Any(s => !s.IsDownmixEmbedded))
         {
-            return "three channel sets carry an embedded downmix";
+            return "only one of its two later channel sets carries an embedded downmix";
         }
 
-        XllSetFacts set = sets[1];
+        int before = sets[0].Channels;
+        foreach (XllSetFacts set in sets.Skip(1))
+        {
+            if (set.IsDownmixEmbedded && DownmixSetRefusal(set, before) is { } reason)
+            {
+                return reason;
+            }
+
+            before += set.Channels;
+        }
+
+        return null;
+    }
+
+    // before is the number of channels of the sets ahead of this one: its downmix has a row for each.
+    private static string? DownmixSetRefusal(XllSetFacts set, int before)
+    {
         if (!set.IsHierarchical)
         {
             return "a channel set outside the hierarchy carries an embedded downmix";
@@ -234,9 +251,10 @@ internal static class XllSupport
             int index = (code & 0xFF) - 1;
             if (i % row == 0)
             {
-                if (index < 0 || (code & 0x100) == 0)
+                // A negative scale is decoded as FFmpeg decodes it (docs/design/dts-xll-core.md, "Where FFmpeg and C.9 differ").
+                if (index < 0)
                 {
-                    return "a downmix scale is not positive";
+                    return "a downmix scale is zero";
                 }
 
                 if (index < XllDownmixCode.FirstScaleIndex)
@@ -251,7 +269,7 @@ internal static class XllSupport
             }
         }
 
-        return set.DownmixCodes.Length == sets[0].Channels * row ? null : "its embedded downmix does not fit its channels";
+        return set.DownmixCodes.Length == before * row ? null : "its embedded downmix does not fit its channels";
     }
 }
 

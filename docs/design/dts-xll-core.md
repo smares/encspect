@@ -43,8 +43,8 @@
 | a lossless sampling frequency other than the core's or twice it | "the lossless extension's sampling frequency is not the core's or twice it" | no filter is known |
 | a flagged channel whose speaker the core does not have | "a channel is coded against a core channel that does not exist" | FFmpeg falls back to the core |
 | an embedded downmix in a set outside the hierarchy | "a channel set outside the hierarchy carries an embedded downmix" | FFmpeg falls back to the core |
-| three sets with an embedded downmix | "three channel sets carry an embedded downmix" | [decision 3](#decisions-of-the-lead) |
-| a negative or zero downmix scale | "a downmix scale is not positive" | FFmpeg and C.9 differ, and no file has one |
+| three sets of which only one later set has an embedded downmix | "only one of its two later channel sets carries an embedded downmix" | [not measured](#three-sets) |
+| a downmix scale of zero | "a downmix scale is zero" | it has no reciprocal |
 
 - The conditions concern channels with residual flag 0. Where every flag is 1 the core is not used, as in step 1, and only the downmix lines apply.
 - Sampling frequencies above 96 kHz stay refused by step 1's item 4.
@@ -234,21 +234,22 @@ For channel i of the first set:
 | Point | C.9 | FFmpeg | This design |
 | --- | --- | --- | --- |
 | a negative product exactly between two values | (Inv * Coef + 2^15) >> 16: toward plus infinity | rounds the magnitude: away from 0 | FFmpeg's |
-| a negative scale | its sign goes into the product | the sign is not carried into `u_ij` | refused |
+| a negative scale | its sign goes into the product | the sign is carried into the core's scale (with two later sets, the product of both) and not into `u_ij` | FFmpeg's |
 
 - **The first point** matters for 103 of the 48,441 pairs of table entries, nearly all with a coefficient of -1.0. There the two factors differ by 2^-15.
 - **Why FFmpeg's:** the whole of this step rests on its output, which is the only one that was compared. C.9's line does not settle the matter: the text gives the formula for a product and says nothing of a tie. No real file decides it, and a fixture will hold the case so that a later witness can be compared.
 - **The first frame:** in hand-built streams FFmpeg wrote the core alone for the first unit, without the reversal; from the second on it was exact. The 7.1 file, cut to start at a loud frame, does not show this. The cause was not found. This design reverses the downmix in every frame, as 8.6.2 says, and the comparison leaves the first unit of those fixtures out, by name.
 
-### Three sets (measured in part, refused)
+### Three sets
 
-Recorded so that the work need not be repeated. The sets are front pair, center, surround pair, each later one with an embedded downmix, all in the hierarchy.
+The sets are the front pair; the center, LFE channel and side pair; the rear pair. Each later one has an embedded downmix into all channels of the sets before it, all in the hierarchy. **[measured]**, but for the order, which is **[spec]** 8.6.2.4.
 
-- **Order:** ascending, as 8.6.2.4 says. The second set is undone first, with its channel as transmitted, which is before the third set's reversal. Then the third set is undone in the first and second.
-- **The first set's core** is scaled by R(Inv2_i * Inv3_i, 16) in place of `Inv_i`.
-- **The second set's factor:** u = R(|Inv2_i * Coef2_i|, 16); then R(Inv3_i * u, 16); then R(DmixScale3_c * that, 15), where DmixScale3_c is the third set's scale for the second set's channel, from DmixTable. The sign is put back at the end. It is applied to that channel after its core was scaled by Inv3_c.
-- **Checked** with residuals of 0: 28 of 28 random factors.
-- **Not checked:** the same with residuals other than 0.
+- **Order:** ascending. The second set is undone first, with its channels as transmitted, which is before the third set's reversal. Then the third set is undone in the first and second.
+- **The core** of a channel of the first set is scaled by R(Inv2_i * Inv3_i, 16) in place of `Inv_i`, that of a channel of the second set by Inv3_i.
+- **The second set's factor:** u = R(|Inv2_i * Coef2_ij|, 16); then R(Inv3_i * u, 16); then R(DmixScale3_j * that, 15), where DmixScale3_j is the third set's scale for the second set's channel j, from DmixTable. The coefficient's sign is put back at the end.
+- **The third set's factor:** as for two sets, with Inv3_i.
+- **Known input:** `xll_71_24_48_768_1` of the dcadec samples, whose decoded channels are the source signals bit for bit; its second set's scales are negative.
+- **Crafted streams** against FFmpeg 8.0.1 in every sample (fixtures `core-residual-three-sets`, `-front` and `-negative`, and `core-residual-downmix-negative-scales` for two sets). FFmpeg writes only the core for their first frame, which is silent.
 
 ## Structure
 
@@ -439,9 +440,10 @@ The lead followed the design's recommendation in all five questions (2026-12-31)
    - (a) refuse now and add it with the XCh decoder; (b) read XCh in step 2.
    - **Decided: (a).** XCh is an item of the plan by itself, and its subframes are the core's. XXCH, XBR and X96 with data were not tried.
    - **Built after the XCh decoder:** the integer core decodes the center surround as one more primary channel, the matrix is not undone beside the lossless part, and the real 6.1 file ("Master Audio 6.1 24bit.dts", `dts-hd-samples.json`) matches FFmpeg in every sample of its seven channels but for the frame it is cut in.
-3. **Three sets with embedded downmixes.** Most of the arithmetic is [known](#three-sets-measured-in-part-refused).
+3. **Three sets with embedded downmixes.** Most of the arithmetic is [known](#three-sets).
    - (a) refuse; (b) build it once the script encoder shows FFmpeg to be exact with residuals other than 0.
    - **Decided: (a)** for the first version, with (b) as a follow-up where pull request 3 finds it cheap. No real file is known.
+   - **Built since** ([Three sets](#three-sets)): the dcadec samples hold a file with three sets.
 4. **A frame whose lossless part is damaged.** (a) lost, as above; (b) write the core's samples, as FFmpeg does, and leave them out of the measurements.
    - **Decided: (a),** the project's rule for lossless formats, and step 1's decision 1.
 5. **Overflow.** (a) write and report, as above; (b) refuse the frame.

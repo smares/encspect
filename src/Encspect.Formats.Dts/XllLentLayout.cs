@@ -35,11 +35,14 @@ internal static class XllLentLayout
     public const int ExtensionLost = 4;
 
     // In a plane of the first set: the channels of the second set whose downmix the first set's channel holds (0 for none), then from DownmixCodes on the row of 9-bit
-    // codes of this channel: its scale, and one coefficient for each of those channels (C.9).
+    // codes of this channel: its scale, and one coefficient for each of those channels (C.9). In a plane of the first or second set, LaterDownmixChannels and
+    // LaterDownmixCodes say the same of a third set.
     public const int DownmixChannels = 13;
+    public const int LaterDownmixChannels = 14;
     public const int Reflections = 16;
     public const int DownmixCodes = Reflections + XllBandParameters.MaxOrder;
-    public const int HeaderInts = DownmixCodes + XllSupport.MaxChannels;
+    public const int LaterDownmixCodes = DownmixCodes + XllSupport.MaxChannels;
+    public const int HeaderInts = LaterDownmixCodes + XllSupport.MaxChannels;
 
     public static int Stride(int samples) => HeaderInts + (2 * samples);
 
@@ -48,6 +51,7 @@ internal static class XllLentLayout
     public static void WriteHeaders(IReadOnlyList<XllSetFacts> sets, int samples, int fixedLsbWidth, in SampleBuffers lent)
     {
         int plane = 0;
+        int before = 0;
         for (int index = 0; index < sets.Count; index++)
         {
             XllSetFacts set = sets[index];
@@ -67,13 +71,14 @@ internal static class XllLentLayout
                 header[FixedLsbWidth] = fixedLsbWidth;
                 header[Resolution] = set.Resolution;
                 header[StorageWidth] = set.StorageWidth;
-                if (index == 0 && sets.Count == 2 && sets[1] is { IsDownmixEmbedded: true } other && other.DownmixCodes.Length == set.Channels * (other.Channels + 1))
+                if (index == 0 && sets.Count > 1)
                 {
-                    header[DownmixChannels] = other.Channels;
-                    for (int n = 0; n <= other.Channels; n++)
-                    {
-                        header[DownmixCodes + n] = other.DownmixCodes[(channel * (other.Channels + 1)) + n];
-                    }
+                    WriteRow(header, DownmixChannels, DownmixCodes, sets[1], set.Channels, channel);
+                }
+
+                if (index < 2 && sets.Count > 2)
+                {
+                    WriteRow(header, LaterDownmixChannels, LaterDownmixCodes, sets[2], sets[0].Channels + sets[1].Channels, before + channel);
                 }
 
                 for (int n = 0; n < XllBandParameters.MaxOrder; n++)
@@ -86,6 +91,23 @@ internal static class XllLentLayout
                     lent.Channel(plane).Slice(HeaderInts + samples, samples).Clear();
                 }
             }
+
+            before += set.Channels;
+        }
+    }
+
+    // The row of a later set's embedded downmix that belongs to one of the channels before it.
+    private static void WriteRow(Span<int> header, int count, int codes, XllSetFacts later, int channels, int row)
+    {
+        if (!later.IsDownmixEmbedded || later.DownmixCodes.Length != channels * (later.Channels + 1))
+        {
+            return;
+        }
+
+        header[count] = later.Channels;
+        for (int n = 0; n <= later.Channels; n++)
+        {
+            header[codes + n] = later.DownmixCodes[(row * (later.Channels + 1)) + n];
         }
     }
 }

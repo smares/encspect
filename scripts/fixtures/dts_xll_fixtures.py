@@ -46,17 +46,18 @@ def pcm_md5(units_sets):
 class CoredSets:
     """Lossless channel sets coded against a core with content: the core frames, and for each unit the sets that code the sources' difference from the core.
 
-    The first set's channels are coded against the core; a second set is coded as the original and, with downmix codes, is mixed into the first set's channels
-    (docs/design/dts-xll-core.md, "Where the core enters")."""
+    core_map names the channels coded against the core, counted through the sets. With downmix codes a later set is mixed into the channels of the sets before it
+    (docs/design/dts-xll-core.md, "Where the core enters" and "Three sets")."""
 
-    def __init__(self, source, amode, lff, core_map, codes=None, seed=11, is_first_silent=False, scale=(20, 60), pattern=None, doubled=False, xch=False, alone=None):
-        """source(unit) gives the sets of the decoded samples; core_map[i] is the core channel of the first set's channel i; is_first_silent leaves the first core frame
+    def __init__(self, source, amode, lff, core_map, codes=None, seed=11, is_first_silent=False, scale=(20, 60), pattern=None, doubled=False, xch=False, alone=None, later=None):
+        """source(unit) gives the sets of the decoded samples; core_map[i] is the core channel of channel i, or None; codes and later are the downmix codes of the second and third set; is_first_silent leaves the first core frame
         without content. pattern(unit) gives, per core channel, the share of subbands predicted from their history (ADPCM), and whether the second channel takes its
         upper subbands from the first by joint intensity coding and the frame starts without predictor history (HFLAG 0); doubled sets run at twice the core's
         sampling frequency. xch adds XCh's center surround as one more core channel, in every third unit taking its upper subbands from the left surround by joint
-        intensity coding; core_map counts it behind the primary channels, the LFE channel behind it. alone(unit) gives the channels of the first set that a unit codes as
+        intensity coding; core_map counts it behind the primary channels, the LFE channel behind it. alone(unit) gives the channels that a unit codes as
         they are, without the core."""
-        self.source, self.amode, self.lff, self.core_map, self.codes, self.is_first_silent = source, amode, lff, core_map, codes, is_first_silent
+        self.source, self.amode, self.lff, self.core_map, self.is_first_silent = source, amode, lff, core_map, is_first_silent
+        self.codes = [None, codes, later]
         self.primary = m.primary_channels(amode)
         self.xch = xch
         channels = self.primary + xch
@@ -101,30 +102,63 @@ class CoredSets:
 
     def _coded(self, sources, planes, alone):
         tables = dts_integer_core.tables()
-        first = sources[0]
-        pcm = []
-        for i, samples in enumerate(first.pcm):
-            core = planes[self.core_map[i]]
-            mixed = []
-            if self.codes:
-                row = self.codes[i * (len(sources[1].pcm) + 1):][:len(sources[1].pcm) + 1]
-                inverse = tables["InverseDownmix"][(row[0] & 0xFF) - 1 - 40]
-                core = [dts_integer_core.round_shift(v * inverse, 16) for v in core]
-                for j, code in enumerate(row[1:]):
-                    if code & 0xFF:
-                        factor = dts_integer_core.round_shift(inverse * tables["Downmix"][(code & 0xFF) - 1], 16)
-                        mixed.append((factor if code & 0x100 else -factor, sources[1].pcm[j]))
-            shift = 24 - first.resolution
-            # The core enters limited to 24 bits (docs/design/dts-xll-core.md, "Overflow").
-            pcm.append([v + sum(dts_integer_core.round_shift(f * other[n], 15) for f, other in mixed) - max(-(1 << 23), min((1 << 23) - 1, dts_integer_core.round_shift(core[n], shift)))
-                        for n, v in enumerate(samples)])
-            if i in alone:
-                pcm[i] = samples
-        coded = [xll.ChannelSet(pcm, first.mask, resolution=first.resolution, storage=first.storage, rate=first.rate, residual=sum(1 << i for i in alone))]
-        if len(sources) > 1:
-            second = sources[1]
-            coded.append(xll.ChannelSet(second.pcm, second.mask, resolution=second.resolution, storage=second.storage, rate=second.rate, primary=False,
-                                        dmix=dict(embedded=True, codes=self.codes) if self.codes else None))
+        round_shift = dts_integer_core.round_shift
+        firsts = [sum(part.channels for part in sources[:k]) for k in range(len(sources))]
+
+        def row(k, channel):
+            """The codes of set k's downmix for a channel of the sets before it: its scale, then one coefficient for each channel of set k."""
+            width = sources[k].channels + 1
+            return self.codes[k][channel * width:][:width]
+
+        def mixed_into(k):
+            return [later for later in range(k + 1, len(sources)) if self.codes[later]]
+
+        def sign(k, channel):
+            return 1 if row(k, channel)[0] & 0x100 else -1
+
+        # The reciprocal of a scale without its sign, which the core takes and a downmix coefficient does not.
+        def inverse(k, channel):
+            return tables["InverseDownmix"][(row(k, channel)[0] & 0xFF) - 1 - 40]
+
+        def factor(channel, later, j):
+            code = row(later, channel)[1 + j]
+            if not code & 0xFF:
+                return 0
+            value = round_shift(inverse(later, channel) * tables["Downmix"][(code & 0xFF) - 1], 16)
+            if later == 1 and len(sources) == 3 and self.codes[2]:
+                value = round_shift(inverse(2, channel) * value, 16)
+                value = round_shift(tables["Downmix"][(row(2, firsts[1] + j)[0] & 0xFF) - 1] * value, 15)
+            return value if code & 0x100 else -value
+
+        # What each set's channels hold before the reversal, the last set first: the sources and what later sets mix into them.
+        held = [None] * len(sources)
+        for k in reversed(range(len(sources))):
+            held[k] = []
+            for i, samples in enumerate(sources[k].pcm):
+                channel = firsts[k] + i
+                mixed = [(factor(channel, later, j), held[later][j]) for later in mixed_into(k) for j in range(sources[later].channels)]
+                held[k].append([v + sum(round_shift(f * other[n], 15) for f, other in mixed) for n, v in enumerate(samples)])
+
+        coded = []
+        for k, part in enumerate(sources):
+            shift = 24 - part.resolution
+            pcm, residual = [], 0
+            for i, samples in enumerate(held[k]):
+                channel = firsts[k] + i
+                source = self.core_map[channel] if channel < len(self.core_map) else None
+                if source is None or channel in alone:
+                    pcm.append(samples)
+                    residual |= 1 << i
+                    continue
+                core = planes[source]
+                inverses = [sign(later, channel) * inverse(later, channel) for later in mixed_into(k)]
+                if inverses:
+                    scaled = inverses[0] if len(inverses) == 1 else round_shift(inverses[0] * inverses[1], 16)
+                    core = [round_shift(v * scaled, 16) for v in core]
+                # The core enters limited to 24 bits (docs/design/dts-xll-core.md, "Overflow").
+                pcm.append([v - max(-(1 << 23), min((1 << 23) - 1, round_shift(core[n], shift))) for n, v in enumerate(samples)])
+            coded.append(xll.ChannelSet(pcm, part.mask, resolution=part.resolution, storage=part.storage, rate=part.rate, primary=k == 0, residual=residual,
+                                        dmix=dict(embedded=True, codes=self.codes[k]) if self.codes[k] else None))
         return coded
 
     def sets(self, unit):
@@ -527,6 +561,10 @@ def build(api):
     downmix = [one, 0, 0, code(220), 0, 0, code(220), 0, 0, one, 0, 0, one, mix, 0, one, 0, mix]
     cored("core-residual-downmix", "Six units of a 5.1 core frame and two lossless sets for 7.1, the first coded against the core and holding the second's rear pair mixed "
           "into its side pair, which the downmix codes of the second undo; the first unit is silent.", seven_one, 9, 2, [0, 1, 2, 5, 3, 4], "3/2", codes=downmix, is_first_silent=True, core_channels=6)
+    # The same with both scales negative, which the core takes with its sign and the coefficients do not.
+    negative = [value & 0xFF if i % 3 == 0 else value for i, value in enumerate(downmix)]
+    cored("core-residual-downmix-negative-scales", "Six units like core-residual-downmix whose downmix scales have no sign bit.", seven_one, 9, 2, [0, 1, 2, 5, 3, 4], "3/2",
+          codes=negative, is_first_silent=True, core_channels=6)
     # The same with one coefficient negative: a code without its sign bit (C.9).
     signs = [*downmix[:13], mix & 0xFF, *downmix[14:]]
     cored("core-residual-downmix-signs", "Six units like core-residual-downmix with one downmix coefficient negative.", seven_one, 9, 2, [0, 1, 2, 5, 3, 4], "3/2",
@@ -550,6 +588,28 @@ def build(api):
         cored(name, f"Six units of a loud stereo core frame and two sets of {resolution} bits, whose downmix codes scale the core beyond 24 bits, where it is limited.",
               lambda u, resolution=resolution: loud_pair(u, resolution), 2, 0, [0, 1], "2/0", codes=[code(scale), code(228), 0, code(scale), 0, code(228)], scale=(100, 125),
               is_first_silent=True)
+    # Three sets as in the dcadec sample xll_71_24_48_768_1: the front pair; the center, LFE and side pair; the rear pair. Each later set is mixed into the sets before it.
+    def three_sets(unit):
+        sets = [stereo(unit), xll.ChannelSet([xll.signal(512, 24, unit * 6 + c + 60) for c in range(4)], 0x621, primary=False),
+                xll.ChannelSet([xll.signal(512, 24, unit * 6 + c + 64) for c in range(2)], 0x180, primary=False)]
+        if unit == 0:
+            for part in sets:
+                part.pcm = [[0] * 512 for _ in part.pcm]
+        return sets
+
+    # The rows of a later set: a scale and one coefficient for each of its channels, for each channel of the sets before it. A coefficient without its sign bit is negative.
+    def rows_of(channels, columns, scale_sign=0x100):
+        return [value for i in range(channels) for value in [scale_sign | (181 + 7 * i + 3 * columns),
+                *[0 if (i + j) % 5 == 4 else (0 if (i + 2 * j) % 3 == 2 else 0x100) | (190 + (11 * i + 13 * j) % 40) for j in range(columns)]]]
+
+    for name, what, core_map, scale_sign in (
+            ("core-residual-three-sets", "its center and side pair coded against the core", [None, None, 0, None, 3, 4], 0x100),
+            ("core-residual-three-sets-front", "every channel of the first two sets but the LFE channel coded against the core", [1, 2, 0, None, 3, 4], 0x100),
+            ("core-residual-three-sets-negative", "downmix scales without their sign bit, and every channel of the first two sets but the LFE channel coded against the core",
+             [1, 2, 0, None, 3, 4], 0)):
+        cored(name, f"Six units of a 5.1 core frame and three lossless sets for 7.1 with embedded downmixes, {what}; the first unit is silent.", three_sets, 9, 2, core_map,
+              "3/2", codes=rows_of(2, 4, scale_sign), later=rows_of(6, 2, scale_sign), is_first_silent=True, core_channels=6)
+
     coded("sets-differ", "Three units of two lossless sets without a core, the first of 24 bits and the second of 20.",
           lambda u: [stereo(u), xll.ChannelSet([xll.signal(512, 20, u * 2 + c + 4) for c in range(2)], 0x180, resolution=20, primary=False)], md5=False,
           check=lambda starts: crosscheck(cc, decode=False, ffprobe=False, decode_errors={str(s): "No valid DCA sub-stream found" for s in starts},
