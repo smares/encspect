@@ -125,7 +125,7 @@ The list analyzes the structure of its files and does not decode their audio. Th
 | Unknown | checksums are stored, but not all were compared, or none covers all of the audio |
 | No checksum | the stream stores none, as most lossy files |
 | Yes | every stored checksum holds, and one covers all of the audio |
-| Not decoded | no decoder for this coding, or the stream cannot be decoded; sorts last |
+| Not decoded | no decoder for this coding, the stream cannot be decoded, or it is protected; the figures read "none" with the reason; sorts last |
 | Not read | the file could not be read; the tooltip says why |
 | Changed while it was read | the file changed during the decoding, so the result was dropped |
 

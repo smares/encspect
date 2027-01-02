@@ -59,6 +59,21 @@ public sealed class DecodeAgainTests : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task Audio_that_is_not_decoded_says_so_and_why()
+    {
+        _folder.Copy(Path.Combine(Fixtures.Directory, "asf", "protected-all-objects.asf"), "protected.wma");
+        using MainViewModel model = Open(decoded: null);
+        FileRow row = Row(model, "protected.wma");
+
+        await model.DecodeAgainAsync(row);
+
+        Assert.Equal("Not decoded", Cell(row, "verified"));
+        Assert.Equal("The audio is protected", Tip(row, "verified"));
+        Assert.Equal("none", Cell(row, "integrated-loudness"));
+        Assert.Equal("The audio is protected", Tip(row, "integrated-loudness"));
+    }
+
+    [AvaloniaFact]
     public async Task The_figures_are_there_again_after_a_restart_and_an_update_until_the_file_or_a_companion_changes()
     {
         string file = _folder.Copy(Path.Combine(Fixtures.Directory, "wavpack", "external-hybrid-24-b8-correction.wv"), "pair.wv");
