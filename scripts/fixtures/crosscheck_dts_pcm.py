@@ -170,6 +170,7 @@ FFMPEG_DIFFERENCES = {
     "xbr-unreadable.dts": ("FFmpeg adds the XBR of a subframe that does not end with 0xFFFF; the analyzer decodes that unit from its core", 1e-4, 5e-4),
     "xbr-lost-frame.dts": ("FFmpeg adds the XBR of a frame whose header CRC-16 fails; the analyzer decodes that unit from its core", 1e-4, 5e-4),
     "xbr-x96.dts": ("FFmpeg 8.0.1 adds XBR beside X96 in the core frame; the analyzer does not yet (the lead's decision 4: no real file)", 3e-4, 1e-3),
+    "xbr-set-short.dts": ("FFmpeg adds residuals of the first channel from a set that states a size ending inside its last subframe; the analyzer decodes that unit from its core", 3e-4, 1e-3),
     "real-96-24.dts": (
         "X96's noise is each decoder's own, and FFmpeg interpolates the LFE channel to 96 kHz linearly where the analyzer uses the filter of Table 6-11. With the noise subbands taken out of the difference the primary channels "
         "agree to about 4e-7 RMS (docs/formats/dts.md, \"Decoding\")", 3e-4, 1e-3),
@@ -177,10 +178,12 @@ FFMPEG_DIFFERENCES = {
 }
 
 XBR_LIBDCA = "libdca 0.0.7 reads the core alone, without XBR"
-HAND_BUILT_SKIP |= {name: XBR_LIBDCA for name in ("xbr-tones.dts", "xbr-coded.dts", "xbr-coded-xch.dts", "xbr-unreadable.dts", "xbr-lost-frame.dts", "xbr-x96.dts")}
+HAND_BUILT_SKIP |= {name: XBR_LIBDCA for name in ("xbr-tones.dts", "xbr-coded.dts", "xbr-coded-xch.dts", "xbr-unreadable.dts", "xbr-lost-frame.dts", "xbr-x96.dts",
+                                                  "xbr-joint-sum-difference.dts", "xbr-xch-stereo.dts", "xbr-ends.dts", "xbr-set-short.dts", "xbr-x96-above-32.dts")}
 REAL_LIBDCA_SKIP |= {name: XBR_LIBDCA for name in ("real-Hi-Res-5.1-24bit.dts", "real-Hi-Res-6.1-24bit.dts")}
 # The files whose samples FFmpeg cannot be compared with position by position.
 FFMPEG_SKIP = {name: "FFmpeg gives a frame whose X96 it cannot read at 48 kHz, so its output is shorter than the analyzer's" for name in ("x96-unreadable.dts", "x96-lost-frame.dts")}
+FFMPEG_SKIP["xbr-xch-stereo.dts"] = "FFmpeg decodes XCh's channel beside a 2/0 core, which the analyzer does not, so its output has a channel more"
 FFMPEG_SKIP["real-Hi-Res-5.1-24bit.dts"] = "its core holds XXCH, which is not decoded yet: FFmpeg's channels are other ones with XXCH, and without XBR too with -core_only"
 
 

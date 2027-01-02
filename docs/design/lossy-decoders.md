@@ -128,6 +128,7 @@ Each license was read from its own text on 2026-11-07, as noted. This is a readi
 - When a format's decoder starts, the OxideAV project ([github.com/OxideAV](https://github.com/OxideAV), MIT, written from the specifications under a clean-room rule stricter than this project's) is checked for a crate of the format.
 - Its notes' measurements against other decoders are input for the design, and its decoder can serve as one more black-box cross-check.
 - Agreement with it is weak evidence, since it is also written with Claude and can share a misreading; a disagreement points to a passage to reread.
+- [oxideav-dts](https://github.com/OxideAV/oxideav-dts)'s README (read 2027-01-02) says it is written from ETSI TS 102 114 V1.3.1 without other decoders' source, and that its output is validated against FFmpeg's. Where it agrees with FFmpeg it is therefore no independent witness; where it departs from FFmpeg (subband prediction on vector quantized subbands) it is one. The AAC crate's README names no reference decoder.
 - Code that follows it closely carries its MIT notice.
 
 ### The clean room
