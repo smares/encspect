@@ -722,26 +722,26 @@
                     },
                     {
                       "name": "Predictor Types",
-                      "value": 36,
+                      "value": 72,
                       "unit": "channels",
                       "offset": 140,
                       "length": 43072,
                       "children": [
                         {
                           "name": "None",
-                          "value": "16 channels (44.4%)",
+                          "value": "37 channels (51.4%)",
                           "offset": 140,
                           "length": 43072
                         },
                         {
                           "name": "Fixed Predictor",
-                          "value": "3 channels (8.3%)",
+                          "value": "4 channels (5.6%)",
                           "offset": 140,
                           "length": 43072
                         },
                         {
                           "name": "Adaptive Predictor",
-                          "value": "17 channels (47.2%)",
+                          "value": "31 channels (43.1%)",
                           "offset": 140,
                           "length": 43072
                         }
@@ -749,26 +749,26 @@
                     },
                     {
                       "name": "Fixed Predictor Orders",
-                      "value": 3,
+                      "value": 4,
                       "unit": "channels",
                       "offset": 140,
                       "length": 43072,
                       "children": [
                         {
                           "name": "Order 1",
-                          "value": "1 channel (33.3%)",
+                          "value": "2 channels (50.0%)",
                           "offset": 140,
                           "length": 43072
                         },
                         {
                           "name": "Order 2",
-                          "value": "1 channel (33.3%)",
+                          "value": "1 channel (25.0%)",
                           "offset": 140,
                           "length": 43072
                         },
                         {
                           "name": "Order 3",
-                          "value": "1 channel (33.3%)",
+                          "value": "1 channel (25.0%)",
                           "offset": 140,
                           "length": 43072
                         }
@@ -776,7 +776,7 @@
                     },
                     {
                       "name": "Average Predictor Order",
-                      "value": 8.294117647058824,
+                      "value": 6.903225806451613,
                       "offset": 140,
                       "length": 43072
                     },
@@ -788,26 +788,26 @@
                     },
                     {
                       "name": "Residual Coding",
-                      "value": 228,
+                      "value": 456,
                       "unit": "channel segments",
                       "offset": 140,
                       "length": 43072,
                       "children": [
                         {
                           "name": "Rice",
-                          "value": "124 channel segments (54.4%)",
+                          "value": "221 channel segments (48.5%)",
                           "offset": 140,
                           "length": 43072
                         },
                         {
                           "name": "Hybrid Rice",
-                          "value": "8 channel segments (3.5%)",
+                          "value": "10 channel segments (2.2%)",
                           "offset": 140,
                           "length": 43072
                         },
                         {
                           "name": "Linear",
-                          "value": "96 channel segments (42.1%)",
+                          "value": "225 channel segments (49.3%)",
                           "offset": 140,
                           "length": 43072
                         }
@@ -815,7 +815,7 @@
                     },
                     {
                       "name": "Pairwise Decorrelation",
-                      "value": "13 of 18 pairs (72.2%)",
+                      "value": "27 of 36 pairs (75.0%)",
                       "offset": 140,
                       "length": 43072
                     },
@@ -17056,7 +17056,6 @@
         "averageBitrate": 5384,
         "isVbr": true,
         "verification": {
-          "isLossy": true,
           "decoding": "notRequested",
           "decodedSamples": 0,
           "checksums": [
@@ -17248,10 +17247,10 @@
             "values": [
               0,
               100,
-              66.7,
-              66.7,
+              83.3,
+              83.3,
               100,
-              100
+              83.3
             ]
           },
           {
@@ -17391,29 +17390,29 @@
             "categories": [
               {
                 "name": "None",
-                "count": 16
+                "count": 37
               },
               {
                 "name": "Fixed Predictor",
-                "count": 3
+                "count": 4
               },
               {
                 "name": "Adaptive Predictor",
-                "count": 17
+                "count": 31
               }
             ],
-            "total": 36,
+            "total": 72,
             "xSeries": "Bitrate",
             "valueCounts": [
               [
-                6,
+                12,
                 6
               ]
             ],
             "runs": [
               [
                 0,
-                6
+                12
               ],
               [
                 1,
@@ -17438,6 +17437,10 @@
               [
                 1,
                 1
+              ],
+              [
+                0,
+                6
               ],
               [
                 2,
@@ -17457,7 +17460,23 @@
               ],
               [
                 2,
+                2
+              ],
+              [
+                0,
                 1
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                2,
+                2
               ],
               [
                 0,
@@ -17473,7 +17492,39 @@
               ],
               [
                 2,
-                4
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                2,
+                5
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                2,
+                2
               ],
               [
                 0,
@@ -17489,7 +17540,19 @@
               ],
               [
                 2,
-                2
+                3
+              ],
+              [
+                0,
+                3
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                1,
+                1
               ]
             ],
             "seconds": [
@@ -17503,7 +17566,7 @@
             "categories": [
               {
                 "name": "Order 1",
-                "count": 1
+                "count": 2
               },
               {
                 "name": "Order 2",
@@ -17514,7 +17577,7 @@
                 "count": 1
               }
             ],
-            "total": 3,
+            "total": 4,
             "xSeries": "Bitrate",
             "valueCounts": [
               [
@@ -17527,7 +17590,11 @@
               ],
               [
                 0,
-                4
+                3
+              ],
+              [
+                1,
+                1
               ]
             ],
             "runs": [
@@ -17542,6 +17609,10 @@
               [
                 1,
                 1
+              ],
+              [
+                0,
+                1
               ]
             ],
             "seconds": [
@@ -17554,18 +17625,18 @@
             "categories": [
               {
                 "name": "Rice",
-                "count": 124
+                "count": 221
               },
               {
                 "name": "Hybrid Rice",
-                "count": 8
+                "count": 10
               },
               {
                 "name": "Linear",
-                "count": 96
+                "count": 225
               }
             ],
-            "total": 228,
+            "total": 456,
             "xSeries": "Bitrate",
             "valueCounts": [
               [
@@ -17649,47 +17720,7 @@
             ],
             "weights": [
               [
-                12,
-                1
-              ],
-              [
-                10,
-                1
-              ],
-              [
-                2,
-                1
-              ],
-              [
-                36,
-                1
-              ],
-              [
-                34,
-                1
-              ],
-              [
-                3,
-                1
-              ],
-              [
-                11,
-                1
-              ],
-              [
-                16,
-                1
-              ],
-              [
-                8,
-                1
-              ],
-              [
-                34,
-                1
-              ],
-              [
-                1,
+                24,
                 1
               ],
               [
@@ -17697,15 +17728,55 @@
                 1
               ],
               [
-                30,
+                3,
                 1
               ],
               [
-                2,
+                80,
                 1
               ],
               [
-                16,
+                64,
+                1
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                29,
+                1
+              ],
+              [
+                31,
+                1
+              ],
+              [
+                17,
+                1
+              ],
+              [
+                62,
+                1
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                33,
+                1
+              ],
+              [
+                51,
+                1
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                42,
                 1
               ]
             ],

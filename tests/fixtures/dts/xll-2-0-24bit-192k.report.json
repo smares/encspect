@@ -309,14 +309,14 @@
                 },
                 {
                   "name": "Predictor Types",
-                  "value": 8,
+                  "value": 16,
                   "unit": "channels",
                   "offset": 0,
                   "length": 3072,
                   "children": [
                     {
                       "name": "None",
-                      "value": "8 channels (100.0%)",
+                      "value": "16 channels (100.0%)",
                       "offset": 0,
                       "length": 3072
                     },
@@ -336,7 +336,7 @@
                 },
                 {
                   "name": "Residual Coding",
-                  "value": 16,
+                  "value": 32,
                   "unit": "channel segments",
                   "offset": 0,
                   "length": 3072,
@@ -355,7 +355,7 @@
                     },
                     {
                       "name": "Linear",
-                      "value": "16 channel segments (100.0%)",
+                      "value": "32 channel segments (100.0%)",
                       "offset": 0,
                       "length": 3072
                     }
@@ -363,7 +363,7 @@
                 },
                 {
                   "name": "Pairwise Decorrelation",
-                  "value": "0 of 4 pairs (0.0%)",
+                  "value": "0 of 8 pairs (0.0%)",
                   "offset": 0,
                   "length": 3072
                 },
@@ -9928,7 +9928,6 @@
         "averageBitrate": 576,
         "isVbr": true,
         "verification": {
-          "isLossy": true,
           "decoding": "notRequested",
           "decodedSamples": 0,
           "checksums": [
@@ -10150,7 +10149,7 @@
             "categories": [
               {
                 "name": "None",
-                "count": 8
+                "count": 16
               },
               {
                 "name": "Fixed Predictor",
@@ -10161,18 +10160,18 @@
                 "count": 0
               }
             ],
-            "total": 8,
+            "total": 16,
             "xSeries": "Bitrate",
             "valueCounts": [
               [
-                2,
+                4,
                 4
               ]
             ],
             "runs": [
               [
                 0,
-                8
+                16
               ]
             ],
             "seconds": [
@@ -10193,10 +10192,10 @@
               },
               {
                 "name": "Linear",
-                "count": 16
+                "count": 32
               }
             ],
-            "total": 16,
+            "total": 32,
             "xSeries": "Bitrate",
             "valueCounts": [
               [
@@ -10212,7 +10211,7 @@
             ],
             "weights": [
               [
-                4,
+                8,
                 4
               ]
             ],

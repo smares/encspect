@@ -517,6 +517,7 @@ public sealed class DecoderWorkTests(ITestOutputHelper output, DecoderWorkTests.
             ("pairs-lsb", "xll-coded/pairs-lsb-7-1.dts"),
             ("core-5-1", "xll-coded/core-residual-5-1.dts"),
             ("core-7-1", "xll-coded/core-residual-downmix.dts"),
+            ("two-bands", "xll-coded/two-bands-predicted.dts"),
         })
         {
             Add("dts-xll-" + label, () => new Case("dts-xll-" + label, DtsCases.Repeated(file, decoder: () => new Encspect.Formats.Dts.Decoding.Lossless.XllDecoder())));
