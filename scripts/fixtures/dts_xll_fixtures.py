@@ -369,6 +369,36 @@ def build(api):
           + two, lambda u: [two_bands(u, resolution=16, loudness=1)], segments=1, samples=9, findings=["dts.sample-out-of-range"],
           check=crosscheck(cc, pcm_md5=pcm_md5([[two_bands(u, resolution=16, loudness=1)] for u in range(3)])), md5=False)
 
+    # A second set of one channel, mixed into the stereo set: the sets state the downmixed signal, in each band and in the history samples, and a decoder takes the
+    # second set's channel out of each (8.6.2).
+    def downmixed(u, in_upper):
+        stereo_set = two_bands(u)
+        amplitude = (1 << 23) // 20
+        center = xll.ChannelSet([xll.signal(1024, 24, u * 8 + 6, amplitude=amplitude)], 0x01, rate=192000, primary=False,
+                                high=xll.ChannelSet([xll.signal(1024, 24, u * 8 + 7, amplitude=amplitude // 4)], 0x01), history=[xll.signal(7, 24, u, amplitude=amplitude)],
+                                dmix=dict(embedded=True, codes=[0x100 | 241, 0x100 | 201] * 2))
+        center.dmix_in_upper = in_upper
+        return [stereo_set, center]
+
+    def undone(u, in_upper):
+        stereo_set, center = downmixed(u, in_upper)
+        tables = dts_integer_core.tables()
+        factor = dts_integer_core.round_shift(tables["InverseDownmix"][240 - 40] * tables["Downmix"][200], 16)
+
+        def without(values, mixed):
+            return [[v - dts_integer_core.round_shift(factor * other, 15) for v, other in zip(channel, mixed)] for channel in values]
+
+        stereo_set.pcm = without(stereo_set.pcm, center.pcm[0])
+        if in_upper:
+            stereo_set.high.pcm = without(stereo_set.high.pcm, center.high.pcm[0])
+            stereo_set.history = without(stereo_set.history, center.history[0])
+        return [stereo_set, center]
+
+    for name, in_upper, where in (("two-bands-downmix", True, "in both frequency bands"), ("two-bands-downmix-lower", False, "in the lower frequency band only")):
+        coded(name, "Three units of a stereo set at 192 kHz with two frequency bands and a second set of one channel at the center whose embedded downmix into the first "
+              f"is to be reversed {where} (bEmbDMixInExtBand).", lambda u, in_upper=in_upper: downmixed(u, in_upper), segments=1, samples=9,
+              expected=lambda u, in_upper=in_upper: undone(u, in_upper))
+
     def seven_one(u, count=512):
         first = xll.ChannelSet([xll.signal(count, 24, u * 8 + c) for c in range(6)], 0x627, adaptive=[[60], [60], [], [], [30, -10], [30, -10]], pairs=[4, 0, 1])
         rear = xll.ChannelSet([xll.signal(count, 24, u * 8 + c + 6) for c in range(2)], 0x180, primary=False, pairs=[6], lsb=[2, 0])

@@ -1,0 +1,73 @@
+{
+ "description": "Three units of a stereo 16-bit set at 192 kHz whose frequency bands are near full scale, so that the joined samples leave the width: two frequency bands of 1,024 samples each and decimator history samples of 32 bits.",
+ "length": 24320,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   8108
+  ],
+  [
+   8108,
+   8108
+  ],
+  [
+   16216,
+   8104
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS-HD Master Audio",
+   "sample_rate": 192000,
+   "channels": 2,
+   "channel_mode": null,
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 6144,
+   "is_vbr": true
+  }
+ ],
+ "fields": {},
+ "findings": [
+  [
+   "d",
+   "t",
+   "s",
+   ".",
+   "s",
+   "a",
+   "m",
+   "p",
+   "l",
+   "e",
+   "-",
+   "o",
+   "u",
+   "t",
+   "-",
+   "o",
+   "f",
+   "-",
+   "r",
+   "a",
+   "n",
+   "g",
+   "e"
+  ]
+ ],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": true,
+  "libdca": false,
+  "ffprobe_bitrate": false,
+  "pcm_md5": "01ab25afe2d3ebb99a45613748ee80bb",
+  "skip": {
+   "libdca": "libdca reads raw DTS with a core only.",
+   "ffprobe_bitrate": "ffmpeg's lossless decoder sets the bit rate to 0 so ffprobe lists none"
+  }
+ }
+}

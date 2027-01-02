@@ -1,0 +1,47 @@
+{
+ "description": "Four segments in three units of a stereo 24-bit set at 192 kHz whose frequency bands each have their own pairwise decorrelation, predictors and original channel order; two frequency bands of 1,024 samples each and decimator history samples of 32 bits.",
+ "length": 31884,
+ "format": "DTS",
+ "frames": [
+  [
+   0,
+   10764
+  ],
+  [
+   10764,
+   10560
+  ],
+  [
+   21324,
+   10560
+  ]
+ ],
+ "gaps": [],
+ "streams": [
+  {
+   "codec": "DTS-HD Master Audio",
+   "sample_rate": 192000,
+   "channels": 2,
+   "channel_mode": null,
+   "channel_layout": [
+    "front left",
+    "front right"
+   ],
+   "samples": 6144,
+   "is_vbr": true
+  }
+ ],
+ "fields": {},
+ "findings": [],
+ "crosscheck": {
+  "ffprobe": true,
+  "decode": true,
+  "libdca": false,
+  "ffprobe_bitrate": false,
+  "pcm_md5": "273cd1367113e820af4705f15139a95c",
+  "skip": {
+   "libdca": "libdca reads raw DTS with a core only.",
+   "ffprobe_bitrate": "ffmpeg's lossless decoder sets the bit rate to 0 so ffprobe lists none"
+  }
+ }
+}

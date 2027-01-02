@@ -33,10 +33,10 @@ SINES_SEVEN_ONE = {**SINES, "back left": 4, "back right": 4}
 # (name in dcadec-samples, SHA-256, sample rate, channel layout, channel mode, samples, source signals or None where the analyzer does not decode it,
 # source_skip, pcm_md5, source_pcm_md5, what the file is)
 SAMPLES = [
-    ("xll_51_16_192_768_0", "34441a4f2df89e086f67a7b0f72aa871e1cbb3b04b301470a7727038bb91b618", 192000, FIVE_ONE, "3/2", 12288, None,
+    ("xll_51_16_192_768_0", "34441a4f2df89e086f67a7b0f72aa871e1cbb3b04b301470a7727038bb91b618", 192000, FIVE_ONE, "3/2", 12288, ("sine_16_192", SINES),
      "5.1 at 192 kHz and 16 bits, two frequency bands, beside a 768 kbps core"),
-    ("xll_51_16_192_768_1", "ff9067cf5685d38f6d20d607559b69f14b43d6c5a20fa8438bd8862ab98f375d", 192000, FIVE_ONE, "3/2", 12288, None,
-     "5.1 at 192 kHz and 16 bits, two frequency bands and several channel sets, beside a 768 kbps core"),
+    ("xll_51_16_192_768_1", "ff9067cf5685d38f6d20d607559b69f14b43d6c5a20fa8438bd8862ab98f375d", 192000, FIVE_ONE, "3/2", 12288, ("sine_16_192", SINES),
+     "5.1 at 192 kHz and 16 bits, two frequency bands and two channel sets with an embedded downmix, beside a 768 kbps core"),
     ("xll_51_24_48_768", "c0830af121ec78a8271d008999cc54b99843f17b9b33203bb9adbcbc3271d0a9", 48000, FIVE_ONE, "3/2", 3072, ("sine_24_48", SINES),
      "5.1 at 48 kHz and 24 bits beside a 768 kbps core"),
     ("xll_51_24_48_none", "c445bb746c6afc920761b55b00932053d64a96d3d08cd9cad4c759a892fae4cd", 48000, FIVE_ONE, None, 3072, ("noise_24_48", NOISE),
@@ -55,6 +55,8 @@ SAMPLES = [
 
 # pcm_md5 and source_pcm_md5 of the files the analyzer decodes.
 MD5 = {
+    "xll_51_16_192_768_0": ("b776e981162fa4ae8718875a3b3dc6f8", "92431061d0817f54fbebd628243370a3"),
+    "xll_51_16_192_768_1": ("b776e981162fa4ae8718875a3b3dc6f8", "92431061d0817f54fbebd628243370a3"),
     "xll_51_24_48_768": ("25209026b9a27f47d6faa3ff5b4f0daf", "cee039063cf3224a97413542954f4d8b"),
     "xll_51_24_48_none": ("de40645e13272cdeb09e94d6a6100e8a", "c3b549494182d44c012897f596316ff9"),
     "xll_71_24_48_768_0": ("4e3513a58602ea8bb93660c6563d00e7", "acc5a604fd48ad6747902558446d23bc"),
@@ -95,9 +97,11 @@ def source_md5(checkout, signals, layout):
     channels = []
     for speaker in sorted(layout, key=WAVE_ORDER.index):
         data = (checkout / "original" / f"{prefix}_{indexes[speaker]}.wav").read_bytes()
+        # The sample width of the format chunk: 2 or 3 bytes.
+        width = int.from_bytes(data[data.index(b"fmt ") + 22:][:2], "little") // 8
         at = data.index(b"data") + 8
         raw = data[at:at + int.from_bytes(data[at - 4:at], "little")]
-        channels.append([int.from_bytes(raw[i:i + 3], "little", signed=True) for i in range(0, len(raw), 3)])
+        channels.append([int.from_bytes(raw[i:i + width], "little", signed=True) for i in range(0, len(raw), width)])
     out = array.array("i")
     for frame in zip(*channels):
         out.extend(frame)

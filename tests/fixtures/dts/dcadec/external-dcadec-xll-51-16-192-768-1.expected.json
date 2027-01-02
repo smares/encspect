@@ -1,5 +1,5 @@
 {
- "description": "5.1 at 192 kHz and 16 bits, two frequency bands and several channel sets, beside a 768 kbps core: xll_51_16_192_768_1.dtshd of the dcadec project's test samples, released in public domain (github.com/foo86/dcadec-samples, commit 8665d5718888f2b9192516f86014cc3642ed653a).",
+ "description": "5.1 at 192 kHz and 16 bits, two frequency bands and two channel sets with an embedded downmix, beside a 768 kbps core: xll_51_16_192_768_1.dtshd of the dcadec project's test samples, released in public domain (github.com/foo86/dcadec-samples, commit 8665d5718888f2b9192516f86014cc3642ed653a).",
  "length": 48140,
  "format": "DTS-HD",
  "frames": [
@@ -57,6 +57,9 @@
   "skip": {
    "ffprobe_bitrate": "ffmpeg's lossless decoder sets the bit rate to 0 so ffprobe lists none",
    "libdca": "libdca reads raw DTS only."
-  }
+  },
+  "pcm_md5": "b776e981162fa4ae8718875a3b3dc6f8",
+  "source_pcm_md5": "92431061d0817f54fbebd628243370a3",
+  "source_skip": 4096
  }
 }
