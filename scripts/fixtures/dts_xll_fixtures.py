@@ -125,10 +125,11 @@ class CoredSets:
             if not code & 0xFF:
                 return 0
             value = round_shift(inverse(later, channel) * tables["Downmix"][(code & 0xFF) - 1], 16)
+            value = value if code & 0x100 else -value
             if later == 1 and len(sources) == 3 and self.codes[2]:
-                value = round_shift(inverse(2, channel) * value, 16)
-                value = round_shift(tables["Downmix"][(row(2, firsts[1] + j)[0] & 0xFF) - 1] * value, 15)
-            return value if code & 0x100 else -value
+                value = round_shift(sign(2, channel) * inverse(2, channel) * value, 16)
+                value = round_shift(sign(2, firsts[1] + j) * tables["Downmix"][(row(2, firsts[1] + j)[0] & 0xFF) - 1] * value, 15)
+            return value
 
         # What each set's channels hold before the reversal, the last set first: the sources and what later sets mix into them.
         held = [None] * len(sources)
@@ -609,6 +610,17 @@ def build(api):
              [1, 2, 0, None, 3, 4], 0)):
         cored(name, f"Six units of a 5.1 core frame and three lossless sets for 7.1 with embedded downmixes, {what}; the first unit is silent.", three_sets, 9, 2, core_map,
               "3/2", codes=rows_of(2, 4, scale_sign), later=rows_of(6, 2, scale_sign), is_first_silent=True, core_channels=6)
+
+    # The third set's scales with different signs, which its factor in the second set's coefficients takes along, those of a front channel and of a second set's channel.
+    mixed = [value & 0xFF if i % 3 == 0 and i // 3 in (0, 3) else value for i, value in enumerate(rows_of(6, 2))]
+    cored("core-residual-three-sets-mixed", "Six units like core-residual-three-sets-front in which the third set's scales for the front left channel and for the second "
+          "set's side left channel have no sign bit.", three_sets, 9, 2, [1, 2, 0, None, 3, 4], "3/2", codes=rows_of(2, 4), later=mixed, is_first_silent=True, core_channels=6)
+    # A negative coefficient whose factor through the third set lies exactly between two values (D.11 index 202 over itself, and the third set's scale at index 193):
+    # it tells the rounding of the signed product from that of its magnitude.
+    tied, later = rows_of(2, 4), rows_of(6, 2)
+    tied[0], tied[1], later[0] = code(202), 202 + 1, code(193)
+    cored("core-residual-three-sets-tie", "Six units like core-residual-three-sets-front in which a negative coefficient of the second set lies exactly between two values "
+          "once it is taken through the third set's scale.", three_sets, 9, 2, [1, 2, 0, None, 3, 4], "3/2", codes=tied, later=later, is_first_silent=True, core_channels=6)
 
     coded("sets-differ", "Three units of two lossless sets without a core, the first of 24 bits and the second of 20.",
           lambda u: [stereo(u), xll.ChannelSet([xll.signal(512, 20, u * 2 + c + 4) for c in range(2)], 0x180, resolution=20, primary=False)], md5=False,
