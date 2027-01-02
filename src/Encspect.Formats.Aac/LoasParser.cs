@@ -417,7 +417,32 @@ public sealed class LoasParser : IFormatParser
             }
 
             var node = new Node("StreamMuxConfig", f.Bytes.FileStart, f.Bytes.Length);
-            StreamMuxConfig? config = LatmReader.ReadConfig(f, node, (severity, code, message, at) => Findings.Add(severity, code, at, _ => message), out string? problem);
+            // The findings on its fields wait until it is known whether the frame shows them: where it does not, they point at the frame.
+            var found = new List<(Severity Severity, string Code, string Message, Node At)>();
+            StreamMuxConfig? config = null;
+            string? problem = null;
+            bool shown = false;
+            void Flush()
+            {
+                foreach ((Severity severity, string code, string message, Node at) in found)
+                {
+                    Findings.Add(severity, code, shown ? at : here(), _ => message);
+                }
+            }
+
+            try
+            {
+                config = LatmReader.ReadConfig(f, node, (severity, code, message, at) => found.Add((severity, code, message, at)), out problem);
+            }
+            finally
+            {
+                // A configuration that ends early throws, and is not shown.
+                if (config is null)
+                {
+                    Flush();
+                }
+            }
+
             if (config is null)
             {
                 Findings.Add(Severity.Warning, "aac.loas-config-unreadable", here(), count => count == 1
@@ -432,6 +457,7 @@ public sealed class LoasParser : IFormatParser
                 Findings.Add(Severity.Warning, "aac.loas-config-changed", here(), count =>
                     $"The AudioSpecificConfig changes{(count == 1 ? string.Empty : $" {Counts.Number(count)} times")}; only the access units of the first configuration are read.");
                 _changed = true;
+                Flush();
                 return true;
             }
 
@@ -449,6 +475,8 @@ public sealed class LoasParser : IFormatParser
             }
 
             record = record with { Config = index };
+            shown = index >= 0;
+            Flush();
             return true;
         }
 
