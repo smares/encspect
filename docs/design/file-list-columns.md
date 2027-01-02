@@ -358,7 +358,7 @@ Measured with the Release build of 2027-01-01 (JIT) on one core of a shared four
 - **Why not in the summary's entry:** the summary goes with every update, since its fields and the code behind them change. Decoded figures took seconds a file to make.
 - **Key:** path, fingerprint and companion files, as for the summary, but not the build.
 - **Content:** the decoded figures as integers, the verdict and its sentence, the covered and missing samples, the findings decoding added, the time, and the version.
-- **After an update** the figures stay and say which version made them ([decision 6](#decisions-of-the-lead)).
+- **After an update** the figures stay and say which version made them ([decision 6](#decisions-of-the-lead)). So a later format of the store has to read the older ones; an older build leaves a later store as it is and keeps nothing.
 - **Clear Summary Cache** empties both, and says so in its tooltip.
 - **A moved or renamed file** is decoded again. Finding it by its file ID is possible and left for later.
 

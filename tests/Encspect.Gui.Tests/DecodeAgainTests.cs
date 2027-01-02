@@ -190,6 +190,34 @@ public sealed class DecodeAgainTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void A_store_of_a_later_format_is_left_alone()
+    {
+        string file = _folder.Copy(Path.Combine(Fixtures.Directory, "flac", "external-16-stereo-l5.flac"), "good.flac");
+        FileFingerprint fingerprint = FileFingerprint.Read(file)!;
+        var figures = new DecodedSummary { State = VerificationState.Verified };
+        using (DecodedCache cache = Decoded())
+        {
+            cache.Put(file, fingerprint, figures, [], []);
+        }
+
+        // The format version follows the magic line, and the hash of the whole ends the store.
+        string store = _folder["store/decoded.bin"];
+        byte[] bytes = File.ReadAllBytes(store);
+        int body = bytes.Length - System.Security.Cryptography.SHA256.HashSizeInBytes;
+        bytes[Array.IndexOf(bytes, (byte)'\n') + 1] = DecodedCache.FormatVersion + 1;
+        System.Security.Cryptography.SHA256.HashData(bytes.AsSpan(0, body), bytes.AsSpan(body));
+        File.WriteAllBytes(store, bytes);
+
+        using (DecodedCache cache = Decoded())
+        {
+            Assert.Null(cache.TryGet(file, fingerprint));
+            cache.Put(file, fingerprint, figures, [], []);
+        }
+
+        Assert.Equal(bytes, File.ReadAllBytes(store));
+    }
+
+    [AvaloniaFact]
     public async Task No_figure_of_an_earlier_decoding_stays_when_a_new_one_gives_none()
     {
         string file = _folder.Copy(Path.Combine(Fixtures.Directory, "flac", "external-16-stereo-l5.flac"), "gone.flac");

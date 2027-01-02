@@ -12,8 +12,8 @@ namespace Encspect.Gui.Cache;
 // and made off the UI thread a moment after the last change. Each write merges the entries on disk
 // with this process's changes, writes a temporary file and renames it over the store, so a reader
 // never sees half a file and two GUI instances at once at worst lose one batch of the other's
-// entries. A store that is corrupt, truncated or of another format version reads as empty and is
-// replaced by the next write. Past MaxEntries, the least recently used entries are dropped. A hit
+// entries. A store that is corrupt, truncated or of an older format version reads as empty and is
+// replaced by the next write; one of a later version, which a later build wrote, reads as empty and is left as it is. Past MaxEntries, the least recently used entries are dropped. A hit
 // only notes when the entry was used, in memory: that alone is no reason to rewrite the store, so
 // it is written with the next new entry or by the final Flush.
 //
@@ -46,6 +46,9 @@ public abstract class CacheStore<TValue> : IDisposable
     private (long Length, long Ticks)? _seen;
     private CancellationTokenSource? _scheduledFlush;
     private bool _isDisposed;
+
+    // Whether the store read last is of a later format version.
+    private bool _isLater;
 
     private protected CacheStore(string path, byte[] magic, int formatVersion, int maxEntries, TimeSpan? flushDelay, Func<long>? clock)
     {
@@ -257,6 +260,7 @@ public abstract class CacheStore<TValue> : IDisposable
                 _dirty.Clear();
                 _touched.Clear();
                 _seen = null;
+                _isLater = false;
             }
 
             try
@@ -388,7 +392,9 @@ public abstract class CacheStore<TValue> : IDisposable
         try
         {
             using var reader = new BinaryReader(new MemoryStream(bytes, _magic.Length, body - _magic.Length), Encoding.UTF8);
-            if (reader.ReadInt32() != _formatVersion)
+            int format = reader.ReadInt32();
+            _isLater = format > _formatVersion;
+            if (format != _formatVersion)
             {
                 return null;
             }
@@ -434,6 +440,11 @@ public abstract class CacheStore<TValue> : IDisposable
 
     private bool Write(Dictionary<string, Entry> entries)
     {
+        if (_isLater)
+        {
+            return true;
+        }
+
         var body = new MemoryStream();
         using (var writer = new BinaryWriter(body, Encoding.UTF8, leaveOpen: true))
         {

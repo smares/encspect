@@ -133,7 +133,7 @@ The list analyzes the structure of its files and does not decode their audio. Th
 - **"none":** the figure does not exist, such as the loudness of a stream too short for it, and the tooltip says why. It sorts after the figures.
 - **"\*":** the figure covers only part of the audio, where samples were lost or withheld or decoding stopped early. The tooltip says how much and why. "none \*" is a figure that does not exist over the part that was measured.
 - **Findings** include what decoding found, so a checksum that differs shows among them.
-- **Kept over a restart and an update:** the figures are stored in `decoded.bin` beside the summary cache, until the file or a companion file changes (its size, time, ID or first and last 64 KiB). An update of Encspect keeps them; Decoded on says when each was made, and by which version. A change in the middle of a file that leaves all of these alone is not seen, so Decode Again is the way to check a file once more.
+- **Kept over a restart and an update:** the figures are stored in `decoded.bin` beside the summary cache, until the file or a companion file changes (its size, time, ID or first and last 64 KiB). An update of Encspect keeps them; Decoded on says when each was made, and by which version. An older Encspect beside a newer one leaves a store it cannot read as it is. A change in the middle of a file that leaves all of these alone is not seen, so Decode Again is the way to check a file once more.
 - **Not stored:** waveforms and spectrograms. The detail window makes them again from the file.
 
 ## Export List
