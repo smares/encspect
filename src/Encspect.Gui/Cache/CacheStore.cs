@@ -151,6 +151,11 @@ public abstract class CacheStore<TValue> : IDisposable
     // Whether an entry that a version wrote is still good for this process.
     private protected virtual bool IsCurrent(string version) => true;
 
+    // When the value was made, for a value that says so: of two instances' entries for a file, the one made last is kept, not the one used last.
+    private protected virtual long? MadeAt(TValue value) => null;
+
+    private long Age(Entry entry) => MadeAt(entry.Value) ?? entry.LastUsed;
+
     // A reader of the values of one read of the store, which may share what many entries repeat: it is given the entry's path and version.
     private protected abstract Func<BinaryReader, string, string, TValue> ValueReader();
 
@@ -199,7 +204,7 @@ public abstract class CacheStore<TValue> : IDisposable
                 merged = Read() ?? new(StringComparer.Ordinal);
                 foreach ((string path, Entry entry) in dirty)
                 {
-                    if (!merged.TryGetValue(path, out Entry? other) || other.LastUsed <= entry.LastUsed)
+                    if (!merged.TryGetValue(path, out Entry? other) || Age(other) <= Age(entry))
                     {
                         merged[path] = entry;
                     }

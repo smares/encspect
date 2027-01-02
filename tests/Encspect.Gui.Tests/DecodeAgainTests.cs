@@ -135,6 +135,31 @@ public sealed class DecodeAgainTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void Of_two_instances_the_figures_made_last_are_kept()
+    {
+        string file = _folder.Copy(Path.Combine(Fixtures.Directory, "flac", "external-16-stereo-l5.flac"), "good.flac");
+        FileFingerprint fingerprint = FileFingerprint.Read(file)!;
+        long now = 0;
+        DecodedCache Instance() => new(_folder["store/decoded.bin"], flushDelay: TimeSpan.FromHours(1), clock: () => ++now);
+        DecodedSummary Made(int day) => new() { State = VerificationState.Verified, DecodedAt = new DateTime(2027, 1, day, 0, 0, 0, DateTimeKind.Utc) };
+
+        using DecodedCache first = Instance();
+        first.Put(file, fingerprint, Made(1), [], []);
+        first.Flush();
+
+        // The second instance only looks at the old figures, after the first has made new ones, and writes first.
+        using DecodedCache second = Instance();
+        Assert.NotNull(second.TryGet(file, fingerprint));
+        first.Put(file, fingerprint, Made(2), [], []);
+        Assert.NotNull(second.TryGet(file, fingerprint));
+        second.Flush();
+        first.Flush();
+
+        using DecodedCache later = Instance();
+        Assert.Equal(2, later.TryGet(file, fingerprint)!.DecodedAt!.Value.Day);
+    }
+
+    [AvaloniaFact]
     public async Task No_figure_of_an_earlier_decoding_stays_when_a_new_one_gives_none()
     {
         string file = _folder.Copy(Path.Combine(Fixtures.Directory, "flac", "external-16-stereo-l5.flac"), "gone.flac");
