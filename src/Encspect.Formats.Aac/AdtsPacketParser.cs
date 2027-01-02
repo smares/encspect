@@ -64,7 +64,7 @@ public sealed class AdtsPacketParser : ICodecParser
             }
         }
 
-        AacCodecParser.ReadUnits(context, first is null ? null : stream.Config, null, "ADTS", findings, Units());
+        AacCodecParser.ReadUnits(context, parent, context.Configuration, first is null ? null : stream.Config, null, "ADTS", findings, Units());
     }
 
     private static string Invalid(int count) =>

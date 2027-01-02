@@ -48,14 +48,14 @@ public sealed class AacCodecParser : ICodecParser
                 "The container hands over AAC without an AudioSpecificConfig, so the object type, sample rate and channels are unknown.", parent);
         }
 
-        ReadUnits(context, config, configNode, "The AudioSpecificConfig", findings, context.Packets!, carriesNoMode: true);
+        ReadUnits(context, parent, context.Configuration, config, configNode, "The AudioSpecificConfig", findings, context.Packets!, carriesNoMode: true);
     }
 
     // The access units of a stream, one raw_data_block per packet, read and reported under the context's node; where names the configuration the
     // findings about its signaling mention.
-    internal static void ReadUnits(CodecContext context, AacConfig? config, Node? configNode, string where, FindingCollector findings, IEnumerable<MappedBytes> packets, bool carriesNoMode = false)
+    internal static void ReadUnits(AnalysisContext context, Node parent, CodecConfiguration? stated, AacConfig? config, Node? configNode, string where, FindingCollector findings,
+        IEnumerable<MappedBytes> packets, bool carriesNoMode = false)
     {
-        Node parent = context.Parent;
         var records = new ChildrenOf();
         // The stream's node is made first, since the decoding states it as the stream the findings of its decoder point to; its value and children follow the units.
         Node stream = parent.Add(new Node("AAC", parent.Offset, parent.Length, null, () => records.Children)
@@ -66,7 +66,7 @@ public sealed class AacCodecParser : ICodecParser
             Topic = config switch { { IsUsac: true } => Topics.Usac, { HasSbr: true } => Topics.Sbr, _ => Topics.ObjectTypes },
         });
         var log = new UnitLog(config, findings);
-        DecodeFeed? feed = config is null ? null : BlockLog.CreateFeed(context, stream, config, refusal: context.Configuration is { AreSamplesEncrypted: true } ? "the samples are encrypted, so the container hands over no access unit" : null);
+        DecodeFeed? feed = config is null ? null : BlockLog.CreateFeed(context, stream, config, refusal: stated is { AreSamplesEncrypted: true } ? "the samples are encrypted, so the container hands over no access unit" : null);
         if (feed is not null)
         {
             if (log.Blocks is { } blockLog)
@@ -74,9 +74,9 @@ public sealed class AacCodecParser : ICodecParser
                 blockLog.Feed = feed;
             }
 
-            if (context.Configuration?.DiscardPadding is not null)
+            if (stated?.DiscardPadding is not null)
             {
-                feed.Hold = Math.Max(1, context.Configuration.DiscardPaddingFrames ?? 1);
+                feed.Hold = Math.Max(1, stated.DiscardPaddingFrames ?? 1);
             }
         }
 
@@ -102,7 +102,7 @@ public sealed class AacCodecParser : ICodecParser
             }
         }
 
-        Report(context, parent, config, configNode, log, findings, stream, records, feed, carriesNoMode);
+        Report(context, parent, stated, config, configNode, log, findings, stream, records, feed, carriesNoMode);
         findings.Flush(context);
     }
 
@@ -144,14 +144,14 @@ public sealed class AacCodecParser : ICodecParser
     // A method of its own, so that the lambda does not share a closure with Report's, which live as long as the report does and must not hold the input.
     private static bool SizesFit(AacConfig config, ChunkedList<Unit> units, CancellationToken cancellation) => FitsConstantRate(config, units.Count, i => units[i].Length, cancellation);
 
-    private static void Report(CodecContext context, Node parent, AacConfig? config, Node? configNode, UnitLog log, FindingCollector findings, Node stream, ChildrenOf holder, DecodeFeed? feed, bool carriesNoMode)
+    private static void Report(AnalysisContext context, Node parent, CodecConfiguration? stated, AacConfig? config, Node? configNode, UnitLog log, FindingCollector findings, Node stream, ChildrenOf holder, DecodeFeed? feed, bool carriesNoMode)
     {
         Node Cover(string name, NodeValue? value, string description, NodeKind kind = NodeKind.Detail, string? topic = null) =>
             new(name, parent.Offset, parent.Length, value) { Kind = kind, Ranges = parent.Ranges, Description = description, Topic = topic };
 
         int rate = config?.OutputSampleRate ?? 0;
         int frame = config?.OutputFrameLength ?? 1024;
-        var figures = new StreamFigures(rate) { StatedVariable = context.Configuration?.IsVbr };
+        var figures = new StreamFigures(rate) { StatedVariable = stated?.IsVbr };
         for (int i = 0; i < log.Units.Count; i++)
         {
             if (i % 4096 == 0)
@@ -171,16 +171,16 @@ public sealed class AacCodecParser : ICodecParser
             }
         }
 
-        if (!(context.Configuration is { AreSamplesEncrypted: true }))
+        if (!(stated is { AreSamplesEncrypted: true }))
         {
             figures.AddLost(log.Lost * frame);
         }
 
         // The padding at the end of the last block that the container states (Matroska's DiscardPadding) is what a decoder drops.
         // (capped at the samples of that block's frames, as for every codec).
-        if (context.Configuration?.DiscardPadding is { } padding && rate > 0)
+        if (stated?.DiscardPadding is { } padding && rate > 0)
         {
-            int frames = Math.Max(1, context.Configuration.DiscardPaddingFrames ?? 1);
+            int frames = Math.Max(1, stated.DiscardPaddingFrames ?? 1);
             long samples = ContainerPadding.ToSamples(padding, rate);
             long held = Math.Min((long)frames * frame, figures.Samples);
             if (samples > held)
@@ -195,7 +195,7 @@ public sealed class AacCodecParser : ICodecParser
         StreamVerification? verification = feed?.Finish(BlockLog.StoredChecksums(log.Blocks?.Tally));
 
         var leading = new List<Node>();
-        bool encrypted = context.Configuration is { AreSamplesEncrypted: true };
+        bool encrypted = stated is { AreSamplesEncrypted: true };
         if (config is { ImplicitPossible: true } && !encrypted)
         {
             findings.AddNow(Severity.Info, "aac.implicit-signaling-not-checked",

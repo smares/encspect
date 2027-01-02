@@ -116,6 +116,7 @@ public sealed partial class Analyzer
         ["3gp"] = "MP4",
         ["adts"] = "AAC",
         ["adif"] = "AAC",
+        ["latm"] = "LOAS",
         ["eac3"] = "AC-3",
         ["ec3"] = "AC-3",
         ["vorbis"] = "Ogg",
