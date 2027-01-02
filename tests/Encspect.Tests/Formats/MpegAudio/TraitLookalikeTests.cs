@@ -36,6 +36,10 @@ public class TraitLookalikeTests
         "Fraunhofer: layer3/external-flame-cbr128.mp3",
         "Fraunhofer: layer3/external-flame-cbr64.mp3",
         "Fraunhofer: layer3/external-uzura-mixed-48k.mp3",
+        "Fraunhofer: layer3/external-velvet-abr160.mp3",
+        "Fraunhofer: layer3/external-velvet-cbr128.mp3",
+        "Fraunhofer: layer3/external-velvet-piped-cbr128.mp3",
+        "Fraunhofer: layer3/external-velvet-vbr2.mp3",
     ];
 
     [Fact]
@@ -79,7 +83,7 @@ public class TraitLookalikeTests
     public void TheLinesNameTheListedEncodersAndSettings()
     {
         Assert.Equal(
-            "Encspect's test files of Uzura3 0.4b (MPEG-1 at 48 kHz, with mixed blocks) and FLAME (MPEG-1 at 44.1 kHz, 64 and 128 kbit/s CBR) match these habits too",
+            "Encspect's test files of Uzura3 0.4b (MPEG-1 at 48 kHz, with mixed blocks), FLAME (MPEG-1 at 44.1 kHz, 64 and 128 kbit/s CBR) and Velvet MP3 0.1.2 (MPEG-1 at 44.1 kHz, 128 kbit/s CBR, ABR and VBR) match these habits too",
             MpegAudioParser.TraitLookalikes["Fraunhofer"]);
     }
 

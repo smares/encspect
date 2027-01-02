@@ -640,7 +640,7 @@ The channel mode is that of the first audio frame, but a stream that starts with
   - A fork of it with a lossless re-coding step (A1, below) writes the same tag and string, since it identifies itself as 5.2.4; the analyzer names its files "Helix MP3 Encoder 5.24" like the original's, and cannot tell the two apart from the tag.
 - **Velvet MP3** (marcoarment/velvet-mp3, CC0-1.0 or 0BSD; checked against its `src/info.rs` at commit 3bcbb948, version 0.1.2, and the `external-velvet-*` files) writes the nine bytes `LAME/VMP3` as its encoder string, so that players that cut the padding only after a name starting with "LAME" do so. Exactly that string names "Velvet MP3", with the tag's confidence, not LAME; the file holds no version.
   - The 20 bytes `Velvet MP3: LAME tag` that follow the tag where the frame has room are not read; they are part of the header frame's unused bytes.
-  - Without the Info or Xing frame, no habit of its frames names an encoder (`VelvetTests`).
+  - Without the Info or Xing frame, its MPEG-1 files are named "Fraunhofer" with low confidence from their habits, as a lookalike (see the table under "Habits of encoders without tags"); its MPEG-2 and 2.5 test files are named nothing (`VelvetTests`).
 - **mp3PRO and MP3 Surround** name the encoder with medium confidence: Fraunhofer's MP3 Surround encoder, or an mp3PRO encoder, since several licensees wrote those (see "Ancillary data"). It is low where damaged frames are left out (R4), and for MP3 Surround also where fewer than 8 elements have a CRC that holds. MP3 Surround elements name Fraunhofer only where the 12 bits behind the CRC are 0x603, as its encoder 1.5 writes them, and no LAME or Gogo string is in the ancillary data: another program can add elements to any stream.
 - **The Original File Length block** names Fraunhofer with medium confidence; a VBRI header still decides the encoder, with high confidence.
 
@@ -682,7 +682,7 @@ The channel mode is that of the first audio frame, but a stream that starts with
   | Shine | none | |
   | Xing | none | |
   | BladeEnc or 8hz-MP3 | none (both encoders the rule names) | |
-  | Fraunhofer | Uzura3 0.4b (`external-uzura-mixed-48k`) and FLAME (`external-flame-cbr64`, `external-flame-cbr128`); iTunes' and Nero's encoders count as Fraunhofer's | `uzura3 -m` at 48 kHz; FLAME at 64 and 128 kbit/s CBR |
+  | Fraunhofer | Uzura3 0.4b (`external-uzura-mixed-48k`), FLAME (`external-flame-cbr64`, `external-flame-cbr128`) and Velvet MP3 (`external-velvet-abr160`, `external-velvet-cbr128`, `external-velvet-piped-cbr128`, `external-velvet-vbr2`); iTunes' and Nero's encoders count as Fraunhofer's | `uzura3 -m` at 48 kHz; FLAME at 64 and 128 kbit/s CBR; Velvet MP3 at 128 kbit/s CBR, `-a 160` and `-V 2` |
   | TwoLAME or Xing | none (both encoders the rule names) | |
 
   - The Fraunhofer line counts Fraunhofer's own codecs (mp3sEncoder, acmenc over l3codeca and l3codecp), its licensees' encoders (iTunes 12.13.12.3, Nero Burning ROM 2026's MP3 plug-in) and Windows 10's wrapper over l3codeca as the rule's own files, which the rule is written for.

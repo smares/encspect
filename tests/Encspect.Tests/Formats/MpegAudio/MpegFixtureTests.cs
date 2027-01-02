@@ -812,7 +812,7 @@ public class MpegFixtureTests
         long bits = audio.Sum(f => f.Length * 8);
         Assert.True(Agrees(Field(statistics, "Average Bitrate")!.Split(' ')[0], (Int128)bits * clock, (Int128)ticks * 1000, 10, allowTie: false));
 
-        string[] neutral = ["mpeg-audio.vbr-", "mpeg-audio.lame-", "mpeg-audio.music-", "mpeg-audio.xing-", "mpeg-audio.gapless-", "mpeg-audio.free-format"];
+        string[] neutral = ["mpeg-audio.vbr-", "mpeg-audio.velvet-", "mpeg-audio.lame-", "mpeg-audio.music-", "mpeg-audio.xing-", "mpeg-audio.gapless-", "mpeg-audio.free-format"];
         if (manifest.TryGetProperty("mp3guessenc_stream", out JsonElement guessenc)
             && report.Findings.All(f => neutral.Any(n => f.Code.StartsWith(n, StringComparison.Ordinal))))
         {
@@ -871,7 +871,8 @@ public class MpegFixtureTests
 
     private static bool IsVbrFinding(string code) =>
         code.StartsWith("mpeg-audio.vbr-", StringComparison.Ordinal) || code.StartsWith("mpeg-audio.xing-", StringComparison.Ordinal)
-        || code.StartsWith("mpeg-audio.lame-", StringComparison.Ordinal) || code.StartsWith("mpeg-audio.music-", StringComparison.Ordinal);
+        || code.StartsWith("mpeg-audio.lame-", StringComparison.Ordinal) || code.StartsWith("mpeg-audio.music-", StringComparison.Ordinal)
+        || code.StartsWith("mpeg-audio.velvet-", StringComparison.Ordinal);
 
     private static string Describe(IEnumerable<Finding> findings) =>
         string.Join("; ", findings.Select(f => $"[{f.Severity}] {f.Code}: {f.Message}"));

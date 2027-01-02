@@ -32,8 +32,15 @@ public class VelvetTests
         AssertBothWarnings(Analyze(data));
     }
 
+    // The stream's bytes are then the ones stated, so there is no count to warn about, but the CRC covers a byte that is gone.
     [Fact]
-    public void AByteCutOffTheEndKeepsBothWarnings() => AssertBothWarnings(Analyze(File.ReadAllBytes(Fixtures.Mpeg(Cbr))[..^1]));
+    public void AByteCutOffTheEndKeepsTheWarning()
+    {
+        Report report = Analyze(File.ReadAllBytes(Fixtures.Mpeg(Cbr))[..^1]);
+
+        Assert.Contains(report.Findings, f => f.Code == MusicCrc);
+        Assert.DoesNotContain(report.Findings, f => f.Code == Short);
+    }
 
     [Fact]
     public void TheSameByteCountUnderLameKeepsBothWarnings()
@@ -63,15 +70,29 @@ public class VelvetTests
         Assert.Equal("Velvet MP3", Encoder(report));
     }
 
-    // Without the Info or Xing frame nothing names Velvet MP3, and no habit of its frames may name another encoder.
+    // Without the Info or Xing frame nothing names Velvet MP3, and the habits of its MPEG-1 frames match Fraunhofer's rule (a listed lookalike,
+    // TraitLookalikeTests and docs/formats/mpeg-audio.md).
     [Theory]
     [InlineData(Cbr)]
     [InlineData("layer3/external-velvet-vbr2.mp3")]
-    public void WithoutItsHeaderFrameNoEncoderIsNamed(string name)
+    public void WithoutItsHeaderFrameItLooksLikeFraunhofers(string name)
     {
         byte[] data = File.ReadAllBytes(Fixtures.Mpeg(name));
         Report whole = Analyze(data);
         long header = Region(whole).Children.First(c => c.Name == "Frame").Length;
+
+        Node encoder = Region(Analyze(data[(int)header..])).Children.Single(c => c.Name == "Encoder");
+        Assert.Equal("Fraunhofer", encoder.Value!.ToString());
+        Assert.Equal("Low", encoder.Children.Single(c => c.Name == "Confidence").Value!.ToString());
+    }
+
+    [Theory]
+    [InlineData("layer3/external-velvet-mpeg2-cbr64.mp3")]
+    [InlineData("layer3/external-velvet-mpeg25-vbr5.mp3")]
+    public void WithoutItsHeaderFrameALowerSamplingFrequencyFileIsNamedNothing(string name)
+    {
+        byte[] data = File.ReadAllBytes(Fixtures.Mpeg(name));
+        long header = Region(Analyze(data)).Children.First(c => c.Name == "Frame").Length;
 
         Assert.Null(Encoder(Analyze(data[(int)header..])));
     }
